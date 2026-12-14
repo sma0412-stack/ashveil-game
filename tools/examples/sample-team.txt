@@ -1,0 +1,17 @@
+=== [singles] Route Ranger ===
+
+Cinder (Emberkit) (M) @ Ember Core
+Ability: Veil Breaker
+Level: 12
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Ember Lash
+- Quick Jab
+
+Pebblor @ Stone Crystal
+Ability: Fracture Shift
+Level: 13
+Adamant Nature
+- Pebble Barrage
+- Shard Toss
+- Caltrop Scatter

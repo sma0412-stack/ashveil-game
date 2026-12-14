@@ -1,0 +1,112 @@
+[
+  {
+    "id": "singles-rookie",
+    "name": "Hiker Oren",
+    "class": "Hiker",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 300,
+    "party": [
+      {
+        "speciesId": "4",
+        "level": 9,
+        "ability": "fracture-shift",
+        "item": null,
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "5",
+          "6"
+        ]
+      },
+      {
+        "speciesId": "1",
+        "level": 8,
+        "ability": "steady",
+        "item": null,
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "7",
+          "1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doubles-twins",
+    "name": "Twins Ada & Ida",
+    "class": "Twins",
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 500,
+    "party": [
+      {
+        "speciesId": "2",
+        "level": 10,
+        "ability": "rain-call",
+        "item": "rillfin-stone",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "2",
+          "14",
+          "7"
+        ]
+      },
+      {
+        "speciesId": "5",
+        "level": 10,
+        "ability": "dual-stance",
+        "item": null,
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "16",
+          "15",
+          "10"
+        ],
+        "gender": "F"
+      }
+    ]
+  },
+  {
+    "id": "boss-warden",
+    "name": "Grove Warden",
+    "class": "Warden",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 1200,
+    "bossShields": {
+      "bars": 2,
+      "clearStatusOnBreak": true,
+      "onBreakStats": {
+        "def": 1,
+        "spd": 1
+      },
+      "slot": 0
+    },
+    "party": [
+      {
+        "speciesId": "3-warden-boss",
+        "level": 14,
+        "ability": "thorn-counter",
+        "item": "regen-moss",
+        "nature": "adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 252
+        },
+        "ivs": {},
+        "moves": [
+          "3",
+          "6"
+        ]
+      }
+    ]
+  }
+]

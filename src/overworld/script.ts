@@ -1,0 +1,54 @@
+import type { GameData } from "../core/data";
+import type { Id, ScriptCmd } from "../core/types";
+import { healCreature } from "../core/creature";
+import type { GameState } from "./gameState";
+
+/** What a script needs from the UI. The runner pauses on each of these. */
+export type ScriptRequest =
+  | { kind: "say"; text: string; speaker?: string }
+  | { kind: "choice"; text: string; options: string[] }
+  | { kind: "battle"; trainerId: Id }
+  | { kind: "warp"; map: Id; x: number; y: number };
+
+/**
+ * Runs NPC event scripts as a generator so the UI (or a test) can drive it step by step:
+ *   say    -> resume with undefined
+ *   choice -> resume with the chosen option index
+ *   battle -> resume with true (won) / false (lost). A loss aborts the script.
+ */
+export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData): Generator<ScriptRequest, "done" | "aborted", any> {
+  for (const c of cmds) {
+    switch (c.cmd) {
+      case "say": yield { kind: "say", text: c.text, speaker: c.speaker }; break;
+      case "choice": {
+        const idx: number = yield { kind: "choice", text: c.text, options: c.options.map((o) => o.label) };
+        const opt = c.options[idx];
+        if (opt) { const r = yield* runScript(opt.then, state, data); if (r === "aborted") return r; }
+        break;
+      }
+      case "setSwitch": state.setSwitch(c.key, c.value); break;
+      case "setVar": state.setVar(c.key, c.value); break;
+      case "addVar": state.addVar(c.key, c.value); break;
+      case "addRep": state.addRep(c.faction, c.value); break;
+      case "unlockFastTravel": state.unlockFastTravel(c.node); break;
+      case "setChapter": state.setChapter(data, c.chapter); break;
+      case "giveItem": state.addItem(c.item, c.qty ?? 1); break;
+      case "heal": state.d.party.forEach((p) => healCreature(data, p)); break;
+      case "puzzle": state.setPuzzle(c.key, c.state); break;
+      case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
+      case "battle": {
+        const won: boolean = yield { kind: "battle", trainerId: c.trainer };
+        if (!won) return "aborted";
+        if (c.winSwitch) state.setSwitch(c.winSwitch, true);
+        break;
+      }
+      case "if": {
+        const branch = state.check(c.cond) ? c.then : c.else ?? [];
+        const r = yield* runScript(branch, state, data);
+        if (r === "aborted") return r;
+        break;
+      }
+    }
+  }
+  return "done";
+}

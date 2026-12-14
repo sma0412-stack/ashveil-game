@@ -1,0 +1,118 @@
+{
+  "turbine": {
+    "name": "Turbine",
+    "description": "Grants immunity to Wind moves and raises Special Attack by 1 stage when hit by a Wind move or when Tailwind starts.",
+    "hooks": {
+      "onImmunity": {
+        "flag": "wind",
+        "boost": {
+          "spa": 1
+        }
+      },
+      "onAllyTailwind": {
+        "stat": "spa",
+        "stages": 1
+      }
+    }
+  },
+  "conductor": {
+    "name": "Conductor",
+    "description": "Absorbs Electric-type moves to restore 25% max HP and reflects 50% of the move's calculated damage back to the attacker.",
+    "hooks": {
+      "onTryHitType": {
+        "type": "Electric",
+        "healPercent": 25,
+        "reflectDamageRatio": 0.5
+      }
+    }
+  },
+  "current-flux": {
+    "name": "Current Flux",
+    "description": "In Doubles, all attacks splash onto the adjacent opponent for 50% Base Power. In Singles, increases STAB multiplier from 1.5x to 1.75x.",
+    "hooks": {
+      "onDoublesSplash": {
+        "powerMultiplier": 0.5
+      },
+      "onSinglesStab": {
+        "stabMultiplier": 1.75
+      }
+    }
+  },
+  "gravitic-pull": {
+    "name": "Gravitic Pull",
+    "description": "Summons Gravity on switch-in for 5 turns. Cannot be retriggered or extended while Gravity is already active.",
+    "hooks": {
+      "onSwitchIn": {
+        "fieldCondition": "gravity",
+        "turns": 5,
+        "allowRefresh": false
+      }
+    }
+  },
+  "schooling-50": {
+    "name": "Schooling (Cluster)",
+    "description": "Forms a dense cluster while HP is above 50%, reverting to solo form at or below 50% HP.",
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "aboveForm": "schooled",
+        "belowForm": "solo"
+      }
+    }
+  },
+  "amassing": {
+    "name": "Amassing",
+    "description": "Absorbs Grass-type moves to boost Attack by 1 stage, and switches into an amalgamated cluster form when HP drops to 50% or below.",
+    "hooks": {
+      "onTryHitType": {
+        "type": "Grass",
+        "boost": {
+          "atk": 1
+        }
+      },
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "belowForm": "amassed",
+        "aboveForm": "base"
+      }
+    }
+  },
+  "stance-change-ashveil": {
+    "name": "Stance Change",
+    "description": "Shifts to Unleashed form before using an attacking move, and back to Coffin form before using a status/defensive move.",
+    "hooks": {
+      "onBeforeMove": {
+        "attackingForm": "unleashed",
+        "statusForm": "coffin"
+      }
+    }
+  },
+  "splintered-shards": {
+    "name": "Splintered Shards",
+    "description": "Each contact hit taken sheds sharp porcelain, increasing contact recoil damage dealt to attackers (1/8 -> 1/6 -> 1/4 max HP).",
+    "hooks": {
+      "onDamagingHitContact": {
+        "stackingRecoil": [
+          0.125,
+          0.1667,
+          0.25
+        ]
+      }
+    }
+  },
+  "neutralise": {
+    "name": "Neutralise",
+    "description": "Turns all moves into Normal-type, boosts attacking move power by 20%, and bypasses type chart resistances and immunities so all hits deal neutral effectiveness.",
+    "hooks": {
+      "onModifyMoveType": {
+        "forceType": "Normal"
+      },
+      "onBasePower": {
+        "multiplier": 1.2
+      },
+      "onEffectiveness": {
+        "overrideMultiplier": 1.0
+      }
+    }
+  }
+}

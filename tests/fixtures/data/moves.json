@@ -1,0 +1,367 @@
+[
+  {
+    "id": "1",
+    "name": "Ember Lash",
+    "type": "Fire",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 25,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": []
+  },
+  {
+    "id": "2",
+    "name": "Tide Jet",
+    "type": "Water",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 25,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": []
+  },
+  {
+    "id": "3",
+    "name": "Vine Snap",
+    "type": "Grass",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 25,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Quake Stomp",
+    "type": "Earth",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "allAdjacent",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": []
+  },
+  {
+    "id": "5",
+    "name": "Pebble Barrage",
+    "type": "Stone",
+    "category": "physical",
+    "power": 25,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "min": 1,
+      "max": 10,
+      "perHitAccuracy": true,
+      "accuracyDecayPerHit": 10
+    },
+    "onHitEffects": [],
+    "flags": []
+  },
+  {
+    "id": "6",
+    "name": "Shard Toss",
+    "type": "Stone",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "shards"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "7",
+    "name": "Quick Jab",
+    "type": "Normal",
+    "category": "physical",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 30,
+    "priority": 1,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ]
+  },
+  {
+    "id": "8",
+    "name": "Warp Twist",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 5,
+    "priority": -7,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "trick-warp"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "9",
+    "name": "Grounding Pulse",
+    "type": "Earth",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 5,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "heavy-gravity"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "10",
+    "name": "Gale Rush",
+    "type": "Air",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "tailwind-gust"
+      }
+    ],
+    "flags": [
+      "wind"
+    ]
+  },
+  {
+    "id": "11",
+    "name": "Jeer",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "taunt",
+        "turns": 3
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "12",
+    "name": "Heart Lure",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "infatuation"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "13",
+    "name": "Grinding Mock",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "torment"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "14",
+    "name": "Cloudburst",
+    "type": "Water",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 5,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "downpour"
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "15",
+    "name": "Iron Guard",
+    "type": "Stone",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        }
+      }
+    ],
+    "flags": [
+      "guard"
+    ]
+  },
+  {
+    "id": "16",
+    "name": "Twin Fang",
+    "type": "Normal",
+    "category": "physical",
+    "power": 35,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "hits": 2
+    },
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ]
+  },
+  {
+    "id": "17",
+    "name": "Gust Slash",
+    "type": "Air",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "airborne",
+      "wind"
+    ]
+  },
+  {
+    "id": "19",
+    "name": "Spotlight Call",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 2,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "redirect",
+        "turns": 1
+      }
+    ],
+    "flags": []
+  },
+  {
+    "id": "18",
+    "name": "Caltrop Scatter",
+    "type": "Earth",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "foeSide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "caltrops"
+      }
+    ],
+    "flags": []
+  }
+]

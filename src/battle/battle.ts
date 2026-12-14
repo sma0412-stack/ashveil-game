@@ -1,0 +1,986 @@
+import type { GameData } from "../core/data";
+import type {
+  AbilityHooks, BoostKey, BossShieldDef, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
+} from "../core/types";
+import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
+import { type Rng, chance, randInt } from "../core/rng";
+import { frac, resolveFormKey, rootSpecies } from "../core/forms";
+
+export type Format = "singles" | "doubles";
+export type SideId = 0 | 1;
+export interface SlotRef { side: SideId; slot: number }
+
+export type Action =
+  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean }
+  | { kind: "switch"; slot: number; partyIndex: number }
+  | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
+  | { kind: "capture"; slot: number; itemId: Id }
+  | { kind: "run"; slot: number };
+
+/** Alternate names accepted for engine volatiles. */
+const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
+
+const BOOST_KEYS: BoostKey[] = ["atk", "def", "spa", "spd", "spe", "acc", "eva"];
+const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Record<BoostKey, number>;
+
+/**
+ * Used when a creature has no usable move. Typeless, so neutral against everything.
+ * A moves.json entry with id "__fallback" overrides this built-in version.
+ */
+const FALLBACK_MOVE: MoveDef = {
+  id: "__fallback", name: "Frantic Swipe", type: "???", category: "physical", power: 50, accuracy: null, pp: 1,
+  priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["contact"],
+  onHitEffects: [{ type: "recoil", percentOfDamage: 0.25 }],
+};
+
+/** In-battle wrapper around a party creature. HP/status/PP are written through to `ref`. */
+export class BattleCreature {
+  formId: Id;
+  ability: Id;
+  item: Id | null;
+  stats: Stats;
+  boosts = zeroBoosts();
+  volatiles = new Map<string, number>(); // name -> turns left (-1 = until switch)
+  contactStacks = 0;
+  thresholdFired = false;
+  megaEvolved = false;
+  shields = 0;
+  shieldMax = 0;
+  shieldDef: BossShieldDef | null = null;
+  lastMoveId: Id | null = null;
+  sleepTurns = 0;
+  isActive = false;
+
+  constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
+    this.formId = ref.speciesId;
+    this.ability = ref.ability;
+    this.item = ref.item;
+    this.stats = calcStats(data, ref, this.formId);
+  }
+  get hp() { return this.ref.hp; }
+  set hp(v: number) { this.ref.hp = Math.max(0, Math.min(this.stats.hp, Math.floor(v))); }
+  get maxHp() { return this.stats.hp; }
+  get status() { return this.ref.status; }
+  set status(s: MajorStatus | null) { this.ref.status = s; }
+  get fainted() { return this.ref.hp <= 0; }
+  get types() { return this.data.getSpecies(this.formId).types; }
+  get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
+  get hooks(): AbilityHooks { return this.data.abilities.get(this.ability)?.hooks ?? {}; }
+  get species() { return this.data.getSpecies(this.formId); }
+  get baseExp() { return this.species.baseExp ?? 60; }
+  /** Species that owns this creature's forms. */
+  get rootId() { return rootSpecies(this.data.species, this.ref.speciesId); }
+  /** Resolves a form key ("unleashed", "base") or species id for this creature. */
+  resolveForm(key: Id): Id | null { return resolveFormKey(this.data.species, this.rootId, key); }
+
+  /** Changes species form, keeping the HP percentage. */
+  changeForm(formId: Id, adoptAbility: boolean) {
+    const ratio = this.hp / this.maxHp;
+    this.formId = formId;
+    this.stats = calcStats(this.data, this.ref, formId);
+    this.ref.hp = Math.max(1, Math.round(this.stats.hp * ratio));
+    if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
+  }
+  /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
+  resetOnSwitchOut() {
+    this.boosts = zeroBoosts();
+    this.volatiles.clear();
+    this.contactStacks = 0;
+    this.lastMoveId = null;
+    this.isActive = false;
+    if (!this.megaEvolved && this.formId !== this.ref.speciesId) {
+      this.formId = this.ref.speciesId;
+      const ratio = this.hp / this.maxHp;
+      this.stats = calcStats(this.data, this.ref, this.formId);
+      this.ref.hp = Math.round(this.stats.hp * ratio);
+      this.ability = this.ref.ability;
+      this.thresholdFired = false;
+    }
+  }
+}
+
+export interface Side {
+  id: SideId;
+  party: BattleCreature[];
+  active: (BattleCreature | null)[];
+  hazards: Map<Id, number>; // hazard id -> layers
+  conditions: Map<Id, number>; // side condition id -> turns left
+  megaUsed: boolean;
+  zUsed: boolean;
+  trainer?: TrainerDef;
+}
+
+export interface BattleOptions {
+  format: Format;
+  rng: Rng;
+  wild?: boolean;
+  foeTrainer?: TrainerDef;
+  levelCap?: number;
+  /** Starting field conditions (e.g. a map-wide Confluence field). */
+  startTerrain?: Id;
+  startWeather?: Id;
+}
+
+export interface DamageContext {
+  moveType: string;
+  power: number;
+  spread: boolean;
+  crit: boolean;
+  /** 0..15, added to 85 to form the random factor. 15 = max damage. */
+  roll: number;
+  ignoreTypeChart: boolean;
+}
+
+export class Battle {
+  sides: [Side, Side];
+  weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
+  terrain: { id: Id; turns: number } | null = null;
+  pseudo = new Map<Id, number>();
+  turn = 0;
+  log: string[] = [];
+  winner: SideId | null = null;
+  ended = false;
+  captured: Creature | null = null;
+  fled = false;
+  rng: Rng;
+  format: Format;
+  levelCap: number;
+
+  constructor(public data: GameData, party0: Creature[], party1: Creature[], public opts: BattleOptions) {
+    this.rng = opts.rng;
+    this.format = opts.format;
+    this.levelCap = opts.levelCap ?? 100;
+    const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
+      id, party: party.map((c, i) => new BattleCreature(data, c, id, i)),
+      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, trainer,
+    });
+    this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
+    const shields = opts.foeTrainer?.bossShields;
+    if (shields) {
+      const boss = this.sides[1].party[shields.slot ?? 0];
+      if (boss) { boss.shields = boss.shieldMax = shields.bars; boss.shieldDef = shields; }
+    }
+    if (opts.startTerrain) this.terrain = { id: opts.startTerrain, turns: -1 };
+    if (opts.startWeather) this.weather = { id: opts.startWeather, turns: -1 };
+  }
+
+  get slotsPerSide() { return this.format === "doubles" ? 2 : 1; }
+  msg(s: string) { this.log.push(s); }
+
+  /** Sends out the leads and runs switch-in effects. Call once before the first turn. */
+  start() {
+    for (const side of this.sides) {
+      const healthy = side.party.filter((c) => !c.fainted);
+      for (let s = 0; s < this.slotsPerSide; s++) side.active[s] = healthy[s] ?? null;
+    }
+    const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
+    for (const c of entrants) { c.isActive = true; this.msg(`${c.name} entered the battle.`); }
+    for (const c of entrants) this.onEntry(c);
+  }
+
+  allActive(): BattleCreature[] {
+    return this.sides.flatMap((s) => s.active.filter((c): c is BattleCreature => !!c && !c.fainted));
+  }
+  foeSide(c: BattleCreature) { return this.sides[c.side === 0 ? 1 : 0]; }
+  ownSide(c: BattleCreature) { return this.sides[c.side]; }
+  allyOf(c: BattleCreature) {
+    return this.ownSide(c).active.find((a) => a && a !== c && !a.fainted) ?? null;
+  }
+
+  // ------------------------------------------------------------------ stats
+  stageMult(stage: number) { return stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage); }
+  accStageMult(stage: number) { return stage >= 0 ? (3 + stage) / 3 : 3 / (3 - stage); }
+
+  /** Effective stat including boosts, field stat modifiers, items and status. */
+  stat(c: BattleCreature, key: Exclude<StatKey, "hp">, ignoreBoost: "none" | "positive" | "negative" = "none"): number {
+    let stage = c.boosts[key];
+    if (ignoreBoost === "positive" && stage > 0) stage = 0;
+    if (ignoreBoost === "negative" && stage < 0) stage = 0;
+    let v = c.stats[key] * this.stageMult(stage);
+    const terrain = this.terrain && this.data.terrains.get(this.terrain.id);
+    for (const sm of terrain?.statModifiers ?? []) {
+      if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
+    }
+    const held = c.item ? this.data.items.get(c.item)?.held : undefined;
+    v *= held?.statMultipliers?.[key] ?? 1;
+    return v;
+  }
+
+  speed(c: BattleCreature): number {
+    let v = this.stat(c, "spe");
+    if (c.status === "par") v *= 0.5;
+    for (const [id] of this.ownSide(c).conditions) v *= this.data.sideConditions.get(id)?.speedMultiplier ?? 1;
+    return Math.floor(v);
+  }
+
+  isGrounded(c: BattleCreature) {
+    for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
+  }
+  get trickRoom() {
+    for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.reverseSpeedOrder) return true;
+    return false;
+  }
+
+  /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
+  effectiveness(moveType: string, target: BattleCreature): number {
+    const row = this.data.typechart.chart[moveType] ?? {};
+    let m = 1;
+    for (const t of target.types) {
+      let e = row[t] ?? 1;
+      if (e === 0) {
+        for (const [id] of this.pseudo) {
+          if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
+        }
+      }
+      m *= e;
+    }
+    return m;
+  }
+
+  // ------------------------------------------------------------------ damage
+  /** Core damage formula. Pure with respect to battle state (no RNG); all randomness is in ctx. */
+  computeDamage(user: BattleCreature, target: BattleCreature, move: MoveDef, ctx: DamageContext): { damage: number; eff: number } {
+    const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target);
+    if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
+    const phys = move.category === "physical";
+    const atkKey = phys ? "atk" : "spa";
+    const defKey = phys ? "def" : "spd";
+    const A = this.stat(user, atkKey, ctx.crit ? "negative" : "none");
+    const D = this.stat(target, defKey, ctx.crit ? "positive" : "none");
+    let dmg = Math.floor(Math.floor((Math.floor((2 * user.ref.level) / 5 + 2) * ctx.power * A) / D) / 50) + 2;
+
+    if (ctx.spread) dmg = Math.floor(dmg * 0.75);
+    if (this.weather) dmg = Math.floor(dmg * (this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1));
+    if (this.terrain) dmg = Math.floor(dmg * (this.data.terrains.get(this.terrain.id)?.typeMultipliers[ctx.moveType] ?? 1));
+    if (ctx.crit) dmg = Math.floor(dmg * 1.5);
+    dmg = Math.floor((dmg * (85 + ctx.roll)) / 100);
+
+    if (user.types.includes(ctx.moveType)) {
+      const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
+      dmg = Math.floor(dmg * (this.format === "singles" && singlesStab ? singlesStab : 1.5));
+    }
+    dmg = Math.floor(dmg * eff);
+    if (phys && user.status === "brn") dmg = Math.floor(dmg * 0.5);
+
+    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
+    if (held?.damageMultiplier) dmg = Math.floor(dmg * held.damageMultiplier);
+    if (held?.typeBoost && held.typeBoost.type === ctx.moveType) dmg = Math.floor(dmg * held.typeBoost.multiplier);
+    if (user.hooks.onModifyDamage?.damageMultiplier) dmg = Math.floor(dmg * user.hooks.onModifyDamage.damageMultiplier);
+    if (!ctx.crit) {
+      for (const [id] of this.ownSide(target).conditions) {
+        const red = this.data.sideConditions.get(id)?.damageReduction;
+        if (red && red.category === move.category) dmg = Math.floor(dmg * red.multiplier);
+      }
+    }
+    return { damage: Math.max(1, dmg), eff };
+  }
+
+  /** Works out the move's final type/power after ability and field transforms. */
+  resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
+    let type = move.type;
+    let powerMult = 1;
+    let ignoreTypeChart = false;
+    const mt = user.hooks.onModifyMoveType;
+    if (mt && (!mt.fromTypes || mt.fromTypes.includes(type))) {
+      type = mt.toType;
+      powerMult *= mt.powerMultiplier ?? 1;
+      ignoreTypeChart = !!mt.ignoreTypeChart;
+    }
+    const terrain = this.terrain && this.data.terrains.get(this.terrain.id);
+    for (const tr of terrain?.moveTransforms ?? []) {
+      if ((tr.moveId && tr.moveId === move.id) || (!tr.moveId && tr.fromType === type)) {
+        type = tr.toType;
+        powerMult *= tr.powerMultiplier ?? 1;
+      }
+    }
+    return { type, powerMult, ignoreTypeChart };
+  }
+
+  /** Applies damage through boss shields and sash-like items. Returns HP actually removed. */
+  applyDamage(target: BattleCreature, amount: number): number {
+    if (amount <= 0 || target.fainted) return 0;
+    const held = target.item ? this.data.items.get(target.item) : undefined;
+    if (amount >= target.hp && target.shields > 0) {
+      const removed = target.hp;
+      target.shields--;
+      target.hp = target.maxHp;
+      this.msg(`${target.name}'s shield shattered! (${target.shields} left)`);
+      const def = target.shieldDef;
+      if (def?.clearStatusOnBreak) { target.status = null; target.volatiles.clear(); }
+      if (def?.onBreakStats) this.boost(target, def.onBreakStats);
+      return removed;
+    }
+    if (amount >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
+      target.hp = 1;
+      target.item = null;
+      this.msg(`${target.name} hung on using its ${held.name}!`);
+      return target.maxHp - 1;
+    }
+    const before = target.hp;
+    target.hp = target.hp - amount;
+    const dealt = before - target.hp;
+    if (target.fainted) this.onFaint(target);
+    else this.checkThreshold(target);
+    return dealt;
+  }
+
+  heal(c: BattleCreature, amount: number) {
+    if (c.fainted) return;
+    c.hp = c.hp + Math.max(1, Math.floor(amount));
+    this.checkThreshold(c);
+  }
+
+  checkThreshold(c: BattleCreature) {
+    const th = c.hooks.onHpThreshold;
+    if (!th || c.fainted || c.megaEvolved) return;
+    const abName = this.data.abilities.get(c.ability)?.name ?? c.ability;
+    if (th.aboveForm || th.belowForm) {
+      // two-way: the form always tracks which side of the threshold HP is on
+      const below = c.hp <= Math.floor(c.maxHp * th.threshold);
+      const key = below ? th.belowForm : th.aboveForm;
+      const id = key ? c.resolveForm(key) : null;
+      if (id && id !== c.formId) {
+        c.changeForm(id, false);
+        this.msg(`[${abName}] ${c.name} changed into ${c.species.name}!`);
+      }
+      return;
+    }
+    if (th.once !== false && c.thresholdFired) return;
+    if (c.hp <= Math.floor(c.maxHp * th.threshold)) {
+      c.thresholdFired = true;
+      const target = th.formChange ? c.resolveForm(th.formChange) : null;
+      if (target && target !== c.formId) {
+        c.changeForm(target, false);
+        this.msg(`[${abName}] ${c.name} transformed into ${c.species.name}!`);
+      }
+      if (th.stats) this.boost(c, th.stats);
+    }
+  }
+
+  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>) {
+    for (const [k, v] of Object.entries(stats) as [BoostKey, number][]) {
+      const before = c.boosts[k];
+      c.boosts[k] = Math.max(-6, Math.min(6, before + v));
+      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${k} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 1 ? " sharply" : ""}!`);
+    }
+  }
+
+  onFaint(c: BattleCreature) {
+    this.msg(`${c.name} fainted!`);
+    c.status = null;
+    if (c.side === 1) this.awardExp(c);
+  }
+
+  awardExp(defeated: BattleCreature) {
+    const base = defeated.baseExp;
+    const amount = Math.floor((base * defeated.ref.level) / 7 * (this.opts.wild ? 1 : 1.5));
+    for (const c of this.sides[0].active) {
+      if (!c || c.fainted) continue;
+      const r = gainExp(this.data, c.ref, amount, this.levelCap);
+      if (r.levelsGained > 0) {
+        c.stats = calcStats(this.data, c.ref, c.formId);
+        this.msg(`${c.name} grew to level ${c.ref.level}!`);
+      }
+      r.learned.forEach((m) => this.msg(`${c.name} learned ${this.data.getMove(m).name}!`));
+    }
+  }
+
+  // ------------------------------------------------------------------ entry / switching
+  onEntry(c: BattleCreature) {
+    c.isActive = true;
+    const side = this.ownSide(c);
+    for (const [hz, layers] of side.hazards) {
+      const def = this.data.hazards.get(hz);
+      if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
+      let pct = 0;
+      if (def.kind === "typeScaled") pct = (def.basePercent ?? 0) * this.effectiveness(def.type ?? "", c);
+      else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+      const dmg = Math.floor(c.maxHp * pct);
+      if (dmg > 0) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg); }
+      if (c.fainted) return;
+    }
+    this.checkThreshold(c); // two-way HP forms settle on entry
+    const si = c.hooks.onSwitchIn;
+    if (si) {
+      const turns = si.turns;
+      if (si.setWeather) this.setWeather(si.setWeather, turns);
+      if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
+      if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
+      if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats);
+    }
+  }
+
+  doSwitch(side: Side, slot: number, partyIndex: number) {
+    const incoming = side.party[partyIndex];
+    if (!incoming || incoming.fainted || incoming.isActive) return;
+    const out = side.active[slot];
+    if (out) { out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
+    side.active[slot] = incoming;
+    this.msg(`${incoming.name} was sent out!`);
+    this.onEntry(incoming);
+  }
+
+  setWeather(id: Id, turns?: number) {
+    const def = this.data.weather.get(id);
+    if (!def) return;
+    this.weather = { id, turns: turns ?? def.defaultTurns };
+    this.msg(`${def.name} began.`);
+  }
+  setTerrain(id: Id, turns?: number) {
+    const def = this.data.terrains.get(id);
+    if (!def) return;
+    this.terrain = { id, turns: turns ?? (def.defaultTurns || -1) };
+    this.msg(`${def.name} spread across the battlefield.`);
+  }
+  /** Pseudo-weathers toggle: using one while active ends it (room-style). */
+  setPseudo(id: Id, turns: number | undefined, toggle = true, allowRefresh = true) {
+    const def = this.data.pseudo.get(id);
+    if (!def) return;
+    if (toggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
+    if (!allowRefresh && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
+    this.pseudo.set(id, turns ?? def.defaultTurns);
+    this.msg(`${def.name} took effect.`);
+  }
+
+  // ------------------------------------------------------------------ actions
+  validMoves(c: BattleCreature): number[] {
+    return c.ref.moves.map((_, i) => i).filter((i) => this.canUseMove(c, i).ok);
+  }
+  canUseMove(c: BattleCreature, i: number): { ok: boolean; reason?: string } {
+    const slot = c.ref.moves[i];
+    if (!slot) return { ok: false, reason: "no move" };
+    if (slot.pp <= 0) return { ok: false, reason: "no PP" };
+    const mv = this.data.getMove(slot.id);
+    if (c.volatiles.has("taunt") && mv.category === "status") return { ok: false, reason: "taunted" };
+    if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
+    for (const [id] of this.pseudo) {
+      if (this.data.pseudo.get(id)?.disabledFlags?.some((f) => mv.flags.includes(f))) return { ok: false, reason: "disabled by field" };
+    }
+    return { ok: true };
+  }
+
+  canMega(c: BattleCreature): Id | null {
+    if (c.megaEvolved || this.ownSide(c).megaUsed || !c.item) return null;
+    const ms = this.data.items.get(c.item)?.megaStone;
+    if (!ms) return null;
+    // a creature in a stance/threshold form can still mega evolve from its base species
+    const base = String(ms.baseForm);
+    return base === c.formId || base === c.ref.speciesId ? String(ms.megaForm) : null;
+  }
+  megaEvolve(c: BattleCreature) {
+    const form = this.canMega(c);
+    if (!form) return false;
+    c.changeForm(form, true);
+    c.megaEvolved = true;
+    this.ownSide(c).megaUsed = true;
+    this.msg(`${c.name} mega evolved into ${c.species.name}!`);
+    return true;
+  }
+  canZ(c: BattleCreature, move: MoveDef) {
+    if (this.ownSide(c).zUsed || !c.item || move.category === "status") return false;
+    const z = this.data.items.get(c.item)?.zCrystal;
+    return !!z && z.type === move.type;
+  }
+
+  /**
+   * Runs one full turn. `actions[side]` lists one action per active slot.
+   * Fainted foes are replaced automatically by the AI side; check `pendingReplacements()` for side 0.
+   */
+  runTurn(actions0: Action[], actions1: Action[]) {
+    if (this.ended) return;
+    this.turn++;
+    this.msg(`--- Turn ${this.turn} ---`);
+    type Q = { a: Action; c: BattleCreature; side: Side; prio: number; spe: number; tie: number };
+    const queue: Q[] = [];
+    const all = [[0, actions0], [1, actions1]] as const;
+
+    // Mega evolution happens before anything else, so speed order uses the new form.
+    for (const [sid, acts] of all) {
+      for (const a of acts) {
+        const c = this.sides[sid].active[a.slot];
+        if (a.kind === "move" && a.mega && c && !c.fainted) this.megaEvolve(c);
+      }
+    }
+    for (const [sid, acts] of all) {
+      for (const a of acts) {
+        const side = this.sides[sid];
+        const c = side.active[a.slot];
+        if (!c || c.fainted) continue;
+        let prio = 0;
+        if (a.kind === "switch" || a.kind === "run") prio = 7;
+        else if (a.kind === "item" || a.kind === "capture") prio = 6;
+        else prio = this.moveFor(c, a).priority;
+        queue.push({ a, c, side, prio, spe: this.speed(c), tie: this.rng.next() });
+      }
+    }
+    const tr = this.trickRoom;
+    queue.sort((x, y) => y.prio - x.prio || (tr && x.prio < 6 ? x.spe - y.spe : y.spe - x.spe) || x.tie - y.tie);
+
+    for (const q of queue) {
+      if (this.ended) break;
+      const { a, c, side } = q;
+      if (c.fainted || side.active[a.slot] !== c) continue;
+      switch (a.kind) {
+        case "switch": this.doSwitch(side, a.slot, a.partyIndex); break;
+        case "item": this.useItem(side, a.itemId, a.partyIndex); break;
+        case "capture": this.tryCapture(c, a.itemId); break;
+        case "run": this.tryRun(c); break;
+        case "move": this.useMove(c, a); break;
+      }
+      this.checkEnd();
+    }
+    if (!this.ended) this.endOfTurn();
+    this.checkEnd();
+    if (!this.ended) this.autoReplace(1);
+  }
+
+  get fallbackMove(): MoveDef { return this.data.moves.get("__fallback") ?? FALLBACK_MOVE; }
+  moveFor(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
+    if (!this.canUseMove(c, a.moveIndex).ok && this.validMoves(c).length === 0) return this.fallbackMove;
+    const slot = c.ref.moves[a.moveIndex];
+    return slot ? this.data.getMove(slot.id) : this.fallbackMove;
+  }
+
+  /**
+   * Doubles redirection: a foe with the "redirect" volatile, or an onRedirect ability matching the
+   * move's type, draws in single-target moves aimed at its side. Moves flagged "snipe" ignore it.
+   */
+  redirect(user: BattleCreature, move: MoveDef, moveType: string, target: BattleCreature): BattleCreature {
+    if (this.format !== "doubles" || target.side === user.side || move.flags.includes("snipe")) return target;
+    const foes = this.foeSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
+    const to = foes.find((f) => f.volatiles.has("redirect"))
+      ?? foes.find((f) => { const r = f.hooks.onRedirect; return !!r && (!r.types || r.types.includes(moveType)); });
+    if (to && to !== target) { this.msg(`${to.name} drew in the attack!`); return to; }
+    return target;
+  }
+
+  resolveTargets(user: BattleCreature, move: MoveDef, chosen?: SlotRef, moveType = move.type): BattleCreature[] {
+    const single = (t: BattleCreature | undefined): BattleCreature[] => (t ? [this.redirect(user, move, moveType, t)] : []);
+    const foes = this.foeSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
+    const ally = this.allyOf(user);
+    switch (move.target) {
+      case "self": return [user];
+      case "ally": return ally ? [ally] : [];
+      case "allAdjacentFoes": return foes;
+      case "allAdjacent": return ally ? [...foes, ally] : foes;
+      case "allySide": case "foeSide": case "field": return [];
+      case "normal": case "any": default: {
+        if (chosen) {
+          const t = this.sides[chosen.side].active[chosen.slot];
+          if (t && !t.fainted && t !== user) return single(t);
+          if (chosen.side === user.side) return ally ? [ally] : single(foes[0]); // ally fainted -> no redirect to self
+        }
+        return single(foes[0]);
+      }
+    }
+  }
+
+  /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
+  private canAct(c: BattleCreature, move: MoveDef): boolean {
+    if (c.volatiles.has("flinch")) { this.msg(`${c.name} flinched!`); return false; }
+    if (c.status === "slp") {
+      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); return false; }
+      c.status = null; this.msg(`${c.name} woke up!`);
+    }
+    if (c.status === "frz") {
+      if (chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
+      else { this.msg(`${c.name} is frozen solid!`); return false; }
+    }
+    if (c.status === "par" && chance(this.rng, 0.25)) { this.msg(`${c.name} is paralyzed! It can't move!`); return false; }
+    if (c.volatiles.has("infatuation") && chance(this.rng, 0.5)) { this.msg(`${c.name} is immobilized by love!`); return false; }
+    if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
+    if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
+    return true;
+  }
+
+  useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    let move = this.moveFor(user, a);
+    if (!this.canAct(user, move)) return;
+
+    // onBeforeMove: stance changes and automatic mega evolution
+    const bm = user.hooks.onBeforeMove;
+    if (bm?.autoMega) this.megaEvolve(user);
+    if (bm?.stance) {
+      const { offensiveForm, defensiveForm, defensiveFlag } = bm.stance;
+      const goDefensive = move.category === "status" && (!defensiveFlag || move.flags.includes(defensiveFlag));
+      const wantKey = move.category !== "status" ? offensiveForm : goDefensive ? defensiveForm : null;
+      const want = wantKey ? user.resolveForm(wantKey) : null;
+      if (!user.megaEvolved && want && want !== user.formId) {
+        user.changeForm(want, false);
+        this.msg(`${user.name} changed to ${user.species.name}!`);
+      }
+    }
+
+    const slot = user.ref.moves[a.moveIndex];
+    if (move.id !== this.fallbackMove.id && slot) slot.pp = Math.max(0, slot.pp - 1);
+    user.lastMoveId = move.id;
+
+    // Z-crystal: single-use power-up, consumes the crystal
+    let zPower: number | null = null;
+    if (a.z && this.canZ(user, move)) {
+      const z = this.data.items.get(user.item!)!.zCrystal!;
+      zPower = z.powerTable.find(([max]) => move.power <= max)?.[1] ?? z.powerTable[z.powerTable.length - 1][1];
+      this.ownSide(user).zUsed = true;
+      this.msg(`${user.name} unleashed its full power with the ${this.data.getItem(user.item!).name}!`);
+      user.item = null;
+      user.ref.item = null;
+    }
+    this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
+
+    const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    const targets = this.resolveTargets(user, move, a.target, type);
+    if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
+    if (targets.length === 0) { this.msg("But there was no target..."); return; }
+
+    const spread = this.format === "doubles" && targets.length > 1;
+    let totalDealt = 0;
+    const onceDone = new Set<string>();
+
+    const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
+      if (this.abilityImmune(target, move, type)) return;
+      // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
+      const mh = zPower ? null : move.multiHit;
+      if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
+        this.msg(`${user.name}'s attack missed ${target.name}!`); return;
+      }
+      // onTryHit: elemental absorb + reflect
+      const th = target.hooks.onTryHit;
+      if (th && th.absorbType === type) {
+        const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? move.power) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
+        const abName = this.data.abilities.get(target.ability)?.name;
+        this.msg(`[${abName}] ${target.name} absorbed the attack!`);
+        if (th.healPercent) this.heal(target, target.maxHp * frac(th.healPercent));
+        if (th.stats) this.boost(target, th.stats);
+        if (th.reflectPercent) {
+          const refl = Math.floor(preview * frac(th.reflectPercent));
+          if (refl > 0) { this.msg(`${user.name} was hit by the reflected energy!`); this.applyDamage(user, refl); }
+        }
+        return;
+      }
+      const hits = this.rollHits(mh);
+      let landed = 0;
+      for (let i = 0; i < hits.count; i++) {
+        if (target.fainted || user.fainted) break;
+        if (hits.perHit && i > 0) {
+          const hitNo = i + 1;
+          if (hitNo > (mh!.min ?? 1)) { // hits 2..min land automatically once the first one connects
+            const decaySteps = Math.max(0, hitNo - (mh!.accuracyDecayStartHit ?? 2) + 1);
+            const acc = move.accuracy === null ? null : move.accuracy - (mh!.accuracyDecayPerHit ?? 0) * decaySteps;
+            if (!this.accuracyCheck(user, target, acc)) break;
+          }
+        } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
+          this.msg(`${user.name}'s attack missed ${target.name}!`); break;
+        }
+        const basePower = (zPower ?? move.power) + (mh?.powerRampPerHit ?? 0) * i;
+        const power = Math.floor(basePower * powerMult * powerScale);
+        const crit = this.rollCrit(move.critRate);
+        const roll = randInt(this.rng, 0, 15);
+        const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
+        if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
+        if (crit) this.msg("A critical hit!");
+        if (i === 0 && eff > 1) this.msg("It's super effective!");
+        if (i === 0 && eff < 1) this.msg("It's not very effective...");
+        const dealt = this.applyDamage(target, damage);
+        totalDealt += dealt;
+        landed++;
+        this.afterDamagingHit(user, target, move);
+      }
+      if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
+      if (landed > 0 && !isSplash) this.applyEffects(user, move, [target], onceDone, totalDealt);
+    };
+
+    for (const t of targets) hitTarget(t, 1, false);
+
+    // Doubles splash: single-target hits also strike the target's ally at reduced power
+    const splash = user.hooks.onModifyDamage?.doublesSplash;
+    if (splash && this.format === "doubles" && (move.target === "normal" || move.target === "any") && targets[0]) {
+      const partner = this.ownSide(targets[0]).active.find((x) => x && x !== targets[0] && !x.fainted && x !== user);
+      if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); hitTarget(partner, splash.powerMultiplier, true); }
+    }
+
+    // Held item recoil (life-orb style)
+    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
+    if (held?.recoilPercent && totalDealt > 0 && !user.fainted) {
+      this.applyDamage(user, Math.floor(user.maxHp * held.recoilPercent));
+    }
+  }
+
+  rollHits(mh: MoveDef["multiHit"] | null | undefined): { count: number; perHit: boolean } {
+    if (!mh) return { count: 1, perHit: false };
+    if (mh.perHitAccuracy) return { count: mh.max ?? mh.hits ?? 1, perHit: true };
+    if (mh.hits) return { count: mh.hits, perHit: false };
+    return { count: randInt(this.rng, mh.min ?? 2, mh.max ?? 5), perHit: false };
+  }
+
+  rollCrit(stage: number): boolean {
+    const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
+    return chance(this.rng, p);
+  }
+
+  accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null): boolean {
+    if (accuracy === null) return true;
+    let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
+    for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
+    return this.rng.next() * 100 < acc;
+  }
+
+  afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef) {
+    const dh = target.hooks.onDamagingHit;
+    if (!dh) return;
+    if (dh.stats && !target.fainted) this.boost(target, dh.stats);
+    if (dh.contactStacks && move.flags.includes("contact") && !user.fainted) {
+      const cs = dh.contactStacks;
+      target.contactStacks = Math.min(cs.max, target.contactStacks + 1);
+      const pct = cs.recoilSteps?.length
+        ? frac(cs.recoilSteps[Math.min(target.contactStacks, cs.recoilSteps.length) - 1])
+        : frac(cs.recoilPercentPerStack) * target.contactStacks;
+      const dmg = Math.floor(user.maxHp * pct);
+      this.msg(`${user.name} was hurt by ${target.name}'s barbs (x${target.contactStacks})!`);
+      this.applyDamage(user, dmg);
+    }
+  }
+
+  /** Ability-based immunity by move flag or type. Logs, applies any boost, and returns true if blocked. */
+  abilityImmune(target: BattleCreature, move: MoveDef, moveType: string): boolean {
+    const im = target.hooks.onImmunity;
+    if (!im) return false;
+    const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType);
+    if (!blocked) return false;
+    this.msg(`[${this.data.abilities.get(target.ability)?.name}] It doesn't affect ${target.name}...`);
+    if (im.stats) this.boost(target, im.stats);
+    return true;
+  }
+
+  applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
+    const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
+    if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
+    if (needsTarget) targets = targets.filter((t) => t === user || !this.abilityImmune(t, move, moveType));
+    if (needsTarget && targets.length === 0) return;
+    const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy)) : targets;
+    if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
+    this.applyEffects(user, move, hit, new Set(), 0);
+  }
+
+  applyEffects(user: BattleCreature, move: MoveDef, targets: BattleCreature[], once: Set<string>, damageDealt: number) {
+    for (const [i, e] of (move.onHitEffects ?? []).entries()) {
+      const key = `${i}`;
+      const roll = (p?: number) => p === undefined || chance(this.rng, p / 100);
+      switch (e.type) {
+        case "stat":
+          if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
+          else for (const t of targets) if (!t.fainted && roll(e.chance)) this.boost(t, e.stats);
+          break;
+        case "status":
+          for (const t of targets) if (!t.fainted && roll(e.chance)) this.inflictStatus(t, e.status);
+          break;
+        case "volatile":
+          for (const t of targets) {
+            if (t.fainted || !this.effectConditionMet(e.condition, user, t)) continue;
+            if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
+          }
+          break;
+        case "setHazard": {
+          if (once.has(key)) break; once.add(key);
+          const side = this.foeSide(user);
+          const def = this.data.hazards.get(e.hazard)!;
+          const cur = side.hazards.get(e.hazard) ?? 0;
+          if (cur >= def.maxLayers) { this.msg(`${def.name} can't be stacked any higher.`); break; }
+          side.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1)));
+          this.msg(`${def.name} scattered around the opposing side!`);
+          break;
+        }
+        case "setWeather": if (!once.has(key)) { once.add(key); this.setWeather(e.weather, e.turns); } break;
+        case "setTerrain": if (!once.has(key)) { once.add(key); this.setTerrain(e.terrain, e.turns); } break;
+        case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns); } break;
+        case "setSideCondition": {
+          if (once.has(key)) break; once.add(key);
+          const def = this.data.sideConditions.get(e.condition)!;
+          const side = this.ownSide(user);
+          if (side.conditions.has(e.condition)) { this.msg("But it failed!"); break; }
+          side.conditions.set(e.condition, e.turns ?? def.defaultTurns);
+          this.msg(`${def.name} blew in behind ${user.name}'s team!`);
+          if ((def.speedMultiplier ?? 1) > 1) {
+            for (const c of side.active) if (c && !c.fainted && c.hooks.onAllyTailwind) this.boost(c, c.hooks.onAllyTailwind.stats);
+          }
+          break;
+        }
+        case "heal": if (!once.has(key)) { once.add(key); this.heal(user, user.maxHp * e.percent); } break;
+        case "recoil": if (!once.has(key) && damageDealt > 0) { once.add(key); this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, Math.floor(damageDealt * e.percentOfDamage))); } break;
+        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, damageDealt * e.percentOfDamage); } break;
+      }
+    }
+  }
+
+  inflictStatus(t: BattleCreature, s: MajorStatus) {
+    if (t.status || t.fainted) return;
+    t.status = s;
+    if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);
+    const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", slp: "asleep", frz: "frozen" };
+    this.msg(`${t.name} is ${names[s]}!`);
+  }
+
+  effectConditionMet(cond: string | undefined, user: BattleCreature, t: BattleCreature): boolean {
+    const g1 = user.ref.gender, g2 = t.ref.gender;
+    switch (cond) {
+      case undefined: return true;
+      case "oppositeGender": return g1 !== "N" && g2 !== "N" && g1 !== g2;
+      case "sameGender": return g1 !== "N" && g1 === g2;
+      case "targetFemale": return g2 === "F";
+      case "targetMale": return g2 === "M";
+      default: return false;
+    }
+  }
+
+  addVolatile(user: BattleCreature, t: BattleCreature, v: string, turns?: number) {
+    v = VOLATILE_ALIASES[v] ?? v;
+    if (t.volatiles.has(v)) { this.msg("But it failed!"); return; }
+    if (v === "infatuation") {
+      const g1 = user.ref.gender, g2 = t.ref.gender;
+      if (g1 === "N" || g2 === "N" || g1 === g2) { this.msg("But it failed!"); return; }
+    }
+    t.volatiles.set(v, turns ?? -1);
+    const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
+    if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
+  }
+
+  // ------------------------------------------------------------------ items / capture / run
+  useItem(side: Side, itemId: Id, partyIndex: number) {
+    const item = this.data.getItem(itemId);
+    const c = side.party[partyIndex];
+    if (!c || !item.heal) return;
+    if (c.fainted) { this.msg("It won't have any effect."); return; }
+    if (item.heal.hp) this.heal(c, item.heal.hp);
+    if (item.heal.percent) this.heal(c, c.maxHp * item.heal.percent);
+    if (item.heal.cureStatus) c.status = null;
+    this.msg(`Used ${item.name} on ${c.name}.`);
+  }
+
+  /** Simplified capture: chance = (3M - 2H) * catchRate * ballRate * statusBonus / (3M * 255). */
+  captureChance(target: BattleCreature, ballRate: number): number {
+    const cr = target.species.catchRate ?? 45;
+    const statusBonus = target.status === "slp" || target.status === "frz" ? 2.5 : target.status ? 1.5 : 1;
+    const a = ((3 * target.maxHp - 2 * target.hp) * cr * ballRate * statusBonus) / (3 * target.maxHp);
+    return Math.min(1, a / 255);
+  }
+  tryCapture(_user: BattleCreature, itemId: Id) {
+    if (!this.opts.wild) { this.msg("You can't capture another trainer's creature!"); return; }
+    const target = this.sides[1].active.find((c) => c && !c.fainted);
+    const rate = this.data.getItem(itemId).capture?.rate ?? 1;
+    if (!target) return;
+    if (this.rng.next() < this.captureChance(target, rate)) {
+      this.msg(`Caught! ${target.name.replace("Foe ", "")} joined you.`);
+      target.resetOnSwitchOut();
+      this.captured = target.ref;
+      this.ended = true; this.winner = 0;
+    } else this.msg("Oh no! It broke free!");
+  }
+  tryRun(c: BattleCreature) {
+    if (!this.opts.wild) { this.msg("There's no running from a trainer battle!"); return; }
+    const foe = this.sides[1].active.find((x) => x && !x.fainted);
+    if (!foe || this.speed(c) >= this.speed(foe) || chance(this.rng, 0.5)) {
+      this.msg("Got away safely!"); this.fled = true; this.ended = true;
+    } else this.msg("Couldn't get away!");
+  }
+
+  // ------------------------------------------------------------------ end of turn
+  endOfTurn() {
+    const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
+    const w = this.weather && this.data.weather.get(this.weather.id);
+    if (w?.endOfTurnDamagePercent) {
+      for (const c of order) {
+        if (c.fainted || w.immuneTypes?.some((t) => c.types.includes(t))) continue;
+        this.msg(`${c.name} is buffeted by the ${w.name}!`);
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)));
+      }
+    }
+    const terr = this.terrain && this.data.terrains.get(this.terrain.id);
+    for (const rule of terr?.endOfTurn ?? []) {
+      for (const c of order) {
+        if (c.fainted) continue;
+        if (rule.damagePercent && !rule.exemptTypes?.some((t) => c.types.includes(t))) {
+          this.msg(`${c.name} is hurt by the ${terr!.name}!`);
+          this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)));
+        }
+        if (rule.healPercent && rule.healTypes?.some((t) => c.types.includes(t)) && c.hp < c.maxHp) {
+          this.heal(c, c.maxHp * rule.healPercent);
+          this.msg(`${c.name} was restored by the ${terr!.name}.`);
+        }
+      }
+    }
+    for (const c of order) {
+      if (c.fainted) continue;
+      const held = c.item ? this.data.items.get(c.item) : undefined;
+      if (held?.held?.endOfTurnHealPercent && c.hp < c.maxHp) {
+        this.heal(c, c.maxHp * held.held.endOfTurnHealPercent);
+        this.msg(`${c.name} restored a little HP using its ${held.name}.`);
+      }
+      if (c.status === "brn") { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16))); }
+      if (c.status === "psn" && !c.fainted) { this.msg(`${c.name} is hurt by poison!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 8))); }
+      c.volatiles.delete("flinch");
+      for (const [v, t] of [...c.volatiles]) {
+        if (t < 0) continue;
+        if (t <= 1) { c.volatiles.delete(v); this.msg(`${c.name}'s ${v} wore off.`); }
+        else c.volatiles.set(v, t - 1);
+      }
+    }
+    const tick = (m: Map<Id, number>, nameOf: (id: Id) => string) => {
+      for (const [id, t] of [...m]) {
+        if (t < 0) continue;
+        if (t <= 1) { m.delete(id); this.msg(`${nameOf(id)} ended.`); } else m.set(id, t - 1);
+      }
+    };
+    tick(this.pseudo, (id) => this.data.pseudo.get(id)?.name ?? id);
+    for (const s of this.sides) tick(s.conditions, (id) => this.data.sideConditions.get(id)?.name ?? id);
+    if (this.weather && this.weather.turns > 0) {
+      if (--this.weather.turns === 0) { this.msg(`${w?.name ?? "The weather"} subsided.`); this.weather = null; }
+    }
+    if (this.terrain && this.terrain.turns > 0) {
+      if (--this.terrain.turns === 0) { this.msg(`${terr?.name ?? "The field"} faded.`); this.terrain = null; }
+    }
+  }
+
+  // ------------------------------------------------------------------ fainting / end
+  checkEnd() {
+    if (this.ended) return;
+    const out0 = this.sides[0].party.every((c) => c.fainted);
+    const out1 = this.sides[1].party.every((c) => c.fainted);
+    if (out0 || out1) {
+      this.ended = true;
+      this.winner = out1 && !out0 ? 0 : out0 && !out1 ? 1 : (this.sides[1].party.some((c) => c.fainted) ? 0 : 1);
+      this.msg(this.winner === 0 ? "You won the battle!" : "You were defeated...");
+    }
+  }
+
+  /** Active slots on `side` that hold a fainted creature while a healthy bench creature exists. */
+  pendingReplacements(side: SideId): number[] {
+    const s = this.sides[side];
+    const bench = s.party.filter((c) => !c.fainted && !s.active.includes(c));
+    const slots: number[] = [];
+    s.active.forEach((c, i) => { if ((!c || c.fainted) && slots.length < bench.length) slots.push(i); });
+    return slots;
+  }
+  benchFor(side: SideId): number[] {
+    const s = this.sides[side];
+    return s.party.map((c, i) => i).filter((i) => !s.party[i].fainted && !s.active.includes(s.party[i]));
+  }
+  replace(side: SideId, slot: number, partyIndex: number) {
+    const s = this.sides[side];
+    const c = s.party[partyIndex];
+    if (!c || c.fainted || s.active.includes(c)) throw new Error("Invalid replacement");
+    const old = s.active[slot];
+    if (old) old.resetOnSwitchOut();
+    s.active[slot] = c;
+    this.msg(`${c.name} was sent out!`);
+    this.onEntry(c);
+    this.checkEnd();
+  }
+  autoReplace(side: SideId) {
+    for (const slot of this.pendingReplacements(side)) {
+      const bench = this.benchFor(side);
+      if (bench.length) this.replace(side, slot, bench[0]);
+    }
+  }
+}
+
+export type { MoveEffect };

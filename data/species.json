@@ -1,0 +1,1331 @@
+[
+  {
+    "id": "1",
+    "name": "Emberkit",
+    "types": [
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 60,
+      "def": 45,
+      "spa": 70,
+      "spd": 50,
+      "spe": 65
+    },
+    "abilities": [
+      "steady",
+      "veil-breaker"
+    ],
+    "genderRatio": 0.875,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 1,
+        "move": "1"
+      },
+      {
+        "level": 6,
+        "move": "16"
+      },
+      {
+        "level": 10,
+        "move": "4"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "2",
+    "name": "Rillfin",
+    "types": [
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 55,
+      "def": 50,
+      "spa": 65,
+      "spd": 60,
+      "spe": 60
+    },
+    "abilities": [
+      "rain-call",
+      "ascend-instinct"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 1,
+        "move": "2"
+      },
+      {
+        "level": 8,
+        "move": "14"
+      },
+      {
+        "level": 12,
+        "move": "10"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "2-mega"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "2-mega",
+    "name": "Rillfin Mega",
+    "types": [
+      "Water",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 75,
+      "def": 60,
+      "spa": 95,
+      "spd": 70,
+      "spe": 80
+    },
+    "abilities": [
+      "splash-zone"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "2"
+  },
+  {
+    "id": "3",
+    "name": "Sproutle",
+    "types": [
+      "Grass"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 60,
+      "def": 60,
+      "spa": 50,
+      "spd": 55,
+      "spe": 45
+    },
+    "abilities": [
+      "thorn-counter",
+      "mirror-bloom"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "3"
+      },
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 7,
+        "move": "6"
+      },
+      {
+        "level": 11,
+        "move": "11"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "3-warden-boss"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "3-warden-boss",
+    "name": "Sproutle Warden",
+    "types": [
+      "Grass",
+      "Stone"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 80,
+      "def": 85,
+      "spa": 60,
+      "spd": 80,
+      "spe": 40
+    },
+    "abilities": [
+      "thorn-counter"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "3"
+      },
+      {
+        "level": 1,
+        "move": "6"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 150,
+    "baseSpecies": "3"
+  },
+  {
+    "id": "4",
+    "name": "Pebblor",
+    "types": [
+      "Stone",
+      "Earth"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 70,
+      "def": 90,
+      "spa": 30,
+      "spd": 50,
+      "spe": 30
+    },
+    "abilities": [
+      "fracture-shift"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "5"
+      },
+      {
+        "level": 1,
+        "move": "6"
+      },
+      {
+        "level": 9,
+        "move": "4"
+      },
+      {
+        "level": 13,
+        "move": "18"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "4-shattered"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "4-shattered",
+    "name": "Pebblor Shattered",
+    "types": [
+      "Stone",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 110,
+      "def": 45,
+      "spa": 30,
+      "spd": 40,
+      "spe": 85
+    },
+    "abilities": [
+      "fracture-shift"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "4"
+  },
+  {
+    "id": "5",
+    "name": "Galewing",
+    "types": [
+      "Normal",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 40,
+      "def": 100,
+      "spa": 40,
+      "spd": 90,
+      "spe": 60
+    },
+    "abilities": [
+      "dual-stance"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "16"
+      },
+      {
+        "level": 1,
+        "move": "15"
+      },
+      {
+        "level": 8,
+        "move": "17"
+      },
+      {
+        "level": 12,
+        "move": "10"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "5-blade"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "5-blade",
+    "name": "Galewing Blade",
+    "types": [
+      "Normal",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 100,
+      "def": 40,
+      "spa": 90,
+      "spd": 40,
+      "spe": 60
+    },
+    "abilities": [
+      "dual-stance"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "5"
+  },
+  {
+    "id": "81-ashveil",
+    "name": "Ashveil Magnemite",
+    "types": [
+      "Steel",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 25,
+      "atk": 35,
+      "def": 70,
+      "spa": 95,
+      "spd": 55,
+      "spe": 45
+    },
+    "abilities": [
+      "turbine",
+      "flash-fire"
+    ],
+    "hiddenAbility": "conductor",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "82-ashveil",
+        "method": "level",
+        "level": 30
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 81
+  },
+  {
+    "id": "82-ashveil",
+    "name": "Ashveil Magneton",
+    "types": [
+      "Steel",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 60,
+      "def": 95,
+      "spa": 120,
+      "spd": 70,
+      "spe": 70
+    },
+    "abilities": [
+      "turbine",
+      "flash-fire"
+    ],
+    "hiddenAbility": "conductor",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "462-ashveil",
+        "method": "item",
+        "item": "thunder-stone"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 82
+  },
+  {
+    "id": "462-ashveil",
+    "name": "Magnemass",
+    "types": [
+      "Steel",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 70,
+      "def": 115,
+      "spa": 130,
+      "spd": 90,
+      "spe": 60
+    },
+    "abilities": [
+      "turbine",
+      "flash-fire"
+    ],
+    "hiddenAbility": "conductor",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 462
+  },
+  {
+    "id": "406-ashveil",
+    "name": "Ashveil Budew",
+    "types": [
+      "Electric",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 30,
+      "def": 35,
+      "spa": 50,
+      "spd": 70,
+      "spe": 55
+    },
+    "abilities": [
+      "sniper",
+      "illuminate"
+    ],
+    "hiddenAbility": "current-flux",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "315-ashveil",
+        "method": "happiness",
+        "happiness": 220
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 406
+  },
+  {
+    "id": "315-ashveil",
+    "name": "Ashveil Roselia",
+    "types": [
+      "Electric",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 60,
+      "def": 45,
+      "spa": 100,
+      "spd": 80,
+      "spe": 65
+    },
+    "abilities": [
+      "sniper",
+      "illuminate"
+    ],
+    "hiddenAbility": "current-flux",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "407-ashveil",
+        "onEvolveMove": "voltaic-snipe",
+        "method": "item",
+        "item": "shiny-stone"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 315
+  },
+  {
+    "id": "407-ashveil",
+    "name": "Ashveil Roserade",
+    "types": [
+      "Electric",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 70,
+      "def": 65,
+      "spa": 125,
+      "spd": 105,
+      "spe": 90
+    },
+    "abilities": [
+      "sniper",
+      "illuminate"
+    ],
+    "hiddenAbility": "current-flux",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "voltaic-snipe"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 407
+  },
+  {
+    "id": "524-ashveil-1",
+    "name": "Ashveil Roggenrola (Singularity)",
+    "types": [
+      "Dark",
+      "Psychic"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 75,
+      "def": 85,
+      "spa": 25,
+      "spd": 25,
+      "spe": 15
+    },
+    "abilities": [
+      "solid-rock",
+      "gravitic-pull"
+    ],
+    "hiddenAbility": "shadow-shield",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "525-ashveil-1",
+        "method": "level",
+        "level": 25
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 524
+  },
+  {
+    "id": "525-ashveil-1",
+    "name": "Ashveil Boldore (Singularity)",
+    "types": [
+      "Dark",
+      "Psychic"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 105,
+      "def": 105,
+      "spa": 50,
+      "spd": 40,
+      "spe": 20
+    },
+    "abilities": [
+      "solid-rock",
+      "gravitic-pull"
+    ],
+    "hiddenAbility": "shadow-shield",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "526-ashveil-1",
+        "method": "item",
+        "item": "linking-cord"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 525
+  },
+  {
+    "id": "526-ashveil-1",
+    "name": "Ashveil Gigalith (Singularity)",
+    "types": [
+      "Dark",
+      "Psychic"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 135,
+      "def": 130,
+      "spa": 60,
+      "spd": 80,
+      "spe": 25
+    },
+    "abilities": [
+      "solid-rock",
+      "gravitic-pull"
+    ],
+    "hiddenAbility": "shadow-shield",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 526
+  },
+  {
+    "id": "524-ashveil-2",
+    "name": "Ashveil Roggenrola (Cluster)",
+    "types": [
+      "Rock"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 75,
+      "def": 85,
+      "spa": 25,
+      "spd": 25,
+      "spe": 15
+    },
+    "abilities": [
+      "sturdy"
+    ],
+    "hiddenAbility": "sand-force",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "525-ashveil-2",
+        "method": "level",
+        "level": 25
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 524
+  },
+  {
+    "id": "525-ashveil-2",
+    "name": "Ashveil Boldore (Cluster)",
+    "types": [
+      "Rock",
+      "Bug"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 105,
+      "def": 105,
+      "spa": 50,
+      "spd": 40,
+      "spe": 20
+    },
+    "abilities": [
+      "sturdy"
+    ],
+    "hiddenAbility": "schooling-50",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "526-ashveil-2",
+        "method": "item",
+        "item": "linking-cord"
+      }
+    ],
+    "altForms": [
+      "525-ashveil-2-schooled",
+      "525-ashveil-2-solo"
+    ],
+    "baseDexId": 525
+  },
+  {
+    "id": "526-ashveil-2",
+    "name": "Ashveil Gigalith (Cluster)",
+    "types": [
+      "Water",
+      "Rock"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 135,
+      "def": 130,
+      "spa": 60,
+      "spd": 80,
+      "spe": 25
+    },
+    "abilities": [
+      "sharpness",
+      "water-absorb"
+    ],
+    "hiddenAbility": "amassing",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [
+      "526-ashveil-2-amassed"
+    ],
+    "baseDexId": 526
+  },
+  {
+    "id": "299-ashveil",
+    "name": "Ashveil Nosepass",
+    "types": [
+      "Rock",
+      "Electric"
+    ],
+    "baseStats": {
+      "hp": 30,
+      "atk": 45,
+      "def": 135,
+      "spa": 45,
+      "spd": 90,
+      "spe": 30
+    },
+    "abilities": [
+      "friend-guard",
+      "power-spot"
+    ],
+    "hiddenAbility": "levitate",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "476-ashveil",
+        "method": "item",
+        "item": "thunder-stone"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 299
+  },
+  {
+    "id": "476-ashveil",
+    "name": "Ashveil Probopass",
+    "types": [
+      "Rock",
+      "Electric"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 55,
+      "def": 145,
+      "spa": 75,
+      "spd": 150,
+      "spe": 40
+    },
+    "abilities": [
+      "friend-guard",
+      "power-spot"
+    ],
+    "hiddenAbility": "levitate",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 476
+  },
+  {
+    "id": "562-ashveil",
+    "name": "Ashveil Yamask",
+    "types": [
+      "Dark",
+      "Poison"
+    ],
+    "baseStats": {
+      "hp": 38,
+      "atk": 30,
+      "def": 85,
+      "spa": 55,
+      "spd": 65,
+      "spe": 30
+    },
+    "abilities": [
+      "prankster"
+    ],
+    "hiddenAbility": "prankster",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "563-enraged",
+        "method": "level_gender",
+        "level": 34,
+        "gender": "M"
+      },
+      {
+        "to": "563-sorrowful",
+        "method": "level_gender",
+        "level": 34,
+        "gender": "F"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 562
+  },
+  {
+    "id": "563-enraged",
+    "name": "Cofagrigus-Enraged (Coffin)",
+    "types": [
+      "Ghost",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 55,
+      "def": 150,
+      "spa": 40,
+      "spd": 110,
+      "spe": 60
+    },
+    "abilities": [
+      "stance-change-ashveil"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "M",
+    "genderRatio": 1,
+    "learnset": [
+      {
+        "level": 90,
+        "move": "enraged-cannon"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "563-enraged-unleashed",
+      "563-enraged-mega"
+    ],
+    "baseDexId": 563
+  },
+  {
+    "id": "563-enraged-unleashed",
+    "name": "Cofagrigus-Enraged (Unleashed)",
+    "types": [
+      "Ghost",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 135,
+      "def": 90,
+      "spa": 60,
+      "spd": 70,
+      "spe": 60
+    },
+    "abilities": [
+      "stance-change-ashveil"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "M",
+    "genderRatio": 1,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseSpecies": "563-enraged",
+    "baseDexId": 563
+  },
+  {
+    "id": "563-enraged-mega",
+    "name": "Mega Cofagrigus-Enraged (Unleashed)",
+    "types": [
+      "Ghost",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 165,
+      "def": 95,
+      "spa": 15,
+      "spd": 90,
+      "spe": 150
+    },
+    "abilities": [
+      "no-guard"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "M",
+    "genderRatio": 1,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseSpecies": "563-enraged",
+    "baseDexId": 563,
+    "requiredItem": "cofagrigite-e"
+  },
+  {
+    "id": "563-sorrowful",
+    "name": "Cofagrigus-Sorrowful (Coffin)",
+    "types": [
+      "Ghost",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 40,
+      "def": 110,
+      "spa": 55,
+      "spd": 150,
+      "spe": 60
+    },
+    "abilities": [
+      "stance-change-ashveil"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "F",
+    "genderRatio": 0,
+    "learnset": [
+      {
+        "level": 90,
+        "move": "sorrowful-cannon"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "563-sorrowful-unleashed",
+      "563-sorrowful-mega"
+    ],
+    "baseDexId": 563
+  },
+  {
+    "id": "563-sorrowful-unleashed",
+    "name": "Cofagrigus-Sorrowful (Unleashed)",
+    "types": [
+      "Ghost",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 60,
+      "def": 70,
+      "spa": 135,
+      "spd": 90,
+      "spe": 60
+    },
+    "abilities": [
+      "stance-change-ashveil"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "F",
+    "genderRatio": 0,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseSpecies": "563-sorrowful",
+    "baseDexId": 563
+  },
+  {
+    "id": "563-sorrowful-mega",
+    "name": "Mega Cofagrigus-Sorrowful (Unleashed)",
+    "types": [
+      "Ghost",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 15,
+      "def": 90,
+      "spa": 165,
+      "spd": 95,
+      "spe": 150
+    },
+    "abilities": [
+      "no-guard"
+    ],
+    "hiddenAbility": null,
+    "genderLock": "F",
+    "genderRatio": 0,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseSpecies": "563-sorrowful",
+    "baseDexId": 563,
+    "requiredItem": "cofagrigite-s"
+  },
+  {
+    "id": "41-ashveil",
+    "name": "Ashveil Zubat",
+    "types": [
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 35,
+      "spa": 30,
+      "spd": 40,
+      "spe": 55
+    },
+    "abilities": [
+      "inner-focus"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "42-ashveil",
+        "method": "level",
+        "level": 22
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 41
+  },
+  {
+    "id": "42-ashveil",
+    "name": "Ashveil Golbat",
+    "types": [
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 80,
+      "def": 70,
+      "spa": 65,
+      "spd": 75,
+      "spe": 90
+    },
+    "abilities": [
+      "inner-focus"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "169-ashveil",
+        "method": "happiness",
+        "happiness": 220
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 42
+  },
+  {
+    "id": "169-ashveil",
+    "name": "Ashveil Crobat",
+    "types": [
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 90,
+      "def": 80,
+      "spa": 70,
+      "spd": 80,
+      "spe": 130
+    },
+    "abilities": [
+      "inner-focus"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [
+      {
+        "to": "169-ashveil-evo1",
+        "method": "item",
+        "item": "water-stone"
+      },
+      {
+        "to": "169-ashveil-evo2",
+        "method": "item",
+        "item": "thunder-stone"
+      }
+    ],
+    "altForms": [],
+    "baseDexId": 169
+  },
+  {
+    "id": "169-ashveil-evo1",
+    "name": "Ashveil Crobat Evolution A",
+    "types": [
+      "Water",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 100,
+      "def": 85,
+      "spa": 80,
+      "spd": 85,
+      "spe": 135
+    },
+    "abilities": [
+      "swift-swim"
+    ],
+    "hiddenAbility": "lightning-rod",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 169
+  },
+  {
+    "id": "169-ashveil-evo2",
+    "name": "Ashveil Crobat Evolution B",
+    "types": [
+      "Water",
+      "Electric"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 80,
+      "def": 85,
+      "spa": 105,
+      "spd": 90,
+      "spe": 125
+    },
+    "abilities": [
+      "volt-absorb"
+    ],
+    "hiddenAbility": "earth-eater",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 169
+  },
+  {
+    "id": "703-ashveil",
+    "name": "Ashveil Carbink",
+    "types": [
+      "Steel",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 60,
+      "def": 140,
+      "spa": 50,
+      "spd": 140,
+      "spe": 70
+    },
+    "abilities": [
+      "clear-body",
+      "sturdy"
+    ],
+    "hiddenAbility": "filter",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "torque-screw"
+      },
+      {
+        "level": 28,
+        "move": "drill-run"
+      },
+      {
+        "level": 40,
+        "move": "play-rough"
+      },
+      {
+        "level": 50,
+        "move": "shift-gear"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 703
+  },
+  {
+    "id": "94-ashveil",
+    "name": "Ashveil Gengar",
+    "types": [
+      "Normal",
+      "Ghost"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 65,
+      "def": 50,
+      "spa": 115,
+      "spd": 90,
+      "spe": 120
+    },
+    "abilities": [
+      "cursed-body",
+      "splintered-shards"
+    ],
+    "hiddenAbility": "pixilate",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "porcelain-debris"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "94-ashveil-mega"
+    ],
+    "baseDexId": 94
+  },
+  {
+    "id": "94-ashveil-mega",
+    "name": "Mega Ashveil Gengar",
+    "types": [
+      "Normal",
+      "Ghost"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 75,
+      "def": 70,
+      "spa": 155,
+      "spd": 110,
+      "spe": 130
+    },
+    "abilities": [
+      "parental-bond"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseSpecies": "94-ashveil",
+    "baseDexId": 94,
+    "requiredItem": "gengarite-ashveil"
+  },
+  {
+    "id": "474-mega",
+    "name": "Mega Porygon-Z",
+    "types": [
+      "Normal",
+      "Electric"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 10,
+      "def": 120,
+      "spa": 180,
+      "spd": 120,
+      "spe": 120
+    },
+    "abilities": [
+      "neutralise"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 474,
+    "requiredItem": "porygonzite"
+  },
+  {
+    "id": "525-ashveil-2-schooled",
+    "name": "Ashveil Boldore (Cluster) (Schooled)",
+    "types": [
+      "Rock",
+      "Bug"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 105,
+      "def": 105,
+      "spa": 50,
+      "spd": 40,
+      "spe": 20
+    },
+    "abilities": [
+      "sturdy"
+    ],
+    "hiddenAbility": "schooling-50",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 525,
+    "baseSpecies": "525-ashveil-2",
+    "stub": true
+  },
+  {
+    "id": "525-ashveil-2-solo",
+    "name": "Ashveil Boldore (Cluster) (Solo)",
+    "types": [
+      "Rock",
+      "Bug"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 105,
+      "def": 105,
+      "spa": 50,
+      "spd": 40,
+      "spe": 20
+    },
+    "abilities": [
+      "sturdy"
+    ],
+    "hiddenAbility": "schooling-50",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 525,
+    "baseSpecies": "525-ashveil-2",
+    "stub": true
+  },
+  {
+    "id": "526-ashveil-2-amassed",
+    "name": "Ashveil Gigalith (Cluster) (Amassed)",
+    "types": [
+      "Water",
+      "Rock"
+    ],
+    "baseStats": {
+      "hp": 85,
+      "atk": 135,
+      "def": 130,
+      "spa": 60,
+      "spd": 80,
+      "spe": 25
+    },
+    "abilities": [
+      "sharpness",
+      "water-absorb"
+    ],
+    "hiddenAbility": "amassing",
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 526,
+    "baseSpecies": "526-ashveil-2",
+    "stub": true
+  }
+]

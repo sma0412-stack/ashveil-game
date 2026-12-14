@@ -1,0 +1,35 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Chapter 1: Ashfall Road",
+      "levelCap": 12,
+      "milestones": [
+        {
+          "id": "beat-rookie",
+          "description": "Defeat the hiker on Route 1",
+          "switch": "beat-rookie"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Chapter 2: The Grove",
+      "levelCap": 18,
+      "unlockSwitch": "beat-warden",
+      "milestones": [
+        {
+          "id": "beat-warden",
+          "description": "Defeat the Grove Warden",
+          "switch": "beat-warden"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Chapter 3",
+      "levelCap": 25,
+      "milestones": []
+    }
+  ]
+}

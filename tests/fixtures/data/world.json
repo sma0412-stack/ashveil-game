@@ -1,0 +1,395 @@
+{
+  "startMap": "town-1",
+  "startX": 6,
+  "startY": 6,
+  "newGame": {
+    "party": [
+      {
+        "speciesId": "1",
+        "level": 6
+      },
+      {
+        "speciesId": "2",
+        "level": 6,
+        "item": "rillfin-stone"
+      },
+      {
+        "speciesId": "4",
+        "level": 6,
+        "item": "stone-crystal"
+      }
+    ],
+    "items": {
+      "potion": 5,
+      "capture-orb": 10,
+      "keen-orb": 3
+    },
+    "money": 500
+  },
+  "maps": [
+    {
+      "id": "town-1",
+      "name": "Emberrest Town",
+      "tiles": [
+        "##############",
+        "#....T.......#",
+        "#............#",
+        "#..H....H....#",
+        "#............#",
+        "#.......F....#",
+        "#............#",
+        "#............#",
+        "#............#",
+        "######..######"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#3b3b4f"
+        },
+        ".": {
+          "color": "#8fbf6a"
+        },
+        "H": {
+          "solid": true,
+          "color": "#a0522d"
+        },
+        "T": {
+          "solid": true,
+          "color": "#2e6b30"
+        },
+        "F": {
+          "color": "#d8c35a"
+        }
+      },
+      "warps": [
+        {
+          "x": 6,
+          "y": 9,
+          "toMap": "route-1",
+          "toX": 6,
+          "toY": 1
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "toMap": "route-1",
+          "toX": 7,
+          "toY": 1
+        }
+      ],
+      "fastTravelNode": {
+        "id": "emberrest-pad",
+        "x": 8,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "id": "elder",
+          "name": "Elder Maro",
+          "x": 4,
+          "y": 4,
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Elder Maro",
+              "text": "Two factions vie for this valley."
+            },
+            {
+              "cmd": "choice",
+              "text": "Whom do you stand with?",
+              "options": [
+                {
+                  "label": "The Wardens",
+                  "then": [
+                    {
+                      "cmd": "addRep",
+                      "faction": "wardens",
+                      "value": 10
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sided-wardens",
+                      "value": true
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "The Wardens will remember this."
+                    }
+                  ]
+                },
+                {
+                  "label": "The Drifters",
+                  "then": [
+                    {
+                      "cmd": "addRep",
+                      "faction": "drifters",
+                      "value": 10
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sided-drifters",
+                      "value": true
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Free as the wind, then."
+                    }
+                  ]
+                },
+                {
+                  "label": "Neither",
+                  "then": [
+                    {
+                      "cmd": "addVar",
+                      "key": "elder-refusals",
+                      "value": 1
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Hmph. Come back when you've decided."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "healer",
+          "name": "Healer Suri",
+          "x": 10,
+          "y": 6,
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Healer Suri",
+              "text": "Let me tend to your team."
+            },
+            {
+              "cmd": "heal"
+            },
+            {
+              "cmd": "say",
+              "text": "All better!"
+            }
+          ]
+        },
+        {
+          "id": "twins",
+          "name": "Twins",
+          "x": 2,
+          "y": 7,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-twins"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Again? No thanks!"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Two on two!"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "doubles-twins",
+                  "winSwitch": "beat-twins"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route-1",
+      "name": "Route 1",
+      "tiles": [
+        "######..######",
+        "#,,,,....,,,,#",
+        "#,,,,....,,,,#",
+        "#....,,,.....#",
+        "#....,,,.....#",
+        "#.........L..#",
+        "#..,,,,,,,...#",
+        "#..,,,,,,,...#",
+        "#............#",
+        "##############"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#2e6b30"
+        },
+        ".": {
+          "color": "#9ccf74"
+        },
+        ",": {
+          "grass": true,
+          "color": "#4f9a3a"
+        },
+        "L": {
+          "color": "#b0b0b0"
+        }
+      },
+      "battleTerrain": "ember-confluence",
+      "warps": [
+        {
+          "x": 6,
+          "y": 0,
+          "toMap": "town-1",
+          "toX": 6,
+          "toY": 8
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "toMap": "town-1",
+          "toX": 7,
+          "toY": 8
+        }
+      ],
+      "encounters": {
+        "rate": 0.15,
+        "table": [
+          {
+            "speciesId": "1",
+            "minLevel": 3,
+            "maxLevel": 5,
+            "weight": 40
+          },
+          {
+            "speciesId": "3",
+            "minLevel": 3,
+            "maxLevel": 5,
+            "weight": 40
+          },
+          {
+            "speciesId": "5",
+            "minLevel": 4,
+            "maxLevel": 6,
+            "weight": 20
+          }
+        ]
+      },
+      "puzzles": {
+        "grove-gate": {
+          "initial": "closed"
+        }
+      },
+      "npcs": [
+        {
+          "id": "hiker",
+          "name": "Hiker Oren",
+          "x": 11,
+          "y": 4,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-rookie"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Good luck out there."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Hiker Oren",
+                  "text": "Let's see what you've got!"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "singles-rookie",
+                  "winSwitch": "beat-rookie"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lever",
+          "name": "Old Lever",
+          "x": 10,
+          "y": 5,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "puzzle": "grove-gate",
+                "state": "closed"
+              },
+              "then": [
+                {
+                  "cmd": "puzzle",
+                  "key": "grove-gate",
+                  "state": "open"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Something rumbled to the south."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "The lever is stuck in place."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warden",
+          "name": "Grove Warden",
+          "x": 6,
+          "y": 8,
+          "visibleIf": {
+            "puzzle": "grove-gate",
+            "state": "open"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-warden"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "The grove is yours to explore."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Grove Warden",
+                  "text": "None pass while my shields hold!"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "boss-warden",
+                  "winSwitch": "beat-warden"
+                },
+                {
+                  "cmd": "setChapter",
+                  "chapter": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

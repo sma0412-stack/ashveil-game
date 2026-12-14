@@ -1,0 +1,101 @@
+{
+  "voltaic-snipe": {
+    "name": "Voltaic Snipe",
+    "type": "Electric",
+    "category": "Special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "any",
+    "critRate": 2,
+    "flags": {
+      "pulse": true,
+      "snipe": true
+    },
+    "description": "High critical-hit ratio. Ignores redirection abilities and moves in Doubles."
+  },
+  "torque-screw": {
+    "name": "Torque Screw",
+    "type": "Steel",
+    "category": "Physical",
+    "power": 10,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 2,
+    "multiHit": {
+      "minHits": 3,
+      "maxHits": 10,
+      "accuracyDecayStartHit": 4,
+      "accuracyDecayPerHit": 7.5
+    },
+    "flags": {
+      "contact": true
+    },
+    "description": "High crit ratio. Hits 3 to 10 times; each hit after the 3rd loses 7.5% accuracy."
+  },
+  "porcelain-debris": {
+    "name": "Porcelain Debris",
+    "type": "Normal",
+    "category": "Special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "onHitEffects": [
+      {
+        "setSideCondition": "spikes",
+        "layers": 1
+      }
+    ],
+    "flags": {},
+    "description": "Blasts sharp porcelain fragments at the target and scatters 1 layer of Spikes on the opposing side."
+  },
+  "enraged-cannon": {
+    "name": "Enraged Cannon",
+    "type": "Fire",
+    "category": "Physical",
+    "power": 120,
+    "accuracy": 50,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "onHitEffects": [
+      {
+        "volatileStatus": "taunt",
+        "turns": 3
+      }
+    ],
+    "flags": {
+      "bullet": true
+    },
+    "description": "Fires an incandescent blast that inflicts Taunt on hit."
+  },
+  "sorrowful-cannon": {
+    "name": "Sorrowful Cannon",
+    "type": "Fairy",
+    "category": "Special",
+    "power": 120,
+    "accuracy": 50,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "onHitEffects": [
+      {
+        "condition": "oppositeGender",
+        "volatileStatus": "attract"
+      },
+      {
+        "condition": "targetFemale",
+        "volatileStatus": "torment"
+      }
+    ],
+    "flags": {
+      "bullet": true
+    },
+    "description": "Fires a haunting blast that inflicts Infatuation on opposite-gender foes and Torment on female foes."
+  }
+}

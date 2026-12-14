@@ -1,0 +1,331 @@
+[
+  {
+    "id": "1",
+    "name": "Emberkit",
+    "types": [
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 60,
+      "def": 45,
+      "spa": 70,
+      "spd": 50,
+      "spe": 65
+    },
+    "abilities": [
+      "steady",
+      "veil-breaker"
+    ],
+    "genderRatio": 0.875,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 1,
+        "move": "1"
+      },
+      {
+        "level": 6,
+        "move": "16"
+      },
+      {
+        "level": 10,
+        "move": "4"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "2",
+    "name": "Rillfin",
+    "types": [
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 55,
+      "def": 50,
+      "spa": 65,
+      "spd": 60,
+      "spe": 60
+    },
+    "abilities": [
+      "rain-call",
+      "ascend-instinct"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 1,
+        "move": "2"
+      },
+      {
+        "level": 8,
+        "move": "14"
+      },
+      {
+        "level": 12,
+        "move": "10"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "2-mega"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "2-mega",
+    "name": "Rillfin Mega",
+    "types": [
+      "Water",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 75,
+      "def": 60,
+      "spa": 95,
+      "spd": 70,
+      "spe": 80
+    },
+    "abilities": [
+      "splash-zone"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "2"
+  },
+  {
+    "id": "3",
+    "name": "Sproutle",
+    "types": [
+      "Grass"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 60,
+      "def": 60,
+      "spa": 50,
+      "spd": 55,
+      "spe": 45
+    },
+    "abilities": [
+      "thorn-counter",
+      "mirror-bloom"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "3"
+      },
+      {
+        "level": 1,
+        "move": "7"
+      },
+      {
+        "level": 7,
+        "move": "6"
+      },
+      {
+        "level": 11,
+        "move": "11"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "3-warden-boss",
+    "name": "Sproutle Warden",
+    "types": [
+      "Grass",
+      "Stone"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 80,
+      "def": 85,
+      "spa": 60,
+      "spd": 80,
+      "spe": 40
+    },
+    "abilities": [
+      "thorn-counter"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "3"
+      },
+      {
+        "level": 1,
+        "move": "6"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 150,
+    "baseSpecies": "3"
+  },
+  {
+    "id": "4",
+    "name": "Pebblor",
+    "types": [
+      "Stone",
+      "Earth"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 70,
+      "def": 90,
+      "spa": 30,
+      "spd": 50,
+      "spe": 30
+    },
+    "abilities": [
+      "fracture-shift"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "5"
+      },
+      {
+        "level": 1,
+        "move": "6"
+      },
+      {
+        "level": 9,
+        "move": "4"
+      },
+      {
+        "level": 13,
+        "move": "18"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "4-shattered"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "4-shattered",
+    "name": "Pebblor Shattered",
+    "types": [
+      "Stone",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 110,
+      "def": 45,
+      "spa": 30,
+      "spd": 40,
+      "spe": 85
+    },
+    "abilities": [
+      "fracture-shift"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "4"
+  },
+  {
+    "id": "5",
+    "name": "Galewing",
+    "types": [
+      "Normal",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 40,
+      "def": 100,
+      "spa": 40,
+      "spd": 90,
+      "spe": 60
+    },
+    "abilities": [
+      "dual-stance"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "16"
+      },
+      {
+        "level": 1,
+        "move": "15"
+      },
+      {
+        "level": 8,
+        "move": "17"
+      },
+      {
+        "level": 12,
+        "move": "10"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [
+      "5-blade"
+    ],
+    "catchRate": 45,
+    "baseExp": 60
+  },
+  {
+    "id": "5-blade",
+    "name": "Galewing Blade",
+    "types": [
+      "Normal",
+      "Air"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 100,
+      "def": 40,
+      "spa": 90,
+      "spd": 40,
+      "spe": 60
+    },
+    "abilities": [
+      "dual-stance"
+    ],
+    "genderRatio": 0.5,
+    "learnset": [],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 60,
+    "baseSpecies": "5"
+  }
+]

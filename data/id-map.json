@@ -1,0 +1,66 @@
+{
+  "species": {
+    "Emberkit": "1",
+    "Rillfin": "2",
+    "Rillfin-Mega": "2-mega",
+    "Sproutle": "3",
+    "Sproutle-Warden": "3-warden-boss",
+    "Pebblor": "4",
+    "Galewing": "5"
+  },
+  "moves": {
+    "Ember Lash": "1",
+    "Tide Jet": "2",
+    "Vine Snap": "3",
+    "Quake Stomp": "4",
+    "Pebble Barrage": "5",
+    "Shard Toss": "6",
+    "Quick Jab": "7",
+    "Warp Twist": "8",
+    "Grounding Pulse": "9",
+    "Gale Rush": "10",
+    "Jeer": "11",
+    "Heart Lure": "12",
+    "Grinding Mock": "13",
+    "Cloudburst": "14",
+    "Iron Guard": "15",
+    "Twin Fang": "16",
+    "Gust Slash": "17",
+    "Spotlight Call": "19",
+    "Caltrop Scatter": "18"
+  },
+  "abilities": {
+    "Steady": "steady",
+    "Veil Breaker": "veil-breaker",
+    "Fracture Shift": "fracture-shift",
+    "Dual Stance": "dual-stance",
+    "Splash Zone": "splash-zone",
+    "Thorn Counter": "thorn-counter",
+    "Mirror Bloom": "mirror-bloom",
+    "Rain Call": "rain-call",
+    "Lure Rod": "lure-rod",
+    "Ascend Instinct": "ascend-instinct"
+  },
+  "items": {
+    "Potion": "potion",
+    "Super Potion": "super-potion",
+    "Capture Orb": "capture-orb",
+    "Keen Orb": "keen-orb",
+    "Bright Charm": "bright-charm",
+    "Regen Moss": "regen-moss",
+    "Ember Core": "ember-core",
+    "Last Thread": "last-thread",
+    "Rillfin Stone": "rillfin-stone",
+    "Stone Crystal": "stone-crystal"
+  },
+  "natures": {
+    "Hardy": "hardy",
+    "Brave": "brave",
+    "Adamant": "adamant",
+    "Modest": "modest",
+    "Timid": "timid",
+    "Jolly": "jolly",
+    "Bold": "bold",
+    "Calm": "calm"
+  }
+}

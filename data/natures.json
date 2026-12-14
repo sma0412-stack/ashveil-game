@@ -1,0 +1,50 @@
+[
+  {
+    "id": "hardy",
+    "name": "Hardy",
+    "plus": null,
+    "minus": null
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "plus": "atk",
+    "minus": "spe"
+  },
+  {
+    "id": "adamant",
+    "name": "Adamant",
+    "plus": "atk",
+    "minus": "spa"
+  },
+  {
+    "id": "modest",
+    "name": "Modest",
+    "plus": "spa",
+    "minus": "atk"
+  },
+  {
+    "id": "timid",
+    "name": "Timid",
+    "plus": "spe",
+    "minus": "atk"
+  },
+  {
+    "id": "jolly",
+    "name": "Jolly",
+    "plus": "spe",
+    "minus": "spa"
+  },
+  {
+    "id": "bold",
+    "name": "Bold",
+    "plus": "def",
+    "minus": "atk"
+  },
+  {
+    "id": "calm",
+    "name": "Calm",
+    "plus": "spd",
+    "minus": "atk"
+  }
+]

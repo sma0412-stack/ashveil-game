@@ -1,0 +1,55 @@
+{
+  "types": [
+    "Normal",
+    "Fire",
+    "Water",
+    "Grass",
+    "Earth",
+    "Air",
+    "Stone"
+  ],
+  "airborneTypes": [
+    "Air"
+  ],
+  "chart": {
+    "Normal": {
+      "Stone": 0.5
+    },
+    "Fire": {
+      "Grass": 2,
+      "Fire": 0.5,
+      "Water": 0.5,
+      "Stone": 0.5
+    },
+    "Water": {
+      "Fire": 2,
+      "Earth": 2,
+      "Stone": 2,
+      "Water": 0.5,
+      "Grass": 0.5
+    },
+    "Grass": {
+      "Water": 2,
+      "Earth": 2,
+      "Stone": 2,
+      "Grass": 0.5,
+      "Fire": 0.5,
+      "Air": 0.5
+    },
+    "Earth": {
+      "Fire": 2,
+      "Stone": 2,
+      "Air": 0,
+      "Grass": 0.5
+    },
+    "Air": {
+      "Grass": 2,
+      "Stone": 0.5
+    },
+    "Stone": {
+      "Air": 2,
+      "Fire": 2,
+      "Earth": 0.5
+    }
+  }
+}

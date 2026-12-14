@@ -1,0 +1,146 @@
+import type { GameData } from "./data";
+import type { Gender, Id, MajorStatus, Stats, StatKey, TrainerMon } from "./types";
+import type { Rng } from "./rng";
+
+export const STAT_KEYS: StatKey[] = ["hp", "atk", "def", "spa", "spd", "spe"];
+const full = (v: number, p?: Partial<Stats>): Stats =>
+  Object.fromEntries(STAT_KEYS.map((k) => [k, p?.[k] ?? v])) as Stats;
+
+/** A creature as it exists outside battle (party, box, save file). Plain data so it serialises. */
+export interface Creature {
+  uid: string;
+  speciesId: Id;
+  nickname?: string;
+  level: number;
+  exp: number;
+  gender: Gender;
+  nature: Id;
+  ability: Id;
+  item: Id | null;
+  evs: Stats;
+  ivs: Stats;
+  moves: { id: Id; pp: number; maxPp: number }[];
+  hp: number;
+  status: MajorStatus | null;
+  shiny?: boolean;
+  /** 0-255. Optional so older saves load; read it through friendshipOf(). */
+  friendship?: number;
+}
+
+export const BASE_FRIENDSHIP = 70;
+export const friendshipOf = (c: Creature) => c.friendship ?? BASE_FRIENDSHIP;
+
+let uidCounter = 0;
+export const newUid = () => `c${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
+
+/** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats. */
+export function calcStats(data: GameData, c: Creature, speciesId: Id = c.speciesId): Stats {
+  const sp = data.getSpecies(speciesId);
+  const nat = data.getNature(c.nature);
+  const out = {} as Stats;
+  for (const k of STAT_KEYS) {
+    const base = sp.baseStats[k];
+    const core = Math.floor(((2 * base + c.ivs[k] + Math.floor(c.evs[k] / 4)) * c.level) / 100);
+    if (k === "hp") {
+      out.hp = base === 1 ? 1 : core + c.level + 10;
+    } else {
+      const mod = nat.plus === k && nat.minus !== k ? 1.1 : nat.minus === k && nat.plus !== k ? 0.9 : 1;
+      out[k] = Math.floor((core + 5) * mod);
+    }
+  }
+  return out;
+}
+
+export const maxHp = (data: GameData, c: Creature) => calcStats(data, c).hp;
+
+export function rollGender(ratio: number | null, rng: Rng, lock?: Gender | null): Gender {
+  if (lock) return lock;
+  if (ratio === null) return "N";
+  return rng.next() < ratio ? "M" : "F";
+}
+
+/** Latest four moves learnable at or below `level`. */
+export function defaultMoves(data: GameData, speciesId: Id, level: number): Id[] {
+  const ls = data.getSpecies(speciesId).learnset.filter((l) => l.level <= level).sort((a, b) => a.level - b.level);
+  const ids: Id[] = [];
+  for (const l of ls) { if (!ids.includes(l.move)) ids.push(l.move); }
+  return ids.slice(-4);
+}
+
+/** Friendship gained per level-up (simplified: the only friendship source for now). */
+export const FRIENDSHIP_PER_LEVEL = 5;
+
+export function expForLevel(level: number) { return level ** 3; } // medium-fast curve
+
+export function createCreature(
+  data: GameData,
+  opts: { speciesId: Id; level: number; rng: Rng; moves?: Id[]; ability?: Id; nature?: Id; item?: Id | null; gender?: Gender; evs?: Partial<Stats>; ivs?: Partial<Stats>; nickname?: string },
+): Creature {
+  const sp = data.getSpecies(opts.speciesId);
+  const natureIds = [...data.natures.keys()];
+  const c: Creature = {
+    uid: newUid(),
+    speciesId: sp.id,
+    nickname: opts.nickname,
+    level: opts.level,
+    exp: expForLevel(opts.level),
+    gender: sp.genderLock ?? opts.gender ?? rollGender(sp.genderRatio, opts.rng),
+    nature: opts.nature ?? natureIds[Math.floor(opts.rng.next() * natureIds.length)],
+    ability: opts.ability ?? sp.abilities[0],
+    item: opts.item ?? null,
+    evs: full(0, opts.evs),
+    ivs: full(31, opts.ivs),
+    moves: [],
+    hp: 0,
+    status: null,
+    friendship: BASE_FRIENDSHIP,
+  };
+  const moveIds = opts.moves ?? defaultMoves(data, sp.id, opts.level);
+  c.moves = moveIds.map((id) => { const m = data.getMove(id); return { id: m.id, pp: m.pp, maxPp: m.pp }; });
+  c.hp = calcStats(data, c).hp;
+  return c;
+}
+
+export function creatureFromTrainerMon(data: GameData, t: TrainerMon, rng: Rng): Creature {
+  return createCreature(data, {
+    speciesId: t.speciesId, level: t.level, rng, moves: t.moves, ability: t.ability, nature: t.nature,
+    item: t.item ?? null, gender: t.gender, evs: t.evs, ivs: t.ivs, nickname: t.nickname,
+  });
+}
+
+export function displayName(data: GameData, c: Creature) {
+  return c.nickname ?? data.getSpecies(c.speciesId).name;
+}
+
+export function healCreature(data: GameData, c: Creature) {
+  c.hp = maxHp(data, c);
+  c.status = null;
+  c.moves.forEach((m) => (m.pp = m.maxPp));
+}
+
+/**
+ * Gives experience, respecting the chapter level cap: experience stops accumulating at the cap.
+ * Returns the moves learned on level-up.
+ */
+export function gainExp(data: GameData, c: Creature, amount: number, levelCap: number): { levelsGained: number; learned: Id[] } {
+  const learned: Id[] = [];
+  if (c.level >= levelCap) return { levelsGained: 0, learned };
+  const before = c.level;
+  const capExp = expForLevel(levelCap);
+  c.exp = Math.min(c.exp + amount, capExp);
+  while (c.level < levelCap && c.exp >= expForLevel(c.level + 1)) {
+    const oldMax = maxHp(data, c);
+    c.level++;
+    c.friendship = Math.min(255, friendshipOf(c) + FRIENDSHIP_PER_LEVEL);
+    c.hp += maxHp(data, c) - oldMax;
+    for (const l of data.getSpecies(c.speciesId).learnset) {
+      if (l.level === c.level && !c.moves.some((m) => m.id === l.move)) {
+        const mv = data.getMove(l.move);
+        if (c.moves.length < 4) c.moves.push({ id: mv.id, pp: mv.pp, maxPp: mv.pp });
+        else c.moves[0] = { id: mv.id, pp: mv.pp, maxPp: mv.pp }; // simple: replace oldest (UI can override)
+        learned.push(mv.id);
+      }
+    }
+  }
+  return { levelsGained: c.level - before, learned };
+}

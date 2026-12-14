@@ -1,0 +1,115 @@
+[
+  {
+    "id": "steady",
+    "name": "Steady",
+    "description": "No effect.",
+    "hooks": {}
+  },
+  {
+    "id": "veil-breaker",
+    "name": "Veil Breaker",
+    "description": "All moves become Normal-type and deal neutral damage regardless of the type chart.",
+    "hooks": {
+      "onModifyMoveType": {
+        "toType": "Normal",
+        "ignoreTypeChart": true
+      }
+    }
+  },
+  {
+    "id": "fracture-shift",
+    "name": "Fracture Shift",
+    "description": "At 50% HP or less, shifts into its Shattered form.",
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "formChange": "4-shattered",
+        "once": true
+      }
+    }
+  },
+  {
+    "id": "dual-stance",
+    "name": "Dual Stance",
+    "description": "Offensive form before attacking; defensive form before guard moves.",
+    "hooks": {
+      "onBeforeMove": {
+        "stance": {
+          "offensiveForm": "5-blade",
+          "defensiveForm": "5",
+          "defensiveFlag": "guard"
+        }
+      }
+    }
+  },
+  {
+    "id": "splash-zone",
+    "name": "Splash Zone",
+    "description": "Doubles: single-target hits splash the target's ally at 0.5x power. Singles: STAB is 2x.",
+    "hooks": {
+      "onModifyDamage": {
+        "doublesSplash": {
+          "powerMultiplier": 0.5
+        },
+        "singlesStabMultiplier": 2.0
+      }
+    }
+  },
+  {
+    "id": "thorn-counter",
+    "name": "Thorn Counter",
+    "description": "Contact attackers take 1/16 max HP per stack; stacks grow per contact hit (max 3).",
+    "hooks": {
+      "onDamagingHit": {
+        "contactStacks": {
+          "max": 3,
+          "recoilPercentPerStack": 0.0625
+        }
+      }
+    }
+  },
+  {
+    "id": "mirror-bloom",
+    "name": "Mirror Bloom",
+    "description": "Absorbs Water moves: heals 25% and reflects half the damage back.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Water",
+        "healPercent": 0.25,
+        "reflectPercent": 0.5
+      }
+    }
+  },
+  {
+    "id": "rain-call",
+    "name": "Rain Call",
+    "description": "Summons a downpour on entry.",
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "downpour"
+      }
+    }
+  },
+  {
+    "id": "lure-rod",
+    "name": "Lure Rod",
+    "description": "Doubles: draws in Water moves aimed at its side.",
+    "hooks": {
+      "onRedirect": {
+        "types": [
+          "Water"
+        ]
+      }
+    }
+  },
+  {
+    "id": "ascend-instinct",
+    "name": "Ascend Instinct",
+    "description": "Mega evolves automatically before its first move if holding its stone.",
+    "hooks": {
+      "onBeforeMove": {
+        "autoMega": true
+      }
+    }
+  }
+]

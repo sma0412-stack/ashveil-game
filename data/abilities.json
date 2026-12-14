@@ -1,0 +1,419 @@
+[
+  {
+    "id": "steady",
+    "name": "Steady",
+    "description": "No effect.",
+    "hooks": {}
+  },
+  {
+    "id": "veil-breaker",
+    "name": "Veil Breaker",
+    "description": "All moves become Normal-type and deal neutral damage regardless of the type chart.",
+    "hooks": {
+      "onModifyMoveType": {
+        "toType": "Normal",
+        "ignoreTypeChart": true
+      }
+    }
+  },
+  {
+    "id": "fracture-shift",
+    "name": "Fracture Shift",
+    "description": "At 50% HP or less, shifts into its Shattered form.",
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "formChange": "4-shattered",
+        "once": true
+      }
+    }
+  },
+  {
+    "id": "dual-stance",
+    "name": "Dual Stance",
+    "description": "Offensive form before attacking; defensive form before guard moves.",
+    "hooks": {
+      "onBeforeMove": {
+        "stance": {
+          "offensiveForm": "5-blade",
+          "defensiveForm": "5",
+          "defensiveFlag": "guard"
+        }
+      }
+    }
+  },
+  {
+    "id": "splash-zone",
+    "name": "Splash Zone",
+    "description": "Doubles: single-target hits splash the target's ally at 0.5x power. Singles: STAB is 2x.",
+    "hooks": {
+      "onModifyDamage": {
+        "doublesSplash": {
+          "powerMultiplier": 0.5
+        },
+        "singlesStabMultiplier": 2
+      }
+    }
+  },
+  {
+    "id": "thorn-counter",
+    "name": "Thorn Counter",
+    "description": "Contact attackers take 1/16 max HP per stack; stacks grow per contact hit (max 3).",
+    "hooks": {
+      "onDamagingHit": {
+        "contactStacks": {
+          "max": 3,
+          "recoilPercentPerStack": 0.0625
+        }
+      }
+    }
+  },
+  {
+    "id": "mirror-bloom",
+    "name": "Mirror Bloom",
+    "description": "Absorbs Water moves: heals 25% and reflects half the damage back.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Water",
+        "healPercent": 0.25,
+        "reflectPercent": 0.5
+      }
+    }
+  },
+  {
+    "id": "rain-call",
+    "name": "Rain Call",
+    "description": "Summons a downpour on entry.",
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "downpour"
+      }
+    }
+  },
+  {
+    "id": "lure-rod",
+    "name": "Lure Rod",
+    "description": "Doubles: draws in Water moves aimed at its side.",
+    "hooks": {
+      "onRedirect": {
+        "types": [
+          "Water"
+        ]
+      }
+    }
+  },
+  {
+    "id": "ascend-instinct",
+    "name": "Ascend Instinct",
+    "description": "Mega evolves automatically before its first move if holding its stone.",
+    "hooks": {
+      "onBeforeMove": {
+        "autoMega": true
+      }
+    }
+  },
+  {
+    "id": "turbine",
+    "name": "Turbine",
+    "description": "Grants immunity to Wind moves and raises Special Attack by 1 stage when hit by a Wind move or when Tailwind starts.",
+    "hooks": {
+      "onImmunity": {
+        "flags": [
+          "wind"
+        ],
+        "stats": {
+          "spa": 1
+        }
+      },
+      "onAllyTailwind": {
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "conductor",
+    "name": "Conductor",
+    "description": "Absorbs Electric-type moves to restore 25% max HP and reflects 50% of the move's calculated damage back to the attacker.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Electric",
+        "healPercent": 0.25,
+        "reflectPercent": 0.5
+      }
+    }
+  },
+  {
+    "id": "current-flux",
+    "name": "Current Flux",
+    "description": "In Doubles, all attacks splash onto the adjacent opponent for 50% Base Power. In Singles, increases STAB multiplier from 1.5x to 1.75x.",
+    "hooks": {
+      "onModifyDamage": {
+        "doublesSplash": {
+          "powerMultiplier": 0.5
+        },
+        "singlesStabMultiplier": 1.75
+      }
+    }
+  },
+  {
+    "id": "gravitic-pull",
+    "name": "Gravitic Pull",
+    "description": "Summons Gravity on switch-in for 5 turns. Cannot be retriggered or extended while Gravity is already active.",
+    "hooks": {
+      "onSwitchIn": {
+        "turns": 5,
+        "allowRefresh": false,
+        "setPseudo": "gravity"
+      }
+    }
+  },
+  {
+    "id": "schooling-50",
+    "name": "Schooling (Cluster)",
+    "description": "Forms a dense cluster while HP is above 50%, reverting to solo form at or below 50% HP.",
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "aboveForm": "schooled",
+        "belowForm": "solo"
+      }
+    }
+  },
+  {
+    "id": "amassing",
+    "name": "Amassing",
+    "description": "Absorbs Grass-type moves to boost Attack by 1 stage, and switches into an amalgamated cluster form when HP drops to 50% or below.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Grass",
+        "stats": {
+          "atk": 1
+        }
+      },
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "aboveForm": "base",
+        "belowForm": "amassed"
+      }
+    }
+  },
+  {
+    "id": "stance-change-ashveil",
+    "name": "Stance Change",
+    "description": "Shifts to Unleashed form before using an attacking move, and back to Coffin form before using a status/defensive move.",
+    "hooks": {
+      "onBeforeMove": {
+        "stance": {
+          "offensiveForm": "unleashed",
+          "defensiveForm": "coffin"
+        }
+      }
+    }
+  },
+  {
+    "id": "splintered-shards",
+    "name": "Splintered Shards",
+    "description": "Each contact hit taken sheds sharp porcelain, increasing contact recoil damage dealt to attackers (1/8 -> 1/6 -> 1/4 max HP).",
+    "hooks": {
+      "onDamagingHit": {
+        "contactStacks": {
+          "max": 3,
+          "recoilSteps": [
+            0.125,
+            0.1667,
+            0.25
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "neutralise",
+    "name": "Neutralise",
+    "description": "Turns all moves into Normal-type, boosts attacking move power by 20%, and bypasses type chart resistances and immunities so all hits deal neutral effectiveness.",
+    "hooks": {
+      "onModifyMoveType": {
+        "toType": "Normal",
+        "powerMultiplier": 1.2,
+        "ignoreTypeChart": true
+      }
+    }
+  },
+  {
+    "id": "flash-fire",
+    "name": "Flash Fire",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "illuminate",
+    "name": "Illuminate",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "solid-rock",
+    "name": "Solid Rock",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shadow-shield",
+    "name": "Shadow Shield",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sturdy",
+    "name": "Sturdy",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-force",
+    "name": "Sand Force",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sharpness",
+    "name": "Sharpness",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "water-absorb",
+    "name": "Water Absorb",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "friend-guard",
+    "name": "Friend Guard",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "power-spot",
+    "name": "Power Spot",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "levitate",
+    "name": "Levitate",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "prankster",
+    "name": "Prankster",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "no-guard",
+    "name": "No Guard",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "inner-focus",
+    "name": "Inner Focus",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "infiltrator",
+    "name": "Infiltrator",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "swift-swim",
+    "name": "Swift Swim",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "lightning-rod",
+    "name": "Lightning Rod",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "volt-absorb",
+    "name": "Volt Absorb",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "earth-eater",
+    "name": "Earth Eater",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "clear-body",
+    "name": "Clear Body",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "filter",
+    "name": "Filter",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cursed-body",
+    "name": "Cursed Body",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pixilate",
+    "name": "Pixilate",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "parental-bond",
+    "name": "Parental Bond",
+    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
+    "hooks": {},
+    "stub": true
+  }
+]
