@@ -187,14 +187,14 @@ export function convertTeam(team: ParsedTeam, r: Resolver, o: ConvertOptions): T
     const moveTypes: Record<string, string> = {};
     s.moves.forEach((m, mi) => {
       const t = m.match(/\[([^\]]+)\]\s*$/);
-      const id = mon.moves[mi];
+      const id = mon.moves?.[mi];
       if (t && id) moveTypes[id] = t[1].trim();
     });
     if (Object.keys(moveTypes).length) mon.moveTypes = moveTypes;
     if (nickname) mon.nickname = nickname;
     if (s.gender) mon.gender = s.gender;
     if (s.shiny) mon.shiny = true;
-    if (mon.moves.length > 4) r.errors.push(`${ctx}: more than 4 moves`);
+    if ((mon.moves?.length ?? 0) > 4) r.errors.push(`${ctx}: more than 4 moves`);
     return mon;
   });
   const t: TrainerDef = { id: o.id, name: o.name, format, aiTier: o.aiTier ?? 1, party };

@@ -1,4 +1,4 @@
-# Monster Tamer Engine (Phase 1)
+# Monster Tamer Engine
 
 A data-driven 2D top-down monster-taming RPG engine in TypeScript, Vite and HTML5 Canvas. The engine knows no creatures, moves, abilities or items. Everything is read at runtime from `./data/*.json`, and sprites come from `./assets/sprites/{id}.png`, with a generated placeholder when a file is missing.
 
@@ -135,6 +135,14 @@ The twelve `confluence-*` fields are my own design: the design doc describes eac
 `factions` clamp reputation to `min`..`max` and name standings with `tiers`. With `opposes`, gaining reputation with one faction costs the rival `ratio` of that amount (0.5 for the Concord and Choir, which is my placeholder, not something the design doc specifies). Scripts can test `{ "repTier": "choir", "atLeast": "trusted" }`.
 
 `waystones` lists the 13 waystones (Wellspring upper terminal plus one per Confluence) and `lineSpecies` (`50`, `51`). A map's `fastTravelNode` with a waystone id is only attuned by touching it, travel needs a party member of that line (alternate forms count), and travel starts from a waystone rather than the pause menu. `blockedIf` makes a waystone unusable while a condition holds (Wasteland Bastion uses the switch `bastion-tunnel-collapsed` as the example).
+
+## Chapters 1-3 (world.json)
+
+The mock world is gone. `world.json` now has the Underlevels, Hearthfall, the Wellspring outer terminal, Verdant Hollow and its Confluence hall. Maps can have `triggers`: zones that run a script on `enter`, or on `run` (running while inside). The Verdant vine maze uses a `run` zone, so rushing resets it and walking past the blooms opens it. Script command `giveCreature` adds a creature. Losing a battle returns you to the last place your team was healed.
+
+Content the design doc does not specify, so I wrote it: the starter choice (Timburr, Litwick or Rhyhorn, given from a nest box), all wild encounter tables, every trainer team and level, the distorted creature (a one-shield boss Rattata), dialogue, the names Odile, Driller Hask, Driller Venn, Acolyte Lisle and Acolyte Bram, and the side-quest rewards. The Verdant Keeper is left unnamed ("Keeper of Verdant Hollow"), as in the doc.
+
+Ashveil regional species have no learnsets in `ashveil_species.json` yet, so they can't appear wild or as gifts (they would know no moves). The validator now rejects that, and the early chapters use official species that have no Ashveil variant and no Dragon types.
 
 ## Paste importer
 

@@ -377,12 +377,15 @@ export interface TrainerMon {
   nickname?: string;
   gender?: Gender;
   level: number;
-  ability: Id;
+  /** Omit for the species' first ability. */
+  ability?: Id;
   item?: Id | null;
-  nature: Id;
-  evs: Partial<Stats>;
-  ivs: Partial<Stats>;
-  moves: Id[];
+  /** Omit for a random nature. */
+  nature?: Id;
+  evs?: Partial<Stats>;
+  ivs?: Partial<Stats>;
+  /** Omit for the last four moves learned by level-up at this level. */
+  moves?: Id[];
   /** Per-move type for this creature (move id -> type), e.g. a move whose type varies by user. */
   moveTypes?: Record<Id, string>;
   shiny?: boolean;
@@ -547,6 +550,8 @@ export type ScriptCmd =
   | { cmd: "unlockFastTravel"; node: string }
   | { cmd: "setChapter"; chapter: number }
   | { cmd: "giveItem"; item: Id; qty?: number }
+  /** Adds a creature to the party (or box when the party is full). */
+  | { cmd: "giveCreature"; speciesId: Id; level: number; item?: Id; nickname?: string }
   | { cmd: "heal" }
   | { cmd: "battle"; trainer: Id; winSwitch?: string }
   /** Wild boss battle from bosses.json. Catching the boss counts as a win. */
@@ -587,6 +592,22 @@ export interface WarpDef {
   toY: number;
   requires?: Condition;
 }
+/**
+ * A script zone covering tiles x..x+w-1, y..y+h-1.
+ * on "enter": fires when the player steps into it. on "run": fires when the player is running inside it.
+ * `once` triggers set the switch `trigger:<map>:<id>` and never fire again.
+ */
+export interface TriggerDef {
+  id: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  on: "enter" | "run";
+  once?: boolean;
+  requires?: Condition;
+  script: ScriptCmd[];
+}
 export interface EncounterEntry {
   speciesId: Id;
   minLevel: number;
@@ -605,6 +626,8 @@ export interface MapDef {
   encounters?: { rate: number; table: EncounterEntry[] };
   /** Fast-travel node on tile (x, y). Unlocked by walking onto it, or by interacting when requiresInteract is set. */
   fastTravelNode?: { id: string; x: number; y: number; requiresInteract?: boolean };
+  /** Zones that run a script when the player walks in, or runs while inside. */
+  triggers?: TriggerDef[];
   /** Field effect (terrains id) active in every battle started on this map. */
   battleTerrain?: Id;
   puzzles?: Record<string, { initial: string }>;

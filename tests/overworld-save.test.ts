@@ -155,6 +155,21 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
     expect(s.d.position.y).toBeCloseTo(1 + PLAYER_HALF, 3);
   });
 
+  it("straight movement that clips a corner is nudged around it", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    // town-1 has a solid house tile at (3,3). Walking right a little low clips its top corner.
+    ow.warpTo("town-1", 1, 2);
+    s.d.position.y = 2.75;
+    hold(ow, 1, 0, 1);
+    expect(s.d.position.x).toBeGreaterThan(4.5);
+    expect(s.d.position.y).toBeLessThanOrEqual(2.7 + 1e-6);
+    // too far into the obstacle (more than the slack): no nudge, the player stops
+    ow.warpTo("town-1", 1, 3);
+    hold(ow, 1, 0, 1);
+    expect(s.d.position.x).toBeCloseTo(3 - PLAYER_HALF, 3);
+  });
+
   it("NPCs are solid and can be talked to from any point in front of them", () => {
     const s = GameState.fresh(data);
     const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
@@ -193,6 +208,11 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
 
   it("tall grass rolls encounters by distance walked, not by tile steps", () => {
     const s = GameState.fresh(data);
+    // with nobody to fight, grass never starts a battle
+    const empty = new Overworld(data, s, new ScriptedRng([], 0));
+    empty.warpTo("route-1", 1, 1);
+    expect(hold(empty, 1, 0, 0.6)).toBeNull();
+    s.addCreature(mon(data, "1"));
     // route-1 row 1 columns 1-4 are grass; walk right along it
     const ow = new Overworld(data, s, new ScriptedRng([0.0, 0.0, 0.0, 0.0]));
     ow.warpTo("route-1", 1, 1);

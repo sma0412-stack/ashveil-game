@@ -183,9 +183,7 @@
         "level": 32
       }
     ],
-    "altForms": [
-      "2-mega"
-    ],
+    "altForms": [],
     "catchRate": 45,
     "baseExp": 142
   },
@@ -281,9 +279,7 @@
       }
     ],
     "evolutions": [],
-    "altForms": [
-      "3-warden-boss"
-    ],
+    "altForms": [],
     "catchRate": 45,
     "baseExp": 236
   },
@@ -364,9 +360,7 @@
         "level": 16
       }
     ],
-    "altForms": [
-      "4-shattered"
-    ],
+    "altForms": [],
     "catchRate": 45,
     "baseExp": 62
   },
@@ -443,9 +437,7 @@
         "level": 36
       }
     ],
-    "altForms": [
-      "5-blade"
-    ],
+    "altForms": [],
     "catchRate": 45,
     "baseExp": 142
   },
@@ -2466,7 +2458,7 @@
   {
     "id": "29",
     "baseDexId": 29,
-    "name": "Nidoran♀",
+    "name": "Nidoran\u2640",
     "types": [
       "Poison"
     ],
@@ -2727,7 +2719,7 @@
   {
     "id": "32",
     "baseDexId": 32,
-    "name": "Nidoran♂",
+    "name": "Nidoran\u2642",
     "types": [
       "Poison"
     ],
@@ -7222,7 +7214,7 @@
   {
     "id": "83",
     "baseDexId": 83,
-    "name": "Farfetch’d",
+    "name": "Farfetch\u2019d",
     "types": [
       "Normal",
       "Flying"
@@ -60150,7 +60142,7 @@
   {
     "id": "669",
     "baseDexId": 669,
-    "name": "Flabébé",
+    "name": "Flab\u00e9b\u00e9",
     "types": [
       "Fairy"
     ],
@@ -77265,7 +77257,7 @@
   {
     "id": "865",
     "baseDexId": 865,
-    "name": "Sirfetch’d",
+    "name": "Sirfetch\u2019d",
     "types": [
       "Fighting"
     ],
@@ -91741,119 +91733,6 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 300
-  },
-  {
-    "id": "2-mega",
-    "name": "Rillfin Mega",
-    "types": [
-      "Water",
-      "Air"
-    ],
-    "baseStats": {
-      "hp": 50,
-      "atk": 75,
-      "def": 60,
-      "spa": 95,
-      "spd": 70,
-      "spe": 80
-    },
-    "abilities": [
-      "splash-zone"
-    ],
-    "genderRatio": 0.5,
-    "learnset": [],
-    "evolutions": [],
-    "altForms": [],
-    "catchRate": 45,
-    "baseExp": 60,
-    "baseSpecies": "2"
-  },
-  {
-    "id": "3-warden-boss",
-    "name": "Sproutle Warden",
-    "types": [
-      "Grass",
-      "Stone"
-    ],
-    "baseStats": {
-      "hp": 90,
-      "atk": 80,
-      "def": 85,
-      "spa": 60,
-      "spd": 80,
-      "spe": 40
-    },
-    "abilities": [
-      "thorn-counter"
-    ],
-    "genderRatio": 0.5,
-    "learnset": [
-      {
-        "level": 1,
-        "move": "3"
-      },
-      {
-        "level": 1,
-        "move": "6"
-      }
-    ],
-    "evolutions": [],
-    "altForms": [],
-    "catchRate": 3,
-    "baseExp": 150,
-    "baseSpecies": "3"
-  },
-  {
-    "id": "4-shattered",
-    "name": "Pebblor Shattered",
-    "types": [
-      "Stone",
-      "Fire"
-    ],
-    "baseStats": {
-      "hp": 60,
-      "atk": 110,
-      "def": 45,
-      "spa": 30,
-      "spd": 40,
-      "spe": 85
-    },
-    "abilities": [
-      "fracture-shift"
-    ],
-    "genderRatio": 0.5,
-    "learnset": [],
-    "evolutions": [],
-    "altForms": [],
-    "catchRate": 45,
-    "baseExp": 60,
-    "baseSpecies": "4"
-  },
-  {
-    "id": "5-blade",
-    "name": "Galewing Blade",
-    "types": [
-      "Normal",
-      "Air"
-    ],
-    "baseStats": {
-      "hp": 55,
-      "atk": 100,
-      "def": 40,
-      "spa": 90,
-      "spd": 40,
-      "spe": 60
-    },
-    "abilities": [
-      "dual-stance"
-    ],
-    "genderRatio": 0.5,
-    "learnset": [],
-    "evolutions": [],
-    "altForms": [],
-    "catchRate": 45,
-    "baseExp": 60,
-    "baseSpecies": "5"
   },
   {
     "id": "81-ashveil",

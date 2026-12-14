@@ -1,62 +1,6 @@
 {
-  "weather": [
-    {
-      "id": "downpour",
-      "name": "Downpour",
-      "typeMultipliers": {
-        "Water": 1.5,
-        "Fire": 0.5
-      },
-      "defaultTurns": 5
-    },
-    {
-      "id": "sandgale",
-      "name": "Sandgale",
-      "typeMultipliers": {},
-      "endOfTurnDamagePercent": 0.0625,
-      "immuneTypes": [
-        "Stone",
-        "Earth"
-      ],
-      "defaultTurns": 5
-    }
-  ],
+  "weather": [],
   "terrains": [
-    {
-      "id": "ember-confluence",
-      "name": "Ember Confluence",
-      "typeMultipliers": {
-        "Fire": 1.3,
-        "Water": 0.5
-      },
-      "statModifiers": [
-        {
-          "types": [
-            "Fire"
-          ],
-          "stats": {
-            "spe": 1.5
-          }
-        }
-      ],
-      "endOfTurn": [
-        {
-          "exemptTypes": [
-            "Fire",
-            "Stone"
-          ],
-          "damagePercent": 0.0625
-        }
-      ],
-      "moveTransforms": [
-        {
-          "fromType": "Earth",
-          "toType": "Fire",
-          "powerMultiplier": 1.2
-        }
-      ],
-      "defaultTurns": 0
-    },
     {
       "id": "confluence-verdant-hollow",
       "name": "Overgrown Hollow",
@@ -369,27 +313,6 @@
   ],
   "hazards": [
     {
-      "id": "shards",
-      "name": "Sharp Shards",
-      "maxLayers": 1,
-      "groundedOnly": false,
-      "kind": "typeScaled",
-      "type": "Stone",
-      "basePercent": 0.125
-    },
-    {
-      "id": "caltrops",
-      "name": "Caltrops",
-      "maxLayers": 3,
-      "groundedOnly": true,
-      "kind": "layered",
-      "layerPercents": [
-        0.125,
-        0.1667,
-        0.25
-      ]
-    },
-    {
       "id": "spikes",
       "name": "Spikes",
       "maxLayers": 3,
@@ -405,56 +328,19 @@
   ],
   "pseudo": [
     {
-      "id": "trick-warp",
-      "name": "Trick Warp",
-      "defaultTurns": 5,
-      "reverseSpeedOrder": true
-    },
-    {
-      "id": "heavy-gravity",
-      "name": "Heavy Gravity",
-      "defaultTurns": 5,
-      "accuracyMultiplier": 1.6667,
-      "negateImmunities": {
-        "Earth": [
-          "Air"
-        ]
-      },
-      "groundsAll": true,
-      "disabledFlags": [
-        "airborne"
-      ]
-    },
-    {
       "id": "gravity",
       "name": "Gravity",
       "defaultTurns": 5,
       "accuracyMultiplier": 1.6666666666666667,
       "groundsAll": true,
       "negateImmunities": {
-        "Earth": [
-          "Air"
+        "Ground": [
+          "Flying"
         ]
       },
       "disabledFlags": [],
       "stub": true
     }
   ],
-  "sideConditions": [
-    {
-      "id": "tailwind-gust",
-      "name": "Tailwind Gust",
-      "defaultTurns": 4,
-      "speedMultiplier": 2
-    },
-    {
-      "id": "barrier-veil",
-      "name": "Barrier Veil",
-      "defaultTurns": 5,
-      "damageReduction": {
-        "category": "physical",
-        "multiplier": 0.5
-      }
-    }
-  ]
+  "sideConditions": []
 }

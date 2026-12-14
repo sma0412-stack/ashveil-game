@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { MapDef, NpcDef } from "../core/types";
+import type { MapDef, NpcDef, ScriptCmd, TriggerDef } from "../core/types";
 import { type Creature, createCreature } from "../core/creature";
 import { rootSpecies } from "../core/forms";
 import { type Rng, randInt } from "../core/rng";
@@ -13,7 +13,8 @@ import type { Facing, GameState } from "./gameState";
 export type MoveEvent =
   | { kind: "warped"; map: string }
   | { kind: "encounter"; wild: Creature }
-  | { kind: "fastTravelUnlocked"; node: string };
+  | { kind: "fastTravelUnlocked"; node: string }
+  | { kind: "trigger"; id: string; script: ScriptCmd[] };
 
 /** Outcome of interacting with a waystone. */
 export type WaystoneResult =
@@ -34,6 +35,8 @@ export const RUN_SPEED = 7.5;
 export const ENCOUNTER_DISTANCE = 1;
 /** How far ahead of the player's centre an NPC can be talked to, in tiles. */
 export const REACH = 1.1;
+/** How far off a clear lane (in tiles) the player can be and still be nudged around a corner. */
+export const CORNER_SLACK = 0.4;
 
 const FACING_VEC: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const EPS = 1e-6;
@@ -43,6 +46,10 @@ export class Overworld {
   grassDistance = 0;
   /** False right after a warp until the player steps off every warp zone, so arrivals don't bounce back. */
   private warpArmed = false;
+  /** Trigger ids the player was inside after the last move, so "enter" fires once per entry. */
+  private insideTriggers = new Set<string>();
+  /** "run" triggers that already fired during the current stay inside them. */
+  private ranIn = new Set<string>();
 
   constructor(public data: GameData, public state: GameState, public rng: Rng) {
     state.bind(data);
@@ -101,12 +108,37 @@ export class Overworld {
     // sub-steps keep fast movement from skipping through thin walls
     const steps = Math.max(1, Math.ceil(dist / 0.25));
     for (let i = 0; i < steps; i++) {
+      const sx0 = pos.x, sy0 = pos.y;
       pos.x += this.allowed(pos.x, pos.y, (nx * dist) / steps, 0);
       pos.y += this.allowed(pos.x, pos.y, 0, (ny * dist) / steps);
+      // straight-line input that clips a corner: slide sideways around it
+      if (pos.x === sx0 && pos.y === sy0) this.cornerNudge(nx, ny, dist / steps);
     }
     const moved = Math.hypot(pos.x - sx, pos.y - sy);
     if (moved < EPS) return null;
-    return this.afterMove(moved);
+    return this.afterMove(moved, running);
+  }
+
+  /**
+   * When moving along one axis is blocked only by the edge of an obstacle (the player is less
+   * than CORNER_SLACK off a clear lane), shift sideways toward the lane so they slip past.
+   */
+  private cornerNudge(nx: number, ny: number, step: number) {
+    if (nx !== 0 && ny !== 0) return;               // diagonal input already slides
+    const pos = this.state.d.position;
+    const along: [number, number] = nx !== 0 ? [Math.sign(nx), 0] : [0, Math.sign(ny)];
+    const side: [number, number] = nx !== 0 ? [0, 1] : [1, 0];
+    for (const dir of [1, -1]) {
+      for (let off = 0.05; off <= CORNER_SLACK + 1e-9; off += 0.05) {
+        const px = pos.x + side[0] * dir * off, py = pos.y + side[1] * dir * off;
+        if (this.blocked(px, py)) break;           // can't get there sideways
+        if (!this.blocked(px + along[0] * 0.05, py + along[1] * 0.05)) {
+          const mx = side[0] * dir * Math.min(step, off), my = side[1] * dir * Math.min(step, off);
+          if (!this.blocked(pos.x + mx, pos.y + my)) { pos.x += mx; pos.y += my; }
+          return;
+        }
+      }
+    }
   }
 
   /**
@@ -125,7 +157,7 @@ export class Overworld {
     return d * lo;
   }
 
-  private afterMove(moved: number): MoveEvent | null {
+  private afterMove(moved: number, running = false): MoveEvent | null {
     const pos = this.state.d.position;
     const cx = Math.floor(pos.x), cy = Math.floor(pos.y);
     const onWarp = this.map.warps.find((w) => cx >= w.x && cx < w.x + (w.w ?? 1) && cy >= w.y && cy < w.y + (w.h ?? 1));
@@ -134,6 +166,8 @@ export class Overworld {
       this.warpTo(String(onWarp.toMap), onWarp.toX, onWarp.toY);
       return { kind: "warped", map: String(onWarp.toMap) };
     }
+    const trig = this.checkTriggers(cx, cy, running);
+    if (trig) return trig;
     const ft = this.map.fastTravelNode;
     if (ft && !ft.requiresInteract && !this.waystoneDef(ft.id) && cx === ft.x && cy === ft.y && !this.state.hasFastTravel(ft.id)) {
       this.state.unlockFastTravel(ft.id);
@@ -150,6 +184,30 @@ export class Overworld {
     return null;
   }
 
+  private triggersAt(tx: number, ty: number): TriggerDef[] {
+    return (this.map.triggers ?? []).filter((t) => tx >= t.x && tx < t.x + (t.w ?? 1) && ty >= t.y && ty < t.y + (t.h ?? 1));
+  }
+  private checkTriggers(cx: number, cy: number, running: boolean): MoveEvent | null {
+    const here = this.triggersAt(cx, cy);
+    const ids = new Set(here.map((t) => t.id));
+    for (const id of [...this.ranIn]) if (!ids.has(id)) this.ranIn.delete(id);
+    let fired: MoveEvent | null = null;
+    for (const t of here) {
+      if (fired) break;
+      const entering = !this.insideTriggers.has(t.id);
+      const want = t.on === "enter" ? entering : running && !this.ranIn.has(t.id);
+      if (!want) continue;
+      const onceKey = `trigger:${this.map.id}:${t.id}`;
+      if (t.once && this.state.getSwitch(onceKey)) continue;
+      if (t.requires && !this.state.check(t.requires)) continue;
+      if (t.once) this.state.setSwitch(onceKey, true);
+      if (t.on === "run") this.ranIn.add(t.id);
+      fired = { kind: "trigger", id: t.id, script: t.script };
+    }
+    this.insideTriggers = ids;
+    return fired;
+  }
+
   /** Places the player at the centre of tile (tx, ty) on `map`. */
   warpTo(map: string, tx: number, ty: number) {
     const pos = this.state.d.position;
@@ -157,10 +215,14 @@ export class Overworld {
     this.warpArmed = false;
     this.grassDistance = 0;
     this.initPuzzles(this.map);
+    // arriving inside a zone doesn't count as entering it
+    this.insideTriggers = new Set(this.triggersAt(tx, ty).map((t) => t.id));
+    this.ranIn.clear();
   }
 
   rollEncounter(): Creature | null {
     const enc = this.map.encounters!;
+    if (!this.state.d.party.some((c) => c.hp > 0)) return null; // nobody to fight with
     if (this.rng.next() >= enc.rate) return null;
     const total = enc.table.reduce((s, e) => s + e.weight, 0);
     let r = this.rng.next() * total;

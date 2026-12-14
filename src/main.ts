@@ -142,6 +142,7 @@ function update(now: number) {
   if (r?.kind === "encounter") startWildBattle(r.wild);
   if (r?.kind === "warped") say(ow.map.name);
   if (r?.kind === "fastTravelUnlocked") say("Fast travel point unlocked!");
+  if (r?.kind === "trigger") { held.clear(); startScript(runScript(r.script, state, data)); }
 }
 
 // ------------------------------------------------------------------ scripts / dialog
@@ -309,8 +310,9 @@ function finishBattle(m: BattleMode) {
   if (b.winner === 1) {
     state.d.money = Math.floor(state.d.money / 2);
     state.d.party.forEach((c) => healCreature(data, c));
-    ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
-    say("Your team collapsed. You retreat to town...");
+    const r = state.d.respawn;
+    if (r) { ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); } else ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
+    say("Your team collapsed. You stagger back to safety...");
   }
   mode = { kind: "overworld" };
   // level-up evolutions (level, level_gender, happiness, flag) for anyone who levelled this battle

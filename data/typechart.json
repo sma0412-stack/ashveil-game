@@ -17,10 +17,7 @@
     "Ice",
     "Dragon",
     "Dark",
-    "Fairy",
-    "Earth",
-    "Air",
-    "Stone"
+    "Fairy"
   ],
   "chart": {
     "Normal": {
@@ -178,25 +175,9 @@
       "Poison": 0.5,
       "Steel": 0.5,
       "Fire": 0.5
-    },
-    "Earth": {
-      "Fire": 2,
-      "Stone": 2,
-      "Air": 0,
-      "Grass": 0.5
-    },
-    "Air": {
-      "Grass": 2,
-      "Stone": 0.5
-    },
-    "Stone": {
-      "Air": 2,
-      "Fire": 2,
-      "Earth": 0.5
     }
   },
   "airborneTypes": [
-    "Air",
     "Flying"
   ]
 }

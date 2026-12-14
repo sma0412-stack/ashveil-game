@@ -1,6 +1,7 @@
 import type { GameData } from "../core/data";
 import type { Id, ScriptCmd } from "../core/types";
-import { healCreature } from "../core/creature";
+import { createCreature, healCreature } from "../core/creature";
+import { SeededRng } from "../core/rng";
 import type { GameState } from "./gameState";
 
 /** What a script needs from the UI. The runner pauses on each of these. */
@@ -35,7 +36,17 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "unlockFastTravel": state.unlockFastTravel(c.node); break;
       case "setChapter": state.setChapter(data, c.chapter); break;
       case "giveItem": state.addItem(c.item, c.qty ?? 1); break;
-      case "heal": state.d.party.forEach((p) => healCreature(data, p)); break;
+      case "giveCreature": {
+        const rng = new SeededRng(state.d.rngSeed + state.d.party.length + state.d.box.length);
+        state.addCreature(createCreature(data, { speciesId: String(c.speciesId), level: c.level, rng, item: c.item ?? null, nickname: c.nickname }));
+        break;
+      }
+      case "heal": {
+        state.d.party.forEach((p) => healCreature(data, p));
+        const { map, x, y } = state.d.position;
+        state.d.respawn = { map, x, y };
+        break;
+      }
       case "puzzle": state.setPuzzle(c.key, c.state); break;
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
       case "battle": {

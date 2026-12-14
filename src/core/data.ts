@@ -85,8 +85,8 @@ export class GameData {
     }
     const normMon = (p: TrainerMon) => {
       p.speciesId = String(p.speciesId);
-      p.moves = p.moves.map(String);
-      p.ability = String(p.ability);
+      if (p.moves) p.moves = p.moves.map(String);
+      if (p.ability != null) p.ability = String(p.ability);
       if (p.item != null) p.item = String(p.item);
     };
     const normBoss = (b: BossDef) => {
@@ -167,6 +167,56 @@ export class GameData {
         chk(this.hazards.has(sc.id) || this.sideConditions.has(sc.id), `${w}: ${sc.id} is not a hazard or side condition`);
       }
       if (e.form && root) chk(resolveFormKey(this.species, root, e.form) !== null, `${w}: form "${e.form}" not found for ${root}`);
+    }
+  }
+
+  /** Checks one trainer/boss creature. Omitted moves, ability and nature fall back to defaults. */
+  private validateMon(p: TrainerMon, where: string, chk: (c: boolean, m: string) => void) {
+    chk(this.species.has(p.speciesId), `${where}: unknown species ${p.speciesId}`);
+    if (p.ability != null) chk(this.abilities.has(p.ability), `${where}: unknown ability ${p.ability}`);
+    if (p.nature != null) chk(this.natures.has(p.nature), `${where}: unknown nature ${p.nature}`);
+    if (p.item) chk(this.items.has(p.item), `${where}: unknown item ${p.item}`);
+    if (p.moves) {
+      p.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
+      chk(p.moves.length >= 1 && p.moves.length <= 4, `${where}: needs 1-4 moves`);
+    } else if (this.species.has(p.speciesId)) {
+      chk(this.hasMovesAt(p.speciesId, p.level), `${where}: no moves given and none learnable by level ${p.level}`);
+    }
+  }
+  /** True if the species learns at least one known move by level-up at or below `level`. */
+  hasMovesAt(speciesId: Id, level: number): boolean {
+    return !!this.species.get(speciesId)?.learnset.some((l) => l.level <= level && this.moves.has(l.move));
+  }
+
+  /** Checks every id a script names (trainers, bosses, items, species, maps, chapters, factions, nodes). */
+  private validateScript(cmds: import("./types").ScriptCmd[], where: string, chk: (c: boolean, m: string) => void) {
+    const nodes = new Set<string>([
+      ...(this.progression.waystones?.nodes.map((n) => n.id) ?? []),
+      ...[...this.maps.values()].flatMap((m) => (m.fastTravelNode ? [m.fastTravelNode.id] : [])),
+    ]);
+    const factions = this.progression.factions;
+    for (const c of cmds) {
+      switch (c.cmd) {
+        case "battle": chk(this.trainers.has(String(c.trainer)), `${where}: unknown trainer ${c.trainer}`); break;
+        case "bossBattle": chk(this.bosses.has(String(c.boss)), `${where}: unknown boss ${c.boss}`); break;
+        case "giveItem": chk(this.items.has(String(c.item)), `${where}: unknown item ${c.item}`); break;
+        case "giveCreature":
+          chk(this.species.has(String(c.speciesId)), `${where}: unknown species ${c.speciesId}`);
+          if (this.species.has(String(c.speciesId))) chk(this.hasMovesAt(String(c.speciesId), c.level), `${where}: ${c.speciesId} knows no moves at level ${c.level}`);
+          if (c.item) chk(this.items.has(String(c.item)), `${where}: unknown item ${c.item}`);
+          break;
+        case "warp": {
+          const m = this.maps.get(String(c.map));
+          chk(!!m, `${where}: warp to unknown map ${c.map}`);
+          if (m) chk(!!m.legend[m.tiles[c.y]?.[c.x]] && !m.legend[m.tiles[c.y][c.x]].solid, `${where}: warp lands on a solid/missing tile of ${c.map}`);
+          break;
+        }
+        case "setChapter": chk(this.progression.chapters.some((ch) => ch.id === c.chapter), `${where}: unknown chapter ${c.chapter}`); break;
+        case "addRep": if (factions) chk(factions.some((f) => f.id === c.faction), `${where}: unknown faction ${c.faction}`); break;
+        case "unlockFastTravel": chk(nodes.has(c.node), `${where}: unknown fast travel node ${c.node}`); break;
+        case "choice": c.options.forEach((o, i) => this.validateScript(o.then, `${where} option ${i}`, chk)); break;
+        case "if": this.validateScript(c.then, `${where} then`, chk); if (c.else) this.validateScript(c.else, `${where} else`, chk); break;
+      }
     }
   }
 
@@ -290,14 +340,9 @@ export class GameData {
       chk(t.format !== "doubles" || t.party.length >= 2, `trainer ${t.id}: doubles needs 2+ creatures`);
       t.party.forEach((p, i) => {
         const where = `trainer ${t.id} slot ${i}`;
-        chk(this.species.has(p.speciesId), `${where}: unknown species ${p.speciesId}`);
-        chk(this.abilities.has(p.ability), `${where}: unknown ability ${p.ability}`);
-        chk(this.natures.has(p.nature), `${where}: unknown nature ${p.nature}`);
-        if (p.item) chk(this.items.has(p.item), `${where}: unknown item ${p.item}`);
-        p.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
-        chk(p.moves.length >= 1 && p.moves.length <= 4, `${where}: needs 1-4 moves`);
+        this.validateMon(p, where, chk);
         for (const [m, ty] of Object.entries(p.moveTypes ?? {})) {
-          chk(p.moves.includes(m), `${where}: moveTypes names ${m}, which it doesn't know`);
+          chk(!!p.moves?.includes(m), `${where}: moveTypes names ${m}, which it doesn't know`);
           chk(ty in this.typechart.chart, `${where}: moveTypes ${m} has unknown type ${ty}`);
         }
         if (typeof p.boss === "string") chk(this.bosses.has(p.boss), `${where}: unknown boss ${p.boss}`);
@@ -307,12 +352,7 @@ export class GameData {
     for (const b of this.bosses.values()) {
       const where = `boss ${b.id}`;
       if (b.mon) {
-        chk(this.species.has(b.mon.speciesId), `${where}: unknown species ${b.mon.speciesId}`);
-        chk(this.abilities.has(b.mon.ability), `${where}: unknown ability ${b.mon.ability}`);
-        chk(this.natures.has(b.mon.nature), `${where}: unknown nature ${b.mon.nature}`);
-        if (b.mon.item) chk(this.items.has(b.mon.item), `${where}: unknown item ${b.mon.item}`);
-        b.mon.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
-        chk(b.mon.moves.length >= 1 && b.mon.moves.length <= 4, `${where}: needs 1-4 moves`);
+        this.validateMon(b.mon, where, chk);
       }
       this.validateBoss(b, where, b.mon?.speciesId, chk);
     }
@@ -324,7 +364,17 @@ export class GameData {
       if (map.battleTerrain) chk(this.terrains.has(map.battleTerrain), `map ${map.id}: unknown battleTerrain ${map.battleTerrain}`);
       if (map.fastTravelNode) chk(!!map.tiles[map.fastTravelNode.y]?.[map.fastTravelNode.x], `map ${map.id}: fast travel node off-map`);
       map.npcs.forEach((n) => chk(!map.legend[map.tiles[n.y]?.[n.x]]?.solid, `map ${map.id}: npc ${n.id} placed on a solid/missing tile`));
-      map.encounters?.table.forEach((e) => chk(this.species.has(String(e.speciesId)), `map ${map.id}: unknown encounter ${e.speciesId}`));
+      map.encounters?.table.forEach((e) => {
+        chk(this.species.has(String(e.speciesId)), `map ${map.id}: unknown encounter ${e.speciesId}`);
+        chk(e.minLevel <= e.maxLevel, `map ${map.id}: encounter ${e.speciesId} minLevel > maxLevel`);
+        if (this.species.has(String(e.speciesId))) chk(this.hasMovesAt(String(e.speciesId), e.minLevel), `map ${map.id}: encounter ${e.speciesId} knows no moves at level ${e.minLevel}`);
+      });
+      map.warps.forEach((wp) => {
+        const dest = this.maps.get(String(wp.toMap));
+        if (dest) chk(!!dest.legend[dest.tiles[wp.toY]?.[wp.toX]] && !dest.legend[dest.tiles[wp.toY][wp.toX]].solid, `map ${map.id}: warp lands on a solid/missing tile of ${wp.toMap} (${wp.toX},${wp.toY})`);
+      });
+      map.npcs.forEach((n) => this.validateScript(n.script, `map ${map.id} npc ${n.id}`, chk));
+      map.triggers?.forEach((t) => this.validateScript(t.script, `map ${map.id} trigger ${t.id}`, chk));
     }
     return errs;
   }

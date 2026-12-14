@@ -20,6 +20,8 @@ export interface GameStateData {
   bag: Record<Id, number>;
   money: number;
   position: { map: Id; x: number; y: number; facing: Facing };
+  /** Where the player recovers after losing: the last place their team was healed. Missing = start. */
+  respawn?: { map: Id; x: number; y: number };
   playTimeSec: number;
   rngSeed: number;
 }
