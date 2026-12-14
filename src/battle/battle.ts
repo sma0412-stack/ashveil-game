@@ -1,6 +1,6 @@
 import type { GameData } from "../core/data";
 import type {
-  AbilityHooks, BoostKey, BossShieldDef, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
+  AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
 import { type Rng, chance, randInt } from "../core/rng";
@@ -19,6 +19,9 @@ export type Action =
 
 /** Alternate names accepted for engine volatiles. */
 const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
+
+/** Volatiles a boss clears with `clearVolatiles: true`. Data can name any others explicitly. */
+const NEGATIVE_VOLATILES = ["infatuation", "torment", "trapped"];
 
 const BOOST_KEYS: BoostKey[] = ["atk", "def", "spa", "spd", "spe", "acc", "eva"];
 const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Record<BoostKey, number>;
@@ -44,9 +47,15 @@ export class BattleCreature {
   contactStacks = 0;
   thresholdFired = false;
   megaEvolved = false;
+  /** Boss shields (see BossDef). */
+  boss: BossDef | null = null;
   shields = 0;
   shieldMax = 0;
-  shieldDef: BossShieldDef | null = null;
+  bossEntryDone = false;
+  /** Set by a boss effect; replaces the species types until the battle ends. */
+  typeOverride: string[] | null = null;
+  /** Moveset before a boss effect replaced it, restored if the boss is caught. */
+  originalMoves: Creature["moves"] | null = null;
   lastMoveId: Id | null = null;
   sleepTurns = 0;
   isActive = false;
@@ -63,7 +72,7 @@ export class BattleCreature {
   get status() { return this.ref.status; }
   set status(s: MajorStatus | null) { this.ref.status = s; }
   get fainted() { return this.ref.hp <= 0; }
-  get types() { return this.data.getSpecies(this.formId).types; }
+  get types() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
   get hooks(): AbilityHooks { return this.data.abilities.get(this.ability)?.hooks ?? {}; }
   get species() { return this.data.getSpecies(this.formId); }
@@ -116,6 +125,8 @@ export interface BattleOptions {
   wild?: boolean;
   foeTrainer?: TrainerDef;
   levelCap?: number;
+  /** Boss definitions for the foe party by index (wild bosses). Trainer slots use TrainerMon.boss. */
+  foeBosses?: (BossDef | null)[];
   /** Starting field conditions (e.g. a map-wide Confluence field). */
   startTerrain?: Id;
   startWeather?: Id;
@@ -155,11 +166,13 @@ export class Battle {
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
-    const shields = opts.foeTrainer?.bossShields;
-    if (shields) {
-      const boss = this.sides[1].party[shields.slot ?? 0];
-      if (boss) { boss.shields = boss.shieldMax = shields.bars; boss.shieldDef = shields; }
-    }
+    this.sides[1].party.forEach((c, i) => {
+      const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
+      if (!def) return;
+      c.boss = def;
+      c.shields = c.shieldMax = def.shields;
+      if (def.name && !c.ref.nickname) c.ref.nickname = def.name;
+    });
     if (opts.startTerrain) this.terrain = { id: opts.startTerrain, turns: -1 };
     if (opts.startWeather) this.weather = { id: opts.startWeather, turns: -1 };
   }
@@ -297,32 +310,126 @@ export class Battle {
     return { type, powerMult, ignoreTypeChart };
   }
 
-  /** Applies damage through boss shields and sash-like items. Returns HP actually removed. */
+  /**
+   * Applies damage. Returns HP actually removed. Overflow past current HP is always discarded.
+   * Order: survive-at-full-HP items first, then boss shields, then normal HP loss.
+   */
   applyDamage(target: BattleCreature, amount: number): number {
     if (amount <= 0 || target.fainted) return 0;
+    let amt = Math.min(Math.floor(amount), target.hp);
     const held = target.item ? this.data.items.get(target.item) : undefined;
-    if (amount >= target.hp && target.shields > 0) {
-      const removed = target.hp;
-      target.shields--;
-      target.hp = target.maxHp;
-      this.msg(`${target.name}'s shield shattered! (${target.shields} left)`);
-      const def = target.shieldDef;
-      if (def?.clearStatusOnBreak) { target.status = null; target.volatiles.clear(); }
-      if (def?.onBreakStats) this.boost(target, def.onBreakStats);
-      return removed;
-    }
-    if (amount >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
-      target.hp = 1;
+    if (amt >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
+      amt = target.hp - 1;
       target.item = null;
       this.msg(`${target.name} hung on using its ${held.name}!`);
-      return target.maxHp - 1;
+    }
+    if (target.shields > 0) {
+      const eff = this.breakEffect(target);
+      const floorHp = Math.round(target.maxHp * frac(eff?.threshold ?? 0));
+      if (target.hp - amt <= floorHp) {
+        const removed = Math.max(0, target.hp - floorHp);
+        this.breakShield(target, eff);
+        return removed;
+      }
     }
     const before = target.hp;
-    target.hp = target.hp - amount;
+    target.hp = target.hp - amt;
     const dealt = before - target.hp;
     if (target.fainted) this.onFaint(target);
     else this.checkThreshold(target);
     return dealt;
+  }
+
+  // ------------------------------------------------------------------ bosses
+  /** The effect for the shield that would break next. */
+  breakEffect(c: BattleCreature): BossEffect | undefined {
+    return c.boss?.onBreak?.[String(c.shields)] ?? c.boss?.onBreak?.["*"];
+  }
+
+  breakShield(c: BattleCreature, eff: BossEffect | undefined) {
+    c.hp = c.maxHp;
+    c.shields--;
+    this.msg(`${c.name}'s shield shattered! (${c.shields} left)`);
+    if (eff) this.applyBossEffect(c, eff);
+    if (!c.fainted) this.checkThreshold(c);
+  }
+
+  bossImmune(target: BattleCreature, move: MoveDef): boolean {
+    if (!target.boss?.immunities?.moves?.includes(move.id)) return false;
+    this.msg(`${target.name} resisted the attack!`);
+    return true;
+  }
+
+  private bossSideChange(side: Side, ch: BossSideChange) {
+    const hz = this.data.hazards.get(ch.id);
+    if (hz) {
+      const cur = side.hazards.get(ch.id) ?? 0;
+      side.hazards.set(ch.id, Math.min(hz.maxLayers, cur + (ch.layers ?? 1)));
+      this.msg(`${hz.name} surrounded ${side.id === 0 ? "your" : "the opposing"} side!`);
+      return;
+    }
+    const sc = this.data.sideConditions.get(ch.id);
+    if (!sc) return;
+    side.conditions.set(ch.id, ch.turns ?? sc.defaultTurns);
+    this.msg(`${sc.name} took hold on ${side.id === 0 ? "your" : "the opposing"} side!`);
+    if ((sc.speedMultiplier ?? 1) > 1) {
+      for (const a of side.active) if (a && !a.fainted && a.hooks.onAllyTailwind) this.boost(a, a.hooks.onAllyTailwind.stats);
+    }
+  }
+
+  /** Applies a boss effect (on entry or on a shield break), in BossEffect field order. */
+  applyBossEffect(c: BattleCreature, e: BossEffect) {
+    const foes = () => this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
+    const own = () => this.ownSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
+    if (e.message) this.msg(e.message.replace(/\{name\}|\{1\}/g, c.name));
+    if (e.terrain) this.setTerrain(e.terrain, e.terrainTurns);
+    for (const v of e.bossVolatiles ?? []) { c.volatiles.delete(v.volatile); this.addVolatile(c, c, v.volatile, v.turns); }
+    for (const v of e.foeVolatiles ?? []) for (const f of foes()) this.addVolatile(c, f, v.volatile, v.turns);
+    if (e.form) {
+      const id = c.resolveForm(e.form);
+      if (id && id !== c.formId) {
+        c.changeForm(id, true);
+        this.msg(`${c.name} transformed into ${c.species.name}!`);
+      }
+    }
+    if (e.ability) {
+      c.ability = e.ability;
+      this.msg(`${c.name} gained ${this.data.abilities.get(e.ability)?.name ?? e.ability}!`);
+      this.runSwitchInAbility(c);
+    }
+    if (e.weather) this.setWeather(e.weather, e.weatherTurns);
+    if (e.cureStatus && c.status) { c.status = null; this.msg(`${c.name} recovered from its status!`); }
+    if (e.clearVolatiles) {
+      const list = e.clearVolatiles === true ? NEGATIVE_VOLATILES : e.clearVolatiles;
+      let any = false;
+      for (const v of list) any = c.volatiles.delete(VOLATILE_ALIASES[v] ?? v) || any;
+      if (any) this.msg(`${c.name} cleared itself of negative effects!`);
+    }
+    if (e.clearStatDrops) {
+      for (const k of BOOST_KEYS) if (c.boosts[k] < 0) c.boosts[k] = 0;
+      this.msg(`${c.name} cleared itself of stat drops!`);
+    }
+    if (e.resetStats) {
+      c.boosts = zeroBoosts();
+      this.msg(`${c.name} cleared itself of stat changes!`);
+    }
+    if (e.foeStatus) for (const f of foes()) this.inflictStatus(f, e.foeStatus);
+    if (e.bossSideStatus) for (const f of own()) this.inflictStatus(f, e.bossSideStatus);
+    for (const ch of e.foeSide ?? []) this.bossSideChange(this.foeSide(c), ch);
+    for (const ch of e.bossSide ?? []) this.bossSideChange(this.ownSide(c), ch);
+    if (e.pseudo) this.setPseudo(e.pseudo, e.pseudoTurns, false);
+    if (e.types) { c.typeOverride = [...e.types]; this.msg(`${c.name} became ${e.types.join("/")} type!`); }
+    if (e.moves) {
+      c.originalMoves ??= c.ref.moves.map((m) => ({ ...m }));
+      c.ref.moves = e.moves.map((id) => { const pp = this.data.getMove(id).pp; return { id, pp, maxPp: pp }; });
+      this.msg(`${c.name} changed its moves!`);
+    }
+    if (e.item !== undefined) {
+      c.item = e.item;
+      if (e.item) this.msg(`${c.name} is now holding ${this.data.items.get(e.item)?.name ?? e.item}!`);
+    }
+    if (e.bossStats) this.boost(c, e.bossStats);
+    if (e.foeStats) for (const f of foes()) this.boost(f, e.foeStats);
   }
 
   heal(c: BattleCreature, amount: number) {
@@ -401,14 +508,21 @@ export class Battle {
       if (c.fainted) return;
     }
     this.checkThreshold(c); // two-way HP forms settle on entry
-    const si = c.hooks.onSwitchIn;
-    if (si) {
-      const turns = si.turns;
-      if (si.setWeather) this.setWeather(si.setWeather, turns);
-      if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
-      if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
-      if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats);
+    this.runSwitchInAbility(c);
+    if (c.boss?.onEntry && !c.bossEntryDone) {
+      c.bossEntryDone = true;
+      this.applyBossEffect(c, c.boss.onEntry);
     }
+  }
+
+  runSwitchInAbility(c: BattleCreature) {
+    const si = c.hooks.onSwitchIn;
+    if (!si) return;
+    const turns = si.turns;
+    if (si.setWeather) this.setWeather(si.setWeather, turns);
+    if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
+    if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
+    if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats);
   }
 
   doSwitch(side: Side, slot: number, partyIndex: number) {
@@ -638,7 +752,7 @@ export class Battle {
     const onceDone = new Set<string>();
 
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
-      if (this.abilityImmune(target, move, type)) return;
+      if (this.bossImmune(target, move) || this.abilityImmune(target, move, type)) return;
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
@@ -666,7 +780,11 @@ export class Battle {
           const hitNo = i + 1;
           if (hitNo > (mh!.min ?? 1)) { // hits 2..min land automatically once the first one connects
             const decaySteps = Math.max(0, hitNo - (mh!.accuracyDecayStartHit ?? 2) + 1);
-            const acc = move.accuracy === null ? null : move.accuracy - (mh!.accuracyDecayPerHit ?? 0) * decaySteps;
+            const steps = mh!.accuracyDecaySteps;
+            const penalty = steps?.length
+              ? (decaySteps > 0 ? steps[Math.min(decaySteps, steps.length) - 1] : 0)
+              : (mh!.accuracyDecayPerHit ?? 0) * decaySteps;
+            const acc = move.accuracy === null ? null : Math.max(0, move.accuracy - penalty);
             if (!this.accuracyCheck(user, target, acc)) break;
           }
         } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
@@ -755,7 +873,7 @@ export class Battle {
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
-    if (needsTarget) targets = targets.filter((t) => t === user || !this.abilityImmune(t, move, moveType));
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.abilityImmune(t, move, moveType)));
     if (needsTarget && targets.length === 0) return;
     const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy)) : targets;
     if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
@@ -868,15 +986,29 @@ export class Battle {
     const target = this.sides[1].active.find((c) => c && !c.fainted);
     const rate = this.data.getItem(itemId).capture?.rate ?? 1;
     if (!target) return;
+    if (target.boss && !target.boss.capturable) { this.msg("It can't be caught!"); return; }
+    if (target.shields > 0) { this.msg(`${target.name} is shielded and can't be caught yet!`); return; }
     if (this.rng.next() < this.captureChance(target, rate)) {
       this.msg(`Caught! ${target.name.replace("Foe ", "")} joined you.`);
       target.resetOnSwitchOut();
+      if (target.boss) this.releaseBoss(target);
       this.captured = target.ref;
       this.ended = true; this.winner = 0;
     } else this.msg("Oh no! It broke free!");
   }
+  /** A caught boss keeps its level and nickname but loses battle-only boss changes. */
+  releaseBoss(c: BattleCreature) {
+    if (c.originalMoves) c.ref.moves = c.originalMoves;
+    c.ref.item = null;
+    c.ref.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+    c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
+  }
+  /** True when the foe side has a boss: no running. */
+  get isBossBattle() { return this.sides[1].party.some((c) => c.boss); }
+
   tryRun(c: BattleCreature) {
     if (!this.opts.wild) { this.msg("There's no running from a trainer battle!"); return; }
+    if (this.isBossBattle) { this.msg("You can't run from this fight!"); return; }
     const foe = this.sides[1].active.find((x) => x && !x.fainted);
     if (!foe || this.speed(c) >= this.speed(foe) || chance(this.rng, 0.5)) {
       this.msg("Got away safely!"); this.fled = true; this.ended = true;

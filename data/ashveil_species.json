@@ -302,7 +302,29 @@
         "method": "item",
         "value": "linking-cord"
       }
-    ]
+    ],
+    "altForms": {
+      "schooled": {
+        "baseStats": {
+          "hp": 70,
+          "atk": 45,
+          "def": 75,
+          "spa": 95,
+          "spd": 130,
+          "spe": 25
+        }
+      },
+      "solo": {
+        "baseStats": {
+          "hp": 70,
+          "atk": 35,
+          "def": 55,
+          "spa": 55,
+          "spd": 75,
+          "spe": 20
+        }
+      }
+    }
   },
   {
     "id": "526-ashveil-2",
@@ -325,7 +347,19 @@
       "water-absorb"
     ],
     "hiddenAbility": "amassing",
-    "evolutions": []
+    "evolutions": [],
+    "altForms": {
+      "amassed": {
+        "baseStats": {
+          "hp": 85,
+          "atk": 55,
+          "def": 90,
+          "spa": 105,
+          "spd": 150,
+          "spe": 30
+        }
+      }
+    }
   },
   {
     "id": "299-ashveil",

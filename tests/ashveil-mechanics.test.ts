@@ -170,17 +170,23 @@ describe("multi-hit with guaranteed hits and late accuracy decay (Torque Screw)"
     b.useMove(u, { kind: "move", slot: 0, moveIndex: 0 });
     expect(hitCount(b.log)).toBe(3);
   });
-  it("decay starts at hit 4: 92.5, then 85...", () => {
+  it("hit 4 rolls at 90, hit 5 at 75 (penalties measured from base accuracy)", () => {
     // per hit: [accuracy roll if any], crit roll, damage roll
-    const rng = new ScriptedRng([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.92, 0.99, 0.99, 0.86]);
+    const rng = new ScriptedRng([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.89, 0.99, 0.99, 0.75]);
     const { b, u } = setup(rng);
     b.useMove(u, { kind: "move", slot: 0, moveIndex: 0 });
-    expect(hitCount(b.log)).toBe(4); // 92 < 92.5 hits, 86 >= 85 misses
+    expect(hitCount(b.log)).toBe(4); // 89 < 90 hits, 75 is not < 75 so hit 5 misses
   });
-  it("reaches 10 hits with perfect rolls (hit 10 needs < 47.5)", () => {
+  it("hits 6 and 7 roll at 60 and 40", () => {
+    const rng = new ScriptedRng([0.5, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0, 0.99, 0.99, 0, 0.99, 0.99, 0.59, 0.99, 0.99, 0.40]);
+    const { b, u } = setup(rng);
+    b.useMove(u, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(hitCount(b.log)).toBe(6);
+  });
+  it("caps at 7 hits even with perfect rolls: the 100% penalty on hit 8 cannot be passed", () => {
     const { b, u } = setup(new ScriptedRng([], 0));
     b.useMove(u, { kind: "move", slot: 0, moveIndex: 0 });
-    expect(hitCount(b.log)).toBe(10);
+    expect(hitCount(b.log)).toBe(7);
   });
 });
 

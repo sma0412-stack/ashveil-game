@@ -8,13 +8,14 @@ export type ScriptRequest =
   | { kind: "say"; text: string; speaker?: string }
   | { kind: "choice"; text: string; options: string[] }
   | { kind: "battle"; trainerId: Id }
+  | { kind: "bossBattle"; bossId: Id }
   | { kind: "warp"; map: Id; x: number; y: number };
 
 /**
  * Runs NPC event scripts as a generator so the UI (or a test) can drive it step by step:
  *   say    -> resume with undefined
  *   choice -> resume with the chosen option index
- *   battle -> resume with true (won) / false (lost). A loss aborts the script.
+ *   battle, bossBattle -> resume with true (won) / false (lost). A loss aborts the script.
  */
 export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData): Generator<ScriptRequest, "done" | "aborted", any> {
   for (const c of cmds) {
@@ -38,6 +39,12 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
       case "battle": {
         const won: boolean = yield { kind: "battle", trainerId: c.trainer };
+        if (!won) return "aborted";
+        if (c.winSwitch) state.setSwitch(c.winSwitch, true);
+        break;
+      }
+      case "bossBattle": {
+        const won: boolean = yield { kind: "bossBattle", bossId: String(c.boss) };
         if (!won) return "aborted";
         if (c.winSwitch) state.setSwitch(c.winSwitch, true);
         break;

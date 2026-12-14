@@ -80,6 +80,13 @@ export interface MultiHitDef {
    * first hit connects; later hits before the decay start roll at the move's base accuracy.
    */
   accuracyDecayStartHit?: number;
+  /**
+   * Accuracy points removed on each hit from the start hit onward, measured from the move's base
+   * accuracy (not cumulative between entries). Hits past the end of the list reuse the last entry.
+   * Overrides accuracyDecayPerHit when present. e.g. [10, 25, 40, 60, 100] with start 4 and base
+   * 100 => hit 4 at 90, 5 at 75, 6 at 60, 7 at 40, 8+ at 0.
+   */
+  accuracyDecaySteps?: number[];
   /** Power added per hit after the first (ramping multi-hit). */
   powerRampPerHit?: number;
 }
@@ -305,15 +312,98 @@ export interface TrainerMon {
   ivs: Partial<Stats>;
   moves: Id[];
   shiny?: boolean;
+  /** Makes this creature a boss: a bosses.json id or an inline definition. */
+  boss?: Id | BossDef;
 }
+/**
+ * Legacy shorthand for a trainer boss: every break applies the same effect.
+ * The loader turns it into a BossDef on the party slot it names.
+ */
 export interface BossShieldDef {
-  /** Number of extra HP bars. Each break refills HP to full and discards overflow damage. */
+  /** Number of shields. */
   bars: number;
   clearStatusOnBreak?: boolean;
   onBreakStats?: Partial<Record<BoostKey, number>>;
   /** Which party slot carries the shields (default 0). */
   slot?: number;
 }
+
+/** A hazard or side condition placed by a boss effect. */
+export interface BossSideChange {
+  /** A fields.json hazard id or side-condition id. */
+  id: Id;
+  turns?: number;
+  layers?: number;
+}
+
+/**
+ * What happens when a boss shield breaks, or when the boss first enters (BossDef.onEntry).
+ * Effects apply in the order the fields are listed here.
+ */
+export interface BossEffect {
+  /**
+   * HP fraction at which this shield breaks (0 = when HP would reach 0, the default).
+   * Damage that would take HP below it stops there; HP then refills and the rest is discarded.
+   * Values above 1 are read as percentages.
+   */
+  threshold?: number;
+  /** Shown first. "{name}" (or "{1}") is replaced with the boss's name. */
+  message?: string;
+  terrain?: Id;
+  terrainTurns?: number;
+  bossVolatiles?: { volatile: string; turns?: number }[];
+  foeVolatiles?: { volatile: string; turns?: number }[];
+  /** Form key or species id (resolved like ability form keys). */
+  form?: Id;
+  ability?: Id;
+  weather?: Id;
+  weatherTurns?: number;
+  cureStatus?: boolean;
+  /** true clears the engine's built-in negative volatiles; a list clears exactly those ids. */
+  clearVolatiles?: boolean | string[];
+  /** Negative stat stages go back to 0. */
+  clearStatDrops?: boolean;
+  /** All stat stages go back to 0. */
+  resetStats?: boolean;
+  foeStatus?: MajorStatus;
+  bossSideStatus?: MajorStatus;
+  foeSide?: BossSideChange[];
+  bossSide?: BossSideChange[];
+  pseudo?: Id;
+  pseudoTurns?: number;
+  types?: string[];
+  /** Replaces the moveset (1-4 move ids). */
+  moves?: Id[];
+  /** New held item; null removes it. */
+  item?: Id | null;
+  bossStats?: Partial<Record<BoostKey, number>>;
+  foeStats?: Partial<Record<BoostKey, number>>;
+}
+
+export interface BossDef {
+  id: Id;
+  /** Nickname shown in battle. */
+  name?: string;
+  shields: number;
+  /** Wild bosses only: can be caught once every shield is gone. Default false. */
+  capturable?: boolean;
+  /** Wild bosses only: replaces the "appeared" line. */
+  entryText?: string;
+  /** Moves that fail against this boss ("{name} resisted the attack!"). */
+  immunities?: { moves?: Id[] };
+  /** The creature for a wild boss battle. Trainer bosses use their party slot instead. */
+  mon?: TrainerMon;
+  onEntry?: BossEffect;
+  /**
+   * Keyed by the shield count at the moment it breaks, so with 3 shields "3" breaks first and
+   * "1" last. "*" is the fallback for any shield without its own entry.
+   */
+  onBreak?: Record<string, BossEffect>;
+}
+export interface BossesFile {
+  bosses: BossDef[];
+}
+
 export interface TrainerDef {
   id: Id;
   name: string;
@@ -352,6 +442,8 @@ export type ScriptCmd =
   | { cmd: "giveItem"; item: Id; qty?: number }
   | { cmd: "heal" }
   | { cmd: "battle"; trainer: Id; winSwitch?: string }
+  /** Wild boss battle from bosses.json. Catching the boss counts as a win. */
+  | { cmd: "bossBattle"; boss: Id; winSwitch?: string }
   | { cmd: "if"; cond: Condition; then: ScriptCmd[]; else?: ScriptCmd[] }
   | { cmd: "warp"; map: Id; x: number; y: number }
   | { cmd: "puzzle"; key: string; state: string };

@@ -68,7 +68,7 @@ describe("convert-ashveil: canonical output", () => {
   it("maps moves: lowercase category, flag arrays, multi-hit decay, hazards, conditional volatiles", () => {
     const m = (id: string) => data.getMove(id);
     expect(m("torque-screw")).toMatchObject({ category: "physical", flags: ["contact"], critRate: 2 });
-    expect(m("torque-screw").multiHit).toEqual({ min: 3, max: 10, perHitAccuracy: true, accuracyDecayPerHit: 7.5, accuracyDecayStartHit: 4 });
+    expect(m("torque-screw").multiHit).toEqual({ min: 3, max: 10, perHitAccuracy: true, accuracyDecaySteps: [10, 25, 40, 60, 100], accuracyDecayStartHit: 4 });
     expect(m("voltaic-snipe")).toMatchObject({ target: "any", flags: ["pulse", "snipe"] });
     expect(m("porcelain-debris").onHitEffects).toEqual([{ type: "setHazard", hazard: "spikes", layers: 1 }]);
     expect(m("enraged-cannon").onHitEffects).toEqual([{ type: "volatile", volatile: "taunt", turns: 3 }]);

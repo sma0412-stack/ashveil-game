@@ -61,7 +61,7 @@ I added `onTryHit` to your list because absorption has to happen before damage i
 
 **Form keys.** Abilities shared by several species can name forms by key instead of id. A key resolves against the holder's root species: an exact species id first, then `"base"` (the root itself), then `{root}-{key}`, then the root species if its name contains `({key})`. That last rule is how `"coffin"` maps to a base entry named "... (Coffin)".
 
-**Moves.** Multi-hit moves support `accuracyDecayStartHit`: once the first hit connects, hits up to `min` land automatically, and from the start hit onward each hit rolls at `accuracy - decay × (hit - start + 1)`. On-hit effects can carry `condition` (`oppositeGender`, `sameGender`, `targetFemale`, `targetMale`), and `setHazard` takes `layers`. The `any` target behaves like `normal` in 2v2. Moves flagged `snipe` ignore redirection.
+**Moves.** Multi-hit moves support `accuracyDecayStartHit`: once the first hit connects, hits up to `min` land automatically, and from the start hit onward each hit rolls at `accuracy - decay × (hit - start + 1)`. `accuracyDecaySteps` replaces the fixed amount with a list of penalties, each measured from base accuracy (Torque Screw uses `[10, 25, 40, 60, 100]` from hit 4, so hit 8 onward can never land). On-hit effects can carry `condition` (`oppositeGender`, `sameGender`, `targetFemale`, `targetMale`), and `setHazard` takes `layers`. The `any` target behaves like `normal` in 2v2. Moves flagged `snipe` ignore redirection.
 
 **Evolution methods:** `level`, `level_gender`, `happiness` (friendship ≥ value on level-up), `item`, and `flag` (a story switch). `onEvolveMove` and level-0 learnset entries are taught on evolving. Species may set `genderLock` and `hiddenAbility`.
 
@@ -92,7 +92,29 @@ The script merges rather than replaces: fetched ids win, and other entries (Ashv
 
 ## Boss shields
 
-`trainers.json` → `bossShields: { bars, clearStatusOnBreak, onBreakStats, slot }`. Each lethal hit while a bar remains removes the bar, refills HP and discards overflow damage. The HP box shows the bars as pips.
+The model follows the boss system in the fan game Pokemon Rejuvenation, as read from its battle scripts. A boss has a number of shields. While a shield is up, damage that would take HP to the shield's threshold (0 by default, meaning a KO) stops there: the shield breaks, HP refills to full, the rest of the damage is discarded, and that shield's break effect runs. This applies to all damage, including burn, weather and recoil. A survive-at-full-HP item is checked before the shield. Once the shields are gone the boss takes damage normally.
+
+Bosses live in an optional `data/bosses.json`:
+
+```json
+{ "bosses": [{
+  "id": "grove-titan", "name": "Grove Titan", "shields": 2,
+  "capturable": true, "entryText": "{name} blocks the path!",
+  "immunities": { "moves": ["some-move-id"] },
+  "mon": { "speciesId": "3", "level": 20, "ability": "steady", "nature": "hardy", "evs": {}, "ivs": {}, "moves": ["3"] },
+  "onEntry": { "terrain": "ember-confluence" },
+  "onBreak": {
+    "2": { "threshold": 0.5, "message": "{name} cracks!", "bossStats": { "def": 1 } },
+    "1": { "form": "shattered", "cureStatus": true, "foeSide": [{ "id": "caltrops", "layers": 2 }] }
+  }
+}]}
+```
+
+`onBreak` is keyed by the shield count at the moment it breaks, so the highest key breaks first. `"*"` covers any shield without its own entry. `onEntry` takes the same fields and runs once when the boss first enters. Effect fields, applied in this order: `message`, `terrain`/`terrainTurns`, `bossVolatiles`, `foeVolatiles`, `form`, `ability` (its switch-in hook runs), `weather`/`weatherTurns`, `cureStatus`, `clearVolatiles` (`true` for the built-in negative set, or a list of ids), `clearStatDrops`, `resetStats`, `foeStatus`, `bossSideStatus`, `foeSide`, `bossSide` (hazard or side-condition ids), `pseudo`/`pseudoTurns`, `types`, `moves`, `item`, `bossStats`, `foeStats`.
+
+A wild boss is started from an NPC script with `{ "cmd": "bossBattle", "boss": "grove-titan", "winSwitch": "titan-down" }`. You can't run from it. It can only be caught if `capturable` is true and every shield is gone; a caught boss loses its held item, EVs and any moves a break effect gave it. A trainer creature becomes a boss with `"boss": "<id>"` (or an inline definition) on its party entry. The older `bossShields: { bars, clearStatusOnBreak, onBreakStats, slot }` on a trainer still works and becomes a boss whose every shield has the same effect. The HP box shows shields as pips.
+
+Not carried over from that system: summoned allies (SOS), delayed or repeating effects, music changes, custom script hooks, and the special "can't break" threshold.
 
 ## Paste importer
 

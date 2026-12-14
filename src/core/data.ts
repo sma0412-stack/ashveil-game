@@ -1,7 +1,7 @@
 import type {
   AbilityDef, FieldsFile, ItemDef, MoveDef, NatureDef, ProgressionFile, SpeciesDef,
   TrainerDef, TypeChartFile, WorldFile, HazardDef, WeatherDef, TerrainDef, PseudoDef,
-  SideConditionDef, MapDef, Id,
+  SideConditionDef, MapDef, Id, BossDef, BossEffect, BossesFile, TrainerMon,
 } from "./types";
 import { formKeysOf, resolveFormKey, rootSpecies } from "./forms";
 
@@ -9,7 +9,9 @@ export const DATA_FILES = [
   "species", "moves", "abilities", "items", "fields", "trainers",
   "progression", "world", "typechart", "natures",
 ] as const;
-export type DataFileName = (typeof DATA_FILES)[number];
+/** Files that may be absent; a missing one loads as empty. */
+export const OPTIONAL_DATA_FILES = ["bosses"] as const;
+export type DataFileName = (typeof DATA_FILES)[number] | (typeof OPTIONAL_DATA_FILES)[number];
 
 /** Reads one JSON file by base name ("species" -> ./data/species.json). */
 export type JsonReader = (name: DataFileName) => Promise<unknown>;
@@ -39,6 +41,7 @@ export class GameData {
   items: Map<Id, ItemDef>;
   natures: Map<Id, NatureDef>;
   trainers: Map<Id, TrainerDef>;
+  bosses: Map<Id, BossDef>;
   weather: Map<Id, WeatherDef>;
   terrains: Map<Id, TerrainDef>;
   hazards: Map<Id, HazardDef>;
@@ -56,6 +59,7 @@ export class GameData {
     this.items = indexById(raw.items as ItemDef[], "items");
     this.natures = indexById(raw.natures as NatureDef[], "natures");
     this.trainers = indexById(raw.trainers as TrainerDef[], "trainers");
+    this.bosses = indexById(((raw.bosses as BossesFile | undefined)?.bosses ?? []), "bosses");
     const f = raw.fields as FieldsFile;
     this.weather = indexById(f.weather ?? [], "fields.weather");
     this.terrains = indexById(f.terrains ?? [], "fields.terrains");
@@ -79,15 +83,49 @@ export class GameData {
       if (s.baseSpecies != null) s.baseSpecies = String(s.baseSpecies);
       if (s.hiddenAbility != null) s.hiddenAbility = String(s.hiddenAbility);
     }
+    const normMon = (p: TrainerMon) => {
+      p.speciesId = String(p.speciesId);
+      p.moves = p.moves.map(String);
+      p.ability = String(p.ability);
+      if (p.item != null) p.item = String(p.item);
+    };
+    const normBoss = (b: BossDef) => {
+      b.id = String(b.id);
+      if (b.mon) normMon(b.mon);
+      if (b.immunities?.moves) b.immunities.moves = b.immunities.moves.map(String);
+      for (const e of [b.onEntry, ...Object.values(b.onBreak ?? {})]) {
+        if (!e) continue;
+        if (e.moves) e.moves = e.moves.map(String);
+        if (e.item != null) e.item = String(e.item);
+        if (e.ability != null) e.ability = String(e.ability);
+        if (e.form != null) e.form = String(e.form);
+      }
+    };
+    for (const b of this.bosses.values()) normBoss(b);
     for (const t of this.trainers.values()) {
       for (const p of t.party) {
-        p.speciesId = String(p.speciesId);
-        p.moves = p.moves.map(String);
-        p.ability = String(p.ability);
-        if (p.item != null) p.item = String(p.item);
+        normMon(p);
+        if (p.boss != null && typeof p.boss !== "string") normBoss(p.boss);
+        else if (p.boss != null) p.boss = String(p.boss);
+      }
+      // legacy shorthand -> a BossDef on the named slot
+      const ls = t.bossShields;
+      const slot = t.party[ls?.slot ?? 0];
+      if (ls && slot && slot.boss == null) {
+        const each: BossEffect = {};
+        if (ls.clearStatusOnBreak) { each.cureStatus = true; each.clearVolatiles = true; }
+        if (ls.onBreakStats) each.bossStats = ls.onBreakStats;
+        slot.boss = { id: `${t.id}#boss`, shields: ls.bars, onBreak: { "*": each } };
       }
     }
   }
+
+  /** Boss definition attached to a trainer party slot, if any. */
+  bossFor(p: TrainerMon | undefined): BossDef | null {
+    if (!p?.boss) return null;
+    return typeof p.boss === "string" ? this.bosses.get(p.boss) ?? null : p.boss;
+  }
+  getBoss(id: Id | number) { return need(this.bosses, id, "boss"); }
 
   getSpecies(id: Id | number) { return need(this.species, id, "species"); }
   getMove(id: Id | number) { return need(this.moves, id, "move"); }
@@ -105,6 +143,33 @@ export class GameData {
   }
 
   /** Cross-reference check: every id mentioned anywhere must exist. Returns a list of problems. */
+  private validateBoss(b: BossDef, where: string, speciesId: Id | undefined, chk: (c: boolean, m: string) => void) {
+    chk(Number.isInteger(b.shields) && b.shields >= 0, `${where}: shields must be a whole number >= 0`);
+    (b.immunities?.moves ?? []).forEach((m) => chk(this.moves.has(m), `${where}: unknown immune move ${m}`));
+    const effects: [string, BossEffect][] = Object.entries(b.onBreak ?? {}).map(([k, e]) => [`${where} onBreak[${k}]`, e]);
+    if (b.onEntry) effects.push([`${where} onEntry`, b.onEntry]);
+    for (const k of Object.keys(b.onBreak ?? {})) {
+      chk(k === "*" || (/^\d+$/.test(k) && Number(k) >= 1 && Number(k) <= b.shields), `${where}: onBreak key "${k}" must be "*" or 1-${b.shields}`);
+    }
+    const root = speciesId && this.species.has(speciesId) ? rootSpecies(this.species, speciesId) : undefined;
+    for (const [w, e] of effects) {
+      const t = e.threshold ?? 0;
+      chk(t >= 0 && t < 100, `${w}: threshold must be 0 to under 1 (or a percentage under 100)`);
+      if (e.terrain) chk(this.terrains.has(e.terrain), `${w}: unknown terrain ${e.terrain}`);
+      if (e.weather) chk(this.weather.has(e.weather), `${w}: unknown weather ${e.weather}`);
+      if (e.pseudo) chk(this.pseudo.has(e.pseudo), `${w}: unknown pseudo field ${e.pseudo}`);
+      if (e.ability) chk(this.abilities.has(e.ability), `${w}: unknown ability ${e.ability}`);
+      if (e.item) chk(this.items.has(e.item), `${w}: unknown item ${e.item}`);
+      (e.moves ?? []).forEach((m) => chk(this.moves.has(m), `${w}: unknown move ${m}`));
+      if (e.moves) chk(e.moves.length >= 1 && e.moves.length <= 4, `${w}: moves needs 1-4 entries`);
+      (e.types ?? []).forEach((ty) => chk(ty in this.typechart.chart, `${w}: unknown type ${ty}`));
+      for (const sc of [...(e.foeSide ?? []), ...(e.bossSide ?? [])]) {
+        chk(this.hazards.has(sc.id) || this.sideConditions.has(sc.id), `${w}: ${sc.id} is not a hazard or side condition`);
+      }
+      if (e.form && root) chk(resolveFormKey(this.species, root, e.form) !== null, `${w}: form "${e.form}" not found for ${root}`);
+    }
+  }
+
   validate(): string[] {
     const errs: string[] = [];
     const chk = (cond: boolean, msg: string) => { if (!cond) errs.push(msg); };
@@ -178,7 +243,21 @@ export class GameData {
         if (p.item) chk(this.items.has(p.item), `${where}: unknown item ${p.item}`);
         p.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
         chk(p.moves.length >= 1 && p.moves.length <= 4, `${where}: needs 1-4 moves`);
+        if (typeof p.boss === "string") chk(this.bosses.has(p.boss), `${where}: unknown boss ${p.boss}`);
+        else if (p.boss) this.validateBoss(p.boss, `${where} boss`, p.speciesId, chk);
       });
+    }
+    for (const b of this.bosses.values()) {
+      const where = `boss ${b.id}`;
+      if (b.mon) {
+        chk(this.species.has(b.mon.speciesId), `${where}: unknown species ${b.mon.speciesId}`);
+        chk(this.abilities.has(b.mon.ability), `${where}: unknown ability ${b.mon.ability}`);
+        chk(this.natures.has(b.mon.nature), `${where}: unknown nature ${b.mon.nature}`);
+        if (b.mon.item) chk(this.items.has(b.mon.item), `${where}: unknown item ${b.mon.item}`);
+        b.mon.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
+        chk(b.mon.moves.length >= 1 && b.mon.moves.length <= 4, `${where}: needs 1-4 moves`);
+      }
+      this.validateBoss(b, where, b.mon?.speciesId, chk);
     }
     for (const map of this.maps.values()) {
       const w = map.tiles[0]?.length ?? 0;
@@ -195,8 +274,20 @@ export class GameData {
 }
 
 export async function loadGameData(read: JsonReader): Promise<GameData> {
-  const entries = await Promise.all(DATA_FILES.map(async (n) => [n, await read(n)] as const));
+  const entries = await Promise.all([
+    ...DATA_FILES.map(async (n) => [n, await read(n)] as const),
+    ...OPTIONAL_DATA_FILES.map(async (n) => [n, await read(n).catch((e) => {
+      if (isMissingFile(e)) return undefined; // optional file not present
+      throw e;                                // present but broken: report it
+    })] as const),
+  ]);
   return new GameData(Object.fromEntries(entries) as Record<DataFileName, any>);
+}
+
+/** True for "file not found" from either reader (Node ENOENT or an HTTP 404). */
+export function isMissingFile(e: unknown): boolean {
+  const err = e as { code?: string; message?: string };
+  return err?.code === "ENOENT" || /\(404\)/.test(err?.message ?? "");
 }
 
 /** Browser reader: fetches ./data/{name}.json at runtime. */

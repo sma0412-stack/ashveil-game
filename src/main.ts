@@ -8,7 +8,7 @@ import { Overworld } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache, idColor } from "./render/sprites";
-import type { Id, TrainerDef } from "./core/types";
+import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 
 const W = 480, H = 320, T = 32;
@@ -147,6 +147,10 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
     startTrainerBattle(data.getTrainer(req.trainerId), (won) => startScript(gen, won));
     return;
   }
+  if (req.kind === "bossBattle") {
+    startWildBoss(data.getBoss(req.bossId), (won) => startScript(gen, won));
+    return;
+  }
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
   mode = { kind: "dialog", gen, req, cursor: 0 };
 }
@@ -231,14 +235,20 @@ function openBag() {
 function startWildBattle(wild: Creature) {
   beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain }), true, undefined, () => {});
 }
+function startWildBoss(def: BossDef, onEnd: (won: boolean) => void) {
+  if (!def.mon) { say(`Boss ${def.id} has no creature defined.`); return; }
+  const foe = creatureFromTrainerMon(data, def.mon, rng);
+  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain });
+  beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
+}
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
   const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
   beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain }), false, t, onEnd);
 }
-function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void) {
+function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
   if (trainer) b.msg(`${trainer.class ? trainer.class + " " : ""}${trainer.name} wants to battle!`);
-  else b.msg("A wild creature appeared!");
+  else b.msg(intro ?? "A wild creature appeared!");
   b.start();
   mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], seen: 0, mega: false, z: false, replaceSlots: [],
     levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])) };
@@ -473,7 +483,7 @@ function drawBattle(m: BattleMode) {
     case "log": wrap(m.queue[0] ?? "").forEach((l, i) => text(l, 12, y0 + i * 16)); text("▼", W - 20, H - 10); break;
     case "command":
       text(`What will ${cur(m).name} do?`, 12, y0);
-      list(["Fight", "Bag", "Party", m.wild ? "Run" : "Run (n/a)"], 12, y0 + 22, m.cursor, 2, 160);
+      list(["Fight", "Bag", "Party", m.wild && !m.b.isBossBattle ? "Run" : "Run (n/a)"], 12, y0 + 22, m.cursor, 2, 160);
       break;
     case "moves": {
       const c = cur(m);

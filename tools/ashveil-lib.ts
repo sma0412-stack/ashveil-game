@@ -126,10 +126,11 @@ export function convertMove(id: string, m: any, fields: FieldsFile, r: Report): 
   if (m.multiHit) {
     const mh = m.multiHit;
     const decay = mh.accuracyDecayPerHit;
+    const steps = Array.isArray(mh.accuracyDecaySteps) ? mh.accuracyDecaySteps.map(Number) : undefined;
     multiHit = clean({
       hits: mh.hits, min: mh.minHits ?? mh.min, max: mh.maxHits ?? mh.max,
-      perHitAccuracy: mh.perHitAccuracy ?? (decay !== undefined ? true : undefined),
-      accuracyDecayPerHit: decay, accuracyDecayStartHit: mh.accuracyDecayStartHit, powerRampPerHit: mh.powerRampPerHit,
+      perHitAccuracy: mh.perHitAccuracy ?? (decay !== undefined || steps ? true : undefined),
+      accuracyDecayPerHit: steps ? undefined : decay, accuracyDecaySteps: steps, accuracyDecayStartHit: mh.accuracyDecayStartHit, powerRampPerHit: mh.powerRampPerHit,
     });
   }
   const effects: MoveEffect[] = [];
