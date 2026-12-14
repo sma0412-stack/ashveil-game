@@ -1,5 +1,2000 @@
 [
   {
+    "id": "adaptability",
+    "name": "Adaptability",
+    "description": "Increases the same-type attack bonus from 1.5× to 2×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "aftermath",
+    "name": "Aftermath",
+    "description": "Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "air-lock",
+    "name": "Air Lock",
+    "description": "Negates all effects of weather, but does not prevent the weather itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "analytic",
+    "name": "Analytic",
+    "description": "Strengthens moves to 1.3× their power when moving last.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "anger-point",
+    "name": "Anger Point",
+    "description": "Raises Attack to the maximum of six stages upon receiving a critical hit.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "anger-shell",
+    "name": "Anger Shell",
+    "description": "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "anticipation",
+    "name": "Anticipation",
+    "description": "Notifies all trainers upon entering battle if an opponent has a super-effective move, Self-Destruct, Explosion, or a one-hit KO move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "arena-trap",
+    "name": "Arena Trap",
+    "description": "Prevents opponents from fleeing or switching out.  Eluded by Flying-types and Pokémon in the air.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "armor-tail",
+    "name": "Armor Tail",
+    "description": "Prevents the opponent from using any moves that have priority, such as Quick Attack.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "aroma-veil",
+    "name": "Aroma Veil",
+    "description": "Protects allies against moves that affect their mental state.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "aura-break",
+    "name": "Aura Break",
+    "description": "Makes Dark Aura and Fairy Aura weaken moves of their respective types.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "bad-dreams",
+    "name": "Bad Dreams",
+    "description": "Damages sleeping opponents for 1/8 their max HP after each turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "ball-fetch",
+    "name": "Ball Fetch",
+    "description": "If the Pokémon is not holding an item, it will fetch the Poké Ball from the first failed throw of the battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "description": "Ally Pokémon's moves have their power increased to 1.3×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "battle-armor",
+    "name": "Battle Armor",
+    "description": "Protects against critical hits.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "beads-of-ruin",
+    "name": "Beads of Ruin",
+    "description": "Lowers Special Defense of all Pokémon except itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "beast-boost",
+    "name": "Beast Boost",
+    "description": "Raises this Pokémon's highest stat by one stage when it faints another Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "berserk",
+    "name": "Berserk",
+    "description": "Raises this Pokémon's Special Attack by one stage every time its HP drops below half.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "big-pecks",
+    "name": "Big Pecks",
+    "description": "Protects against Defense drops.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "blaze",
+    "name": "Blaze",
+    "description": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "bulletproof",
+    "name": "Bulletproof",
+    "description": "Protects against bullet, ball, and bomb-based moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cheek-pouch",
+    "name": "Cheek Pouch",
+    "description": "Restores HP upon eating a Berry, in addition to the Berry's effect.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "chilling-neigh",
+    "name": "Chilling Neigh",
+    "description": "Boosts Attack after knocking out a Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "chlorophyll",
+    "name": "Chlorophyll",
+    "description": "Doubles Speed during strong sunlight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "clear-body",
+    "name": "Clear Body",
+    "description": "Prevents stats from being lowered by other Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cloud-nine",
+    "name": "Cloud Nine",
+    "description": "Negates all effects of weather, but does not prevent the weather itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "color-change",
+    "name": "Color Change",
+    "description": "Changes type to match when hit by a damaging move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "comatose",
+    "name": "Comatose",
+    "description": "This Pokémon always  acts as though it were Asleep.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "commander",
+    "name": "Commander",
+    "description": "Goes inside the mouth of an ally Dondozo if one is on the field.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "competitive",
+    "name": "Competitive",
+    "description": "Raises Special Attack by two stages upon having any stat lowered.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "compound-eyes",
+    "name": "Compound Eyes",
+    "description": "Increases moves' accuracy to 1.3×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "contrary",
+    "name": "Contrary",
+    "description": "Inverts stat changes.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "corrosion",
+    "name": "Corrosion",
+    "description": "This Pokémon can inflict poison on Poison and Steel Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "costar",
+    "name": "Costar",
+    "description": "Copies ally's stat changes on entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cotton-down",
+    "name": "Cotton Down",
+    "description": "When Ignores moves and abilities that draw in moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cud-chew",
+    "name": "Cud Chew",
+    "description": "Causes the Pokémon to reuse an already consumed Berry at the end of the next turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cursed-body",
+    "name": "Cursed Body",
+    "description": "Has a 30% chance of Disabling any move that hits the Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "cute-charm",
+    "name": "Cute Charm",
+    "description": "Has a 30% chance of infatuating attacking Pokémon on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "damp",
+    "name": "Damp",
+    "description": "Prevents Self-Destruct, Explosion, and Aftermath from working while the Pokémon is in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dancer",
+    "name": "Dancer",
+    "description": "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dark-aura",
+    "name": "Dark Aura",
+    "description": "Strengthens Dark moves to 1.33× their power for all friendly and opposing Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dauntless-shield",
+    "name": "Dauntless Shield",
+    "description": "Boosts Defense in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dazzling",
+    "name": "Dazzling",
+    "description": "Opposing Pokémon cannot use priority attacks.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "defeatist",
+    "name": "Defeatist",
+    "description": "Halves Attack and Special Attack at 50% max HP or less.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "defiant",
+    "name": "Defiant",
+    "description": "Raises Attack two stages upon having any stat lowered.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "disguise",
+    "name": "Disguise",
+    "description": "Prevents the first instance of battle damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "download",
+    "name": "Download",
+    "description": "Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dragons-maw",
+    "name": "Dragon’s Maw",
+    "description": "Powers up Dragon-type moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "drizzle",
+    "name": "Drizzle",
+    "description": "Summons rain that lasts indefinitely upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "drought",
+    "name": "Drought",
+    "description": "Summons strong sunlight that lasts indefinitely upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "dry-skin",
+    "name": "Dry Skin",
+    "description": "Causes 1/8 max HP in damage each turn during strong sunlight, but heals for 1/8 max HP during rain.  Increases damage from Fire moves to 1.25×, but absorbs Water moves, healing for 1/4 max HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "early-bird",
+    "name": "Early Bird",
+    "description": "Makes sleep pass twice as quickly.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "earth-eater",
+    "name": "Earth Eater",
+    "description": "Restores HP when hit by a Ground-type move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "effect-spore",
+    "name": "Effect Spore",
+    "description": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "electric-surge",
+    "name": "Electric Surge",
+    "description": "When this Pokémon enters battle, it changes the terrain to Electric Terrain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "electromorphosis",
+    "name": "Electromorphosis",
+    "description": "When hit by an attack, the power of the next Electric-type move it uses is doubled.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "emergency-exit",
+    "name": "Emergency Exit",
+    "description": "This Pokémon automatically switches out when its HP drops below half.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "fairy-aura",
+    "name": "Fairy Aura",
+    "description": "Strengthens Fairy moves to 1.33× their power for all friendly and opposing Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "filter",
+    "name": "Filter",
+    "description": "Decreases damage taken from super-effective moves by 1/4.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "flame-body",
+    "name": "Flame Body",
+    "description": "Has a 30% chance of burning attacking Pokémon on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "flare-boost",
+    "name": "Flare Boost",
+    "description": "Increases Special Attack to 1.5× when burned.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "flash-fire",
+    "name": "Flash Fire",
+    "description": "Protects against Fire moves.  Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "flower-gift",
+    "name": "Flower Gift",
+    "description": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "flower-veil",
+    "name": "Flower Veil",
+    "description": "Protects friendly Grass Pokémon from having their stats lowered by other Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "fluffy",
+    "name": "Fluffy",
+    "description": "Damage from contact moves is halved.  Damage from Fire moves is doubled.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "forecast",
+    "name": "Forecast",
+    "description": "Changes Castform's type and form to match the weather.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "forewarn",
+    "name": "Forewarn",
+    "description": "Reveals the opponents' strongest move upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "friend-guard",
+    "name": "Friend Guard",
+    "description": "Decreases all direct damage taken by friendly Pokémon to 0.75×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "frisk",
+    "name": "Frisk",
+    "description": "Reveals an opponent's held item upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "full-metal-body",
+    "name": "Full Metal Body",
+    "description": "Other Pokémon cannot lower this Pokémon's stats.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "fur-coat",
+    "name": "Fur Coat",
+    "description": "Halves damage from physical attacks.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "gale-wings",
+    "name": "Gale Wings",
+    "description": "Raises Flying moves' priority by one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "gluttony",
+    "name": "Gluttony",
+    "description": "Makes the Pokémon eat any held Berry triggered by low HP below 1/2 its max HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "good-as-gold",
+    "name": "Good as Gold",
+    "description": "Gives immunity to status moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "gooey",
+    "name": "Gooey",
+    "description": "Lowers attacking Pokémon's Speed by one stage on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "grass-pelt",
+    "name": "Grass Pelt",
+    "description": "Boosts Defense while Grassy Terrain is in effect.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "grassy-surge",
+    "name": "Grassy Surge",
+    "description": "When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "grim-neigh",
+    "name": "Grim Neigh",
+    "description": "Boosts Special Attack after knocking out a Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "guard-dog",
+    "name": "Guard Dog",
+    "description": "Boosts Attack if intimidated, and prevents being forced to switch out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "gulp-missile",
+    "name": "Gulp Missile",
+    "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "guts",
+    "name": "Guts",
+    "description": "Increases Attack to 1.5× with a major status ailment.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hadron-engine",
+    "name": "Hadron Engine",
+    "description": "Creates an Electric Terrain when entering battle, and boosts Special Attack while active.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "harvest",
+    "name": "Harvest",
+    "description": "Has a 50% chance of restoring a used Berry after each turn if the Pokémon has held no items in the meantime.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "healer",
+    "name": "Healer",
+    "description": "Has a 30% chance of curing each adjacent ally of any major status ailment after each turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "heatproof",
+    "name": "Heatproof",
+    "description": "Halves damage from Fire moves and burns.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "heavy-metal",
+    "name": "Heavy Metal",
+    "description": "Doubles the Pokémon's weight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "honey-gather",
+    "name": "Honey Gather",
+    "description": "The Pokémon may pick up Honey after battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hospitality",
+    "name": "Hospitality",
+    "description": "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "huge-power",
+    "name": "Huge Power",
+    "description": "Doubles Attack in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hunger-switch",
+    "name": "Hunger Switch",
+    "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hustle",
+    "name": "Hustle",
+    "description": "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hydration",
+    "name": "Hydration",
+    "description": "Cures any major status ailment after each turn during rain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "hyper-cutter",
+    "name": "Hyper Cutter",
+    "description": "Prevents Attack from being lowered by other Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "ice-body",
+    "name": "Ice Body",
+    "description": "Heals for 1/16 max HP after each turn during hail.  Protects against hail damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "ice-face",
+    "name": "Ice Face",
+    "description": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "ice-scales",
+    "name": "Ice Scales",
+    "description": "Halves damage from Special moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "illuminate",
+    "name": "Illuminate",
+    "description": "Doubles the wild encounter rate.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "illusion",
+    "name": "Illusion",
+    "description": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "immunity",
+    "name": "Immunity",
+    "description": "Prevents poison.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "imposter",
+    "name": "Imposter",
+    "description": "Transforms upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "infiltrator",
+    "name": "Infiltrator",
+    "description": "Bypasses Light Screen, Reflect, and Safeguard.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "innards-out",
+    "name": "Innards Out",
+    "description": "When this Pokémon faints from an opponent's move, that opponent takes damage equal to the HP this Pokémon had remaining.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "inner-focus",
+    "name": "Inner Focus",
+    "description": "Prevents flinching.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "insomnia",
+    "name": "Insomnia",
+    "description": "Prevents sleep.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "intimidate",
+    "name": "Intimidate",
+    "description": "Lowers opponents' Attack one stage upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "intrepid-sword",
+    "name": "Intrepid Sword",
+    "description": "Boosts Attack in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "iron-barbs",
+    "name": "Iron Barbs",
+    "description": "Damages attacking Pokémon for 1/8 their max HP on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "iron-fist",
+    "name": "Iron Fist",
+    "description": "Strengthens punch-based moves to 1.2× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "justified",
+    "name": "Justified",
+    "description": "Raises Attack one stage upon taking damage from a Dark move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "keen-eye",
+    "name": "Keen Eye",
+    "description": "Prevents accuracy from being lowered.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "klutz",
+    "name": "Klutz",
+    "description": "Prevents the Pokémon from using its held item in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "leaf-guard",
+    "name": "Leaf Guard",
+    "description": "Protects against major status ailments during strong sunlight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "levitate",
+    "name": "Levitate",
+    "description": "Evades Ground moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "libero",
+    "name": "Libero",
+    "description": "Libero changes the Pokémon's type to that of its previously used attack.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "light-metal",
+    "name": "Light Metal",
+    "description": "Halves the Pokémon's weight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "lightning-rod",
+    "name": "Lightning Rod",
+    "description": "Redirects single-target Electric moves to this Pokémon where possible.  Absorbs Electric moves, raising Special Attack one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "limber",
+    "name": "Limber",
+    "description": "Prevents paralysis.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "lingering-aroma",
+    "name": "Lingering Aroma",
+    "description": "Contact changes the attacker's Ability to Lingering Aroma.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "liquid-ooze",
+    "name": "Liquid Ooze",
+    "description": "Damages opponents using leeching moves for as much as they would heal.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "liquid-voice",
+    "name": "Liquid Voice",
+    "description": "Sound-based moves become Water-type.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "long-reach",
+    "name": "Long Reach",
+    "description": "This Pokémon's moves do not make contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "magic-bounce",
+    "name": "Magic Bounce",
+    "description": "Reflects most non-damaging moves back at their user.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "magic-guard",
+    "name": "Magic Guard",
+    "description": "Protects against damage not directly caused by a move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "magician",
+    "name": "Magician",
+    "description": "Steals the target's held item when the bearer uses a damaging move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "magma-armor",
+    "name": "Magma Armor",
+    "description": "Prevents freezing.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "magnet-pull",
+    "name": "Magnet Pull",
+    "description": "Prevents Steel opponents from fleeing or switching out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "marvel-scale",
+    "name": "Marvel Scale",
+    "description": "Increases Defense to 1.5× with a major status ailment.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "mega-launcher",
+    "name": "Mega Launcher",
+    "description": "Strengthens aura and pulse moves to 1.5× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "merciless",
+    "name": "Merciless",
+    "description": "This Pokémon's moves critical hit against poisoned targets.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "minus",
+    "name": "Minus",
+    "description": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "mirror-armor",
+    "name": "Mirror Armor",
+    "description": "Reflects any stat-lowering effects.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "misty-surge",
+    "name": "Misty Surge",
+    "description": "When this Pokémon enters battle, it changes the terrain to Misty Terrain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "mold-breaker",
+    "name": "Mold Breaker",
+    "description": "Bypasses targets' abilities if they could hinder or prevent a move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "moody",
+    "name": "Moody",
+    "description": "Raises a random stat two stages and lowers another one stage after each turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "motor-drive",
+    "name": "Motor Drive",
+    "description": "Absorbs Electric moves, raising Speed one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "moxie",
+    "name": "Moxie",
+    "description": "Raises Attack one stage upon KOing a Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "multiscale",
+    "name": "Multiscale",
+    "description": "Halves damage taken from full HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "multitype",
+    "name": "Multitype",
+    "description": "Changes Arceus's type and form to match its held Plate.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "mummy",
+    "name": "Mummy",
+    "description": "Changes attacking Pokémon's abilities to Mummy on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "mycelium-might",
+    "name": "Mycelium Might",
+    "description": "Status moves go last, but are not affected by the opponent's ability.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "natural-cure",
+    "name": "Natural Cure",
+    "description": "Cures any major status ailment upon switching out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "neutralizing-gas",
+    "name": "Neutralizing Gas",
+    "description": "Neutralizes abilities of all Pokémon in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "no-guard",
+    "name": "No Guard",
+    "description": "Ensures all moves used by and against the Pokémon hit.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "normalize",
+    "name": "Normalize",
+    "description": "Makes the Pokémon's moves all act Normal-type.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "oblivious",
+    "name": "Oblivious",
+    "description": "Prevents infatuation and protects against Captivate.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "opportunist",
+    "name": "Opportunist",
+    "description": "Copies stat boosts by the opponent.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "orichalcum-pulse",
+    "name": "Orichalcum Pulse",
+    "description": "Turns the sunlight harsh when entering battle, and boosts Attack while active.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "overcoat",
+    "name": "Overcoat",
+    "description": "Protects against damage from weather.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "overgrow",
+    "name": "Overgrow",
+    "description": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "own-tempo",
+    "name": "Own Tempo",
+    "description": "Prevents confusion.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "parental-bond",
+    "name": "Parental Bond",
+    "description": "Lets the bearer hit twice with damaging moves.  The second hit has half power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "perish-body",
+    "name": "Perish Body",
+    "description": "When hit by a move that makes direct contact, the Pokémon and the attacker will faint after three turns unless they switch out of battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pickpocket",
+    "name": "Pickpocket",
+    "description": "Steals attacking Pokémon's held items on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pickup",
+    "name": "Pickup",
+    "description": "Picks up other Pokémon's used and Flung held items.  May also pick up an item after battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pixilate",
+    "name": "Pixilate",
+    "description": "Turns the bearer's Normal moves into Fairy moves and strengthens them to 1.3× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "plus",
+    "name": "Plus",
+    "description": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "poison-heal",
+    "name": "Poison Heal",
+    "description": "Heals for 1/8 max HP after each turn when poisoned in place of damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "poison-point",
+    "name": "Poison Point",
+    "description": "Has a 30% chance of poisoning attacking Pokémon on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "poison-puppeteer",
+    "name": "Poison Puppeteer",
+    "description": "Pokémon poisoned by Pecharunt's moves will also become confused.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "poison-touch",
+    "name": "Poison Touch",
+    "description": "Has a 30% chance of poisoning target Pokémon upon contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "power-spot",
+    "name": "Power Spot",
+    "description": "Just being next to the Pokémon powers up moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "prankster",
+    "name": "Prankster",
+    "description": "Raises non-damaging moves' priority by one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pressure",
+    "name": "Pressure",
+    "description": "Increases the PP cost of moves targetting the Pokémon by one.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "prism-armor",
+    "name": "Prism Armor",
+    "description": "Reduces super-effective damage to 0.75×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "propeller-tail",
+    "name": "Propeller Tail",
+    "description": "Ignores moves and abilities that draw in moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "protean",
+    "name": "Protean",
+    "description": "Changes the bearer's type to match each move it uses.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "protosynthesis",
+    "name": "Protosynthesis",
+    "description": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "psychic-surge",
+    "name": "Psychic Surge",
+    "description": "When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "punk-rock",
+    "name": "Punk Rock",
+    "description": "Boosts sound-based moves and halves damage from the same moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "pure-power",
+    "name": "Pure Power",
+    "description": "Doubles Attack in battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "purifying-salt",
+    "name": "Purifying Salt",
+    "description": "Protects from status conditions and halves damage from Ghost-type moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "quark-drive",
+    "name": "Quark Drive",
+    "description": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "queenly-majesty",
+    "name": "Queenly Majesty",
+    "description": "Opposing Pokémon cannot use priority attacks.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "quick-feet",
+    "name": "Quick Feet",
+    "description": "Increases Speed to 1.5× with a major status ailment.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rain-dish",
+    "name": "Rain Dish",
+    "description": "Heals for 1/16 max HP after each turn during rain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rattled",
+    "name": "Rattled",
+    "description": "Raises Speed one stage upon being hit by a Dark, Ghost, or Bug move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "receiver",
+    "name": "Receiver",
+    "description": "When an ally faints, this Pokémon gains its Ability.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "reckless",
+    "name": "Reckless",
+    "description": "Strengthens recoil moves to 1.2× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "refrigerate",
+    "name": "Refrigerate",
+    "description": "Turns the bearer's Normal moves into Ice moves and strengthens them to 1.3× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "regenerator",
+    "name": "Regenerator",
+    "description": "Heals for 1/3 max HP upon switching out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "ripen",
+    "name": "Ripen",
+    "description": "Doubles the effect of berries.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rivalry",
+    "name": "Rivalry",
+    "description": "Increases damage inflicted to 1.25× against Pokémon of the same gender, but decreases damage to 0.75× against the opposite gender.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rks-system",
+    "name": "RKS System",
+    "description": "Changes this Pokémon's type to match its held Memory.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rock-head",
+    "name": "Rock Head",
+    "description": "Protects against recoil damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rocky-payload",
+    "name": "Rocky Payload",
+    "description": "Powers up Rock-type moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "rough-skin",
+    "name": "Rough Skin",
+    "description": "Damages attacking Pokémon for 1/8 their max HP on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "run-away",
+    "name": "Run Away",
+    "description": "Ensures success fleeing from wild battles.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-force",
+    "name": "Sand Force",
+    "description": "Strengthens Rock, Ground, and Steel moves to 1.3× their power during a sandstorm.  Protects against sandstorm damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-rush",
+    "name": "Sand Rush",
+    "description": "Doubles Speed during a sandstorm.  Protects against sandstorm damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-spit",
+    "name": "Sand Spit",
+    "description": "Creates a sandstorm when hit by an attack.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-stream",
+    "name": "Sand Stream",
+    "description": "Summons a sandstorm that lasts indefinitely upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sand-veil",
+    "name": "Sand Veil",
+    "description": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sap-sipper",
+    "name": "Sap Sipper",
+    "description": "Absorbs Grass moves, raising Attack one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "schooling",
+    "name": "Schooling",
+    "description": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "scrappy",
+    "name": "Scrappy",
+    "description": "Lets the Pokémon's Normal and Fighting moves hit Ghost Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "screen-cleaner",
+    "name": "Screen Cleaner",
+    "description": "Nullifies effects of Light Screen, Reflect, and Aurora Veil.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "seed-sower",
+    "name": "Seed Sower",
+    "description": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "serene-grace",
+    "name": "Serene Grace",
+    "description": "Doubles the chance of moves' extra effects occurring.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shadow-shield",
+    "name": "Shadow Shield",
+    "description": "When this Pokémon has full HP, regular damage from moves is halved.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shadow-tag",
+    "name": "Shadow Tag",
+    "description": "Prevents opponents from fleeing or switching out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sharpness",
+    "name": "Sharpness",
+    "description": "Powers up slicing moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shed-skin",
+    "name": "Shed Skin",
+    "description": "Has a 33% chance of curing any major status ailment after each turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sheer-force",
+    "name": "Sheer Force",
+    "description": "Strengthens moves with extra effects to 1.3× their power, but prevents their extra effects.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shell-armor",
+    "name": "Shell Armor",
+    "description": "Protects against critical hits.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shield-dust",
+    "name": "Shield Dust",
+    "description": "Protects against incoming moves' extra effects.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "shields-down",
+    "name": "Shields Down",
+    "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "simple",
+    "name": "Simple",
+    "description": "Doubles the Pokémon's stat modifiers.  These doubled modifiers are still capped at -6 or 6 stages.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "skill-link",
+    "name": "Skill Link",
+    "description": "Extends two-to-five-hit moves and Triple Kick to their full length every time.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "slow-start",
+    "name": "Slow Start",
+    "description": "Halves Attack and Speed for five turns upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "slush-rush",
+    "name": "Slush Rush",
+    "description": "During Hail, this Pokémon has double Speed.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "description": "Strengthens critical hits to inflict 3× damage rather than 2×.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "snow-cloak",
+    "name": "Snow Cloak",
+    "description": "Increases evasion to 1.25× during hail.  Protects against hail damage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "snow-warning",
+    "name": "Snow Warning",
+    "description": "Summons hail that lasts indefinitely upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "solar-power",
+    "name": "Solar Power",
+    "description": "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "solid-rock",
+    "name": "Solid Rock",
+    "description": "Decreases damage taken from super-effective moves by 1/4.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "soul-heart",
+    "name": "Soul-Heart",
+    "description": "This Pokémon's Special Attack rises by one stage every time any Pokémon faints.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "soundproof",
+    "name": "Soundproof",
+    "description": "Protects against sound-based moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "speed-boost",
+    "name": "Speed Boost",
+    "description": "Raises Speed one stage after each turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stakeout",
+    "name": "Stakeout",
+    "description": "This Pokémon's moves have double power against Pokémon that switched in this turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stall",
+    "name": "Stall",
+    "description": "Makes the Pokémon move last within its move's priority bracket.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stalwart",
+    "name": "Stalwart",
+    "description": "Ignores moves and abilities that draw in moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stamina",
+    "name": "Stamina",
+    "description": "Raises this Pokémon's Defense by one stage when it takes damage from a move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stance-change",
+    "name": "Stance Change",
+    "description": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "static",
+    "name": "Static",
+    "description": "Has a 30% chance of paralyzing attacking Pokémon on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "steadfast",
+    "name": "Steadfast",
+    "description": "Raises Speed one stage upon flinching.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "steam-engine",
+    "name": "Steam Engine",
+    "description": "Boosts the Speed stat drastically when the Pokémon is hit by a Fire- or Water-type move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "steelworker",
+    "name": "Steelworker",
+    "description": "This Pokémon's Steel moves have 1.5× power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "steely-spirit",
+    "name": "Steely Spirit",
+    "description": "Powers up ally Pokémon's Steel-type moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "stench",
+    "name": "Stench",
+    "description": "Has a 10% chance of making target Pokémon flinch with each hit.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sticky-hold",
+    "name": "Sticky Hold",
+    "description": "Prevents a held item from being removed by other Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "storm-drain",
+    "name": "Storm Drain",
+    "description": "Redirects single-target Water moves to this Pokémon where possible.  Absorbs Water moves, raising Special Attack one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "strong-jaw",
+    "name": "Strong Jaw",
+    "description": "Strengthens biting moves to 1.5× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sturdy",
+    "name": "Sturdy",
+    "description": "Prevents being KOed from full HP, leaving 1 HP instead.  Protects against the one-hit KO moves regardless of HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "suction-cups",
+    "name": "Suction Cups",
+    "description": "Prevents being forced out of battle by other Pokémon's moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "super-luck",
+    "name": "Super Luck",
+    "description": "Raises moves' critical hit rates one stage.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "supersweet-syrup",
+    "name": "Supersweet Syrup",
+    "description": "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage. ",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "supreme-overlord",
+    "name": "Supreme Overlord",
+    "description": "Attack and Special Attack are boosted for each party Pokémon that has been defeated.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "swarm",
+    "name": "Swarm",
+    "description": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sweet-veil",
+    "name": "Sweet Veil",
+    "description": "Prevents friendly Pokémon from sleeping.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "swift-swim",
+    "name": "Swift Swim",
+    "description": "Doubles Speed during rain.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "sword-of-ruin",
+    "name": "Sword of Ruin",
+    "description": "Lowers Defense of all Pokémon except itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "symbiosis",
+    "name": "Symbiosis",
+    "description": "Passes the bearer's held item to an ally when the ally uses up its item.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "synchronize",
+    "name": "Synchronize",
+    "description": "Copies burns, paralysis, and poison received onto the Pokémon that inflicted them.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "tablets-of-ruin",
+    "name": "Tablets of Ruin",
+    "description": "Lowers Attack of all Pokémon except itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "tangled-feet",
+    "name": "Tangled Feet",
+    "description": "Doubles evasion when confused.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "technician",
+    "name": "Technician",
+    "description": "Strengthens moves of 60 base power or less to 1.5× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "telepathy",
+    "name": "Telepathy",
+    "description": "Protects against friendly Pokémon's damaging moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "tera-shift",
+    "name": "Tera Shift",
+    "description": "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle. ",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "teravolt",
+    "name": "Teravolt",
+    "description": "Bypasses targets' abilities if they could hinder or prevent moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "thermal-exchange",
+    "name": "Thermal Exchange",
+    "description": "Raises Attack when hit by a Fire-type move. Cannot be burned.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "thick-fat",
+    "name": "Thick Fat",
+    "description": "Halves damage from Fire and Ice moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "tinted-lens",
+    "name": "Tinted Lens",
+    "description": "Doubles damage inflicted with not-very-effective moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "torrent",
+    "name": "Torrent",
+    "description": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "tough-claws",
+    "name": "Tough Claws",
+    "description": "Strengthens moves that make contact to 1.33× their power.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "toxic-boost",
+    "name": "Toxic Boost",
+    "description": "Increases Attack to 1.5× when poisoned.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "toxic-chain",
+    "name": "Toxic Chain",
+    "description": "May cause bad poisoning when the Pokémon hits an opponent with a move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "toxic-debris",
+    "name": "Toxic Debris",
+    "description": "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "trace",
+    "name": "Trace",
+    "description": "Copies an opponent's ability upon entering battle.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "transistor",
+    "name": "Transistor",
+    "description": "Powers up Electric-type moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "triage",
+    "name": "Triage",
+    "description": "This Pokémon's healing moves have their priority increased by 3.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "truant",
+    "name": "Truant",
+    "description": "Skips every second turn.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "turboblaze",
+    "name": "Turboblaze",
+    "description": "Bypasses targets' abilities if they could hinder or prevent moves.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "unaware",
+    "name": "Unaware",
+    "description": "Ignores other Pokémon's stat modifiers for damage and accuracy calculation.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "unburden",
+    "name": "Unburden",
+    "description": "Doubles Speed upon using or losing a held item.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "unnerve",
+    "name": "Unnerve",
+    "description": "Prevents opposing Pokémon from eating held Berries.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "unseen-fist",
+    "name": "Unseen Fist",
+    "description": "Contact moves can strike through Protect/Detect.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "vessel-of-ruin",
+    "name": "Vessel of Ruin",
+    "description": "Lowers Special Attack of all Pokémon except itself.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "victory-star",
+    "name": "Victory Star",
+    "description": "Increases moves' accuracy to 1.1× for friendly Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "vital-spirit",
+    "name": "Vital Spirit",
+    "description": "Prevents sleep.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "volt-absorb",
+    "name": "Volt Absorb",
+    "description": "Absorbs Electric moves, healing for 1/4 max HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wandering-spirit",
+    "name": "Wandering Spirit",
+    "description": "Swaps abilities with opponents on contact.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "water-absorb",
+    "name": "Water Absorb",
+    "description": "Absorbs Water moves, healing for 1/4 max HP.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "water-bubble",
+    "name": "Water Bubble",
+    "description": "Halves damage from Fire moves, doubles damage of Water moves, and prevents burns.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "water-compaction",
+    "name": "Water Compaction",
+    "description": "Raises this Pokémon's Defense by two stages when it's hit by a Water move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "water-veil",
+    "name": "Water Veil",
+    "description": "Prevents burns.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "weak-armor",
+    "name": "Weak Armor",
+    "description": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "well-baked-body",
+    "name": "Well-Baked Body",
+    "description": "Immune to Fire-type moves, and Defense is sharply boosted.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "white-smoke",
+    "name": "White Smoke",
+    "description": "Prevents stats from being lowered by other Pokémon.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wimp-out",
+    "name": "Wimp Out",
+    "description": "This Pokémon automatically switches out when its HP drops below half.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wind-power",
+    "name": "Wind Power",
+    "description": "When hit by a wind move, the power of the next Electric-type move it uses is doubled.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wind-rider",
+    "name": "Wind Rider",
+    "description": "Gives immunity to wind moves, and causes the Pokémon's Attack to increase by one stage when hit by one.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wonder-guard",
+    "name": "Wonder Guard",
+    "description": "Protects against damaging moves that are not super effective.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "wonder-skin",
+    "name": "Wonder Skin",
+    "description": "Lowers incoming non-damaging moves' base accuracy to exactly 50%.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "zen-mode",
+    "name": "Zen Mode",
+    "description": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
+    "hooks": {},
+    "stub": true
+  },
+  {
+    "id": "zero-to-hero",
+    "name": "Zero to Hero",
+    "description": "Transforms into its Hero Form when switching out.",
+    "hooks": {},
+    "stub": true
+  },
+  {
     "id": "steady",
     "name": "Steady",
     "description": "No effect.",
@@ -240,180 +2235,5 @@
         "ignoreTypeChart": true
       }
     }
-  },
-  {
-    "id": "flash-fire",
-    "name": "Flash Fire",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "sniper",
-    "name": "Sniper",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "illuminate",
-    "name": "Illuminate",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "solid-rock",
-    "name": "Solid Rock",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "shadow-shield",
-    "name": "Shadow Shield",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "sturdy",
-    "name": "Sturdy",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "sand-force",
-    "name": "Sand Force",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "sharpness",
-    "name": "Sharpness",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "water-absorb",
-    "name": "Water Absorb",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "friend-guard",
-    "name": "Friend Guard",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "power-spot",
-    "name": "Power Spot",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "levitate",
-    "name": "Levitate",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "prankster",
-    "name": "Prankster",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "no-guard",
-    "name": "No Guard",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "inner-focus",
-    "name": "Inner Focus",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "infiltrator",
-    "name": "Infiltrator",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "swift-swim",
-    "name": "Swift Swim",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "lightning-rod",
-    "name": "Lightning Rod",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "volt-absorb",
-    "name": "Volt Absorb",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "earth-eater",
-    "name": "Earth Eater",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "clear-body",
-    "name": "Clear Body",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "filter",
-    "name": "Filter",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "cursed-body",
-    "name": "Cursed Body",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "pixilate",
-    "name": "Pixilate",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
-  },
-  {
-    "id": "parental-bond",
-    "name": "Parental Bond",
-    "description": "Placeholder generated by tools/convert-ashveil. Replace with a real definition.",
-    "hooks": {},
-    "stub": true
   }
 ]

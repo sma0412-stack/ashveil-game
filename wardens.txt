@@ -1,0 +1,291 @@
+=== [gen9nationaldexag] Ashveil/Warden-Marshal Ferrow Castellane - Steel Electric ===
+Necrozma-Dusk-Mane @ Weakness Policy  
+Ability: Prism Armor  
+EVs: 4 HP / 252 Atk / 252 Spe  
+Adamant Nature  
+- Photon Geyser  
+- Sunsteel Strike  
+- Earthquake  
+- Dragon Dance  
+
+Xurkitree @ Psychium Z  
+Ability: Beast Boost  
+EVs: 4 HP / 252 SpA / 252 Spe  
+Timid Nature  
+IVs: 0 Atk  
+- Hypnosis  
+- Tail Glow  
+- Thunderbolt  
+- Hidden Power [Ice]  
+
+Magnemass (+Flying-Electric) (Magnezone) @ Leftovers  
+Ability: Flash Fire  
+EVs: 252 HP / 252 SpA / 4 SpD  
+Modest Nature  
+IVs: 0 Atk  
+- Flash Cannon  
+- Aeroblast  
+- Tri Attack  
+- Thunder Wave  
+
+Electrode-Hisui @ Big Root  
+Ability: Soundproof  
+EVs: 248 HP / 176 SpA / 84 Spe  
+Timid Nature  
+IVs: 0 Atk  
+- Leech Seed  
+- Substitute  
+- Giga Drain  
+- Protect  
+
+Doublade @ Eviolite  
+Ability: No Guard  
+EVs: 4 HP / 252 Atk / 252 Def  
+Brave Nature  
+IVs: 0 Spe  
+- Sacred Sword  
+- Shadow Sneak  
+- Gyro Ball  
+- Swords Dance  
+
+Golem-Alola @ Custap Berry  
+Ability: Sturdy  
+EVs: 252 Atk / 252 SpD  
+Adamant Nature  
+- Counter  
+- Stealth Rock  
+- Stone Edge  
+- Supercell Slam  
+
+=== [gen9nationaldexag] Ashveil/Warden Talia Roe - Ground Flying (Doubles) ===
+Ting-Lu @ Leftovers  
+Ability: Vessel of Ruin  
+EVs: 252 HP / 4 Atk / 252 Def  
+Relaxed Nature  
+- Earthquake  
+- Ruination  
+- Rock Slide  
+- Protect  
+
+Thundurus-Therian (M) @ Life Orb  
+Ability: Volt Absorb  
+EVs: 252 SpA / 4 SpD / 252 Spe  
+Timid Nature  
+IVs: 0 Atk  
+- Discharge  
+- Hidden Power [Ice]  
+- Hurricane  
+- Nasty Plot  
+
+Salamence-Mega @ Salamencite  
+Ability: Intimidate  
+EVs: 252 Atk / 4 SpD / 252 Spe  
+Adamant Nature  
+- Rock Slide  
+- Earthquake  
+- Facade  
+- Dragon Dance  
+
+Regional +Ground-Poison (Salazzle) (F) @ Heavy-Duty Boots  
+Ability: Oblivious  
+EVs: 4 HP / 252 SpA / 252 Spe  
+Timid Nature  
+IVs: 0 Atk  
+- Eruption  
+- Scorching Sands  
+- Venoshock  
+- Nasty Plot  
+
+Clodsire @ Black Sludge  
+Ability: Water Absorb  
+EVs: 252 HP / 4 Atk / 252 SpD  
+Careful Nature  
+- Toxic Spikes  
+- Poison Jab  
+- Earthquake  
+- Recover  
+
+Corviknight @ Rocky Helmet  
+Ability: Mirror Armor  
+EVs: 248 HP / 252 Def / 8 SpD  
+Bold Nature  
+IVs: 0 Atk  
+- Tailwind  
+- Body Press  
+- Taunt  
+- Roost  
+
+=== [gen9nationaldexag] Ashveil/Warden Thessaly Vane - Psychic Dark ===
+Gallade-Mega (M) @ Galladite  
+Ability: Sharpness  
+EVs: 4 HP / 252 Atk / 252 Spe  
+Jolly Nature  
+- Leaf Blade  
+- Night Slash  
+- Sacred Sword  
+- Psycho Cut  
+
+Indeedee (M) @ Choice Scarf  
+Ability: Psychic Surge  
+EVs: 4 HP / 252 SpA / 252 Spe  
+Modest Nature  
+IVs: 0 Atk  
+- Expanding Force  
+- Hyper Voice  
+- Mystical Fire  
+- Dazzling Gleam  
+
+Exeggutor @ Sitrus Berry  
+Ability: Harvest  
+EVs: 248 HP / 252 Def / 8 SpD  
+Bold Nature  
+IVs: 0 Atk  
+- Leech Seed  
+- Substitute  
+- Psychic Noise  
+- Protect  
+
+Kingambit @ Black Glasses  
+Ability: Defiant  
+EVs: 252 HP / 252 Atk / 4 SpD  
+Adamant Nature  
+- Sucker Punch  
+- Kowtow Cleave  
+- Iron Head  
+- Swords Dance  
+
+Hoopa-Unbound @ Choice Scarf  
+Ability: Magician  
+EVs: 168 Atk / 88 SpA / 252 Spe  
+Hasty Nature  
+- Expanding Force  
+- Thunderbolt  
+- Hyperspace Fury  
+- Fire Punch  
+
+Regional +Fairy (Thievul) @ Focus Sash  
+Ability: Unburden  
+EVs: 4 HP / 252 SpA / 252 Spe  
+Modest Nature  
+IVs: 0 Atk  
+- Nasty Plot  
+- Dark Pulse  
+- Moonblast  
+- Hyper Voice  
+
+=== [gen9nationaldexag] Ashveil/Warden Sable Wren - Grass Poison ===
+Shaymin-Sky @ Wide Lens  
+Ability: Serene Grace  
+EVs: 160 SpA / 96 SpD / 252 Spe  
+Timid Nature  
+IVs: 0 Atk  
+- Air Slash  
+- Seed Flare  
+- Hidden Power [Rock]  
+- Ominous Wind  
+
+Hydrapple @ Life Orb  
+Ability: Regenerator  
+EVs: 252 HP / 96 SpA / 160 SpD  
+Calm Nature  
+IVs: 0 Atk  
+- Fickle Beam  
+- Leaf Storm  
+- Earth Power  
+- Nasty Plot  
+
+Glimmora @ Air Balloon  
+Ability: Toxic Debris  
+EVs: 100 HP / 252 Def / 156 SpA  
+Bold Nature  
+- Stealth Rock  
+- Mortal Spin  
+- Sludge Bomb  
+- Power Gem  
+
+Beedrill-Mega @ Beedrillite  
+Ability: Adaptability  
+EVs: 252 Atk / 4 SpD / 252 Spe  
+Adamant Nature  
+- Poison Jab  
+- Fell Stinger  
+- Drill Run  
+- Brick Break  
+
+Meowscarada @ Heavy-Duty Boots  
+Ability: Protean  
+EVs: 4 HP / 252 Atk / 252 Spe  
+Jolly Nature  
+- Knock Off  
+- Flower Trick  
+- U-turn  
+- Thunder Punch  
+
+Revavroom @ Leftovers  
+Ability: Filter  
+EVs: 108 HP / 252 Atk / 148 Def  
+Impish Nature  
+- Shift Gear  
+- Iron Head  
+- Poison Jab  
+- High Horsepower  
+
+=== [gen9nationaldexag] Ashveil/Warden Ysolde Frey - Ice Rock (Doubles) ===
+Darmanitan-Galar @ Choice Band  
+Ability: Gorilla Tactics  
+EVs: 252 HP / 252 Atk / 4 Def  
+Brave Nature  
+IVs: 0 Spe  
+- Icicle Crash  
+- Hammer Arm  
+- Rock Slide  
+- U-turn  
+
+Diancie-Mega @ Diancite  
+Ability: Magic Bounce  
+EVs: 252 Atk / 80 Def / 176 SpD  
+Quiet Nature  
+- Trick Room  
+- Dazzling Gleam  
+- Diamond Storm  
+- Body Press  
+
+Abomasnow-Mega @ Abomasite  
+Ability: Snow Warning  
+EVs: 8 HP / 252 SpA / 248 SpD  
+Quiet Nature  
+IVs: 0 Atk  
+- Aurora Veil  
+- Blizzard  
+- Giga Drain  
+- Earth Power  
+
+Shuckle @ Leftovers  
+Ability: Contrary  
+EVs: 4 HP / 252 Def / 252 SpD  
+Sassy Nature  
+IVs: 0 Atk  
+- Shell Smash  
+- Power Split  
+- Infestation  
+- Stealth Rock  
+
+Beartic @ King's Rock  
+Ability: Snow Cloak  
+EVs: 248 HP / 252 Atk / 8 SpD  
+Brave Nature  
+- Liquidation  
+- Rock Slide  
+- Icicle Crash  
+- Power-Up Punch  
+
+Glimmora @ Air Balloon  
+Ability: Corrosion  
+EVs: 252 HP / 4 Def / 252 SpA  
+Quiet Nature  
+IVs: 0 Atk  
+- Power Gem  
+- Trick Room  
+- Dazzling Gleam  
+- Earth Power  
+
