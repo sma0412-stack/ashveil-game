@@ -23,6 +23,8 @@ export interface Creature {
   hp: number;
   status: MajorStatus | null;
   shiny?: boolean;
+  /** Per-move type overrides (move id -> type). */
+  moveTypes?: Record<Id, string>;
   /** 0-255. Optional so older saves load; read it through friendshipOf(). */
   friendship?: number;
 }
@@ -102,10 +104,13 @@ export function createCreature(
 }
 
 export function creatureFromTrainerMon(data: GameData, t: TrainerMon, rng: Rng): Creature {
-  return createCreature(data, {
+  const c = createCreature(data, {
     speciesId: t.speciesId, level: t.level, rng, moves: t.moves, ability: t.ability, nature: t.nature,
     item: t.item ?? null, gender: t.gender, evs: t.evs, ivs: t.ivs, nickname: t.nickname,
   });
+  if (t.moveTypes) c.moveTypes = { ...t.moveTypes };
+  if (t.shiny) c.shiny = true;
+  return c;
 }
 
 export function displayName(data: GameData, c: Creature) {

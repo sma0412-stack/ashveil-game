@@ -243,6 +243,10 @@ export class GameData {
         if (p.item) chk(this.items.has(p.item), `${where}: unknown item ${p.item}`);
         p.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
         chk(p.moves.length >= 1 && p.moves.length <= 4, `${where}: needs 1-4 moves`);
+        for (const [m, ty] of Object.entries(p.moveTypes ?? {})) {
+          chk(p.moves.includes(m), `${where}: moveTypes names ${m}, which it doesn't know`);
+          chk(ty in this.typechart.chart, `${where}: moveTypes ${m} has unknown type ${ty}`);
+        }
         if (typeof p.boss === "string") chk(this.bosses.has(p.boss), `${where}: unknown boss ${p.boss}`);
         else if (p.boss) this.validateBoss(p.boss, `${where} boss`, p.speciesId, chk);
       });

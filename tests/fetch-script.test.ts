@@ -106,4 +106,49 @@ describe("tools/fetch_1025_species.py (offline fixture API)", () => {
     expect(report.versionGroupBySpecies).toEqual({ "1": "sword-shield", "2": "scarlet-violet" });
     expect(report.warnings.join(" ")).toMatch(/404/); // dex id 3 missing from the fixture API
   }, 60_000);
+
+  it("--mirror --extras-only adds named forms (with Mega stones) and extra moves through the static mirror layout", () => {
+    const root = mkdtempSync(join(tmpdir(), "fetch-mirror-"));
+    const mirror = join(root, "api");
+    const put = (path: string, body: unknown) => {
+      mkdirSync(join(mirror, path), { recursive: true });
+      writeFileSync(join(mirror, path, "index.json"), JSON.stringify(body));
+    };
+    // the mirror only serves numeric paths, plus one name index per resource
+    put("pokemon", { results: [{ name: "testmon-mega", url: "/api/v2/pokemon/10001/" }] });
+    put("pokemon/10001", {
+      id: 10001, name: "testmon-mega", base_experience: 100, types: [{ slot: 1, type: { name: "normal" } }], stats: stats(99),
+      abilities: [{ slot: 1, is_hidden: false, ability: { name: "test-ability" } }], moves: [], species: { url: "/api/v2/pokemon-species/1/" },
+    });
+    put("pokemon-species/1", { id: 1, name: "testmon", names: en("Testmon"), gender_rate: 4, capture_rate: 45 });
+    put("item", { results: [{ name: "testmonite", url: "/api/v2/item/900/" }] });
+    put("item/900", { name: "testmonite", names: en("Testmonite") });
+    put("move", { results: [{ name: "test-extra", url: "/api/v2/move/77/" }] });
+    put("move/77", move("test-extra", {}));
+    put("ability", { results: [] });
+
+    const dataDir = join(root, "data");
+    cpSync(FIXTURE_DIR, dataDir, { recursive: true });
+    for (const f of ["ashveil_species.json", "ashveil_moves.json", "ashveil_abilities.json"]) cpSync(join(FIXTURE_DIR, "..", "ashveil", f), join(dataDir, f));
+    const speciesBefore = JSON.parse(readFileSync(join(dataDir, "species.json"), "utf8")).length;
+
+    const out = execFileSync("python3", [
+      "tools/fetch_1025_species.py", "--mirror", "--base-url", pathToFileURL(mirror).href, "--data", dataDir,
+      "--extras-only", "--forms", "testmon-mega=testmonite,no-such-form", "--moves", "test-extra",
+      "--no-cache", "--no-backup", "--workers", "2",
+    ], { encoding: "utf8" });
+    expect(out).toMatch(/Validator: 0 errors/);
+    expect(out).toMatch(/form no-such-form: not found/);
+
+    const read = (f: string) => JSON.parse(readFileSync(join(dataDir, f), "utf8"));
+    const species = read("species.json");
+    const form = species.find((s: any) => s.id === "1-mega");
+    expect(form).toMatchObject({ name: "Testmon (Mega)", baseSpecies: "1", requiredItem: "testmonite", baseStats: { hp: 99 } });
+    expect(species.find((s: any) => s.id === "1").altForms).toContain("1-mega");
+    expect(species.length).toBeGreaterThan(speciesBefore); // nothing else was replaced or dropped
+    expect(read("items.json").find((i: any) => i.id === "testmonite")).toEqual({
+      id: "testmonite", name: "Testmonite", category: "megaStone", megaStone: { baseForm: "1", megaForm: "1-mega" },
+    });
+    expect(read("moves.json").some((m: any) => m.id === "test-extra")).toBe(true);
+  }, 60_000);
 });

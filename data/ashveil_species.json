@@ -809,5 +809,193 @@
     "abilities": [
       "neutralise"
     ]
+  },
+  {
+    "id": "758-ashveil",
+    "baseDexId": 758,
+    "name": "Ashveil Salazzle",
+    "types": [
+      "Ground",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 64,
+      "def": 60,
+      "spa": 111,
+      "spd": 60,
+      "spe": 117
+    },
+    "abilities": [
+      "corrosion"
+    ],
+    "hiddenAbility": "oblivious",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "fire-lash"
+      },
+      {
+        "level": 1,
+        "move": "disable"
+      },
+      {
+        "level": 1,
+        "move": "ember"
+      },
+      {
+        "level": 1,
+        "move": "encore"
+      },
+      {
+        "level": 1,
+        "move": "endeavor"
+      },
+      {
+        "level": 1,
+        "move": "knock-off"
+      },
+      {
+        "level": 1,
+        "move": "poison-gas"
+      },
+      {
+        "level": 1,
+        "move": "pound"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "smog"
+      },
+      {
+        "level": 1,
+        "move": "swagger"
+      },
+      {
+        "level": 1,
+        "move": "torment"
+      },
+      {
+        "level": 15,
+        "move": "poison-fang"
+      },
+      {
+        "level": 20,
+        "move": "sweet-scent"
+      },
+      {
+        "level": 25,
+        "move": "nasty-plot"
+      },
+      {
+        "level": 30,
+        "move": "incinerate"
+      },
+      {
+        "level": 37,
+        "move": "venoshock"
+      },
+      {
+        "level": 44,
+        "move": "dragon-pulse"
+      },
+      {
+        "level": 51,
+        "move": "flamethrower"
+      },
+      {
+        "level": 58,
+        "move": "toxic"
+      }
+    ],
+    "evolutions": [],
+    "description": "Placeholder: stats, abilities and learnset copied from the standard form; only the typing is Ashveil's. Replace with the real design.",
+    "genderLock": "F"
+  },
+  {
+    "id": "828-ashveil",
+    "baseDexId": 828,
+    "name": "Ashveil Thievul",
+    "types": [
+      "Dark",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 58,
+      "def": 58,
+      "spa": 87,
+      "spd": 92,
+      "spe": 90
+    },
+    "abilities": [
+      "run-away",
+      "unburden"
+    ],
+    "hiddenAbility": "stakeout",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "thief"
+      },
+      {
+        "level": 1,
+        "move": "beat-up"
+      },
+      {
+        "level": 1,
+        "move": "hone-claws"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "tail-whip"
+      },
+      {
+        "level": 1,
+        "move": "thief"
+      },
+      {
+        "level": 12,
+        "move": "snarl"
+      },
+      {
+        "level": 16,
+        "move": "assurance"
+      },
+      {
+        "level": 22,
+        "move": "nasty-plot"
+      },
+      {
+        "level": 28,
+        "move": "sucker-punch"
+      },
+      {
+        "level": 34,
+        "move": "night-slash"
+      },
+      {
+        "level": 40,
+        "move": "tail-slap"
+      },
+      {
+        "level": 46,
+        "move": "foul-play"
+      },
+      {
+        "level": 52,
+        "move": "parting-shot"
+      }
+    ],
+    "evolutions": [],
+    "description": "Placeholder: stats, abilities and learnset copied from the standard form; only the typing is Ashveil's. Replace with the real design."
   }
 ]

@@ -1164,7 +1164,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "15-mega"
+    ],
     "catchRate": 45,
     "baseExp": 178
   },
@@ -6618,7 +6620,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "76-alola"
+    ],
     "catchRate": 45,
     "baseExp": 223
   },
@@ -9008,7 +9012,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "101-hisui"
+    ],
     "catchRate": 60,
     "baseExp": 172
   },
@@ -33747,7 +33753,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "373-mega"
+    ],
     "catchRate": 45,
     "baseExp": 270
   },
@@ -41274,7 +41282,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "460-mega"
+    ],
     "catchRate": 60,
     "baseExp": 173
   },
@@ -42815,7 +42825,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "475-mega"
+    ],
     "catchRate": 45,
     "baseExp": 233
   },
@@ -44273,7 +44285,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "492-sky"
+    ],
     "catchRate": 45,
     "baseExp": 270
   },
@@ -49845,7 +49859,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "555-galar-standard"
+    ],
     "catchRate": 60,
     "baseExp": 168
   },
@@ -57856,7 +57872,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "642-therian"
+    ],
     "catchRate": 3,
     "baseExp": 261
   },
@@ -64854,7 +64872,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "719-mega"
+    ],
     "catchRate": 3,
     "baseExp": 270
   },
@@ -64954,7 +64974,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "720-unbound"
+    ],
     "catchRate": 3,
     "baseExp": 270
   },
@@ -71929,7 +71951,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "800-dusk"
+    ],
     "catchRate": 255,
     "baseExp": 270
   },
@@ -92826,5 +92850,1377 @@
     "altForms": [],
     "baseSpecies": "526-ashveil-2",
     "baseDexId": 526
+  },
+  {
+    "id": "642-therian",
+    "baseDexId": 642,
+    "name": "Thundurus (Therian)",
+    "types": [
+      "Electric",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 79,
+      "atk": 105,
+      "def": 70,
+      "spa": 145,
+      "spd": 80,
+      "spe": 101
+    },
+    "abilities": [
+      "volt-absorb"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 1,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "thunder-shock"
+      },
+      {
+        "level": 5,
+        "move": "leer"
+      },
+      {
+        "level": 10,
+        "move": "swagger"
+      },
+      {
+        "level": 15,
+        "move": "bite"
+      },
+      {
+        "level": 20,
+        "move": "shock-wave"
+      },
+      {
+        "level": 25,
+        "move": "agility"
+      },
+      {
+        "level": 30,
+        "move": "charge"
+      },
+      {
+        "level": 35,
+        "move": "volt-switch"
+      },
+      {
+        "level": 40,
+        "move": "crunch"
+      },
+      {
+        "level": 45,
+        "move": "discharge"
+      },
+      {
+        "level": 50,
+        "move": "uproar"
+      },
+      {
+        "level": 55,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 60,
+        "move": "rain-dance"
+      },
+      {
+        "level": 65,
+        "move": "thunder"
+      },
+      {
+        "level": 70,
+        "move": "thrash"
+      },
+      {
+        "level": 75,
+        "move": "wildbolt-storm"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 290,
+    "baseSpecies": "642"
+  },
+  {
+    "id": "720-unbound",
+    "baseDexId": 720,
+    "name": "Hoopa (Unbound)",
+    "types": [
+      "Psychic",
+      "Dark"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 160,
+      "def": 60,
+      "spa": 170,
+      "spd": 130,
+      "spe": 80
+    },
+    "abilities": [
+      "magician"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "ally-switch"
+      },
+      {
+        "level": 1,
+        "move": "confusion"
+      },
+      {
+        "level": 1,
+        "move": "destiny-bond"
+      },
+      {
+        "level": 6,
+        "move": "astonish"
+      },
+      {
+        "level": 10,
+        "move": "trick"
+      },
+      {
+        "level": 15,
+        "move": "light-screen"
+      },
+      {
+        "level": 19,
+        "move": "psybeam"
+      },
+      {
+        "level": 25,
+        "move": "skill-swap"
+      },
+      {
+        "level": 29,
+        "move": "guard-split"
+      },
+      {
+        "level": 29,
+        "move": "power-split"
+      },
+      {
+        "level": 46,
+        "move": "knock-off"
+      },
+      {
+        "level": 50,
+        "move": "trick-room"
+      },
+      {
+        "level": 50,
+        "move": "wonder-room"
+      },
+      {
+        "level": 55,
+        "move": "dark-pulse"
+      },
+      {
+        "level": 75,
+        "move": "psychic"
+      },
+      {
+        "level": 85,
+        "move": "hyperspace-fury"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 306,
+    "baseSpecies": "720"
+  },
+  {
+    "id": "492-sky",
+    "baseDexId": 492,
+    "name": "Shaymin (Sky)",
+    "types": [
+      "Grass",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 103,
+      "def": 75,
+      "spa": 120,
+      "spd": 75,
+      "spe": 127
+    },
+    "abilities": [
+      "serene-grace"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "growth"
+      },
+      {
+        "level": 10,
+        "move": "magical-leaf"
+      },
+      {
+        "level": 19,
+        "move": "leech-seed"
+      },
+      {
+        "level": 28,
+        "move": "quick-attack"
+      },
+      {
+        "level": 37,
+        "move": "sweet-scent"
+      },
+      {
+        "level": 46,
+        "move": "play-rough"
+      },
+      {
+        "level": 55,
+        "move": "worry-seed"
+      },
+      {
+        "level": 64,
+        "move": "air-slash"
+      },
+      {
+        "level": 73,
+        "move": "energy-ball"
+      },
+      {
+        "level": 82,
+        "move": "sweet-kiss"
+      },
+      {
+        "level": 91,
+        "move": "leaf-storm"
+      },
+      {
+        "level": 100,
+        "move": "seed-flare"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 270,
+    "baseSpecies": "492"
+  },
+  {
+    "id": "101-hisui",
+    "baseDexId": 101,
+    "name": "Electrode (Hisui)",
+    "types": [
+      "Electric",
+      "Grass"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 50,
+      "def": 70,
+      "spa": 80,
+      "spd": 80,
+      "spe": 150
+    },
+    "abilities": [
+      "soundproof",
+      "static"
+    ],
+    "hiddenAbility": "aftermath",
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "chloroblast"
+      },
+      {
+        "level": 1,
+        "move": "charge"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 4,
+        "move": "thunder-shock"
+      },
+      {
+        "level": 6,
+        "move": "stun-spore"
+      },
+      {
+        "level": 9,
+        "move": "bullet-seed"
+      },
+      {
+        "level": 11,
+        "move": "rollout"
+      },
+      {
+        "level": 13,
+        "move": "screech"
+      },
+      {
+        "level": 16,
+        "move": "charge-beam"
+      },
+      {
+        "level": 20,
+        "move": "swift"
+      },
+      {
+        "level": 22,
+        "move": "electro-ball"
+      },
+      {
+        "level": 26,
+        "move": "self-destruct"
+      },
+      {
+        "level": 29,
+        "move": "energy-ball"
+      },
+      {
+        "level": 34,
+        "move": "discharge"
+      },
+      {
+        "level": 34,
+        "move": "seed-bomb"
+      },
+      {
+        "level": 41,
+        "move": "explosion"
+      },
+      {
+        "level": 46,
+        "move": "gyro-ball"
+      },
+      {
+        "level": 50,
+        "move": "grassy-terrain"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 172,
+    "baseSpecies": "101"
+  },
+  {
+    "id": "76-alola",
+    "baseDexId": 76,
+    "name": "Golem (Alola)",
+    "types": [
+      "Rock",
+      "Electric"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 130,
+      "spa": 55,
+      "spd": 65,
+      "spe": 45
+    },
+    "abilities": [
+      "magnet-pull",
+      "sturdy"
+    ],
+    "hiddenAbility": "galvanize",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "charge"
+      },
+      {
+        "level": 1,
+        "move": "defense-curl"
+      },
+      {
+        "level": 1,
+        "move": "heavy-slam"
+      },
+      {
+        "level": 1,
+        "move": "rock-polish"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 12,
+        "move": "spark"
+      },
+      {
+        "level": 16,
+        "move": "rock-throw"
+      },
+      {
+        "level": 18,
+        "move": "smack-down"
+      },
+      {
+        "level": 22,
+        "move": "thunder-punch"
+      },
+      {
+        "level": 24,
+        "move": "self-destruct"
+      },
+      {
+        "level": 30,
+        "move": "stealth-rock"
+      },
+      {
+        "level": 34,
+        "move": "rock-blast"
+      },
+      {
+        "level": 40,
+        "move": "discharge"
+      },
+      {
+        "level": 44,
+        "move": "explosion"
+      },
+      {
+        "level": 50,
+        "move": "double-edge"
+      },
+      {
+        "level": 54,
+        "move": "stone-edge"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 223,
+    "baseSpecies": "76"
+  },
+  {
+    "id": "555-galar-standard",
+    "baseDexId": 555,
+    "name": "Darmanitan (Galar Standard)",
+    "types": [
+      "Ice"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 140,
+      "def": 55,
+      "spa": 30,
+      "spd": 55,
+      "spe": 95
+    },
+    "abilities": [
+      "gorilla-tactics"
+    ],
+    "hiddenAbility": "zen-mode",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "icicle-crash"
+      },
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "icicle-crash"
+      },
+      {
+        "level": 1,
+        "move": "powder-snow"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 1,
+        "move": "taunt"
+      },
+      {
+        "level": 12,
+        "move": "avalanche"
+      },
+      {
+        "level": 16,
+        "move": "work-up"
+      },
+      {
+        "level": 20,
+        "move": "ice-fang"
+      },
+      {
+        "level": 24,
+        "move": "headbutt"
+      },
+      {
+        "level": 28,
+        "move": "ice-punch"
+      },
+      {
+        "level": 32,
+        "move": "uproar"
+      },
+      {
+        "level": 38,
+        "move": "belly-drum"
+      },
+      {
+        "level": 44,
+        "move": "blizzard"
+      },
+      {
+        "level": 50,
+        "move": "thrash"
+      },
+      {
+        "level": 56,
+        "move": "superpower"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 168,
+    "baseSpecies": "555"
+  },
+  {
+    "id": "373-mega",
+    "baseDexId": 373,
+    "name": "Salamence (Mega)",
+    "types": [
+      "Dragon",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 145,
+      "def": 130,
+      "spa": 120,
+      "spd": 90,
+      "spe": 120
+    },
+    "abilities": [
+      "aerilate"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "fly"
+      },
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "dragon-tail"
+      },
+      {
+        "level": 1,
+        "move": "ember"
+      },
+      {
+        "level": 1,
+        "move": "fire-fang"
+      },
+      {
+        "level": 1,
+        "move": "fly"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 1,
+        "move": "protect"
+      },
+      {
+        "level": 1,
+        "move": "rage"
+      },
+      {
+        "level": 1,
+        "move": "thunder-fang"
+      },
+      {
+        "level": 4,
+        "move": "ember"
+      },
+      {
+        "level": 7,
+        "move": "leer"
+      },
+      {
+        "level": 10,
+        "move": "bite"
+      },
+      {
+        "level": 13,
+        "move": "dragon-breath"
+      },
+      {
+        "level": 17,
+        "move": "headbutt"
+      },
+      {
+        "level": 21,
+        "move": "focus-energy"
+      },
+      {
+        "level": 25,
+        "move": "crunch"
+      },
+      {
+        "level": 29,
+        "move": "dragon-claw"
+      },
+      {
+        "level": 35,
+        "move": "zen-headbutt"
+      },
+      {
+        "level": 42,
+        "move": "scary-face"
+      },
+      {
+        "level": 49,
+        "move": "flamethrower"
+      },
+      {
+        "level": 63,
+        "move": "double-edge"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 315,
+    "baseSpecies": "373",
+    "requiredItem": "salamencite"
+  },
+  {
+    "id": "475-mega",
+    "baseDexId": 475,
+    "name": "Gallade (Mega)",
+    "types": [
+      "Psychic",
+      "Fighting"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 165,
+      "def": 95,
+      "spa": 65,
+      "spd": 115,
+      "spe": 110
+    },
+    "abilities": [
+      "inner-focus"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 1,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "slash"
+      },
+      {
+        "level": 1,
+        "move": "close-combat"
+      },
+      {
+        "level": 1,
+        "move": "confusion"
+      },
+      {
+        "level": 1,
+        "move": "double-team"
+      },
+      {
+        "level": 1,
+        "move": "leaf-blade"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 1,
+        "move": "night-slash"
+      },
+      {
+        "level": 1,
+        "move": "slash"
+      },
+      {
+        "level": 1,
+        "move": "stored-power"
+      },
+      {
+        "level": 1,
+        "move": "teleport"
+      },
+      {
+        "level": 4,
+        "move": "confusion"
+      },
+      {
+        "level": 6,
+        "move": "double-team"
+      },
+      {
+        "level": 9,
+        "move": "teleport"
+      },
+      {
+        "level": 11,
+        "move": "quick-guard"
+      },
+      {
+        "level": 14,
+        "move": "fury-cutter"
+      },
+      {
+        "level": 17,
+        "move": "aerial-ace"
+      },
+      {
+        "level": 19,
+        "move": "heal-pulse"
+      },
+      {
+        "level": 23,
+        "move": "wide-guard"
+      },
+      {
+        "level": 26,
+        "move": "swords-dance"
+      },
+      {
+        "level": 31,
+        "move": "psycho-cut"
+      },
+      {
+        "level": 35,
+        "move": "helping-hand"
+      },
+      {
+        "level": 40,
+        "move": "feint"
+      },
+      {
+        "level": 44,
+        "move": "false-swipe"
+      },
+      {
+        "level": 49,
+        "move": "protect"
+      },
+      {
+        "level": 53,
+        "move": "close-combat"
+      },
+      {
+        "level": 58,
+        "move": "stored-power"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 278,
+    "baseSpecies": "475",
+    "requiredItem": "galladite"
+  },
+  {
+    "id": "15-mega",
+    "baseDexId": 15,
+    "name": "Beedrill (Mega)",
+    "types": [
+      "Bug",
+      "Poison"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 150,
+      "def": 40,
+      "spa": 15,
+      "spd": 80,
+      "spe": 145
+    },
+    "abilities": [
+      "adaptability"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "twineedle"
+      },
+      {
+        "level": 1,
+        "move": "fury-attack"
+      },
+      {
+        "level": 1,
+        "move": "twineedle"
+      },
+      {
+        "level": 11,
+        "move": "fury-attack"
+      },
+      {
+        "level": 14,
+        "move": "rage"
+      },
+      {
+        "level": 17,
+        "move": "pursuit"
+      },
+      {
+        "level": 20,
+        "move": "focus-energy"
+      },
+      {
+        "level": 23,
+        "move": "venoshock"
+      },
+      {
+        "level": 26,
+        "move": "assurance"
+      },
+      {
+        "level": 29,
+        "move": "toxic-spikes"
+      },
+      {
+        "level": 32,
+        "move": "pin-missile"
+      },
+      {
+        "level": 35,
+        "move": "poison-jab"
+      },
+      {
+        "level": 38,
+        "move": "agility"
+      },
+      {
+        "level": 41,
+        "move": "endeavor"
+      },
+      {
+        "level": 44,
+        "move": "fell-stinger"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 223,
+    "baseSpecies": "15",
+    "requiredItem": "beedrillite"
+  },
+  {
+    "id": "719-mega",
+    "baseDexId": 719,
+    "name": "Diancie (Mega)",
+    "types": [
+      "Rock",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 50,
+      "atk": 160,
+      "def": 110,
+      "spa": 160,
+      "spd": 110,
+      "spe": 110
+    },
+    "abilities": [
+      "magic-bounce"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "harden"
+      },
+      {
+        "level": 1,
+        "move": "rock-throw"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 5,
+        "move": "sharpen"
+      },
+      {
+        "level": 8,
+        "move": "smack-down"
+      },
+      {
+        "level": 12,
+        "move": "reflect"
+      },
+      {
+        "level": 18,
+        "move": "stealth-rock"
+      },
+      {
+        "level": 21,
+        "move": "guard-split"
+      },
+      {
+        "level": 27,
+        "move": "ancient-power"
+      },
+      {
+        "level": 31,
+        "move": "flail"
+      },
+      {
+        "level": 35,
+        "move": "skill-swap"
+      },
+      {
+        "level": 40,
+        "move": "power-gem"
+      },
+      {
+        "level": 46,
+        "move": "trick-room"
+      },
+      {
+        "level": 49,
+        "move": "stone-edge"
+      },
+      {
+        "level": 50,
+        "move": "diamond-storm"
+      },
+      {
+        "level": 50,
+        "move": "moonblast"
+      },
+      {
+        "level": 60,
+        "move": "light-screen"
+      },
+      {
+        "level": 70,
+        "move": "safeguard"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 315,
+    "baseSpecies": "719",
+    "requiredItem": "diancite"
+  },
+  {
+    "id": "460-mega",
+    "baseDexId": 460,
+    "name": "Abomasnow (Mega)",
+    "types": [
+      "Grass",
+      "Ice"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 132,
+      "def": 105,
+      "spa": 132,
+      "spd": 105,
+      "spe": 30
+    },
+    "abilities": [
+      "snow-warning"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "ice-punch"
+      },
+      {
+        "level": 1,
+        "move": "icy-wind"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 1,
+        "move": "powder-snow"
+      },
+      {
+        "level": 1,
+        "move": "razor-leaf"
+      },
+      {
+        "level": 5,
+        "move": "razor-leaf"
+      },
+      {
+        "level": 9,
+        "move": "icy-wind"
+      },
+      {
+        "level": 13,
+        "move": "grass-whistle"
+      },
+      {
+        "level": 17,
+        "move": "swagger"
+      },
+      {
+        "level": 21,
+        "move": "mist"
+      },
+      {
+        "level": 26,
+        "move": "ice-shard"
+      },
+      {
+        "level": 31,
+        "move": "ingrain"
+      },
+      {
+        "level": 36,
+        "move": "wood-hammer"
+      },
+      {
+        "level": 47,
+        "move": "blizzard"
+      },
+      {
+        "level": 58,
+        "move": "sheer-cold"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 208,
+    "baseSpecies": "460",
+    "requiredItem": "abomasite"
+  },
+  {
+    "id": "800-dusk",
+    "baseDexId": 800,
+    "name": "Necrozma (Dusk)",
+    "types": [
+      "Psychic",
+      "Steel"
+    ],
+    "baseStats": {
+      "hp": 97,
+      "atk": 157,
+      "def": 127,
+      "spa": 113,
+      "spd": 109,
+      "spe": 77
+    },
+    "abilities": [
+      "prism-armor"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "charge-beam"
+      },
+      {
+        "level": 1,
+        "move": "confusion"
+      },
+      {
+        "level": 1,
+        "move": "metal-claw"
+      },
+      {
+        "level": 1,
+        "move": "moonlight"
+      },
+      {
+        "level": 1,
+        "move": "morning-sun"
+      },
+      {
+        "level": 8,
+        "move": "stealth-rock"
+      },
+      {
+        "level": 16,
+        "move": "slash"
+      },
+      {
+        "level": 24,
+        "move": "night-slash"
+      },
+      {
+        "level": 32,
+        "move": "psycho-cut"
+      },
+      {
+        "level": 40,
+        "move": "stored-power"
+      },
+      {
+        "level": 48,
+        "move": "rock-blast"
+      },
+      {
+        "level": 56,
+        "move": "iron-defense"
+      },
+      {
+        "level": 64,
+        "move": "power-gem"
+      },
+      {
+        "level": 72,
+        "move": "photon-geyser"
+      },
+      {
+        "level": 80,
+        "move": "gravity"
+      },
+      {
+        "level": 88,
+        "move": "prismatic-laser"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 255,
+    "baseExp": 340,
+    "baseSpecies": "800"
+  },
+  {
+    "id": "758-ashveil",
+    "name": "Ashveil Salazzle",
+    "types": [
+      "Ground",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 68,
+      "atk": 64,
+      "def": 60,
+      "spa": 111,
+      "spd": 60,
+      "spe": 117
+    },
+    "abilities": [
+      "corrosion"
+    ],
+    "hiddenAbility": "oblivious",
+    "genderLock": "F",
+    "genderRatio": 0,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "fire-lash"
+      },
+      {
+        "level": 1,
+        "move": "disable"
+      },
+      {
+        "level": 1,
+        "move": "ember"
+      },
+      {
+        "level": 1,
+        "move": "encore"
+      },
+      {
+        "level": 1,
+        "move": "endeavor"
+      },
+      {
+        "level": 1,
+        "move": "knock-off"
+      },
+      {
+        "level": 1,
+        "move": "poison-gas"
+      },
+      {
+        "level": 1,
+        "move": "pound"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "smog"
+      },
+      {
+        "level": 1,
+        "move": "swagger"
+      },
+      {
+        "level": 1,
+        "move": "torment"
+      },
+      {
+        "level": 15,
+        "move": "poison-fang"
+      },
+      {
+        "level": 20,
+        "move": "sweet-scent"
+      },
+      {
+        "level": 25,
+        "move": "nasty-plot"
+      },
+      {
+        "level": 30,
+        "move": "incinerate"
+      },
+      {
+        "level": 37,
+        "move": "venoshock"
+      },
+      {
+        "level": 44,
+        "move": "dragon-pulse"
+      },
+      {
+        "level": 51,
+        "move": "flamethrower"
+      },
+      {
+        "level": 58,
+        "move": "toxic"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 758
+  },
+  {
+    "id": "828-ashveil",
+    "name": "Ashveil Thievul",
+    "types": [
+      "Dark",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 58,
+      "def": 58,
+      "spa": 87,
+      "spd": 92,
+      "spe": 90
+    },
+    "abilities": [
+      "run-away",
+      "unburden"
+    ],
+    "hiddenAbility": "stakeout",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "thief"
+      },
+      {
+        "level": 1,
+        "move": "beat-up"
+      },
+      {
+        "level": 1,
+        "move": "hone-claws"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "tail-whip"
+      },
+      {
+        "level": 1,
+        "move": "thief"
+      },
+      {
+        "level": 12,
+        "move": "snarl"
+      },
+      {
+        "level": 16,
+        "move": "assurance"
+      },
+      {
+        "level": 22,
+        "move": "nasty-plot"
+      },
+      {
+        "level": 28,
+        "move": "sucker-punch"
+      },
+      {
+        "level": 34,
+        "move": "night-slash"
+      },
+      {
+        "level": 40,
+        "move": "tail-slap"
+      },
+      {
+        "level": 46,
+        "move": "foul-play"
+      },
+      {
+        "level": 52,
+        "move": "parting-shot"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "baseDexId": 828
   }
 ]

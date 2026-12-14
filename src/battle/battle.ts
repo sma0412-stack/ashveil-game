@@ -57,6 +57,8 @@ export class BattleCreature {
   /** Moveset before a boss effect replaced it, restored if the boss is caught. */
   originalMoves: Creature["moves"] | null = null;
   lastMoveId: Id | null = null;
+  /** Move a lockMove item has locked this creature into (cleared on switch-out). */
+  lockedMove: Id | null = null;
   sleepTurns = 0;
   isActive = false;
 
@@ -96,6 +98,7 @@ export class BattleCreature {
     this.volatiles.clear();
     this.contactStacks = 0;
     this.lastMoveId = null;
+    this.lockedMove = null;
     this.isActive = false;
     if (!this.megaEvolved && this.formId !== this.ref.speciesId) {
       this.formId = this.ref.speciesId;
@@ -215,7 +218,7 @@ export class Battle {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
     const held = c.item ? this.data.items.get(c.item)?.held : undefined;
-    v *= held?.statMultipliers?.[key] ?? 1;
+    if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     return v;
   }
 
@@ -228,6 +231,7 @@ export class Battle {
 
   isGrounded(c: BattleCreature) {
     for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    if (this.heldOf(c)?.airborneUntilHit) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
   }
   get trickRoom() {
@@ -238,6 +242,9 @@ export class Battle {
   /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
   effectiveness(moveType: string, target: BattleCreature): number {
     const row = this.data.typechart.chart[moveType] ?? {};
+    // an item that makes the holder airborne gives the same immunity airborne types have
+    if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target)
+        && this.data.typechart.airborneTypes.some((a) => row[a] === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
       let e = row[t] ?? 1;
@@ -291,7 +298,7 @@ export class Battle {
 
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
-    let type = move.type;
+    let type = user.ref.moveTypes?.[move.id] ?? move.type;
     let powerMult = 1;
     let ignoreTypeChart = false;
     const mt = user.hooks.onModifyMoveType;
@@ -336,8 +343,41 @@ export class Battle {
     target.hp = target.hp - amt;
     const dealt = before - target.hp;
     if (target.fainted) this.onFaint(target);
-    else this.checkThreshold(target);
+    else { this.checkThreshold(target); this.checkPinchHeal(target); }
     return dealt;
+  }
+
+  heldOf(c: BattleCreature) { return c.item ? this.data.items.get(c.item)?.held : undefined; }
+
+  /** Held-item reactions to one damaging hit (both sides). */
+  afterHitItems(user: BattleCreature, target: BattleCreature, move: MoveDef, eff: number) {
+    const th = this.heldOf(target);
+    const tName = target.item ? this.data.items.get(target.item)?.name : "";
+    if (th?.airborneUntilHit && !target.fainted) { target.item = null; this.msg(`${target.name}'s ${tName} popped!`); }
+    else if (th?.superEffectiveStats && eff > 1 && !target.fainted) {
+      target.item = null;
+      this.msg(`${target.name}'s ${tName} activated!`);
+      this.boost(target, th.superEffectiveStats);
+    }
+    if (th?.contactDamagePercent && move.flags.includes("contact") && !user.fainted) {
+      this.msg(`${user.name} was hurt by ${target.name}'s ${tName}!`);
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * th.contactDamagePercent)));
+    }
+    const uh = this.heldOf(user);
+    const flinchesAlready = (move.onHitEffects ?? []).some((e) => e.type === "volatile" && e.volatile === "flinch");
+    if (uh?.flinchChance && !flinchesAlready && !target.fainted && chance(this.rng, uh.flinchChance / 100)) {
+      target.volatiles.set("flinch", 1);
+    }
+  }
+
+  /** Consumable pinch heal (checked after HP drops). */
+  checkPinchHeal(c: BattleCreature) {
+    const h = this.heldOf(c)?.pinchHeal;
+    if (!h || c.fainted || c.hp > c.maxHp * frac(h.belowPercent)) return;
+    const name = this.data.items.get(c.item!)!.name;
+    c.item = null;
+    this.heal(c, c.maxHp * frac(h.healPercent));
+    this.msg(`${c.name} restored HP using its ${name}!`);
   }
 
   // ------------------------------------------------------------------ bosses
@@ -497,7 +537,7 @@ export class Battle {
   onEntry(c: BattleCreature) {
     c.isActive = true;
     const side = this.ownSide(c);
-    for (const [hz, layers] of side.hazards) {
+    for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
       if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
       let pct = 0;
@@ -568,6 +608,9 @@ export class Battle {
     const mv = this.data.getMove(slot.id);
     if (c.volatiles.has("taunt") && mv.category === "status") return { ok: false, reason: "taunted" };
     if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
+    if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
+      return { ok: false, reason: "locked in by its item" };
+    }
     for (const [id] of this.pseudo) {
       if (this.data.pseudo.get(id)?.disabledFlags?.some((f) => mv.flags.includes(f))) return { ok: false, reason: "disabled by field" };
     }
@@ -625,7 +668,14 @@ export class Battle {
         if (a.kind === "switch" || a.kind === "run") prio = 7;
         else if (a.kind === "item" || a.kind === "capture") prio = 6;
         else prio = this.moveFor(c, a).priority;
-        queue.push({ a, c, side, prio, spe: this.speed(c), tie: this.rng.next() });
+        let spe = this.speed(c);
+        const pp = this.heldOf(c)?.pinchPriority;
+        if (a.kind === "move" && pp && c.hp <= c.maxHp * frac(pp.belowPercent)) {
+          spe = this.trickRoom ? -Infinity : Infinity;
+          this.msg(`${c.name}'s ${this.data.items.get(c.item!)!.name} let it move first!`);
+          c.item = null;
+        }
+        queue.push({ a, c, side, prio, spe, tie: this.rng.next() });
       }
     }
     const tr = this.trickRoom;
@@ -729,6 +779,7 @@ export class Battle {
     const slot = user.ref.moves[a.moveIndex];
     if (move.id !== this.fallbackMove.id && slot) slot.pp = Math.max(0, slot.pp - 1);
     user.lastMoveId = move.id;
+    if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = move.id;
 
     // Z-crystal: single-use power-up, consumes the crystal
     let zPower: number | null = null;
@@ -803,6 +854,7 @@ export class Battle {
         totalDealt += dealt;
         landed++;
         this.afterDamagingHit(user, target, move);
+        this.afterHitItems(user, target, move, eff);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0 && !isSplash) this.applyEffects(user, move, [target], onceDone, totalDealt);
@@ -839,6 +891,7 @@ export class Battle {
   accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null): boolean {
     if (accuracy === null) return true;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
+    acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     return this.rng.next() * 100 < acc;
   }
@@ -925,7 +978,7 @@ export class Battle {
         }
         case "heal": if (!once.has(key)) { once.add(key); this.heal(user, user.maxHp * e.percent); } break;
         case "recoil": if (!once.has(key) && damageDealt > 0) { once.add(key); this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, Math.floor(damageDealt * e.percentOfDamage))); } break;
-        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, damageDealt * e.percentOfDamage); } break;
+        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1)); } break;
       }
     }
   }
@@ -1043,9 +1096,14 @@ export class Battle {
     for (const c of order) {
       if (c.fainted) continue;
       const held = c.item ? this.data.items.get(c.item) : undefined;
-      if (held?.held?.endOfTurnHealPercent && c.hp < c.maxHp) {
-        this.heal(c, c.maxHp * held.held.endOfTurnHealPercent);
-        this.msg(`${c.name} restored a little HP using its ${held.name}.`);
+      const hh = held?.held;
+      const healsThis = !hh?.endOfTurnHealTypes || hh.endOfTurnHealTypes.some((t) => c.types.includes(t));
+      if (hh?.endOfTurnHealPercent && healsThis && c.hp < c.maxHp) {
+        this.heal(c, c.maxHp * hh.endOfTurnHealPercent);
+        this.msg(`${c.name} restored a little HP using its ${held!.name}.`);
+      } else if (hh?.endOfTurnDamagePercent && !healsThis) {
+        this.msg(`${c.name} is hurt by its ${held!.name}!`);
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * hh.endOfTurnDamagePercent)));
       }
       if (c.status === "brn") { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16))); }
       if (c.status === "psn" && !c.fainted) { this.msg(`${c.name} is hurt by poison!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 8))); }

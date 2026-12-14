@@ -207,6 +207,7 @@ export interface AbilityDef {
 export interface ItemDef {
   id: Id;
   name: string;
+  description?: string;
   category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution";
   heal?: { hp?: number; percent?: number; cureStatus?: boolean };
   capture?: { rate: number };
@@ -217,7 +218,31 @@ export interface ItemDef {
     typeBoost?: { type: string; multiplier: number };
     surviveAtFullHp?: boolean; // consumed
     statMultipliers?: Partial<Record<StatKey, number>>;
+    /** statMultipliers only apply while the holder can still evolve. */
+    onlyIfCanEvolve?: boolean;
+    /** Holder can only use the first move it picked after switching in. */
     lockMove?: boolean;
+    /** With endOfTurnHealPercent: holders without one of these types are hurt instead. */
+    endOfTurnHealTypes?: string[];
+    /** Fraction of max HP lost at end of turn by holders not in endOfTurnHealTypes. */
+    endOfTurnDamagePercent?: number;
+    /** Consumed: heals healPercent of max HP once HP is at or below belowPercent. */
+    pinchHeal?: { belowPercent: number; healPercent: number };
+    /** Consumed: the holder moves first in its priority bracket once HP is at or below belowPercent. */
+    pinchPriority?: { belowPercent: number };
+    accuracyMultiplier?: number;
+    /** Consumed: stat stages gained when hit by a super-effective move. */
+    superEffectiveStats?: Partial<Record<BoostKey, number>>;
+    /** Holder counts as airborne until hit by a damaging move, which pops the item. */
+    airborneUntilHit?: boolean;
+    /** Holder takes no hazard damage on entry. */
+    hazardImmune?: boolean;
+    /** Percent chance that the holder's damaging hits make the target flinch. */
+    flinchChance?: number;
+    /** Multiplies HP drained by the holder's moves. */
+    drainMultiplier?: number;
+    /** Fraction of the attacker's max HP dealt to it when it hits the holder with a contact move. */
+    contactDamagePercent?: number;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };
@@ -311,6 +336,8 @@ export interface TrainerMon {
   evs: Partial<Stats>;
   ivs: Partial<Stats>;
   moves: Id[];
+  /** Per-move type for this creature (move id -> type), e.g. a move whose type varies by user. */
+  moveTypes?: Record<Id, string>;
   shiny?: boolean;
   /** Makes this creature a boss: a bosses.json id or an inline definition. */
   boss?: Id | BossDef;

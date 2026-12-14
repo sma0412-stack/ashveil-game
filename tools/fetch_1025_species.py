@@ -21,6 +21,16 @@ Usage (from the project root, on your own machine):
   python3 tools/fetch_1025_species.py --limit 151    # quicker partial run
   python3 tools/fetch_1025_species.py --no-convert   # skip the converter step
 
+Alternate forms and Megas (not fetched by default), plus moves/abilities outside the learnsets:
+  python3 tools/fetch_1025_species.py --extras-only \
+      --forms necrozma-dusk-mane,thundurus-therian,salamence-mega=salamencite \
+      --moves supercell-slam,scorching-sands --abilities gorilla-tactics --items leftovers
+  A form "name=stone" also creates the Mega stone item. Forms get ids like "800-dusk-mane"
+  and "373-mega" and point at their base species.
+
+If pokeapi.co is unreachable, --mirror reads PokeAPI's static copy on GitHub instead
+(raw.githubusercontent.com/PokeAPI/api-data), which has the same payloads.
+
 Needs Python 3.8+ and Node (for the converter). No third-party packages.
 macOS python.org builds: if you get SSL certificate errors, run
   "/Applications/Python 3.x/Install Certificates.command" once.
@@ -39,6 +49,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://pokeapi.co/api/v2"
+MIRROR = "https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2"
 VERSION_GROUPS = ["scarlet-violet", "sword-shield", "ultra-sun-ultra-moon"]
 USER_AGENT = "TamerEngineDataBuilder/2.0"
 
@@ -64,11 +75,25 @@ EVO_EXTRA_CONDITIONS = [
 
 # ---------------------------------------------------------------- HTTP with on-disk cache
 class Api:
-    def __init__(self, base, cache_dir):
+    def __init__(self, base, cache_dir, index_json=False):
         self.base = base.rstrip("/")
+        self.index_json = index_json  # static mirror layout: <path>/index.json
         self.cache_dir = cache_dir
         if cache_dir:
             os.makedirs(cache_dir, exist_ok=True)
+
+    def numeric_path(self, path):
+        """The static mirror only has numeric paths; 'move/tackle' -> 'move/33' via the list index."""
+        parts = path.split("/")
+        if len(parts) != 2 or parts[1].isdigit():
+            return path
+        resource, name = parts
+        if not hasattr(self, "_indexes"):
+            self._indexes = {}
+        if resource not in self._indexes:
+            listing = self.get(resource) or {}
+            self._indexes[resource] = {r["name"]: self.path_of(r["url"]) for r in listing.get("results", [])}
+        return self._indexes[resource].get(name)
 
     def path_of(self, url):
         """Turns a full PokeAPI url into a path like 'evolution-chain/1'."""
@@ -79,11 +104,15 @@ class Api:
 
     def get(self, path):
         path = path.strip("/")
+        if self.index_json:
+            path = self.numeric_path(path)
+            if path is None:
+                return None
         cache_file = os.path.join(self.cache_dir, path.replace("/", "__") + ".json") if self.cache_dir else None
         if cache_file and os.path.exists(cache_file):
             with open(cache_file, encoding="utf-8") as f:
                 return json.load(f)
-        url = f"{self.base}/{path}"
+        url = f"{self.base}/{path}/index.json" if self.index_json else f"{self.base}/{path}"
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         for attempt in range(4):
             try:
@@ -201,6 +230,21 @@ def build_species(pokemon, species, evolutions):
         "baseExp": pokemon.get("base_experience") or 60,
     }
     return entry, learn_vg
+
+
+def build_form(pokemon, species):
+    """A non-default variety (regional form, Mega, alternate forme) as a form of its dex species."""
+    dex = species["id"]
+    base_slug = species["name"]
+    suffix = pokemon["name"][len(base_slug) + 1:] if pokemon["name"].startswith(base_slug + "-") else pokemon["name"]
+    entry, vg = build_species(pokemon, species, [])
+    base_name = entry["name"]
+    entry.update({
+        "id": f"{dex}-{suffix}",
+        "name": f"{base_name} ({' '.join(w.capitalize() for w in suffix.split('-'))})",
+        "baseSpecies": str(dex),
+    })
+    return entry, vg
 
 
 # ---------------------------------------------------------------- moves / abilities / types / natures
@@ -337,9 +381,18 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--no-convert", action="store_true", help="don't run tools/convert-ashveil.ts afterwards")
     ap.add_argument("--no-backup", action="store_true")
+    ap.add_argument("--mirror", action="store_true", help="read PokeAPI's static GitHub mirror instead of pokeapi.co")
+    ap.add_argument("--forms", default="", help="comma list of variety names, e.g. golem-alola,salamence-mega=salamencite")
+    ap.add_argument("--moves", default="", help="comma list of extra move names to fetch")
+    ap.add_argument("--abilities", default="", help="comma list of extra ability names to fetch")
+    ap.add_argument("--items", default="", help="comma list of extra item names (written as stub held items)")
+    ap.add_argument("--extras-only", action="store_true", help="fetch only --forms/--moves/--abilities and merge them in")
     args = ap.parse_args(argv)
 
-    api = Api(args.base_url, None if args.no_cache else args.cache_dir)
+    base_url = MIRROR if args.mirror and args.base_url == API else args.base_url
+    api = Api(base_url, None if args.no_cache else args.cache_dir, index_json=args.mirror)
+    if args.extras_only:
+        return fetch_extras(args, api)
     data_dir = os.path.abspath(args.data)
     warnings = []
     ids = list(range(1, args.limit + 1))
@@ -412,7 +465,9 @@ def main(argv=None):
 
     write_json(paths["species"], merge_by_id(species_out, load(paths["species"], [])))
     write_json(paths["moves"], merge_by_id(moves_out, load(paths["moves"], [])))
-    write_json(paths["abilities"], merge_by_id(abilities_out, load(paths["abilities"], [])))
+    old_abilities = load(paths["abilities"], [])
+    hand_written = {str(a["id"]) for a in old_abilities if not a.get("stub")}  # hooks written by hand survive re-runs
+    write_json(paths["abilities"], merge_by_id([a for a in abilities_out if a["id"] not in hand_written], old_abilities))
     if natures_raw:
         write_json(paths["natures"], merge_by_id([build_nature(n) for n in natures_raw], load(paths["natures"], [])))
     if types_raw:
@@ -447,6 +502,102 @@ def main(argv=None):
     npx = "npx.cmd" if os.name == "nt" else "npx"
     r = subprocess.run([npx, "tsx", "tools/convert-ashveil.ts", "--data", data_dir], cwd=REPO)
     return r.returncode
+
+
+def split_list(v):
+    return [x.strip() for x in (v or "").split(",") if x.strip()]
+
+
+def fetch_extras(args, api):
+    """Fetches named forms, moves and abilities and merges them into the existing data files."""
+    data_dir = os.path.abspath(args.data)
+    warnings = []
+    form_specs = [f.split("=", 1) if "=" in f else [f, None] for f in split_list(args.forms)]
+    paths = {n: os.path.join(data_dir, f"{n}.json") for n in ("species", "moves", "abilities", "items")}
+    species = load(paths["species"], [])
+    by_id = {str(s["id"]): s for s in species}
+
+    forms_out, items_out, move_ids, ability_ids = [], [], set(split_list(args.moves)), set(split_list(args.abilities))
+    print(f"Fetching {len(form_specs)} forms...")
+    pokes = pmap(lambda fs: api.get(f"pokemon/{fs[0]}"), form_specs, args.workers)
+    for (name, stone), p in zip(form_specs, pokes):
+        if not p:
+            warnings.append(f"form {name}: not found")
+            continue
+        sp = api.get(api.path_of(p["species"]["url"]))
+        entry, _ = build_form(p, sp)
+        if stone:
+            entry["requiredItem"] = stone
+            item = api.get(f"item/{stone}")
+            items_out.append({
+                "id": stone,
+                "name": english((item or {}).get("names"), fallback=cap(stone)),
+                "category": "megaStone",
+                "megaStone": {"baseForm": entry["baseSpecies"], "megaForm": entry["id"]},
+            })
+            if not item:
+                warnings.append(f"item {stone}: not found, created with a generated name")
+        forms_out.append(entry)
+        base = by_id.get(entry["baseSpecies"])
+        if base is None:
+            warnings.append(f"form {entry['id']}: base species {entry['baseSpecies']} is not in species.json")
+        elif entry["id"] not in base.setdefault("altForms", []):
+            base["altForms"].append(entry["id"])
+        move_ids |= {l["move"] for l in entry["learnset"]}
+        ability_ids |= set(entry["abilities"]) | ({entry["hiddenAbility"]} if entry["hiddenAbility"] else set())
+
+    existing_moves = {str(m["id"]) for m in load(paths["moves"], [])}
+    existing_abilities = {str(a["id"]) for a in load(paths["abilities"], [])}
+    explicit_moves, explicit_abilities = set(split_list(args.moves)), set(split_list(args.abilities))
+    move_ids = {m for m in move_ids if m in explicit_moves or m not in existing_moves}
+    ability_ids = {a for a in ability_ids if a in explicit_abilities or a not in existing_abilities}
+    print(f"Fetching {len(move_ids)} moves and {len(ability_ids)} abilities...")
+    moves_out = [build_move(m, warnings) for m in pmap(lambda m: api.get(f"move/{m}"), sorted(move_ids), args.workers) if m]
+    abilities_out = [build_ability(a) for a in pmap(lambda a: api.get(f"ability/{a}"), sorted(ability_ids), args.workers) if a]
+    extra_items = split_list(args.items)
+    for name, raw in zip(extra_items, pmap(lambda i: api.get(f"item/{i}"), extra_items, args.workers)):
+        if not raw:
+            warnings.append(f"item {name}: not found")
+            continue
+        items_out.append({
+            "id": name,
+            "name": english(raw.get("names"), fallback=cap(name)),
+            "category": "held",
+            "description": english(raw.get("effect_entries"), key="short_effect"),
+            # behaviour isn't in PokeAPI: fill in "held" by hand, then drop "stub"
+            "held": {},
+            "stub": True,
+        })
+    for m in sorted(move_ids - {x["id"] for x in moves_out}):
+        warnings.append(f"move {m}: not found")
+    for a in sorted(ability_ids - {x["id"] for x in abilities_out}):
+        warnings.append(f"ability {a}: not found")
+
+    if not args.no_backup:
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        bdir = os.path.join(data_dir, ".backup", stamp)
+        os.makedirs(bdir, exist_ok=True)
+        for p in paths.values():
+            if os.path.exists(p):
+                shutil.copy2(p, bdir)
+        print(f"Backed up current files to {bdir}")
+    # forms go after existing species so file order stays stable; abilities never overwrite hand-written hooks
+    write_json(paths["species"], merge_by_id(forms_out, species, fetched_first=False))
+    write_json(paths["moves"], merge_by_id(moves_out, load(paths["moves"], []), fetched_first=False))
+    kept_abilities = load(paths["abilities"], [])
+    hand_written = {str(a["id"]) for a in kept_abilities if not a.get("stub")}
+    write_json(paths["abilities"], merge_by_id([a for a in abilities_out if a["id"] not in hand_written], kept_abilities, fetched_first=False))
+    if items_out:
+        kept_items = load(paths["items"], [])
+        hand_items = {str(i["id"]) for i in kept_items if not i.get("stub")}
+        write_json(paths["items"], merge_by_id([i for i in items_out if i["id"] not in hand_items], kept_items, fetched_first=False))
+    print(f"Merged {len(forms_out)} forms, {len(items_out)} items, {len(moves_out)} moves, {len(abilities_out)} abilities.")
+    for w in warnings:
+        print("warning:", w)
+    if args.no_convert:
+        return 0
+    npx = "npx.cmd" if os.name == "nt" else "npx"
+    return subprocess.run([npx, "tsx", "tools/convert-ashveil.ts", "--data", data_dir], cwd=REPO).returncode
 
 
 if __name__ == "__main__":

@@ -13924,5 +13924,174 @@
       "bullet"
     ],
     "description": "Fires a haunting blast that inflicts Infatuation on opposite-gender foes and Torment on female foes."
+  },
+  {
+    "id": "chloroblast",
+    "name": "Chloroblast",
+    "type": "Grass",
+    "category": "special",
+    "power": 150,
+    "accuracy": 95,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": ""
+  },
+  {
+    "id": "grass-whistle",
+    "name": "Grass Whistle",
+    "type": "Grass",
+    "category": "status",
+    "power": 0,
+    "accuracy": 55,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "slp"
+      }
+    ],
+    "flags": [],
+    "description": "Puts the target to sleep."
+  },
+  {
+    "id": "hyperspace-fury",
+    "name": "Hyperspace Fury",
+    "type": "Dark",
+    "category": "physical",
+    "power": 100,
+    "accuracy": null,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [],
+    "description": "Ignores and destroys protection effects."
+  },
+  {
+    "id": "ominous-wind",
+    "name": "Ominous Wind",
+    "type": "Ghost",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "chance": 10
+      }
+    ],
+    "flags": [],
+    "description": "Has a chance to raise all of the user’s stats by one stage."
+  },
+  {
+    "id": "psychic-noise",
+    "name": "Psychic Noise",
+    "type": "Psychic",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": ""
+  },
+  {
+    "id": "scorching-sands",
+    "name": "Scorching Sands",
+    "type": "Ground",
+    "category": "special",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ],
+    "flags": [],
+    "description": "Has a chance to burn the target."
+  },
+  {
+    "id": "sharpen",
+    "name": "Sharpen",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 30,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1
+        }
+      }
+    ],
+    "flags": [],
+    "description": "Raises the user’s Attack by one stage."
+  },
+  {
+    "id": "supercell-slam",
+    "name": "Supercell Slam",
+    "type": "Electric",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": ""
   }
 ]

@@ -13,10 +13,15 @@
 //   --data <dir>             Data directory (default ./data)
 //   --out <file>             Output file (default <data>/trainers.json, merged by id)
 //   --dry-run                Print JSON instead of writing
+//
+// Team titles like "Folder/Warden Talia Roe - Ground Flying (Doubles)" become the name
+// "Warden Talia Roe", id "warden-talia-roe", doubles format. "Label (Species)" sets whose label
+// is a species name or an id-map key use that species (regional forms). "X-Mega @ X-ite" sets
+// start as X and mega evolve in battle. "Move [Type]" records the move's type for that creature.
 //   --allow-unmapped         Write even if some names could not be resolved
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { Resolver, convertTeam, mergeTrainers, parsePaste, slugify, type NameIndex } from "./pokepaste-lib";
+import { Resolver, convertTeam, mergeTrainers, parsePaste, parseTeamTitle, slugify, type NameIndex } from "./pokepaste-lib";
 import type { IdMapFile, NatureDef, SpeciesDef, TrainerDef } from "../src/core/types";
 
 function args(argv: string[]) {
@@ -42,7 +47,10 @@ const idMap = readJson<IdMapFile>("id-map.json");
 const species = readJson<SpeciesDef[]>("species.json");
 const natures = readJson<NatureDef[]>("natures.json");
 const index: NameIndex = {
-  species: species.map((s) => ({ id: String(s.id), name: s.name })),
+  species: species.map((s) => ({
+    id: String(s.id), name: s.name, baseSpecies: s.baseSpecies != null ? String(s.baseSpecies) : null,
+    requiredItem: s.requiredItem, abilities: s.abilities.map(String), hiddenAbility: s.hiddenAbility ?? null,
+  })),
   moves: readJson<{ id: string; name: string }[]>("moves.json"),
   abilities: readJson<{ id: string; name: string }[]>("abilities.json"),
   items: readJson<{ id: string; name: string }[]>("items.json"),
@@ -57,8 +65,9 @@ if (!teams.length) { console.error("No sets found in paste."); process.exit(1); 
 const resolver = new Resolver(idMap, index);
 const fileBase = basename(pos[0]).replace(/\.[^.]+$/, "");
 const trainers: TrainerDef[] = teams.map((team, i) => {
-  const name = teams.length === 1 && opt.name ? String(opt.name) : team.name ?? (opt.name ? `${opt.name} ${i + 1}` : fileBase);
-  const id = teams.length === 1 && opt.id ? String(opt.id) : slugify(team.name ?? `${fileBase}-${i + 1}`);
+  const title = team.name ? parseTeamTitle(team.name).name : undefined;
+  const name = teams.length === 1 && opt.name ? String(opt.name) : title ?? (opt.name ? `${opt.name} ${i + 1}` : fileBase);
+  const id = teams.length === 1 && opt.id ? String(opt.id) : slugify(title ?? `${fileBase}-${i + 1}`);
   return convertTeam(team, resolver, {
     id, name,
     format: opt.format as "singles" | "doubles" | undefined,
@@ -71,6 +80,7 @@ const trainers: TrainerDef[] = teams.map((team, i) => {
   });
 });
 
+resolver.notes.forEach((n) => console.log("note: " + n));
 if (resolver.errors.length) {
   console.error(`Unresolved names (${resolver.errors.length}):`);
   resolver.errors.forEach((e) => console.error("  - " + e));

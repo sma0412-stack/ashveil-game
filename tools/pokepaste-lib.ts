@@ -18,6 +18,22 @@ export interface ParsedSet {
 }
 export interface ParsedTeam { name?: string; format?: string; sets: ParsedSet[] }
 
+/**
+ * Splits a team title like "Folder/Warden Talia Roe - Ground Flying (Doubles)" into its parts.
+ * The folder prefix and the " - ..." subtitle are dropped from the display name.
+ */
+export function parseTeamTitle(title: string): { name: string; subtitle?: string; doubles: boolean } {
+  let t = title.trim();
+  const doubles = /\(doubles\)/i.test(t);
+  t = t.replace(/\s*\(doubles\)\s*/gi, " ").trim();
+  const slash = t.lastIndexOf("/");
+  if (slash >= 0) t = t.slice(slash + 1).trim();
+  const dash = t.indexOf(" - ");
+  const subtitle = dash >= 0 ? t.slice(dash + 3).trim() : undefined;
+  if (dash >= 0) t = t.slice(0, dash).trim();
+  return { name: t, subtitle, doubles };
+}
+
 const STAT_ALIASES: Record<string, keyof Stats> = {
   hp: "hp", atk: "atk", def: "def", spa: "spa", spd: "spd", spe: "spe",
   attack: "atk", defense: "def", "sp. atk": "spa", "sp. def": "spd", speed: "spe",
@@ -76,7 +92,7 @@ export function parsePaste(text: string): ParsedTeam[] {
 
 /** Name lists from the data files, used when id-map.json has no entry. */
 export interface NameIndex {
-  species: { id: string; name: string }[];
+  species: { id: string; name: string; baseSpecies?: string | null; requiredItem?: string; abilities?: string[]; hiddenAbility?: string | null }[];
   moves: { id: string; name: string }[];
   abilities: { id: string; name: string }[];
   items: { id: string; name: string }[];
@@ -87,18 +103,26 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export class Resolver {
   errors: string[] = [];
+  /** Things the importer changed or assumed, worth telling the user about. */
+  notes: string[] = [];
   constructor(private idMap: IdMapFile, private index: NameIndex) {}
 
-  private find(kind: keyof IdMapFile & keyof NameIndex, name: string, ctx: string): string | null {
+  /** Looks a name up without recording an error. */
+  tryFind(kind: keyof IdMapFile & keyof NameIndex, name: string): string | null {
     const map = this.idMap[kind] ?? {};
     if (name in map) return String(map[name]);
     const n = norm(name);
+    if (!n) return null;
     for (const [k, v] of Object.entries(map)) if (norm(k) === n) return String(v);
     const hit = (this.index[kind] as { id: string; name: string }[]).find((e) => norm(e.name) === n || norm(String(e.id)) === n);
-    if (hit) return String(hit.id);
-    this.errors.push(`${ctx}: no ${kind} id for "${name}" (add it to data/id-map.json)`);
-    return null;
+    return hit ? String(hit.id) : null;
   }
+  private find(kind: keyof IdMapFile & keyof NameIndex, name: string, ctx: string): string | null {
+    const id = this.tryFind(kind, name);
+    if (id === null) this.errors.push(`${ctx}: no ${kind} id for "${name}" (add it to data/id-map.json)`);
+    return id;
+  }
+  speciesInfo(id: string) { return this.index.species.find((s) => s.id === id); }
   species(n: string, ctx: string) { return this.find("species", n, ctx); }
   move(n: string, ctx: string) { return this.find("moves", n.replace(/\s*\[.*\]$/, ""), ctx); }
   ability(n: string, ctx: string) { return this.find("abilities", n, ctx); }
@@ -120,11 +144,34 @@ export interface ConvertOptions {
 }
 
 export function convertTeam(team: ParsedTeam, r: Resolver, o: ConvertOptions): TrainerDef {
-  const format = o.format ?? (team.format && /doubles|vgc/i.test(team.format) ? "doubles" : "singles");
+  const format = o.format ?? ((team.format && /doubles|vgc/i.test(team.format)) || /\(doubles\)/i.test(team.name ?? "") ? "doubles" : "singles");
   const party: TrainerMon[] = team.sets.map((s, i) => {
     const ctx = `${o.id} set ${i + 1} (${s.species})`;
-    const speciesId = r.species(s.species, ctx) ?? "";
-    const ability = s.ability ? r.ability(s.ability, ctx) : o.defaultAbility?.(speciesId) ?? null;
+    // "Label (Species)": a label that names a species or an id-map entry (e.g. a regional form)
+    // wins over the species in brackets, and is not kept as a nickname.
+    let nickname = s.nickname;
+    let speciesId: string | null = null;
+    if (nickname) {
+      const label = nickname.replace(/\s*\([^()]*\)\s*/g, " ").trim();
+      speciesId = r.tryFind("species", `${nickname} (${s.species})`) ?? r.tryFind("species", nickname) ?? r.tryFind("species", label);
+      if (speciesId) nickname = undefined;
+    }
+    speciesId ??= r.species(s.species, ctx) ?? "";
+    // "X-Mega @ X-ite": the creature starts as X and mega evolves in battle
+    let info = r.speciesInfo(speciesId);
+    let ability: string | null = null;
+    if (info?.requiredItem && info.baseSpecies && s.item && r.tryFind("items", s.item) === info.requiredItem) {
+      const megaAbilities = [...(info.abilities ?? []), ...(info.hiddenAbility ? [info.hiddenAbility] : [])];
+      speciesId = String(info.baseSpecies);
+      info = r.speciesInfo(speciesId);
+      const given = s.ability ? r.tryFind("abilities", s.ability) : null;
+      const baseAbilities = [...(info?.abilities ?? []), ...(info?.hiddenAbility ? [info.hiddenAbility] : [])];
+      if (given && megaAbilities.includes(given) && !baseAbilities.includes(given) && baseAbilities[0]) {
+        r.notes.push(`${ctx}: ${s.ability} is the Mega form's ability; the base form starts with ${baseAbilities[0]} and gains it on mega evolving`);
+        ability = baseAbilities[0];
+      }
+    }
+    ability ??= s.ability ? r.ability(s.ability, ctx) : o.defaultAbility?.(speciesId) ?? null;
     if (!s.ability && !ability) r.errors.push(`${ctx}: no ability given and no default available`);
     const mon: TrainerMon = {
       speciesId,
@@ -136,7 +183,15 @@ export function convertTeam(team: ParsedTeam, r: Resolver, o: ConvertOptions): T
       ivs: s.ivs,
       moves: s.moves.map((m) => r.move(m, ctx)).filter((m): m is string => !!m),
     };
-    if (s.nickname) mon.nickname = s.nickname;
+    // "Move [Type]" (e.g. a move whose type varies per creature) sets that move's type
+    const moveTypes: Record<string, string> = {};
+    s.moves.forEach((m, mi) => {
+      const t = m.match(/\[([^\]]+)\]\s*$/);
+      const id = mon.moves[mi];
+      if (t && id) moveTypes[id] = t[1].trim();
+    });
+    if (Object.keys(moveTypes).length) mon.moveTypes = moveTypes;
+    if (nickname) mon.nickname = nickname;
     if (s.gender) mon.gender = s.gender;
     if (s.shiny) mon.shiny = true;
     if (mon.moves.length > 4) r.errors.push(`${ctx}: more than 4 moves`);
