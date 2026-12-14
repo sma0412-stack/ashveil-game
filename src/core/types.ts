@@ -494,13 +494,46 @@ export interface TrainerDef {
 export interface ChapterDef {
   id: number;
   name: string;
-  levelCap: number;
+  /** Highest level party creatures can reach this chapter. null = uncapped (endgame). */
+  levelCap: number | null;
   milestones: { id: string; description: string; switch?: string }[];
   /** Switch that must be ON to enter this chapter. */
   unlockSwitch?: string;
+  /** Main location, free text for menus. */
+  location?: string;
+  /** terrains id of the Confluence trial this chapter centres on, if any. */
+  confluenceField?: Id;
+  sideQuest?: string;
+}
+export interface FactionDef {
+  id: string;
+  name: string;
+  leader?: string;
+  min: number;
+  max: number;
+  /** Named standings, ascending by `min`. The highest tier whose min <= rep applies. */
+  tiers: { id: string; name: string; min: number }[];
+  /** Gaining rep here moves the rival's rep the other way by `ratio` (rounded toward zero). */
+  opposes?: { faction: string; ratio: number };
+}
+export interface WaystoneDef {
+  id: string;
+  name: string;
+  /** Free text: where it stands. Coordinates live on the map's fastTravelNode. */
+  location: string;
+  /** While true, the waystone can't be attuned or travelled to (e.g. a collapsed tunnel). */
+  blockedIf?: Condition;
+  blockedText?: string;
+}
+export interface WaystoneConfig {
+  /** Species ids whose line can carry the player; alternate forms count via baseSpecies. */
+  lineSpecies: Id[];
+  nodes: WaystoneDef[];
 }
 export interface ProgressionFile {
   chapters: ChapterDef[];
+  factions?: FactionDef[];
+  waystones?: WaystoneConfig;
 }
 
 // ---------- world.json ----------
@@ -527,6 +560,9 @@ export type Condition =
   | { var: string; op: "==" | ">=" | "<=" | ">" | "<" | "!="; value: number }
   | { rep: string; op: "==" | ">=" | "<=" | ">" | "<" | "!="; value: number }
   | { puzzle: string; state: string }
+  | { chapter: "==" | ">=" | "<=" | ">" | "<" | "!="; value: number }
+  /** True when the faction's standing is this tier or higher. */
+  | { repTier: string; atLeast: string }
   | { all: Condition[] }
   | { any: Condition[] };
 

@@ -201,6 +201,32 @@ export class GameData {
         rule(ev, ` event ${ev.id}`);
       });
     }
+    {
+      const pr = this.progression;
+      const seen = new Set<number>();
+      let lastCap = 0;
+      for (const ch of pr.chapters) {
+        chk(!seen.has(ch.id), `chapter ${ch.id}: duplicate id`);
+        seen.add(ch.id);
+        if (ch.levelCap !== null) {
+          chk(ch.levelCap >= lastCap, `chapter ${ch.id}: level cap ${ch.levelCap} is below an earlier chapter's ${lastCap}`);
+          lastCap = Math.max(lastCap, ch.levelCap);
+        }
+        if (ch.confluenceField) chk(this.terrains.has(ch.confluenceField), `chapter ${ch.id}: unknown confluenceField ${ch.confluenceField}`);
+      }
+      const facIds = new Set((pr.factions ?? []).map((f) => f.id));
+      for (const f of pr.factions ?? []) {
+        chk(f.min <= 0 && 0 <= f.max, `faction ${f.id}: range must include 0`);
+        f.tiers.forEach((t, i) => i > 0 && chk(t.min > f.tiers[i - 1].min, `faction ${f.id}: tiers must ascend by min`));
+        if (f.opposes) chk(facIds.has(f.opposes.faction) && f.opposes.faction !== f.id, `faction ${f.id}: bad opposes ${f.opposes.faction}`);
+      }
+      const ws = pr.waystones;
+      if (ws) {
+        ws.lineSpecies.forEach((sp) => chk(this.species.has(String(sp)), `waystones: unknown lineSpecies ${sp}`));
+        const ids = new Set<string>();
+        ws.nodes.forEach((n) => { chk(!ids.has(n.id), `waystones: duplicate node ${n.id}`); ids.add(n.id); });
+      }
+    }
     for (const s of this.species.values()) {
       s.types.forEach((t) => chk(types.has(t), `species ${s.id}: unknown type ${t}`));
       s.abilities.forEach((a) => chk(this.abilities.has(a), `species ${s.id}: unknown ability ${a}`));

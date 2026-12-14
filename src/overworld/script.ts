@@ -18,6 +18,7 @@ export type ScriptRequest =
  *   battle, bossBattle -> resume with true (won) / false (lost). A loss aborts the script.
  */
 export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData): Generator<ScriptRequest, "done" | "aborted", any> {
+  state.bind(data);
   for (const c of cmds) {
     switch (c.cmd) {
       case "say": yield { kind: "say", text: c.text, speaker: c.speaker }; break;

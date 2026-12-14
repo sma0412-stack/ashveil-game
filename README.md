@@ -128,6 +128,14 @@ A rule or event can filter with `onlyTypes` and `groundedOnly`, then apply `dama
 
 The twelve `confluence-*` fields are my own design: the design doc describes each Confluence but gives no numbers, so every multiplier, interval and percentage in them is a first pass to tune in playtesting.
 
+## Chapters, factions and waystones (progression.json)
+
+`chapters` carry the level cap (`null` means uncapped, used for Chapter 16 and the Epilogue), the switch that unlocks them (the previous chapter's last milestone), and optionally the Confluence field and side quest. Scripts can test `{ "chapter": ">=", "value": 3 }`.
+
+`factions` clamp reputation to `min`..`max` and name standings with `tiers`. With `opposes`, gaining reputation with one faction costs the rival `ratio` of that amount (0.5 for the Concord and Choir, which is my placeholder, not something the design doc specifies). Scripts can test `{ "repTier": "choir", "atLeast": "trusted" }`.
+
+`waystones` lists the 13 waystones (Wellspring upper terminal plus one per Confluence) and `lineSpecies` (`50`, `51`). A map's `fastTravelNode` with a waystone id is only attuned by touching it, travel needs a party member of that line (alternate forms count), and travel starts from a waystone rather than the pause menu. `blockedIf` makes a waystone unusable while a condition holds (Wasteland Bastion uses the switch `bastion-tunnel-collapsed` as the example).
+
 ## Paste importer
 
 ```bash

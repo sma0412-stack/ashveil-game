@@ -25,7 +25,10 @@ export interface GameStateData {
 }
 
 export class GameState {
+  /** Game data for rules that need it (faction limits and tiers). Not saved; set by `bind`. */
+  private data?: GameData;
   constructor(public d: GameStateData) {}
+  bind(data: GameData): this { this.data = data; return this; }
 
   static fresh(data: GameData, seed = 12345): GameState {
     const w = data.world;
@@ -35,7 +38,7 @@ export class GameState {
       puzzles: {}, party: [], box: [], bag: {}, money: 0,
       position: { map: String(w.startMap), x: w.startX + 0.5, y: w.startY + 0.5, facing: "down" },
       playTimeSec: 0, rngSeed: seed,
-    });
+    }).bind(data);
   }
 
   getSwitch(k: string) { return !!this.d.switches[k]; }
@@ -44,7 +47,30 @@ export class GameState {
   setVar(k: string, v: number) { this.d.variables[k] = v; }
   addVar(k: string, v: number) { this.d.variables[k] = this.getVar(k) + v; }
   getRep(f: string) { return this.d.reputation[f] ?? 0; }
-  addRep(f: string, v: number) { this.d.reputation[f] = this.getRep(f) + v; }
+  /**
+   * Changes a faction's reputation, clamped to its range. If the faction opposes another,
+   * that one moves the other way by `ratio` of the change (rounded toward zero).
+   */
+  addRep(f: string, v: number) {
+    const fac = this.data?.progression.factions?.find((x) => x.id === f);
+    const clamp = (id: string, val: number) => {
+      const d = this.data?.progression.factions?.find((x) => x.id === id);
+      return d ? Math.max(d.min, Math.min(d.max, val)) : val;
+    };
+    this.d.reputation[f] = clamp(f, this.getRep(f) + v);
+    if (fac?.opposes && v !== 0) {
+      const o = fac.opposes.faction;
+      this.d.reputation[o] = clamp(o, this.getRep(o) - Math.trunc(v * fac.opposes.ratio));
+    }
+  }
+  /** The faction's current named standing, or undefined if it has no tiers. */
+  repTier(f: string) {
+    const fac = this.data?.progression.factions?.find((x) => x.id === f);
+    const rep = this.getRep(f);
+    let tier: { id: string; name: string; min: number } | undefined;
+    for (const t of fac?.tiers ?? []) if (t.min <= rep) tier = t;
+    return tier;
+  }
   unlockFastTravel(node: string) { if (!this.d.fastTravel.includes(node)) this.d.fastTravel.push(node); }
   hasFastTravel(node: string) { return this.d.fastTravel.includes(node); }
   addItem(id: Id, qty = 1) { this.d.bag[id] = (this.d.bag[id] ?? 0) + qty; }
@@ -63,7 +89,7 @@ export class GameState {
   /** Current chapter's level cap from progression.json. */
   levelCap(data: GameData): number {
     const ch = data.progression.chapters.find((c) => c.id === this.d.chapter);
-    return ch?.levelCap ?? 100;
+    return ch?.levelCap ?? 100; // null (uncapped) and unknown chapters both mean no cap
   }
   /** Moves to `chapter` if its unlock switch (if any) is set. Returns whether it changed. */
   setChapter(data: GameData, chapter: number): boolean {
@@ -83,6 +109,13 @@ export class GameState {
     if ("var" in cond) return cmp(this.getVar(cond.var), cond.op, cond.value);
     if ("rep" in cond) return cmp(this.getRep(cond.rep), cond.op, cond.value);
     if ("puzzle" in cond) return this.getPuzzle(cond.puzzle) === cond.state;
+    if ("chapter" in cond) return cmp(this.d.chapter, cond.chapter, cond.value);
+    if ("repTier" in cond) {
+      const tiers = this.data?.progression.factions?.find((x) => x.id === cond.repTier)?.tiers ?? [];
+      const want = tiers.findIndex((t) => t.id === cond.atLeast);
+      const cur = tiers.findIndex((t) => t.id === this.repTier(cond.repTier)?.id);
+      return want >= 0 && cur >= want;
+    }
     return false;
   }
 }

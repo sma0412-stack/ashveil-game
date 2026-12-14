@@ -1,6 +1,7 @@
 import type { GameData } from "../core/data";
 import type { MapDef, NpcDef } from "../core/types";
 import { type Creature, createCreature } from "../core/creature";
+import { rootSpecies } from "../core/forms";
 import { type Rng, randInt } from "../core/rng";
 import type { Facing, GameState } from "./gameState";
 
@@ -13,6 +14,14 @@ export type MoveEvent =
   | { kind: "warped"; map: string }
   | { kind: "encounter"; wild: Creature }
   | { kind: "fastTravelUnlocked"; node: string };
+
+/** Outcome of interacting with a waystone. */
+export type WaystoneResult =
+  | { kind: "blocked"; node: string; text: string }
+  /** Attuned (or already attuned) but nobody in the party can carry the player. */
+  | { kind: "noCarrier"; node: string; newlyAttuned: boolean }
+  | { kind: "ready"; node: string; newlyAttuned: boolean; targets: FastTravelTarget[] };
+export interface FastTravelTarget { node: string; map: string; x: number; y: number; name: string }
 
 /** Half the player's collision box, in tiles. */
 export const PLAYER_HALF = 0.3;
@@ -36,6 +45,7 @@ export class Overworld {
   private warpArmed = false;
 
   constructor(public data: GameData, public state: GameState, public rng: Rng) {
+    state.bind(data);
     this.initPuzzles(this.map);
   }
 
@@ -125,7 +135,7 @@ export class Overworld {
       return { kind: "warped", map: String(onWarp.toMap) };
     }
     const ft = this.map.fastTravelNode;
-    if (ft && !ft.requiresInteract && cx === ft.x && cy === ft.y && !this.state.hasFastTravel(ft.id)) {
+    if (ft && !ft.requiresInteract && !this.waystoneDef(ft.id) && cx === ft.x && cy === ft.y && !this.state.hasFastTravel(ft.id)) {
       this.state.unlockFastTravel(ft.id);
       return { kind: "fastTravelUnlocked", node: ft.id };
     }
@@ -183,11 +193,41 @@ export class Overworld {
     return Math.hypot(tx + 0.5 - pos.x, ty + 0.5 - pos.y) <= reach + 0.5;
   }
 
-  /** All unlocked fast-travel nodes across the world. */
-  fastTravelTargets() {
+  // ---------------------------------------------------------------- waystones / fast travel
+  /** The progression.json waystone entry for a node id, if it is a waystone. */
+  waystoneDef(node: string) { return this.data.progression.waystones?.nodes.find((n) => n.id === node); }
+  waystoneBlocked(node: string) {
+    const w = this.waystoneDef(node);
+    return !!w?.blockedIf && this.state.check(w.blockedIf);
+  }
+  /** True if a party member belongs to the waystone line (alternate forms count through baseSpecies). */
+  hasWaystoneCarrier(): boolean {
+    const line = new Set((this.data.progression.waystones?.lineSpecies ?? []).map(String));
+    return this.state.d.party.some((c) => line.has(c.speciesId) || line.has(rootSpecies(this.data.species, c.speciesId)));
+  }
+  /** The waystone on this map if the player is close enough to touch it. */
+  nearbyWaystone(): string | null {
+    const ft = this.map.fastTravelNode;
+    return ft && this.waystoneDef(ft.id) && this.nearTile(ft.x, ft.y) ? ft.id : null;
+  }
+  /** Touching a waystone attunes it (unless blocked); travelling needs a carrier from the waystone line. */
+  useWaystone(node: string): WaystoneResult {
+    if (this.waystoneBlocked(node)) {
+      return { kind: "blocked", node, text: this.waystoneDef(node)?.blockedText ?? "The tunnel behind this waystone has collapsed." };
+    }
+    const newlyAttuned = !this.state.hasFastTravel(node);
+    this.state.unlockFastTravel(node);
+    if (!this.hasWaystoneCarrier()) return { kind: "noCarrier", node, newlyAttuned };
+    return { kind: "ready", node, newlyAttuned, targets: this.fastTravelTargets().filter((t) => t.node !== node) };
+  }
+
+  /** Unlocked nodes the player can travel to now (blocked waystones excluded; waystones need a carrier). */
+  fastTravelTargets(): FastTravelTarget[] {
+    const carrier = this.hasWaystoneCarrier();
     return [...this.data.maps.values()]
       .filter((m) => m.fastTravelNode && this.state.hasFastTravel(m.fastTravelNode.id))
-      .map((m) => ({ node: m.fastTravelNode!.id, map: m.id, x: m.fastTravelNode!.x, y: m.fastTravelNode!.y, name: m.name }));
+      .filter((m) => !this.waystoneDef(m.fastTravelNode!.id) || (carrier && !this.waystoneBlocked(m.fastTravelNode!.id)))
+      .map((m) => ({ node: m.fastTravelNode!.id, map: m.id, x: m.fastTravelNode!.x, y: m.fastTravelNode!.y, name: this.waystoneDef(m.fastTravelNode!.id)?.name ?? m.name }));
   }
   /** Travels to an unlocked node; arrival is the tile below the node so the player isn't standing on it. */
   fastTravel(node: string): boolean {

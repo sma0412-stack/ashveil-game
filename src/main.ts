@@ -112,7 +112,9 @@ function onKey(k: string) {
     case "overworld": {
       if (isOk(k)) {
         const npc = ow.facingNpc();
+        const stone = npc ? null : ow.nearbyWaystone();
         if (npc) startScript(runScript(npc.script, state, data));
+        else if (stone) touchWaystone(stone);
       } else if (k === "m" || k === "Escape") openPauseMenu();
       break;
     }
@@ -165,6 +167,19 @@ function dialogKey(m: DialogMode, k: string) {
   } else if (isOk(k)) startScript(m.gen);
 }
 
+// ------------------------------------------------------------------ waystones
+function touchWaystone(node: string) {
+  const r = ow.useWaystone(node);
+  const attuned = "newlyAttuned" in r && r.newlyAttuned ? "The waystone hums as you touch it. Attuned! " : "";
+  if (r.kind === "blocked") { say(r.text); return; }
+  if (r.kind === "noCarrier") { say(attuned + "The old burrow beyond is too narrow to follow without a creature of the waystone's line."); return; }
+  if (!r.targets.length) { say(attuned + "No other attuned waystones to travel to yet."); return; }
+  mode = { kind: "menu", title: "Travel by waystone", cursor: 0, items: [
+    ...r.targets.map((t) => ({ label: t.name, run: () => { ow.fastTravel(t.node); mode = { kind: "overworld" }; say(t.name); } })),
+    { label: "Stay", run: () => (mode = { kind: "overworld" }) },
+  ] };
+}
+
 // ------------------------------------------------------------------ pause menu
 function openPauseMenu() {
   mode = {
@@ -177,15 +192,19 @@ function openPauseMenu() {
       { label: "Save", run: async () => { await store.write("slot1", serializeSave(state)); say("Game saved."); mode = { kind: "overworld" }; } },
       { label: "Load", run: () => void continueGame() },
       { label: "Fast travel", run: () => {
-        const targets = ow.fastTravelTargets();
-        if (!targets.length) { say("No fast travel points unlocked."); return; }
+        const targets = ow.fastTravelTargets().filter((t) => !ow.waystoneDef(t.node));
+        if (!targets.length) { say(data.progression.waystones ? "Travel by touching an attuned waystone." : "No fast travel points unlocked."); return; }
         mode = { kind: "menu", title: "Fast travel", cursor: 0, back: openPauseMenu, items: targets.map((t) => ({
           label: t.name, run: () => { ow.fastTravel(t.node); mode = { kind: "overworld" }; say(t.name); } })) };
       } },
       { label: "Flags & reputation", run: () => {
         const lines = [
           `Chapter ${state.d.chapter} (cap ${state.levelCap(data)})  Money ${state.d.money}`,
-          ...Object.entries(state.d.reputation).map(([f, v]) => `Rep ${f}: ${v}`),
+          ...Object.entries(state.d.reputation).map(([f, v]) => {
+            const fac = data.progression.factions?.find((x) => x.id === f);
+            const tier = state.repTier(f);
+            return `${fac?.name ?? f}: ${v}${tier ? ` (${tier.name})` : ""}`;
+          }),
           ...Object.entries(state.d.switches).filter(([, v]) => v).map(([k]) => `Switch ${k}: ON`),
           ...Object.entries(state.d.variables).map(([k, v]) => `Var ${k} = ${v}`),
           ...Object.entries(state.d.puzzles).map(([k, v]) => `Puzzle ${k}: ${v}`),
