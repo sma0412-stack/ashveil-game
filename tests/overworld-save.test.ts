@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GameState } from "../src/overworld/gameState";
 import { deserializeSave, serializeSave, SaveError } from "../src/overworld/save";
 import { runScript, type ScriptRequest } from "../src/overworld/script";
-import { Overworld } from "../src/overworld/overworld";
+import { NPC_HALF, Overworld, PLAYER_HALF, RUN_SPEED, WALK_SPEED } from "../src/overworld/overworld";
 import { ScriptedRng } from "../src/core/rng";
 import { expForLevel, gainExp } from "../src/core/creature";
 import { fixtureData, mon } from "./helpers";
@@ -110,37 +110,108 @@ describe("event scripts, flags, reputation, chapters", async () => {
   });
 });
 
-describe("overworld movement, warps, encounters, puzzles, fast travel", async () => {
+describe("overworld free movement, warps, encounters, puzzles, fast travel", async () => {
   const data = await fixtureData();
+  /** Holds a direction for `secs` seconds in 1/60 s frames; returns the first event, if any. */
+  const hold = (ow: Overworld, ix: number, iy: number, secs: number, running = false) => {
+    for (let t = 0; t < secs; t += 1 / 60) {
+      const ev = ow.update(1 / 60, ix, iy, running);
+      if (ev) return ev;
+    }
+    return null;
+  };
 
-  it("walls block, warps connect maps", () => {
+  it("moves continuously at walk and run speed", () => {
     const s = GameState.fresh(data);
     const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
-    s.d.position = { map: "town-1", x: 1, y: 1, facing: "down" };
-    expect(ow.step("up").kind).toBe("blocked");
-    s.d.position = { map: "town-1", x: 6, y: 8, facing: "down" };
-    const r = ow.step("down");
-    expect(r).toEqual({ kind: "warped", map: "route-1" });
-    expect(s.d.position.map).toBe("route-1");
+    ow.warpTo("town-1", 2, 5);
+    ow.update(0.1, 1, 0);
+    expect(s.d.position.x).toBeCloseTo(2.5 + WALK_SPEED * 0.1, 5);
+    expect(s.d.position.facing).toBe("right");
+    ow.update(0.1, 1, 0, true);
+    expect(s.d.position.x).toBeCloseTo(2.5 + (WALK_SPEED + RUN_SPEED) * 0.1, 5);
+    // positions are not snapped to tiles
+    expect(s.d.position.x % 0.5).not.toBe(0);
   });
 
-  it("tall grass rolls encounters from the map's table", () => {
+  it("diagonal input is normalised so it is not faster than straight movement", () => {
     const s = GameState.fresh(data);
-    s.d.position = { map: "route-1", x: 1, y: 3, facing: "up" }; // (1,2) is grass
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 5, 5);
+    ow.update(0.1, 1, 1);
+    expect(Math.hypot(s.d.position.x - 5.5, s.d.position.y - 5.5)).toBeCloseTo(WALK_SPEED * 0.1, 5);
+  });
+
+  it("walls block and the player slides along them", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 1, 1);
+    hold(ow, 0, -1, 1);
+    expect(s.d.position.y).toBeCloseTo(1 + PLAYER_HALF, 3); // stopped flush against the top wall
+    // pushing diagonally into the top wall still moves along it
+    const x0 = s.d.position.x;
+    hold(ow, 1, -1, 0.5);
+    expect(s.d.position.x).toBeGreaterThan(x0 + 1);
+    expect(s.d.position.y).toBeCloseTo(1 + PLAYER_HALF, 3);
+  });
+
+  it("NPCs are solid and can be talked to from any point in front of them", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    // elder stands at tile (4,4); approach from below, slightly off-centre
+    ow.warpTo("town-1", 4, 6);
+    s.d.position.x = 4.75;
+    hold(ow, 0, -1, 1);
+    expect(s.d.position.y).toBeGreaterThan(4.5 + NPC_HALF);
+    expect(s.d.position.facing).toBe("up");
+    expect(ow.facingNpc()?.id).toBe("elder");
+    // facing away: nobody
+    ow.update(0.001, 0, 1);
+    expect(ow.facingNpc()).toBeNull();
+  });
+
+  it("warp zones connect maps and arrivals don't bounce back", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 6, 8);
+    expect(hold(ow, 0, 1, 1)).toEqual({ kind: "warped", map: "route-1" });
+    expect(s.d.position.map).toBe("route-1");
+    expect(s.d.position.x).toBe(6.5);
+    // walking back up reaches the exit zone and returns to town
+    expect(hold(ow, 0, -1, 2)).toEqual({ kind: "warped", map: "town-1" });
+  });
+
+  it("a player placed on a warp zone must step off it before it triggers", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 6, 9);
+    expect(ow.update(0.05, 1, 0)).toBeNull(); // moves within the zone, no warp
+    expect(s.d.position.map).toBe("town-1");
+    hold(ow, 0, -1, 0.5);                     // off the zone
+    expect(hold(ow, 0, 1, 1)?.kind).toBe("warped");
+  });
+
+  it("tall grass rolls encounters by distance walked, not by tile steps", () => {
+    const s = GameState.fresh(data);
+    // route-1 row 1 columns 1-4 are grass; walk right along it
     const ow = new Overworld(data, s, new ScriptedRng([0.0, 0.0, 0.0, 0.0]));
-    const r = ow.step("up");
-    expect(r.kind).toBe("encounter");
-    if (r.kind === "encounter") {
+    ow.warpTo("route-1", 1, 1);
+    expect(ow.update(0.1, 1, 0)).toBeNull(); // 0.45 tiles: no roll yet
+    const r = hold(ow, 1, 0, 1);
+    expect(r?.kind).toBe("encounter");
+    if (r?.kind === "encounter") {
       const entry = data.getMap("route-1").encounters!.table[0];
       expect(r.wild.speciesId).toBe(String(entry.speciesId));
       expect(r.wild.level).toBeGreaterThanOrEqual(entry.minLevel);
     }
+    // with failing rolls the player walks the whole patch freely
     const ow2 = new Overworld(data, s, new ScriptedRng([], 0.99));
-    s.d.position = { map: "route-1", x: 1, y: 3, facing: "up" };
-    expect(ow2.step("up").kind).toBe("moved");
+    ow2.warpTo("route-1", 1, 1);
+    expect(hold(ow2, 1, 0, 0.6)).toBeNull();
+    expect(s.d.position.x).toBeGreaterThan(3.5);
   });
 
-  it("puzzle state controls NPC visibility; fast travel unlocks by stepping on the node", () => {
+  it("puzzle state controls NPC visibility; fast travel unlocks on the node", () => {
     const s = GameState.fresh(data);
     const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
     ow.warpTo("route-1", 1, 8);
@@ -149,10 +220,18 @@ describe("overworld movement, warps, encounters, puzzles, fast travel", async ()
     expect(ow.visibleNpcs().some((n) => n.id === "warden")).toBe(true);
 
     ow.warpTo("town-1", 7, 5);
-    const r = ow.step("right");
-    expect(r).toEqual({ kind: "moved", fastTravelUnlocked: "emberrest-pad" });
+    expect(hold(ow, 1, 0, 0.5)).toEqual({ kind: "fastTravelUnlocked", node: "emberrest-pad" });
     ow.warpTo("route-1", 1, 8);
     expect(ow.fastTravel("emberrest-pad")).toBe(true);
-    expect(s.d.position.map).toBe("town-1");
+    expect(s.d.position).toMatchObject({ map: "town-1", x: 8.5, y: 6.5 });
+  });
+
+  it("old tile-based saves migrate to centre positions", () => {
+    const s = GameState.fresh(data);
+    s.d.position = { map: "route-1", x: 3, y: 4, facing: "left" };
+    const fixed = JSON.parse(serializeSave(s));
+    fixed.version = 1; // the checksum covers the payload only, so the envelope can be relabelled
+    const loaded = deserializeSave(JSON.stringify(fixed));
+    expect(loaded.d.position).toMatchObject({ map: "route-1", x: 3.5, y: 4.5 });
   });
 });

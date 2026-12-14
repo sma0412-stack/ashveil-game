@@ -4,16 +4,37 @@ import { type Creature, createCreature } from "../core/creature";
 import { type Rng, randInt } from "../core/rng";
 import type { Facing, GameState } from "./gameState";
 
-export type StepResult =
-  | { kind: "blocked" }
-  | { kind: "moved"; fastTravelUnlocked?: string }
+/**
+ * Free-movement overworld. Maps are still drawn and collided as tiles, but the player moves
+ * continuously: `state.d.position` is the player's centre in tile units (x = 3.5 is the middle
+ * of column 3), and map data (NPCs, warps, nodes, start points) names tiles by their indices.
+ */
+export type MoveEvent =
   | { kind: "warped"; map: string }
-  | { kind: "encounter"; wild: Creature };
+  | { kind: "encounter"; wild: Creature }
+  | { kind: "fastTravelUnlocked"; node: string };
 
-const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** Half the player's collision box, in tiles. */
+export const PLAYER_HALF = 0.3;
+/** Half an NPC's collision box, in tiles. */
+export const NPC_HALF = 0.4;
+/** Tiles per second. */
+export const WALK_SPEED = 4.5;
+export const RUN_SPEED = 7.5;
+/** Tiles of distance walked through grass per encounter roll (one roll per tile keeps map rates comparable). */
+export const ENCOUNTER_DISTANCE = 1;
+/** How far ahead of the player's centre an NPC can be talked to, in tiles. */
+export const REACH = 1.1;
 
-/** Headless overworld rules: movement, collision, warps, grass encounters, NPC lookup, fast travel. */
+const FACING_VEC: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const EPS = 1e-6;
+
 export class Overworld {
+  /** Grass distance walked since the last encounter roll. */
+  grassDistance = 0;
+  /** False right after a warp until the player steps off every warp zone, so arrivals don't bounce back. */
+  private warpArmed = false;
+
   constructor(public data: GameData, public state: GameState, public rng: Rng) {
     this.initPuzzles(this.map);
   }
@@ -24,48 +45,107 @@ export class Overworld {
     for (const [k, p] of Object.entries(map.puzzles ?? {})) if (this.state.getPuzzle(k) === undefined) this.state.setPuzzle(k, p.initial);
   }
 
-  tile(x: number, y: number) {
-    const row = this.map.tiles[y];
-    if (!row || x < 0 || x >= row.length) return null;
-    return this.map.legend[row[x]] ?? null;
+  /** Tile properties at a tile index, or null outside the map. */
+  tile(tx: number, ty: number) {
+    const row = this.map.tiles[ty];
+    if (!row || tx < 0 || tx >= row.length) return null;
+    return this.map.legend[row[tx]] ?? null;
   }
+  /** Tile under a point in tile units. */
+  tileAt(x: number, y: number) { return this.tile(Math.floor(x), Math.floor(y)); }
 
   visibleNpcs(): NpcDef[] {
     return this.map.npcs.filter((n) => !n.visibleIf || this.state.check(n.visibleIf));
   }
-  npcAt(x: number, y: number) { return this.visibleNpcs().find((n) => n.x === x && n.y === y) ?? null; }
 
-  /** Turns to face `dir` and tries to step one tile. */
-  step(dir: Facing): StepResult {
-    const pos = this.state.d.position;
-    pos.facing = dir;
-    const [dx, dy] = DIRS[dir];
-    const nx = pos.x + dx, ny = pos.y + dy;
-    const t = this.tile(nx, ny);
-    if (!t || t.solid || this.npcAt(nx, ny)) return { kind: "blocked" };
-    pos.x = nx; pos.y = ny;
-
-    const warp = this.map.warps.find((w) => w.x === nx && w.y === ny && (!w.requires || this.state.check(w.requires)));
-    if (warp) {
-      this.warpTo(String(warp.toMap), warp.toX, warp.toY);
-      return { kind: "warped", map: String(warp.toMap) };
+  /** True if a box of half-size `half` centred at (x, y) overlaps a wall, the map edge or an NPC. */
+  blocked(x: number, y: number, half = PLAYER_HALF): boolean {
+    const x0 = Math.floor(x - half), x1 = Math.floor(x + half - EPS);
+    const y0 = Math.floor(y - half), y1 = Math.floor(y + half - EPS);
+    for (let ty = y0; ty <= y1; ty++) {
+      for (let tx = x0; tx <= x1; tx++) {
+        const t = this.tile(tx, ty);
+        if (!t || t.solid) return true;
+      }
     }
-    let fastTravelUnlocked: string | undefined;
-    const ft = this.map.fastTravelNode;
-    if (ft && ft.x === nx && ft.y === ny && !this.state.hasFastTravel(ft.id)) {
-      this.state.unlockFastTravel(ft.id);
-      fastTravelUnlocked = ft.id;
+    for (const n of this.visibleNpcs()) {
+      const nx = n.x + 0.5, ny = n.y + 0.5;
+      if (Math.abs(nx - x) < NPC_HALF + half && Math.abs(ny - y) < NPC_HALF + half) return true;
     }
-    if (t.grass && this.map.encounters) {
-      const enc = this.rollEncounter();
-      if (enc) return { kind: "encounter", wild: enc };
-    }
-    return { kind: "moved", fastTravelUnlocked };
+    return false;
   }
 
-  warpTo(map: string, x: number, y: number) {
+  /**
+   * Advances movement by `dt` seconds with input (ix, iy) in -1..1 per axis (diagonals are
+   * normalised). Walls are resolved per axis, so the player slides along them.
+   * Returns at most one event (warp, encounter or fast-travel unlock).
+   */
+  update(dt: number, ix: number, iy: number, running = false): MoveEvent | null {
     const pos = this.state.d.position;
-    pos.map = map; pos.x = x; pos.y = y;
+    const len = Math.hypot(ix, iy);
+    if (len < EPS) return null;
+    const nx = ix / len, ny = iy / len;
+    pos.facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "right" : "left") : ny > 0 ? "down" : "up";
+    const dist = (running ? RUN_SPEED : WALK_SPEED) * Math.min(dt, 0.1);
+    const sx = pos.x, sy = pos.y;
+    // sub-steps keep fast movement from skipping through thin walls
+    const steps = Math.max(1, Math.ceil(dist / 0.25));
+    for (let i = 0; i < steps; i++) {
+      pos.x += this.allowed(pos.x, pos.y, (nx * dist) / steps, 0);
+      pos.y += this.allowed(pos.x, pos.y, 0, (ny * dist) / steps);
+    }
+    const moved = Math.hypot(pos.x - sx, pos.y - sy);
+    if (moved < EPS) return null;
+    return this.afterMove(moved);
+  }
+
+  /**
+   * How much of a single-axis move (dx or dy, the other zero) fits before touching something.
+   * A blocked move is bisected so the player ends flush against walls instead of a sub-step short.
+   */
+  private allowed(x: number, y: number, dx: number, dy: number): number {
+    const d = dx || dy;
+    if (d === 0) return 0;
+    if (!this.blocked(x + dx, y + dy)) return d;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (this.blocked(x + dx * mid, y + dy * mid)) hi = mid; else lo = mid;
+    }
+    return d * lo;
+  }
+
+  private afterMove(moved: number): MoveEvent | null {
+    const pos = this.state.d.position;
+    const cx = Math.floor(pos.x), cy = Math.floor(pos.y);
+    const onWarp = this.map.warps.find((w) => cx >= w.x && cx < w.x + (w.w ?? 1) && cy >= w.y && cy < w.y + (w.h ?? 1));
+    if (!onWarp) this.warpArmed = true;
+    else if (this.warpArmed && (!onWarp.requires || this.state.check(onWarp.requires))) {
+      this.warpTo(String(onWarp.toMap), onWarp.toX, onWarp.toY);
+      return { kind: "warped", map: String(onWarp.toMap) };
+    }
+    const ft = this.map.fastTravelNode;
+    if (ft && !ft.requiresInteract && cx === ft.x && cy === ft.y && !this.state.hasFastTravel(ft.id)) {
+      this.state.unlockFastTravel(ft.id);
+      return { kind: "fastTravelUnlocked", node: ft.id };
+    }
+    if (this.tileAt(pos.x, pos.y)?.grass && this.map.encounters) {
+      this.grassDistance += moved;
+      while (this.grassDistance >= ENCOUNTER_DISTANCE) {
+        this.grassDistance -= ENCOUNTER_DISTANCE;
+        const enc = this.rollEncounter();
+        if (enc) { this.grassDistance = 0; return { kind: "encounter", wild: enc }; }
+      }
+    }
+    return null;
+  }
+
+  /** Places the player at the centre of tile (tx, ty) on `map`. */
+  warpTo(map: string, tx: number, ty: number) {
+    const pos = this.state.d.position;
+    pos.map = map; pos.x = tx + 0.5; pos.y = ty + 0.5;
+    this.warpArmed = false;
+    this.grassDistance = 0;
     this.initPuzzles(this.map);
   }
 
@@ -81,10 +161,26 @@ export class Overworld {
     return null;
   }
 
+  /** The NPC the player would talk to: the closest one within reach in front of them. */
   facingNpc(): NpcDef | null {
     const pos = this.state.d.position;
-    const [dx, dy] = DIRS[pos.facing];
-    return this.npcAt(pos.x + dx, pos.y + dy);
+    const [fx, fy] = FACING_VEC[pos.facing];
+    let best: NpcDef | null = null, bestD = Infinity;
+    for (const n of this.visibleNpcs()) {
+      const dx = n.x + 0.5 - pos.x, dy = n.y + 0.5 - pos.y;
+      const ahead = dx * fx + dy * fy;              // distance along the facing direction
+      const side = Math.abs(dx * fy - dy * fx);     // distance off that line
+      if (ahead <= 0 || ahead > REACH + NPC_HALF || side > NPC_HALF + PLAYER_HALF) continue;
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) { best = n; bestD = d; }
+    }
+    return best;
+  }
+
+  /** True if the player is close enough to tile (tx, ty) to interact with something on it. */
+  nearTile(tx: number, ty: number, reach = REACH): boolean {
+    const pos = this.state.d.position;
+    return Math.hypot(tx + 0.5 - pos.x, ty + 0.5 - pos.y) <= reach + 0.5;
   }
 
   /** All unlocked fast-travel nodes across the world. */
@@ -93,10 +189,13 @@ export class Overworld {
       .filter((m) => m.fastTravelNode && this.state.hasFastTravel(m.fastTravelNode.id))
       .map((m) => ({ node: m.fastTravelNode!.id, map: m.id, x: m.fastTravelNode!.x, y: m.fastTravelNode!.y, name: m.name }));
   }
+  /** Travels to an unlocked node; arrival is the tile below the node so the player isn't standing on it. */
   fastTravel(node: string): boolean {
     const t = this.fastTravelTargets().find((f) => f.node === node);
     if (!t) return false;
-    this.warpTo(t.map, t.x, t.y);
+    const below = this.data.getMap(t.map).tiles[t.y + 1]?.[t.x];
+    const free = below !== undefined && !this.data.getMap(t.map).legend[below]?.solid;
+    this.warpTo(t.map, t.x, free ? t.y + 1 : t.y);
     return true;
   }
 }

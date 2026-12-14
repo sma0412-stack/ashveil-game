@@ -18,7 +18,10 @@ export function serializeSave(state: GameState): string {
 export class SaveError extends Error {}
 
 /** Migrations keyed by the version they upgrade FROM. Add entries when GameStateData changes. */
-const MIGRATIONS: Record<number, (d: any) => any> = {};
+const MIGRATIONS: Record<number, (d: any) => any> = {
+  // v1 stored the tile the player stood on; v2 stores the player's centre in tile units
+  1: (d) => ({ ...d, position: d.position ? { ...d.position, x: d.position.x + 0.5, y: d.position.y + 0.5 } : d.position }),
+};
 
 export function deserializeSave(text: string): GameState {
   let env: SaveEnvelope;

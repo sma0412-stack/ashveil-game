@@ -493,9 +493,12 @@ export interface NpcDef {
   visibleIf?: Condition;
   script: ScriptCmd[];
 }
+/** A warp zone: tiles x..x+w-1, y..y+h-1. Walking into it sends the player to tile (toX, toY). */
 export interface WarpDef {
   x: number;
   y: number;
+  w?: number;
+  h?: number;
   toMap: Id;
   toX: number;
   toY: number;
@@ -517,7 +520,8 @@ export interface MapDef {
   warps: WarpDef[];
   npcs: NpcDef[];
   encounters?: { rate: number; table: EncounterEntry[] };
-  fastTravelNode?: { id: string; x: number; y: number };
+  /** Fast-travel node on tile (x, y). Unlocked by walking onto it, or by interacting when requiresInteract is set. */
+  fastTravelNode?: { id: string; x: number; y: number; requiresInteract?: boolean };
   /** Field effect (terrains id) active in every battle started on this map. */
   battleTerrain?: Id;
   puzzles?: Record<string, { initial: string }>;

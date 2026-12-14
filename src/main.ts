@@ -3,7 +3,7 @@ import { calcStats, createCreature, creatureFromTrainerMon, displayName, healCre
 import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SideId } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
-import { GameState, type Facing } from "./overworld/gameState";
+import { GameState } from "./overworld/gameState";
 import { Overworld } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
@@ -78,17 +78,20 @@ async function continueGame() {
 
 // ------------------------------------------------------------------ input
 const held = new Set<string>();
-let lastStep = 0;
-const DIRKEYS: Record<string, Facing> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+let lastFrame = 0;
+const AXIS: Record<string, [number, number]> = {
+  ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+};
 const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 
 window.addEventListener("keydown", (e) => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
   held.add(e.key);
-  if (!e.repeat || mode.kind === "overworld") onKey(e.key);
+  if (!e.repeat) onKey(e.key);
 });
 window.addEventListener("keyup", (e) => held.delete(e.key));
+window.addEventListener("blur", () => held.clear()); // don't keep walking after alt-tab
 
 function moveCursor(k: string, n: number, cur: number, cols = 1) {
   if (n === 0) return 0;
@@ -125,17 +128,18 @@ function onKey(k: string) {
 }
 
 function update(now: number) {
-  if (mode.kind !== "overworld" || now - lastStep < 140) return;
-  for (const [key, dir] of Object.entries(DIRKEYS)) {
-    if (!held.has(key)) continue;
-    lastStep = now;
-    const r = ow.step(dir);
-    if (r.kind === "encounter") startWildBattle(r.wild);
-    if (r.kind === "warped") say(ow.map.name);
-    if (r.kind === "moved" && r.fastTravelUnlocked) say("Fast travel point unlocked!");
-    state.d.playTimeSec += 0.14;
-    break;
-  }
+  const dt = lastFrame ? (now - lastFrame) / 1000 : 0;
+  lastFrame = now;
+  if (mode.kind !== "overworld" || dt <= 0) return;
+  let ix = 0, iy = 0;
+  for (const [key, [dx, dy]] of Object.entries(AXIS)) if (held.has(key)) { ix += dx; iy += dy; }
+  ix = Math.sign(ix); iy = Math.sign(iy);
+  if (!ix && !iy) return;
+  state.d.playTimeSec += dt;
+  const r = ow.update(dt, ix, iy, held.has("Shift"));
+  if (r?.kind === "encounter") startWildBattle(r.wild);
+  if (r?.kind === "warped") say(ow.map.name);
+  if (r?.kind === "fastTravelUnlocked") say("Fast travel point unlocked!");
 }
 
 // ------------------------------------------------------------------ scripts / dialog
@@ -426,8 +430,8 @@ function drawOverworld() {
   const map = ow.map, pos = state.d.position;
   const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
   // follow the player; centre maps smaller than the screen
-  const camX = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(pos.x * T - W / 2 + T / 2, mw - W));
-  const camY = mh <= H ? (mh - H) / 2 : Math.max(0, Math.min(pos.y * T - H / 2 + T / 2, mh - H));
+  const camX = Math.round(mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(pos.x * T - W / 2, mw - W)));
+  const camY = Math.round(mh <= H ? (mh - H) / 2 : Math.max(0, Math.min(pos.y * T - H / 2, mh - H)));
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   map.tiles.forEach((row, y) => [...row].forEach((ch, x) => {
     const t = map.legend[ch];
@@ -436,17 +440,17 @@ function drawOverworld() {
     if (t?.grass) { ctx.fillStyle = "#2f6f22"; for (let i = 0; i < 3; i++) ctx.fillRect(x * T - camX + 6 + i * 9, y * T - camY + 12 + (i % 2) * 6, 3, 10); }
   }));
   if (map.fastTravelNode) { const f = map.fastTravelNode; text("✦", f.x * T - camX + T / 2, f.y * T - camY + 22, "#7a5a00", 18, "center"); }
-  for (const w of map.warps) { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(w.x * T - camX + 4, w.y * T - camY + 4, T - 8, T - 8); }
+  for (const w of map.warps) { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(w.x * T - camX + 4, w.y * T - camY + 4, (w.w ?? 1) * T - 8, (w.h ?? 1) * T - 8); }
   for (const n of ow.visibleNpcs()) {
     ctx.fillStyle = idColor(n.id); ctx.fillRect(n.x * T - camX + 4, n.y * T - camY + 2, T - 8, T - 4);
     text(n.name[0], n.x * T - camX + T / 2, n.y * T - camY + 21, "#fff", 14, "center");
   }
-  const px = pos.x * T - camX, py = pos.y * T - camY;
-  ctx.fillStyle = "#d33"; ctx.fillRect(px + 5, py + 3, T - 10, T - 6);
+  const px = Math.round(pos.x * T - camX), py = Math.round(pos.y * T - camY); // player centre
+  ctx.fillStyle = "#d33"; ctx.fillRect(px - 11, py - 13, 22, 26);
   const f = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[pos.facing];
-  ctx.fillStyle = "#fff"; ctx.fillRect(px + T / 2 - 3 + f[0] * 8, py + T / 2 - 3 + f[1] * 8, 6, 6);
+  ctx.fillStyle = "#fff"; ctx.fillRect(px - 3 + f[0] * 8, py - 3 + f[1] * 8, 6, 6);
   ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, 18);
-  text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk  [M] menu`, 6, 13, "#fff", 11);
+  text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk  [Shift] run  [M] menu`, 6, 13, "#fff", 11);
 }
 
 function drawHpBar(c: BattleCreature, x: number, y: number, w: number) {

@@ -298,5 +298,8 @@ export function isMissingFile(e: unknown): boolean {
 export const fetchReader = (base = "./data"): JsonReader => async (name) => {
   const res = await fetch(`${base}/${name}.json`);
   if (!res.ok) throw new Error(`Failed to load ${base}/${name}.json (${res.status})`);
+  // Dev servers and many static hosts answer unknown paths with index.html and status 200.
+  // Treat that as "not found" so optional files stay optional.
+  if ((res.headers.get("content-type") ?? "").includes("text/html")) throw new Error(`Failed to load ${base}/${name}.json (404)`);
   return res.json();
 };

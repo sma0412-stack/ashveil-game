@@ -2,7 +2,8 @@ import type { GameData } from "../core/data";
 import type { Creature } from "../core/creature";
 import type { Condition, Id } from "../core/types";
 
-export const SAVE_VERSION = 1;
+/** 2: position became the player's centre in tile units (free movement). */
+export const SAVE_VERSION = 2;
 export type Facing = "up" | "down" | "left" | "right";
 
 /** Everything that persists between sessions. Plain JSON-safe data only. */
@@ -32,7 +33,7 @@ export class GameState {
       version: SAVE_VERSION,
       switches: {}, variables: {}, reputation: {}, fastTravel: [], chapter: data.progression.chapters[0]?.id ?? 1,
       puzzles: {}, party: [], box: [], bag: {}, money: 0,
-      position: { map: String(w.startMap), x: w.startX, y: w.startY, facing: "down" },
+      position: { map: String(w.startMap), x: w.startX + 0.5, y: w.startY + 0.5, facing: "down" },
       playTimeSec: 0, rngSeed: seed,
     });
   }
