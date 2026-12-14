@@ -176,5 +176,176 @@
     "name": "Water Stone",
     "category": "evolution",
     "stub": true
+  },
+  {
+    "id": "porygonzite",
+    "name": "Porygonzite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "474",
+      "megaForm": "474-mega"
+    }
+  },
+  {
+    "id": "moon-stone",
+    "name": "Moon Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "fire-stone",
+    "name": "Fire Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "leaf-stone",
+    "name": "Leaf Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "sun-stone",
+    "name": "Sun Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "galarica-wreath",
+    "name": "Galarica Wreath",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "metal-coat",
+    "name": "Metal Coat",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "protector",
+    "name": "Protector",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "black-augurite",
+    "name": "Black Augurite",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "electirizer",
+    "name": "Electirizer",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "magmarizer",
+    "name": "Magmarizer",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "ice-stone",
+    "name": "Ice Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "up-grade",
+    "name": "Up Grade",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dusk-stone",
+    "name": "Dusk Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "razor-claw",
+    "name": "Razor Claw",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "peat-block",
+    "name": "Peat Block",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dubious-disc",
+    "name": "Dubious Disc",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dawn-stone",
+    "name": "Dawn Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "reaper-cloth",
+    "name": "Reaper Cloth",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "tart-apple",
+    "name": "Tart Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "sweet-apple",
+    "name": "Sweet Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "syrupy-apple",
+    "name": "Syrupy Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "cracked-pot",
+    "name": "Cracked Pot",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "metal-alloy",
+    "name": "Metal Alloy",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "scroll-of-darkness",
+    "name": "Scroll Of Darkness",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "auspicious-armor",
+    "name": "Auspicious Armor",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "malicious-armor",
+    "name": "Malicious Armor",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "unremarkable-teacup",
+    "name": "Unremarkable Teacup",
+    "category": "evolution",
+    "stub": true
   }
 ]
