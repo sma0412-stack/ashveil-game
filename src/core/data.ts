@@ -174,6 +174,33 @@ export class GameData {
     const errs: string[] = [];
     const chk = (cond: boolean, msg: string) => { if (!cond) errs.push(msg); };
     const types = new Set(this.typechart.types);
+    for (const f of this.terrains.values()) {
+      const w = `field ${f.id}`;
+      const typeList = (ts: string[] | undefined, what: string) => ts?.forEach((t) => chk(types.has(t), `${w}: unknown type ${t} in ${what}`));
+      const mods = (m: import("./types").FieldModifiers, where: string) => {
+        Object.keys(m.typeMultipliers ?? {}).forEach((t) => chk(types.has(t), `${w}${where}: unknown type ${t} in typeMultipliers`));
+        m.statModifiers?.forEach((sm) => typeList(sm.types, "statModifiers"));
+        m.endOfTurn?.forEach((r) => rule(r, `${where} endOfTurn`));
+        m.moveTransforms?.forEach((tr) => { typeList([tr.toType], "moveTransforms"); if (tr.fromType) typeList([tr.fromType], "moveTransforms"); });
+      };
+      const rule = (r: import("./types").FieldRule, where: string) => {
+        for (const k of ["onlyTypes", "exemptTypes", "healTypes"] as const) typeList(r[k], `${where} ${k}`);
+        if (r.status) chk(["brn", "par", "psn", "slp", "frz"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
+      };
+      mods(f, "");
+      const phaseIds = new Set<string>();
+      f.phases?.forEach((ph) => {
+        chk(ph.turns > 0, `${w}: phase ${ph.id} must last at least 1 turn`);
+        chk(!phaseIds.has(ph.id), `${w}: duplicate phase ${ph.id}`);
+        phaseIds.add(ph.id);
+        mods(ph, ` phase ${ph.id}`);
+      });
+      f.events?.forEach((ev) => {
+        chk(ev.every > 0, `${w}: event ${ev.id} needs every >= 1`);
+        if (ev.phase) chk(phaseIds.has(ev.phase), `${w}: event ${ev.id} names unknown phase ${ev.phase}`);
+        rule(ev, ` event ${ev.id}`);
+      });
+    }
     for (const s of this.species.values()) {
       s.types.forEach((t) => chk(types.has(t), `species ${s.id}: unknown type ${t}`));
       s.abilities.forEach((a) => chk(this.abilities.has(a), `species ${s.id}: unknown ability ${a}`));

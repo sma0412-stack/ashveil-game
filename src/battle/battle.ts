@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type {
+import type { FieldModifiers, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
@@ -148,7 +148,8 @@ export interface DamageContext {
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
-  terrain: { id: Id; turns: number } | null = null;
+  /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
+  terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number } | null = null;
   pseudo = new Map<Id, number>();
   turn = 0;
   log: string[] = [];
@@ -176,7 +177,7 @@ export class Battle {
       c.shields = c.shieldMax = def.shields;
       if (def.name && !c.ref.nickname) c.ref.nickname = def.name;
     });
-    if (opts.startTerrain) this.terrain = { id: opts.startTerrain, turns: -1 };
+    if (opts.startTerrain) this.terrain = this.newTerrainState(opts.startTerrain, -1);
     if (opts.startWeather) this.weather = { id: opts.startWeather, turns: -1 };
   }
 
@@ -213,8 +214,7 @@ export class Battle {
     if (ignoreBoost === "positive" && stage > 0) stage = 0;
     if (ignoreBoost === "negative" && stage < 0) stage = 0;
     let v = c.stats[key] * this.stageMult(stage);
-    const terrain = this.terrain && this.data.terrains.get(this.terrain.id);
-    for (const sm of terrain?.statModifiers ?? []) {
+    for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
     const held = c.item ? this.data.items.get(c.item)?.held : undefined;
@@ -272,7 +272,7 @@ export class Battle {
 
     if (ctx.spread) dmg = Math.floor(dmg * 0.75);
     if (this.weather) dmg = Math.floor(dmg * (this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1));
-    if (this.terrain) dmg = Math.floor(dmg * (this.data.terrains.get(this.terrain.id)?.typeMultipliers[ctx.moveType] ?? 1));
+    if (this.terrain) for (const tm of this.fieldMods().typeMultipliers) dmg = Math.floor(dmg * (tm[ctx.moveType] ?? 1));
     if (ctx.crit) dmg = Math.floor(dmg * 1.5);
     dmg = Math.floor((dmg * (85 + ctx.roll)) / 100);
 
@@ -307,8 +307,7 @@ export class Battle {
       powerMult *= mt.powerMultiplier ?? 1;
       ignoreTypeChart = !!mt.ignoreTypeChart;
     }
-    const terrain = this.terrain && this.data.terrains.get(this.terrain.id);
-    for (const tr of terrain?.moveTransforms ?? []) {
+    for (const tr of this.fieldMods().moveTransforms) {
       if ((tr.moveId && tr.moveId === move.id) || (!tr.moveId && tr.fromType === type)) {
         type = tr.toType;
         powerMult *= tr.powerMultiplier ?? 1;
@@ -584,8 +583,58 @@ export class Battle {
   setTerrain(id: Id, turns?: number) {
     const def = this.data.terrains.get(id);
     if (!def) return;
-    this.terrain = { id, turns: turns ?? (def.defaultTurns || -1) };
+    this.terrain = this.newTerrainState(id, turns ?? (def.defaultTurns || -1));
     this.msg(`${def.name} spread across the battlefield.`);
+    const ph = this.currentPhase();
+    if (ph) this.msg(ph.message ?? `${ph.name} began.`);
+  }
+
+  private newTerrainState(id: Id, turns: number) {
+    const def = this.data.terrains.get(id);
+    return def?.phases?.length ? { id, turns, phase: 0, phaseLeft: def.phases[0].turns } : { id, turns };
+  }
+
+  /** The active phase of a cycling field, if any. */
+  currentPhase(): FieldPhase | null {
+    const def = this.terrain && this.data.terrains.get(this.terrain.id);
+    return def?.phases?.[this.terrain!.phase ?? -1] ?? null;
+  }
+
+  /** The active field's effects with the current phase layered on top (multipliers stack, lists concatenate). */
+  fieldMods() {
+    const def = this.terrain && this.data.terrains.get(this.terrain.id);
+    const parts: FieldModifiers[] = def ? [def] : [];
+    const ph = this.currentPhase();
+    if (ph) parts.push(ph);
+    return {
+      typeMultipliers: parts.map((p) => p.typeMultipliers ?? {}),
+      statModifiers: parts.flatMap((p) => p.statModifiers ?? []),
+      moveTransforms: parts.flatMap((p) => p.moveTransforms ?? []),
+      endOfTurn: parts.flatMap((p) => p.endOfTurn ?? []),
+      accuracyMultiplier: parts.reduce((m, p) => m * (p.accuracyMultiplier ?? 1), 1),
+    };
+  }
+
+  /** Applies one field rule to every active creature it covers, fastest first. */
+  applyFieldRule(rule: FieldRule, fieldName: string, order: BattleCreature[]) {
+    const has = (c: BattleCreature, ts?: string[]) => !!ts?.some((t) => c.types.includes(t));
+    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)));
+    if (rule.message) this.msg(rule.message);
+    for (const c of covered) {
+      if (c.fainted) continue;
+      const exempt = has(c, rule.exemptTypes);
+      if (rule.damagePercent && !exempt) {
+        if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)));
+        if (c.fainted) continue;
+      }
+      if (rule.healPercent && (!rule.healTypes || has(c, rule.healTypes)) && c.hp < c.maxHp) {
+        this.heal(c, c.maxHp * rule.healPercent);
+        this.msg(`${c.name} was restored by the ${fieldName}.`);
+      }
+      if (rule.boosts && !exempt) this.boost(c, rule.boosts);
+      if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) this.inflictStatus(c, rule.status);
+    }
   }
   /** Pseudo-weathers toggle: using one while active ends it (room-style). */
   setPseudo(id: Id, turns: number | undefined, toggle = true, allowRefresh = true) {
@@ -893,6 +942,7 @@ export class Battle {
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
+    acc *= this.fieldMods().accuracyMultiplier;
     return this.rng.next() * 100 < acc;
   }
 
@@ -1080,16 +1130,13 @@ export class Battle {
       }
     }
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
-    for (const rule of terr?.endOfTurn ?? []) {
-      for (const c of order) {
-        if (c.fainted) continue;
-        if (rule.damagePercent && !rule.exemptTypes?.some((t) => c.types.includes(t))) {
-          this.msg(`${c.name} is hurt by the ${terr!.name}!`);
-          this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)));
-        }
-        if (rule.healPercent && rule.healTypes?.some((t) => c.types.includes(t)) && c.hp < c.maxHp) {
-          this.heal(c, c.maxHp * rule.healPercent);
-          this.msg(`${c.name} was restored by the ${terr!.name}.`);
+    if (terr) {
+      for (const rule of this.fieldMods().endOfTurn) this.applyFieldRule(rule, terr.name, order);
+      const phaseId = this.currentPhase()?.id;
+      for (const ev of terr.events ?? []) {
+        const first = ev.firstTurn ?? ev.every;
+        if (ev.every > 0 && this.turn >= first && (this.turn - first) % ev.every === 0 && (!ev.phase || ev.phase === phaseId)) {
+          this.applyFieldRule(ev, terr.name, order);
         }
       }
     }
@@ -1127,6 +1174,14 @@ export class Battle {
     }
     if (this.terrain && this.terrain.turns > 0) {
       if (--this.terrain.turns === 0) { this.msg(`${terr?.name ?? "The field"} faded.`); this.terrain = null; }
+    }
+    if (this.terrain && terr?.phases?.length && this.terrain.phaseLeft !== undefined) {
+      if (--this.terrain.phaseLeft <= 0) {
+        this.terrain.phase = ((this.terrain.phase ?? 0) + 1) % terr.phases.length;
+        const ph = terr.phases[this.terrain.phase];
+        this.terrain.phaseLeft = ph.turns;
+        this.msg(ph.message ?? `${ph.name} began.`);
+      }
     }
   }
 

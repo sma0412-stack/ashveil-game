@@ -56,6 +56,315 @@
         }
       ],
       "defaultTurns": 0
+    },
+    {
+      "id": "confluence-verdant-hollow",
+      "name": "Overgrown Hollow",
+      "description": "Confluence I. Moss and fungal light favour Grass and Bug; drilling tremors from below shake the hollow every 4 turns.",
+      "typeMultipliers": {
+        "Grass": 1.3,
+        "Bug": 1.2
+      },
+      "endOfTurn": [
+        {
+          "healTypes": [
+            "Grass"
+          ],
+          "healPercent": 0.0625
+        }
+      ],
+      "events": [
+        {
+          "id": "tremor",
+          "every": 4,
+          "message": "A drilling tremor shakes the hollow!",
+          "groundedOnly": true,
+          "damagePercent": 0.0625
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-gauntlet-hollow",
+      "name": "Bedrock Coliseum",
+      "description": "Confluence II. Disciplined footing on solid bedrock: Fighting and Normal moves hit harder, and Fighting-types stand a little firmer.",
+      "typeMultipliers": {
+        "Fighting": 1.2,
+        "Normal": 1.2
+      },
+      "statModifiers": [
+        {
+          "types": [
+            "Fighting"
+          ],
+          "stats": {
+            "def": 1.1
+          }
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-emberwrought-forge",
+      "name": "Forge Floor",
+      "description": "Confluence III. Furnace heat boosts Fire and weakens Ice; creatures that can't take the heat lose 1/16 HP each turn.",
+      "typeMultipliers": {
+        "Fire": 1.3,
+        "Ice": 0.7
+      },
+      "endOfTurn": [
+        {
+          "exemptTypes": [
+            "Fire",
+            "Water",
+            "Rock",
+            "Steel"
+          ],
+          "damagePercent": 0.0625
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-starwell-observatory",
+      "name": "Starlit Geode",
+      "description": "Confluence IV. The geode focuses starlight: Psychic and Fairy moves are stronger and Psychic/Fairy-types gain Special Defense.",
+      "typeMultipliers": {
+        "Psychic": 1.2,
+        "Fairy": 1.2
+      },
+      "statModifiers": [
+        {
+          "types": [
+            "Psychic",
+            "Fairy"
+          ],
+          "stats": {
+            "spd": 1.2
+          }
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-skybridge-aerie",
+      "name": "Updraft Chasm",
+      "description": "Confluence V. Machinery-driven winds alternate: 3 turns of steady updraft, then 2 turns of crosswind gale that boosts Flying further and makes footing unreliable.",
+      "typeMultipliers": {
+        "Flying": 1.2
+      },
+      "statModifiers": [
+        {
+          "types": [
+            "Flying"
+          ],
+          "stats": {
+            "spe": 1.2
+          }
+        }
+      ],
+      "phases": [
+        {
+          "id": "updraft",
+          "name": "Steady Updraft",
+          "turns": 3,
+          "message": "The updraft steadies."
+        },
+        {
+          "id": "gale",
+          "name": "Crosswind Gale",
+          "turns": 2,
+          "message": "A crosswind gale sweeps the bridges!",
+          "typeMultipliers": {
+            "Flying": 1.25
+          },
+          "accuracyMultiplier": 0.9
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-ironclad-reliquary",
+      "name": "Clockwork Reliquary",
+      "description": "Confluence VI. Old machinery hums: Steel and Electric moves are boosted, and every 5 turns the automatons grind awake and Steel-types gain +1 Defense.",
+      "typeMultipliers": {
+        "Steel": 1.2,
+        "Electric": 1.1
+      },
+      "events": [
+        {
+          "id": "gears",
+          "every": 5,
+          "message": "The reliquary's gears grind awake!",
+          "onlyTypes": [
+            "Steel"
+          ],
+          "boosts": {
+            "def": 1
+          }
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-luminae-grotto",
+      "name": "Tidal Grotto",
+      "description": "Confluence VII. The machinery-driven tide alternates every 3 turns. High Tide: Water x1.5, Fire x0.5, Water-types faster. Low Tide: wet exposed rock, Electric x1.3 and Ground x1.2.",
+      "typeMultipliers": {},
+      "phases": [
+        {
+          "id": "high-tide",
+          "name": "High Tide",
+          "turns": 3,
+          "message": "The tide surges in! (High Tide)",
+          "typeMultipliers": {
+            "Water": 1.5,
+            "Fire": 0.5
+          },
+          "statModifiers": [
+            {
+              "types": [
+                "Water"
+              ],
+              "stats": {
+                "spe": 1.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "low-tide",
+          "name": "Low Tide",
+          "turns": 3,
+          "message": "The water drains away! (Low Tide)",
+          "typeMultipliers": {
+            "Electric": 1.3,
+            "Ground": 1.2
+          }
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-ashfen-mire",
+      "name": "Chemical Haze",
+      "description": "Confluence VIII. Runoff haze lowers all accuracy to 90%, boosts Poison and Dark, and gives non-Poison, non-Steel creatures a 10% chance each turn to be poisoned.",
+      "typeMultipliers": {
+        "Poison": 1.2,
+        "Dark": 1.2
+      },
+      "accuracyMultiplier": 0.9,
+      "endOfTurn": [
+        {
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "status": "psn",
+          "statusChance": 10
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-kagerou-shrine",
+      "name": "Mournful Mist",
+      "description": "Confluence IX. Mist lowers all accuracy to 95%; Ghost moves are strongest, Fire and Fairy slightly boosted, and the comforting wisps heal Fairy and Fire-types 1/16 per turn.",
+      "typeMultipliers": {
+        "Ghost": 1.3,
+        "Fire": 1.1,
+        "Fairy": 1.1
+      },
+      "accuracyMultiplier": 0.95,
+      "endOfTurn": [
+        {
+          "healTypes": [
+            "Fairy",
+            "Fire"
+          ],
+          "healPercent": 0.0625
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-rootwyrm-sanctum",
+      "name": "Root Heart Threshold",
+      "description": "Confluence X. Dragon and Ground moves are boosted. Every 3 turns the Root Heart pulses: Dragon and Ground-types recover 1/8 HP, everything else loses 1/16.",
+      "typeMultipliers": {
+        "Dragon": 1.2,
+        "Ground": 1.2
+      },
+      "events": [
+        {
+          "id": "root-heart-pulse",
+          "every": 3,
+          "message": "The Root Heart pulses through the stone!",
+          "exemptTypes": [
+            "Dragon",
+            "Ground"
+          ],
+          "damagePercent": 0.0625,
+          "healTypes": [
+            "Dragon",
+            "Ground"
+          ],
+          "healPercent": 0.125
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-rime-cathedral",
+      "name": "Glacial Vault",
+      "description": "Confluence XI. Ice moves are boosted and Fire weakened; Ice-types gain Defense and Rock-types Special Defense from the crystal formations.",
+      "typeMultipliers": {
+        "Ice": 1.3,
+        "Rock": 1.1,
+        "Fire": 0.8
+      },
+      "statModifiers": [
+        {
+          "types": [
+            "Ice"
+          ],
+          "stats": {
+            "def": 1.2
+          }
+        },
+        {
+          "types": [
+            "Rock"
+          ],
+          "stats": {
+            "spd": 1.2
+          }
+        }
+      ],
+      "defaultTurns": 0
+    },
+    {
+      "id": "confluence-wasteland-bastion",
+      "name": "Blasted Arena",
+      "description": "Confluence XII. Ground and Rock moves are boosted. Every 3 turns, blasting tremors hit grounded creatures for 1/10 HP (Rock and Ground-types are braced and take none).",
+      "typeMultipliers": {
+        "Ground": 1.2,
+        "Rock": 1.2
+      },
+      "events": [
+        {
+          "id": "tremor",
+          "every": 3,
+          "message": "Concord blasting rocks the arena!",
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Rock",
+            "Ground"
+          ],
+          "damagePercent": 0.1
+        }
+      ],
+      "defaultTurns": 0
     }
   ],
   "hazards": [

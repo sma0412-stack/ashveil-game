@@ -258,14 +258,61 @@ export interface WeatherDef {
   immuneTypes?: string[];
   defaultTurns: number;
 }
-export interface TerrainDef {
+/**
+ * One field effect applied to every active creature that passes its filters
+ * (`onlyTypes`, `groundedOnly`). Within that set, `damagePercent`, `boosts` and `status`
+ * skip creatures of `exemptTypes`; `healPercent` applies only to `healTypes` (or to
+ * everyone in the set when `healTypes` is omitted).
+ */
+export interface FieldRule {
+  /** Shown once when the rule fires, before its effects (e.g. "The ground shudders!"). */
+  message?: string;
+  onlyTypes?: string[];
+  groundedOnly?: boolean;
+  exemptTypes?: string[];
+  damagePercent?: number;
+  healTypes?: string[];
+  healPercent?: number;
+  boosts?: Partial<Record<BoostKey, number>>;
+  status?: MajorStatus;
+  /** Percent chance (0-100) per creature that `status` is inflicted. Default 100. */
+  statusChance?: number;
+}
+/** The parts of a field that a phase can add on top of the base field. */
+export interface FieldModifiers {
+  typeMultipliers?: Record<string, number>;
+  /** Stat multipliers for creatures of certain types while active. */
+  statModifiers?: { types: string[]; stats: Partial<Record<StatKey, number>> }[];
+  endOfTurn?: FieldRule[];
+  moveTransforms?: { fromType?: string; moveId?: Id; toType: string; powerMultiplier?: number }[];
+  /** Multiplies the accuracy of every move used on this field. */
+  accuracyMultiplier?: number;
+}
+/** A stage of a cycling field (e.g. High Tide). Phases run in order and loop. */
+export interface FieldPhase extends FieldModifiers {
+  id: Id;
+  name: string;
+  /** End-of-turn ticks this phase lasts before the next one starts. */
+  turns: number;
+  /** Shown when the phase begins. */
+  message?: string;
+}
+/** Something that happens at the end of every `every`-th turn (tremors, pulses). */
+export interface FieldEvent extends FieldRule {
+  id: Id;
+  every: number;
+  /** First turn it fires on. Default = `every`. */
+  firstTurn?: number;
+  /** Fires only while this phase is active. */
+  phase?: Id;
+}
+export interface TerrainDef extends FieldModifiers {
   id: Id;
   name: string;
   typeMultipliers: Record<string, number>;
-  /** Stat multipliers for creatures of certain types while active. */
-  statModifiers?: { types: string[]; stats: Partial<Record<StatKey, number>> }[];
-  endOfTurn?: { exemptTypes?: string[]; damagePercent?: number; healTypes?: string[]; healPercent?: number }[];
-  moveTransforms?: { fromType?: string; moveId?: Id; toType: string; powerMultiplier?: number }[];
+  description?: string;
+  phases?: FieldPhase[];
+  events?: FieldEvent[];
   defaultTurns: number; // 0 = permanent
 }
 export interface HazardDef {

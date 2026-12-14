@@ -475,7 +475,7 @@ function drawBattle(m: BattleMode) {
   mine.forEach((c, i) => { if (!c || c.fainted) return; const x = 40 + i * 90; sprites.draw(ctx, c.formId, x, 140, 80); drawHpBar(c, 330, 178 - (mine.length - 1) * 44 + i * 44, 145); });
   const fx: string[] = [];
   if (b.weather) fx.push(data.weather.get(b.weather.id)?.name ?? b.weather.id);
-  if (b.terrain) fx.push(data.terrains.get(b.terrain.id)?.name ?? b.terrain.id);
+  if (b.terrain) { const ph = b.currentPhase(); fx.push((data.terrains.get(b.terrain.id)?.name ?? b.terrain.id) + (ph ? ` (${ph.name})` : "")); }
   for (const [id, t] of b.pseudo) fx.push(`${data.pseudo.get(id)?.name}(${t})`);
   for (const s of b.sides) for (const [id, t] of s.conditions) fx.push(`${s.id ? "Foe " : ""}${data.sideConditions.get(id)?.name}(${t})`);
   for (const s of b.sides) for (const [id, n] of s.hazards) fx.push(`${s.id ? "Foe " : ""}${data.hazards.get(id)?.name}x${n}`);

@@ -116,6 +116,18 @@ A wild boss is started from an NPC script with `{ "cmd": "bossBattle", "boss": "
 
 Not carried over from that system: summoned allies (SOS), delayed or repeating effects, music changes, custom script hooks, and the special "can't break" threshold.
 
+## Field effects (fields.json `terrains`)
+
+A field is active for a whole battle when the map sets `battleTerrain`, or when a move, ability or boss effect sets it. Besides `typeMultipliers`, `statModifiers`, `moveTransforms`, `accuracyMultiplier` and `endOfTurn` rules, a field can have:
+
+`phases`, which run in order and loop, each lasting `turns` end-of-turn ticks. A phase adds its own multipliers, stat modifiers, rules and accuracy on top of the base field (multipliers stack). The Luminae Grotto tide is two phases.
+
+`events`, which fire at the end of turn `firstTurn` (default `every`) and every `every` turns after that, optionally only during one `phase`. Tremors and the Root Heart pulse are events.
+
+A rule or event can filter with `onlyTypes` and `groundedOnly`, then apply `damagePercent`, `boosts` and `status` (with `statusChance` in percent) to everyone covered except `exemptTypes`, and `healPercent` to `healTypes` (or to everyone covered). `message` replaces the per-creature damage line.
+
+The twelve `confluence-*` fields are my own design: the design doc describes each Confluence but gives no numbers, so every multiplier, interval and percentage in them is a first pass to tune in playtesting.
+
 ## Paste importer
 
 ```bash
