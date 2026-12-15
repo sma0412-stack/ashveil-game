@@ -134,6 +134,11 @@ int main(int argc, char** argv) {
       nlohmann::json got = tier ? nlohmann::json(str(get(*tier, "id"))) : nlohmann::json(nullptr);
       if (got != plain(t["tier"])) { fail("repTier " + t["faction"].get<std::string>(), got, plain(t["tier"])); good = false; }
     }
+    if (c.contains("quests")) {
+      nlohmann::json got = nlohmann::json::array();
+      for (const auto& q : questStatuses(d, s)) got.push_back({{"id", q.id}, {"state", q.state}, {"next", q.next}, {"done", q.done}});
+      if (got != plain(c["quests"])) { fail("quests", got, plain(c["quests"])); good = false; }
+    }
     if (clean(s.toJson()) != clean(c["end"])) { fail("state end", clean(s.toJson()), clean(c["end"])); good = false; }
     if (good) ok["states"]++;
   }

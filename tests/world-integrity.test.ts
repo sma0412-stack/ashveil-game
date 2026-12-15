@@ -190,6 +190,11 @@ describe("script references", () => {
       if (ch.unlockSwitch) checked.push({ key: ch.unlockSwitch, where: `chapter ${ch.id}` });
       for (const ms of ch.milestones ?? []) if (ms.switch) checked.push({ key: ms.switch, where: `chapter ${ch.id} milestone` });
     }
+    // the quest log reads switches too: a typo there would leave a step that can never be ticked
+    for (const q of data.quests) {
+      walkCond(q.startIf, addCond(`quest ${q.id} start`));
+      q.steps.forEach((st, i) => walkCond(st.doneIf, addCond(`quest ${q.id} step ${i + 1}`)));
+    }
     const missing = checked.filter((c) => !set.has(c.key)).map((c) => `${c.where}: ${c.key}`);
     expect([...new Set(missing)]).toEqual([]);
   });

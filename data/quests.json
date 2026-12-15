@@ -1,0 +1,195 @@
+{
+  "quests": [
+    {
+      "id": "ch1-pilgrim",
+      "kind": "main",
+      "title": "Chapter 1: A Pilgrim of the Underlevels",
+      "summary": "Tremors are shaking the Underlevels, and something in the tunnels has changed.",
+      "steps": [
+        {
+          "text": "Pick a companion from the nest box behind your shack.",
+          "doneIf": {
+            "switch": "has-starter"
+          }
+        },
+        {
+          "text": "Spar with Corwin Dahl in the Underlevels.",
+          "doneIf": {
+            "switch": "ch1-beat-corwin"
+          }
+        },
+        {
+          "text": "Find out what is twisting the creatures in the east tunnel.",
+          "doneIf": {
+            "switch": "ch1-distorted-faced"
+          }
+        },
+        {
+          "text": "Speak with Old Keeper Iolanthe.",
+          "doneIf": {
+            "switch": "ch1-named-pilgrim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch2-hearthfall",
+      "kind": "main",
+      "title": "Chapter 2: The Two Factions",
+      "summary": "Hearthfall sits between the Drillwrights Concord and the Verdant Choir.",
+      "startIf": {
+        "switch": "ch1-named-pilgrim"
+      },
+      "steps": [
+        {
+          "text": "Ride the lift up to Hearthfall and hear out the Concord or the Choir representative.",
+          "doneIf": {
+            "switch": "ch2-met-factions"
+          }
+        },
+        {
+          "text": "Prove yourself in a battle with Nessa Thorne, the old Keeper's daughter.",
+          "doneIf": {
+            "switch": "ch2-met-nessa"
+          }
+        },
+        {
+          "text": "Take the east road to the Wellspring and get past the Concord checkpoint.",
+          "doneIf": {
+            "switch": "beat-drillers"
+          }
+        },
+        {
+          "text": "Reach the Wellspring's outer terminal.",
+          "doneIf": {
+            "switch": "ch2-reached-terminal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3-bloom",
+      "kind": "main",
+      "title": "Chapter 3: The Hollow Bloom",
+      "summary": "The first Confluence lies beyond the northeast tunnel.",
+      "startIf": {
+        "switch": "ch2-reached-terminal"
+      },
+      "steps": [
+        {
+          "text": "Take the northeast tunnel from the Wellspring into Verdant Hollow.",
+          "doneIf": {
+            "any": [
+              {
+                "switch": "trigger:verdant-hollow:arrival"
+              },
+              {
+                "switch": "ch3-trial-done"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk the bloom maze patiently and reach the Confluence hall. Running makes the blooms close.",
+          "doneIf": {
+            "switch": "ch3-trial-done"
+          }
+        },
+        {
+          "text": "Defeat both of the Keeper's acolytes.",
+          "doneIf": {
+            "all": [
+              {
+                "switch": "beat-acolyte-1"
+              },
+              {
+                "switch": "beat-acolyte-2"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Challenge the Keeper of Verdant Hollow for the mark.",
+          "doneIf": {
+            "switch": "mark-verdant-hollow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sq-heirloom",
+      "kind": "side",
+      "title": "Odile's Heirloom",
+      "summary": "Neighbour Odile lost her mother's lantern clasp when her back room fell in.",
+      "startIf": {
+        "switch": "sq-heirloom-started"
+      },
+      "steps": [
+        {
+          "text": "Search the rubble in the Underlevels for the lantern clasp.",
+          "doneIf": {
+            "switch": "sq-heirloom-found"
+          }
+        },
+        {
+          "text": "Bring the clasp back to Odile.",
+          "doneIf": {
+            "switch": "sq-heirloom-done"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sq-messenger",
+      "kind": "side",
+      "title": "One Round, Two Orders",
+      "summary": "Hearthfall's messenger has two deliveries that both claim to come first.",
+      "startIf": {
+        "switch": "sq-messenger-started"
+      },
+      "steps": [
+        {
+          "text": "Ask the Concord depot clerk what they need.",
+          "doneIf": {
+            "switch": "sq-msg-depot"
+          }
+        },
+        {
+          "text": "Ask the Choir stall keeper what they need.",
+          "doneIf": {
+            "switch": "sq-msg-stall"
+          }
+        },
+        {
+          "text": "Tell the messenger how to plan the round.",
+          "doneIf": {
+            "switch": "sq-messenger-done"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sq-bloom",
+      "kind": "side",
+      "title": "The Light-Shy Creature",
+      "summary": "A creature that cannot bear bright light fled into Verdant Hollow during the tremors.",
+      "startIf": {
+        "switch": "sq-bloom-started"
+      },
+      "steps": [
+        {
+          "text": "Find the frightened creature hiding in the shadows of Verdant Hollow.",
+          "doneIf": {
+            "switch": "sq-bloom-found"
+          }
+        },
+        {
+          "text": "Bring it back to the worried acolyte.",
+          "doneIf": {
+            "switch": "sq-bloom-done"
+          }
+        }
+      ]
+    }
+  ]
+}

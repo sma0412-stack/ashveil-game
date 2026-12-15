@@ -1,3 +1,4 @@
+import { QuestScreen } from "./ui/quests";
 import { drawVista } from "./render/vista";
 import { fetchReader, loadGameData, type GameData } from "./core/data";
 import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
@@ -368,6 +369,7 @@ function openPauseMenu() {
     kind: "menu", title: "Menu", cursor: 0, items: [
       { label: "Party", run: () => openPartyMenu() },
       { label: "Bag", run: openBag },
+      { label: "Quests", run: () => { mode = { kind: "screen", screen: new QuestScreen(data, state, openPauseMenu) }; } },
       { label: "Box", run: () => openBox() },
       { label: "Save", run: () => confirm("Save the game? This overwrites your save.", async () => {
         await store.write("slot1", serializeSave(state)); say("Game saved."); mode = { kind: "overworld" };

@@ -1033,6 +1033,21 @@ export type Condition =
   | { all: Condition[] }
   | { any: Condition[] };
 
+/**
+ * A quest in the log. It is active once `startIf` holds (or any step is done) and complete when
+ * every step is done. A step is done when its condition holds, whatever order the player took.
+ */
+export interface QuestDef {
+  id: Id;
+  kind: "main" | "side";
+  title: string;
+  /** One line shown under the title. */
+  summary?: string;
+  startIf?: Condition;
+  steps: { text: string; doneIf: Condition }[];
+}
+export interface QuestsFile { quests: QuestDef[] }
+
 /** How a person is dressed in the overworld. Every field is optional. */
 export interface OutfitSpec {
   skin?: string; hair?: string; top?: string; bottom?: string; accent?: string;

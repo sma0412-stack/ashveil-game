@@ -15,6 +15,7 @@ import { SeededRng } from "../src/core/rng";
 import { GameState } from "../src/overworld/gameState";
 import { Overworld } from "../src/overworld/overworld";
 import { runScript } from "../src/overworld/script";
+import { questStatus } from "../src/overworld/quests";
 import { serializeSave } from "../src/overworld/save";
 import { tryEvolve, type EvoTrigger } from "../src/core/evolution";
 import type { ScriptCmd } from "../src/core/types";
@@ -30,6 +31,7 @@ function switchNames(data: GameData): string[] {
   const out = new Set<string>();
   JSON.stringify(data.world, (k, v) => { if ((k === "switch" || k === "key" || k === "winSwitch") && typeof v === "string") out.add(v); return v; });
   JSON.stringify(data.progression, (k, v) => { if ((k === "switch" || k === "unlockSwitch") && typeof v === "string") out.add(v); return v; });
+  JSON.stringify(data.quests, (k, v) => { if (k === "switch" && typeof v === "string") out.add(v); return v; });
   return [...out];
 }
 
@@ -114,7 +116,8 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     conds.push({ chapter: ">=", value: 3 }, { var: "steps", op: "<", value: 1 }, { any: [{ switch: "x" }, { switch: "y", is: false }] });
     for (const c of conds) checks.push({ cond: c, result: state.check(c as never) });
     const tiers = (data.progression.factions ?? []).map((f) => ({ faction: f.id, tier: state.repTier(f.id)?.id ?? null }));
-    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), tiers, end: stripUids(state.d) });
+    const quests = data.quests.map((q) => { const st = questStatus(q, state); return { id: q.id, state: st.state, next: st.next, done: st.done }; });
+    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), tiers, quests, end: stripUids(state.d) });
   }
 
   // ---- evolutions

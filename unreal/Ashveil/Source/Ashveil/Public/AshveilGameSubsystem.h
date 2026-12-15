@@ -69,6 +69,9 @@ public:
 	/** Evaluates a condition written as JSON, e.g. {"switch":"ch1-beat-corwin"} or {"rep":"choir","op":">=","value":10}. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") bool CheckCondition(const FString& ConditionJson) const;
 
+	/** Every quest with its progress, in log order. The menu's four tabs are main/side x active/complete. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilQuestView> GetQuests() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilCreatureView> GetParty() const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilCreatureView> GetBox() const;
 	/** Heals every party member (as at a rest point) and sets the respawn point to the saved position. */

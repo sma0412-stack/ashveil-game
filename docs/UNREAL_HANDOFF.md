@@ -172,6 +172,15 @@ an NPC, trigger or warp, so no gate can be walked round; `tools/roughen-borders.
 remaining border walls wander. Both are one-shot per map. Old saves whose position became solid are
 moved to the nearest open tile on load (`Overworld.settleOnFreeTile`).
 
+Quests live in `data/quests.json`: each has a `kind` (main or side), a title, an optional
+`startIf` condition and a list of steps, each with a `doneIf` condition in the same condition
+format scripts use. Nothing about quests is saved; progress is worked out from switches and
+variables every time (`src/overworld/quests.ts`, `ashveil::questStatuses`, and
+`UAshveilGameSubsystem::GetQuests` for Blueprints). The log has four tabs: main in progress (with the
+next step), main done, side in progress, side done. Show only finished steps and the next one, never
+later steps. When you add story content, add its quest steps against the switches it sets; the
+world-integrity test fails if a quest waits on a switch nothing sets.
+
 Town tiles can also be `lamp` (an iron post with a teal lantern, which is a light source) and
 `planter` (a flower box); both are solid props.
 

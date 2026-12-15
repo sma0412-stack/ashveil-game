@@ -126,4 +126,14 @@ class GameState {
   const json* faction(const std::string& id) const;
 };
 
+/** One quest's progress, worked out from the state alone (mirrors src/overworld/quests.ts). */
+struct QuestStatus {
+  Id id;
+  std::string state;        // "hidden", "active" or "complete"
+  int next = -1;            // first step not done, -1 when complete
+  std::vector<bool> done;   // per step
+};
+/** Every quest in data order. A quest is active once startIf holds or any step is done. */
+std::vector<QuestStatus> questStatuses(const GameData& data, const GameState& state);
+
 }  // namespace ashveil

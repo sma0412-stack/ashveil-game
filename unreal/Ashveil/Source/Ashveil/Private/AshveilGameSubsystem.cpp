@@ -125,6 +125,28 @@ void UAshveilGameSubsystem::AddVariable(const FString& Key, int64 Amount) { if (
 int64 UAshveilGameSubsystem::GetReputation(const FString& Faction) const { return State ? State->getRep(ToStd(Faction)) : 0; }
 int32 UAshveilGameSubsystem::GetChapter() const { return State ? State->d.chapter : 0; }
 int32 UAshveilGameSubsystem::GetLevelCap() const { return State && Data ? State->levelCap(*Data) : 100; }
+TArray<FAshveilQuestView> UAshveilGameSubsystem::GetQuests() const
+{
+	TArray<FAshveilQuestView> Out;
+	if (!State || !Data) return Out;
+	const std::vector<ashveil::QuestStatus> All = ashveil::questStatuses(*Data, *State);
+	for (size_t i = 0; i < All.size() && i < Data->quests.size(); i++)
+	{
+		const json& Q = Data->quests[i];
+		FAshveilQuestView V;
+		V.Id = AshveilBridge::ToF(All[i].id);
+		V.Kind = AshveilBridge::ToF(str(get(Q, "kind")));
+		V.Title = AshveilBridge::ToF(str(get(Q, "title")));
+		V.Summary = AshveilBridge::ToF(str(get(Q, "summary")));
+		V.State = AshveilBridge::ToF(All[i].state);
+		for (const json& Step : Q.at("steps")) V.Steps.Add(AshveilBridge::ToF(str(get(Step, "text"))));
+		for (bool B : All[i].done) V.StepDone.Add(B);
+		V.NextStep = All[i].next;
+		Out.Add(MoveTemp(V));
+	}
+	return Out;
+}
+
 int64 UAshveilGameSubsystem::GetMoney() const { return State ? State->d.money : 0; }
 
 FString UAshveilGameSubsystem::GetReputationTier(const FString& Faction) const

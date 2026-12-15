@@ -194,4 +194,19 @@ GameState GameState::fromJson(const json& j) {
   return s;
 }
 
+std::vector<QuestStatus> questStatuses(const GameData& data, const GameState& state) {
+  std::vector<QuestStatus> out;
+  for (const auto& q : data.quests) {
+    QuestStatus st;
+    st.id = idOf(q.at("id"));
+    bool any = false;
+    for (const auto& step : q.at("steps")) { bool d = state.checkCondition(step.at("doneIf")); st.done.push_back(d); any = any || d; }
+    for (size_t i = 0; i < st.done.size(); i++) if (!st.done[i]) { st.next = static_cast<int>(i); break; }
+    bool started = (q.contains("startIf") ? state.checkCondition(q["startIf"]) : true) || any;
+    st.state = st.next < 0 ? "complete" : started ? "active" : "hidden";
+    out.push_back(std::move(st));
+  }
+  return out;
+}
+
 }  // namespace ashveil

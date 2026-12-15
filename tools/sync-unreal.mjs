@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const project = join(root, "unreal", "Ashveil");
 const core = join(project, "Plugins", "AshveilCore", "Source", "AshveilCore");
 // the files GameData reads (cpp/src/data.cpp); the ashveil_*.json authoring files are already merged into these
-const DATA_FILES = ["abilities", "bosses", "fields", "items", "moves", "natures", "progression", "species", "trainers", "typechart", "world"];
+const DATA_FILES = ["abilities", "bosses", "fields", "items", "moves", "natures", "progression", "quests", "species", "trainers", "typechart", "world"];
 
 const plan = [];
 const addDir = (from, to, filter) => {

@@ -158,7 +158,7 @@ void normBoss(json& b) {
 GameData::GameData(const JsonReader& read) {
   json sp = read("species", false), mv = read("moves", false), ab = read("abilities", false), it = read("items", false);
   json fi = read("fields", false), tr = read("trainers", false), pr = read("progression", false), wo = read("world", false);
-  json tc = read("typechart", false), na = read("natures", false), bo = read("bosses", true);
+  json tc = read("typechart", false), na = read("natures", false), bo = read("bosses", true), qu = read("quests", true);
 
   for (const auto& e : sp) { SpeciesDef s = readSpecies(e); Id id = s.id; species.add(id, std::move(s), "species"); }
   for (const auto& e : mv) { MoveDef m = readMove(e); Id id = m.id; moves.add(id, std::move(m), "moves"); }
@@ -173,6 +173,7 @@ GameData::GameData(const JsonReader& read) {
     Id id = n.id;
     natures.add(id, n, "natures");
   }
+  if (auto list = get(qu, "quests")) for (const auto& q : *list) quests.push_back(q);
   if (auto list = get(bo, "bosses")) {
     for (json b : *list) { normBoss(b); Id id = b["id"]; bosses.add(id, std::move(b), "bosses"); }
   }

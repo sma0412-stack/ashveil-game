@@ -6,6 +6,7 @@ import type { ScriptCmd } from "../src/core/types";
 import { GameState } from "../src/overworld/gameState";
 import { Overworld, type MoveEvent } from "../src/overworld/overworld";
 import { runScript } from "../src/overworld/script";
+import { questLog } from "../src/overworld/quests";
 
 // Story-flow check of the authored Chapter 1-3 content in ./data. Battles are reported as won;
 // the point is that switches, chapters, gates and triggers line up, not battle balance.
@@ -174,6 +175,11 @@ describe("Chapters 1-3 story flow", async () => {
     expect(state.getSwitch("mark-verdant-hollow")).toBe(true);
     expect(state.d.chapter).toBe(4);
     expect(state.levelCap(data)).toBe(22);
+    // the quest log has followed along: all three chapters done, the side quests walked here too
+    const log = questLog(data, state);
+    expect(log.mainDone.map((s) => s.quest.id)).toEqual(["ch1-pilgrim", "ch2-hearthfall", "ch3-bloom"]);
+    expect(log.mainActive).toEqual([]);
+    expect(log.sideActive.map((s) => s.quest.id)).toEqual([]);
   });
 
   it("the Hearthspring's door leads in, resting there heals, and losing sends you back to it", () => {

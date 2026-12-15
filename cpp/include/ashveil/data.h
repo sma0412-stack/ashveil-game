@@ -141,6 +141,7 @@ class GameData {
   Table<json> maps;           // world.maps
   json typechart;
   json progression;
+  json quests = json::array();  // QuestDef list from quests.json (optional), in log order
   json world;
 
   const SpeciesDef& getSpecies(const Id& id) const;

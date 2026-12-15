@@ -1,6 +1,6 @@
 import type {
   AbilityDef, FieldsFile, ItemDef, MoveDef, NatureDef, ProgressionFile, SpeciesDef,
-  TrainerDef, TypeChartFile, WorldFile, HazardDef, WeatherDef, TerrainDef, PseudoDef,
+  TrainerDef, TypeChartFile, WorldFile, QuestDef, QuestsFile, HazardDef, WeatherDef, TerrainDef, PseudoDef,
   SideConditionDef, VolatileDef, MapDef, Id, BossDef, BossEffect, BossesFile, TrainerMon,
 } from "./types";
 import { formKeysOf, resolveFormKey, rootSpecies } from "./forms";
@@ -10,7 +10,7 @@ export const DATA_FILES = [
   "progression", "world", "typechart", "natures",
 ] as const;
 /** Files that may be absent; a missing one loads as empty. */
-export const OPTIONAL_DATA_FILES = ["bosses"] as const;
+export const OPTIONAL_DATA_FILES = ["bosses", "quests"] as const;
 export type DataFileName = (typeof DATA_FILES)[number] | (typeof OPTIONAL_DATA_FILES)[number];
 
 /** Reads one JSON file by base name ("species" -> ./data/species.json). */
@@ -42,6 +42,8 @@ export class GameData {
   natures: Map<Id, NatureDef>;
   trainers: Map<Id, TrainerDef>;
   bosses: Map<Id, BossDef>;
+  /** Main and side quests, in the order the log lists them (quests.json; optional). */
+  quests: QuestDef[];
   weather: Map<Id, WeatherDef>;
   terrains: Map<Id, TerrainDef>;
   hazards: Map<Id, HazardDef>;
@@ -61,6 +63,7 @@ export class GameData {
     this.natures = indexById(raw.natures as NatureDef[], "natures");
     this.trainers = indexById(raw.trainers as TrainerDef[], "trainers");
     this.bosses = indexById(((raw.bosses as BossesFile | undefined)?.bosses ?? []), "bosses");
+    this.quests = [...indexById(((raw.quests as QuestsFile | undefined)?.quests ?? []), "quests").values()];
     const f = raw.fields as FieldsFile;
     this.weather = indexById(f.weather ?? [], "fields.weather");
     this.terrains = indexById(f.terrains ?? [], "fields.terrains");

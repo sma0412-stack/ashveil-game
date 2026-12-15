@@ -61,6 +61,25 @@ enum class EAshveilRequestKind : uint8
 };
 
 /** What a running story script wants the game to do next. Answer it with ResumeScript. */
+/** One quest in the log (see data/quests.json and ashveil::questStatuses). */
+USTRUCT(BlueprintType)
+struct FAshveilQuestView
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Id;
+	/** "main" or "side". */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Kind;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Title;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Summary;
+	/** "hidden", "active" or "complete". Hidden quests are not shown in the log. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString State;
+	/** Text of every step; only show the done ones and the next one, so the log does not spoil the story. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Steps;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<bool> StepDone;
+	/** Index of the step to do now, -1 when complete. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 NextStep = -1;
+};
+
 USTRUCT(BlueprintType)
 struct FAshveilScriptRequest
 {
