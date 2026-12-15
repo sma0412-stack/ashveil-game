@@ -49,6 +49,8 @@ class BattleCreature {
 
   Id formId;
   Id ability;
+  /** The ability it returns to when it leaves the field (abilities copied or swapped in battle do not stick). */
+  Id baseAbility;
   std::optional<Id> item;
   Stats stats;
   std::array<int, 7> boosts{};
@@ -318,6 +320,8 @@ class Battle {
   double variableBase(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
   bool itemRemovable(const BattleCreature& c) const;
+  /** taker takes from's item (Pickpocket, Magician); Sticky Hold and unremovable items stop it. */
+  void stealItem(BattleCreature& taker, BattleCreature& from);
   /** Damage of a fixedDamage move, or nullopt when it would fail (no randomness). */
   std::optional<double> fixedDamageFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);

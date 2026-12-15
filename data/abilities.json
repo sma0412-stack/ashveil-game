@@ -367,8 +367,14 @@
     "id": "cursed-body",
     "name": "Cursed Body",
     "description": "Has a 30% chance of Disabling any move that hits the Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "attackerVolatile": {
+          "id": "disable",
+          "chance": 30
+        }
+      }
+    }
   },
   {
     "id": "cute-charm",
@@ -1252,8 +1258,11 @@
     "id": "lingering-aroma",
     "name": "Lingering Aroma",
     "description": "Contact changes the attacker's Ability to Lingering Aroma.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "giveAbility": true
+      }
+    }
   },
   {
     "id": "liquid-ooze",
@@ -1297,8 +1306,9 @@
     "id": "magician",
     "name": "Magician",
     "description": "Steals the target's held item when the bearer uses a damaging move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "stealsOnHit": true
+    }
   },
   {
     "id": "magma-armor",
@@ -1454,8 +1464,11 @@
     "id": "mummy",
     "name": "Mummy",
     "description": "Changes attacking Pokémon's abilities to Mummy on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "giveAbility": true
+      }
+    }
   },
   {
     "id": "mycelium-might",
@@ -1589,15 +1602,21 @@
     "id": "perish-body",
     "name": "Perish Body",
     "description": "When hit by a move that makes direct contact, the Pokémon and the attacker will faint after three turns unless they switch out of battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "bothVolatile": "perish-song"
+      }
+    }
   },
   {
     "id": "pickpocket",
     "name": "Pickpocket",
     "description": "Steals attacking Pokémon's held items on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "stealItem": true
+      }
+    }
   },
   {
     "id": "pickup",
@@ -2934,8 +2953,11 @@
     "id": "wandering-spirit",
     "name": "Wandering Spirit",
     "description": "Swaps abilities with opponents on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "swapAbility": true
+      }
+    }
   },
   {
     "id": "water-absorb",

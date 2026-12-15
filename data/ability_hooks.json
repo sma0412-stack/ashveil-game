@@ -231,5 +231,12 @@
   "toxic-debris": { "onDamagingHit": { "category": "physical", "setHazardOnAttacker": "toxic-spikes" } },
   "tangled-feet": { "evasion": [{ "volatiles": ["confusion"], "multiplier": 0.5 }] },
   "analytic": { "basePower": [{ "movesLast": true, "multiplier": 1.3 }] },
-  "magic-bounce": { "reflectsStatusMoves": true }
+  "magic-bounce": { "reflectsStatusMoves": true },
+  "mummy": { "onContact": { "giveAbility": true } },
+  "lingering-aroma": { "onContact": { "giveAbility": true } },
+  "wandering-spirit": { "onContact": { "swapAbility": true } },
+  "perish-body": { "onContact": { "bothVolatile": "perish-song" } },
+  "pickpocket": { "onContact": { "stealItem": true } },
+  "magician": { "stealsOnHit": true },
+  "cursed-body": { "onDamagingHit": { "attackerVolatile": { "id": "disable", "chance": 30 } } }
 }

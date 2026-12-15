@@ -55,6 +55,8 @@ export class BattleCreature {
   contactStacks = 0;
   thresholdFired = false;
   megaEvolved = false;
+  /** The ability it returns to when it leaves the field (abilities copied or swapped in battle do not stick). */
+  baseAbility: Id;
   /** Boss shields (see BossDef). */
   boss: BossDef | null = null;
   shields = 0;
@@ -96,6 +98,7 @@ export class BattleCreature {
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
     this.ability = ref.ability;
+    this.baseAbility = ref.ability;
     this.item = ref.item;
     this.stats = calcStats(data, ref, this.formId);
   }
@@ -151,9 +154,9 @@ export class BattleCreature {
       const ratio = this.hp / this.maxHp;
       this.stats = calcStats(this.data, this.ref, this.formId);
       this.ref.hp = Math.round(this.stats.hp * ratio);
-      this.ability = this.ref.ability;
       this.thresholdFired = false;
     }
+    this.ability = this.baseAbility;
   }
 }
 
@@ -401,6 +404,19 @@ export class Battle {
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * frac(oc.damagePercent))), { indirect: true });
       if (user.fainted) return;
     }
+    if (oc.bothVolatile && !user.volatiles.has(oc.bothVolatile)) {
+      const def = this.data.volatiles.get(oc.bothVolatile);
+      this.msg(`[${this.abilityName(target)}] Both creatures will faint in three turns!`);
+      for (const c of [user, target]) if (!c.fainted && !c.volatiles.has(oc.bothVolatile)) c.volatiles.set(oc.bothVolatile, typeof def?.duration === "number" ? def.duration : -1);
+    }
+    const copyable = (c: BattleCreature) => !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied;
+    if ((oc.giveAbility || oc.swapAbility) && user.ability !== target.ability && copyable(user) && copyable(target)) {
+      const mine = target.ability, theirs = user.ability;
+      user.ability = mine;
+      if (oc.swapAbility) { target.ability = theirs; this.msg(`[${this.abilityName(user)}] ${target.name} swapped abilities with ${user.name}!`); }
+      else this.msg(`[${this.abilityName(user)}] ${user.name}'s ability became ${this.abilityName(user)}!`);
+    }
+    if (oc.stealItem && !target.fainted && !target.item) this.stealItem(target, user);
     if (!oc.statuses?.length && !oc.attackerStats && !oc.volatile) return;
     if (oc.chance !== undefined && !chance(this.rng, oc.chance / 100)) return;
     if (oc.statuses?.length && !user.status) {
@@ -1005,6 +1021,7 @@ export class Battle {
     if (!form) return false;
     c.changeForm(form, true);
     c.megaEvolved = true;
+    c.baseAbility = c.ability;
     this.ownSide(c).megaUsed = true;
     this.msg(`${c.name} mega evolved into ${c.species.name}!`);
     return true;
@@ -1561,6 +1578,13 @@ export class Battle {
   }
 
   /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
+  /** taker takes from's item (Pickpocket, Magician); Sticky Hold and unremovable items stop it. */
+  stealItem(taker: BattleCreature, from: BattleCreature) {
+    if (taker.item || !this.itemRemovable(from) || from.hooks.stickyHold) return;
+    taker.item = from.item;
+    from.item = null;
+    this.msg(`${taker.name} stole ${from.name}'s ${this.data.items.get(taker.item!)?.name ?? taker.item}!`);
+  }
   itemRemovable(c: BattleCreature): boolean {
     if (!c.item) return false;
     const it = this.data.items.get(c.item);
@@ -1620,6 +1644,7 @@ export class Battle {
     if (hd && !target.fainted && (!hd.contactOnly || move.flags.includes("contact")) && chance(this.rng, hd.chance / 100)) {
       if (!target.status && !this.statusImmune(target, hd.status, user)) this.inflictStatus(target, hd.status, user);
     }
+    if (user.hooks.stealsOnHit && !user.fainted) this.stealItem(user, target);
     if (target.hooks.becomeHitType && !target.fainted && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
       target.typeOverride = [moveType];
       this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
@@ -1633,6 +1658,8 @@ export class Battle {
     if (!dh) return;
     if (dh.stats && !target.fainted && this.moveMatches(dh, move, moveType)) this.boost(target, dh.stats);
     if (this.moveMatches(dh, move, moveType)) {
+      const av = dh.attackerVolatile;
+      if (av && !user.fainted && !user.volatiles.has(av.id) && (av.chance === undefined || chance(this.rng, av.chance / 100))) this.addVolatile(target, user, av.id);
       if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
       if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
       if (dh.setTerrain && this.terrain?.id !== dh.setTerrain) this.setTerrain(dh.setTerrain, undefined, target);

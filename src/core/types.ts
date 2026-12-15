@@ -265,6 +265,8 @@ export interface AbilityHooks {
     setTerrain?: Id;
     /** One layer of this hazard on the attacker's side (Toxic Debris). */
     setHazardOnAttacker?: Id;
+    /** A volatile put on the attacker, with a percent chance (Cursed Body: disable). */
+    attackerVolatile?: { id: Id; chance?: number };
   };
   /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the holder had (lastHp). */
   onFainted?: { damagePercent?: number; contactOnly?: boolean; lastHp?: boolean };
@@ -316,7 +318,12 @@ export interface AbilityHooks {
   /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
   onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
-  onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string };
+  /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
+   * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
+  onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string;
+    bothVolatile?: string; giveAbility?: boolean; swapAbility?: boolean; stealItem?: boolean };
+  /** After its damaging move hits, the holder takes the target's item if it has none (Magician). */
+  stealsOnHit?: boolean;
   /** When the holder's move knocks out a target (Moxie). */
   /** On knocking out a foe: these boosts, and/or raise the holder's highest raw stat by highestStat stages (Beast Boost). */
   onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number };

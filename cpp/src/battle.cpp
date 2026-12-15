@@ -46,6 +46,7 @@ BattleCreature::BattleCreature(const GameData& d, Creature* r, int s, int pi)
     : ref(r), side(s), partyIndex(pi), data_(&d) {
   formId = ref->speciesId;
   ability = ref->ability;
+  baseAbility = ref->ability;
   item = ref->item;
   stats = calcStats(d, *ref, formId);
 }
@@ -92,9 +93,9 @@ void BattleCreature::resetOnSwitchOut() {
     double ratio = static_cast<double>(hp()) / maxHp();
     stats = calcStats(*data_, *ref, formId);
     ref->hp = static_cast<int>(jsRound(stats[HP] * ratio));
-    ability = ref->ability;
     thresholdFired = false;
   }
+  ability = baseAbility;
 }
 
 // ======================================================================= Battle setup
@@ -914,6 +915,7 @@ bool Battle::megaEvolve(BattleCreature& c) {
   if (!form) return false;
   c.changeForm(*form, true);
   c.megaEvolved = true;
+  c.baseAbility = c.ability;
   ownSide(c).megaUsed = true;
   msg(c.name() + " mega evolved into " + c.species().name + "!");
   return true;
@@ -1391,6 +1393,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     std::string st = str(get(hd, "status"));
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
   }
+  if (truthy(get(user.hooks(), "stealsOnHit")) && !user.fainted()) stealItem(user, target);
   if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
     target.typeOverride = std::vector<std::string>{moveType};
     msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
@@ -1403,6 +1406,11 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
   if (!dh) return;
   if (auto s = get(dh, "stats")) if (!target.fainted() && moveMatches(*dh, move, moveType)) boost(target, *s);
   if (moveMatches(*dh, move, moveType)) {
+    if (const json* av = get(dh, "attackerVolatile")) {
+      std::string id = str(get(av, "id"));
+      const json* ch = get(av, "chance");
+      if (!user.fainted() && !user.volatiles.has(id) && (!ch || chance(rng, num(ch, 0) / 100))) addVolatile(target, user, id, std::nullopt);
+    }
     if (const json* os = get(dh, "othersStats")) for (auto* o : allActive()) if (o != &target && !o->fainted()) boost(*o, *os, &target);
     if (const json* sw = get(dh, "setWeather")) { Id w = idOf(*sw); if (!(weather && weather->id == w)) setWeather(w, std::nullopt, &target); }
     if (const json* st = get(dh, "setTerrain")) { Id t = idOf(*st); if (!(terrain && terrain->id == t)) setTerrain(t, std::nullopt, &target); }
@@ -2151,6 +2159,24 @@ void Battle::contactAbility(BattleCreature& user, BattleCreature& target, const 
   bool hasStatuses = statuses && statuses->is_array() && !statuses->empty();
   const json* as = get(oc, "attackerStats");
   const json* vol = get(oc, "volatile");
+  if (const json* bv = get(oc, "bothVolatile")) {
+    std::string v = bv->get<std::string>();
+    if (!user.volatiles.has(v)) {
+      const json* d = get(data.volatiles.find(v), "duration");
+      int turns = d && d->is_number() ? d->get<int>() : -1;
+      msg("[" + abilityName(target) + "] Both creatures will faint in three turns!");
+      for (BattleCreature* c : {&user, &target}) if (!c->fainted() && !c->volatiles.has(v)) c->volatiles.set(v, turns);
+    }
+  }
+  auto copyable = [&](const BattleCreature& c) { return !truthy(get(get(data.abilities.find(c.ability), "hooks"), "cantBeCopied")); };
+  bool give = truthy(get(oc, "giveAbility")), swap = truthy(get(oc, "swapAbility"));
+  if ((give || swap) && user.ability != target.ability && copyable(user) && copyable(target)) {
+    Id mine = target.ability, theirs = user.ability;
+    user.ability = mine;
+    if (swap) { target.ability = theirs; msg("[" + abilityName(user) + "] " + target.name() + " swapped abilities with " + user.name() + "!"); }
+    else msg("[" + abilityName(user) + "] " + user.name() + "'s ability became " + abilityName(user) + "!");
+  }
+  if (truthy(get(oc, "stealItem")) && !target.fainted() && !target.item) stealItem(target, user);
   if (!hasStatuses && !truthy(as) && !truthy(vol)) return;
   if (const json* ch = get(oc, "chance")) if (!chance(rng, num(ch, 0) / 100)) return;
   if (hasStatuses && !user.status()) {
@@ -2200,6 +2226,13 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }
   return p;
+}
+
+void Battle::stealItem(BattleCreature& taker, BattleCreature& from) {
+  if (taker.item || !itemRemovable(from) || truthy(get(from.hooks(), "stickyHold"))) return;
+  taker.item = from.item;
+  from.item.reset();
+  msg(taker.name() + " stole " + from.name() + "'s " + itemName(taker.item) + "!");
 }
 
 bool Battle::itemRemovable(const BattleCreature& c) const {
