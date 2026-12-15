@@ -577,7 +577,8 @@
         "message": "{name} is confused!",
         "hitMessage": "It hurt itself in its confusion!"
       },
-      "shieldAs": "confusion"
+      "shieldAs": "confusion",
+      "passable": true
     },
     {
       "id": "protect",
@@ -683,7 +684,8 @@
       "endMessage": "",
       "substitute": {
         "costPercent": 0.25
-      }
+      },
+      "passable": true
     },
     {
       "id": "leech-seed",
@@ -697,7 +699,8 @@
         "damagePercent": 0.125,
         "drainToSource": true,
         "message": "{name}'s health is sapped by Leech Seed!"
-      }
+      },
+      "passable": true
     },
     {
       "id": "bound",
@@ -720,7 +723,8 @@
       "name": "trapped",
       "startMessage": "{name} can no longer escape!",
       "endMessage": "",
-      "trapsHolder": true
+      "trapsHolder": true,
+      "passable": true
     },
     {
       "id": "yawn",
@@ -742,7 +746,8 @@
       "residual": {
         "healPercent": 0.0625,
         "message": "{name} absorbed nutrients with its roots!"
-      }
+      },
+      "passable": true
     },
     {
       "id": "aqua-ring",
@@ -752,14 +757,16 @@
       "residual": {
         "healPercent": 0.0625,
         "message": "A veil of water restored {name}'s HP!"
-      }
+      },
+      "passable": true
     },
     {
       "id": "focus-energy",
       "name": "Focus Energy",
       "startMessage": "{name} is getting pumped!",
       "endMessage": "",
-      "critStage": 2
+      "critStage": 2,
+      "passable": true
     },
     {
       "id": "disable",
@@ -784,7 +791,8 @@
       "endMessage": "",
       "duration": 4,
       "faintOnEnd": true,
-      "countdownMessage": "{name}'s perish count fell to {n}."
+      "countdownMessage": "{name}'s perish count fell to {n}.",
+      "passable": true
     },
     {
       "id": "taunt",

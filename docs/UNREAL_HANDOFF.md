@@ -111,6 +111,13 @@ handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`), `Evolutions` and `
 `ReplaceFainted`. Otherwise for each player slot pick `ChooseMove` / `ChooseSwitch` / `ChooseItem`
 / `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside `CommitTurn`.
 
+**Command menu checks.** Before showing a slot's commands, call `MustRecharge(Slot)`: if true the
+creature loses this turn (after Hyper Beam and similar), so skip the menu and call `ChooseMove(Slot, 0)`.
+Hide or refuse Switch and Run when `CanSwitchOut(Slot)` is false (trapped). When the player picks a
+move and `MoveSwitchesUser(Slot, MoveIndex)` is true (U-turn, Volt Switch, Baton Pass...), ask who
+comes in and pass that party index as `SwitchInAfter`. The prototype asks at selection time; the
+games ask after the hit lands, which would need the turn to pause and is not supported yet.
+
 **Learning a fifth move.** A creature that already knows four moves never loses one on its own.
 Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the
 player: "forget which move?". Answer with `TeachMove(Uid, ForgetIndex, MoveId)`, or do nothing if

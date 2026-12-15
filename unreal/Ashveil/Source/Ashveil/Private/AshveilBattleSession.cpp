@@ -95,13 +95,43 @@ void UAshveilBattleSession::ReplaceFainted(int32 Slot, int32 PartyIndex)
 	if (Impl && Impl->Battle && ValidSlot(*Impl, Slot)) Impl->Battle->replace(0, Slot, PartyIndex);
 }
 
-void UAshveilBattleSession::ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide, int32 TargetSlot, bool bMegaEvolve, bool bZMove)
+void UAshveilBattleSession::ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide, int32 TargetSlot, bool bMegaEvolve, bool bZMove, int32 SwitchInAfter)
 {
 	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
 	EnsureSlots(*Impl);
 	std::optional<SlotRef> Target;
 	if (TargetSide >= 0 && TargetSlot >= 0) Target = SlotRef{TargetSide, TargetSlot};
-	Impl->Chosen[static_cast<size_t>(Slot)] = Action::move(Slot, MoveIndex, Target, bMegaEvolve, bZMove);
+	Action A = Action::move(Slot, MoveIndex, Target, bMegaEvolve, bZMove);
+	A.pivotTo = SwitchInAfter;
+	Impl->Chosen[static_cast<size_t>(Slot)] = A;
+}
+
+static ashveil::BattleCreature* PlayerActive(const FAshveilBattleImpl* Impl, int32 Slot)
+{
+	if (!Impl || !Impl->Battle) return nullptr;
+	auto& Act = Impl->Battle->sides[0].active;
+	return Slot >= 0 && Slot < static_cast<int32>(Act.size()) ? Act[static_cast<size_t>(Slot)] : nullptr;
+}
+
+bool UAshveilBattleSession::MoveSwitchesUser(int32 Slot, int32 MoveIndex) const
+{
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	if (!C || MoveIndex < 0 || MoveIndex >= static_cast<int32>(C->ref->moves.size())) return false;
+	const ashveil::MoveDef& Mv = Impl->Battle->data.getMove(C->ref->moves[static_cast<size_t>(MoveIndex)].id);
+	for (const auto& E : Mv.onHitEffects) if (E.value("type", std::string()) == "selfSwitch") return true;
+	return false;
+}
+
+bool UAshveilBattleSession::MustRecharge(int32 Slot) const
+{
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	return C && C->volatiles.has("recharge");
+}
+
+bool UAshveilBattleSession::CanSwitchOut(int32 Slot) const
+{
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	return C && Impl->Battle->canSwitchOut(*C);
 }
 
 void UAshveilBattleSession::ChooseSwitch(int32 Slot, int32 PartyIndex)

@@ -102,7 +102,7 @@ let featurePool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
-  const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing"]);
+  const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch"]);
   featurePool = [...data.moves.values()].filter((m) => m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
     || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)))).map((m) => m.id);

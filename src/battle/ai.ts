@@ -153,6 +153,12 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
         score += boosted >= 2 && foesLeft > 1 ? 40 : 5;
         break;
       }
+      case "selfSwitch": {
+        if (!b.benchFor(c.side).length) break;
+        const up = Object.values(c.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+        score += e.passBoosts ? 15 * up : 5;
+        break;
+      }
       case "status": if (!t.status && !b.statusImmune(t, e.status, c)) score += 55; break;
       case "heal": if (c.hp < c.maxHp / 2) score += 70; else if (c.hp < c.maxHp) score += 15; break;
     }

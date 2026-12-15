@@ -81,5 +81,11 @@
   "fake-out": { "firstTurnOnly": true },
   "first-impression": { "firstTurnOnly": true },
   "sucker-punch": { "needsTargetAttacking": true },
-  "thunderclap": { "needsTargetAttacking": true }
+  "thunderclap": { "needsTargetAttacking": true },
+  "u-turn": { "onHitEffects": [{ "type": "selfSwitch" }] },
+  "volt-switch": { "onHitEffects": [{ "type": "selfSwitch" }] },
+  "flip-turn": { "onHitEffects": [{ "type": "selfSwitch" }] },
+  "parting-shot": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1 } }, { "type": "selfSwitch" }] },
+  "teleport": { "onHitEffects": [{ "type": "selfSwitch", "fleesWild": true }] },
+  "baton-pass": { "onHitEffects": [{ "type": "selfSwitch", "passBoosts": true }] }
 }

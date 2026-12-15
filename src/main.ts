@@ -26,11 +26,11 @@ let rng: SeededRng;
 // ------------------------------------------------------------------ modes
 type DialogMode = { kind: "dialog"; gen: Generator<ScriptRequest, any, any>; req: ScriptRequest | null; cursor: number };
 type MenuMode = { kind: "menu"; items: { label: string; run: () => void }[]; cursor: number; title: string; back?: () => void };
-type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace";
+type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace" | "pivot";
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: string[]; seen: number;
-  mega: boolean; z: boolean; pendingMove?: number; pendingItem?: Id; replaceSlots: number[];
+  mega: boolean; z: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
   levelsBefore: Map<string, number>;
 };
 type Mode = { kind: "title"; cursor: number } | { kind: "overworld" } | DialogMode | MenuMode | BattleMode;
@@ -443,10 +443,25 @@ function finishBattle(m: BattleMode) {
   m.onEnd(won && b.winner !== 1);
 }
 
+/** Party slots already promised to a queued switch or a switching move this turn. */
+function reservedSwitches(m: BattleMode): Set<number> {
+  const r = new Set<number>();
+  for (const a of m.actions) { if (a.kind === "switch") r.add(a.partyIndex); else if (a.kind === "move" && a.switchTo !== undefined) r.add(a.switchTo); }
+  return r;
+}
 function firstSwitchable(m: BattleMode): number {
-  const s = m.b.sides[0];
-  const i = s.party.findIndex((c, idx) => !c.fainted && !s.active.includes(c) && !m.actions.some((a) => a.kind === "switch" && a.partyIndex === idx));
+  const s = m.b.sides[0], r = reservedSwitches(m);
+  const i = s.party.findIndex((c, idx) => !c.fainted && !s.active.includes(c) && !r.has(idx));
   return Math.max(0, i);
+}
+/** Queues a move; a move that switches the user out first asks who comes in (the games ask after the hit). */
+function queueMove(m: BattleMode, act: Extract<Action, { kind: "move" }>) {
+  const c = cur(m), mv = data.getMove(c.ref.moves[act.moveIndex].id);
+  const s = m.b.sides[0], r = reservedSwitches(m);
+  const canPivot = s.party.some((p, i) => !p.fainted && !s.active.includes(p) && !r.has(i));
+  if (canPivot && mv.onHitEffects.some((e) => e.type === "selfSwitch")) { m.pendingAction = act; m.phase = "pivot"; m.cursor = firstSwitchable(m); return; }
+  m.actions.push(act);
+  nextSlot(m);
 }
 function cur(m: BattleMode): BattleCreature { return m.b.sides[0].active[m.slot]!; }
 function battleKey(m: BattleMode, k: string) {
@@ -486,8 +501,7 @@ function battleKey(m: BattleMode, k: string) {
       if (!chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
       const mv = data.getMove(c.ref.moves[m.cursor].id);
       if (b.format === "doubles" && mv.target === "normal") { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
-      m.actions.push({ kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv) });
-      nextSlot(m);
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv) });
       break;
     }
     case "target": {
@@ -496,8 +510,7 @@ function battleKey(m: BattleMode, k: string) {
       if (isBack(k)) { m.phase = "moves"; m.cursor = m.pendingMove ?? 0; return; }
       if (!isOk(k) || !opts.length) return;
       const c = cur(m), mv = data.getMove(c.ref.moves[m.pendingMove!].id);
-      m.actions.push({ kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, mv) });
-      nextSlot(m);
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, mv) });
       break;
     }
     case "bag": {
@@ -527,15 +540,16 @@ function battleKey(m: BattleMode, k: string) {
       nextSlot(m);
       break;
     }
-    case "party": case "replace": {
+    case "party": case "replace": case "pivot": {
       const party = b.sides[0].party;
       m.cursor = moveCursor(k, party.length, m.cursor);
       if (isBack(k) && m.phase === "party") { m.phase = "command"; m.cursor = 2; return; }
+      if (isBack(k) && m.phase === "pivot") { m.phase = "moves"; m.cursor = m.pendingAction?.kind === "move" ? m.pendingAction.moveIndex : 0; return; }
       if (!isOk(k)) return;
       const pick = party[m.cursor];
-      const queued = m.actions.some((a) => a.kind === "switch" && a.partyIndex === m.cursor);
-      if (pick.fainted || pick.isActive || b.sides[0].active.includes(pick) || queued) { say("Can't choose that one."); return; }
-      if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
+      if (pick.fainted || pick.isActive || b.sides[0].active.includes(pick) || reservedSwitches(m).has(m.cursor)) { say("Can't choose that one."); return; }
+      if (m.phase === "pivot" && m.pendingAction?.kind === "move") { m.actions.push({ ...m.pendingAction, switchTo: m.cursor }); m.pendingAction = undefined; nextSlot(m); }
+      else if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
       else {
         b.replace(0, m.replaceSlots.shift()!, m.cursor);
         if (!m.replaceSlots.length) pumpLog(m); else m.cursor = firstSwitchable(m);
@@ -695,8 +709,8 @@ function drawBattle(m: BattleMode) {
     }
     case "target": text("Target:", 12, y0); list(targetOptions(m).map((o) => o.label), 80, y0, m.cursor); break;
     case "bag": { const its = bagItems(m); if (!its.length) text("Nothing usable. [X] back", 12, y0); list(its.map((id) => `${data.getItem(id).name} x${state.d.bag[id]}`), 12, y0, m.cursor); break; }
-    case "bagTarget": case "party": case "replace":
-      text(m.phase === "replace" ? "Choose a replacement:" : "Choose:", 12, y0 - 2, "#511", 11);
+    case "bagTarget": case "party": case "replace": case "pivot":
+      text(m.phase === "replace" ? "Choose a replacement:" : m.phase === "pivot" ? "Who comes in after the move?" : "Choose:", 12, y0 - 2, "#511", 11);
       list(b.sides[0].party.map((c) => `${c.name} ${c.hp}/${c.maxHp}`), 12, y0 + 14, m.cursor, 2, 230, 14);
       break;
   }

@@ -116,6 +116,13 @@ double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv, BattleCr
       for (int v : t.boosts) boosted += std::max(0, v);
       score += boosted >= 2 && foesLeft > 1 ? 40 : 5;
     }
+    else if (ty == "selfSwitch") {
+      if (!b.benchFor(c.side).empty()) {
+        int up = 0;
+        for (int v : c.boosts) up += std::max(0, v);
+        score += truthy(get(e, "passBoosts")) ? 15 * up : 5;
+      }
+    }
     else if (ty == "status") { if (!t.status() && !b.statusImmune(t, str(get(e, "status")), &c)) score += 55; }
     else if (ty == "heal") { if (c.hp() < c.maxHp() / 2.0) score += 70; else if (c.hp() < c.maxHp()) score += 15; }
   }

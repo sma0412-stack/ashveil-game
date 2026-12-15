@@ -655,15 +655,50 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (auto ss = get(si, "selfStats")) boost(c, *ss);
 }
 
-void Battle::doSwitch(Side& side, int slot, int partyIndex) {
+void Battle::doSwitch(Side& side, int slot, int partyIndex, bool pass) {
   if (partyIndex < 0 || partyIndex >= static_cast<int>(side.party.size())) return;
   BattleCreature* incoming = side.party[partyIndex].get();
   if (incoming->fainted() || incoming->isActive) return;
   BattleCreature* out = side.active[slot];
+  // Baton Pass: stat stages and passable volatiles (with who caused them) move to the replacement.
+  bool keep = pass && out;
+  std::array<int, 7> keptBoosts{};
+  double keptSub = 0;
+  std::vector<std::pair<std::string, int>> keptVols;
+  std::vector<std::pair<std::string, BattleCreature::VolatileSource>> keptSrc;
+  if (keep) {
+    keptBoosts = out->boosts; keptSub = out->substituteHp;
+    auto passable = [&](const std::string& v) { return truthy(get(data.volatiles.find(v), "passable")); };
+    for (const auto& [v, n] : out->volatiles) if (passable(v)) keptVols.emplace_back(v, n);
+    for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
+  }
   if (out) { switchOutAbility(*out); out->resetOnSwitchOut(); msg(out->name() + " was withdrawn."); }
   side.active[slot] = incoming;
   msg(incoming->name() + " was sent out!");
+  if (keep) {
+    incoming->boosts = keptBoosts;
+    for (auto& [v, n] : keptVols) incoming->volatiles.set(v, n);
+    for (auto& [v, s] : keptSrc) incoming->volatileSource.set(v, s);
+    if (incoming->volatiles.has("substitute")) incoming->substituteHp = keptSub;
+  }
   onEntry(*incoming);
+}
+
+void Battle::finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move) {
+  auto p = selfSwitch;
+  selfSwitch.reset();
+  if (!p || p->c != &user || user.fainted() || ended) return;
+  const auto& foes = sides[1 - user.side].party;
+  if (std::all_of(foes.begin(), foes.end(), [](const auto& c) { return c->fainted(); })) return;  // the battle is already won
+  Side& side = sides[user.side];
+  int slot = -1;
+  for (int k = 0; k < static_cast<int>(side.active.size()); ++k) if (side.active[k] == &user) { slot = k; break; }
+  if (slot < 0) return;
+  if (p->fleesWild && opts.wild && user.side == 1) { msg(user.name() + " fled!"); fled = true; ended = true; return; }
+  std::vector<int> bench = benchFor(user.side);
+  if (bench.empty()) { if (move.category == "status") msg("But it failed!"); return; }
+  int to = a.pivotTo >= 0 && std::find(bench.begin(), bench.end(), a.pivotTo) != bench.end() ? a.pivotTo : bench[0];
+  doSwitch(side, slot, to, p->passBoosts);
 }
 
 void Battle::setWeather(const Id& id, std::optional<int> turns) {
@@ -961,6 +996,7 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
 }  // namespace
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
+  selfSwitch.reset();
   const MoveDef& move = moveFor(user, a);
   bool guards = false;
   for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) guards = true;
@@ -1009,7 +1045,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     auto it = t ? chosen.find(t) : chosen.end();
     if (!t || t->movedThisTurn || it == chosen.end() || it->second.kind != Action::Move || moveFor(*t, it->second).category == "status") { msg("But it failed!"); return; }
   }
-  if (move.category == "status") { applyStatusMove(user, move, targets, type); return; }
+  if (move.category == "status") { applyStatusMove(user, move, targets, type); finishSelfSwitch(user, a, move); return; }
   if (targets.empty()) { msg("But there was no target..."); return; }
 
   bool spread = format == "doubles" && targets.size() > 1;
@@ -1128,6 +1164,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   const json* held = heldOf(user);
   if (truthy(get(held, "recoilPercent")) && totalDealt > 0 && !user.fainted())
     applyDamage(user, jsFloor(user.maxHp() * num(get(held, "recoilPercent"), 0)), {true, nullptr});
+  finishSelfSwitch(user, a, move);
 }
 
 Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user) {
@@ -1337,6 +1374,8 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       msg("All stat changes were eliminated!");
     } else if (type == "nothing") {
       if (!done()) { mark(); msg("But nothing happened!"); }
+    } else if (type == "selfSwitch") {
+      if (!done()) { mark(); selfSwitch = PendingSelfSwitch{&user, truthy(get(e, "passBoosts")), truthy(get(e, "fleesWild"))}; }
     } else if (type == "forceSwitch") {
       for (auto* t : targets) {
         if (t->fainted() || t == &user || ended) continue;

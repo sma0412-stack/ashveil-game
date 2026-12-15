@@ -24,6 +24,8 @@ struct Action {
   bool z = false;
   int partyIndex = 0;
   Id itemId;
+  /** For a move with a selfSwitch effect: the party index to bring in (-1 = first healthy one). */
+  int pivotTo = -1;
   static Action move(int slot, int moveIndex, std::optional<SlotRef> target = std::nullopt, bool mega = false, bool z = false) {
     Action a; a.kind = Move; a.slot = slot; a.moveIndex = moveIndex; a.target = target; a.mega = mega; a.z = z; return a;
   }
@@ -176,6 +178,9 @@ class Battle {
   bool fled = false;
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   std::map<const BattleCreature*, Action> chosen;
+  /** Set by a selfSwitch effect; carried out once the move has finished. */
+  struct PendingSelfSwitch { BattleCreature* c = nullptr; bool passBoosts = false; bool fleesWild = false; };
+  std::optional<PendingSelfSwitch> selfSwitch;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   int runAttempts = 0;
 
@@ -227,7 +232,9 @@ class Battle {
   // entry / switching
   void onEntry(BattleCreature& c);
   void runSwitchInAbility(BattleCreature& c);
-  void doSwitch(Side& side, int slot, int partyIndex);
+  void doSwitch(Side& side, int slot, int partyIndex, bool pass = false);
+  /** Carries out a pending selfSwitch for `user` after its move. */
+  void finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move);
   void setWeather(const Id& id, std::optional<int> turns);
   void setTerrain(const Id& id, std::optional<int> turns);
   const json* currentPhase() const;

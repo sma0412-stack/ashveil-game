@@ -1049,7 +1049,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "selfSwitch",
+        "passBoosts": true
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -5461,7 +5466,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -10298,8 +10307,10 @@
         "stats": {
           "atk": -1,
           "spa": -1
-        },
-        "chance": 100
+        }
+      },
+      {
+        "type": "selfSwitch"
       }
     ],
     "flags": [
@@ -15521,7 +15532,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "selfSwitch",
+        "fleesWild": true
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -16382,7 +16398,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -16598,7 +16618,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",

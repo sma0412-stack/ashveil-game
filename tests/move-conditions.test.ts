@@ -54,9 +54,9 @@ describe("conditional power", () => {
     me.status = "brn";
     expect(power(b, "grit-hit")).toBe(140);
     const mv = b.data.getMove("grit-hit");
-    const burned = b.computeDamage(me, foe, mv, { moveType: "Normal", power: 140, spread: false, crit: false, roll: 15 }).damage;
+    const burned = b.computeDamage(me, foe, mv, { moveType: "Normal", power: 140, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
     me.status = null;
-    const healthy = b.computeDamage(me, foe, mv, { moveType: "Normal", power: 140, spread: false, crit: false, roll: 15 }).damage;
+    const healthy = b.computeDamage(me, foe, mv, { moveType: "Normal", power: 140, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
     expect(burned).toBe(healthy);
   });
   it("doubles against a target at or below half HP", async () => {
@@ -103,7 +103,7 @@ describe("borrowed stats", () => {
   it("uses the target's attack stat and stages", async () => {
     const { b, me, foe } = await duel();
     const mv = b.data.getMove("turnabout");
-    const ctx = { moveType: "Normal", power: 95, spread: false, crit: false, roll: 15 };
+    const ctx = { moveType: "Normal", power: 95, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
     const base = b.computeDamage(me, foe, mv, ctx).damage;
     me.boosts.atk = 6;
     expect(b.computeDamage(me, foe, mv, ctx).damage).toBe(base);
@@ -112,7 +112,7 @@ describe("borrowed stats", () => {
   });
   it("can attack with Defense, or hit the physical Defense with a special move", async () => {
     const { b, me, foe } = await duel();
-    const ctx = { moveType: "Normal", power: 80, spread: false, crit: false, roll: 15 };
+    const ctx = { moveType: "Normal", power: 80, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
     const slam = b.data.getMove("bulk-slam"), blade = b.data.getMove("mind-blade");
     const s0 = b.computeDamage(me, foe, slam, ctx).damage, m0 = b.computeDamage(me, foe, blade, ctx).damage;
     me.boosts.def = 2;

@@ -110,6 +110,9 @@ export type MoveEffect =
   | { type: "clearAllBoosts" }
   /** Drags the target out (a random benched creature comes in); ends a wild battle. */
   | { type: "forceSwitch" }
+  /** The user switches out after the move (U-turn style). passBoosts also hands over stat stages and
+   * volatiles marked `passable` (Baton Pass); fleesWild makes a wild user leave the battle instead. */
+  | { type: "selfSwitch"; passBoosts?: boolean; fleesWild?: boolean }
   /** Does nothing, and says so. */
   | { type: "nothing" }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
@@ -560,6 +563,8 @@ export interface VolatileDef {
   /** Faints the holder when it runs out; counts down out loud with countdownMessage ({n}). */
   faintOnEnd?: boolean;
   countdownMessage?: string;
+  /** Handed to the replacement by a selfSwitch move with passBoosts (Baton Pass). */
+  passable?: boolean;
   /** Holder can't switch out or run (Ghost types are free). */
   trapsHolder?: boolean;
   /** Holder can't be forced out by Roar-style moves. */

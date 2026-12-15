@@ -43,8 +43,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<int32> GetBench() const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ReplaceFainted(int32 Slot, int32 PartyIndex);
 
-	/** TargetSide/TargetSlot only matter in doubles for single-target moves; -1 = default target. */
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false);
+	/** TargetSide/TargetSlot only matter in doubles for single-target moves; -1 = default target.
+	 *  SwitchInAfter: for a move that switches the user out (MoveSwitchesUser), the party index to bring in; -1 = first healthy. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false, int32 SwitchInAfter = -1);
+	/** True when this move switches the user out afterwards (U-turn style): ask the player who comes in, then pass it to ChooseMove. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MoveSwitchesUser(int32 Slot, int32 MoveIndex) const;
+	/** True when the creature in this slot must recharge: skip its command and call ChooseMove(Slot, 0). */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MustRecharge(int32 Slot) const;
+	/** False when the creature is trapped (Mean Look, binding moves...): hide Switch and Run. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanSwitchOut(int32 Slot) const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseSwitch(int32 Slot, int32 PartyIndex);
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex);
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCatch(int32 Slot, const FString& BallItemId);

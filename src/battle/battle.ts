@@ -11,7 +11,7 @@ export type SideId = 0 | 1;
 export interface SlotRef { side: SideId; slot: number }
 
 export type Action =
-  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean }
+  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean; switchTo?: number }
   | { kind: "switch"; slot: number; partyIndex: number }
   | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
   | { kind: "capture"; slot: number; itemId: Id }
@@ -192,6 +192,8 @@ export class Battle {
   fled = false;
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   chosen = new Map<BattleCreature, Action>();
+  /** Set by a selfSwitch effect; carried out once the move has finished. */
+  selfSwitch: { c: BattleCreature; passBoosts: boolean; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
   rng: Rng;
@@ -759,14 +761,41 @@ export class Battle {
     if (si.selfStats) this.boost(c, si.selfStats);
   }
 
-  doSwitch(side: Side, slot: number, partyIndex: number) {
+  doSwitch(side: Side, slot: number, partyIndex: number, pass = false) {
     const incoming = side.party[partyIndex];
     if (!incoming || incoming.fainted || incoming.isActive) return;
     const out = side.active[slot];
+    // Baton Pass: stat stages and passable volatiles (with who caused them) move to the replacement.
+    const kept = pass && out ? {
+      boosts: { ...out.boosts }, sub: out.substituteHp,
+      vols: [...out.volatiles].filter(([v]) => this.data.volatiles.get(v)?.passable),
+      src: [...out.volatileSource].filter(([v]) => this.data.volatiles.get(v)?.passable),
+    } : null;
     if (out) { this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
     side.active[slot] = incoming;
     this.msg(`${incoming.name} was sent out!`);
+    if (kept) {
+      Object.assign(incoming.boosts, kept.boosts);
+      for (const [v, n] of kept.vols) incoming.volatiles.set(v, n);
+      for (const [v, s] of kept.src) incoming.volatileSource.set(v, s);
+      if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
+    }
     this.onEntry(incoming);
+  }
+
+  /** Carries out a pending selfSwitch for `user` after its move. */
+  finishSelfSwitch(user: BattleCreature, a: Extract<Action, { kind: "move" }>, move: MoveDef) {
+    const p = this.selfSwitch;
+    this.selfSwitch = null;
+    if (!p || p.c !== user || user.fainted || this.ended) return;
+    if (this.sides[1 - user.side].party.every((c) => c.fainted)) return; // the battle is already won
+    const side = this.sides[user.side], slot = side.active.indexOf(user);
+    if (slot < 0) return;
+    if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.ended = true; return; }
+    const bench = this.benchFor(user.side);
+    if (!bench.length) { if (move.category === "status") this.msg("But it failed!"); return; }
+    const to = a.switchTo !== undefined && bench.includes(a.switchTo) ? a.switchTo : bench[0];
+    this.doSwitch(side, slot, to, p.passBoosts);
   }
 
   setWeather(id: Id, turns?: number) {
@@ -1032,6 +1061,7 @@ export class Battle {
   }
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    this.selfSwitch = null;
     let move = this.moveFor(user, a);
     if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
     if (!this.canAct(user, move)) return;
@@ -1074,7 +1104,7 @@ export class Battle {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       if (!t || t.movedThisTurn || ta?.kind !== "move" || this.moveFor(t, ta).category === "status") { this.msg("But it failed!"); return; }
     }
-    if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
+    if (move.category === "status") { this.applyStatusMove(user, move, targets, type); this.finishSelfSwitch(user, a, move); return; }
     if (targets.length === 0) { this.msg("But there was no target..."); return; }
 
     const spread = this.format === "doubles" && targets.length > 1;
@@ -1188,6 +1218,7 @@ export class Battle {
     if (held?.recoilPercent && totalDealt > 0 && !user.fainted) {
       this.applyDamage(user, Math.floor(user.maxHp * held.recoilPercent), { indirect: true });
     }
+    this.finishSelfSwitch(user, a, move);
   }
 
   rollHits(mh: MoveDef["multiHit"] | null | undefined, user?: BattleCreature): { count: number; perHit: boolean } {
@@ -1521,6 +1552,9 @@ export class Battle {
           break;
         case "nothing":
           if (!once.has(key)) { once.add(key); this.msg("But nothing happened!"); }
+          break;
+        case "selfSwitch":
+          if (!once.has(key)) { once.add(key); this.selfSwitch = { c: user, passBoosts: !!e.passBoosts, fleesWild: !!e.fleesWild }; }
           break;
         case "forceSwitch":
           for (const t of targets) {

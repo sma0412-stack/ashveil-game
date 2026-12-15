@@ -33,6 +33,7 @@ Action actionFromJson(const json& j) {
   a.itemId = str(get(j, "itemId"));
   a.mega = truthy(get(j, "mega"));
   a.z = truthy(get(j, "z"));
+  a.pivotTo = static_cast<int>(num(get(j, "switchTo"), -1));
   if (auto t = get(j, "target")) a.target = SlotRef{static_cast<int>(num(get(t, "side"), 0)), static_cast<int>(num(get(t, "slot"), 0))};
   return a;
 }
