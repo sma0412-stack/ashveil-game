@@ -39,4 +39,4 @@ what the game does right now.
    `brief` field that describes the intended design, meant as an art brief for whoever draws the
    real sprites. They are recolours, not redesigns, so silhouettes match the base creature. They
    also depend on the private official sprites being present, so a public build shows nothing new.
-   Drop a real PNG into `assets/sprites/custom/` and it takes priority over the recipe.
+   Drop a real PNG into `assets/sprites/` named by id (for example `289-ashveil.png`) and it takes priority over the recipe.
