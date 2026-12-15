@@ -233,6 +233,7 @@ function openPauseMenu() {
     kind: "menu", title: "Menu", cursor: 0, items: [
       { label: "Party", run: () => openPartyMenu() },
       { label: "Bag", run: openBag },
+      { label: "Box", run: () => openBox() },
       { label: "Save", run: () => confirm("Save the game? This overwrites your save.", async () => {
         await store.write("slot1", serializeSave(state)); say("Game saved."); mode = { kind: "overworld" };
       }) },
@@ -280,6 +281,29 @@ function openPartyMenu(picked: number | null = null, cursor = 0) {
       openPartyMenu(null, i);
     } })),
   };
+}
+
+// Box: a creature put in the box is healed, as in the PC of the mainline games.
+function openBox(cursor = 0) {
+  const line = (c: Creature) => `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}`;
+  const items = [
+    { label: "Put a party creature in the box", run: () => {
+      mode = { kind: "menu", title: "Put which in the box?", cursor: 0, back: () => openBox(), items: state.d.party.map((c, i) => ({ label: line(c), run: () => {
+        const err = state.deposit(i);
+        if (err) { say(err); return; }
+        healCreature(data, c); say(`${displayName(data, c)} went into the box.`); openBox();
+      } })) };
+    } },
+    ...state.d.box.map((c, bi) => ({ label: line(c), run: () => {
+      if (state.d.party.length < 6) { const err = state.withdraw(bi); if (err) say(err); else say(`${displayName(data, c)} joined your party.`); openBox(); return; }
+      mode = { kind: "menu", title: `Party is full. Swap ${displayName(data, c)} with?`, cursor: 0, back: () => openBox(bi + 1), items: state.d.party.map((p, pi) => ({ label: line(p), run: () => {
+        const err = state.swapWithBox(pi, bi);
+        if (err) { say(err); return; }
+        healCreature(data, p); say(`${displayName(data, c)} swapped in for ${displayName(data, p)}.`); openBox();
+      } })) };
+    } })),
+  ];
+  mode = { kind: "menu", title: `Box (${state.d.box.length} stored)`, cursor: Math.min(cursor, items.length - 1), back: openPauseMenu, items };
 }
 
 function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
@@ -368,7 +392,12 @@ function nextSlot(m: BattleMode) {
 function finishBattle(m: BattleMode) {
   const b = m.b;
   const won = b.winner === 0 || b.fled;
-  if (b.captured) { state.addCreature(b.captured); say(`${displayName(data, b.captured)} joined your team!`); }
+  if (b.captured) {
+    const toBox = state.d.party.length >= 6;
+    state.addCreature(b.captured);
+    if (toBox) healCreature(data, b.captured);
+    say(`${displayName(data, b.captured)} ${toBox ? "was sent to the box." : "joined your team!"}`);
+  }
   if (b.winner === 0 && m.trainer?.reward) { state.d.money += m.trainer.reward; say(`Got ${m.trainer.reward} money.`); }
   if (b.winner === 1) {
     state.d.money = Math.floor(state.d.money / 2);

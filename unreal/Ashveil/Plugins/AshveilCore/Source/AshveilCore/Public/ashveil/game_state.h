@@ -4,6 +4,7 @@
 #pragma once
 
 #include <optional>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,35 @@ class GameState {
   void setPuzzle(const std::string& k, const std::string& s) { d.puzzles.set(k, s); }
   /** Adds to the party (max 6) or the box. */
   void addCreature(Creature c) { (d.party.size() < 6 ? d.party : d.box).push_back(std::move(c)); }
+  /** Party to box. Returns the refusal message, or "" when done. */
+  std::string deposit(int partyIndex) {
+    if (partyIndex < 0 || partyIndex >= static_cast<int>(d.party.size())) return "There's nothing there.";
+    bool other = false;
+    for (int i = 0; i < static_cast<int>(d.party.size()); ++i) if (i != partyIndex && d.party[i].hp > 0) other = true;
+    if (!other) return "That's your last creature able to fight!";
+    d.box.push_back(d.party[partyIndex]);
+    d.party.erase(d.party.begin() + partyIndex);
+    return "";
+  }
+  /** Box to party. Returns the refusal message, or "" when done. */
+  std::string withdraw(int boxIndex) {
+    if (boxIndex < 0 || boxIndex >= static_cast<int>(d.box.size())) return "There's nothing there.";
+    if (d.party.size() >= 6) return "Your party is full!";
+    d.party.push_back(d.box[boxIndex]);
+    d.box.erase(d.box.begin() + boxIndex);
+    return "";
+  }
+  /** Trade places between a party creature and a boxed one. Returns the refusal message, or "". */
+  std::string swapWithBox(int partyIndex, int boxIndex) {
+    if (partyIndex < 0 || partyIndex >= static_cast<int>(d.party.size()) || boxIndex < 0 || boxIndex >= static_cast<int>(d.box.size())) return "There's nothing there.";
+    if (d.box[boxIndex].hp <= 0) {
+      bool other = false;
+      for (int i = 0; i < static_cast<int>(d.party.size()); ++i) if (i != partyIndex && d.party[i].hp > 0) other = true;
+      if (!other) return "That's your last creature able to fight!";
+    }
+    std::swap(d.party[partyIndex], d.box[boxIndex]);
+    return "";
+  }
 
   /** Current chapter's level cap (uncapped and unknown chapters mean 100). */
   int levelCap(const GameData& data) const;

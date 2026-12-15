@@ -89,6 +89,34 @@ export class GameState {
   /** Adds to party (max 6) or box. */
   addCreature(c: Creature) { (this.d.party.length < 6 ? this.d.party : this.d.box).push(c); }
 
+  /** Party to box. Refused (with the reason) if it would leave no creature able to fight. */
+  deposit(partyIndex: number): string | null {
+    const c = this.d.party[partyIndex];
+    if (!c) return "There's nothing there.";
+    if (!this.d.party.some((p, i) => i !== partyIndex && p.hp > 0)) return "That's your last creature able to fight!";
+    this.d.party.splice(partyIndex, 1);
+    this.d.box.push(c);
+    return null;
+  }
+  /** Box to party. Refused if the party already has six. */
+  withdraw(boxIndex: number): string | null {
+    const c = this.d.box[boxIndex];
+    if (!c) return "There's nothing there.";
+    if (this.d.party.length >= 6) return "Your party is full!";
+    this.d.box.splice(boxIndex, 1);
+    this.d.party.push(c);
+    return null;
+  }
+  /** Trade places between a party creature and a boxed one, keeping someone able to fight. */
+  swapWithBox(partyIndex: number, boxIndex: number): string | null {
+    const p = this.d.party[partyIndex], b = this.d.box[boxIndex];
+    if (!p || !b) return "There's nothing there.";
+    if (b.hp <= 0 && !this.d.party.some((x, i) => i !== partyIndex && x.hp > 0)) return "That's your last creature able to fight!";
+    this.d.party[partyIndex] = b;
+    this.d.box[boxIndex] = p;
+    return null;
+  }
+
   /** Current chapter's level cap from progression.json. */
   levelCap(data: GameData): number {
     const ch = data.progression.chapters.find((c) => c.id === this.d.chapter);
