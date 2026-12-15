@@ -75,7 +75,7 @@ Rejuvenation does not have Terastallization as far as I know; this follows Showd
 - Tera Blast (`teraBlast`): takes the Tera type once Terastallized; physical when Attack beats Sp. Atk, counting stages and nothing else; as Stellar it has 100 power, lowers the user's Attack and Sp. Atk by 1, and is super effective on Terastallized targets and neutral on everything else.
 - Protean, Libero and Color Change do nothing while Terastallized.
 
-Not done: Tera Starstorm and Terapagos's forms, Tera Shell, Teraform Zero, Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The rounding of the 60 floor for moves that change power after base power (Technician and similar) was not checked against Showdown in detail; I am fairly but not fully sure the floor is applied before those modifiers in Showdown, while here it is applied after the base power modifiers, so a weak move with Technician can differ.
+Not done: Tera Starstorm and Terapagos's forms, Tera Shell, Teraform Zero, Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
 
 ## Still missing
 
