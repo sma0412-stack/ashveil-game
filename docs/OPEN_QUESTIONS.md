@@ -17,3 +17,14 @@ what the game does right now.
    fetched from community sources about an existing commercial franchise. The engine never
    hardcodes it, but shipping it publicly is a legal question for the owner (and ideally a lawyer)
    before any release. Not legal advice.
+7. **Reference sprites.** `tools/fetch-sprites.mjs` downloads the official front and back sprites
+   into `assets/sprites/official/` so battles show real art while the custom sprites are made.
+   That folder is in `.gitignore` and must not ship. The Mac test build made from a local `dist/`
+   does include them, so keep that build private.
+8. **Player name.** There is no naming screen yet; the player is called "Pilgrim" (a placeholder
+   chosen without guidance) and gets a random 5-digit trainer ID on a new game or first load.
+9. **Soft-Boiled / Milk Drink outside battle.** The user loses the full 20% of its max HP even when
+   the target needs less. I'm not certain whether the mainline games charge only what was
+   transferred; check against a mainline game and change `useFieldMove` in `src/main.ts` if so.
+10. **Field moves and badges.** Fly, Teleport and the healing moves work from the party menu with
+   no badge or story requirement. Add a requirement in `progression.json` if wanted.
