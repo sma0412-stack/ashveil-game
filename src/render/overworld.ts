@@ -11,9 +11,9 @@ import type { SpriteCache } from "./sprites";
  * Everything is procedural and driven by the map data: the legend's colours and `look`, the map's
  * `battleBackdrop` (which doubles as the area's theme) and each NPC's `look`. No art assets.
  */
-export type Theme = "cave" | "town" | "industrial" | "forest" | "shrine" | "field";
+export type Theme = "cave" | "town" | "industrial" | "forest" | "shrine" | "field" | "sanctuary";
 const T = 32;
-const THEMES: Theme[] = ["cave", "town", "industrial", "forest", "shrine", "field"];
+const THEMES: Theme[] = ["cave", "town", "industrial", "forest", "shrine", "field", "sanctuary"];
 export const themeOf = (m: MapDef): Theme => (THEMES as string[]).includes(m.battleBackdrop ?? "") ? (m.battleBackdrop as Theme) : "field";
 
 // ---------------------------------------------------------------- colour and noise helpers
@@ -65,7 +65,9 @@ function tileAt(m: MapDef, x: number, y: number): TileDef | undefined {
   return ch === undefined ? undefined : m.legend[ch];
 }
 const isWall = (t?: TileDef) => !!t && t.look === "wall";
-const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" || t.look === "tree" || t.look === "stone" || t.look === "vine");
+const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" || t.look === "sanctuary" || t.look === "tree" || t.look === "stone" || t.look === "vine");
+/** Open water and the warm pools of a Hearthspring are drawn alike. */
+const isWaterLook = (t?: TileDef) => !!t && (t.look === "water" || t.look === "spring");
 
 function buildArt(m: MapDef): MapArt {
   const w = m.tiles[0].length, h = m.tiles.length, theme = themeOf(m);
@@ -81,11 +83,11 @@ function buildArt(m: MapDef): MapArt {
     if (t?.exit) { exits.push([x, y]); drawExitGround(c, m, theme, t, x, y, px, py); continue; }
     switch (t?.look) {
       case "wall": drawWall(c, m, theme, t, x, y, px, py); break;
-      case "water": water.push([x, y]); drawWaterBase(c, m, theme, t, x, y, px, py); break;
+      case "water": case "spring": water.push([x, y]); drawWaterBase(c, m, theme, t, x, y, px, py); break;
       case "pit": drawPit(c, m, t, x, y, px, py); break;
       case "moss": drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); break;
       // tall things stand on the floor; the floor under them is drawn here, the thing later
-      case "house": case "tree": case "stone": case "vine": {
+      case "house": case "sanctuary": case "tree": case "stone": case "vine": case "counter": case "brazier": {
         // the ground under it matches its surroundings (tall grass around a tree, cobbles around a house)
         const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1]].map(([dx, dy]) => tileAt(m, x + dx, y + dy))
           .find((n) => n && !n.solid && !n.exit && !n.look);
@@ -100,14 +102,39 @@ function buildArt(m: MapDef): MapArt {
     // soft shadow cast onto open ground by whatever stands just above it
     if (!t?.solid && !isWall(t)) {
       const above = tileAt(m, x, y - 1);
-      if (isTall(above) || above?.look === "water") {
-        const deep = above?.look === "water" ? 0 : above?.look === "wall" ? 0.32 : 0.24;
+      if (isTall(above) || isWaterLook(above)) {
+        const deep = isWaterLook(above) ? 0 : above?.look === "wall" ? 0.32 : 0.24;
         if (deep) { const gr = c.createLinearGradient(0, py, 0, py + 12); gr.addColorStop(0, `rgba(0,0,0,${deep})`); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, T, 12); }
       }
       if (isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
     }
   }
+  if (theme === "sanctuary") drawMosaic(c, m);
   return { id: m.id, ground: cv, things: buildThings(m, theme), water, exits };
+}
+
+/** The Hearthspring floor: a sunburst of inlaid stone in the middle of the hall, a flame at its heart. */
+function drawMosaic(c: CanvasRenderingContext2D, m: MapDef) {
+  const w = m.tiles[0].length, h = m.tiles.length;
+  const cx = (w / 2) * T, cy = (h / 2 + 0.4) * T;
+  c.save();
+  c.globalAlpha = 0.85;
+  for (let ring = 3; ring >= 1; ring--) {
+    const r = ring * 10;
+    c.strokeStyle = ring % 2 ? "#c9955a" : "#7a4e32"; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(cx, cy, r * 1.3, r * 0.85, 0, 0, Math.PI * 2); c.stroke();
+  }
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2, r0 = 11, r1 = k % 2 ? 28 : 34;
+    c.strokeStyle = k % 2 ? "rgba(122,78,50,0.8)" : "rgba(214,160,92,0.85)"; c.lineWidth = k % 2 ? 1.2 : 2;
+    c.beginPath(); c.moveTo(cx + Math.cos(a) * r0 * 1.25, cy + Math.sin(a) * r0 * 0.8); c.lineTo(cx + Math.cos(a) * r1 * 1.25, cy + Math.sin(a) * r1 * 0.8); c.stroke();
+  }
+  // the flame emblem
+  c.fillStyle = "#e0883a";
+  c.beginPath(); c.moveTo(cx, cy - 10); c.quadraticCurveTo(cx + 8, cy - 1, cx + 4, cy + 6); c.quadraticCurveTo(cx, cy + 8, cx - 4, cy + 6); c.quadraticCurveTo(cx - 8, cy - 1, cx, cy - 10); c.fill();
+  c.fillStyle = "#ffd27a";
+  c.beginPath(); c.moveTo(cx, cy - 4); c.quadraticCurveTo(cx + 4, cy + 1, cx + 2, cy + 5); c.quadraticCurveTo(cx, cy + 6, cx - 2, cy + 5); c.quadraticCurveTo(cx - 4, cy + 1, cx, cy - 4); c.fill();
+  c.restore();
 }
 
 // ---------------------------------------------------------------- ground tiles
@@ -126,6 +153,19 @@ function drawFloor(c: CanvasRenderingContext2D, theme: Theme, base: string, x: n
         c.fillStyle = shade(base, v); rr(c, cx0, sy + 1, cx1 - cx0, 9.4, 2.5); c.fill();
         c.fillStyle = "rgba(255,255,255,0.10)"; c.fillRect(cx0 + 1, sy + 1.6, Math.max(0, cx1 - cx0 - 2), 1);
       }
+    }
+    return;
+  }
+  if (theme === "sanctuary") {
+    // big warm flagstones, two to a tile, with worn edges
+    c.fillStyle = shade(base, -0.3); c.fillRect(px, py, T, T);
+    const off = y % 2 ? T / 2 : 0;
+    for (let k = -1; k < 2; k++) {
+      const sx = px + k * T + off, x0 = Math.max(px, sx + 1), x1 = Math.min(px + T, sx + T - 1);
+      if (x1 <= x0) continue;
+      const v = (rnd(x * 3 + k, y, 7) - 0.5) * 0.12;
+      c.fillStyle = shade(base, v); rr(c, x0, py + 1, x1 - x0, T - 2, 3); c.fill();
+      c.fillStyle = "rgba(255,230,190,0.10)"; c.fillRect(x0 + 1, py + 1.5, Math.max(0, x1 - x0 - 2), 1);
     }
     return;
   }
@@ -188,7 +228,13 @@ function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileD
   const base = t.color ?? "#555555";
   const below = tileAt(m, x, y + 1), above = tileAt(m, x, y - 1);
   const front = !isWall(below) && below !== undefined; // a visible face toward the camera
-  const faceH = front ? 20 : 0, topH = T - faceH;
+  // inside a Hearthspring the back wall stands a full tile tall under a dark timber ceiling
+  const faceH = front ? (theme === "sanctuary" ? T : 20) : 0, topH = T - faceH;
+  if (theme === "sanctuary" && !front) {
+    c.fillStyle = "#1c1412"; c.fillRect(px, py, T, T);
+    c.fillStyle = "#2c201a"; if (x % 4 === 0) c.fillRect(px + 12, py, 8, T);
+    return;
+  }
   if (theme === "forest" || theme === "shrine") {
     // a dense wall of foliage
     c.fillStyle = shade(base, -0.25); c.fillRect(px, py, T, T);
@@ -228,6 +274,23 @@ function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileD
     c.fillStyle = shade(base, -0.5);
     if (theme === "cave") {
       for (let i = 0; i < 4; i++) { const sx = px + rnd(x, y, 70 + i) * T; c.fillRect(sx, fy + 2 + rnd(x, y, 80 + i) * 6, 1, 6 + rnd(x, y, 90 + i) * 8); }
+    } else if (theme === "sanctuary") {
+      // plastered face with a timber rail, and now and then a niche holding an ember crystal
+      c.fillStyle = shade(base, 0.25); c.fillRect(px, fy, T, faceH - 9);
+      c.fillStyle = shade(base, -0.45); c.fillRect(px, fy + faceH - 9, T, 9);      // wainscot
+      c.fillStyle = shade(base, -0.6); c.fillRect(px, fy + faceH - 9, T, 1.2);
+      c.fillStyle = shade(base, 0.05); for (let r = fy + 6; r < fy + faceH - 10; r += 6) c.fillRect(px, r, T, 0.6);
+      if (x % 3 === 1) {
+        c.fillStyle = shade(base, -0.55); rr(c, px + 9, fy + 4, 14, 15, 7); c.fill();
+        c.fillStyle = "#ffb25a";
+        c.beginPath(); c.moveTo(px + 16, fy + 7); c.lineTo(px + 19.5, fy + 12); c.lineTo(px + 16, fy + 17); c.lineTo(px + 12.5, fy + 12); c.closePath(); c.fill();
+        c.fillStyle = "#fff0c0"; c.fillRect(px + 15.5, fy + 9, 1, 5);
+      } else if (x % 3 === 2 && x % 2 === 0) {
+        // a hanging banner with the flame mark
+        c.fillStyle = "#8a2f24"; c.fillRect(px + 9, fy + 2, 14, 18);
+        c.beginPath(); c.moveTo(px + 9, fy + 20); c.lineTo(px + 16, fy + 16); c.lineTo(px + 23, fy + 20); c.fill();
+        c.fillStyle = "#e8b450"; c.beginPath(); c.moveTo(px + 16, fy + 5); c.quadraticCurveTo(px + 20, fy + 11, px + 16, fy + 15); c.quadraticCurveTo(px + 12, fy + 11, px + 16, fy + 5); c.fill();
+      }
     } else {
       for (let r = 0; r < 3; r++) {
         const ry = fy + 1 + r * 6.5;
@@ -244,9 +307,9 @@ function drawWaterBase(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: 
   c.fillStyle = shade(base, -0.1); c.fillRect(px, py, T, T);
   for (let i = 0; i < 2; i++) ellipse(c, px + rnd(x, y, i + 300) * T, py + rnd(x, y, i + 310) * T, 9, 5, "rgba(0,10,30,0.10)");
   // the rim where water meets land: a stone curb in built-up places, an earth bank elsewhere
-  const isW = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === "water" || tileAt(m, x + dx, y + dy) === undefined;
-  const built = theme === "town" || theme === "industrial";
-  const rim = built ? "#b9ad98" : theme === "cave" ? "#5e554c" : "#6a5438";
+  const isW = (dx: number, dy: number) => isWaterLook(tileAt(m, x + dx, y + dy)) || tileAt(m, x + dx, y + dy) === undefined;
+  const built = theme === "town" || theme === "industrial" || theme === "sanctuary";
+  const rim = theme === "sanctuary" ? "#c8a27a" : built ? "#b9ad98" : theme === "cave" ? "#5e554c" : "#6a5438";
   const rw = built ? 4 : 3;
   const edge = (rx: number, ry: number, w: number, h: number, lit: boolean) => {
     c.fillStyle = shade(rim, -0.25); c.fillRect(rx, ry, w, h);
@@ -330,6 +393,21 @@ function buildThings(m: MapDef, theme: Theme): Thing[] {
       for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) seen.add(`${xx},${yy}`);
       const bx = x, by = y, bw = x1 - x + 1, bh = y1 - y + 1;
       things.push({ y: y1 + 1, draw: (c, ox, oy, tm) => drawBuilding(c, theme, t.color ?? "#7a5640", bx * T - ox, by * T - oy, bw * T, bh * T, strHash(`${m.id}${bx},${by}`), tm) });
+    } else if (t.look === "sanctuary" && !seen.has(`${x},${y}`)) {
+      // one Hearthspring per block; its door is the exit tile set into the bottom row
+      const ch = m.tiles[y][x];
+      let x1 = x; while (m.tiles[y][x1 + 1] === ch) x1++;
+      let y1 = y; while (m.tiles[y1 + 1]?.[x] === ch) y1++;
+      let door = -1;
+      for (let xx = x; xx <= x1; xx++) if (tileAt(m, xx, y1)?.exit) door = xx;
+      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) seen.add(`${xx},${yy}`);
+      const bx = x, by = y, bw = x1 - x + 1, bh = y1 - y + 1;
+      things.push({ y: y1 + 1, draw: (c, ox, oy, tm) => drawSanctuary(c, t.color ?? "#b89470", bx * T - ox, by * T - oy, bw * T, bh * T, door < 0 ? bw / 2 : door - bx + 0.5, tm) });
+    } else if (t.look === "counter") {
+      const left = tileAt(m, x - 1, y)?.look === "counter", right = tileAt(m, x + 1, y)?.look === "counter";
+      things.push({ y: y + 0.95, draw: (c, ox, oy) => drawCounter(c, t.color ?? "#6b4a33", x * T - ox, y * T - oy, left, right) });
+    } else if (t.look === "brazier") {
+      things.push({ y: y + 0.85, draw: (c, ox, oy, tm) => drawBrazier(c, t.color ?? "#8a6a4a", x * T - ox + T / 2, y * T - oy + T - 4, x, y, tm) });
     } else if (t.look === "tree" && !seen.has(`${x},${y}`)) {
       const ch = m.tiles[y][x];
       if (m.tiles[y][x + 1] === ch && m.tiles[y + 1]?.[x] === ch && m.tiles[y + 1]?.[x + 1] === ch && !seen.has(`${x + 1},${y}`)) {
@@ -410,6 +488,109 @@ function drawBuilding(c: CanvasRenderingContext2D, theme: Theme, base: string, x
     ellipse(c, lx, ly + 3, 9, 9, "rgba(255,190,90,0.18)");
     c.fillStyle = "#ffcf6a"; c.fillRect(lx - 2, ly, 4, 5);
   }
+}
+
+/**
+ * A Hearthspring from outside: a domed bathhouse of warm stone over a hot spring, steam rising from
+ * vents, an ember crystal on the spire, and light spilling from its arched door. `doorCol` is the
+ * door's column within the building, in tiles (0.5 = the middle of the first column).
+ */
+function drawSanctuary(c: CanvasRenderingContext2D, base: string, x: number, y: number, w: number, h: number, doorCol: number, tm: number) {
+  const stone = mix(hexOf(shade(base, 0.35)), "#f3e2c2", 0.35), dark = shade(base, -0.35);
+  const baseY = y + h, faceTop = y + h * 0.3;
+  ellipse(c, x + w / 2, baseY + 1, w / 2 + 8, 7, "rgba(0,0,0,0.28)");
+  // plinth
+  c.fillStyle = shade(base, -0.2); c.fillRect(x - 2, baseY - 6, w + 4, 6);
+  c.fillStyle = shade(base, 0.15); c.fillRect(x - 2, baseY - 6, w + 4, 1.5);
+  // walls, softly rounded at the corners
+  const wg = c.createLinearGradient(0, faceTop, 0, baseY - 6);
+  wg.addColorStop(0, stone); wg.addColorStop(1, shade(hexOf(stone), -0.18));
+  c.fillStyle = wg; rr(c, x + 1, faceTop, w - 2, baseY - 6 - faceTop, 6); c.fill();
+  c.fillStyle = dark; for (let r = faceTop + 9; r < baseY - 8; r += 9) c.fillRect(x + 3, r, w - 6, 0.7);
+  // arched windows glowing with the spring's light
+  const doorX = x + doorCol * T;
+  for (let wx = x + T / 2; wx < x + w - 4; wx += T) {
+    if (Math.abs(wx - doorX) < T * 0.6) continue;
+    const glow = 0.7 + 0.3 * Math.sin(tm * 1.1 + wx * 0.1);
+    c.fillStyle = dark; rr(c, wx - 6, faceTop + 8, 12, 16, 6); c.fill();
+    c.fillStyle = `rgba(255,${190 + Math.round(40 * glow)},120,${0.9 * glow})`; rr(c, wx - 4.5, faceTop + 9.5, 9, 13, 4.5); c.fill();
+    c.fillStyle = dark; c.fillRect(wx - 0.5, faceTop + 10, 1, 12);
+  }
+  // the door: an arch with warm light spilling onto the steps
+  c.fillStyle = shade(base, -0.5); rr(c, doorX - 10, faceTop + 4, 20, baseY - faceTop - 4, 10); c.fill();
+  const lg = c.createLinearGradient(0, faceTop + 6, 0, baseY);
+  lg.addColorStop(0, "#ffd890"); lg.addColorStop(1, "#ff9a48");
+  c.fillStyle = lg; rr(c, doorX - 7.5, faceTop + 7, 15, baseY - faceTop - 7, 7.5); c.fill();
+  const pulse = 0.18 + 0.06 * Math.sin(tm * 2);
+  ellipse(c, doorX, baseY + 4, 16, 6, `rgba(255,190,110,${pulse})`);
+  c.fillStyle = shade(base, 0.25); c.fillRect(doorX - 12, baseY - 2, 24, 2); // the step
+  // a banner with the flame mark beside the door
+  const bx = doorX + 13;
+  if (bx + 6 < x + w) {
+    c.fillStyle = "#9a3a2a"; c.fillRect(bx, faceTop + 6, 7, 16);
+    c.beginPath(); c.moveTo(bx, faceTop + 22); c.lineTo(bx + 3.5, faceTop + 19); c.lineTo(bx + 7, faceTop + 22); c.fill();
+    c.fillStyle = "#ffcf6a"; c.beginPath(); c.moveTo(bx + 3.5, faceTop + 9); c.quadraticCurveTo(bx + 6, faceTop + 14, bx + 3.5, faceTop + 17); c.quadraticCurveTo(bx + 1, faceTop + 14, bx + 3.5, faceTop + 9); c.fill();
+  }
+  // the dome
+  const domeR = w * 0.42, domeCy = faceTop + 2;
+  const dg = c.createLinearGradient(0, domeCy - domeR * 0.75, 0, domeCy);
+  dg.addColorStop(0, "#7fc4b0"); dg.addColorStop(1, "#3f7f74");
+  c.fillStyle = dg; c.beginPath(); c.ellipse(x + w / 2, domeCy, domeR, domeR * 0.75, 0, Math.PI, 0); c.fill();
+  c.strokeStyle = "rgba(20,60,55,0.5)"; c.lineWidth = 1;
+  for (let k = 1; k < 6; k++) { const a = Math.PI + (k / 6) * Math.PI; c.beginPath(); c.moveTo(x + w / 2, domeCy - domeR * 0.75); c.quadraticCurveTo(x + w / 2 + Math.cos(a) * domeR * 0.7, domeCy - domeR * 0.45, x + w / 2 + Math.cos(a) * domeR, domeCy); c.stroke(); }
+  c.fillStyle = "rgba(255,255,255,0.25)"; c.beginPath(); c.ellipse(x + w / 2 - domeR * 0.35, domeCy - domeR * 0.45, domeR * 0.22, domeR * 0.12, -0.4, 0, Math.PI * 2); c.fill();
+  // cornice where the dome meets the walls
+  c.fillStyle = shade(base, -0.1); c.fillRect(x - 3, domeCy - 1, w + 6, 4);
+  c.fillStyle = shade(base, 0.3); c.fillRect(x - 3, domeCy - 1, w + 6, 1);
+  // spire and ember crystal
+  const sx = x + w / 2, sTop = domeCy - domeR * 0.75;
+  c.fillStyle = "#5a4a3a"; c.fillRect(sx - 1.5, sTop - 10, 3, 11);
+  const p = 0.5 + 0.5 * Math.sin(tm * 2.3);
+  ellipse(c, sx, sTop - 16, 14 + p * 4, 14 + p * 4, `rgba(255,170,80,${0.12 + 0.1 * p})`);
+  c.fillStyle = "#ff9a3a"; c.beginPath(); c.moveTo(sx, sTop - 24); c.lineTo(sx + 5, sTop - 16); c.lineTo(sx, sTop - 9); c.lineTo(sx - 5, sTop - 16); c.closePath(); c.fill();
+  c.fillStyle = "#ffe6a0"; c.beginPath(); c.moveTo(sx, sTop - 22); c.lineTo(sx + 2, sTop - 16); c.lineTo(sx, sTop - 12); c.closePath(); c.fill();
+  // steam from vents on either side of the dome
+  for (const vx of [x + 6, x + w - 6]) {
+    c.fillStyle = shade(base, -0.3); c.fillRect(vx - 3, domeCy - 5, 6, 5);
+    for (let i = 0; i < 3; i++) {
+      const u = (tm * 0.3 + i / 3 + vx * 0.01) % 1;
+      ellipse(c, vx + Math.sin(u * 6 + i) * 4, domeCy - 8 - u * 28, 3 + u * 6, 2.5 + u * 5, `rgba(245,245,250,${0.38 * (1 - u)})`);
+    }
+  }
+}
+
+/** A long desk of dark wood with a brass rail; neighbours join into one counter. */
+function drawCounter(c: CanvasRenderingContext2D, base: string, px: number, py: number, left: boolean, right: boolean) {
+  const topY = py + 6, frontY = py + 16;
+  ellipse(c, px + T / 2, py + T, 18, 3, "rgba(0,0,0,0.25)");
+  c.fillStyle = shade(base, -0.25); c.fillRect(px + (left ? 0 : 2), frontY, T - (left ? 0 : 2) - (right ? 0 : 2), py + T - 1 - frontY);
+  c.fillStyle = shade(base, -0.45);
+  c.fillRect(px + T / 2 - 0.5, frontY + 2, 1, py + T - frontY - 4); // panel seams
+  c.fillStyle = shade(base, 0.15); c.fillRect(px + (left ? 0 : 1), topY, T - (left ? 0 : 1) - (right ? 0 : 1), frontY - topY);
+  c.fillStyle = shade(base, 0.35); c.fillRect(px + (left ? 0 : 1), topY, T - (left ? 0 : 1) - (right ? 0 : 1), 1.2);
+  c.fillStyle = "#d9b25a"; c.fillRect(px + (left ? 0 : 2), frontY + 1, T - (left ? 0 : 2) - (right ? 0 : 2), 1.2); // brass rail
+}
+
+/** A stone bowl on a pedestal holding a fire that never goes out. */
+function drawBrazier(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, x: number, y: number, tm: number) {
+  ellipse(c, cx, gy, 11, 3.5, "rgba(0,0,0,0.3)");
+  c.save(); c.globalCompositeOperation = "lighter";
+  const f = 0.8 + 0.2 * Math.sin(tm * 9 + x * 3) * Math.sin(tm * 5.3 + y);
+  const g = c.createRadialGradient(cx, gy - 20, 2, cx, gy - 20, 46);
+  g.addColorStop(0, `rgba(255,170,80,${0.35 * f})`); g.addColorStop(1, "rgba(255,120,40,0)");
+  c.fillStyle = g; c.fillRect(cx - 46, gy - 66, 92, 92);
+  c.restore();
+  c.fillStyle = shade(base, -0.2); c.fillRect(cx - 3, gy - 14, 6, 14);
+  c.fillStyle = shade(base, -0.4); c.fillRect(cx - 6, gy - 3, 12, 3);
+  c.fillStyle = shade(base, 0.1); c.beginPath(); c.ellipse(cx, gy - 15, 9, 4, 0, 0, Math.PI); c.fill();
+  c.fillStyle = shade(base, -0.35); c.beginPath(); c.ellipse(cx, gy - 15, 9, 2.5, 0, 0, Math.PI * 2); c.fill();
+  // flames: three tongues that flicker at their own pace
+  for (let i = 0; i < 3; i++) {
+    const hgt = 10 + 4 * Math.sin(tm * (7 + i * 2.3) + x + i), fx = cx - 4 + i * 4;
+    c.fillStyle = i === 1 ? "#ffb347" : "#ff7a2a";
+    c.beginPath(); c.moveTo(fx - 3, gy - 15); c.quadraticCurveTo(fx - 2, gy - 15 - hgt * 0.6, fx + Math.sin(tm * 6 + i) * 1.5, gy - 15 - hgt); c.quadraticCurveTo(fx + 2, gy - 15 - hgt * 0.6, fx + 3, gy - 15); c.fill();
+  }
+  c.fillStyle = "#fff0b0"; c.beginPath(); c.ellipse(cx, gy - 18, 2.5, 4 + Math.sin(tm * 8) * 1, 0, 0, Math.PI * 2); c.fill();
 }
 
 function drawTree(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, x: number, y: number, tm: number, k = 1) {
@@ -650,7 +831,23 @@ export class OverworldRenderer {
       c.globalAlpha = 0.45 + 0.35 * ph; c.fillRect(lx, ly, 8, 1.4); c.fillRect(lx + 2, ly - 1.2, 4, 1.2);
     }
     c.globalAlpha = 1;
-    const isW = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === "water";
+    const isW = (dx: number, dy: number) => isWaterLook(tileAt(m, x + dx, y + dy));
+    if (tileAt(m, x, y)?.look === "spring") {
+      // warm light from below, and steam curling up off the surface
+      const glow = 0.14 + 0.06 * Math.sin(t * 1.7 + x + y * 2);
+      c.save(); c.globalCompositeOperation = "lighter";
+      c.fillStyle = `rgba(90,200,190,${glow})`; c.fillRect(sx, sy, T, T);
+      c.restore();
+      // steam: thin curls that rise, widen and fade
+      c.lineWidth = 1.6; c.lineCap = "round";
+      for (let i = 0; i < 2; i++) {
+        const u = (t * 0.22 + rnd(x, y, 500 + i)) % 1, bx = sx + 6 + rnd(x, y, 510 + i) * 20;
+        c.strokeStyle = `rgba(250,252,255,${0.3 * Math.sin(u * Math.PI)})`;
+        c.beginPath();
+        for (let k = 0; k <= 6; k++) { const yy = sy + 20 - u * 26 - k * 2.5, xx = bx + Math.sin(k * 0.9 + t * 2 + i) * (1.5 + u * 3); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+        c.stroke();
+      }
+    }
     // a soft ripple along the far bank
     if (!isW(0, -1)) {
       c.strokeStyle = `rgba(235,248,255,${0.22 + 0.12 * Math.sin(t * 2 + x)})`; c.lineWidth = 1;
@@ -700,6 +897,11 @@ export class OverworldRenderer {
       const g = c.createLinearGradient(0, 0, 0, vh);
       g.addColorStop(0, "rgba(200,205,215,0.18)"); g.addColorStop(0.4, "rgba(200,205,215,0)");
       c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+    } else if (theme === "sanctuary") {
+      // warm amber light, brightest at the top of the hall where the braziers burn
+      const g = c.createLinearGradient(0, 0, 0, vh);
+      g.addColorStop(0, "rgba(255,170,90,0.16)"); g.addColorStop(1, "rgba(120,60,40,0.10)");
+      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
     } else if (theme === "forest" || theme === "shrine") {
       c.save(); c.globalCompositeOperation = "lighter";
       for (let i = 0; i < 4; i++) {
@@ -734,6 +936,7 @@ export class OverworldRenderer {
       const a = Math.sin((p.life / p.max) * Math.PI);
       if (theme === "forest") { c.fillStyle = `rgba(214,170,70,${0.8 * a})`; c.save(); c.translate(p.x, p.y); c.rotate(t * 2 + p.max); c.fillRect(-2, -1, 4, 2); c.restore(); }
       else if (theme === "industrial") ellipse(c, p.x, p.y, 3 + p.size * 3, 2 + p.size * 2, `rgba(220,225,235,${0.16 * a})`);
+      else if (theme === "sanctuary") { ellipse(c, p.x, p.y, p.size * 2.2, p.size * 2.2, `rgba(255,140,60,${0.2 * a})`); ellipse(c, p.x, p.y, p.size * 0.6, p.size * 0.6, `rgba(255,220,150,${0.95 * a})`); }
       else if (theme === "shrine" || theme === "field") { ellipse(c, p.x, p.y, p.size * 3, p.size * 3, `rgba(190,255,170,${0.18 * a})`); ellipse(c, p.x, p.y, p.size * 0.8, p.size * 0.8, `rgba(235,255,210,${0.9 * a})`); }
       else ellipse(c, p.x, p.y, p.size * 0.7, p.size * 0.7, `rgba(255,230,190,${0.5 * a})`);
     }

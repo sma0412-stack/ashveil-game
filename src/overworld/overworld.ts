@@ -323,12 +323,14 @@ export class Overworld {
   facingNpc(): NpcDef | null {
     const pos = this.state.d.position;
     const fx = Math.cos(this.heading), fy = Math.sin(this.heading);
+    // across a counter (a healer's or shop desk) the reach grows by one tile
+    const reach = REACH + NPC_HALF + (this.tileAt(pos.x + fx * (PLAYER_HALF + 0.5), pos.y + fy * (PLAYER_HALF + 0.5))?.counter ? 1 : 0);
     let best: NpcDef | null = null, bestD = Infinity;
     for (const n of this.visibleNpcs()) {
       const dx = n.x + 0.5 - pos.x, dy = n.y + 0.5 - pos.y;
       const ahead = dx * fx + dy * fy;              // distance along the facing direction
       const side = Math.abs(dx * fy - dy * fx);     // distance off that line
-      if (ahead <= 0 || ahead > REACH + NPC_HALF || side > NPC_HALF + PLAYER_HALF) continue;
+      if (ahead <= 0 || ahead > reach || side > NPC_HALF + PLAYER_HALF) continue;
       const d = Math.hypot(dx, dy);
       if (d < bestD) { best = n; bestD = d; }
     }

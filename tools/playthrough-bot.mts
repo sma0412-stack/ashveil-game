@@ -144,6 +144,8 @@ function path(goal: (x: number, y: number) => boolean): [number, number][] | nul
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy, nk = `${nx},${ny}`;
       if (prev.has(nk) || !walkable(nx, ny)) continue;
+      // don't stroll through doors and exits on the way somewhere else
+      if (!goal(nx, ny) && map().warps.some((w) => nx >= w.x && nx < w.x + (w.w ?? 1) && ny >= w.y && ny < w.y + (w.h ?? 1))) continue;
       prev.set(nk, `${x},${y}`);
       q.push([nx, ny]);
     }
@@ -189,7 +191,10 @@ function walkPath(goal: (x: number, y: number) => boolean, what: string): boolea
 function talk(npcId: string, choices: number[] = []) {
   const n = ow.visibleNpcs().find((x) => x.id === npcId);
   if (!n) { problems.push(`${npcId} is not visible on ${map().id}`); return false; }
-  const adj = (x: number, y: number) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1;
+  const counterAt = (x: number, y: number) => !!map().legend[map().tiles[y]?.[x] ?? ""]?.counter;
+  // next to the NPC, or straight across a counter from it
+  const adj = (x: number, y: number) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1 ||
+    (Math.abs(x - n.x) + Math.abs(y - n.y) === 2 && (x === n.x || y === n.y) && counterAt((x + n.x) / 2, (y + n.y) / 2));
   if (!walkPath(adj, npcId)) return false;
   const p = state.d.position;
   const dx = n.x + 0.5 - p.x, dy = n.y + 0.5 - p.y;
@@ -203,53 +208,75 @@ function talk(npcId: string, choices: number[] = []) {
 function goWarp(toMap: string) {
   const w = map().warps.find((x) => String(x.toMap) === toMap);
   if (!w) { problems.push(`no warp to ${toMap} on ${map().id}`); return false; }
+  const from = String(map().id);
   walkPath((x, y) => x >= w.x && x < w.x + (w.w ?? 1) && y >= w.y && y < w.y + (w.h ?? 1), `warp to ${toMap}`);
+  // knocked out by a wild creature on the way: the caller retries from wherever the player woke
+  if (String(map().id) !== from && String(map().id) !== toMap) { log(`  (interrupted on the way to ${toMap})`); return false; }
   // step into the zone if the path ended on its edge
   for (let i = 0; i < 120 && state.d.position.map !== toMap; i++) {
     const p = state.d.position;
     ow.update(1 / 60, Math.sign(w.x + (w.w ?? 1) / 2 - p.x), Math.sign(w.y + (w.h ?? 1) / 2 - p.y), false);
   }
-  if (state.d.position.map !== toMap) { problems.push(`warp to ${toMap} did not happen (switches?)`); return false; }
+  if (state.d.position.map !== toMap) { problems.push(`warp to ${toMap} did not happen (switches?) from ${map().id} ${state.d.position.x.toFixed(1)},${state.d.position.y.toFixed(1)}`); return false; }
   log(`== ${toMap}`);
   return true;
 }
 function walkTo(tx: number, ty: number) { return walkPath((x, y) => x === tx && y === ty, `${tx},${ty}`); }
-function healIfHurt(healer: string | null) {
+/** A Hearthspring: the interior map and the map its door is on. */
+type Healer = { spring: string; outside: string; grindVia?: string };
+/** Walks into the Hearthspring, rests, and walks back to the map it started on. */
+function heal(h: Healer) {
+  const home = String(map().id);
+  if (home !== h.outside && home !== h.spring) goWarp(h.outside);
+  if (String(map().id) !== h.spring) goWarp(h.spring);
+  talk("spring-keeper");
+  goWarp(h.outside);
+  if (String(map().id) !== home && home !== h.spring) goWarp(home);
+}
+/** After a whiteout the player wakes inside the Hearthspring: walk back out. */
+function leaveSpring(h: Healer | null) { if (h && String(map().id) === h.spring) goWarp(h.outside); }
+function healIfHurt(healer: Healer | null) {
   const low = state.d.party.some((c) => c.hp < calcStats(data, c).hp * 0.7);
-  if (low && healer && ow.visibleNpcs().some((n) => n.id === healer)) talk(healer);
+  if (low && healer) heal(healer);
 }
 /** Walks back and forth in the map's grass for a number of encounters. */
-function grind(encounters: number, healer: string | null) {
+function grind(encounters: number, healer: Healer | null) {
   const grass: [number, number][] = [];
   map().tiles.forEach((row, y) => [...row].forEach((ch, x) => { if (map().legend[ch]?.grass && walkable(x, y)) grass.push([x, y]); }));
   if (!grass.length) return;
   const before = report.length;
   let n = 0;
   const where = String(map().id);
-  for (let i = 0; i < 400 && n < encounters && state.d.position.map === where; i++) {
+  for (let i = 0; i < 400 && n < encounters; i++) {
+    leaveSpring(healer);
+    if (String(map().id) !== where) break;
     const [gx, gy] = grass[Math.floor(rng.next() * grass.length)];
     const lenBefore = rng.next(); void lenBefore;
     const hp = state.d.party.map((c) => c.hp).join();
     walkTo(gx, gy);
     if (state.d.party.map((c) => c.hp).join() !== hp) n++;
-    if (state.d.party.every((c) => c.hp < calcStats(data, c).hp * 0.4)) { if (healer) talk(healer); }
+    if (state.d.party.every((c) => c.hp < calcStats(data, c).hp * 0.4)) { if (healer) { heal(healer); if (String(map().id) !== where) break; } }
   }
-  report.splice(before, 0, `  grinded ${n} encounters on ${map().id}: ${partyStr()}`);
+  report.splice(before, 0, `  grinded ${n} encounters on ${where}: ${partyStr()}`);
 }
 /** Talk to a battle NPC; on a loss, grind and retry. */
-function beat(npcId: string, sw: string, grindMap: { healer: string | null; grindVia?: string }, choices: number[] = []) {
+function beat(npcId: string, sw: string, grindMap: Healer, choices: number[] = []) {
   for (let tries = 0; tries < 6 && !state.getSwitch(sw); tries++) {
-    healIfHurt(grindMap.healer);
+    healIfHurt(grindMap);
+    leaveSpring(grindMap);
+    const npcMap = [...data.maps.values()].find((m) => m.npcs.some((x) => x.id === npcId));
+    if (npcMap && String(map().id) !== String(npcMap.id)) goWarp(String(npcMap.id));
     talk(npcId, choices);
     if (state.getSwitch(sw)) return true;
     report.push(`  retry ${npcId} after grinding`);
+    leaveSpring(grindMap); // a loss wakes the player in the Hearthspring
     if (grindMap.grindVia) {
-      const home = String(map().id);
-      if (state.d.position.map !== home) ow.warpTo(home, 1, 1);
-      goWarp(grindMap.grindVia); grind(8, null);
-      if (state.d.position.map !== home) goWarp(home);
-      if (grindMap.healer) talk(grindMap.healer);
-    } else grind(6, grindMap.healer);
+      const home = npcMap ? String(npcMap.id) : String(map().id);
+      if (String(map().id) !== grindMap.grindVia) goWarp(grindMap.grindVia);
+      grind(8, grindMap);
+      for (let i = 0; i < 3 && String(map().id) !== home; i++) { leaveSpring(grindMap); if (String(map().id) !== home) goWarp(home); }
+      heal(grindMap);
+    } else grind(6, grindMap);
   }
   if (!state.getSwitch(sw)) problems.push(`could not beat ${npcId} after 6 tries`);
   return state.getSwitch(sw);
@@ -258,37 +285,38 @@ function beat(npcId: string, sw: string, grindMap: { healer: string | null; grin
 // ------------------------------------------------------------------ the route
 const step = (name: string, fn: () => unknown) => { report.push(`-- ${name}`); fn(); };
 ow.warpTo(String(data.world.startMap), Math.floor(data.world.startX), Math.floor(data.world.startY));
-const UL = { healer: "volunteer" }, HF = { healer: "healer" }, VC = { healer: "hall-healer", grindVia: "verdant-hollow" };
+const UL: Healer = { spring: "underlevels-spring", outside: "underlevels" }, HF: Healer = { spring: "hearthfall-spring", outside: "hearthfall", grindVia: "underlevels" },
+  VC: Healer = { spring: "verdant-spring", outside: "verdant-hollow", grindVia: "verdant-hollow" };
 step("Chapter 1: Underlevels", () => {
   talk("nest-box", [STARTER]);
   report.push(`  starter: ${partyStr()}`);
-  talk("volunteer");
+  heal(UL);
   beat("corwin", "ch1-beat-corwin", UL);
-  grind(4, "volunteer");
-  talk("volunteer");
+  grind(4, UL);
+  heal(UL);
   beat("distorted", "ch1-distorted-faced", UL);
   talk("iolanthe");
-  talk("volunteer");
+  heal(UL);
   goWarp("hearthfall");
 });
 step("Chapter 2: Hearthfall", () => {
   talk("concord-rep");
   talk("choir-rep");
   talk("quartermaster");
-  talk("healer");
+  heal(HF);
   beat("nessa", "ch2-met-nessa", HF);
-  talk("healer");
+  heal(HF);
   goWarp("wellspring-outer");
 });
 step("Wellspring outer terminal", () => {
   for (let tries = 0; tries < 6 && !state.getSwitch("beat-drillers"); tries++) {
-    if (state.d.position.map !== "wellspring-outer") { talk("healer"); goWarp("wellspring-outer"); }
+    if (state.d.position.map !== "wellspring-outer") { heal(HF); goWarp("wellspring-outer"); }
     walkTo(13, 7); walkTo(14, 6);
     if (!state.getSwitch("beat-drillers")) { report.push("  lost at the checkpoint, retrying"); if (state.d.position.map === "hearthfall") grind(0, null); }
   }
   if (!state.getSwitch("beat-drillers")) problems.push("could not get past the drillers checkpoint");
   // heal before heading on, as a player would: the checkpoint fights leave the party hurt
-  if (state.d.party.some((c) => c.hp < calcStats(data, c).hp)) { goWarp("hearthfall"); talk("healer"); goWarp("wellspring-outer"); }
+  if (state.d.party.some((c) => c.hp < calcStats(data, c).hp)) heal(HF);
   walkTo(11, 1);
   goWarp("verdant-hollow");
 });
@@ -296,11 +324,11 @@ step("Chapter 3: Verdant Hollow", () => {
   for (const b of ["bloom-1", "bloom-2", "bloom-3"]) talk(b);
   goWarp("verdant-confluence");
   walkTo(1, 9);
-  talk("hall-healer");
+  heal(VC);
   beat("acolyte-1", "beat-acolyte-1", VC);
-  talk("hall-healer");
+  heal(VC);
   beat("acolyte-2", "beat-acolyte-2", VC);
-  talk("hall-healer");
+  heal(VC);
   beat("keeper", "beat-verdant-keeper", VC);
 });
 

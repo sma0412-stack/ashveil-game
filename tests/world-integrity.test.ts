@@ -145,7 +145,9 @@ describe("warps, NPCs and triggers", () => {
         q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
       }
       for (const wp of m.warps) if (!zoneTiles(wp).some(([x, y]) => seen.has(`${x},${y}`))) bad.push(`${m.id}: warp to ${wp.toMap} unreachable`);
-      for (const n of m.npcs) if (![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => seen.has(`${n.x + dx},${n.y + dy}`))) bad.push(`${m.id}/${n.id}: can't be reached`);
+      // next to the NPC, or across a counter from it
+      const across = (n: { x: number; y: number }, dx: number, dy: number) => tileAt(m, n.x + dx, n.y + dy)?.counter && seen.has(`${n.x + 2 * dx},${n.y + 2 * dy}`);
+      for (const n of m.npcs) if (![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => seen.has(`${n.x + dx},${n.y + dy}`) || across(n, dx, dy))) bad.push(`${m.id}/${n.id}: can't be reached`);
     }
     expect(bad).toEqual([]);
   });

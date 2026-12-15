@@ -1078,7 +1078,9 @@ export interface TileDef {
   solid?: boolean;
   grass?: boolean;
   color?: string;
-  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss";
+  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss" | "sanctuary" | "counter" | "spring" | "brazier";
+  /** A counter: the player can talk to an NPC standing on the far side of it (a shop or healer desk). */
+  counter?: boolean;
   /** The tile is a way out (a warp stands on it). */
   exit?: "door" | "stairs" | "ladder" | "lift" | "path";
 }
@@ -1098,7 +1100,8 @@ export interface MapDef {
   triggers?: TriggerDef[];
   /** Field effect (terrains id) active in every battle started on this map. */
   battleTerrain?: Id;
-  /** Look of the battle backdrop on this map: field, forest, cave, town, industrial or shrine (src/ui/battleScene.ts). */
+  /** Look of the battle backdrop on this map: field, forest, cave, town, industrial or shrine (src/ui/battleScene.ts).
+   * Also the overworld theme; "sanctuary" is the Hearthspring interior (src/render/overworld.ts). */
   battleBackdrop?: string;
   puzzles?: Record<string, { initial: string }>;
 }

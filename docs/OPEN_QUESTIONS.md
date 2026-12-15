@@ -28,3 +28,8 @@ what the game does right now.
    transferred; check against a mainline game and change `useFieldMove` in `src/main.ts` if so.
 10. **Field moves and badges.** Fly, Teleport and the healing moves work from the party menu with
    no badge or story requirement. Add a requirement in `progression.json` if wanted.
+11. **Healing halls.** Healers now live inside "Hearthsprings" (domed bathhouses over a hot spring,
+   my invention for the Pokemon Centre role) in the Underlevels, Hearthfall and Verdant Hollow.
+   The old open-air healers are gone, including the Gardener inside the Verdant Confluence, so the
+   player now walks back through the vine maze to rest before the Keeper. Put a healer back in
+   the Confluence if that walk feels like a chore. Wellspring Outer Terminal has no Hearthspring.

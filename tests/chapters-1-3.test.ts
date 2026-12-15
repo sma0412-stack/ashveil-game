@@ -176,8 +176,18 @@ describe("Chapters 1-3 story flow", async () => {
     expect(state.levelCap(data)).toBe(22);
   });
 
-  it("losing sends you to the last place you healed", () => {
-    talk("hall-healer");
-    expect(state.d.respawn?.map).toBe("verdant-confluence");
+  it("the Hearthspring's door leads in, resting there heals, and losing sends you back to it", () => {
+    ow.warpTo("verdant-hollow", 28, 14);
+    expect(walkTo(28, 13)).toEqual({ kind: "warped", map: "verdant-spring" });
+    state.d.party[0].hp = 1;
+    talk("spring-keeper", [0]);
+    expect(state.d.party[0].hp).toBeGreaterThan(1);
+    expect(state.d.respawn?.map).toBe("verdant-spring");
+    // "Not now" heals nothing
+    state.d.party[0].hp = 1;
+    talk("spring-keeper", [1]);
+    expect(state.d.party[0].hp).toBe(1);
+    // and the door at the bottom of the hall leads back out
+    expect(walkTo(7, 9)).toEqual({ kind: "warped", map: "verdant-hollow" });
   });
 });

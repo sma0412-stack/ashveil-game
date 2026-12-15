@@ -16,8 +16,8 @@
       "battleBackdrop": "cave",
       "tiles": [
         "##############################",
-        "#HHH....HHH....HHH......##LL##",
-        "#HHH....HHH....HHH......##..##",
+        "#HHH...SSSSS...HHH......##LL##",
+        "#HHH...SSDSS...HHH......##..##",
         "#...........................##",
         "#............................#",
         "#...~~~~.........xxx.........#",
@@ -65,6 +65,15 @@
         "L": {
           "color": "#b8a25a",
           "exit": "lift"
+        },
+        "S": {
+          "solid": true,
+          "color": "#b89470",
+          "look": "sanctuary"
+        },
+        "D": {
+          "color": "#7d7268",
+          "exit": "door"
         }
       },
       "warps": [
@@ -78,6 +87,13 @@
           "requires": {
             "switch": "ch1-named-pilgrim"
           }
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "toMap": "underlevels-spring",
+          "toX": 7,
+          "toY": 8
         }
       ],
       "triggers": [
@@ -422,25 +438,6 @@
           }
         },
         {
-          "id": "volunteer",
-          "name": "Clinic volunteer",
-          "x": 12,
-          "y": 3,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "You look worn out. Let me see to your creatures."
-            },
-            {
-              "cmd": "heal"
-            },
-            {
-              "cmd": "say",
-              "text": "All better. Mind the tunnels."
-            }
-          ]
-        },
-        {
           "id": "tunnel-kid",
           "name": "Tunnel kid",
           "x": 9,
@@ -650,6 +647,125 @@
       }
     },
     {
+      "id": "underlevels-spring",
+      "name": "Underlevels Hearthspring",
+      "battleBackdrop": "sanctuary",
+      "tiles": [
+        "###############",
+        "###############",
+        "#f...........f#",
+        "#ccccccccccccc#",
+        "#.............#",
+        "#..~~~...~~~..#",
+        "#..~~~...~~~..#",
+        "#.............#",
+        "#f...........f#",
+        "#######D#######"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#4a362c",
+          "look": "wall"
+        },
+        ".": {
+          "color": "#9a7a5e"
+        },
+        "c": {
+          "solid": true,
+          "color": "#6b4a33",
+          "look": "counter",
+          "counter": true
+        },
+        "~": {
+          "solid": true,
+          "color": "#3f9a92",
+          "look": "spring"
+        },
+        "f": {
+          "solid": true,
+          "color": "#8a6a4a",
+          "look": "brazier"
+        },
+        "D": {
+          "color": "#9a7a5e",
+          "exit": "door"
+        }
+      },
+      "warps": [
+        {
+          "x": 7,
+          "y": 9,
+          "toMap": "underlevels",
+          "toX": 9,
+          "toY": 3
+        }
+      ],
+      "npcs": [
+        {
+          "id": "spring-keeper",
+          "name": "Hearthkeeper Maren",
+          "x": 7,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-hearthspring",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Maren",
+                  "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-hearthspring",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "cmd": "choice",
+              "text": "Shall I let your creatures rest in the spring?",
+              "options": [
+                {
+                  "label": "Rest",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Maren",
+                      "text": "Into the warm water with them, then."
+                    },
+                    {
+                      "cmd": "heal"
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Maren",
+                      "text": "There. Rested and whole. If you fall out there, it's here the mountain will carry you back to."
+                    }
+                  ]
+                },
+                {
+                  "label": "Not now",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Maren",
+                      "text": "The water will keep. Walk warm."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hearthfall",
       "name": "Hearthfall",
       "battleBackdrop": "town",
@@ -665,8 +781,8 @@
         "#..........~~~~~~............#",
         "#............................#",
         "#............................#",
-        "#...HHHH............HHHH.....#",
-        "#...HHHH............HHHH.....#",
+        "#...SSSSS...........HHHH.....#",
+        "#...SSDSS...........HHHH.....#",
         "#............................#",
         "#............................#",
         "#..........................EE#",
@@ -699,6 +815,15 @@
         "E": {
           "color": "#d7c49a",
           "exit": "path"
+        },
+        "S": {
+          "solid": true,
+          "color": "#b89470",
+          "look": "sanctuary"
+        },
+        "D": {
+          "color": "#b39a7c",
+          "exit": "door"
         }
       },
       "warps": [
@@ -721,6 +846,13 @@
           "requires": {
             "switch": "ch2-met-nessa"
           }
+        },
+        {
+          "x": 6,
+          "y": 12,
+          "toMap": "hearthfall-spring",
+          "toX": 7,
+          "toY": 8
         }
       ],
       "triggers": [
@@ -973,25 +1105,6 @@
           "visibleIf": {
             "switch": "ch2-met-factions"
           }
-        },
-        {
-          "id": "healer",
-          "name": "Hearthfall clinic",
-          "x": 7,
-          "y": 8,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Let me patch your creatures up."
-            },
-            {
-              "cmd": "heal"
-            },
-            {
-              "cmd": "say",
-              "text": "They're ready to go."
-            }
-          ]
         },
         {
           "id": "quartermaster",
@@ -1269,6 +1382,125 @@
               "cmd": "say",
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hearthfall-spring",
+      "name": "Hearthfall Hearthspring",
+      "battleBackdrop": "sanctuary",
+      "tiles": [
+        "###############",
+        "###############",
+        "#f...........f#",
+        "#ccccccccccccc#",
+        "#.............#",
+        "#..~~~...~~~..#",
+        "#..~~~...~~~..#",
+        "#.............#",
+        "#f...........f#",
+        "#######D#######"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#4a362c",
+          "look": "wall"
+        },
+        ".": {
+          "color": "#9a7a5e"
+        },
+        "c": {
+          "solid": true,
+          "color": "#6b4a33",
+          "look": "counter",
+          "counter": true
+        },
+        "~": {
+          "solid": true,
+          "color": "#3f9a92",
+          "look": "spring"
+        },
+        "f": {
+          "solid": true,
+          "color": "#8a6a4a",
+          "look": "brazier"
+        },
+        "D": {
+          "color": "#9a7a5e",
+          "exit": "door"
+        }
+      },
+      "warps": [
+        {
+          "x": 7,
+          "y": 9,
+          "toMap": "hearthfall",
+          "toX": 6,
+          "toY": 13
+        }
+      ],
+      "npcs": [
+        {
+          "id": "spring-keeper",
+          "name": "Hearthkeeper Ottilie",
+          "x": 7,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-hearthspring",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Ottilie",
+                  "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-hearthspring",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "cmd": "choice",
+              "text": "Shall I let your creatures rest in the spring?",
+              "options": [
+                {
+                  "label": "Rest",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Ottilie",
+                      "text": "Into the warm water with them, then."
+                    },
+                    {
+                      "cmd": "heal"
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Ottilie",
+                      "text": "There. Rested and whole. If you fall out there, it's here the mountain will carry you back to."
+                    }
+                  ]
+                },
+                {
+                  "label": "Not now",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Ottilie",
+                      "text": "The water will keep. Walk warm."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -1608,8 +1840,8 @@
         "#,,,,,,,,,TT,,,##........#,,,,,#",
         "#,,,,,,,,,TT,,,##........#,,,,,#",
         "#,,,,,,,,,,,,,,##vvvvvv.v#,,,,,#",
-        "#,,,,,,,,,,,,,,##........#,,,,,#",
-        "#,W,,,,,,,,,,,,##........#.....#",
+        "#,,,,,,,,,,,,,,##........#,SSSS#",
+        "#,W,,,,,,,,,,,,##........#.SDSS#",
         "#,,,,,,,,,,,,,,#####..###......#",
         "#..............#...............#",
         "#.........................######",
@@ -1652,6 +1884,15 @@
         "E": {
           "color": "#8fa86a",
           "exit": "path"
+        },
+        "S": {
+          "solid": true,
+          "color": "#b89470",
+          "look": "sanctuary"
+        },
+        "D": {
+          "color": "#6f8f4f",
+          "exit": "door"
         }
       },
       "fastTravelNode": {
@@ -1687,6 +1928,13 @@
           "toMap": "verdant-confluence",
           "toX": 9,
           "toY": 11
+        },
+        {
+          "x": 28,
+          "y": 13,
+          "toMap": "verdant-spring",
+          "toX": 7,
+          "toY": 8
         }
       ],
       "triggers": [
@@ -2123,6 +2371,125 @@
       }
     },
     {
+      "id": "verdant-spring",
+      "name": "Verdant Hearthspring",
+      "battleBackdrop": "sanctuary",
+      "tiles": [
+        "###############",
+        "###############",
+        "#f...........f#",
+        "#ccccccccccccc#",
+        "#.............#",
+        "#..~~~...~~~..#",
+        "#..~~~...~~~..#",
+        "#.............#",
+        "#f...........f#",
+        "#######D#######"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#4a362c",
+          "look": "wall"
+        },
+        ".": {
+          "color": "#9a7a5e"
+        },
+        "c": {
+          "solid": true,
+          "color": "#6b4a33",
+          "look": "counter",
+          "counter": true
+        },
+        "~": {
+          "solid": true,
+          "color": "#3f9a92",
+          "look": "spring"
+        },
+        "f": {
+          "solid": true,
+          "color": "#8a6a4a",
+          "look": "brazier"
+        },
+        "D": {
+          "color": "#9a7a5e",
+          "exit": "door"
+        }
+      },
+      "warps": [
+        {
+          "x": 7,
+          "y": 9,
+          "toMap": "verdant-hollow",
+          "toX": 28,
+          "toY": 14
+        }
+      ],
+      "npcs": [
+        {
+          "id": "spring-keeper",
+          "name": "Hearthkeeper Bram",
+          "x": 7,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-hearthspring",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Bram",
+                  "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-hearthspring",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "cmd": "choice",
+              "text": "Shall I let your creatures rest in the spring?",
+              "options": [
+                {
+                  "label": "Rest",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Bram",
+                      "text": "Into the warm water with them, then."
+                    },
+                    {
+                      "cmd": "heal"
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Bram",
+                      "text": "There. Rested and whole. If you fall out there, it's here the mountain will carry you back to."
+                    }
+                  ]
+                },
+                {
+                  "label": "Not now",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Bram",
+                      "text": "The water will keep. Walk warm."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "verdant-confluence",
       "name": "Verdant Hollow Confluence",
       "battleBackdrop": "shrine",
@@ -2350,21 +2717,6 @@
                   ]
                 }
               ]
-            }
-          ]
-        },
-        {
-          "id": "hall-healer",
-          "name": "Gardener",
-          "x": 3,
-          "y": 6,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Rest a moment."
-            },
-            {
-              "cmd": "heal"
             }
           ]
         },

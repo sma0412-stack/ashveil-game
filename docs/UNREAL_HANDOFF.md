@@ -144,8 +144,10 @@ which looks along +X, shows the map the same way round as the prototype).
 
 Keep NPC, trigger and warp ids identical to the data; the scripts and saved switches refer to them.
 
-Each legend entry can say what a tile is: `look` (wall, house, water, tree, pit, stone, vine, moss)
-tells you which kind of mesh to place, and `exit` (door, stairs, ladder, lift, path) marks tiles
+Each legend entry can say what a tile is: `look` (wall, house, water, tree, pit, stone, vine, moss,
+and for the Hearthspring healing halls sanctuary, counter, spring, brazier) tells you which kind of
+mesh to place, `counter: true` means the player can talk to an NPC standing on the far side of that
+tile (the healer's desk; the 2D prototype adds one tile of reach in `Overworld.facingNpc`), and `exit` (door, stairs, ladder, lift, path) marks tiles
 that a warp stands on. Every warp is on an exit tile and every exit tile leads somewhere (a test
 checks this), so a door mesh goes exactly where the data has a door. Water and walls are always
 solid; put collision on them.
