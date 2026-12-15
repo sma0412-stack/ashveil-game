@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadGameDataFromDir } from "../src/core/nodeReader";
+import { ScriptedRng } from "../src/core/rng";
 import type { MoveDef } from "../src/core/types";
 import { active, battle, FIXTURE_DIR, mon } from "./helpers";
 
@@ -96,6 +97,18 @@ describe("knocking off items", () => {
     expect(power(b, "swipe")).toBe(65);
     b.useMove(me, move());
     expect(foe.item).toBe("rillfin-stone");
+  });
+
+  it("a wild creature caught after losing its item stays without it", async () => {
+    const data = await setup();
+    const b = battle(data, [mon(data, "3", 50, { moves: ["swipe"] })], [mon(data, "2", 50, { moves: ["chill"], item: "regen-moss" })], { wild: true });
+    const foe = active(b, 1);
+    foe.stats.hp = 999; foe.hp = 999;
+    b.useMove(active(b, 0), move());
+    expect(foe.item).toBeNull();
+    b.rng = new ScriptedRng([], 0);
+    b.tryCapture(active(b, 0), "capture-orb");
+    expect(b.captured?.item ?? null).toBeNull();
   });
 });
 

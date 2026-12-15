@@ -1706,6 +1706,7 @@ export class Battle {
     if (target.shields > 0) { this.msg(`${target.name} is shielded and can't be caught yet!`); return; }
     if (this.rng.next() < this.captureChance(target, rate)) {
       this.msg(`Caught! ${target.name.replace("Foe ", "")} joined you.`);
+      target.ref.item = target.item; // a knocked-off or used-up item stays gone
       target.resetOnSwitchOut();
       if (target.boss) this.releaseBoss(target);
       this.captured = target.ref;

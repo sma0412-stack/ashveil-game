@@ -1557,6 +1557,7 @@ void Battle::tryCapture(BattleCreature&, const Id& itemId) {
     std::string n = target->name();
     if (auto p = n.find("Foe "); p != std::string::npos) n.erase(p, 4);
     msg("Caught! " + n + " joined you.");
+    target->ref->item = target->item;  // a knocked-off or used-up item stays gone
     target->resetOnSwitchOut();
     if (target->boss) releaseBoss(*target);
     captured = target->ref;
