@@ -386,6 +386,10 @@ export interface ItemDef {
     resistBerry?: { type: string; anyHit?: boolean };
     /** Each consecutive use of the same move adds `step` to its damage multiplier, up to `max` (Metronome). */
     consecutiveBoost?: { step: number; max: number };
+    /** Consumed: cures a major status as soon as the holder gets it (true = any; Lum Berry style). */
+    curesStatus?: boolean | MajorStatus[];
+    /** Base power multiplier for the holder's moves of one category (Muscle Band, Wise Glasses). */
+    categoryBoost?: { category: "physical" | "special"; multiplier: number };
     /** Consumed: removes one of these volatiles as soon as the holder gets it (Mental Herb). */
     curesVolatiles?: string[];
     /** Consumed: stat stages gained when a foe's switch-in ability lowers the holder's stats (Adrenaline Orb). */

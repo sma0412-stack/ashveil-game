@@ -252,7 +252,7 @@ class Battle {
   bool resistBerryApplies(const BattleCreature& target, const std::string& moveType, double eff) const;
   /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
   int turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const;
-  void setTerrain(const Id& id, std::optional<int> turns);
+  void setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source = nullptr);
   const json* currentPhase() const;
   struct FieldMods {
     std::vector<const json*> typeMultipliers;

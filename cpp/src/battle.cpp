@@ -236,6 +236,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double power = ctx.power;
   const json* tb = get(held, "typeBoost");
   if (tb && str(get(tb, "type")) == ctx.moveType) power = std::max(1.0, modify(power, num(get(tb, "multiplier"), 1)));
+  if (const json* cbo = get(held, "categoryBoost")) if (str(get(cbo, "category")) == move.category) power = std::max(1.0, modify(power, num(get(cbo, "multiplier"), 1)));
   if (auto bps = get(user.hooks(), "basePower"))
     for (auto& bp : *bps) if (condOk(user, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
@@ -653,7 +654,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (!si) return;
   auto turns = optInt(get(si, "turns"));
   if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns, &c);
-  if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns);
+  if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns, &c);
   if (truthy(get(si, "setPseudo"))) {
     const json* ar = get(si, "allowRefresh");
     setPseudo(idOf(*get(si, "setPseudo")), turns, false, ar ? ar->get<bool>() : true);
@@ -737,11 +738,11 @@ void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCrea
   msg(str(get(def, "name")) + " began.");
 }
 
-void Battle::setTerrain(const Id& id, std::optional<int> turns) {
+void Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source) {
   const json* def = data.terrains.find(id);
   if (!def) return;
   int dt = static_cast<int>(num(get(def, "defaultTurns"), 0));
-  terrain = newTerrainState(id, turns ? *turns : (dt ? dt : -1));
+  terrain = newTerrainState(id, turnsFor(id, turns, source, dt ? dt : -1));
   msg(str(get(def, "name")) + " spread across the battlefield.");
   if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
 }
@@ -1434,7 +1435,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       Id tid = idOf(e.at("terrain"));
-      if (terrain && terrain->id == tid) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")));
+      if (terrain && terrain->id == tid) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")), &user);
     } else if (type == "setPseudo") {
       if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns"))); }
     } else if (type == "setSideCondition") {
@@ -1544,6 +1545,12 @@ void Battle::inflictStatus(BattleCreature& t, const std::string& s, const Battle
   if (s == "tox") t.toxicCounter = 0;
   std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : "undefined";
   msg(t.name() + " is " + word + "!");
+  const json* cure = get(heldOf(t), "curesStatus");
+  if (cure && ((cure->is_boolean() && cure->get<bool>()) || (cure->is_array() && jsonHas(cure, s)))) {
+    msg(t.name() + "'s " + itemName(t.item) + " cured its status!");
+    t.item.reset();
+    t.setStatus(std::nullopt);
+  }
 }
 
 bool Battle::effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const {

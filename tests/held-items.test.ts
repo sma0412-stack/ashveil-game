@@ -12,6 +12,9 @@ const ITEMS: ItemDef[] = [
   { id: "tempo-ring", name: "Tempo Ring", category: "held", held: { consecutiveBoost: { step: 0.2, max: 2 } } },
   { id: "calm-herb", name: "Calm Herb", category: "held", held: { curesVolatiles: ["taunt"] } },
   { id: "rush-orb", name: "Rush Orb", category: "held", held: { onIntimidatedStats: { spe: 1 } } },
+  { id: "cure-berry", name: "Cure Berry", category: "held", held: { curesStatus: true } },
+  { id: "burn-berry", name: "Burn Berry", category: "held", held: { curesStatus: ["brn"] } },
+  { id: "strong-band", name: "Strong Band", category: "held", held: { categoryBoost: { category: "physical", multiplier: 1.1 } } },
 ] as ItemDef[];
 const MOVES: Partial<MoveDef>[] = [
   { id: "plain", power: 60 },
@@ -20,6 +23,8 @@ const MOVES: Partial<MoveDef>[] = [
   { id: "veil", category: "status", target: "allySide", onHitEffects: [{ type: "setSideCondition", condition: "barrier-veil" }] },
   { id: "rain-up", category: "status", target: "field", onHitEffects: [{ type: "setWeather", weather: "downpour" }] },
   { id: "jeer", category: "status", onHitEffects: [{ type: "volatile", volatile: "taunt" }] },
+  { id: "zap-wave", category: "status", onHitEffects: [{ type: "status", status: "par" }] },
+  { id: "spark", power: 60, category: "special" },
 ];
 async function setup() {
   const data = await loadGameDataFromDir(FIXTURE_DIR);
@@ -100,5 +105,26 @@ describe("held items", () => {
     expect(active(b, 0).boosts.atk).toBe(-1);
     expect(active(b, 0).boosts.spe).toBe(1);
     expect(active(b, 0).item).toBeNull();
+  });
+  it("Lum Berry style: a new status is cured at once; a listed-status berry only cures that one", async () => {
+    const data = await setup();
+    const b = battle(data, [mon(data, "3", 50, { moves: ["zap-wave"] })], [mon(data, "1", 50, { item: "cure-berry" })]);
+    b.useMove(active(b, 0), move());
+    expect(active(b, 1).status).toBeNull();
+    expect(active(b, 1).item).toBeNull();
+    const b2 = battle(data, [mon(data, "3", 50, { moves: ["zap-wave"] })], [mon(data, "1", 50, { item: "burn-berry" })]);
+    b2.useMove(active(b2, 0), move());
+    expect(active(b2, 1).status).toBe("par");
+    expect(active(b2, 1).item).toBe("burn-berry");
+  });
+  it("category boosts raise only that category's power", async () => {
+    const data = await setup();
+    const b = battle(data, [mon(data, "3", 50)], [mon(data, "1", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    const p0 = b.computeDamage(me, foe, data.getMove("plain"), ctx("Normal", 100)).damage;
+    const s0 = b.computeDamage(me, foe, data.getMove("spark"), ctx("Normal", 100)).damage;
+    me.item = "strong-band";
+    expect(b.computeDamage(me, foe, data.getMove("plain"), ctx("Normal", 100)).damage).toBeGreaterThan(p0);
+    expect(b.computeDamage(me, foe, data.getMove("spark"), ctx("Normal", 100)).damage).toBe(s0);
   });
 });

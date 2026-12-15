@@ -125,7 +125,13 @@
     "id": "metal-coat",
     "name": "Metal Coat",
     "category": "evolution",
-    "stub": true
+    "held": {
+      "typeBoost": {
+        "type": "Steel",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Steel-type moves get 20% more power."
   },
   {
     "id": "protector",
@@ -546,8 +552,7 @@
       "onIntimidatedStats": {
         "spe": 1
       }
-    },
-    "stub": true
+    }
   },
   {
     "id": "shuca-berry",
@@ -558,8 +563,7 @@
       "resistBerry": {
         "type": "Ground"
       }
-    },
-    "stub": true
+    }
   },
   {
     "id": "metronome",
@@ -571,8 +575,7 @@
         "step": 0.2,
         "max": 2
       }
-    },
-    "stub": true
+    }
   },
   {
     "id": "mental-herb",
@@ -587,8 +590,7 @@
         "torment",
         "disable"
       ]
-    },
-    "stub": true
+    }
   },
   {
     "id": "expert-belt",
@@ -597,8 +599,7 @@
     "description": "Held: Holder’s Super Effective moves do 20% extra damage.",
     "held": {
       "superEffectiveMultiplier": 1.2
-    },
-    "stub": true
+    }
   },
   {
     "id": "light-clay",
@@ -611,8 +612,7 @@
         "light-screen": 8,
         "aurora-veil": 8
       }
-    },
-    "stub": true
+    }
   },
   {
     "id": "damp-rock",
@@ -623,8 +623,7 @@
       "extendsTurns": {
         "rain": 8
       }
-    },
-    "stub": true
+    }
   },
   {
     "id": "assault-vest",
@@ -636,8 +635,7 @@
         "spd": 1.5
       },
       "blocksStatusMoves": true
-    },
-    "stub": true
+    }
   },
   {
     "id": "power-herb",
@@ -646,5 +644,481 @@
     "held": {
       "skipCharge": true
     }
+  },
+  {
+    "id": "occa-berry",
+    "name": "Occa Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Fire"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Fire-type attack to halve the damage."
+  },
+  {
+    "id": "passho-berry",
+    "name": "Passho Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Water"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Water-type attack to halve the damage."
+  },
+  {
+    "id": "wacan-berry",
+    "name": "Wacan Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Electric"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Electric-type attack to halve the damage."
+  },
+  {
+    "id": "rindo-berry",
+    "name": "Rindo Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Grass"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Grass-type attack to halve the damage."
+  },
+  {
+    "id": "yache-berry",
+    "name": "Yache Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Ice"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Ice-type attack to halve the damage."
+  },
+  {
+    "id": "chople-berry",
+    "name": "Chople Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Fighting"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Fighting-type attack to halve the damage."
+  },
+  {
+    "id": "kebia-berry",
+    "name": "Kebia Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Poison"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Poison-type attack to halve the damage."
+  },
+  {
+    "id": "coba-berry",
+    "name": "Coba Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Flying"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Flying-type attack to halve the damage."
+  },
+  {
+    "id": "payapa-berry",
+    "name": "Payapa Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Psychic"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Psychic-type attack to halve the damage."
+  },
+  {
+    "id": "tanga-berry",
+    "name": "Tanga Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Bug"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Bug-type attack to halve the damage."
+  },
+  {
+    "id": "charti-berry",
+    "name": "Charti Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Rock"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Rock-type attack to halve the damage."
+  },
+  {
+    "id": "kasib-berry",
+    "name": "Kasib Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Ghost"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Ghost-type attack to halve the damage."
+  },
+  {
+    "id": "haban-berry",
+    "name": "Haban Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Dragon"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Dragon-type attack to halve the damage."
+  },
+  {
+    "id": "colbur-berry",
+    "name": "Colbur Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Dark"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Dark-type attack to halve the damage."
+  },
+  {
+    "id": "babiri-berry",
+    "name": "Babiri Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Steel"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Steel-type attack to halve the damage."
+  },
+  {
+    "id": "roseli-berry",
+    "name": "Roseli Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Fairy"
+      }
+    },
+    "description": "Held: Consumed when struck by a super-effective Fairy-type attack to halve the damage."
+  },
+  {
+    "id": "chilan-berry",
+    "name": "Chilan Berry",
+    "category": "held",
+    "held": {
+      "resistBerry": {
+        "type": "Normal",
+        "anyHit": true
+      }
+    },
+    "description": "Held: Consumed when struck by a Normal-type attack to halve the damage."
+  },
+  {
+    "id": "choice-specs",
+    "name": "Choice Specs",
+    "category": "held",
+    "held": {
+      "statMultipliers": {
+        "spa": 1.5
+      },
+      "lockMove": true
+    },
+    "description": "Held: Raises Special Attack by 50%, but the holder can only use the first move it picks."
+  },
+  {
+    "id": "lum-berry",
+    "name": "Lum Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": true,
+      "curesVolatiles": [
+        "confusion"
+      ]
+    },
+    "description": "Held: Consumed to cure any major status condition or confusion."
+  },
+  {
+    "id": "heat-rock",
+    "name": "Heat Rock",
+    "category": "held",
+    "held": {
+      "extendsTurns": {
+        "sun": 8
+      }
+    },
+    "description": "Held: Sun started by the holder lasts 8 turns."
+  },
+  {
+    "id": "smooth-rock",
+    "name": "Smooth Rock",
+    "category": "held",
+    "held": {
+      "extendsTurns": {
+        "sandstorm": 8
+      }
+    },
+    "description": "Held: A sandstorm started by the holder lasts 8 turns."
+  },
+  {
+    "id": "icy-rock",
+    "name": "Icy Rock",
+    "category": "held",
+    "held": {
+      "extendsTurns": {
+        "snow": 8,
+        "hail": 8
+      }
+    },
+    "description": "Held: Snow started by the holder lasts 8 turns."
+  },
+  {
+    "id": "terrain-extender",
+    "name": "Terrain Extender",
+    "category": "held",
+    "held": {
+      "extendsTurns": {
+        "electric-terrain": 8,
+        "grassy-terrain": 8,
+        "misty-terrain": 8,
+        "psychic-terrain": 8
+      }
+    },
+    "description": "Held: Terrain started by the holder lasts 8 turns."
+  },
+  {
+    "id": "muscle-band",
+    "name": "Muscle Band",
+    "category": "held",
+    "held": {
+      "categoryBoost": {
+        "category": "physical",
+        "multiplier": 1.1
+      }
+    },
+    "description": "Held: Physical moves get 10% more power."
+  },
+  {
+    "id": "wise-glasses",
+    "name": "Wise Glasses",
+    "category": "held",
+    "held": {
+      "categoryBoost": {
+        "category": "special",
+        "multiplier": 1.1
+      }
+    },
+    "description": "Held: Special moves get 10% more power."
+  },
+  {
+    "id": "charcoal",
+    "name": "Charcoal",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Fire",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Fire-type moves get 20% more power."
+  },
+  {
+    "id": "mystic-water",
+    "name": "Mystic Water",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Water",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Water-type moves get 20% more power."
+  },
+  {
+    "id": "miracle-seed",
+    "name": "Miracle Seed",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Grass",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Grass-type moves get 20% more power."
+  },
+  {
+    "id": "magnet",
+    "name": "Magnet",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Electric",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Electric-type moves get 20% more power."
+  },
+  {
+    "id": "never-melt-ice",
+    "name": "Never-Melt Ice",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Ice",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Ice-type moves get 20% more power."
+  },
+  {
+    "id": "black-belt",
+    "name": "Black Belt",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Fighting",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Fighting-type moves get 20% more power."
+  },
+  {
+    "id": "poison-barb",
+    "name": "Poison Barb",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Poison",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Poison-type moves get 20% more power."
+  },
+  {
+    "id": "soft-sand",
+    "name": "Soft Sand",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Ground",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Ground-type moves get 20% more power."
+  },
+  {
+    "id": "sharp-beak",
+    "name": "Sharp Beak",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Flying",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Flying-type moves get 20% more power."
+  },
+  {
+    "id": "twisted-spoon",
+    "name": "Twisted Spoon",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Psychic",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Psychic-type moves get 20% more power."
+  },
+  {
+    "id": "silver-powder",
+    "name": "Silver Powder",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Bug",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Bug-type moves get 20% more power."
+  },
+  {
+    "id": "hard-stone",
+    "name": "Hard Stone",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Rock",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Rock-type moves get 20% more power."
+  },
+  {
+    "id": "spell-tag",
+    "name": "Spell Tag",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Ghost",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Ghost-type moves get 20% more power."
+  },
+  {
+    "id": "dragon-fang",
+    "name": "Dragon Fang",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Dragon",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Dragon-type moves get 20% more power."
+  },
+  {
+    "id": "silk-scarf",
+    "name": "Silk Scarf",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Normal",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Normal-type moves get 20% more power."
+  },
+  {
+    "id": "fairy-feather",
+    "name": "Fairy Feather",
+    "category": "held",
+    "held": {
+      "typeBoost": {
+        "type": "Fairy",
+        "multiplier": 1.2
+      }
+    },
+    "description": "Held: Fairy-type moves get 20% more power."
   }
 ]

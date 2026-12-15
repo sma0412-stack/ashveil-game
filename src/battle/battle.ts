@@ -407,6 +407,7 @@ export class Battle {
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
     if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
+    if (held?.categoryBoost && held.categoryBoost.category === move.category) power = Math.max(1, modify(power, held.categoryBoost.multiplier));
     for (const bp of user.hooks.basePower ?? []) {
       if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
@@ -778,7 +779,7 @@ export class Battle {
     if (!si) return;
     const turns = si.turns;
     if (si.setWeather) this.setWeather(si.setWeather, turns, c);
-    if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
+    if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
     if (si.foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
@@ -836,10 +837,10 @@ export class Battle {
     this.weather = { id, turns: this.turnsFor(id, turns, source, def.defaultTurns) };
     this.msg(`${def.name} began.`);
   }
-  setTerrain(id: Id, turns?: number) {
+  setTerrain(id: Id, turns?: number, source?: BattleCreature) {
     const def = this.data.terrains.get(id);
     if (!def) return;
-    this.terrain = this.newTerrainState(id, turns ?? (def.defaultTurns || -1));
+    this.terrain = this.newTerrainState(id, this.turnsFor(id, turns, source, def.defaultTurns || -1));
     this.msg(`${def.name} spread across the battlefield.`);
     const ph = this.currentPhase();
     if (ph) this.msg(ph.message ?? `${ph.name} began.`);
@@ -1617,7 +1618,7 @@ export class Battle {
           break;
         case "setTerrain":
           if (once.has(key)) break; once.add(key);
-          if (this.terrain?.id === e.terrain) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns);
+          if (this.terrain?.id === e.terrain) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns, user);
           break;
         case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns); } break;
         case "setSideCondition": {
@@ -1716,6 +1717,12 @@ export class Battle {
     if (s === "tox") t.toxicCounter = 0;
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen" };
     this.msg(`${t.name} is ${names[s]}!`);
+    const cure = this.heldOf(t)?.curesStatus;
+    if (cure === true || (Array.isArray(cure) && cure.includes(s))) {
+      this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} cured its status!`);
+      t.item = null;
+      t.status = null;
+    }
   }
 
   effectConditionMet(cond: string | undefined, user: BattleCreature, t: BattleCreature): boolean {
