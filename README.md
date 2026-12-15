@@ -61,8 +61,8 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 
 | Hook | Keys | What it does |
 |---|---|---|
-| `onSwitchIn` | `setWeather`, `setTerrain`, `setPseudo`, `turns`, `allowRefresh`, `foeStats` | Field setup or stat drops on entry; `allowRefresh: false` leaves an active field's timer alone |
-| `onImmunity` | `flags`, `types`, `stats` | Moves with a listed flag or type don't affect the holder; optional boost when one is blocked |
+| `onSwitchIn` | `setWeather`, `setTerrain`, `setPseudo`, `turns`, `allowRefresh`, `foeStats`, `selfStats`, `download`, `trace` | Field setup or stat changes on entry; `allowRefresh: false` leaves an active field's timer alone; `download` raises Attack or Sp. Atk by the foes' weaker defence; `trace` copies a foe's ability unless it is `cantBeCopied` |
+| `onImmunity` | `flags`, `types`, `statusMoves`, `onlySuperEffective`, `stats` | Moves with a listed flag or type don't affect the holder; `statusMoves` blocks other creatures' status moves (Good as Gold); `onlySuperEffective` lets only super-effective damaging moves through (Wonder Guard); optional boost when one is blocked |
 | `onAllyTailwind` | `stats` | Boost when a speed-multiplying side condition starts on the holder's side |
 | `onRedirect` | `types?` | Doubles: draws in single-target foe moves of these types (all if omitted) |
 | `onModifyMoveType` | `fromTypes?`, `toType`, `ignoreTypeChart`, `powerMultiplier` | Type override; with `ignoreTypeChart` the move is always 1x, immunities included |
@@ -70,11 +70,11 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 | `ignoreStatusImmunity` | `true` | Can poison Poison and Steel types (Corrosion). Type-based status immunities come from `statusImmunities` in typechart.json |
 | `onModifyDamage` | `doublesSplash.powerMultiplier`, `singlesStabMultiplier`, `damageMultiplier` | Doubles splash onto the target's ally; STAB override in singles |
 | `onTryHit` | `absorbType`, `healPercent`, `reflectPercent`, `stats` | Absorbs a type; heals, boosts, and/or reflects part of the would-be damage |
-| `onDamagingHit` | `contactStacks {max, recoilPercentPerStack \| recoilSteps}`, `stats` | Contact counter; recoil is per-stack or a step table like `[0.125, 0.1667, 0.25]` |
+| `onDamagingHit` | move filter, `contactStacks {max, recoilPercentPerStack \| recoilSteps}`, `stats`, `othersStats`, `setWeather`, `setTerrain`, `setHazardOnAttacker` | After a matching damaging hit: contact counter (recoil per stack or a step table like `[0.125, 0.1667, 0.25]`), boosts to the holder or to everyone else, or field effects (Sand Spit, Seed Sower, Toxic Debris) |
 | `onHpThreshold` | `threshold`, `formChange`, `aboveForm`, `belowForm`, `stats`, `once` | One-way (`formChange`) or two-way (`aboveForm`/`belowForm`) form switching at an HP fraction |
 | `onBeforeMove` | `stance {offensiveForm, defensiveForm, defensiveFlag}`, `autoMega` | Stance swap before acting; automatic mega evolution |
 
-Standard abilities use a second set of generic hooks, written in `data/ability_hooks.json` and merged into `abilities.json` by `npx tsx tools/apply-battle-data.mts` (re-run it after a fetch). Most take a list of entries; an entry applies when all its conditions hold. Conditions: `weather` (list of weather ids), `statused`, `hpAtMost` (fraction), `fullHp`. Move filters: `types`, `flags` (any of), `category`, `maxPower`, `recoil`, `secondary`, `healing`, and for damage hooks `superEffective`, `notVeryEffective`, `crit`, `contact`.
+Standard abilities use a second set of generic hooks, written in `data/ability_hooks.json` and merged into `abilities.json` by `npx tsx tools/apply-battle-data.mts` (re-run it after a fetch). Most take a list of entries; an entry applies when all its conditions hold. Conditions: `weather` (list of weather ids), `terrain` (list of terrain ids), `statused`, `statuses` (list), `hpAtMost` (fraction), `fullHp`, `itemLost`, `volatiles` (list), `movesLast`. Move filters: `types`, `flags` (any of), `category`, `maxPower`, `recoil`, `secondary`, `healing`, and for damage hooks `superEffective`, `notVeryEffective`, `crit`, `contact`.
 
 | Hook | What it does |
 |---|---|
@@ -86,7 +86,7 @@ Standard abilities use a second set of generic hooks, written in `data/ability_h
 | `onSwitchOut` | `healPercent`, `cureStatus` when withdrawn (Regenerator, Natural Cure) |
 | `onResidual` | End of turn: `stats`, `healPercent`, `cureStatusChance` (Speed Boost, Rain Dish, Shed Skin) |
 | `onContact` | Hit by contact: `statuses` + `chance`, `damagePercent`, `attackerStats`, `volatile` (Static, Rough Skin, Gooey) |
-| `onKO`, `onStatDropped` | Boost after a knockout (Moxie) / after a foe lowers a stat (Defiant) |
+| `onKO`, `onStatDropped` | Boost after a knockout (`stats`, or `highestStat` for Beast Boost) / after a foe lowers a stat (Defiant) |
 | `statusImmunities`, `volatileImmunities`, `preventStatDrops` | Can't get these statuses / volatiles; foes can't lower these stats (`true` = all) |
 | `statChangeMultiplier` | Multiplies received stat changes (Simple 2, Contrary -1) |
 | `priority` | Adds priority to matching moves; `blockedByTypes` makes foes of those types immune (Prankster) |
@@ -95,12 +95,22 @@ Standard abilities use a second set of generic hooks, written in `data/ability_h
 | `multiHitMax`, `critStage`, `critImmune` | Skill Link, Super Luck, Battle Armor |
 | `sturdy`, `magicGuard`, `poisonHeal` | Survive a hit from full HP; no indirect damage; poison heals |
 | `onSwitchIn.selfStats` | Boosts the holder on entry (Intrepid Sword) |
+| `onFainted` | `damagePercent`, `contactOnly`, `lastHp`: hurts the attacker that knocked the holder out (Aftermath, Innards Out) |
+| `onHitDealt`, `onFlinch`, `onCritTaken` | Status chance on the holder's hits (Poison Touch); boost when it flinches (Steadfast) or takes a crit (Anger Point) |
+| `ruin` | One stat (`"def"` etc.) of every other creature on the field x0.75 (the Ruin abilities) |
+| `trapsFoes` | `types?`, `groundedOnly?`, `exceptAbility?`: foes can't switch or run (Shadow Tag, Arena Trap, Magnet Pull) |
+| `blocksPriority`, `contactIgnoresProtect` | Priority moves fail against the holder and its ally (Queenly Majesty); contact moves go through Protect (Unseen Fist) |
+| `protean`, `becomeHitType` | Becomes its move's type once per switch-in (Protean, Libero); becomes the type of the move that hit it (Color Change) |
+| `truant`, `pressure`, `suppressesWeather` | Acts every other turn; foes' moves aimed at it cost an extra PP; weather has no effect while it is out (Cloud Nine) |
+| `drainHurts`, `statusMoveAccuracy`, `moody`, `powerPerFaintedAlly` | Liquid Ooze, Wonder Skin, Moody, Supreme Overlord |
+| `klutz`, `weightMultiplier`, `noRecoil`, `stickyHold`, `anchored`, `synchronize`, `earlyBird`, `flinchChance`, `alwaysCritAgainst` | Klutz, Heavy/Light Metal, Rock Head, Sticky Hold, Suction Cups, Synchronize, Early Bird, Stench, Merciless |
+| `cantBeCopied` | Trace and similar can't copy it; on its own this does not make an ability count as working |
 
 I added `onTryHit` to your list because absorption has to happen before damage is calculated, which `onDamagingHit` is too late for. Percentages written as whole numbers (`healPercent: 25`) are read as 25% by both the engine and the converter.
 
 **Form keys.** Abilities shared by several species can name forms by key instead of id. A key resolves against the holder's root species: an exact species id first, then `"base"` (the root itself), then `{root}-{key}`, then the root species if its name contains `({key})`. That last rule is how `"coffin"` maps to a base entry named "... (Coffin)".
 
-**Moves.** Multi-hit moves support `accuracyDecayStartHit`: once the first hit connects, hits up to `min` land automatically, and from the start hit onward each hit rolls at `accuracy - decay × (hit - start + 1)`. `accuracyDecaySteps` replaces the fixed amount with a list of penalties, each measured from base accuracy (Torque Screw uses `[10, 25, 40, 60, 100]` from hit 4, so hit 8 onward can never land). On-hit effects can carry `condition` (`oppositeGender`, `sameGender`, `targetFemale`, `targetMale`), and `setHazard` takes `layers`. The `any` target behaves like `normal` in 2v2. Moves flagged `snipe` ignore redirection.
+**Moves.** Multi-hit moves support `accuracyDecayStartHit`: once the first hit connects, hits up to `min` land automatically, and from the start hit onward each hit rolls at `accuracy - decay × (hit - start + 1)`. `accuracyDecaySteps` replaces the fixed amount with a list of penalties, each measured from base accuracy (Torque Screw uses `[10, 25, 40, 60, 100]` from hit 4, so hit 8 onward can never land). Situational move fields (all in `data/move_effects.json`, read by `src/core/types.ts` `MoveDef`): `powerBoost` (conditions such as `targetStatus`, `weather`, `targetInvulnerable`, `allyFaintedLastTurn`), `powerPerBoost`, `statSource`, `firstTurnOnly`, `needsTargetAttacking`, `removesTargetItem`, `recharge`, `charge` (two-turn moves, with `invulnerable` tags that `hitsInvulnerable` can reach), `rampage`, `sureHitForTypes`, `typeByField` (Weather Ball, Terrain Pulse), `delayed` (Future Sight), and `fixedDamage` kinds including `counter` (Counter, Mirror Coat, Metal Burst). On-hit effects can carry `condition` (`oppositeGender`, `sameGender`, `targetFemale`, `targetMale`), and `setHazard` takes `layers`. The `any` target behaves like `normal` in 2v2. Moves flagged `snipe` ignore redirection.
 
 **Evolution methods:** `level`, `level_gender`, `happiness` (friendship ≥ value on level-up), `item`, and `flag` (a story switch). `onEvolveMove` and level-0 learnset entries are taught on evolving. Species may set `genderLock` and `hiddenAbility`.
 
