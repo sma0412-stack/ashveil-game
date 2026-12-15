@@ -23,6 +23,14 @@ const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
 /** Volatiles a boss clears with `clearVolatiles: true`. Data can name any others explicitly. */
 const NEGATIVE_VOLATILES = ["infatuation", "torment", "trapped"];
 
+/** Truncation as the games do it (toward zero, 32-bit). */
+const tr = (n: number) => Math.trunc(n);
+/** Applies a multiplier the way the games do: as a 4096-based fraction, rounding exact halves down. */
+export function modify(value: number, mult: number): number {
+  const m = Math.round(mult * 4096);
+  return tr((tr(value * m) + 2048 - 1) / 4096);
+}
+
 const BOOST_KEYS: BoostKey[] = ["atk", "def", "spa", "spd", "spe", "acc", "eva"];
 const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Record<BoostKey, number>;
 
@@ -33,7 +41,7 @@ const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Re
 const FALLBACK_MOVE: MoveDef = {
   id: "__fallback", name: "Frantic Swipe", type: "???", category: "physical", power: 50, accuracy: null, pp: 1,
   priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["contact"],
-  onHitEffects: [{ type: "recoil", percentOfDamage: 0.25 }],
+  onHitEffects: [{ type: "recoil", percentOfMaxHp: 0.25 }],
 };
 
 /** In-battle wrapper around a party creature. HP/status/PP are written through to `ref`. */
@@ -59,7 +67,7 @@ export class BattleCreature {
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
-  sleepTurns = 0;
+  toxicCounter = 0;
   isActive = false;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
@@ -74,6 +82,8 @@ export class BattleCreature {
   get status() { return this.ref.status; }
   set status(s: MajorStatus | null) { this.ref.status = s; }
   get fainted() { return this.ref.hp <= 0; }
+  get sleepTurns() { return this.ref.sleepTurns ?? 0; }
+  set sleepTurns(v: number) { this.ref.sleepTurns = v; }
   get types() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
   get hooks(): AbilityHooks { return this.data.abilities.get(this.ability)?.hooks ?? {}; }
@@ -97,6 +107,7 @@ export class BattleCreature {
     this.boosts = zeroBoosts();
     this.volatiles.clear();
     this.contactStacks = 0;
+    this.toxicCounter = 0;
     this.lastMoveId = null;
     this.lockedMove = null;
     this.isActive = false;
@@ -213,13 +224,13 @@ export class Battle {
     let stage = c.boosts[key];
     if (ignoreBoost === "positive" && stage > 0) stage = 0;
     if (ignoreBoost === "negative" && stage < 0) stage = 0;
-    let v = c.stats[key] * this.stageMult(stage);
+    let v = Math.floor(c.stats[key] * this.stageMult(stage));
     for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
     const held = c.item ? this.data.items.get(c.item)?.held : undefined;
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
-    return v;
+    return Math.floor(v);
   }
 
   speed(c: BattleCreature): number {
@@ -269,31 +280,37 @@ export class Battle {
     const defKey = phys ? "def" : "spd";
     const A = this.stat(user, atkKey, ctx.crit ? "negative" : "none");
     const D = this.stat(target, defKey, ctx.crit ? "positive" : "none");
-    let dmg = Math.floor(Math.floor((Math.floor((2 * user.ref.level) / 5 + 2) * ctx.power * A) / D) / 50) + 2;
+    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
+    let power = ctx.power;
+    // type-boosting held items raise base power, as in the games
+    if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
+    let dmg = tr(tr(tr(tr((2 * user.ref.level) / 5 + 2) * power * A) / D) / 50) + 2;
 
-    if (ctx.spread) dmg = Math.floor(dmg * 0.75);
-    if (this.weather) dmg = Math.floor(dmg * (this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1));
-    if (this.terrain) for (const tm of this.fieldMods().typeMultipliers) dmg = Math.floor(dmg * (tm[ctx.moveType] ?? 1));
-    if (ctx.crit) dmg = Math.floor(dmg * 1.5);
-    dmg = Math.floor((dmg * (85 + ctx.roll)) / 100);
+    // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
+    if (ctx.spread) dmg = modify(dmg, 0.75);
+    if (this.weather) dmg = modify(dmg, this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1);
+    if (this.terrain) for (const tm of this.fieldMods().typeMultipliers) dmg = modify(dmg, tm[ctx.moveType] ?? 1);
+    if (ctx.crit) dmg = tr(dmg * 1.5);
+    dmg = tr((dmg * (85 + ctx.roll)) / 100);
 
     if (user.types.includes(ctx.moveType)) {
       const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
-      dmg = Math.floor(dmg * (this.format === "singles" && singlesStab ? singlesStab : 1.5));
+      dmg = modify(dmg, this.format === "singles" && singlesStab ? singlesStab : 1.5);
     }
-    dmg = Math.floor(dmg * eff);
-    if (phys && user.status === "brn") dmg = Math.floor(dmg * 0.5);
+    dmg = eff >= 1 ? dmg * eff : tr(dmg * eff);
+    if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn")) dmg = modify(dmg, 0.5);
 
-    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
-    if (held?.damageMultiplier) dmg = Math.floor(dmg * held.damageMultiplier);
-    if (held?.typeBoost && held.typeBoost.type === ctx.moveType) dmg = Math.floor(dmg * held.typeBoost.multiplier);
-    if (user.hooks.onModifyDamage?.damageMultiplier) dmg = Math.floor(dmg * user.hooks.onModifyDamage.damageMultiplier);
+    let final = 1;
+    if (held?.damageMultiplier) final *= held.damageMultiplier;
+    if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     if (!ctx.crit) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
-        if (red && red.category === move.category) dmg = Math.floor(dmg * red.multiplier);
+        // screens are weaker when they cover two targets
+        if (red && red.category === move.category) final *= this.format === "doubles" && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier;
       }
     }
+    if (final !== 1) dmg = modify(dmg, final);
     return { damage: Math.max(1, dmg), eff };
   }
 
@@ -509,7 +526,8 @@ export class Battle {
     for (const [k, v] of Object.entries(stats) as [BoostKey, number][]) {
       const before = c.boosts[k];
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
-      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${k} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 1 ? " sharply" : ""}!`);
+      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${k} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
+      else if (v !== 0) this.msg(`${c.name}'s ${k} won't go any ${v > 0 ? "higher" : "lower"}!`);
     }
   }
 
@@ -792,19 +810,20 @@ export class Battle {
 
   /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
   private canAct(c: BattleCreature, move: MoveDef): boolean {
-    if (c.volatiles.has("flinch")) { this.msg(`${c.name} flinched!`); return false; }
+    // Same order as the games: sleep, freeze, flinch, taunt/torment, infatuation, paralysis.
     if (c.status === "slp") {
       if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); return false; }
       c.status = null; this.msg(`${c.name} woke up!`);
     }
     if (c.status === "frz") {
-      if (chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
+      if (move.flags.includes("defrost") || chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
-    if (c.status === "par" && chance(this.rng, 0.25)) { this.msg(`${c.name} is paralyzed! It can't move!`); return false; }
-    if (c.volatiles.has("infatuation") && chance(this.rng, 0.5)) { this.msg(`${c.name} is immobilized by love!`); return false; }
+    if (c.volatiles.has("flinch")) { this.msg(`${c.name} flinched and couldn't move!`); return false; }
     if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
     if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
+    if (c.volatiles.has("infatuation") && chance(this.rng, 0.5)) { this.msg(`${c.name} is immobilized by love!`); return false; }
+    if (c.status === "par" && chance(this.rng, 0.25)) { this.msg(`${c.name} is paralyzed! It can't move!`); return false; }
     return true;
   }
 
@@ -853,7 +872,7 @@ export class Battle {
     const onceDone = new Set<string>();
 
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
-      if (this.bossImmune(target, move) || this.abilityImmune(target, move, type)) return;
+      if (this.bossImmune(target, move) || this.abilityImmune(target, move, type) || this.flagImmune(target, move)) return;
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
@@ -901,6 +920,7 @@ export class Battle {
         if (i === 0 && eff > 1) this.msg("It's super effective!");
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
         const dealt = this.applyDamage(target, damage);
+        if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
         landed++;
         this.afterDamagingHit(user, target, move);
@@ -930,7 +950,12 @@ export class Battle {
     if (!mh) return { count: 1, perHit: false };
     if (mh.perHitAccuracy) return { count: mh.max ?? mh.hits ?? 1, perHit: true };
     if (mh.hits) return { count: mh.hits, perHit: false };
-    return { count: randInt(this.rng, mh.min ?? 2, mh.max ?? 5), perHit: false };
+    const lo = mh.min ?? 2, hi = mh.max ?? 5;
+    if (lo === 2 && hi === 5) { // 2 and 3 hits 35% each, 4 and 5 hits 15% each
+      const r = this.rng.next();
+      return { count: r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5, perHit: false };
+    }
+    return { count: randInt(this.rng, lo, hi), perHit: false };
   }
 
   rollCrit(stage: number): boolean {
@@ -944,7 +969,7 @@ export class Battle {
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     acc *= this.fieldMods().accuracyMultiplier;
-    return this.rng.next() * 100 < acc;
+    return this.rng.next() * 100 < Math.floor(acc);
   }
 
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef) {
@@ -974,10 +999,24 @@ export class Battle {
     return true;
   }
 
+  /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
+  flagImmune(target: BattleCreature, move: MoveDef): boolean {
+    const fi = this.data.typechart.flagImmunities;
+    if (!fi || !move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
+    this.msg(`It doesn't affect ${target.name}...`);
+    return true;
+  }
+  /** Status moves ignore type immunities unless flagged "checkImmunity" (a paralysis move against a type immune to its type). */
+  statusMoveTypeImmune(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string): boolean {
+    if (!move.flags.includes("checkImmunity") || this.effectiveness(moveType, target, user) !== 0) return false;
+    this.msg(`It doesn't affect ${target.name}...`);
+    return true;
+  }
+
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
-    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.abilityImmune(t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.abilityImmune(t, move, moveType) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
     if (needsTarget && targets.length === 0) return;
     const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy)) : targets;
     if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
@@ -994,7 +1033,12 @@ export class Battle {
           else for (const t of targets) if (!t.fainted && roll(e.chance)) this.boost(t, e.stats);
           break;
         case "status":
-          for (const t of targets) if (!t.fainted && roll(e.chance)) this.inflictStatus(t, e.status, user);
+          for (const t of targets) {
+            if (t.fainted || !roll(e.chance)) continue;
+            // only a status move announces failure; a damaging move's added effect fails silently
+            if (move.category === "status") { if (t.status) this.msg("But it failed!"); else this.inflictStatus(t, e.status, user); }
+            else if (!t.status && !this.statusImmune(t, e.status, user)) this.inflictStatus(t, e.status, user);
+          }
           break;
         case "volatile":
           for (const t of targets) {
@@ -1027,9 +1071,19 @@ export class Battle {
           }
           break;
         }
-        case "heal": if (!once.has(key)) { once.add(key); this.heal(user, user.maxHp * e.percent); } break;
-        case "recoil": if (!once.has(key) && damageDealt > 0) { once.add(key); this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, Math.floor(damageDealt * e.percentOfDamage))); } break;
-        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1)); } break;
+        case "heal":
+          if (once.has(key)) break; once.add(key);
+          if (move.category === "status" && user.hp >= user.maxHp) { this.msg(`${user.name}'s HP is full!`); break; }
+          this.heal(user, user.maxHp * e.percent);
+          break;
+        case "recoil": {
+          if (once.has(key)) break;
+          const amt = e.percentOfMaxHp ? Math.round(user.maxHp * e.percentOfMaxHp) : damageDealt > 0 ? Math.round(damageDealt * (e.percentOfDamage ?? 0)) : 0;
+          if (amt <= 0 && !e.percentOfMaxHp) break;
+          once.add(key); this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, amt));
+          break;
+        }
+        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1))); } break;
       }
     }
   }
@@ -1037,7 +1091,9 @@ export class Battle {
   /** True if `t`'s types make it immune to `s` (typechart statusImmunities), unless the source ignores that. */
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     if (source?.hooks.ignoreStatusImmunity) return false;
-    return !!this.data.typechart.statusImmunities?.[s]?.some((ty) => t.types.includes(ty));
+    const im = this.data.typechart.statusImmunities;
+    const list = im?.[s] ?? (s === "tox" ? im?.psn : undefined);
+    return !!list?.some((ty) => t.types.includes(ty));
   }
 
   inflictStatus(t: BattleCreature, s: MajorStatus, source?: BattleCreature) {
@@ -1045,7 +1101,8 @@ export class Battle {
     if (this.statusImmune(t, s, source)) { if (source) this.msg(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
     if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);
-    const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", slp: "asleep", frz: "frozen" };
+    if (s === "tox") t.toxicCounter = 0;
+    const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen" };
     this.msg(`${t.name} is ${names[s]}!`);
   }
 
@@ -1162,6 +1219,11 @@ export class Battle {
       }
       if (c.status === "brn") { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16))); }
       if (c.status === "psn" && !c.fainted) { this.msg(`${c.name} is hurt by poison!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 8))); }
+      if (c.status === "tox" && !c.fainted) {
+        c.toxicCounter = Math.min(15, c.toxicCounter + 1);
+        this.msg(`${c.name} is hurt by poison!`);
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter);
+      }
       c.volatiles.delete("flinch");
       for (const [v, t] of [...c.volatiles]) {
         if (t < 0) continue;

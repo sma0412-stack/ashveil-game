@@ -106,7 +106,7 @@ describe("held items", () => {
   it("onlyIfCanEvolve: the stat boost needs a creature that can still evolve", () => {
     const b = battle(data, [mon(data, "1", 50, { item: "t-evo" })], [mon(data, "3", 50, { item: "t-evo", ability: "steady" })]);
     const a = active(b, 0), f = active(b, 1);
-    expect(b.stat(a, "def")).toBe(a.stats.def * 1.5);
+    expect(b.stat(a, "def")).toBe(Math.floor(a.stats.def * 1.5));
     expect(b.stat(f, "def")).toBe(f.stats.def);
   });
 

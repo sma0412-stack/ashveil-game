@@ -17,7 +17,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -33,7 +38,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -58,7 +68,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -82,7 +96,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense by two stages."
   },
   {
@@ -107,7 +124,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Special Defense by two stages."
   },
   {
@@ -123,7 +145,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power if the user has no held item."
   },
   {
@@ -139,7 +167,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Raises one of a friendly Pokémon’s stats at random by two stages."
   },
   {
@@ -155,7 +185,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Never misses."
   },
   {
@@ -171,7 +208,13 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -187,7 +230,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub"
+    ],
     "description": "Makes the target act next this turn."
   },
   {
@@ -211,7 +257,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Speed by two stages."
   },
   {
@@ -227,7 +276,13 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing",
+      "wind"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -249,7 +304,13 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -265,7 +326,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "User switches places with the friendly Pokémon opposite it."
   },
   {
@@ -289,7 +352,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Defense by two stages."
   },
   {
@@ -305,7 +371,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Traps the target."
   },
   {
@@ -334,7 +405,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise all of the user’s stats by one stage."
   },
   {
@@ -359,7 +434,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Lower the targets Special Defense by 1 stage."
   },
   {
@@ -375,7 +453,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -391,7 +474,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -407,7 +495,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Restores 1/16 of the user’s max HP each turn."
   },
   {
@@ -431,7 +522,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "dance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -447,7 +544,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -466,7 +568,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -491,7 +598,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -507,7 +617,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "snatch"
+    ],
     "description": "Cures the entire party of major status effects."
   },
   {
@@ -531,7 +645,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Raises a selected ally’s Special Defense by one stage."
   },
   {
@@ -547,7 +664,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Randomly selects and uses one of the trainer’s other Pokémon’s moves."
   },
   {
@@ -563,7 +687,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power is doubled if the target has already received damage this turn."
   },
   {
@@ -585,7 +714,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -601,7 +735,11 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -622,7 +760,13 @@
         "volatile": "infatuation"
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Target falls in love if it has the opposite gender, and has a 50% chance to refuse attacking the user."
   },
   {
@@ -638,7 +782,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "Never misses."
   },
   {
@@ -663,7 +814,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Raises the user's Speed by 1 stage. In Full Belly Mode, this move is Electric type. In Hangry Mode, this move is Dark type."
   },
   {
@@ -688,7 +842,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Attack by one stage."
   },
   {
@@ -704,7 +862,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Reduces damage five turns, but must be used during hail."
   },
   {
@@ -728,7 +889,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Speed by two stages and halves the user’s weight."
   },
   {
@@ -744,7 +908,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts double damage if the user takes damage before attacking this turn."
   },
   {
@@ -760,7 +929,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -784,7 +958,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack by one stage."
   },
   {
@@ -800,7 +980,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Grants the user protection for the rest of the turn and poisons any Pokémon that tries to use a contact move on it."
   },
   {
@@ -816,7 +999,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -832,7 +1019,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Allows the trainer to switch out the user and pass effects along to its replacement."
   },
   {
@@ -848,7 +1037,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "failcopycat",
+      "failinstruct",
+      "failmefirst",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Inflicts a burn on any Pokémon that makes contact before the attack."
   },
   {
@@ -866,7 +1063,12 @@
       "hits": 6
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits once for every conscious Pokémon the trainer has."
   },
   {
@@ -882,7 +1084,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Can only be used after the user has eaten a berry."
   },
   {
@@ -898,7 +1108,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User pays half its max HP to max out its Attack."
   },
   {
@@ -914,7 +1127,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failinstruct",
+      "metronome",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User waits for two turns, then hits back for twice the damage it took."
   },
   {
@@ -930,7 +1149,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -952,7 +1176,13 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -968,7 +1198,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -990,7 +1227,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit and a chance to burn the target."
   },
   {
@@ -1006,7 +1248,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": ""
   },
   {
@@ -1028,7 +1275,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has a chance to freeze the target."
   },
   {
@@ -1044,7 +1296,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "reflectable"
+    ],
     "description": "Prevents the target from leaving battle."
   },
   {
@@ -1066,7 +1322,11 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -1082,7 +1342,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. "
   },
   {
@@ -1104,7 +1368,14 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -1120,7 +1391,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power doubles if the user moves before the target."
   },
   {
@@ -1142,7 +1418,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -1161,7 +1442,11 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -1179,7 +1464,11 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -1195,7 +1484,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Inflicts regular damage."
   },
   {
@@ -1217,7 +1512,18 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "distance",
+      "failinstruct",
+      "gravity",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User bounces high into the air, dodging all attacks, and hits next turn."
   },
   {
@@ -1233,7 +1539,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -1254,7 +1564,13 @@
         "percentOfDamage": 0.33
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/3 the damage inflicted in recoil."
   },
   {
@@ -1279,7 +1595,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Attack by one stage after inflicting damage."
   },
   {
@@ -1295,7 +1615,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Destroys Reflect and Light Screen."
   },
   {
@@ -1311,7 +1636,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power against Pokémon that have less than half their max HP remaining."
   },
   {
@@ -1327,7 +1656,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -1352,7 +1686,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -1368,7 +1706,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If target has a berry, inflicts double damage and uses the berry."
   },
   {
@@ -1393,7 +1736,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -1418,7 +1767,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack and Defense by one stage."
   },
   {
@@ -1443,7 +1795,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -1459,7 +1816,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -1478,7 +1841,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -1494,7 +1862,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Removes the user’s Fire type after inflicting damage."
   },
   {
@@ -1510,7 +1883,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "metronome",
+      "noassist"
+    ],
     "description": ""
   },
   {
@@ -1535,7 +1912,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Attack and Special Defense by one stage."
   },
   {
@@ -1551,7 +1931,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User’s type changes to match the terrain."
   },
   {
@@ -1575,7 +1958,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Special Attack by two stages if it’s the opposite gender."
   },
   {
@@ -1599,7 +1987,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Defense by one stage.  User’s Electric moves have doubled power next turn."
   },
   {
@@ -1624,7 +2015,11 @@
         "chance": 70
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise the user’s Special Attack by one stage."
   },
   {
@@ -1648,7 +2043,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack by two stages."
   },
   {
@@ -1664,7 +2065,18 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "distance",
+      "failcopycat",
+      "failinstruct",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosleeptalk",
+      "protect",
+      "sound"
+    ],
     "description": "Has a higher chance to confuse the target when the recorded sound is louder."
   },
   {
@@ -1680,7 +2092,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "metronome",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "Ends wild battles.  Forces trainers to switch Pokémon."
   },
   {
@@ -1696,7 +2115,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -1721,7 +2145,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Lowers the user’s Defense by one stage after inflicting damage."
   },
   {
@@ -1750,7 +2180,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "dance",
+      "snatch",
+      "sound"
+    ],
     "description": "User loses 33% of its Max HP. Raises all of the user’s stats by one stage."
   },
   {
@@ -1766,7 +2200,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Removes all of the target’s stat modifiers."
   },
   {
@@ -1792,7 +2230,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Defense and Special Defense by one stage after inflicting damage."
   },
   {
@@ -1818,7 +2261,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack, Defense, and accuracy by one stage each."
   },
   {
@@ -1834,7 +2280,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -1853,7 +2303,13 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -1869,7 +2325,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failmefirst",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -1894,7 +2355,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers the target’s Special Attack by one stage."
   },
   {
@@ -1910,7 +2377,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Confuses the target."
   },
   {
@@ -1926,7 +2398,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -1942,7 +2418,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User’s type changes to the type of one of its moves at random."
   },
   {
@@ -1958,7 +2437,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Changes the user’s type to a random type either resistant or immune to the last move used against it."
   },
   {
@@ -1974,7 +2456,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Uses the target’s last used move."
   },
   {
@@ -1990,7 +2479,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Nullifies the target’s ability if it moves earlier."
   },
   {
@@ -2015,7 +2508,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense and Special Defense by one stage."
   },
   {
@@ -2039,7 +2535,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense by three stages."
   },
   {
@@ -2063,7 +2562,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Speed by two stages."
   },
   {
@@ -2079,7 +2584,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failmefirst",
+      "noassist",
+      "protect"
+    ],
     "description": "Inflicts twice the damage the user received from the last physical hit it took."
   },
   {
@@ -2095,7 +2606,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror"
+    ],
     "description": "Switches single sided field effects from the users side to the targets side and vice versa. "
   },
   {
@@ -2111,7 +2625,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failmefirst",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "Takes the target’s item."
   },
   {
@@ -2127,7 +2648,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -2159,7 +2685,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -2181,7 +2712,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit and a chance to poison the target."
   },
   {
@@ -2206,7 +2743,13 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -2231,7 +2774,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -2247,7 +2795,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power."
   },
   {
@@ -2263,7 +2816,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Ghosts pay half their max HP to hurt the target every turn.  Others decrease Speed but raise Attack and Defense."
   },
   {
@@ -2279,7 +2835,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -2301,7 +2863,13 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -2322,7 +2890,13 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nosketch",
+      "protect",
+      "reflectable"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -2338,7 +2912,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Ignores the target’s stat modifiers."
   },
   {
@@ -2354,7 +2933,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -2380,7 +2963,9 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim"
+    ],
     "description": "Raise the targets Attack and Special Attack by 2 stages."
   },
   {
@@ -2405,7 +2990,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense and Special Defense by one stage."
   },
   {
@@ -2429,7 +3017,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises user’s Defense by one stage."
   },
   {
@@ -2453,7 +3044,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s evasion by one stage.  Removes field effects from the enemy field."
   },
   {
@@ -2469,7 +3066,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "failcopycat",
+      "noassist"
+    ],
     "description": "If the user faints this turn, the target automatically will, too."
   },
   {
@@ -2485,7 +3086,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Prevents any moves from hitting the user this turn."
   },
   {
@@ -2510,7 +3114,10 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise the user’s Defense by two stages for each target hit."
   },
   {
@@ -2526,7 +3133,17 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nonsky",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User digs underground, dodging all attacks, and hits next turn."
   },
   {
@@ -2542,7 +3159,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -2558,7 +3180,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Disables the target’s last used move for 1-8 turns."
   },
   {
@@ -2574,7 +3202,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Never misses."
   },
   {
@@ -2596,7 +3230,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -2612,7 +3250,18 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nonsky",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User dives underwater, dodging all attacks, and hits next turn."
   },
   {
@@ -2628,7 +3277,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -2660,7 +3315,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "futuremove",
+      "metronome"
+    ],
     "description": "Hits the target two turns later."
   },
   {
@@ -2681,7 +3339,12 @@
         "percentOfDamage": 0.33
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/3 the damage inflicted in recoil."
   },
   {
@@ -2699,7 +3362,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -2723,7 +3391,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -2741,7 +3414,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -2757,7 +3435,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -2776,7 +3458,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -2800,7 +3487,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s evasion by one stage."
   },
   {
@@ -2826,7 +3516,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Defense and Special Defense by one stage after inflicting damage."
   },
   {
@@ -2848,7 +3543,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -2864,7 +3563,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -2889,7 +3593,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack and Speed by one stage."
   },
   {
@@ -2907,7 +3615,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "Hits twice in one turn. In Double Battles, this move will hit both enemy targets. If it would fail to hit one of the targets, the other target will be hit twice."
   },
   {
@@ -2923,7 +3636,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
   },
   {
@@ -2939,7 +3655,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -2955,7 +3676,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -2977,7 +3704,13 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -2993,7 +3726,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "metronome",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "Ends wild battles.  Forces trainers to switch Pokémon."
   },
   {
@@ -3014,7 +3754,14 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -3035,7 +3782,13 @@
         "percentOfDamage": 0.75
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains 75% of the damage inflicted to heal the user."
   },
   {
@@ -3056,7 +3809,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Only works on sleeping Pokémon.  Drains half the damage inflicted to heal the user."
   },
   {
@@ -3072,7 +3830,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -3088,7 +3852,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -3113,7 +3882,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -3131,7 +3903,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -3149,7 +3926,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -3165,7 +3947,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noparentalbond",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Deals twice the damage if the target is Dynamaxed."
   },
   {
@@ -3181,7 +3971,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -3206,7 +4002,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -3222,7 +4023,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts regular damage and can hit Dig users."
   },
   {
@@ -3238,7 +4044,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Power increases by 100% for each consecutive use by any friendly Pokémon, to a maximum of 200."
   },
   {
@@ -3262,7 +4074,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Special Attack by two stages."
   },
   {
@@ -3278,7 +4095,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "For five turns, prevents all Pokémon on the ground from sleeping and strengthens their Electric moves to 1.5× their power."
   },
   {
@@ -3294,7 +4114,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Changes the target’s move’s type to Electric if it hasn’t moved yet this turn."
   },
   {
@@ -3310,7 +4135,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power is higher when the user has greater Speed than the target, up to a maximum of 150."
   },
   {
@@ -3326,7 +4156,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -3350,7 +4184,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "charge",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -3375,7 +4214,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Speed by one stage."
   },
   {
@@ -3397,7 +4240,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -3413,7 +4260,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "failencore",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Forces the target to repeat its last used move every turn for 2 to 6 turns."
   },
   {
@@ -3429,7 +4283,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "Lowers the target’s HP to equal the user’s."
   },
   {
@@ -3445,7 +4305,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Prevents the user’s HP from lowering below 1 this turn."
   },
   {
@@ -3470,7 +4333,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -3486,7 +4354,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Copies the user’s ability onto the target."
   },
   {
@@ -3502,7 +4376,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
   },
   {
@@ -3518,7 +4396,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If Psychic Terrain is active and the user is grounded, this move hits all opposing Pokemon and has its power incrased by 50%."
   },
   {
@@ -3534,7 +4416,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "User faints."
   },
   {
@@ -3556,7 +4443,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -3572,7 +4463,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -3588,7 +4484,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power doubles if user is burned, paralyzed, or poisoned."
   },
   {
@@ -3604,7 +4505,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror"
+    ],
     "description": "Prevents all Pokémon from fleeing or switching out during the next turn."
   },
   {
@@ -3620,7 +4525,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -3642,7 +4552,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Can only be used as the first move after the user enters battle.  Causes the target to flinch."
   },
   {
@@ -3666,7 +4581,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Special Defense by two stages."
   },
   {
@@ -3682,7 +4603,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -3698,7 +4623,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Cannot lower the target’s HP below 1."
   },
   {
@@ -3722,7 +4652,14 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "dance",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack by two stages."
   },
   {
@@ -3738,7 +4675,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "mirror",
+      "noassist"
+    ],
     "description": "Hits through Protect and Detect."
   },
   {
@@ -3754,7 +4695,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -3770,7 +4716,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Raises the user’s Attack by two stages if it KOs the target."
   },
   {
@@ -3786,7 +4737,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -3811,7 +4766,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise the user’s Special Attack by one stage."
   },
   {
@@ -3837,7 +4797,9 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "snatch"
+    ],
     "description": ""
   },
   {
@@ -3853,7 +4815,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "Inflicts damage equal to the user’s remaining HP.  User faints."
   },
   {
@@ -3875,7 +4841,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -3902,7 +4872,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target and a chance to make the target flinch."
   },
   {
@@ -3927,7 +4903,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Defense by one stage after inflicting damage."
   },
   {
@@ -3949,7 +4930,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -3965,7 +4952,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -3981,7 +4972,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Can only be used as the first move after the user enters battle."
   },
   {
@@ -3997,7 +4993,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power doubles if the user moves before the target."
   },
   {
@@ -4013,7 +5015,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Causes a one-hit KO."
   },
   {
@@ -4029,7 +5036,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power."
   },
   {
@@ -4045,7 +5057,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Deals splash damage to Pokémon next to the target."
   },
   {
@@ -4070,7 +5086,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage.  Raises the user’s Speed by one stage."
   },
   {
@@ -4092,7 +5113,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target.  Lets frozen Pokémon thaw themselves."
   },
   {
@@ -4114,7 +5141,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -4140,7 +5171,13 @@
         "percentOfDamage": 0.33
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User takes 1/3 the damage inflicted in recoil.  Has a chance to burn the target."
   },
   {
@@ -4165,7 +5202,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -4189,7 +5230,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Raises the target’s Special Attack by one stage and confuses the target."
   },
   {
@@ -4214,7 +5261,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
   },
   {
@@ -4230,7 +5280,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "Throws held item at the target; power depends on the item."
   },
   {
@@ -4246,7 +5302,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User must switch out after attacking."
   },
   {
@@ -4267,7 +5328,13 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "heal",
+      "metronome",
+      "protect",
+      "reflectable"
+    ],
     "description": "Heals the target for ½ its max HP, or ⅔ on Grassy Terrain."
   },
   {
@@ -4292,7 +5359,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome"
+    ],
     "description": "Raises the Defense of all Grass Pokémon in battle."
   },
   {
@@ -4308,7 +5378,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -4324,7 +5398,18 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "distance",
+      "failinstruct",
+      "gravity",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User flies high into the air, dodging all attacks, and hits next turn."
   },
   {
@@ -4340,7 +5425,16 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "gravity",
+      "metronome",
+      "minimize",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Deals both Fighting and Flying-type damage."
   },
   {
@@ -4365,7 +5459,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -4381,7 +5480,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Increases the user’s chance to score a critical hit."
   },
   {
@@ -4397,7 +5499,16 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failinstruct",
+      "failmefirst",
+      "noassist",
+      "nosleeptalk",
+      "protect",
+      "punch"
+    ],
     "description": "If the user takes damage before attacking, the attack is canceled."
   },
   {
@@ -4413,7 +5524,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Redirects the target’s single-target effects to the user for this turn."
   },
   {
@@ -4435,7 +5549,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -4451,7 +5570,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost."
   },
   {
@@ -4467,7 +5592,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Adds Grass to the target’s types."
   },
   {
@@ -4483,7 +5614,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Calculates damage with the target’s attacking stat."
   },
   {
@@ -4505,7 +5641,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Super-effective against Water."
   },
   {
@@ -4521,7 +5661,11 @@
     "critRate": 6,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Always scores a critical hit."
   },
   {
@@ -4540,7 +5684,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -4556,7 +5705,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Power doubles every turn this move is used in succession after the first, maxing out after five turns."
   },
   {
@@ -4575,7 +5730,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -4591,7 +5751,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "With Fusion Flare, inflicts double damage."
   },
   {
@@ -4607,7 +5771,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "With Fusion Bolt, inflicts double damage."
   },
   {
@@ -4623,7 +5792,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "futuremove",
+      "metronome"
+    ],
     "description": "Hits the target two turns later."
   },
   {
@@ -4639,7 +5812,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Nullifies target’s ability until it leaves battle."
   },
   {
@@ -4657,7 +5836,12 @@
       "hits": 2
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in one turn."
   },
   {
@@ -4682,7 +5866,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the Attack and Special Attack of all friendly Pokémon with Plus or Minus by one stage."
   },
   {
@@ -4708,7 +5896,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "charge",
+      "failinstruct",
+      "metronome",
+      "nonsky",
+      "nosleeptalk"
+    ],
     "description": "Takes one turn to charge, then raises the user’s Special Attack, Special Defense, and Speed by two stages."
   },
   {
@@ -4729,7 +5923,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -4745,7 +5944,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -4761,7 +5966,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "cantusetwice",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -4786,7 +5996,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Speed by one stage."
   },
   {
@@ -4802,7 +6016,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -4823,7 +6042,12 @@
         "status": "par"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Paralyzes the target."
   },
   {
@@ -4839,7 +6063,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts more damage to heavier targets, with a maximum of 120 power."
   },
   {
@@ -4855,7 +6085,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "For five turns, heals all Pokémon on the ground for 1/16 max HP each turn and strengthens their Grass moves to 1.5× their power."
   },
   {
@@ -4880,7 +6113,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Lower the targets Defense by 1 stage. Damage is increased by 50% during Gravitys effect."
   },
   {
@@ -4896,7 +6132,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "Disables moves and immunities that involve flying or levitating for five turns."
   },
   {
@@ -4920,7 +6159,14 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers the target’s Attack by one stage."
   },
   {
@@ -4945,7 +6191,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack and Special Attack by one stage."
   },
   {
@@ -4961,7 +6210,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "If the user faints this turn, the PP of the move that fainted it drops to 0."
   },
   {
@@ -4977,7 +6229,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "protect"
+    ],
     "description": "Averages Defense and Special Defense with the target."
   },
   {
@@ -4993,7 +6249,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User swaps Defense and Special Defense changes with the target."
   },
   {
@@ -5009,7 +6271,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Causes a one-hit KO."
   },
   {
@@ -5031,7 +6298,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -5047,7 +6318,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Inflicts regular damage and can hit Pokémon in the air."
   },
   {
@@ -5063,7 +6340,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power raises when the user has lower Speed, up to a maximum of 150."
   },
   {
@@ -5079,7 +6362,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Changes the weather to a hailstorm for five turns."
   },
   {
@@ -5104,7 +6389,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Lowers user’s Speed by one stage."
   },
   {
@@ -5128,7 +6419,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense by one stage."
   },
   {
@@ -5144,7 +6438,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Resets all Pokémon’s stats, accuracy, and evasion."
   },
   {
@@ -5165,7 +6462,12 @@
         "percentOfDamage": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/4 the damage it inflicts in recoil."
   },
   {
@@ -5186,7 +6488,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/2 the damage inflicted in recoil."
   },
   {
@@ -5208,7 +6515,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -5224,7 +6536,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": ""
   },
   {
@@ -5240,7 +6558,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "distance",
+      "metronome",
+      "snatch",
+      "sound"
+    ],
     "description": "Cures the entire party of major status effects."
   },
   {
@@ -5261,7 +6585,15 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "distance",
+      "heal",
+      "metronome",
+      "protect",
+      "pulse",
+      "reflectable"
+    ],
     "description": "Heals the target for half its max HP."
   },
   {
@@ -5277,7 +6609,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "User faints.  Its replacement has its HP fully restored and any major status effect removed."
   },
   {
@@ -5293,7 +6629,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User and target swap stat changes."
   },
   {
@@ -5309,7 +6651,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Power is higher when the user weighs more than the target, up to a maximum of 120."
   },
   {
@@ -5331,7 +6680,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -5347,7 +6701,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Power is higher when the user weighs more than the target, up to a maximum of 120."
   },
   {
@@ -5363,7 +6724,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Ally’s next move inflicts half more damage."
   },
   {
@@ -5379,7 +6744,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power if the target has a major status ailment."
   },
   {
@@ -5395,7 +6764,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power and type depend upon user’s IVs.  Power can range from 30 to 70."
   },
   {
@@ -5411,7 +6784,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -5427,7 +6805,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "gravity",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If the user misses, it takes half the damage it would have inflicted in recoil."
   },
   {
@@ -5452,7 +6836,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack and accuracy by one stage."
   },
   {
@@ -5468,7 +6855,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -5484,7 +6876,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Causes a one-hit KO."
   },
   {
@@ -5505,7 +6902,13 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -5529,7 +6932,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch",
+      "sound"
+    ],
     "description": "Raises the user’s Attack by one stage."
   },
   {
@@ -5545,7 +6952,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -5561,7 +6974,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -5577,7 +6994,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -5593,7 +7015,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -5609,7 +7036,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror"
+    ],
     "description": ""
   },
   {
@@ -5631,7 +7061,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -5647,7 +7083,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -5663,7 +7105,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror"
+    ],
     "description": "Ignores and destroys protection effects."
   },
   {
@@ -5684,7 +7129,12 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -5706,7 +7156,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to freeze the target."
   },
   {
@@ -5733,7 +7187,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to freeze the target and a chance to make the target flinch."
   },
   {
@@ -5758,7 +7218,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Lowers user’s Speed by one stage."
   },
   {
@@ -5780,7 +7246,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to freeze the target."
   },
   {
@@ -5796,7 +7268,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -5812,7 +7288,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -5834,7 +7315,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -5853,7 +7338,11 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -5878,7 +7367,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -5894,7 +7388,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mustpressure",
+      "snatch"
+    ],
     "description": "Prevents the target from using any moves that the user also knows."
   },
   {
@@ -5910,7 +7409,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Destroys the target’s held berry."
   },
   {
@@ -5932,7 +7435,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -5948,7 +7455,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -5964,7 +7476,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky",
+      "snatch"
+    ],
     "description": "Prevents the user from leaving battle.  User regains 1/16 of its max HP every turn."
   },
   {
@@ -5980,7 +7496,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failinstruct",
+      "protect"
+    ],
     "description": "Forces the target to repeat its last used move."
   },
   {
@@ -6004,7 +7525,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense by two stages."
   },
   {
@@ -6026,7 +7550,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -6051,7 +7580,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -6067,7 +7601,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6083,7 +7621,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents you and the target from switching out. "
   },
   {
@@ -6099,7 +7643,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": ""
   },
   {
@@ -6115,7 +7664,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
   },
   {
@@ -6136,7 +7689,11 @@
         "percent": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "heal"
+    ],
     "description": "Each Pokemon on the user's side has its status condition healed and restores 1/4 of its maximum HP, rounded up."
   },
   {
@@ -6160,7 +7717,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s accuracy by one stage."
   },
   {
@@ -6176,7 +7738,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failinstruct",
+      "noassist"
+    ],
     "description": "Blocks damaging attacks and lowers attacking Pokémon’s Attack by two stages on contact.  Switches Aegislash to Shield Forme."
   },
   {
@@ -6192,7 +7758,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Target drops its held item."
   },
   {
@@ -6208,7 +7779,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -6224,7 +7801,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -6240,7 +7822,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Guarantees a critical hit with the user’s next move."
   },
   {
@@ -6256,7 +7841,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Can only be used after all of the user’s other moves have been used."
   },
   {
@@ -6272,7 +7862,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6294,7 +7888,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -6310,7 +7908,13 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -6335,7 +7939,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
   },
   {
@@ -6360,7 +7968,11 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -6376,7 +7988,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -6397,7 +8013,13 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -6413,7 +8035,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Seeds the target, stealing HP from it every turn."
   },
   {
@@ -6438,7 +8065,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Defense by one stage."
   },
   {
@@ -6460,7 +8092,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -6481,7 +8118,11 @@
         "percent": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "heal",
+      "snatch"
+    ],
     "description": "Each Pokemon on the user's side restores 1/4 of its maximum HP, rounded half up."
   },
   {
@@ -6497,7 +8138,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Reduces damage from special attacks by 50% for five turns."
   },
   {
@@ -6522,7 +8166,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -6538,7 +8187,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Ensures that the user’s next move will hit the target."
   },
   {
@@ -6559,7 +8212,12 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -6575,7 +8233,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage to heavier targets, with a maximum of 120 power."
   },
   {
@@ -6600,7 +8263,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Speed by one stage."
   },
   {
@@ -6624,7 +8292,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6640,7 +8312,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": ""
   },
   {
@@ -6656,7 +8332,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "dance",
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "User faints, and its replacement is fully healed."
   },
   {
@@ -6681,7 +8362,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Attack by one stage after inflicting damage."
   },
   {
@@ -6706,7 +8392,11 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -6722,7 +8412,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -6738,7 +8434,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Reflects back the first effect move used on the user this turn."
   },
   {
@@ -6754,7 +8452,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Causes the target to become a Psychic type."
   },
   {
@@ -6770,7 +8475,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror"
+    ],
     "description": "Negates held items for five turns."
   },
   {
@@ -6786,7 +8494,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -6802,7 +8514,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -6818,7 +8534,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "gravity",
+      "metronome",
+      "snatch"
+    ],
     "description": "User is immune to Ground moves and effects for five turns."
   },
   {
@@ -6843,7 +8563,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "distance",
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the Defense and Special Defense of all friendly Pokémon with Plus or Minus by one stage."
   },
   {
@@ -6867,7 +8592,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6883,7 +8611,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6899,7 +8631,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -6915,7 +8653,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "reflectable"
+    ],
     "description": "Prevents the target from leaving battle."
   },
   {
@@ -6936,7 +8678,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains half the damage inflicted to heal the user."
   },
   {
@@ -6952,7 +8699,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -6968,7 +8720,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -6984,7 +8742,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -7009,7 +8772,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Attack and Special Attack by two stages.  User faints."
   },
   {
@@ -7025,7 +8792,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failmefirst",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Strikes back at the last Pokémon to hit the user this turn with 1.5× the damage."
   },
   {
@@ -7050,7 +8822,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise the user’s Attack by one stage."
   },
   {
@@ -7074,7 +8851,15 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers the target’s Special Defense by two stages."
   },
   {
@@ -7090,7 +8875,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failinstruct",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -7115,7 +8905,13 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to raise the user’s Attack by one stage."
   },
   {
@@ -7131,7 +8927,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Randomly selects and uses any move in the game."
   },
   {
@@ -7147,7 +8950,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -7168,7 +8976,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP."
   },
   {
@@ -7184,7 +8996,17 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Copies the target’s last used move."
   },
   {
@@ -7200,7 +9022,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up."
   },
   {
@@ -7216,7 +9041,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Ensures that the user’s next move will hit the target."
   },
   {
@@ -7240,7 +9069,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s evasion by two stages."
   },
   {
@@ -7256,7 +9088,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failmefirst",
+      "noassist",
+      "protect"
+    ],
     "description": "Inflicts twice the damage the user received from the last special hit it took."
   },
   {
@@ -7272,7 +9108,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Uses the target’s last used move."
   },
   {
@@ -7288,7 +9131,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Protects the user’s stats from being changed by enemy moves."
   },
   {
@@ -7313,7 +9159,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -7329,7 +9180,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "For five turns, protects all Pokémon on the ground from major status ailments and confusion, and halves the power of incoming Dragon moves."
   },
   {
@@ -7354,7 +9208,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -7370,7 +9228,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Cannot be disrupted by abilities."
   },
   {
@@ -7391,7 +9252,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP.  Affected by weather."
   },
   {
@@ -7412,7 +9277,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP.  Affected by weather."
   },
   {
@@ -7428,7 +9297,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -7453,7 +9327,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -7478,7 +9356,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -7503,7 +9385,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -7519,7 +9406,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
   },
   {
@@ -7544,7 +9436,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -7560,7 +9456,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -7584,7 +9484,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Attack by two stages."
   },
   {
@@ -7600,7 +9503,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power and type depend on the held berry."
   },
   {
@@ -7616,7 +9523,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Uses a move which depends upon the terrain."
   },
   {
@@ -7632,7 +9546,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage equal to half the target’s HP."
   },
   {
@@ -7657,7 +9574,11 @@
         "chance": 40
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -7673,7 +9594,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage equal to the user’s level."
   },
   {
@@ -7689,7 +9614,13 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -7718,7 +9649,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Prevents user from switching out. Raises all of the user’s stats by one stage."
   },
   {
@@ -7744,7 +9678,14 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers the target’s Attack and Special Attack by one stage."
   },
   {
@@ -7766,7 +9707,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -7787,7 +9733,13 @@
         "percentOfDamage": 0.75
       }
     ],
-    "flags": [],
+    "flags": [
+      "distance",
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Drains 75% of the damage inflicted to heal the user."
   },
   {
@@ -7803,7 +9755,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failinstruct"
+    ],
     "description": "Prevents any moves from hitting the user this turn. If this blocks a contact move, the user has their Defense lowered by 2 stages."
   },
   {
@@ -7828,7 +9782,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -7844,7 +9803,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from switching out. At the end of each turn, the targets Defense and Special Defense are lowered by 1 stage."
   },
   {
@@ -7860,7 +9823,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost."
   },
   {
@@ -7876,7 +9846,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -7892,7 +9864,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -7908,7 +9884,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits every turn for 2-3 turns, then confuses the user."
   },
   {
@@ -7924,7 +9906,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -7949,7 +9936,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
   },
   {
@@ -7965,7 +9956,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Sets the user’s and targets’s HP to the average of their current HP."
   },
   {
@@ -7986,7 +9982,12 @@
         "percentOfDamage": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Heals the user for half the total damage dealt to all targets."
   },
   {
@@ -8012,7 +10013,14 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers all targets’ Attack and Special Attack by one stage.  Makes the user switch out."
   },
   {
@@ -8028,7 +10036,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Scatters money on the ground worth five times the user’s level."
   },
   {
@@ -8044,7 +10056,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power is doubled if the target has already moved this turn."
   },
   {
@@ -8060,7 +10077,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8076,7 +10099,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "distance",
+      "metronome",
+      "sound"
+    ],
     "description": "User and target both faint after three turns."
   },
   {
@@ -8092,7 +10120,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Inflicts regular damage."
   },
   {
@@ -8108,7 +10141,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "dance",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits every turn for 2-3 turns, then confuses the user."
   },
   {
@@ -8124,7 +10164,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect."
   },
   {
@@ -8140,7 +10188,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8159,7 +10210,11 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -8175,7 +10230,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "After inflicting damage, causes all Normal-type moves to become Electric-type for the remainder of the turn."
   },
   {
@@ -8200,7 +10260,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack by one stage."
   },
   {
@@ -8225,7 +10290,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Attack by one stage."
   },
   {
@@ -8241,7 +10311,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If target has a berry, inflicts double damage and uses the berry."
   },
   {
@@ -8259,11 +10335,17 @@
     "onHitEffects": [
       {
         "type": "status",
-        "status": "psn",
+        "status": "tox",
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to badly poison the target."
   },
   {
@@ -8284,7 +10366,12 @@
         "status": "psn"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Poisons the target."
   },
   {
@@ -8306,7 +10393,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -8327,7 +10419,13 @@
         "status": "psn"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Poisons the target."
   },
   {
@@ -8349,7 +10447,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -8371,7 +10473,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit and a chance to poison the target."
   },
   {
@@ -8387,7 +10494,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Damages opponents, but heals allies for 50% of their max HP."
   },
   {
@@ -8403,7 +10516,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -8419,7 +10537,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8441,7 +10564,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to freeze the target."
   },
   {
@@ -8457,7 +10584,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8473,7 +10604,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "protect"
+    ],
     "description": "Averages Attack and Special Attack with the target."
   },
   {
@@ -8489,7 +10624,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User swaps Attack and Special Attack changes with the target."
   },
   {
@@ -8505,7 +10646,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User swaps Attack and Defense."
   },
   {
@@ -8521,7 +10665,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×."
   },
   {
@@ -8546,7 +10695,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Raises the user’s Attack by one stage after inflicting damage."
   },
   {
@@ -8562,7 +10717,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8578,7 +10738,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8594,7 +10758,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Randomly inflicts damage with power from 40 to 120 or heals the target for 1/4 its max HP."
   },
   {
@@ -8610,7 +10778,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -8626,7 +10799,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Prevents any moves from hitting the user this turn."
   },
   {
@@ -8642,7 +10818,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -8658,7 +10838,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -8674,7 +10860,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Discards the user’s stat changes and copies the target’s."
   },
   {
@@ -8699,7 +10889,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -8715,7 +10909,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Destroys Reflect and Light Screen."
   },
   {
@@ -8731,7 +10931,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "Protects Pokémon on the ground from priority moves and increases the power of their  Psychic moves by 50%."
   },
   {
@@ -8756,7 +10959,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
   },
   {
@@ -8772,7 +10979,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -8788,7 +11000,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Transfers the user’s major status effect to the target."
   },
   {
@@ -8804,7 +11020,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -8820,7 +11041,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage based on the target’s Defense, not Special Defense."
   },
   {
@@ -8836,7 +11061,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage based on the target’s Defense, not Special Defense."
   },
   {
@@ -8857,7 +11086,12 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "protect",
+      "reflectable"
+    ],
     "description": "Cures the target of a major status ailment and heals the user for 50% of its max HP."
   },
   {
@@ -8873,7 +11107,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power against, and can hit, Pokémon attempting to switch out."
   },
   {
@@ -8895,7 +11134,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "defrost",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -8911,7 +11155,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Makes the target act last this turn."
   },
   {
@@ -8927,7 +11174,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -8943,7 +11195,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "snatch"
+    ],
     "description": "Prevents any priority moves from hitting friendly Pokémon this turn."
   },
   {
@@ -8969,7 +11223,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Attack, Special Defense, and Speed by one stage each."
   },
   {
@@ -8985,7 +11243,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If the user is hit after using this move, its Attack rises by one stage."
   },
   {
@@ -9001,7 +11264,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": ""
   },
   {
@@ -9017,7 +11285,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist",
+      "powder"
+    ],
     "description": "Redirects the target’s single-target effects to the user for this turn."
   },
   {
@@ -9033,7 +11305,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -9049,7 +11325,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -9065,7 +11344,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Changes the weather to rain for five turns."
   },
   {
@@ -9090,7 +11371,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Frees the user from binding moves, removes Leech Seed, and blows away Spikes."
   },
   {
@@ -9106,7 +11392,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -9131,7 +11422,13 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -9152,7 +11449,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP."
   },
   {
@@ -9168,7 +11469,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User recovers the item it last used up."
   },
   {
@@ -9184,7 +11488,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Reduces damage from physical attacks by half."
   },
   {
@@ -9200,7 +11507,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "protect"
+    ],
     "description": "User becomes the target’s type."
   },
   {
@@ -9222,7 +11534,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Has a chance to put the target to sleep."
   },
   {
@@ -9238,7 +11555,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "User sleeps for two turns, completely healing itself."
   },
   {
@@ -9254,7 +11575,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power if a friendly Pokémon fainted last turn."
   },
   {
@@ -9270,7 +11596,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has the same type as the user."
   },
   {
@@ -9286,7 +11617,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts double damage if the user takes damage before attacking this turn."
   },
   {
@@ -9302,7 +11638,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power."
   },
   {
@@ -9318,7 +11659,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "heal",
+      "nosketch"
+    ],
     "description": ""
   },
   {
@@ -9334,7 +11678,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If Electric Terrain is active and the user is grounded, this move has has its power doubled."
   },
   {
@@ -9350,7 +11698,16 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failcopycat",
+      "metronome",
+      "mirror",
+      "noassist",
+      "reflectable",
+      "sound"
+    ],
     "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon."
   },
   {
@@ -9366,7 +11723,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -9385,7 +11747,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -9409,7 +11776,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Speed by two stages."
   },
   {
@@ -9431,7 +11801,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -9456,7 +11830,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -9472,7 +11851,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -9497,7 +11880,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Speed by one stage."
   },
   {
@@ -9513,7 +11900,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
     "description": "User foregoes its next turn to recharge."
   },
   {
@@ -9529,7 +11922,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome"
+    ],
     "description": "Copies the target’s ability."
   },
   {
@@ -9545,7 +11942,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "Power doubles every turn this move is used in succession after the first, resetting after five turns."
   },
   {
@@ -9566,7 +11970,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP."
   },
   {
@@ -9592,7 +12000,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "nonsky"
+    ],
     "description": "Raises the Attack and Special Attack of all Grass Pokémon in battle."
   },
   {
@@ -9608,7 +12020,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Has double power if it’s used more than once per turn."
   },
   {
@@ -9624,7 +12042,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -9646,7 +12067,12 @@
         "chance": 50
       }
     ],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target.  Lets frozen Pokémon thaw themselves."
   },
   {
@@ -9662,7 +12088,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Ignores the target’s stat modifiers."
   },
   {
@@ -9678,7 +12110,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Protects the user’s field from major status ailments and confusion for five turns."
   },
   {
@@ -9694,7 +12129,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -9718,7 +12156,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s accuracy by one stage."
   },
   {
@@ -9734,7 +12177,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -9750,7 +12197,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": ""
   },
   {
@@ -9766,7 +12218,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "wind"
+    ],
     "description": "Changes the weather to a sandstorm for five turns."
   },
   {
@@ -9788,7 +12243,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -9812,7 +12272,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Speed by two stages."
   },
   {
@@ -9828,7 +12294,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -9852,7 +12323,15 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Lowers the target’s Defense by two stages."
   },
   {
@@ -9874,7 +12353,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -9890,7 +12374,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Inflicts damage based on the target’s Defense, not Special Defense."
   },
   {
@@ -9906,7 +12394,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -9931,7 +12424,11 @@
         "chance": 40
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by two stages."
   },
   {
@@ -9947,7 +12444,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts damage equal to the user’s level."
   },
   {
@@ -9963,7 +12466,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
     "description": "User faints."
   },
   {
@@ -9988,7 +12496,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Defense by one stage."
   },
   {
@@ -10004,7 +12517,12 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -10020,7 +12538,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect."
   },
   {
@@ -10036,7 +12562,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Never misses."
   },
   {
@@ -10052,7 +12584,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -10084,7 +12621,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Causes a one-hit KO."
   },
   {
@@ -10112,7 +12653,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises user’s Attack, Special Attack, and Speed by two stages.  Lower user’s Defense and Special Defense by one stage."
   },
   {
@@ -10128,7 +12672,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failinstruct",
+      "failmefirst",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Only inflicts damage if the user was hit by a physical move this turn."
   },
   {
@@ -10153,7 +12704,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack by one stage and its Speed by two stages."
   },
   {
@@ -10169,7 +12723,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -10190,7 +12748,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user for ½ its max HP, or ⅔ during a sandstorm."
   },
   {
@@ -10243,7 +12805,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise all of the user’s stats by one stage."
   },
   {
@@ -10259,7 +12825,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Changes the target’s ability to Simple."
   },
   {
@@ -10280,7 +12852,14 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -10296,7 +12875,17 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk"
+    ],
     "description": "Permanently becomes the target’s last used move."
   },
   {
@@ -10312,7 +12901,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User and target swap abilities."
   },
   {
@@ -10337,7 +12932,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Special Attack by one stage."
   },
   {
@@ -10353,7 +12953,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Raises the user’s Defense by one stage.  User charges for one turn before attacking."
   },
   {
@@ -10375,7 +12983,15 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "charge",
+      "distance",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "User charges for one turn before attacking.  Has a chance to make the target flinch."
   },
   {
@@ -10396,7 +13012,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP."
   },
   {
@@ -10412,7 +13032,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -10428,7 +13054,13 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -10449,7 +13081,13 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -10465,7 +13103,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
     "description": "Randomly uses one of the user’s other three moves.  Only works if the user is sleeping."
   },
   {
@@ -10487,7 +13132,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -10509,7 +13158,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -10531,7 +13185,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -10547,7 +13205,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Removes any immunity to Ground damage."
   },
   {
@@ -10563,7 +13226,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -10585,7 +13253,11 @@
         "chance": 40
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to poison the target."
   },
   {
@@ -10609,7 +13281,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s accuracy by one stage."
   },
   {
@@ -10634,7 +13311,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -10650,7 +13332,11 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "The user ignores the effects of opposing Pokémon's moves and Abilities that draw in moves, allowing this move to hit the chosen target."
   },
   {
@@ -10672,7 +13358,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Has a chance to make the target flinch.  Only works if the user is sleeping."
   },
   {
@@ -10704,7 +13395,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Changes the target’s type to Water."
   },
   {
@@ -10725,7 +13422,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP."
   },
   {
@@ -10741,7 +13442,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
     "description": "Requires a turn to charge before attacking."
   },
   {
@@ -10757,7 +13465,16 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "charge",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect",
+      "slicing"
+    ],
     "description": "Requires a turn to charge before attacking."
   },
   {
@@ -10773,7 +13490,11 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -10795,7 +13516,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -10811,7 +13537,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": "Cures the target of burns."
   },
   {
@@ -10827,7 +13559,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Steals the target’s stat increases, then inflicts damage."
   },
   {
@@ -10843,7 +13580,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Exchanges the user’s Speed with the target’s."
   },
   {
@@ -10868,7 +13611,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": ""
   },
   {
@@ -10884,7 +13631,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mustpressure",
+      "nonsky",
+      "reflectable"
+    ],
     "description": "Scatters Spikes, hurting opposing Pokémon that switch in."
   },
   {
@@ -10900,7 +13652,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "noassist"
+    ],
     "description": "Blocks damaging attacks and damages attacking Pokémon for 1/8 their max HP."
   },
   {
@@ -10924,7 +13679,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -10949,7 +13709,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -10965,7 +13729,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Traps the target."
   },
   {
@@ -10981,7 +13749,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "protect"
+    ],
     "description": "Power is 100 times the amount of energy Stockpiled."
   },
   {
@@ -10997,7 +13768,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the PP of the target’s last used move by 4."
   },
   {
@@ -11013,7 +13790,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "gravity",
+      "metronome"
+    ],
     "description": "Does nothing."
   },
   {
@@ -11034,7 +13814,13 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -11050,7 +13836,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": ""
   },
   {
@@ -11066,7 +13856,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mustpressure",
+      "reflectable"
+    ],
     "description": "Causes damage when opposing Pokémon switch in."
   },
   {
@@ -11088,7 +13882,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -11104,7 +13902,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Ends the effect of Electric, Grassy, Misty, or Psychic Terrains. Fails if no Terrain is active. "
   },
   {
@@ -11129,7 +13932,12 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise the user’s Defense by one stage."
   },
   {
@@ -11145,7 +13953,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "reflectable"
+    ],
     "description": "Covers the opposing field, lowering opponents’ Speed by one stage upon switching in."
   },
   {
@@ -11170,7 +13981,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Stores energy up to three times for use with Spit Up and Swallow."
   },
   {
@@ -11192,7 +14006,14 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -11208,7 +14029,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has double power if the user’s last move failed."
   },
   {
@@ -11224,7 +14050,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -11240,7 +14072,11 @@
     "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has an increased chance for a critical hit."
   },
   {
@@ -11256,7 +14092,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×."
   },
   {
@@ -11272,7 +14112,12 @@
     "critRate": 6,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Always scores a critical hit."
   },
   {
@@ -11288,7 +14133,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -11313,7 +14163,13 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Heals the user by the target’s current Attack stat and lowers the target’s Attack by one stage."
   },
   {
@@ -11337,7 +14193,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Speed by two stages."
   },
   {
@@ -11362,7 +14223,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Special Attack by one stage."
   },
   {
@@ -11387,7 +14252,10 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "User consumes berry and raises its defense by 2 stages."
   },
   {
@@ -11408,7 +14276,13 @@
         "status": "par"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
     "description": "Paralyzes the target."
   },
   {
@@ -11429,7 +14303,12 @@
         "percentOfDamage": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/4 the damage it inflicts in recoil."
   },
   {
@@ -11445,7 +14324,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky",
+      "snatch"
+    ],
     "description": "Transfers 1/4 of the user’s max HP into a doll, protecting the user from further damage or status changes until it breaks."
   },
   {
@@ -11461,7 +14344,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Only works if the target is about to use a damaging move."
   },
   {
@@ -11477,7 +14365,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Changes the weather to sunny for five turns."
   },
   {
@@ -11493,7 +14383,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Cannot be disrupted by abilities."
   },
   {
@@ -11509,7 +14403,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts damage equal to half the target’s HP."
   },
   {
@@ -11535,7 +14434,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Attack and Defense by one stage after inflicting damage."
   },
   {
@@ -11551,7 +14455,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Confuses the target."
   },
   {
@@ -11567,7 +14478,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Inflicts regular damage and can hit Dive users."
   },
   {
@@ -11591,7 +14507,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Raises the target’s Attack by two stages and confuses the target."
   },
   {
@@ -11612,7 +14534,11 @@
         "percent": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Recovers 1/4 HP after one Stockpile, 1/2 HP after two Stockpiles, or full HP after three Stockpiles."
   },
   {
@@ -11628,7 +14554,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Confuses the target."
   },
   {
@@ -11652,7 +14583,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s evasion by one stage."
   },
   {
@@ -11668,7 +14604,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -11684,7 +14624,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "failcopycat",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "User and target swap items."
   },
   {
@@ -11708,7 +14654,11 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack by two stages."
   },
   {
@@ -11724,7 +14674,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits any Pokémon that shares a type with the user."
   },
   {
@@ -11745,7 +14699,11 @@
         "percent": 0.5
       }
     ],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "Heals the user by half its max HP.  Affected by weather."
   },
   {
@@ -11770,7 +14728,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -11786,7 +14749,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": ""
   },
   {
@@ -11802,7 +14770,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -11826,7 +14799,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Special Attack by three stages."
   },
   {
@@ -11845,7 +14821,12 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2-5 times in one turn."
   },
   {
@@ -11869,7 +14850,12 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Defense by one stage."
   },
   {
@@ -11885,7 +14871,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch",
+      "wind"
+    ],
     "description": "For three turns, friendly Pokémon have doubled Speed."
   },
   {
@@ -11906,7 +14896,12 @@
         "percentOfDamage": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/4 the damage it inflicts in recoil."
   },
   {
@@ -11922,7 +14917,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": ""
   },
   {
@@ -11947,7 +14945,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target's Speed by 1 stage. Until the target switches out, the effectiveness of Fire-type moves is doubled against it."
   },
   {
@@ -11963,7 +14966,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "For the next few turns, the target can only use damaging moves."
   },
   {
@@ -11989,7 +14998,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack and Special Attack by one stage."
   },
   {
@@ -12005,7 +15018,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome"
+    ],
     "description": "All Pokemon on the field consume their held berries."
   },
   {
@@ -12021,7 +15037,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
   },
   {
@@ -12037,7 +15056,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "dance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Confuses the target."
   },
   {
@@ -12053,7 +15077,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome"
+    ],
     "description": "Immediately ends wild battles.  No effect otherwise."
   },
   {
@@ -12069,7 +15095,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "failcopycat",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -12085,7 +15118,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "If any terrain is active and the user is grounded, this moves power is doubled and changes type to match that terrains type."
   },
   {
@@ -12101,7 +15139,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failmefirst",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "Takes the target’s item."
   },
   {
@@ -12117,7 +15162,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Grounds the target, and hits even Flying-type or levitating Pokémon."
   },
   {
@@ -12133,7 +15182,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
     "description": "Prevents the target from leaving battle."
   },
   {
@@ -12149,7 +15202,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits every turn for 2-3 turns, then confuses the user."
   },
   {
@@ -12165,7 +15224,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from using sound-based moves for two turns."
   },
   {
@@ -12187,7 +15251,11 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -12203,7 +15271,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -12230,7 +15301,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "bite",
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target and a chance to make the target flinch."
   },
   {
@@ -12252,7 +15329,13 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -12274,7 +15357,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -12295,7 +15382,13 @@
         "status": "par"
       }
     ],
-    "flags": [],
+    "flags": [
+      "checkImmunity",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Paralyzes the target."
   },
   {
@@ -12317,7 +15410,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -12333,7 +15430,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -12358,7 +15459,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack and Defense by one stage."
   },
   {
@@ -12399,7 +15506,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Inverts the target’s stat modifiers."
   },
   {
@@ -12423,7 +15536,13 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": ""
   },
   {
@@ -12444,7 +15563,13 @@
         "volatile": "torment"
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Prevents the target from using the same move twice in a row."
   },
   {
@@ -12462,10 +15587,15 @@
     "onHitEffects": [
       {
         "type": "status",
-        "status": "psn"
+        "status": "tox"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Badly poisons the target, inflicting more damage every turn."
   },
   {
@@ -12481,7 +15611,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mustpressure",
+      "nonsky",
+      "reflectable"
+    ],
     "description": "Scatters poisoned spikes, poisoning opposing Pokémon that switch in."
   },
   {
@@ -12511,7 +15646,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Poisons the target and lowers its Speed by one stage."
   },
   {
@@ -12527,7 +15667,14 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist"
+    ],
     "description": "User becomes a copy of the target until it leaves battle."
   },
   {
@@ -12543,7 +15690,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn, freeze, or paralyze the target."
   },
   {
@@ -12559,7 +15710,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "failcopycat",
+      "mirror",
+      "noassist",
+      "protect"
+    ],
     "description": "User and target swap items."
   },
   {
@@ -12575,7 +15732,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Adds Ghost to the target’s types."
   },
   {
@@ -12591,7 +15754,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror"
+    ],
     "description": "For five turns, slower Pokémon will act before faster Pokémon."
   },
   {
@@ -12607,7 +15773,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -12625,7 +15796,12 @@
       "hits": 3
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits three times, increasing power by 100% with each successful hit."
   },
   {
@@ -12650,7 +15826,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the target’s Attack by one stage after inflicting damage."
   },
   {
@@ -12666,7 +15847,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -12690,7 +15874,11 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits twice in the same turn.  Has a chance to poison the target."
   },
   {
@@ -12712,7 +15900,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -12728,7 +15921,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User must switch out after attacking."
   },
   {
@@ -12744,7 +15942,15 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect",
+      "sound"
+    ],
     "description": "Forced to use this move for several turns.  Pokémon cannot fall asleep in that time."
   },
   {
@@ -12771,7 +15977,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
     "description": "Lowers the user’s Defense, Special Defense, and Speed by one stage each."
   },
   {
@@ -12787,7 +15997,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -12814,7 +16028,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Lowers the target’s Attack, Special Attack, and Speed by one stage if it is poisoned."
   },
   {
@@ -12830,7 +16049,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts double damage if the target is Poisoned."
   },
   {
@@ -12862,7 +16085,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -12878,7 +16106,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Never misses."
   },
   {
@@ -12894,7 +16127,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User must switch out after attacking."
   },
   {
@@ -12910,7 +16147,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If the target is asleep, has double power and wakes it up."
   },
   {
@@ -12926,7 +16168,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -12942,7 +16188,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "distance",
+      "metronome",
+      "mirror",
+      "protect",
+      "pulse"
+    ],
     "description": "Has a chance to confuse the target."
   },
   {
@@ -12961,7 +16213,11 @@
       "max": 5
     },
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Hits 2–5 times."
   },
   {
@@ -12977,7 +16233,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
     "description": "Halves all Fire-type damage."
   },
   {
@@ -12993,7 +16252,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
   },
   {
@@ -13015,7 +16278,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -13031,7 +16299,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -13047,7 +16320,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "If there be weather, this move has doubled power and the weather’s type."
   },
   {
@@ -13063,7 +16341,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from leaving battle and inflicts 1/16 its max HP in damage for 2-5 turns."
   },
   {
@@ -13079,7 +16361,16 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failcopycat",
+      "metronome",
+      "mirror",
+      "noassist",
+      "reflectable",
+      "wind"
+    ],
     "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon."
   },
   {
@@ -13095,7 +16386,12 @@
     "critRate": 6,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
     "description": "Always scores a critical hit."
   },
   {
@@ -13111,7 +16407,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "snatch"
+    ],
     "description": "Prevents any multi-target moves from hitting friendly Pokémon this turn."
   },
   {
@@ -13132,7 +16430,12 @@
         "percentOfDamage": 0.25
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/4 the damage it inflicts in recoil."
   },
   {
@@ -13148,7 +16451,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "wind"
+    ],
     "description": ""
   },
   {
@@ -13169,7 +16477,12 @@
         "status": "brn"
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Burns the target."
   },
   {
@@ -13185,7 +16498,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "distance",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -13201,7 +16520,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
     "description": "User will recover half its max HP at the end of the next turn."
   },
   {
@@ -13225,7 +16548,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Defense by one stage."
   },
   {
@@ -13241,7 +16567,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror"
+    ],
     "description": "All Pokémon’s Defense and Special Defense are swapped for 5 turns."
   },
   {
@@ -13262,7 +16591,12 @@
         "percentOfDamage": 0.33
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "User receives 1/3 the damage inflicted in recoil."
   },
   {
@@ -13287,7 +16621,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack and Special Attack by one stage each."
   },
   {
@@ -13303,7 +16640,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Changes the target’s ability to Insomnia."
   },
   {
@@ -13319,7 +16662,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
   },
   {
@@ -13335,7 +16683,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power."
   },
   {
@@ -13351,7 +16704,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -13367,7 +16726,12 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
     "description": "Target sleeps at the end of the next turn."
   },
   {
@@ -13389,7 +16753,12 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to paralyze the target."
   },
   {
@@ -13411,7 +16780,12 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -13433,7 +16807,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to make the target flinch."
   },
   {
@@ -13573,7 +16952,11 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -13594,7 +16977,14 @@
         "status": "slp"
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable",
+      "sound"
+    ],
     "description": "Puts the target to sleep."
   },
   {
@@ -13619,7 +17009,11 @@
         "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "mirror",
+      "nosketch"
+    ],
     "description": "Ignores and destroys protection effects."
   },
   {
@@ -13648,7 +17042,11 @@
         "chance": 10
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to raise all of the user’s stats by one stage."
   },
   {
@@ -13664,7 +17062,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
     "description": ""
   },
   {
@@ -13686,7 +17090,12 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "defrost",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
     "description": "Has a chance to burn the target."
   },
   {
@@ -13710,7 +17119,10 @@
         }
       }
     ],
-    "flags": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
     "description": "Raises the user’s Attack by one stage."
   },
   {
@@ -13726,7 +17138,13 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "protect"
+    ],
     "description": ""
   }
 ]

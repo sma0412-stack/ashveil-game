@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { modify } from "../src/battle/battle";
 import { active, battle, fixtureData, mon, moveIdx } from "./helpers";
 
 const ctx = (type: string, power: number) => ({ moveType: type, power, spread: false, crit: false, roll: 15, ignoreTypeChart: false });
@@ -166,7 +167,7 @@ describe("held items", async () => {
     const mv = data.getMove("7");
     const d1 = b.computeDamage(active(b, 0), active(b, 1), mv, ctx(mv.type, mv.power)).damage;
     const d0 = plain.computeDamage(active(plain, 0), active(plain, 1), mv, ctx(mv.type, mv.power)).damage;
-    expect(d1).toBe(Math.floor(d0 * it_.damageMultiplier!));
+    expect(d1).toBe(modify(d0, it_.damageMultiplier!));
     const u = active(b, 0);
     b.useMove(u, { kind: "move", slot: 0, moveIndex: moveIdx(u, "7") });
     expect(u.maxHp - u.hp).toBe(Math.floor(u.maxHp * it_.recoilPercent!));

@@ -193,6 +193,15 @@
     ],
     "frz": [
       "Ice"
+    ],
+    "tox": [
+      "Poison",
+      "Steel"
+    ]
+  },
+  "flagImmunities": {
+    "powder": [
+      "Grass"
     ]
   }
 }

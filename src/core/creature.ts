@@ -22,6 +22,8 @@ export interface Creature {
   moves: { id: Id; pp: number; maxPp: number }[];
   hp: number;
   status: MajorStatus | null;
+  /** Turns left asleep; kept on the creature so sleep carries between battles. */
+  sleepTurns?: number;
   shiny?: boolean;
   /** Per-move type overrides (move id -> type). */
   moveTypes?: Record<Id, string>;
@@ -120,6 +122,7 @@ export function displayName(data: GameData, c: Creature) {
 export function healCreature(data: GameData, c: Creature) {
   c.hp = maxHp(data, c);
   c.status = null;
+  c.sleepTurns = 0;
   c.moves.forEach((m) => (m.pp = m.maxPp));
 }
 

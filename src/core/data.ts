@@ -238,7 +238,7 @@ export class GameData {
       };
       const rule = (r: import("./types").FieldRule, where: string) => {
         for (const k of ["onlyTypes", "exemptTypes", "healTypes"] as const) typeList(r[k], `${where} ${k}`);
-        if (r.status) chk(["brn", "par", "psn", "slp", "frz"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
+        if (r.status) chk(["brn", "par", "psn", "tox", "slp", "frz"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
       };
       mods(f, "");
       const phaseIds = new Set<string>();

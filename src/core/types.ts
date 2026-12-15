@@ -101,7 +101,8 @@ export type MoveEffect =
   | { type: "setPseudo"; pseudo: Id; turns?: number }
   | { type: "setSideCondition"; condition: Id; turns?: number }
   | { type: "heal"; percent: number }
-  | { type: "recoil"; percentOfDamage: number }
+  /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
+  | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
   | { type: "drain"; percentOfDamage: number };
 
 export interface MoveDef {
@@ -128,7 +129,8 @@ export interface MoveDef {
 /** Per-target condition for an on-hit effect. */
 export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" | "targetMale";
 
-export type MajorStatus = "brn" | "par" | "psn" | "slp" | "frz";
+/** "tox" is badly poisoned: damage grows by 1/16 of max HP each turn. */
+export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 
 // ---------- abilities.json ----------
 export interface AbilityHooks {
@@ -367,6 +369,8 @@ export interface TypeChartFile {
   airborneTypes: string[];
   /** Status -> types that can't receive it (e.g. "psn": ["Poison", "Steel"]). Optional. */
   statusImmunities?: Partial<Record<MajorStatus, string[]>>;
+  /** Move flag -> types unaffected by moves with that flag (e.g. "powder": ["Grass"]). Optional. */
+  flagImmunities?: Record<string, string[]>;
 }
 
 // ---------- natures.json ----------
