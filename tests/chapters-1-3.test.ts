@@ -55,12 +55,12 @@ describe("Chapters 1-3 story flow", async () => {
     expect(state.d.position.map).toBe("underlevels");
     expect(state.levelCap(data)).toBe(10);
     // the lift is closed and the tunnels turn you back without a creature
-    ow.warpTo("underlevels", 26, 3);
-    walkTo(26, 1);
+    ow.warpTo("underlevels", 33, 7);
+    walkTo(33, 5);
     expect(state.d.position.map).toBe("underlevels");
-    ow.warpTo("underlevels", 22, 8);
-    walkTo(22, 10);
-    expect(Math.floor(state.d.position.y)).toBe(8);
+    ow.warpTo("underlevels", 29, 12);
+    walkTo(29, 14);
+    expect(Math.floor(state.d.position.y)).toBe(12);
 
     talk("nest-box", [1]);
     expect(state.d.party.map((c) => c.speciesId)).toEqual(["293-ashveil"]);
@@ -84,8 +84,8 @@ describe("Chapters 1-3 story flow", async () => {
     expect(state.levelCap(data)).toBe(12);
     expect(visible("iolanthe")).toBe(false);
 
-    ow.warpTo("underlevels", 26, 3);
-    expect(walkTo(26, 1)).toEqual({ kind: "warped", map: "hearthfall" });
+    ow.warpTo("underlevels", 33, 7);
+    expect(walkTo(33, 5)).toEqual({ kind: "warped", map: "hearthfall" });
   });
 
   it("Chapter 2: factions, Nessa, the messenger, and the outer terminal", () => {
@@ -105,65 +105,65 @@ describe("Chapters 1-3 story flow", async () => {
     expect(state.getSwitch("sq-messenger-done")).toBe(true);
 
     // the east road is shut until Nessa is dealt with
-    ow.warpTo("hearthfall", 24, 15);
-    walkTo(27, 15);
+    ow.warpTo("hearthfall", 31, 19);
+    walkTo(34, 19);
     expect(state.d.position.map).toBe("hearthfall");
     talk("nessa");
     expect(battles).toContain("nessa-ch2");
-    ow.warpTo("hearthfall", 24, 15);
-    expect(walkTo(27, 15)).toEqual({ kind: "warped", map: "wellspring-outer" });
+    ow.warpTo("hearthfall", 31, 19);
+    expect(walkTo(34, 19)).toEqual({ kind: "warped", map: "wellspring-outer" });
 
     // the Verdant tunnel is shut until the terminal; the checkpoint fights both drillers
-    walkTo(14, 10); // the drillers stand mid-corridor; go up its west edge
-    walkTo(14, 6);
+    walkTo(21, 14); // the drillers stand mid-corridor; go up its west edge
+    walkTo(21, 10);
     expect(battles).toEqual(expect.arrayContaining(["concord-driller-1", "concord-driller-2"]));
     expect(visible("driller-1")).toBe(false);
-    walkTo(15, 5);
-    walkTo(16, 2);
+    walkTo(22, 9);
+    walkTo(23, 6);
     expect(state.d.chapter).toBe(3);
     expect(state.levelCap(data)).toBe(16);
   });
 
   it("Chapter 3: waystone, the patient vine maze, the lost bloom, and the Keeper", () => {
-    ow.warpTo("wellspring-outer", 26, 2);
-    expect(walkTo(26, 1)).toEqual({ kind: "warped", map: "verdant-hollow" });
+    ow.warpTo("wellspring-outer", 33, 6);
+    expect(walkTo(33, 5)).toEqual({ kind: "warped", map: "verdant-hollow" });
 
     // waystone: attuned by touch; no carrier yet, so no travel
-    ow.warpTo("verdant-hollow", 3, 13);
+    ow.warpTo("verdant-hollow", 10, 17);
     expect(ow.nearbyWaystone()).toBe("waystone-verdant-hollow");
     expect(ow.useWaystone("waystone-verdant-hollow").kind).toBe("noCarrier");
 
     // side quest
     talk("worried-acolyte");
-    ow.warpTo("verdant-hollow", 28, 10);
+    ow.warpTo("verdant-hollow", 35, 14);
     talk("lost-bloom");
-    ow.warpTo("verdant-hollow", 13, 15);
+    ow.warpTo("verdant-hollow", 20, 19);
     talk("worried-acolyte");
     expect(state.d.party.map((c) => c.speciesId)).toContain("755");
 
     // running in the maze resets it and puts you back at the entrance
-    ow.warpTo("verdant-hollow", 20, 15);
-    walkTo(20, 13);
+    ow.warpTo("verdant-hollow", 27, 19);
+    walkTo(27, 17);
     talk("bloom-1");
     expect(state.getPuzzle("vines-1")).toBe("open");
-    const ev = walkTo(22, 13, true);
+    const ev = walkTo(29, 17, true);
     expect(ev?.kind).toBe("trigger");
     expect(state.getPuzzle("vines-1")).toBe("closed");
-    expect(state.d.position).toMatchObject({ x: 20.5, y: 15.5 });
+    expect(state.d.position).toMatchObject({ x: 27.5, y: 19.5 });
 
     // walking patiently: open each gate by its bloom, in order
-    walkTo(20, 13); walkTo(18, 13);
+    walkTo(27, 17); walkTo(25, 17);
     talk("bloom-1");
-    walkTo(23, 13); walkTo(23, 10); walkTo(22, 10); walkTo(22, 9);
+    walkTo(30, 17); walkTo(30, 14); walkTo(29, 14); walkTo(29, 13);
     talk("bloom-2");
-    walkTo(18, 9); walkTo(18, 6); walkTo(22, 6); walkTo(22, 5);
+    walkTo(25, 13); walkTo(25, 10); walkTo(29, 10); walkTo(29, 9);
     talk("bloom-3");
-    walkTo(21, 5); walkTo(21, 2); walkTo(20, 2);
-    expect(walkTo(20, 0)).toEqual({ kind: "warped", map: "verdant-confluence" });
+    walkTo(28, 9); walkTo(28, 6); walkTo(27, 6);
+    expect(walkTo(27, 4)).toEqual({ kind: "warped", map: "verdant-confluence" });
 
     // the hall: trial passes on entry, acolytes before the Keeper, the field is set
     expect(ow.map.battleTerrain).toBe("confluence-verdant-hollow");
-    walkTo(9, 9);
+    walkTo(16, 13);
     expect(state.getSwitch("ch3-trial-done")).toBe(true);
     talk("keeper");
     expect(battles).not.toContain("verdant-keeper");
@@ -177,8 +177,8 @@ describe("Chapters 1-3 story flow", async () => {
   });
 
   it("the Hearthspring's door leads in, resting there heals, and losing sends you back to it", () => {
-    ow.warpTo("verdant-hollow", 28, 14);
-    expect(walkTo(28, 13)).toEqual({ kind: "warped", map: "verdant-spring" });
+    ow.warpTo("verdant-hollow", 35, 18);
+    expect(walkTo(35, 17)).toEqual({ kind: "warped", map: "verdant-spring" });
     state.d.party[0].hp = 1;
     talk("spring-keeper", [0]);
     expect(state.d.party[0].hp).toBeGreaterThan(1);

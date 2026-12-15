@@ -159,6 +159,22 @@ through a smooth field: occupancy interpolated between tile centres plus a littl
 up to a third of a tile, and long edges wander by a few pixels. In Unreal, do the same with landscape
 splines or sculpted meshes that follow the tile outline loosely; keep the collision on the tiles.
 
+Outdoor maps are wide caverns that end in a ledge. The `ledge` look is solid: it is the lip of a
+cliff, and past it the ground simply stops over the depths of the mountain. The prototype cuts those
+tiles out of the ground, draws a short rock face under the lip, and paints a parallax vista behind
+everything (`src/render/depths.ts`: far walls and pillars with distant lights, falling water, light
+shafts, mist and rising motes, a palette per theme). In Unreal, build the plateau's edge as a cliff
+mesh and put real distant geometry, fog and lights below and beyond it; that drop is what makes the
+areas feel open. Two tools shaped these maps and can be rerun on new ones (`--map id`):
+`tools/expand-maps.mts` pads a map with open ground and a ledge, shifting every coordinate that
+points into it, and joins the new ground only to the part of the map you can cross without passing
+an NPC, trigger or warp, so no gate can be walked round; `tools/roughen-borders.mts` lets the
+remaining border walls wander. Both are one-shot per map. Old saves whose position became solid are
+moved to the nearest open tile on load (`Overworld.settleOnFreeTile`).
+
+Town tiles can also be `lamp` (an iron post with a teal lantern, which is a light source) and
+`planter` (a flower box); both are solid props.
+
 People can carry an `outfit` in the data (`skin`, `hair`, `top`, `bottom`, `accent` as hex colours,
 `style` one of villager, child, elder, robe, hood, guard, miner, apron, hero, and `hairStyle` 0 to 3).
 The prototype paints them as small pixel figures from that (`src/render/people.ts`); in Unreal it is

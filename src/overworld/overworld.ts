@@ -292,6 +292,24 @@ export class Overworld {
     return fired;
   }
 
+  /**
+   * If the player stands somewhere they could not have walked to (a save from before a map was
+   * reshaped can put them inside rock or off the edge), move them to the nearest free tile.
+   * Returns true if they were moved.
+   */
+  settleOnFreeTile(): boolean {
+    const pos = this.state.d.position;
+    if (!this.blocked(pos.x, pos.y)) return false;
+    const h = this.map.tiles.length, w = this.map.tiles[0].length;
+    const sx = Math.min(w - 1, Math.max(0, Math.floor(pos.x))), sy = Math.min(h - 1, Math.max(0, Math.floor(pos.y)));
+    // breadth-first by ring, so the nearest free tile wins
+    for (let r = 1; r < Math.max(w, h); r++) for (let y = sy - r; y <= sy + r; y++) for (let x = sx - r; x <= sx + r; x++) {
+      if (Math.max(Math.abs(x - sx), Math.abs(y - sy)) !== r || x < 0 || y < 0 || x >= w || y >= h) continue;
+      if (!this.blocked(x + 0.5, y + 0.5)) { this.warpTo(pos.map, x, y); return true; }
+    }
+    return false;
+  }
+
   /** Places the player at the centre of tile (tx, ty) on `map`. */
   warpTo(map: string, tx: number, ty: number) {
     const pos = this.state.d.position;

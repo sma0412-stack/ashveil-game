@@ -319,19 +319,19 @@ step("Chapter 2: Hearthfall", () => {
 step("Wellspring outer terminal", () => {
   for (let tries = 0; tries < 6 && !state.getSwitch("beat-drillers"); tries++) {
     if (state.d.position.map !== "wellspring-outer") { heal(HF); goWarp("wellspring-outer"); }
-    walkTo(13, 7); walkTo(14, 6);
+    walkTo(20, 11); walkTo(21, 10);
     if (!state.getSwitch("beat-drillers")) { report.push("  lost at the checkpoint, retrying"); if (state.d.position.map === "hearthfall") grind(0, null); }
   }
   if (!state.getSwitch("beat-drillers")) problems.push("could not get past the drillers checkpoint");
   // heal before heading on, as a player would: the checkpoint fights leave the party hurt
   if (state.d.party.some((c) => c.hp < calcStats(data, c).hp)) heal(HF);
-  walkTo(11, 1);
+  walkTo(18, 5);
   goWarp("verdant-hollow");
 });
 step("Chapter 3: Verdant Hollow", () => {
   for (const b of ["bloom-1", "bloom-2", "bloom-3"]) talk(b);
   goWarp("verdant-confluence");
-  walkTo(1, 9);
+  walkTo(8, 13);
   heal(VC);
   beat("acolyte-1", "beat-acolyte-1", VC);
   heal(VC);

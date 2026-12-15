@@ -1,3 +1,4 @@
+import { drawDepths } from "./depths";
 import { treeSprite, boulder, leafClump, leafRampFor, flowerSpeckles, dappleTexture, seeded } from "./foliage";
 import type { MapDef, NpcDef, TileDef } from "../core/types";
 import type { SpriteCache } from "./sprites";
@@ -62,7 +63,7 @@ function ellipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, 
 
 // ---------------------------------------------------------------- map cache
 interface Thing { /** sort key: the y (in tiles) where it touches the ground */ y: number; draw: (c: CanvasRenderingContext2D, ox: number, oy: number, t: number) => void }
-interface MapArt { id: string; ground: HTMLCanvasElement; things: Thing[]; water: [number, number][]; exits: [number, number][]; lights: Light[]; shafts: ReturnType<typeof mapShafts> }
+interface MapArt { id: string; hasDepths: boolean; ground: HTMLCanvasElement; things: Thing[]; water: [number, number][]; exits: [number, number][]; lights: Light[]; shafts: ReturnType<typeof mapShafts> }
 
 function tileAt(m: MapDef, x: number, y: number): TileDef | undefined {
   const ch = m.tiles[y]?.[x];
@@ -85,7 +86,7 @@ function buildArt(m: MapDef): MapArt {
   // every outdoor wall is rock or foliage with a soft outline; only healer interiors are built rooms
   const softWalls = theme !== "sanctuary";
   const water: [number, number][] = [], exits: [number, number][] = [];
-  const walls: [number, number][] = [], pools: [number, number][] = [], pits: [number, number][] = [];
+  const walls: [number, number][] = [], pools: [number, number][] = [], pits: [number, number][] = [], voids: [number, number][] = [];
   const grass = new Map<string, string>(); // "x,y" -> grass colour
   const moss = new Map<string, string>();
   const plainNear = (x: number, y: number) => [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
@@ -103,6 +104,10 @@ function buildArt(m: MapDef): MapArt {
         water.push([x, y]);
         if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pools.push([x, y]); }
         else drawWaterBase(c, m, theme, t, x, y, px, py);
+        break;
+      case "ledge":
+        // ground right up to the lip; the drop itself is cut out afterwards (cutLedges)
+        drawFloor(c, theme, plainNear(x, y), x, y, px, py); voids.push([x, y]);
         break;
       case "pit":
         if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pits.push([x, y]); }
@@ -151,9 +156,10 @@ function buildArt(m: MapDef): MapArt {
     if (!softWalls && isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
   }
   if (walls.length) softWallLayer(c, m, theme, walls, seed + 2);
+  if (voids.length) cutLedges(cv, m, theme, voids, seed + 6);
   if (theme === "sanctuary") drawMosaic(c, m);
   const decor = buildDecor(m, theme);
-  return { id: m.id, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
+  return { id: m.id, hasDepths: voids.length > 0, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
 }
 
 /**
@@ -349,6 +355,50 @@ function softWaterLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, po
   }
   stones.sort((p, q) => p[1] - q[1]);
   for (const [x, y] of stones) boulder(c, x, y, 3.5 + rand() * 5, stone, rand, mossCol);
+}
+
+/**
+ * The map's edge: a lip of pale rock, a cliff face dropping away under it, and then nothing, so the
+ * depths (drawn behind the ground by drawDepths) show through. The outline wanders like the walls.
+ */
+function cutLedges(cv: HTMLCanvasElement, m: MapDef, theme: Theme, voids: [number, number][], seed: number) {
+  const set = new Set(voids.map(([x, y]) => `${x},${y}`));
+  const f = makeField(m, (x, y) => set.has(`${x},${y}`), { outside: true, amp: 0.22, bias: -0.04, seed });
+  const rock = theme === "town" ? "#6a5a50" : theme === "industrial" ? "#55525c" : theme === "cave" ? "#4a4450" : "#5a5446";
+  const c = cv.getContext("2d")!;
+  const hole = maskOf(m, f, 0.5);
+  // the lip: a pale band just inside the ground's edge, with a little grass hanging over it
+  const lip = newLayer(m), lc = lip.getContext("2d")!;
+  lc.fillStyle = shade(rock, 0.35); lc.fillRect(0, 0, lip.width, lip.height);
+  applyMask(lip, maskOf(m, f, 0.44));
+  putLayer(c, lip);
+  // the cliff face: the top band of the hole, where the hole shifted down does not reach
+  const face = newLayer(m), fc = face.getContext("2d")!;
+  const gr = fc.createLinearGradient(0, 0, 0, T * 1.2);
+  fc.fillStyle = shade(rock, -0.1); fc.fillRect(0, 0, face.width, face.height);
+  // vertical strata and cracks
+  const rand = seeded(seed);
+  for (let i = 0; i < m.tiles[0].length * 6; i++) {
+    const x = rand() * m.tiles[0].length * T;
+    fc.fillStyle = rand() < 0.5 ? shade(rock, -0.35) : shade(rock, 0.12);
+    fc.fillRect(x, 0, 1 + rand() * 1.5, m.tiles.length * T);
+  }
+  void gr;
+  applyMask(face, hole);
+  fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalCompositeOperation = "destination-out";
+  // above the map counts as more drop, so no face shows along the top edge
+  fc.drawImage(hole, 0, 44, face.width, face.height); fc.fillRect(0, 0, face.width, 44); fc.restore();
+  // the face darkens as it drops
+  const shadeL = newLayer(m), sc = shadeL.getContext("2d")!;
+  sc.fillStyle = "rgba(0,0,0,0.45)"; sc.fillRect(0, 0, shadeL.width, shadeL.height);
+  applyMask(shadeL, hole);
+  sc.save(); sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalCompositeOperation = "destination-out";
+  sc.drawImage(hole, 0, 16, shadeL.width, shadeL.height); sc.fillRect(0, 0, shadeL.width, 16); sc.restore();
+  fc.drawImage(shadeL, 0, 0, shadeL.width / 2, shadeL.height / 2);
+  // cut the hole out of the ground, then put the face back in its top band
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-out";
+  c.drawImage(hole, 0, 0, cv.width, cv.height); c.restore();
+  putLayer(c, face);
 }
 
 /** Natural rock or foliage walls with rounded corners and edges that wander inward a little. */
@@ -1045,7 +1095,8 @@ export class OverworldRenderer {
     const a = this.art(m);
     this.view = { a, camX, camY };
     c.imageSmoothingEnabled = false;
-    c.fillStyle = "#0b0a10"; c.fillRect(0, 0, vw, vh);
+    if (a.hasDepths) drawDepths(c, themeOf(m), camX, camY, vw, vh, t);
+    else { c.fillStyle = "#0b0a10"; c.fillRect(0, 0, vw, vh); }
     c.drawImage(a.ground, -camX, -camY, a.ground.width / 2, a.ground.height / 2);
     const x0 = Math.floor(camX / T) - 1, x1 = Math.ceil((camX + vw) / T) + 1, y0 = Math.floor(camY / T) - 1, y1 = Math.ceil((camY + vh) / T) + 2;
     const inView = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;

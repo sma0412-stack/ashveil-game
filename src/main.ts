@@ -118,8 +118,9 @@ async function continueGame() {
     rng = new SeededRng(state.d.rngSeed + Date.now());
     ensureTrainerCard();
     ow = new Overworld(data, state, rng);
+    const moved = ow.settleOnFreeTile();
     mode = { kind: "overworld" };
-    say("Game loaded.");
+    say(moved ? "Game loaded. (This area has changed since you saved, so you have been moved to open ground nearby.)" : "Game loaded.");
   } catch (e) { say(String((e as Error).message)); }
 }
 

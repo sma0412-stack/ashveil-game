@@ -311,3 +311,18 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
     expect(loaded.d.position).toMatchObject({ map: "route-1", x: 3.5, y: 4.5 });
   });
 });
+
+describe("loading onto a reshaped map", async () => {
+  const data = await fixtureData();
+  it("a player saved inside what is now rock is moved to the nearest free tile", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([0.99]));
+    ow.warpTo("town-1", 0, 0); // the corner of the map is wall
+    expect(ow.blocked(s.d.position.x, s.d.position.y)).toBe(true);
+    expect(ow.settleOnFreeTile()).toBe(true);
+    expect(ow.blocked(s.d.position.x, s.d.position.y)).toBe(false);
+    expect(Math.abs(s.d.position.x - 0.5) + Math.abs(s.d.position.y - 0.5)).toBeLessThanOrEqual(2 + 1e-9);
+    // and someone already standing on open ground stays put
+    expect(ow.settleOnFreeTile()).toBe(false);
+  });
+});
