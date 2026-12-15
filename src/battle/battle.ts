@@ -69,6 +69,8 @@ export class BattleCreature {
   lockedMove: Id | null = null;
   toxicCounter = 0;
   isActive = false;
+  /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
+  facedBy = new Set<number>();
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -144,6 +146,8 @@ export interface BattleOptions {
   /** Starting field conditions (e.g. a map-wide Confluence field). */
   startTerrain?: Id;
   startWeather?: Id;
+  /** Party members that did not battle get half the exp (the later games' Exp. Share). */
+  expShare?: boolean;
 }
 
 export interface DamageContext {
@@ -658,12 +662,21 @@ export class Battle {
     if (c.side === 1) this.awardExp(c);
   }
 
+  /** Records which player creatures have been on the field with which foes. */
+  noteMatchups() {
+    const foes = this.sides[1].active.filter((c): c is BattleCreature => !!c && !c.fainted);
+    for (const c of this.sides[0].active) if (c && !c.fainted) for (const f of foes) f.facedBy.add(c.partyIndex);
+  }
+
   awardExp(defeated: BattleCreature) {
     const base = defeated.baseExp;
     const amount = Math.floor((base * defeated.ref.level) / 7 * (this.opts.wild ? 1 : 1.5));
-    for (const c of this.sides[0].active) {
-      if (!c || c.fainted) continue;
-      const r = gainExp(this.data, c.ref, amount, this.levelCap);
+    // everyone who battled this foe gets full exp; with Exp. Share the rest of the party gets half
+    for (const c of this.sides[0].party) {
+      if (c.fainted) continue;
+      const share = defeated.facedBy.has(c.partyIndex) ? amount : this.opts.expShare ? Math.floor(amount / 2) : 0;
+      if (share <= 0) continue;
+      const r = gainExp(this.data, c.ref, share, this.levelCap);
       if (r.levelsGained > 0) {
         c.stats = calcStats(this.data, c.ref, c.formId);
         this.msg(`${c.name} grew to level ${c.ref.level}!`);
@@ -675,6 +688,7 @@ export class Battle {
   // ------------------------------------------------------------------ entry / switching
   onEntry(c: BattleCreature) {
     c.isActive = true;
+    this.noteMatchups();
     const side = this.ownSide(c);
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
@@ -848,6 +862,7 @@ export class Battle {
     if (this.ended) return;
     this.turn++;
     this.msg(`--- Turn ${this.turn} ---`);
+    this.noteMatchups();
     type Q = { a: Action; c: BattleCreature; side: Side; prio: number; spe: number; tie: number };
     const queue: Q[] = [];
     const all = [[0, actions0], [1, actions1]] as const;
@@ -1135,6 +1150,21 @@ export class Battle {
     if (!blocked) return false;
     this.msg(`[${this.data.abilities.get(target.ability)?.name}] It doesn't affect ${target.name}...`);
     if (im.stats) this.boost(target, im.stats);
+    return true;
+  }
+
+  /**
+   * Whether a move can affect the target at all (boss, ability, flag and status-move type
+   * immunities). No messages and no side effects: the AI uses it to avoid wasted moves.
+   * Damaging moves' type immunity comes from computeDamage's `eff` instead.
+   */
+  wouldAffect(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string): boolean {
+    if (target.boss?.immunities?.moves?.includes(move.id)) return false;
+    const im = this.defHooks(user, target).onImmunity;
+    if (im && ((im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType))) return false;
+    const fi = this.data.typechart.flagImmunities;
+    if (fi && move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
+    if (move.category === "status" && move.flags.includes("checkImmunity") && this.effectiveness(moveType, target, user) === 0) return false;
     return true;
   }
 

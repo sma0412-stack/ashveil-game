@@ -1,0 +1,296 @@
+/**
+ * Plays the opening of the game the way a player would, using the real engine: walks with the
+ * overworld movement code (pathfinding over tiles), talks to NPCs, runs every script, fights every
+ * battle with the battle AI choosing the player's moves, catches a couple of wild creatures, grinds
+ * in grass after a loss, and heals at healers. It reports where it got stuck, which battles it lost
+ * and the party's levels at each story battle, so balance problems and softlocks show up.
+ *
+ *   npx tsx tools/playthrough-bot.mts [--starter 0|1|2] [--seed N] [--quiet]
+ */
+import { loadGameDataFromDir } from "../src/core/nodeReader";
+import { GameState } from "../src/overworld/gameState";
+import { Overworld } from "../src/overworld/overworld";
+import { runScript, type ScriptRequest } from "../src/overworld/script";
+import { SeededRng } from "../src/core/rng";
+import { Battle, type Action } from "../src/battle/battle";
+import { chooseActions } from "../src/battle/ai";
+import { createCreature, creatureFromTrainerMon, healCreature, displayName, calcStats, type Creature } from "../src/core/creature";
+import { tryEvolve } from "../src/core/evolution";
+import type { MapDef, ScriptCmd } from "../src/core/types";
+
+const argv = process.argv.slice(2);
+const arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
+const STARTER = Number(arg("starter", "0"));
+const SEED = Number(arg("seed", "12345"));
+const QUIET = argv.includes("--quiet");
+
+const data = await loadGameDataFromDir("data");
+const state = GameState.fresh(data, SEED);
+const rng = new SeededRng(SEED);
+const ow = new Overworld(data, state, rng);
+const ng = data.world.newGame;
+for (const [id, n] of Object.entries(ng?.items ?? {})) state.addItem(id, n);
+state.d.money = ng?.money ?? 0;
+
+const report: string[] = [];
+const problems: string[] = [];
+const log = (s: string) => { if (!QUIET) console.log(s); };
+const partyStr = () => state.d.party.map((c) => `${displayName(data, c)} L${c.level} ${c.hp}/${calcStats(data, c).hp}`).join(", ");
+let frames = 0;
+
+// ------------------------------------------------------------------ battles
+function fight(b: Battle, label: string, wild: boolean): boolean {
+  b.start();
+  let turns = 0;
+  const levels = new Map(state.d.party.map((c) => [c.uid, c.level]));
+  while (!b.ended && turns < 300) {
+    for (const slot of b.pendingReplacements(0)) {
+      const i = b.sides[0].party.findIndex((c) => !c.fainted && !c.isActive);
+      if (i >= 0) b.replace(0, slot, i);
+    }
+    if (b.ended) break;
+    let mine: Action[] = chooseActions(b, 0, 2);
+    // catch new species while the party is small
+    const foe = b.sides[1].active[0];
+    if (wild && foe && !b.isBossBattle && state.d.party.length + state.d.box.length < 4 && (state.d.bag["capture-orb"] ?? 0) > 0
+        && !state.d.party.some((c) => c.speciesId === foe.ref.speciesId) && foe.hp < foe.maxHp * 0.6) {
+      state.removeItem("capture-orb");
+      mine = [{ kind: "capture", slot: 0, itemId: "capture-orb" }];
+    }
+    b.runTurn(mine, chooseActions(b, 1, 1));
+    turns++;
+  }
+  if (b.captured) { state.addCreature(b.captured); report.push(`  caught ${displayName(data, b.captured)} L${b.captured.level}`); }
+  const won = b.winner === 0 || !!b.captured;
+  for (const c of state.d.party) if (c.hp > 0 && c.level > (levels.get(c.uid) ?? c.level)) {
+    const r = tryEvolve(data, c, { kind: "levelUp", switches: state.d.switches });
+    if (r) report.push(`  evolved into ${data.getSpecies(r.to).name}`);
+  }
+  if (!won && !b.fled) {
+    state.d.money = Math.floor(state.d.money / 2);
+    state.d.party.forEach((c) => healCreature(data, c));
+    const r = state.d.respawn;
+    if (r) ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); else ow.warpTo(String(data.world.startMap), Math.floor(data.world.startX), Math.floor(data.world.startY));
+  }
+  if (!wild || b.isBossBattle) report.push(`${won ? "WON " : "LOST"} ${label} in ${turns} turns; party after: ${partyStr()}`);
+  if (turns >= 300) problems.push(`${label}: battle did not end in 300 turns`);
+  return won;
+}
+function trainerBattle(id: string) {
+  const t = data.getTrainer(id);
+  const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
+  const b = new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain });
+  const won = fight(b, `trainer ${t.name} (${t.party.map((p) => `L${p.level}`).join("/")})`, false);
+  if (won && t.reward) state.d.money += t.reward;
+  return won;
+}
+function bossBattle(id: string) {
+  const def = data.getBoss(id);
+  const foe = creatureFromTrainerMon(data, def.mon!, rng);
+  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain });
+  return fight(b, `boss ${id} (L${def.mon!.level})`, true);
+}
+
+// ------------------------------------------------------------------ scripts
+function play(script: ScriptCmd[], choices: number[] = []): "done" | "aborted" {
+  const gen = runScript(script, state, data);
+  let input: unknown;
+  for (;;) {
+    const r = gen.next(input);
+    if (r.done) return r.value;
+    const req: ScriptRequest = r.value;
+    input = undefined;
+    if (req.kind === "say") log(`    "${req.text.slice(0, 90)}"`);
+    else if (req.kind === "choice") input = choices.shift() ?? 0;
+    else if (req.kind === "battle") input = trainerBattle(String(req.trainerId));
+    else if (req.kind === "bossBattle") input = bossBattle(req.bossId);
+    else if (req.kind === "warp") ow.warpTo(String(req.map), req.x, req.y);
+  }
+}
+
+// ------------------------------------------------------------------ movement
+const map = (): MapDef => ow.map;
+function walkable(tx: number, ty: number) {
+  const t = map().legend[map().tiles[ty]?.[tx] ?? ""];
+  if (!t || t.solid) return false;
+  return !ow.visibleNpcs().some((n) => n.x === tx && n.y === ty);
+}
+function path(goal: (x: number, y: number) => boolean): [number, number][] | null {
+  const p = state.d.position;
+  const start: [number, number] = [Math.floor(p.x), Math.floor(p.y)];
+  const prev = new Map<string, string | null>([[start.join(","), null]]);
+  const q: [number, number][] = [start];
+  while (q.length) {
+    const [x, y] = q.shift()!;
+    if (goal(x, y)) {
+      const out: [number, number][] = [];
+      let k: string | null = `${x},${y}`;
+      while (k) { const [a, b] = k.split(",").map(Number); out.unshift([a, b]); k = prev.get(k)!; }
+      return out;
+    }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, nk = `${nx},${ny}`;
+      if (prev.has(nk) || !walkable(nx, ny)) continue;
+      prev.set(nk, `${x},${y}`);
+      q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+/** Feeds movement input toward (x, y) until reached; handles any event on the way. Returns false on a warp or event (replan). */
+function stepTo(x: number, y: number, mapId: string): boolean {
+  for (let f = 0; f < 600; f++) {
+    const p = state.d.position;
+    if (p.map !== mapId) return false;
+    const dx = x - p.x, dy = y - p.y;
+    if (Math.abs(dx) < 0.06 && Math.abs(dy) < 0.06) return true;
+    const ix = Math.abs(dx) > 0.05 ? Math.sign(dx) : 0, iy = Math.abs(dy) > 0.05 ? Math.sign(dy) : 0;
+    frames++;
+    const ev = ow.update(1 / 60, ix, iy, false);
+    if (!ev) continue;
+    if (ev.kind === "warped") return false;
+    if (ev.kind === "encounter") {
+      const b = new Battle(data, state.d.party, [ev.wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain });
+      fight(b, `wild ${displayName(data, ev.wild)}`, true);
+      return false;
+    }
+    if (ev.kind === "trigger") { log(`  trigger ${ev.id}`); play(ev.script); return false; }
+  }
+  problems.push(`stuck walking to ${x.toFixed(1)},${y.toFixed(1)} on ${mapId} at ${state.d.position.x.toFixed(2)},${state.d.position.y.toFixed(2)}`);
+  return false;
+}
+function walkPath(goal: (x: number, y: number) => boolean, what: string): boolean {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const route = path(goal);
+    if (!route) { problems.push(`no path on ${map().id} to ${what} from ${state.d.position.x.toFixed(1)},${state.d.position.y.toFixed(1)}`); return false; }
+    const mapId = String(map().id);
+    let ok = true;
+    for (const [tx, ty] of route.slice(1)) if (!stepTo(tx + 0.5, ty + 0.5, mapId)) { ok = false; break; }
+    if (ok) return true;
+    if (state.d.position.map !== mapId) return true; // warped (maybe intended), let the caller check
+    if (problems.at(-1)?.startsWith("stuck")) return false;
+  }
+  return false;
+}
+
+function talk(npcId: string, choices: number[] = []) {
+  const n = ow.visibleNpcs().find((x) => x.id === npcId);
+  if (!n) { problems.push(`${npcId} is not visible on ${map().id}`); return false; }
+  const adj = (x: number, y: number) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1;
+  if (!walkPath(adj, npcId)) return false;
+  const p = state.d.position;
+  const dx = n.x + 0.5 - p.x, dy = n.y + 0.5 - p.y;
+  const horiz = Math.abs(dx) > Math.abs(dy);
+  for (let i = 0; i < 8; i++) ow.update(1 / 60, horiz ? Math.sign(dx) : 0, horiz ? 0 : Math.sign(dy), false);
+  const facing = ow.facingNpc();
+  if (facing?.id !== npcId) { problems.push(`facing ${facing?.id ?? "nothing"} instead of ${npcId}`); return false; }
+  log(` talk ${npcId}`);
+  return play(facing.script, choices) === "done";
+}
+function goWarp(toMap: string) {
+  const w = map().warps.find((x) => String(x.toMap) === toMap);
+  if (!w) { problems.push(`no warp to ${toMap} on ${map().id}`); return false; }
+  walkPath((x, y) => x >= w.x && x < w.x + (w.w ?? 1) && y >= w.y && y < w.y + (w.h ?? 1), `warp to ${toMap}`);
+  // step into the zone if the path ended on its edge
+  for (let i = 0; i < 120 && state.d.position.map !== toMap; i++) {
+    const p = state.d.position;
+    ow.update(1 / 60, Math.sign(w.x + (w.w ?? 1) / 2 - p.x), Math.sign(w.y + (w.h ?? 1) / 2 - p.y), false);
+  }
+  if (state.d.position.map !== toMap) { problems.push(`warp to ${toMap} did not happen (switches?)`); return false; }
+  log(`== ${toMap}`);
+  return true;
+}
+function walkTo(tx: number, ty: number) { return walkPath((x, y) => x === tx && y === ty, `${tx},${ty}`); }
+function healIfHurt(healer: string | null) {
+  const low = state.d.party.some((c) => c.hp < calcStats(data, c).hp * 0.7);
+  if (low && healer && ow.visibleNpcs().some((n) => n.id === healer)) talk(healer);
+}
+/** Walks back and forth in the map's grass for a number of encounters. */
+function grind(encounters: number, healer: string | null) {
+  const grass: [number, number][] = [];
+  map().tiles.forEach((row, y) => [...row].forEach((ch, x) => { if (map().legend[ch]?.grass && walkable(x, y)) grass.push([x, y]); }));
+  if (!grass.length) return;
+  const before = report.length;
+  let n = 0;
+  const where = String(map().id);
+  for (let i = 0; i < 400 && n < encounters && state.d.position.map === where; i++) {
+    const [gx, gy] = grass[Math.floor(rng.next() * grass.length)];
+    const lenBefore = rng.next(); void lenBefore;
+    const hp = state.d.party.map((c) => c.hp).join();
+    walkTo(gx, gy);
+    if (state.d.party.map((c) => c.hp).join() !== hp) n++;
+    if (state.d.party.every((c) => c.hp < calcStats(data, c).hp * 0.4)) { if (healer) talk(healer); }
+  }
+  report.splice(before, 0, `  grinded ${n} encounters on ${map().id}: ${partyStr()}`);
+}
+/** Talk to a battle NPC; on a loss, grind and retry. */
+function beat(npcId: string, sw: string, grindMap: { healer: string | null; grindVia?: string }, choices: number[] = []) {
+  for (let tries = 0; tries < 6 && !state.getSwitch(sw); tries++) {
+    healIfHurt(grindMap.healer);
+    talk(npcId, choices);
+    if (state.getSwitch(sw)) return true;
+    report.push(`  retry ${npcId} after grinding`);
+    if (grindMap.grindVia) {
+      const home = String(map().id);
+      if (state.d.position.map !== home) ow.warpTo(home, 1, 1);
+      goWarp(grindMap.grindVia); grind(8, null);
+      if (state.d.position.map !== home) goWarp(home);
+      if (grindMap.healer) talk(grindMap.healer);
+    } else grind(6, grindMap.healer);
+  }
+  if (!state.getSwitch(sw)) problems.push(`could not beat ${npcId} after 6 tries`);
+  return state.getSwitch(sw);
+}
+
+// ------------------------------------------------------------------ the route
+const step = (name: string, fn: () => unknown) => { report.push(`-- ${name}`); fn(); };
+ow.warpTo(String(data.world.startMap), Math.floor(data.world.startX), Math.floor(data.world.startY));
+const UL = { healer: "volunteer" }, HF = { healer: "healer" }, VC = { healer: "hall-healer", grindVia: "verdant-hollow" };
+step("Chapter 1: Underlevels", () => {
+  talk("nest-box", [STARTER]);
+  report.push(`  starter: ${partyStr()}`);
+  talk("volunteer");
+  beat("corwin", "ch1-beat-corwin", UL);
+  grind(4, "volunteer");
+  talk("volunteer");
+  beat("distorted", "ch1-distorted-faced", UL);
+  talk("iolanthe");
+  talk("volunteer");
+  goWarp("hearthfall");
+});
+step("Chapter 2: Hearthfall", () => {
+  talk("concord-rep");
+  talk("choir-rep");
+  talk("quartermaster");
+  talk("healer");
+  beat("nessa", "ch2-met-nessa", HF);
+  talk("healer");
+  goWarp("wellspring-outer");
+});
+step("Wellspring outer terminal", () => {
+  for (let tries = 0; tries < 6 && !state.getSwitch("beat-drillers"); tries++) {
+    if (state.d.position.map !== "wellspring-outer") { talk("healer"); goWarp("wellspring-outer"); }
+    walkTo(13, 7); walkTo(14, 6);
+    if (!state.getSwitch("beat-drillers")) { report.push("  lost at the checkpoint, retrying"); if (state.d.position.map === "hearthfall") grind(0, null); }
+  }
+  if (!state.getSwitch("beat-drillers")) problems.push("could not get past the drillers checkpoint");
+  walkTo(11, 1);
+  goWarp("verdant-hollow");
+});
+step("Chapter 3: Verdant Hollow", () => {
+  for (const b of ["bloom-1", "bloom-2", "bloom-3"]) talk(b);
+  goWarp("verdant-confluence");
+  walkTo(1, 9);
+  talk("hall-healer");
+  beat("acolyte-1", "beat-acolyte-1", VC);
+  talk("hall-healer");
+  beat("acolyte-2", "beat-acolyte-2", VC);
+  talk("hall-healer");
+  beat("keeper", "beat-verdant-keeper", VC);
+});
+
+console.log(`\nPLAYTHROUGH (starter ${STARTER}, seed ${SEED}), ${Math.round(frames / 60)}s of walking`);
+console.log(report.join("\n"));
+console.log(`\nchapter ${state.d.chapter}, money ${state.d.money}, mark: ${state.getSwitch("mark-verdant-hollow")}`);
+console.log(problems.length ? `\nPROBLEMS:\n- ${problems.join("\n- ")}` : "\nNo problems found.");
+process.exitCode = problems.length ? 1 : 0;

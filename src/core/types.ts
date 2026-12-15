@@ -667,6 +667,8 @@ export interface WaystoneConfig {
   nodes: WaystoneDef[];
 }
 export interface ProgressionFile {
+  /** Party members that sat out a battle still get half its exp (default true). */
+  expShare?: boolean;
   chapters: ChapterDef[];
   factions?: FactionDef[];
   waystones?: WaystoneConfig;
@@ -747,13 +749,22 @@ export interface EncounterEntry {
   maxLevel: number;
   weight: number;
 }
+/** One tile type of a map's legend. `look` and `exit` only change how it is drawn. */
+export interface TileDef {
+  solid?: boolean;
+  grass?: boolean;
+  color?: string;
+  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss";
+  /** The tile is a way out (a warp stands on it). */
+  exit?: "door" | "stairs" | "ladder" | "lift" | "path";
+}
 export interface MapDef {
   id: Id;
   name: string;
   /** Rows of single-character tiles. */
   tiles: string[];
   /** Tile char -> properties */
-  legend: Record<string, { solid?: boolean; grass?: boolean; color?: string }>;
+  legend: Record<string, TileDef>;
   warps: WarpDef[];
   npcs: NpcDef[];
   encounters?: { rate: number; table: EncounterEntry[] };

@@ -1,9 +1,12 @@
 import type { Action, Battle, BattleCreature, SideId, SlotRef } from "./battle";
+import type { MoveDef } from "../core/types";
 
 /**
  * Trainer AI. Tier 0: random legal move. Tier 1: highest expected damage.
  * Tier 2: tier 1 plus KO awareness, priority when slower, field/setup moves on turn 1,
- * mega/Z usage, and switching out of hopeless matchups.
+ * mega/Z usage, and switching out of hopeless matchups. Tiers 1+ skip moves the target is immune
+ * to; tier 2 also skips status moves that would fail (status already there, hazard at max layers,
+ * weather already up, stats already maxed).
  */
 export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
   const actions: Action[] = [];
@@ -21,9 +24,11 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   if (mv.category === "status") return 0;
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);
   const hits = mv.multiHit ? (mv.multiHit.hits ?? ((mv.multiHit.min ?? 2) + (mv.multiHit.max ?? 5)) / 2) : 1;
-  const { damage } = b.computeDamage(user, target, mv, {
+  if (!b.wouldAffect(user, target, mv, type)) return 0;
+  const { damage, eff } = b.computeDamage(user, target, mv, {
     moveType: type, power: Math.floor(mv.power * powerMult), spread: false, crit: false, roll: 7, ignoreTypeChart,
   });
+  if (eff === 0) return 0;
   const absorbed = target.hooks.onTryHit?.absorbType === type;
   return absorbed ? -1 : damage * hits * ((mv.accuracy ?? 100) / 100);
 }
@@ -46,8 +51,10 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
     for (const t of foes) {
       let score = expected(b, c, t, mi);
       if (tier >= 2) {
+        // damage counts as the share of the target's remaining HP (0-100) so it compares with status scores
         if (score >= t.hp) score = 10000 + (mv.priority > 0 ? 500 : 0) + score / 100; // prefer the KO, priority if possible
-        if (mv.category === "status") score = statusMoveScore(b, c, mv.id);
+        else if (score > 0) score = (score / t.hp) * 100;
+        if (mv.category === "status") score = statusMoveScore(b, c, mv, t);
         if (c.volatiles.has("torment") && c.lastMoveId === mv.id) score = -Infinity;
       }
       if (score > best.score) best = { score, moveIndex: mi, target: t };
@@ -64,17 +71,44 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
   return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z };
 }
 
-function statusMoveScore(b: Battle, c: BattleCreature, moveId: string): number {
-  const mv = b.data.getMove(moveId);
+const TARGETED = ["normal", "any", "allAdjacentFoes", "allAdjacent"];
+
+/** How useful a status move is right now; 0 when it would fail or do nothing. */
+function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCreature): number {
+  if (TARGETED.includes(mv.target) && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
+  const foeSide = b.foeSide(c);
+  const foesLeft = foeSide.party.filter((x) => !x.fainted).length;
   let score = 0;
   for (const e of mv.onHitEffects) {
-    if (e.type === "setPseudo" && !b.pseudo.has(e.pseudo)) score += b.turn <= 1 ? 120 : 40;
-    if (e.type === "setSideCondition" && !b.ownSide(c).conditions.has(e.condition)) score += b.turn <= 1 ? 110 : 30;
-    if (e.type === "setWeather" && b.weather?.id !== e.weather) score += 60;
-    if (e.type === "setHazard") score += 50;
-    if (e.type === "stat" && e.target === "self") score += Object.values(e.stats).some((v) => (v ?? 0) > 0) ? 45 : 0;
-    if (e.type === "volatile") score += 35;
-    if (e.type === "status") score += 55;
+    switch (e.type) {
+      case "setPseudo": if (!b.pseudo.has(e.pseudo)) score += b.turn <= 1 ? 120 : 40; break;
+      case "setSideCondition": {
+        const def = b.data.sideConditions.get(e.condition);
+        const weatherOk = !def?.requiresWeather || def.requiresWeather.includes(b.weather?.id ?? "");
+        if (!b.ownSide(c).conditions.has(e.condition) && weatherOk) score += b.turn <= 1 ? 110 : 30;
+        break;
+      }
+      case "setWeather": if (b.weather?.id !== e.weather) score += 60; break;
+      case "setTerrain": if (b.terrain?.id !== e.terrain) score += 60; break;
+      case "setHazard": {
+        const max = b.data.hazards.get(e.hazard)?.maxLayers ?? 1;
+        if ((foeSide.hazards.get(e.hazard) ?? 0) < max) score += foesLeft > 1 ? 50 : 5;
+        break;
+      }
+      case "stat":
+        if (e.target === "self") {
+          const ups = Object.entries(e.stats).filter(([, v]) => (v ?? 0) > 0) as [keyof typeof c.boosts, number][];
+          if (ups.some(([k]) => c.boosts[k] < 6)) score += ups.every(([k]) => c.boosts[k] >= 2) ? 10 : 45;
+        } else {
+          const downs = Object.entries(e.stats).filter(([, v]) => (v ?? 0) < 0) as [keyof typeof t.boosts, number][];
+          // lowering a foe's stats is a low priority, and only worth it once
+          if (downs.every(([k]) => t.boosts[k] >= 0)) score += 10;
+        }
+        break;
+      case "volatile": if (!t.volatiles.has(e.volatile)) score += 35; break;
+      case "status": if (!t.status && !b.statusImmune(t, e.status, c)) score += 55; break;
+      case "heal": if (c.hp < c.maxHp / 2) score += 70; else if (c.hp < c.maxHp) score += 15; break;
+    }
   }
   return score;
 }

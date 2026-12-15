@@ -66,7 +66,7 @@ describe("map geometry", () => {
     // tiles drawn as water use a blue-green colour; anything named water must be solid
     const bad: string[] = [];
     for (const m of maps.values()) for (const [ch, t] of Object.entries(m.legend)) {
-      if (ch === "~" && !t.solid) bad.push(`${m.id} '${ch}'`);
+      if ((ch === "~" || t.look === "water") && !t.solid) bad.push(`${m.id} '${ch}'`);
     }
     expect(bad).toEqual([]);
   });
@@ -84,6 +84,16 @@ describe("warps, NPCs and triggers", () => {
       if (to.warps.some((w2) => zoneTiles(w2).some(([x, y]) => x === wp.toX && y === wp.toY))) bad.push(`${m.id} -> ${to.id}: lands inside a warp`);
       // a way back: some warp in the target map leads to this map (one-way exits are a bug in this game)
       if (!to.warps.some((w2) => String(w2.toMap) === String(m.id))) bad.push(`${m.id} -> ${to.id}: no warp back`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("warps stand on exit tiles, and every exit tile leads somewhere (no hidden or fake doors)", () => {
+    const bad: string[] = [];
+    for (const m of maps.values()) {
+      const warpTiles = new Set(m.warps.flatMap((wp) => zoneTiles(wp).map(([x, y]) => `${x},${y}`)));
+      for (const k of warpTiles) { const [x, y] = k.split(",").map(Number); if (!tileAt(m, x, y)?.exit) bad.push(`${m.id}: warp tile ${k} is not drawn as an exit`); }
+      m.tiles.forEach((row, y) => [...row].forEach((ch, x) => { if (m.legend[ch]?.exit && !warpTiles.has(`${x},${y}`)) bad.push(`${m.id}: exit tile ${x},${y} has no warp`); }));
     }
     expect(bad).toEqual([]);
   });

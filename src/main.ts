@@ -8,6 +8,7 @@ import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache, idColor } from "./render/sprites";
+import { drawTile } from "./render/tiles";
 import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 
@@ -319,17 +320,17 @@ function openBag() {
 
 // ------------------------------------------------------------------ battles
 function startWildBattle(wild: Creature) {
-  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain }), true, undefined, () => {});
+  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain }), true, undefined, () => {});
 }
 function startWildBoss(def: BossDef, onEnd: (won: boolean) => void) {
   if (!def.mon) { say(`Boss ${def.id} has no creature defined.`); return; }
   const foe = creatureFromTrainerMon(data, def.mon, rng);
-  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain });
+  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain });
   beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
 }
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
   const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
-  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), startTerrain: ow.map.battleTerrain }), false, t, onEnd);
+  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain }), false, t, onEnd);
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
@@ -556,14 +557,12 @@ function drawOverworld() {
   }
   const camX = Math.round(cam.x), camY = Math.round(cam.y);
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  map.tiles.forEach((row, y) => [...row].forEach((ch, x) => {
-    const t = map.legend[ch];
-    ctx.fillStyle = t?.color ?? "#888";
-    ctx.fillRect(x * T - camX, y * T - camY, T, T);
-    if (t?.grass) { ctx.fillStyle = "#2f6f22"; for (let i = 0; i < 3; i++) ctx.fillRect(x * T - camX + 6 + i * 9, y * T - camY + 12 + (i % 2) * 6, 3, 10); }
-  }));
+  const time = performance.now() / 1000;
+  // only the tiles on screen
+  const x0 = Math.max(0, Math.floor(camX / T)), x1 = Math.min(map.tiles[0].length - 1, Math.floor((camX + W) / T));
+  const y0 = Math.max(0, Math.floor(camY / T)), y1 = Math.min(map.tiles.length - 1, Math.floor((camY + H) / T));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(ctx, map, x, y, x * T - camX, y * T - camY, T, time);
   if (map.fastTravelNode) { const f = map.fastTravelNode; text("✦", f.x * T - camX + T / 2, f.y * T - camY + 22, "#7a5a00", 18, "center"); }
-  for (const w of map.warps) { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(w.x * T - camX + 4, w.y * T - camY + 4, (w.w ?? 1) * T - 8, (w.h ?? 1) * T - 8); }
 
   // everything that stands on the map, drawn back to front so nearer figures overlap farther ones
   const speed = Math.hypot(ow.vel.x, ow.vel.y);

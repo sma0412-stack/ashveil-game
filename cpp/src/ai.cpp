@@ -14,26 +14,63 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   ResolvedType rt = b.resolveMoveType(user, mv);
   double hits = 1;
   if (mv.multiHit) hits = mv.multiHit->hits ? *mv.multiHit->hits : (mv.multiHit->min.value_or(2) + mv.multiHit->max.value_or(5)) / 2.0;
+  if (!b.wouldAffect(user, target, mv, rt.type)) return 0;
   DamageResult r = b.computeDamage(user, target, mv, {rt.type, jsFloor(mv.power * rt.powerMult), false, false, 7, rt.ignoreTypeChart});
+  if (r.eff == 0) return 0;
   bool absorbed = str(get(get(target.hooks(), "onTryHit"), "absorbType"), "\x01") == rt.type;
   return absorbed ? -1 : r.damage * hits * (mv.accuracy.value_or(100) / 100);
 }
 
-double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv) {
+const char* const TARGETED[] = {"normal", "any", "allAdjacentFoes", "allAdjacent"};
+
+/** How useful a status move is right now; 0 when it would fail or do nothing. */
+double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv, BattleCreature& t) {
+  bool targeted = false;
+  for (const char* k : TARGETED) if (mv.target == k) targeted = true;
+  if (targeted && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
+  Side& foeSide = b.foeSide(c);
+  int foesLeft = 0;
+  for (auto& x : foeSide.party) if (!x->fainted()) ++foesLeft;
   double score = 0;
   for (const auto& e : mv.onHitEffects) {
-    std::string t = str(get(e, "type"));
-    if (t == "setPseudo" && !b.pseudo.has(idOf(e["pseudo"]))) score += b.turn <= 1 ? 120 : 40;
-    if (t == "setSideCondition" && !b.ownSide(c).conditions.has(idOf(e["condition"]))) score += b.turn <= 1 ? 110 : 30;
-    if (t == "setWeather" && (!b.weather || b.weather->id != idOf(e["weather"]))) score += 60;
-    if (t == "setHazard") score += 50;
-    if (t == "stat" && str(get(e, "target")) == "self") {
-      bool raises = false;
-      if (auto st = get(e, "stats")) for (auto& [k, v] : st->items()) if (v.is_number() && v.get<double>() > 0) raises = true;
-      score += raises ? 45 : 0;
-    }
-    if (t == "volatile") score += 35;
-    if (t == "status") score += 55;
+    std::string ty = str(get(e, "type"));
+    if (ty == "setPseudo") { if (!b.pseudo.has(idOf(e["pseudo"]))) score += b.turn <= 1 ? 120 : 40; }
+    else if (ty == "setSideCondition") {
+      Id cid = idOf(e["condition"]);
+      const json* rw = get(b.data.sideConditions.find(cid), "requiresWeather");
+      bool weatherOk = !rw || jsonHas(rw, b.weather ? b.weather->id : std::string());
+      if (!b.ownSide(c).conditions.has(cid) && weatherOk) score += b.turn <= 1 ? 110 : 30;
+    } else if (ty == "setWeather") { if (!b.weather || b.weather->id != idOf(e["weather"])) score += 60; }
+    else if (ty == "setTerrain") { if (!b.terrain || b.terrain->id != idOf(e["terrain"])) score += 60; }
+    else if (ty == "setHazard") {
+      Id hz = idOf(e["hazard"]);
+      int max = static_cast<int>(num(get(b.data.hazards.find(hz), "maxLayers"), 1));
+      int cur = foeSide.hazards.ptr(hz) ? *foeSide.hazards.ptr(hz) : 0;
+      if (cur < max) score += foesLeft > 1 ? 50 : 5;
+    } else if (ty == "stat") {
+      const json* st = get(e, "stats");
+      if (str(get(e, "target")) == "self") {
+        bool anyRoom = false, allHigh = true, anyUp = false;
+        if (st) for (auto& [k, v] : st->items()) {
+          int i = boostIndex(k);
+          if (i < 0 || !v.is_number() || v.get<double>() <= 0) continue;
+          anyUp = true;
+          if (c.boosts[i] < 6) anyRoom = true;
+          if (c.boosts[i] < 2) allHigh = false;
+        }
+        if (anyUp && anyRoom) score += allHigh ? 10 : 45;
+      } else {
+        // lowering a foe's stats is a low priority, and only worth it once
+        bool fresh = true;
+        if (st) for (auto& [k, v] : st->items()) {
+          int i = boostIndex(k);
+          if (i >= 0 && v.is_number() && v.get<double>() < 0 && t.boosts[i] < 0) fresh = false;
+        }
+        if (fresh) score += 10;
+      }
+    } else if (ty == "volatile") { if (!t.volatiles.has(str(get(e, "volatile")))) score += 35; }
+    else if (ty == "status") { if (!t.status() && !b.statusImmune(t, str(get(e, "status")), &c)) score += 55; }
+    else if (ty == "heal") { if (c.hp() < c.maxHp() / 2.0) score += 70; else if (c.hp() < c.maxHp()) score += 15; }
   }
   return score;
 }
@@ -63,8 +100,10 @@ Action chooseFor(Battle& b, BattleCreature& c, int slot, int tier, std::set<int>
     for (auto* t : foes) {
       double score = expected(b, c, *t, mi);
       if (tier >= 2) {
+        // damage counts as the share of the target's remaining HP (0-100) so it compares with status scores
         if (score >= t->hp()) score = 10000 + (mv.priority > 0 ? 500 : 0) + score / 100;  // prefer the KO, priority if possible
-        if (mv.category == "status") score = statusMoveScore(b, c, mv);
+        else if (score > 0) score = (score / t->hp()) * 100;
+        if (mv.category == "status") score = statusMoveScore(b, c, mv, *t);
         if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) score = -std::numeric_limits<double>::infinity();
       }
       if (score > bestScore) { bestScore = score; bestMove = mi; bestTarget = t; }

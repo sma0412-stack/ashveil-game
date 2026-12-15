@@ -549,12 +549,23 @@ void Battle::onFaint(BattleCreature& c) {
   if (c.side == 1) awardExp(c);
 }
 
+void Battle::noteMatchups() {
+  for (auto* c : sides[0].active) {
+    if (!c || c->fainted()) continue;
+    for (auto* f : sides[1].active) if (f && !f->fainted()) f->facedBy.insert(c->partyIndex);
+  }
+}
+
 void Battle::awardExp(BattleCreature& defeated) {
   double base = defeated.baseExp();
   long long amount = static_cast<long long>(jsFloor((base * defeated.ref->level) / 7 * (opts.wild ? 1 : 1.5)));
-  for (auto* c : sides[0].active) {
-    if (!c || c->fainted()) continue;
-    ExpResult r = gainExp(data, *c->ref, amount, levelCap);
+  // everyone who battled this foe gets full exp; with Exp. Share the rest of the party gets half
+  for (auto& cp : sides[0].party) {
+    BattleCreature* c = cp.get();
+    if (c->fainted()) continue;
+    long long share = defeated.facedBy.count(c->partyIndex) ? amount : opts.expShare ? amount / 2 : 0;
+    if (share <= 0) continue;
+    ExpResult r = gainExp(data, *c->ref, share, levelCap);
     if (r.levelsGained > 0) {
       c->stats = calcStats(data, *c->ref, c->formId);
       msg(c->name() + " grew to level " + std::to_string(c->ref->level) + "!");
@@ -566,6 +577,7 @@ void Battle::awardExp(BattleCreature& defeated) {
 // ======================================================================= entry / switching
 void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
+  noteMatchups();
   Side& side = ownSide(c);
   if (!truthy(get(heldOf(c), "hazardImmune"))) {
     for (const auto& [hz, layers] : side.hazards.snapshot()) {
@@ -782,6 +794,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   if (ended) return;
   turn++;
   msg("--- Turn " + std::to_string(turn) + " ---");
+  noteMatchups();
   struct Q { Action a; BattleCreature* c; int side; double prio; double spe; double tie; };
   std::vector<Q> queue;
   const std::vector<Action>* all[2] = {&actions0, &actions1};
@@ -1083,6 +1096,19 @@ bool Battle::abilityImmune(BattleCreature& target, const MoveDef& move, const st
   const json* abDef = data.abilities.find(target.ability);
   msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] It doesn't affect " + target.name() + "...");
   if (auto s = get(im, "stats")) boost(target, *s);
+  return true;
+}
+
+bool Battle::wouldAffect(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const {
+  if (jsonHas(get(get(target.boss, "immunities"), "moves"), move.id)) return false;
+  if (const json* im = get(defHooks(&user, target), "onImmunity")) {
+    if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) return false;
+    if (jsonHas(get(im, "types"), moveType)) return false;
+  }
+  if (const json* fi = get(data.typechart, "flagImmunities"))
+    for (const auto& f : move.flags)
+      if (const json* ts = get(fi, f)) for (auto& t : *ts) if (target.hasType(t.get<std::string>())) return false;
+  if (move.category == "status" && move.hasFlag("checkImmunity") && effectiveness(moveType, target, &user) == 0) return false;
   return true;
 }
 

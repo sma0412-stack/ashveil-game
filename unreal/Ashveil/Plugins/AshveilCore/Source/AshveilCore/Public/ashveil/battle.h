@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -62,6 +63,8 @@ class BattleCreature {
   std::optional<Id> lockedMove;
   int toxicCounter = 0;
   bool isActive = false;
+  /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
+  std::set<int> facedBy;
   Creature* ref;
   int side;
   int partyIndex;
@@ -114,6 +117,8 @@ struct BattleOptions {
   std::vector<const json*> foeBosses;
   std::optional<Id> startTerrain;
   std::optional<Id> startWeather;
+  /** Party members that did not battle get half the exp (the later games' Exp. Share). */
+  bool expShare = false;
 };
 
 struct DamageContext {
@@ -199,6 +204,8 @@ class Battle {
   void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr);
   void onFaint(BattleCreature& c);
   void awardExp(BattleCreature& defeated);
+  /** Records which player creatures have been on the field with which foes. */
+  void noteMatchups();
 
   // entry / switching
   void onEntry(BattleCreature& c);
@@ -251,6 +258,8 @@ class Battle {
   void contactAbility(BattleCreature& user, BattleCreature& target, const MoveDef& move);
   void switchOutAbility(BattleCreature& c);
   bool flagImmune(BattleCreature& target, const MoveDef& move);
+  /** Whether a move can affect the target at all; no messages or side effects (used by the AI). */
+  bool wouldAffect(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const;
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
   void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);
   void applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt);

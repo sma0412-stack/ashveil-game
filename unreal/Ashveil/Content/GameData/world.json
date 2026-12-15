@@ -36,7 +36,8 @@
       "legend": {
         "#": {
           "solid": true,
-          "color": "#2b2529"
+          "color": "#2b2529",
+          "look": "wall"
         },
         ".": {
           "color": "#7d7268"
@@ -47,18 +48,22 @@
         },
         "H": {
           "solid": true,
-          "color": "#6b4f3a"
+          "color": "#6b4f3a",
+          "look": "house"
         },
         "~": {
           "solid": true,
-          "color": "#3a5a50"
+          "color": "#3a5a50",
+          "look": "water"
         },
         "x": {
           "solid": true,
-          "color": "#1a1614"
+          "color": "#1a1614",
+          "look": "pit"
         },
         "L": {
-          "color": "#b8a25a"
+          "color": "#b8a25a",
+          "exit": "lift"
         }
       },
       "warps": [
@@ -617,24 +622,29 @@
       "legend": {
         "#": {
           "solid": true,
-          "color": "#4a3f3a"
+          "color": "#4a3f3a",
+          "look": "wall"
         },
         ".": {
           "color": "#b39a7c"
         },
         "H": {
           "solid": true,
-          "color": "#7a5640"
+          "color": "#7a5640",
+          "look": "house"
         },
         "~": {
           "solid": true,
-          "color": "#4f7f8f"
+          "color": "#4f7f8f",
+          "look": "water"
         },
         "L": {
-          "color": "#b8a25a"
+          "color": "#b8a25a",
+          "exit": "lift"
         },
         "E": {
-          "color": "#d7c49a"
+          "color": "#d7c49a",
+          "exit": "path"
         }
       },
       "warps": [
@@ -1182,7 +1192,8 @@
       "legend": {
         "#": {
           "solid": true,
-          "color": "#2f2a33"
+          "color": "#2f2a33",
+          "look": "wall"
         },
         ".": {
           "color": "#6f6a72"
@@ -1193,13 +1204,16 @@
         },
         "T": {
           "solid": true,
-          "color": "#a08a50"
+          "color": "#a08a50",
+          "look": "stone"
         },
         "V": {
-          "color": "#5f8a4f"
+          "color": "#5f8a4f",
+          "exit": "path"
         },
         "E": {
-          "color": "#b39a7c"
+          "color": "#b39a7c",
+          "exit": "path"
         }
       },
       "warps": [
@@ -1240,12 +1254,37 @@
               "text": "Two Concord drillers block the corridor. \"Terminal's restricted. Pilgrim papers don't stop a creature battle, though.\""
             },
             {
-              "cmd": "battle",
-              "trainer": "concord-driller-1"
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-driller-1",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "battle",
+                  "trainer": "concord-driller-1",
+                  "winSwitch": "beat-driller-1"
+                }
+              ]
             },
             {
-              "cmd": "battle",
-              "trainer": "concord-driller-2"
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-driller-2",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "\"My turn. Let's see you do that twice.\"",
+                  "speaker": "Driller"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "concord-driller-2",
+                  "winSwitch": "beat-driller-2"
+                }
+              ]
             },
             {
               "cmd": "setSwitch",
@@ -1421,13 +1460,14 @@
         "#..............#...............#",
         "#.........................######",
         "#..............#..........######",
-        "#..............#..........######",
+        "#EE............#..........######",
         "################################"
       ],
       "legend": {
         "#": {
           "solid": true,
-          "color": "#24331f"
+          "color": "#24331f",
+          "look": "wall"
         },
         ".": {
           "color": "#6f8f4f"
@@ -1438,18 +1478,26 @@
         },
         "T": {
           "solid": true,
-          "color": "#c9b46a"
+          "color": "#c9b46a",
+          "look": "tree"
         },
         "v": {
           "solid": true,
-          "color": "#2f5a2a"
+          "color": "#2f5a2a",
+          "look": "vine"
         },
         "G": {
-          "color": "#a7c77f"
+          "color": "#a7c77f",
+          "exit": "path"
         },
         "W": {
           "solid": true,
-          "color": "#8a8a8a"
+          "color": "#8a8a8a",
+          "look": "stone"
+        },
+        "E": {
+          "color": "#8fa86a",
+          "exit": "path"
         }
       },
       "fastTravelNode": {
@@ -1886,20 +1934,24 @@
       "legend": {
         "#": {
           "solid": true,
-          "color": "#24331f"
+          "color": "#24331f",
+          "look": "wall"
         },
         ".": {
           "color": "#7f9f5f"
         },
         "T": {
           "solid": true,
-          "color": "#c9b46a"
+          "color": "#c9b46a",
+          "look": "tree"
         },
         "m": {
-          "color": "#5f8a45"
+          "color": "#5f8a45",
+          "look": "moss"
         },
         "E": {
-          "color": "#a7c77f"
+          "color": "#a7c77f",
+          "exit": "path"
         }
       },
       "battleTerrain": "confluence-verdant-hollow",
