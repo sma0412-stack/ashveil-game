@@ -523,7 +523,9 @@ export interface ItemDef {
   id: Id;
   name: string;
   description?: string;
-  category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution";
+  category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
+  /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
+  levelUp?: number;
   heal?: { hp?: number; percent?: number; cureStatus?: boolean };
   capture?: { rate: number };
   held?: {

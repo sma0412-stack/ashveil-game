@@ -1314,5 +1314,12 @@
       "berry": true
     },
     "description": "Held: Consumed at 1/4 max HP to raise Sp. Def by one stage."
+  },
+  {
+    "id": "ember-drop",
+    "name": "Ember Drop",
+    "description": "A bead of warmth condensed from the mountain's heart. Raises a creature's level by one, up to the current level cap.",
+    "category": "medicine",
+    "levelUp": 1
   }
 ]

@@ -8,7 +8,11 @@ import {
 import { shade } from "./battleScene";
 
 /** Anything that takes over the screen and the keys (party list, summary, item picker). */
-export interface Screen { key(k: string): void; draw(): void }
+export interface Screen {
+  key(k: string): void; draw(): void;
+  /** Draw the field behind this screen (it is see-through). */
+  overField?: boolean;
+}
 
 const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";

@@ -1,5 +1,5 @@
 import { fetchReader, loadGameData, type GameData } from "./core/data";
-import { calcStats, createCreature, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
+import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
 import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SideId } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
@@ -10,6 +10,7 @@ import { deserializeSave, localStorageBackend, serializeSave } from "./overworld
 import { SpriteCache } from "./render/sprites";
 import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL } from "./ui/gfx";
 import { OverworldRenderer, themeOf, drawPerson, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
+import { openDebug } from "./ui/debug";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import type { BossDef, Id, TrainerDef } from "./core/types";
@@ -150,6 +151,7 @@ function onKey(k: string) {
         if (npc) startScript(runScript(npc.script, state, data));
         else if (stone) touchWaystone(stone);
       } else if (k === "m" || k === "Escape") openPauseMenu();
+      else if (k === "F9" || k === "`") openDebugMenu();
       break;
     }
     case "dialog": dialogKey(mode, k); break;
@@ -285,9 +287,18 @@ function openPauseMenu() {
         ];
         mode = { kind: "menu", title: "State", cursor: 0, back: openPauseMenu, items: lines.map((l) => ({ label: l, run: () => {} })) };
       } },
+      { label: "Debug", run: openDebugMenu },
       { label: "Close", run: () => (mode = { kind: "overworld" }) },
     ],
   };
+}
+function openDebugMenu() {
+  openDebug({
+    data, state, ow, rng, say,
+    show: (s) => { mode = s ? { kind: "screen", screen: s } : { kind: "overworld" }; },
+    startWild: (c) => startWildBattle(c),
+    startTrainer: (id) => startTrainerBattle(data.getTrainer(id), () => {}),
+  });
 }
 const maxHpOf = (c: Creature) => calcStats(data, c).hp;
 
@@ -436,7 +447,7 @@ function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
 }
 
 function openBag() {
-  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.category === "evolution"); });
+  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.category === "evolution"); });
   if (!usable.length) { say("Nothing usable here."); return; }
   mode = { kind: "menu", title: "Bag", cursor: 0, back: openPauseMenu, items: usable.map((id) => ({
     label: `${data.getItem(id).name} x${state.d.bag[id]}`,
@@ -445,7 +456,19 @@ function openBag() {
       mode = { kind: "menu", title: `Use ${it.name} on`, cursor: 0, back: openBag, items: state.d.party.map((c) => ({
         label: `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}`,
         run: () => {
-          if (it.category === "evolution") {
+          if (it.levelUp) {
+            const cap = state.levelCap(data);
+            if (c.level >= Math.min(100, cap)) { say("It won't have any effect."); return; }
+            const target = Math.min(100, cap, c.level + it.levelUp);
+            const wasFainted = c.hp <= 0;
+            const r = gainExp(data, c, expForLevel(target) - c.exp, cap);
+            if (wasFainted) c.hp = 0; // levelling up does not revive it
+            if (r.levelsGained <= 0) { say("It won't have any effect."); return; }
+            state.removeItem(id);
+            say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
+            r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
+            announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
+          } else if (it.category === "evolution") {
             if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
             else say("It had no effect.");
           } else if (it.heal) {
@@ -972,7 +995,7 @@ function loop(now: number) {
     case "dialog": drawDialog(mode); break;
     case "menu": drawMenu(mode); break;
     case "battle": drawBattle(mode); break;
-    case "screen": mode.screen.draw(); break;
+    case "screen": if (mode.screen.overField) drawOverworld(); mode.screen.draw(); break;
   }
   tickToast(now);
   if (toast) {

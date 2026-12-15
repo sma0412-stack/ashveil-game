@@ -44,8 +44,8 @@ export const ACCEL_TIME = 0.06;
 export const DECEL_TIME = 0.05;
 /** Distance along the leader's path between each party member walking behind. */
 export const FOLLOW_GAP = 0.85;
-/** How many party members walk behind the leader. */
-export const MAX_FOLLOWERS = 3;
+/** How many party members walk behind the player: only the lead, the one that goes into battle first. */
+export const MAX_FOLLOWERS = 1;
 /** Nearest of 8 compass directions to an angle (0 = right, clockwise in screen space). */
 export const octant = (heading: number) => ((Math.round(heading / (Math.PI / 4)) % 8) + 8) % 8;
 const EPS = 1e-6;
@@ -59,6 +59,9 @@ export class Overworld {
   private insideTriggers = new Set<string>();
   /** "run" triggers that already fired during the current stay inside them. */
   private ranIn = new Set<string>();
+
+  /** Testing switches from the debug menu; not saved. */
+  debug = { noclip: false, noEncounters: false };
 
   /** Current velocity in tiles per second (eases toward the input, not saved). */
   vel = { x: 0, y: 0 };
@@ -108,7 +111,7 @@ export class Overworld {
     let len = 0;
     for (let i = 0; i < this.trail.length - 1; i++) {
       len += this.seg(i);
-      if (len > FOLLOW_GAP * (MAX_FOLLOWERS + 1)) { this.trail.length = i + 2; break; }
+      if (len > FOLLOW_GAP * 4) { this.trail.length = i + 2; break; }
     }
   }
 
@@ -138,9 +141,10 @@ export class Overworld {
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
         const t = this.tile(tx, ty);
-        if (!t || t.solid) return true;
+        if (!t || (t.solid && !this.debug.noclip)) return true;
       }
     }
+    if (this.debug.noclip) return false;
     for (const n of this.visibleNpcs()) {
       const nx = n.x + 0.5, ny = n.y + 0.5;
       if (Math.abs(nx - x) < NPC_HALF + half && Math.abs(ny - y) < NPC_HALF + half) return true;
@@ -303,6 +307,7 @@ export class Overworld {
 
   rollEncounter(): Creature | null {
     const enc = this.map.encounters!;
+    if (this.debug.noEncounters) return null;
     if (!this.state.d.party.some((c) => c.hp > 0)) return null; // nobody to fight with
     if (this.rng.next() >= enc.rate) return null;
     const total = enc.table.reduce((s, e) => s + e.weight, 0);

@@ -189,7 +189,7 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
     walk(ow, 1, 1, 0);       // right along row 8
     walk(ow, 0.5, 0, -1);    // then up
     const p = s.d.position;
-    const [f1, f2, f3] = ow.followers();
+    const [f1, f2, f3] = ow.followers(3);
     // the first follower is FOLLOW_GAP behind along the path, which turned a corner
     expect(f1.x).toBeCloseTo(p.x, 1);
     expect(f1.y - p.y).toBeCloseTo(FOLLOW_GAP, 1);
