@@ -79,6 +79,9 @@ class BattleCreature {
   /** Move actions taken since this creature came in (first-turn-only moves need this to be 1). */
   int moveActions = 0;
   bool movedThisTurn = false;
+  /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
+  std::set<const BattleCreature*> hitBy;
+  bool damagedThisTurn = false;
   Creature* ref;
   int side;
   int partyIndex;
@@ -234,6 +237,7 @@ class Battle {
   void runSwitchInAbility(BattleCreature& c);
   void doSwitch(Side& side, int slot, int partyIndex, bool pass = false);
   /** Carries out a pending selfSwitch for `user` after its move. */
+  void clearTurnFlags();
   void finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move);
   void setWeather(const Id& id, std::optional<int> turns);
   void setTerrain(const Id& id, std::optional<int> turns);

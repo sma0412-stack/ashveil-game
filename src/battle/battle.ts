@@ -81,6 +81,9 @@ export class BattleCreature {
   /** Move actions taken since this creature came in (first-turn-only moves need this to be 1). */
   moveActions = 0;
   movedThisTurn = false;
+  /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
+  hitBy = new Set<BattleCreature>();
+  damagedThisTurn = false;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -484,6 +487,7 @@ export class Battle {
       target.item = null;
       this.msg(`${target.name} hung on using its ${held.name}!`);
     }
+    if (amt > 0) { target.damagedThisTurn = true; if (opts.source && !opts.indirect) target.hitBy.add(opts.source); }
     if (target.shields > 0) {
       const eff = this.breakEffect(target);
       const floorHp = Math.round(target.maxHp * frac(eff?.threshold ?? 0));
@@ -958,7 +962,7 @@ export class Battle {
     queue.sort((x, y) => y.prio - x.prio || (tr && x.prio < 6 ? x.spe - y.spe : y.spe - x.spe) || x.tie - y.tie);
 
     this.chosen = new Map(queue.map((q) => [q.c, q.a]));
-    for (const q of queue) q.c.movedThisTurn = false;
+    this.clearTurnFlags();
     for (const q of queue) {
       if (this.ended) break;
       const { a, c, side } = q;
@@ -979,6 +983,11 @@ export class Battle {
     if (!this.ended) this.endOfTurn();
     this.checkEnd();
     if (!this.ended) this.autoReplace(1);
+    this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
+  }
+
+  clearTurnFlags() {
+    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; }
   }
 
   get fallbackMove(): MoveDef { return this.data.moves.get("__fallback") ?? FALLBACK_MOVE; }
@@ -1357,7 +1366,9 @@ export class Battle {
       const st = (c: BattleCreature) => !!c.status && (!pb.statuses || pb.statuses.includes(c.status));
       const ok = pb.when === "targetStatus" ? st(target) : pb.when === "userStatus" ? st(user)
         : pb.when === "targetBelowHalf" ? target.hp * 2 <= target.maxHp : pb.when === "userNoItem" ? !user.item
-        : pb.when === "targetHasItem" ? this.itemRemovable(target) : false;
+        : pb.when === "targetHasItem" ? this.itemRemovable(target)
+        : pb.when === "userHitByTarget" ? user.hitBy.has(target) : pb.when === "targetMoved" ? target.movedThisTurn
+        : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn : false;
       if (ok) p = modify(p, pb.multiplier);
     }
     return p;

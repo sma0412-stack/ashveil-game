@@ -704,7 +704,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Power is doubled if the target has already received damage this turn."
+    "description": "Power is doubled if the target has already received damage this turn.",
+    "powerBoost": [
+      {
+        "when": "targetDamaged",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "astonish",
@@ -930,7 +936,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts double damage if the user takes damage before attacking this turn."
+    "description": "Inflicts double damage if the user takes damage before attacking this turn.",
+    "powerBoost": [
+      {
+        "when": "userHitByTarget",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "axe-kick",
@@ -1447,7 +1459,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Power doubles if the user moves before the target."
+    "description": "Power doubles if the user moves before the target.",
+    "powerBoost": [
+      {
+        "when": "targetNotMoved",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "bolt-strike",
@@ -5155,7 +5173,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Power doubles if the user moves before the target."
+    "description": "Power doubles if the user moves before the target.",
+    "powerBoost": [
+      {
+        "when": "targetNotMoved",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "fissure",
@@ -10362,7 +10386,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Power is doubled if the target has already moved this turn."
+    "description": "Power is doubled if the target has already moved this turn.",
+    "powerBoost": [
+      {
+        "when": "targetMoved",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "peck",
@@ -11966,7 +11996,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts double damage if the user takes damage before attacking this turn."
+    "description": "Inflicts double damage if the user takes damage before attacking this turn.",
+    "powerBoost": [
+      {
+        "when": "userHitByTarget",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "reversal",

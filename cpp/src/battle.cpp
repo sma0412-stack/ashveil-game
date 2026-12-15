@@ -331,6 +331,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     target.item.reset();
     msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
   }
+  if (amt > 0) { target.damagedThisTurn = true; if (opts.source && !opts.indirect) target.hitBy.insert(opts.source); }
   if (target.shields > 0) {
     const json* eff = breakEffect(target);
     double floorHp = jsRound(target.maxHp() * frac(get(eff, "threshold")));
@@ -893,7 +894,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
 
   chosen.clear();
   for (auto& q : queue) chosen[q.c] = q.a;
-  for (auto& q : queue) q.c->movedThisTurn = false;
+  clearTurnFlags();
   for (auto& q : queue) {
     if (ended) break;
     Side& side = sides[q.side];
@@ -915,6 +916,11 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   if (!ended) endOfTurn();
   checkEnd();
   if (!ended) autoReplace(1);
+  clearTurnFlags();  // so the AI's power estimates between turns don't see last turn's order
+}
+
+void Battle::clearTurnFlags() {
+  for (auto& s : sides) for (auto& c : s.party) { c->movedThisTurn = false; c->hitBy.clear(); c->damagedThisTurn = false; }
 }
 
 BattleCreature* Battle::redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target) {
@@ -1881,7 +1887,9 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
       const std::string w = str(get(pb, "when"));
       bool ok = w == "targetStatus" ? st(target) : w == "userStatus" ? st(user)
         : w == "targetBelowHalf" ? target.hp() * 2 <= target.maxHp() : w == "userNoItem" ? !user.item
-        : w == "targetHasItem" ? itemRemovable(target) : false;
+        : w == "targetHasItem" ? itemRemovable(target)
+        : w == "userHitByTarget" ? user.hitBy.count(&target) > 0 : w == "targetMoved" ? target.movedThisTurn
+        : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }
   return p;

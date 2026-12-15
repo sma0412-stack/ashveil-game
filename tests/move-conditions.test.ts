@@ -22,6 +22,10 @@ const MOVES: Partial<MoveDef>[] = [
   { id: "ambush", power: 70, priority: 1, needsTargetAttacking: true },
   { id: "chill", power: 0, category: "status", target: "self" },
   { id: "blast", power: 150, recharge: true },
+  { id: "payback-hit", power: 50, powerBoost: [{ when: "targetMoved", multiplier: 2 }] },
+  { id: "revenge-hit", power: 60, priority: -4, powerBoost: [{ when: "userHitByTarget", multiplier: 2 }] },
+  { id: "beak-hit", power: 85, powerBoost: [{ when: "targetNotMoved", multiplier: 2 }] },
+  { id: "assure-hit", power: 60, powerBoost: [{ when: "targetDamaged", multiplier: 2 }] },
 ];
 
 async function setup() {
@@ -188,3 +192,45 @@ describe("recharging", () => {
     expect(first.volatiles.has("recharge")).toBe(false);
   });
 });
+
+describe("turn-order power", () => {
+  // The battle log doesn't print power, so these read basePowerFor at the moment the move runs.
+  function spy(b: Awaited<ReturnType<typeof duel>>["b"], id: string) {
+    const seen: number[] = [];
+    const orig = b.basePowerFor.bind(b);
+    b.basePowerFor = (u, t, m) => { const p = orig(u, t, m); if (m.id === id) seen.push(p); return p; };
+    return seen;
+  }
+  it("Payback doubles only if the target already moved", async () => {
+    const { b, foe } = await duel(["payback-hit"], ["plain"]);
+    foe.stats.hp = 999; foe.hp = 999;
+    const seen = spy(b, "payback-hit");
+    foe.stats.spe = 1; // slower foe: it hasn't moved yet
+    b.runTurn([move()], [move()]);
+    foe.stats.spe = 999;
+    b.runTurn([move()], [move()]);
+    expect(seen).toEqual([50, 100]);
+  });
+  it("Revenge doubles only after the target hurt the user this turn", async () => {
+    const { b, foe } = await duel(["revenge-hit"], ["chill", "plain"]);
+    foe.stats.hp = 999; foe.hp = 999;
+    const seen = spy(b, "revenge-hit");
+    b.runTurn([move()], [move(0)]);
+    b.runTurn([move()], [move(1)]);
+    expect(seen).toEqual([60, 120]);
+  });
+  it("Bolt Beak doubles when moving first, and Assurance after the target took damage", async () => {
+    const { b, me, foe } = await duel(["beak-hit", "assure-hit"], ["chill"]);
+    foe.stats.hp = 999; foe.hp = 999;
+    const beak = spy(b, "beak-hit");
+    me.stats.spe = 999;
+    b.runTurn([move(0)], [move()]);
+    me.stats.spe = 1;
+    b.runTurn([move(0)], [move()]);
+    expect(beak).toEqual([170, 85]);
+    expect(b.basePowerFor(me, foe, b.data.getMove("assure-hit"))).toBe(60); // flags are cleared between turns
+    foe.damagedThisTurn = true;
+    expect(b.basePowerFor(me, foe, b.data.getMove("assure-hit"))).toBe(120);
+  });
+});
+

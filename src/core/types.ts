@@ -159,7 +159,8 @@ export interface MoveDef {
    * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
    * targetHasItem: target holds an item that can be removed.
    */
-  powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"; statuses?: MajorStatus[]; multiplier: number }[];
+  powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
+    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged"; statuses?: MajorStatus[]; multiplier: number }[];
   /** Base power added per positive stat stage of the user (Stored Power). */
   powerPerBoost?: number;
   /** Uses other stats: the target's own attack (`attacker: "target"`), or a different attack or defense stat. */

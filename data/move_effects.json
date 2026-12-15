@@ -87,5 +87,11 @@
   "flip-turn": { "onHitEffects": [{ "type": "selfSwitch" }] },
   "parting-shot": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1 } }, { "type": "selfSwitch" }] },
   "teleport": { "onHitEffects": [{ "type": "selfSwitch", "fleesWild": true }] },
-  "baton-pass": { "onHitEffects": [{ "type": "selfSwitch", "passBoosts": true }] }
+  "baton-pass": { "onHitEffects": [{ "type": "selfSwitch", "passBoosts": true }] },
+  "revenge": { "powerBoost": [{ "when": "userHitByTarget", "multiplier": 2 }] },
+  "avalanche": { "powerBoost": [{ "when": "userHitByTarget", "multiplier": 2 }] },
+  "payback": { "powerBoost": [{ "when": "targetMoved", "multiplier": 2 }] },
+  "assurance": { "powerBoost": [{ "when": "targetDamaged", "multiplier": 2 }] },
+  "bolt-beak": { "powerBoost": [{ "when": "targetNotMoved", "multiplier": 2 }] },
+  "fishious-rend": { "powerBoost": [{ "when": "targetNotMoved", "multiplier": 2 }] }
 }
