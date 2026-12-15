@@ -179,7 +179,10 @@
     "id": "razor-claw",
     "name": "Razor Claw",
     "category": "evolution",
-    "stub": true
+    "held": {
+      "critStage": 1
+    },
+    "description": "Held: Raises the holder's critical-hit ratio."
   },
   {
     "id": "peat-block",
@@ -1120,5 +1123,14 @@
       }
     },
     "description": "Held: Fairy-type moves get 20% more power."
+  },
+  {
+    "id": "scope-lens",
+    "name": "Scope Lens",
+    "category": "held",
+    "description": "Held: Raises the holder's critical-hit ratio.",
+    "held": {
+      "critStage": 1
+    }
   }
 ]

@@ -127,4 +127,43 @@ describe("held items", () => {
     expect(b.computeDamage(me, foe, data.getMove("plain"), ctx("Normal", 100)).damage).toBeGreaterThan(p0);
     expect(b.computeDamage(me, foe, data.getMove("spark"), ctx("Normal", 100)).damage).toBe(s0);
   });
+  it("held crit boosters raise the crit stage", async () => {
+    const data = await setup();
+    data.items.set("keen-lens", { id: "keen-lens", name: "Keen Lens", category: "held", held: { critStage: 2 } } as ItemDef);
+    const b = battle(data, [mon(data, "3", 50)], [mon(data, "1", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    (b.rng as unknown as { push: (...v: number[]) => void }).push(0.4); // misses at stage 0 (1/24), hits at stage 2 (1/2)
+    expect(b.rollCrit(0, me, foe)).toBe(false);
+    me.item = "keen-lens";
+    (b.rng as unknown as { push: (...v: number[]) => void }).push(0.4);
+    expect(b.rollCrit(0, me, foe)).toBe(true);
+  });
+});
+
+describe("small rules", () => {
+  it("a sure-hit type never misses with the move; others roll accuracy", async () => {
+    const data = await setup();
+    data.moves.set("venom", { id: "venom", name: "venom", type: "Fire", category: "status", power: 0, accuracy: 50, pp: 10, priority: 0, target: "normal",
+      critRate: 0, multiHit: null, onHitEffects: [], flags: [], sureHitForTypes: ["Fire"] } as never);
+    const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50)]);
+    expect(b.accuracyCheck(active(b, 0), active(b, 1), 50, data.getMove("venom"))).toBe(true); // RNG 0.999 would miss
+    expect(b.accuracyCheck(active(b, 1), active(b, 0), 50, data.getMove("venom"))).toBe(false);
+  });
+  it("itemLost condition: speed doubles once the starting item is gone", async () => {
+    const data = await setup();
+    data.abilities.set("lighten", { id: "lighten", name: "Lighten", hooks: { statMultipliers: [{ itemLost: true, stats: { spe: 2 } }] } } as never);
+    const b = battle(data, [mon(data, "3", 50, { ability: "lighten", item: "fire-berry" })], [mon(data, "1", 50)]);
+    const me = active(b, 0), s0 = b.speed(me);
+    me.item = null;
+    expect(b.speed(me)).toBe(s0 * 2);
+  });
+  it("alwaysCritAgainst: every hit on a target with that status is critical", async () => {
+    const data = await setup();
+    data.abilities.set("cruel", { id: "cruel", name: "Cruel", hooks: { alwaysCritAgainst: ["psn", "tox"] } } as never);
+    const b = battle(data, [mon(data, "3", 50, { ability: "cruel" })], [mon(data, "1", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    expect(b.rollCrit(0, me, foe)).toBe(false);
+    foe.status = "tox";
+    expect(b.rollCrit(0, me, foe)).toBe(true);
+  });
 });

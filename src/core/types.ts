@@ -174,6 +174,8 @@ export interface MoveDef {
   removesTargetItem?: boolean;
   /** The user must spend its next turn recharging after the move hits. */
   recharge?: boolean;
+  /** Never misses when the user has one of these types (Toxic used by a Poison type). */
+  sureHitForTypes?: string[];
   /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
@@ -318,6 +320,8 @@ export interface AbilityHooks {
   multiHitMax?: boolean;
   /** Added to the holder's critical-hit stage (Super Luck). */
   critStage?: number;
+  /** Hits against a target with one of these statuses are always critical (Merciless). */
+  alwaysCritAgainst?: MajorStatus[];
   /** The holder can't be hit critically (Battle Armor). */
   critImmune?: boolean;
   /** At full HP, survives any single hit with 1 HP (Sturdy). */
@@ -337,6 +341,8 @@ export interface HookCondition {
   hpAtMost?: number;
   /** The holder is at full HP. */
   fullHp?: boolean;
+  /** The holder started the battle with an item and no longer has it (Unburden). */
+  itemLost?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {
@@ -374,6 +380,8 @@ export interface ItemDef {
   heal?: { hp?: number; percent?: number; cureStatus?: boolean };
   capture?: { rate: number };
   held?: {
+    /** Raises the holder's critical-hit stage (Scope Lens, Razor Claw). */
+    critStage?: number;
     /** A two-turn move strikes at once, using up the item (Power Herb). */
     skipCharge?: boolean;
     /** Damage multiplier for the holder's super-effective hits (Expert Belt). */

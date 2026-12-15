@@ -139,5 +139,7 @@
   "misty-surge": { "onSwitchIn": { "setTerrain": "misty-terrain" } },
   "psychic-surge": { "onSwitchIn": { "setTerrain": "psychic-terrain" } },
   "run-away": { "alwaysEscape": true },
-  "infiltrator": { "infiltrator": true }
+  "infiltrator": { "infiltrator": true },
+  "unburden": { "statMultipliers": [{ "itemLost": true, "stats": { "spe": 2 } }] },
+  "merciless": { "alwaysCritAgainst": ["psn", "tox"] }
 }

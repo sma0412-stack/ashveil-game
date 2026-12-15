@@ -120,6 +120,7 @@ MoveDef readMove(const json& e) {
   if (auto x = get(e, "charge")) m.charge = *x;
   m.hitsInvulnerable = strList(get(e, "hitsInvulnerable"));
   m.rampage = truthy(get(e, "rampage"));
+  m.sureHitForTypes = strList(get(e, "sureHitForTypes"));
   return m;
 }
 

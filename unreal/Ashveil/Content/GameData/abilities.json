@@ -1210,8 +1210,12 @@
     "id": "merciless",
     "name": "Merciless",
     "description": "This Pokémon's moves critical hit against poisoned targets.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "alwaysCritAgainst": [
+        "psn",
+        "tox"
+      ]
+    }
   },
   {
     "id": "minus",
@@ -2577,8 +2581,16 @@
     "id": "unburden",
     "name": "Unburden",
     "description": "Doubles Speed upon using or losing a held item.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "itemLost": true,
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "unnerve",

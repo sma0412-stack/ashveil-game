@@ -86,6 +86,7 @@ struct MoveDef {
   json charge;                                // null, or { message, invulnerable?, skipInWeather?, selfStats? }
   std::vector<std::string> hitsInvulnerable;  // invulnerable tags this move can still hit
   bool rampage = false;
+  std::vector<std::string> sureHitForTypes;  // never misses when the user has one of these types
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 

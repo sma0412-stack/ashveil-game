@@ -117,5 +117,6 @@
   "outrage": { "rampage": true },
   "thrash": { "rampage": true },
   "petal-dance": { "rampage": true },
-  "raging-fury": { "rampage": true }
+  "raging-fury": { "rampage": true },
+  "toxic": { "sureHitForTypes": ["Poison"] }
 }

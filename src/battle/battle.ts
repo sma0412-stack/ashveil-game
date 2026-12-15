@@ -322,6 +322,7 @@ export class Battle {
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
     if (k.fullHp && c.hp < c.maxHp) return false;
+    if (k.itemLost !== undefined && (!!c.ref.item && !c.item) !== k.itemLost) return false;
     return true;
   }
   hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
@@ -1326,8 +1327,9 @@ export class Battle {
 
   rollCrit(baseStage: number, user?: BattleCreature, target?: BattleCreature): boolean {
     if (target && this.defHooks(user, target).critImmune) return false;
-    let stage = baseStage + (user?.hooks.critStage ?? 0);
+    let stage = baseStage + (user?.hooks.critStage ?? 0) + (user ? this.heldOf(user)?.critStage ?? 0 : 0);
     for (const [v] of user?.volatiles ?? []) stage += this.data.volatiles.get(v)?.critStage ?? 0;
+    if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
   }
@@ -1335,6 +1337,7 @@ export class Battle {
   accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null, move?: MoveDef): boolean {
     if (accuracy === null) return true;
     if (user.hooks.noGuard || target.hooks.noGuard) return true;
+    if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;

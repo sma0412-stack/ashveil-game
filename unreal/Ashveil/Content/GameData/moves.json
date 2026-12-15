@@ -16230,7 +16230,10 @@
       "protect",
       "reflectable"
     ],
-    "description": "Badly poisons the target, inflicting more damage every turn."
+    "description": "Badly poisons the target, inflicting more damage every turn.",
+    "sureHitForTypes": [
+      "Poison"
+    ]
   },
   {
     "id": "toxic-spikes",

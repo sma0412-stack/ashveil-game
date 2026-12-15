@@ -1273,8 +1273,9 @@ Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const Battle
 
 bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCreature* target) {
   if (target && truthy(get(defHooks(user, *target), "critImmune"))) return false;
-  int stage = baseStage + (user ? static_cast<int>(num(get(user->hooks(), "critStage"), 0)) : 0);
+  int stage = baseStage + (user ? static_cast<int>(num(get(user->hooks(), "critStage"), 0)) : 0) + (user ? static_cast<int>(num(get(heldOf(*user), "critStage"), 0)) : 0);
   if (user) for (const auto& [v, n] : user->volatiles) stage += static_cast<int>(num(get(data.volatiles.find(v), "critStage"), 0));
+  if (target && user && target->status() && jsonHas(get(user->hooks(), "alwaysCritAgainst"), *target->status())) stage = 3;
   double p = stage <= 0 ? 1.0 / 24 : stage == 1 ? 1.0 / 8 : stage == 2 ? 1.0 / 2 : 1;
   return chance(rng, p);
 }
@@ -1282,6 +1283,7 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
 bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move) {
   if (!accuracy) return true;
   if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
+  if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - target.boosts[B_EVA])));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
   for (const auto& [id, t] : pseudo) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
@@ -1874,6 +1876,7 @@ bool Battle::condOk(const BattleCreature& c, const json& k) const {
   if (const json* st = get(k, "statused")) if (st->is_boolean() && static_cast<bool>(c.status()) != st->get<bool>()) return false;
   if (const json* h = get(k, "hpAtMost")) if (h->is_number() && c.hp() > c.maxHp() * h->get<double>()) return false;
   if (truthy(get(k, "fullHp")) && c.hp() < c.maxHp()) return false;
+  if (const json* il = get(k, "itemLost")) if (il->is_boolean() && (c.ref->item.has_value() && !c.item.has_value()) != il->get<bool>()) return false;
   return true;
 }
 
