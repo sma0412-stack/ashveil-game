@@ -323,6 +323,8 @@ export class Battle {
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
     if (k.fullHp && c.hp < c.maxHp) return false;
     if (k.itemLost !== undefined && (!!c.ref.item && !c.item) !== k.itemLost) return false;
+    if (k.statuses && !(c.status && k.statuses.includes(c.status))) return false;
+    if (k.terrain && !(this.terrain && k.terrain.includes(this.terrain.id))) return false;
     return true;
   }
   hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
@@ -529,7 +531,7 @@ export class Battle {
     return dealt;
   }
 
-  heldOf(c: BattleCreature) { return c.item ? this.data.items.get(c.item)?.held : undefined; }
+  heldOf(c: BattleCreature) { return c.item && !c.hooks.klutz ? this.data.items.get(c.item)?.held : undefined; }
 
   /** Held-item reactions to one damaging hit (both sides). */
   afterHitItems(user: BattleCreature, target: BattleCreature, move: MoveDef, eff: number) {
@@ -547,7 +549,8 @@ export class Battle {
     }
     const uh = this.heldOf(user);
     const flinchesAlready = (move.onHitEffects ?? []).some((e) => e.type === "volatile" && e.volatile === "flinch");
-    if (uh?.flinchChance && !flinchesAlready && !target.fainted && !target.hooks.volatileImmunities?.includes("flinch") && chance(this.rng, uh.flinchChance / 100)) {
+    const fc = Math.max(uh?.flinchChance ?? 0, user.hooks.flinchChance ?? 0);
+    if (fc && !flinchesAlready && !target.fainted && !target.hooks.volatileImmunities?.includes("flinch") && chance(this.rng, fc / 100)) {
       target.volatiles.set("flinch", 1);
     }
   }
@@ -1092,7 +1095,11 @@ export class Battle {
       if (move.flags.includes("defrost") || chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
-    if (c.volatiles.has("flinch")) { this.msg(`${c.name} flinched and couldn't move!`); return false; }
+    if (c.volatiles.has("flinch")) {
+      this.msg(`${c.name} flinched and couldn't move!`);
+      if (c.hooks.onFlinch) this.boost(c, c.hooks.onFlinch.stats);
+      return false;
+    }
     if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
     if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
     if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
@@ -1209,7 +1216,7 @@ export class Battle {
         if (subbed) totalDealt += this.hitSubstitute(target, amount);
         else {
           totalDealt += this.applyDamage(target, amount, { source: user });
-          this.afterDamagingHit(user, target, move);
+          this.afterDamagingHit(user, target, move, type, false);
           this.afterHitItems(user, target, move, 1);
         }
         if (fd.kind === "userHp" && !user.fainted) this.applyDamage(user, user.hp, { indirect: true });
@@ -1273,12 +1280,12 @@ export class Battle {
         if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
         landed++;
-        this.afterDamagingHit(user, target, move);
+        this.afterDamagingHit(user, target, move, type, crit);
         this.afterHitItems(user, target, move, eff);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0) anyLanded = true;
-      if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target)) {
+      if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target) && !target.hooks.stickyHold) {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
       }
@@ -1437,9 +1444,10 @@ export class Battle {
   /** Weight in kg; a custom form without one uses its base dex species. */
   weightOf(c: BattleCreature): number {
     const sp = c.species;
-    if (sp.weightKg) return sp.weightKg;
+    const m = c.hooks.weightMultiplier ?? 1;
+    if (sp.weightKg) return sp.weightKg * m;
     const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
-    return base?.weightKg ?? 1;
+    return (base?.weightKg ?? 1) * m;
   }
 
   /** Base power for this hit: the variablePower rule or listed power, then powerPerBoost and powerBoost. */
@@ -1509,11 +1517,16 @@ export class Battle {
     return null;
   }
 
-  afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef) {
+  afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType = move.type, crit = false) {
     this.contactAbility(user, target, move);
+    if (crit && target.hooks.onCritTaken && !target.fainted) this.boost(target, target.hooks.onCritTaken.stats);
+    const hd = user.hooks.onHitDealt;
+    if (hd && !target.fainted && (!hd.contactOnly || move.flags.includes("contact")) && chance(this.rng, hd.chance / 100)) {
+      if (!target.status && !this.statusImmune(target, hd.status, user)) this.inflictStatus(target, hd.status, user);
+    }
     const dh = target.hooks.onDamagingHit;
     if (!dh) return;
-    if (dh.stats && !target.fainted) this.boost(target, dh.stats);
+    if (dh.stats && !target.fainted && this.moveMatches(dh, move, moveType)) this.boost(target, dh.stats);
     if (dh.contactStacks && move.flags.includes("contact") && !user.fainted) {
       const cs = dh.contactStacks;
       target.contactStacks = Math.min(cs.max, target.contactStacks + 1);
@@ -1639,7 +1652,7 @@ export class Battle {
         case "rest":
           if (once.has(key)) break; once.add(key);
           if (user.hp >= user.maxHp || user.status === "slp" || this.statusImmune(user, "slp", user)) { this.msg("But it failed!"); break; }
-          user.status = "slp"; user.sleepTurns = 2; user.toxicCounter = 0;
+          user.status = "slp"; user.sleepTurns = user.hooks.earlyBird ? 1 : 2; user.toxicCounter = 0;
           this.heal(user, user.maxHp);
           this.msg(`${user.name} slept and became healthy!`);
           break;
@@ -1657,7 +1670,7 @@ export class Battle {
         case "forceSwitch":
           for (const t of targets) {
             if (t.fainted || t === user || this.ended) continue;
-            if (t.boss || this.hasVolatileWith(t, (d) => !!d.anchored)) { this.msg("But it failed!"); continue; }
+            if (t.boss || t.hooks.anchored || this.hasVolatileWith(t, (d) => !!d.anchored)) { this.msg("But it failed!"); continue; }
             if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.ended = true; return; }
             const side = this.sides[t.side];
             const bench = side.party.map((_, i) => i).filter((i) => !side.party[i].fainted && !side.party[i].isActive);
@@ -1677,7 +1690,7 @@ export class Battle {
           const amt = e.percentOfMaxHp ? Math.round(user.maxHp * e.percentOfMaxHp) : damageDealt > 0 ? Math.round(damageDealt * (e.percentOfDamage ?? 0)) : 0;
           if (amt <= 0 && !e.percentOfMaxHp) break;
           once.add(key);
-          if (user.hooks.magicGuard && !e.percentOfMaxHp) break;
+          if ((user.hooks.magicGuard || user.hooks.noRecoil) && !e.percentOfMaxHp) break;
           this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, amt), { indirect: !e.percentOfMaxHp });
           break;
         }
@@ -1716,10 +1729,14 @@ export class Battle {
     if (shield) { if (source) this.msg(shield); return; }
     if (this.statusImmune(t, s, source)) { if (source) this.msg(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
-    if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);
+    if (s === "slp") { t.sleepTurns = randInt(this.rng, 1, 3); if (t.hooks.earlyBird) t.sleepTurns = Math.floor(t.sleepTurns / 2); }
     if (s === "tox") t.toxicCounter = 0;
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen" };
     this.msg(`${t.name} is ${names[s]}!`);
+    if (source && source !== t && t.hooks.synchronize && s !== "slp" && s !== "frz" && !source.status && !source.fainted) {
+      this.msg(`[${this.abilityName(t)}] ${t.name} passed the status on!`);
+      this.inflictStatus(source, s, t);
+    }
     const cure = this.heldOf(t)?.curesStatus;
     if (cure === true || (Array.isArray(cure) && cure.includes(s))) {
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} cured its status!`);

@@ -32,15 +32,30 @@
     "id": "anger-point",
     "name": "Anger Point",
     "description": "Raises Attack to the maximum of six stages upon receiving a critical hit.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onCritTaken": {
+        "stats": {
+          "atk": 12
+        }
+      }
+    }
   },
   {
     "id": "anger-shell",
     "name": "Anger Shell",
     "description": "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "stats": {
+          "atk": 1,
+          "spa": 1,
+          "spe": 1,
+          "def": -1,
+          "spd": -1
+        }
+      }
+    }
   },
   {
     "id": "anticipation",
@@ -67,8 +82,15 @@
     "id": "aroma-veil",
     "name": "Aroma Veil",
     "description": "Protects allies against moves that affect their mental state.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "volatileImmunities": [
+        "infatuation",
+        "taunt",
+        "encore",
+        "torment",
+        "disable"
+      ]
+    }
   },
   {
     "id": "aura-break",
@@ -124,8 +146,14 @@
     "id": "berserk",
     "name": "Berserk",
     "description": "Raises this Pokémon's Special Attack by one stage every time its HP drops below half.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
   },
   {
     "id": "big-pecks",
@@ -227,8 +255,16 @@
     "id": "comatose",
     "name": "Comatose",
     "description": "This Pokémon always  acts as though it were Asleep.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "brn",
+        "par",
+        "psn",
+        "tox",
+        "slp",
+        "frz"
+      ]
+    }
   },
   {
     "id": "commander",
@@ -464,8 +500,9 @@
     "id": "early-bird",
     "name": "Early Bird",
     "description": "Makes sleep pass twice as quickly.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "earlyBird": true
+    }
   },
   {
     "id": "earth-eater",
@@ -554,8 +591,17 @@
     "id": "flare-boost",
     "name": "Flare Boost",
     "description": "Increases Special Attack to 1.5× when burned.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "statuses": [
+            "brn"
+          ],
+          "category": "special",
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "flash-fire",
@@ -696,8 +742,18 @@
     "id": "grass-pelt",
     "name": "Grass Pelt",
     "description": "Boosts Defense while Grassy Terrain is in effect.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "terrain": [
+            "grassy-terrain"
+          ],
+          "stats": {
+            "def": 1.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "grassy-surge",
@@ -755,8 +811,21 @@
     "id": "hadron-engine",
     "name": "Hadron Engine",
     "description": "Creates an Electric Terrain when entering battle, and boosts Special Attack while active.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setTerrain": "electric-terrain"
+      },
+      "statMultipliers": [
+        {
+          "terrain": [
+            "electric-terrain"
+          ],
+          "stats": {
+            "spa": 1.3333
+          }
+        }
+      ]
+    }
   },
   {
     "id": "harvest",
@@ -791,8 +860,9 @@
     "id": "heavy-metal",
     "name": "Heavy Metal",
     "description": "Doubles the Pokémon's weight.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "weightMultiplier": 2
+    }
   },
   {
     "id": "honey-gather",
@@ -913,8 +983,11 @@
     "id": "illuminate",
     "name": "Illuminate",
     "description": "Doubles the wild encounter rate.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": [
+        "acc"
+      ]
+    }
   },
   {
     "id": "illusion",
@@ -1028,8 +1101,16 @@
     "id": "justified",
     "name": "Justified",
     "description": "Raises Attack one stage upon taking damage from a Dark move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "types": [
+          "Dark"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "keen-eye",
@@ -1045,8 +1126,9 @@
     "id": "klutz",
     "name": "Klutz",
     "description": "Prevents the Pokémon from using its held item in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "klutz": true
+    }
   },
   {
     "id": "leaf-guard",
@@ -1078,8 +1160,9 @@
     "id": "light-metal",
     "name": "Light Metal",
     "description": "Halves the Pokémon's weight.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "weightMultiplier": 0.5
+    }
   },
   {
     "id": "lightning-rod",
@@ -1373,8 +1456,21 @@
     "id": "orichalcum-pulse",
     "name": "Orichalcum Pulse",
     "description": "Turns the sunlight harsh when entering battle, and boosts Attack while active.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "sun"
+      },
+      "statMultipliers": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "stats": {
+            "atk": 1.3333
+          }
+        }
+      ]
+    }
   },
   {
     "id": "overcoat",
@@ -1495,8 +1591,13 @@
     "id": "poison-touch",
     "name": "Poison Touch",
     "description": "Has a 30% chance of poisoning target Pokémon upon contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onHitDealt": {
+        "status": "psn",
+        "chance": 30,
+        "contactOnly": true
+      }
+    }
   },
   {
     "id": "power-spot",
@@ -1679,8 +1780,18 @@
     "id": "rattled",
     "name": "Rattled",
     "description": "Raises Speed one stage upon being hit by a Dark, Ghost, or Bug move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "types": [
+          "Bug",
+          "Ghost",
+          "Dark"
+        ],
+        "stats": {
+          "spe": 1
+        }
+      }
+    }
   },
   {
     "id": "receiver",
@@ -1751,8 +1862,9 @@
     "id": "rock-head",
     "name": "Rock Head",
     "description": "Protects against recoil damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "noRecoil": true
+    }
   },
   {
     "id": "rocky-payload",
@@ -2197,15 +2309,29 @@
     "id": "steadfast",
     "name": "Steadfast",
     "description": "Raises Speed one stage upon flinching.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onFlinch": {
+        "stats": {
+          "spe": 1
+        }
+      }
+    }
   },
   {
     "id": "steam-engine",
     "name": "Steam Engine",
     "description": "Boosts the Speed stat drastically when the Pokémon is hit by a Fire- or Water-type move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "types": [
+          "Fire",
+          "Water"
+        ],
+        "stats": {
+          "spe": 6
+        }
+      }
+    }
   },
   {
     "id": "steelworker",
@@ -2241,15 +2367,17 @@
     "id": "stench",
     "name": "Stench",
     "description": "Has a 10% chance of making target Pokémon flinch with each hit.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "flinchChance": 10
+    }
   },
   {
     "id": "sticky-hold",
     "name": "Sticky Hold",
     "description": "Prevents a held item from being removed by other Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "stickyHold": true
+    }
   },
   {
     "id": "storm-drain",
@@ -2296,8 +2424,9 @@
     "id": "suction-cups",
     "name": "Suction Cups",
     "description": "Prevents being forced out of battle by other Pokémon's moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "anchored": true
+    }
   },
   {
     "id": "super-luck",
@@ -2311,8 +2440,13 @@
     "id": "supersweet-syrup",
     "name": "Supersweet Syrup",
     "description": "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage. ",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "foeStats": {
+          "eva": -1
+        }
+      }
+    }
   },
   {
     "id": "supreme-overlord",
@@ -2341,8 +2475,11 @@
     "id": "sweet-veil",
     "name": "Sweet Veil",
     "description": "Prevents friendly Pokémon from sleeping.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "slp"
+      ]
+    }
   },
   {
     "id": "swift-swim",
@@ -2379,8 +2516,9 @@
     "id": "synchronize",
     "name": "Synchronize",
     "description": "Copies burns, paralysis, and poison received onto the Pokémon that inflicted them.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "synchronize": true
+    }
   },
   {
     "id": "tablets-of-ruin",
@@ -2435,8 +2573,19 @@
     "id": "thermal-exchange",
     "name": "Thermal Exchange",
     "description": "Raises Attack when hit by a Fire-type move. Cannot be burned.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "types": [
+          "Fire"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      },
+      "statusImmunities": [
+        "brn"
+      ]
+    }
   },
   {
     "id": "thick-fat",
@@ -2502,15 +2651,29 @@
     "id": "toxic-boost",
     "name": "Toxic Boost",
     "description": "Increases Attack to 1.5× when poisoned.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "statuses": [
+            "psn",
+            "tox"
+          ],
+          "category": "physical",
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "toxic-chain",
     "name": "Toxic Chain",
     "description": "May cause bad poisoning when the Pokémon hits an opponent with a move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onHitDealt": {
+        "status": "tox",
+        "chance": 30
+      }
+    }
   },
   {
     "id": "toxic-debris",
@@ -2617,8 +2780,13 @@
     "id": "victory-star",
     "name": "Victory Star",
     "description": "Increases moves' accuracy to 1.1× for friendly Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "accuracy": [
+        {
+          "multiplier": 1.1
+        }
+      ]
+    }
   },
   {
     "id": "vital-spirit",
@@ -2689,8 +2857,16 @@
     "id": "water-compaction",
     "name": "Water Compaction",
     "description": "Raises this Pokémon's Defense by two stages when it's hit by a Water move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "types": [
+          "Water"
+        ],
+        "stats": {
+          "def": 2
+        }
+      }
+    }
   },
   {
     "id": "water-veil",
@@ -2706,8 +2882,15 @@
     "id": "weak-armor",
     "name": "Weak Armor",
     "description": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "category": "physical",
+        "stats": {
+          "def": -1,
+          "spe": 2
+        }
+      }
+    }
   },
   {
     "id": "well-baked-body",
@@ -2748,8 +2931,16 @@
     "id": "wind-rider",
     "name": "Wind Rider",
     "description": "Gives immunity to wind moves, and causes the Pokémon's Attack to increase by one stage when hit by one.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "flags": [
+          "wind"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "wonder-guard",

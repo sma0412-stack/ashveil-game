@@ -217,7 +217,7 @@ class Battle {
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;
   ResolvedType resolveMoveType(const BattleCreature& user, const MoveDef& move) const;
   double applyDamage(BattleCreature& target, double amount, DamageOpts opts = {});
-  const json* heldOf(const BattleCreature& c) const { return c.item ? data.heldOf(*c.item) : nullptr; }
+  const json* heldOf(const BattleCreature& c) const { return c.item && !truthy(get(c.hooks(), "klutz")) ? data.heldOf(*c.item) : nullptr; }
   std::string itemName(const std::optional<Id>& id) const;
   void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
   void checkPinchHeal(BattleCreature& c);
@@ -281,7 +281,7 @@ class Battle {
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);
   bool rollCrit(int baseStage, const BattleCreature* user = nullptr, const BattleCreature* target = nullptr);
   bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move = nullptr);
-  void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move);
+  void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType, bool crit);
   bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user = nullptr);
 
   // generic ability hooks (data/ability_hooks.json)

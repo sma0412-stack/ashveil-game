@@ -376,8 +376,9 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
   const json* uh = heldOf(user);
   bool flinchesAlready = false;
   for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && str(get(e, "volatile")) == "flinch") flinchesAlready = true;
-  if (truthy(get(uh, "flinchChance")) && !flinchesAlready && !target.fainted() && !jsonHas(get(target.hooks(), "volatileImmunities"), "flinch")
-      && chance(rng, num(get(uh, "flinchChance"), 0) / 100))
+  const double fc = std::max(num(get(uh, "flinchChance"), 0), num(get(user.hooks(), "flinchChance"), 0));
+  if (fc != 0 && !flinchesAlready && !target.fainted() && !jsonHas(get(target.hooks(), "volatileImmunities"), "flinch")
+      && chance(rng, fc / 100))
     target.volatiles.set("flinch", 1);
 }
 
@@ -1019,7 +1020,11 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
     if (move.hasFlag("defrost") || chance(b.rng, 0.2)) { c.setStatus(std::nullopt); b.msg(c.name() + " thawed out!"); }
     else { b.msg(c.name() + " is frozen solid!"); return false; }
   }
-  if (c.volatiles.has("flinch")) { b.msg(c.name() + " flinched and couldn't move!"); return false; }
+  if (c.volatiles.has("flinch")) {
+    b.msg(c.name() + " flinched and couldn't move!");
+    if (const json* of = get(c.hooks(), "onFlinch")) b.boost(c, *get(of, "stats"));
+    return false;
+  }
   if (c.disabledMove && *c.disabledMove == move.id) { b.msg(c.name() + "'s " + move.name + " is disabled!"); return false; }
   if (c.volatiles.has("taunt") && move.category == "status") { b.msg(c.name() + " can't use " + move.name + " after the taunt!"); return false; }
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == move.id) { b.msg(c.name() + " can't use the same move twice in a row due to the torment!"); return false; }
@@ -1151,7 +1156,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       if (subbed) totalDealt += hitSubstitute(target, *amount);
       else {
         totalDealt += applyDamage(target, *amount, {false, &user});
-        afterDamagingHit(user, target, move);
+        afterDamagingHit(user, target, move, type, false);
         afterHitItems(user, target, move, 1);
       }
       if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
@@ -1218,12 +1223,12 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       if (target.hasStatus("frz") && type == "Fire" && !target.fainted()) { target.setStatus(std::nullopt); msg(target.name() + " thawed out!"); }
       totalDealt += dealt;
       landed++;
-      afterDamagingHit(user, target, move);
+      afterDamagingHit(user, target, move, type, crit);
       afterHitItems(user, target, move, r.eff);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
-    if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target)) {
+    if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target) && !truthy(get(target.hooks(), "stickyHold"))) {
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
       target.item.reset();
     }
@@ -1295,11 +1300,17 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   return rng.next() * 100 < jsFloor(acc);
 }
 
-void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
+void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType, bool crit) {
   contactAbility(user, target, move);
+  if (crit && !target.fainted()) if (const json* oc = get(target.hooks(), "onCritTaken")) boost(target, *get(oc, "stats"));
+  const json* hd = get(user.hooks(), "onHitDealt");
+  if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || move.hasFlag("contact")) && chance(rng, num(get(hd, "chance"), 0) / 100)) {
+    std::string st = str(get(hd, "status"));
+    if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
+  }
   const json* dh = get(target.hooks(), "onDamagingHit");
   if (!dh) return;
-  if (auto s = get(dh, "stats")) if (!target.fainted()) boost(target, *s);
+  if (auto s = get(dh, "stats")) if (!target.fainted() && moveMatches(*dh, move, moveType)) boost(target, *s);
   const json* cs = get(dh, "contactStacks");
   if (cs && move.hasFlag("contact") && !user.fainted()) {
     target.contactStacks = std::min(static_cast<int>(num(get(cs, "max"), 0)), target.contactStacks + 1);
@@ -1460,7 +1471,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       if (user.hp() >= user.maxHp() || user.hasStatus("slp") || statusImmune(user, "slp", &user)) { msg("But it failed!"); continue; }
-      user.setStatus(std::string("slp")); user.setSleepTurns(2); user.toxicCounter = 0;
+      user.setStatus(std::string("slp")); user.setSleepTurns(truthy(get(user.hooks(), "earlyBird")) ? 1 : 2); user.toxicCounter = 0;
       heal(user, user.maxHp());
       msg(user.name() + " slept and became healthy!");
     } else if (type == "clearAllBoosts") {
@@ -1475,7 +1486,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "forceSwitch") {
       for (auto* t : targets) {
         if (t->fainted() || t == &user || ended) continue;
-        if (t->boss || hasVolatileWith(*t, "anchored")) { msg("But it failed!"); continue; }
+        if (t->boss || truthy(get(t->hooks(), "anchored")) || hasVolatileWith(*t, "anchored")) { msg("But it failed!"); continue; }
         if (opts.wild) { msg(t->name() + " was blown away!"); fled = true; ended = true; return; }
         Side& sd = sides[t->side];
         std::vector<int> bench;
@@ -1499,7 +1510,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
                  : damageDealt > 0 ? jsRound(damageDealt * num(get(e, "percentOfDamage"), 0)) : 0;
       if (amt <= 0 && !ofMax) continue;
       mark();
-      if (truthy(get(user.hooks(), "magicGuard")) && !ofMax) continue;
+      if ((truthy(get(user.hooks(), "magicGuard")) || truthy(get(user.hooks(), "noRecoil"))) && !ofMax) continue;
       msg(user.name() + " was damaged by recoil!");
       applyDamage(user, std::max(1.0, amt), {!ofMax, nullptr});
     } else if (type == "drain") {
@@ -1543,10 +1554,14 @@ void Battle::inflictStatus(BattleCreature& t, const std::string& s, const Battle
   if (std::string shield = statusShield(t, s, source); !shield.empty()) { if (source) msg(shield); return; }
   if (statusImmune(t, s, source)) { if (source) msg("It doesn't affect " + t.name() + "..."); return; }
   t.setStatus(s);
-  if (s == "slp") t.setSleepTurns(randInt(rng, 1, 3));
+  if (s == "slp") { t.setSleepTurns(randInt(rng, 1, 3)); if (truthy(get(t.hooks(), "earlyBird"))) t.setSleepTurns(t.sleepTurns() / 2); }
   if (s == "tox") t.toxicCounter = 0;
   std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : "undefined";
   msg(t.name() + " is " + word + "!");
+  if (source && source != &t && truthy(get(t.hooks(), "synchronize")) && s != "slp" && s != "frz" && !source->status() && !source->fainted()) {
+    msg("[" + abilityName(t) + "] " + t.name() + " passed the status on!");
+    inflictStatus(*const_cast<BattleCreature*>(source), s, &t);
+  }
   const json* cure = get(heldOf(t), "curesStatus");
   if (cure && ((cure->is_boolean() && cure->get<bool>()) || (cure->is_array() && jsonHas(cure, s)))) {
     msg(t.name() + "'s " + itemName(t.item) + " cured its status!");
@@ -1872,6 +1887,8 @@ const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& t
 }
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
+  if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
+  if (const json* tr = get(k, "terrain")) if (!(terrain && jsonHas(tr, terrain->id))) return false;
   if (const json* w = get(k, "weather")) if (!(weather && jsonHas(w, weather->id))) return false;
   if (const json* st = get(k, "statused")) if (st->is_boolean() && static_cast<bool>(c.status()) != st->get<bool>()) return false;
   if (const json* h = get(k, "hpAtMost")) if (h->is_number() && c.hp() > c.maxHp() * h->get<double>()) return false;
@@ -1974,9 +1991,10 @@ void Battle::switchOutAbility(BattleCreature& c) {
 // ======================================================================= fixed and variable damage
 double Battle::weightOf(const BattleCreature& c) const {
   const SpeciesDef& sp = c.species();
-  if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg;
-  if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg;
-  return 1;
+  double m = num(get(c.hooks(), "weightMultiplier"), 1);
+  if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg * m;
+  if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg * m;
+  return 1 * m;
 }
 
 double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {

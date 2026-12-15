@@ -243,7 +243,7 @@ export interface AbilityHooks {
     reflectPercent?: number;
     stats?: Partial<Record<BoostKey, number>>;
   };
-  onDamagingHit?: {
+  onDamagingHit?: MoveFilter & {
     /** Each contact hit received adds a stack; the attacker takes stacks * percent of its max HP. */
     /** recoilSteps[n-1] of max HP at n stacks, or recoilPercentPerStack * n. */
     contactStacks?: { max: number; recoilPercentPerStack?: number; recoilSteps?: number[] };
@@ -320,6 +320,28 @@ export interface AbilityHooks {
   multiHitMax?: boolean;
   /** Added to the holder's critical-hit stage (Super Luck). */
   critStage?: number;
+  /** The holder's held item has no effect (Klutz). */
+  klutz?: boolean;
+  /** Multiplies the holder's weight (Heavy Metal 2, Light Metal 0.5). */
+  weightMultiplier?: number;
+  /** The holder takes no recoil from its own moves (Rock Head). Struggle still hurts. */
+  noRecoil?: boolean;
+  /** Boost when the holder flinches (Steadfast). */
+  onFlinch?: { stats: Partial<Record<BoostKey, number>> };
+  /** Boost when the holder takes a critical hit (Anger Point). */
+  onCritTaken?: { stats: Partial<Record<BoostKey, number>> };
+  /** The holder's item can't be removed (Sticky Hold). */
+  stickyHold?: boolean;
+  /** The holder can't be forced out by Roar-style moves (Suction Cups). */
+  anchored?: boolean;
+  /** A foe that burns, paralyzes or poisons the holder gets the same status (Synchronize). */
+  synchronize?: boolean;
+  /** Sleep lasts half as long (Early Bird). */
+  earlyBird?: boolean;
+  /** Percent chance that the holder's damaging hits make the target flinch (Stench). Doesn't stack with a held item's. */
+  flinchChance?: number;
+  /** The holder's damaging hits may inflict a status (Poison Touch: contact only, Toxic Chain). Chance is a percentage. */
+  onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean };
   /** Hits against a target with one of these statuses are always critical (Merciless). */
   alwaysCritAgainst?: MajorStatus[];
   /** The holder can't be hit critically (Battle Armor). */
@@ -343,6 +365,10 @@ export interface HookCondition {
   fullHp?: boolean;
   /** The holder started the battle with an item and no longer has it (Unburden). */
   itemLost?: boolean;
+  /** The holder has one of these major statuses (Toxic Boost: psn, tox). */
+  statuses?: MajorStatus[];
+  /** The active terrain is one of these (Grass Pelt). */
+  terrain?: Id[];
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {
