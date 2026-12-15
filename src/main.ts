@@ -840,7 +840,7 @@ function drawOverworld() {
         const dx = pos.x - (n.x + 0.5), dy = pos.y - (n.y + 0.5);
         const facing = Math.hypot(dx, dy) < 2.5 ? dir4(Math.atan2(dy, dx)) : 0;
         if (look === "trader" && facing !== 3) drawTraderPack(c, cx, fy, facing, now);
-        drawPerson(c, cx, fy, facing, 0, false, n.spriteId ? outfitFor(n.spriteId) : outfitFor(n.id));
+        drawPerson(c, cx, fy, facing, 0, false, outfitFor(n.id, n.outfit));
         if (look === "trader" && facing === 3) drawTraderPack(c, cx, fy, facing, now);
       } else drawObjectNpc(c, look, cx, fy, map.legend["v"]?.color ?? "#5a4a7a", now, sprites, n.spriteId);
       if (talk === n) drawTalkMark(c, cx, fy - (look === "person" ? 40 : 30), now);

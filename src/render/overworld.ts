@@ -647,73 +647,13 @@ function drawVines(c: CanvasRenderingContext2D, base: string, px: number, py: nu
 }
 
 // ---------------------------------------------------------------- people and objects
-export interface Outfit { skin: string; hair: string; top: string; bottom: string; accent: string; hat?: boolean; hairStyle: number }
-const SKINS = ["#f2c9a0", "#e0ac7e", "#c68a5c", "#9a6440", "#6e4428", "#f6d7b8"];
-const HAIRS = ["#2a1e18", "#5a3a22", "#a8662e", "#d8b46a", "#7a7a86", "#e8e4dc", "#3a2a4a", "#8a2a22"];
-const TOPS = ["#3a6ea8", "#a83a3a", "#3a8a5a", "#8a6a2a", "#6a3a8a", "#2a7a8a", "#c88a2a", "#5a5a6a", "#e0d8c8"];
-const BOTTOMS = ["#2a2e3a", "#4a3a2a", "#3a4a5a", "#5a4a3a", "#2a3a2a"];
-export function outfitFor(id: string): Outfit {
-  const h = strHash(id);
-  return { skin: pick(SKINS, h), hair: pick(HAIRS, h >>> 3), top: pick(TOPS, h >>> 6), bottom: pick(BOTTOMS, h >>> 10), accent: pick(TOPS, h >>> 13), hairStyle: (h >>> 17) % 3 };
-}
-export const PLAYER_OUTFIT: Outfit = { skin: "#f0c49a", hair: "#3a2418", top: "#c8473a", bottom: "#2e3446", accent: "#f2e6c8", hat: true, hairStyle: 0 };
+export { outfitFor, PLAYER_OUTFIT, drawPerson, type Outfit, type OutfitSpec } from "./people";
 
 /** 0 down, 1 left, 2 right, 3 up, from a heading in radians (0 = right). */
 export function dir4(heading: number): number {
   const cx = Math.cos(heading), sy = Math.sin(heading);
   if (Math.abs(cx) > Math.abs(sy) * 1.05) return cx > 0 ? 2 : 1;
   return sy > 0 ? 0 : 3;
-}
-
-/** A small person standing with their feet at (x, fy). `phase` drives the walk cycle. */
-export function drawPerson(c: CanvasRenderingContext2D, x: number, fy: number, dir: number, phase: number, moving: boolean, o: Outfit) {
-  const step = moving ? Math.sin(phase) : 0;
-  const bob = moving ? Math.abs(Math.cos(phase)) * 1.2 : 0;
-  const line = "rgba(24,18,26,0.9)";
-  ellipse(c, x, fy, 8, 2.8, "rgba(0,0,0,0.3)");
-  c.lineWidth = 1; c.strokeStyle = line;
-  const side = dir === 1 || dir === 2, sgn = dir === 1 ? -1 : 1;
-  // legs
-  c.fillStyle = o.bottom;
-  if (side) {
-    for (const k of [-1, 1]) { const lx = x - 2 + k * step * 2.4; rr(c, lx, fy - 8 - bob * 0.3, 4, 8, 1.2); c.fill(); c.stroke(); }
-  } else {
-    for (const k of [-1, 1]) { const lift = Math.max(0, k * step) * 2; rr(c, x + (k < 0 ? -5 : 1), fy - 8 - lift, 4, 8 - lift * 0.3, 1.2); c.fill(); c.stroke(); }
-  }
-  const by = fy - 7 - bob;
-  // arms behind the body in side view
-  const arm = (ax: number, swing: number) => { c.fillStyle = o.top; rr(c, ax, by - 11 + swing, 3.2, 8, 1.5); c.fill(); c.stroke(); c.fillStyle = o.skin; c.fillRect(ax + 0.4, by - 4 + swing, 2.4, 2); };
-  if (side) arm(x - 1.5 - sgn * step * 2, 0);
-  // torso
-  c.fillStyle = o.top; rr(c, x - 6.5, by - 12, 13, 12, 3.5); c.fill(); c.stroke();
-  c.fillStyle = shade(o.top, -0.25); c.fillRect(x - 6, by - 3, 12, 1.6); // belt / hem
-  if (!side && dir === 0) { c.fillStyle = o.accent; c.fillRect(x - 1, by - 11.5, 2, 6); } // collar / zip
-  if (!side) { arm(x - 9, step * 1.4); arm(x + 5.8, -step * 1.4); }
-  // head
-  const hy = by - 18;
-  c.fillStyle = o.skin; c.beginPath(); c.arc(x, hy, 6.8, 0, Math.PI * 2); c.fill(); c.stroke();
-  // hair
-  c.fillStyle = o.hair;
-  c.beginPath();
-  if (dir === 3) { c.arc(x, hy, 6.8, 0, Math.PI * 2); }
-  else if (side) { c.arc(x - sgn * 1.2, hy - 0.8, 6.6, sgn > 0 ? Math.PI * 0.55 : -Math.PI * 0.45, sgn > 0 ? Math.PI * 2.05 : Math.PI * 1.05); }
-  else { c.arc(x, hy - 0.6, 6.8, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(x + 6.6, hy + (o.hairStyle === 1 ? 5 : 1)); c.lineTo(x + 3, hy - 2.5); c.lineTo(x - 3, hy - 2.5); c.lineTo(x - 6.6, hy + (o.hairStyle === 1 ? 5 : 1)); }
-  c.closePath(); c.fill();
-  if (o.hairStyle === 2 && dir !== 0) { ellipse(c, x - sgn * (side ? 5 : 0), hy + (dir === 3 ? 5 : 2), 2.6, 2.6, o.hair); }
-  // face
-  if (dir === 0) {
-    c.fillStyle = "#1c1420"; c.fillRect(x - 3.2, hy + 0.5, 1.6, 2.4); c.fillRect(x + 1.6, hy + 0.5, 1.6, 2.4);
-    c.fillStyle = "rgba(220,110,110,0.35)"; c.fillRect(x - 5, hy + 3, 2, 1); c.fillRect(x + 3, hy + 3, 2, 1);
-  } else if (side) { c.fillStyle = "#1c1420"; c.fillRect(x + sgn * 3 - 0.8, hy + 0.5, 1.6, 2.4); }
-  // hat (the player's cap)
-  if (o.hat) {
-    c.fillStyle = o.top; c.strokeStyle = line;
-    c.beginPath(); c.arc(x, hy - 1.5, 6.6, Math.PI, Math.PI * 2); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = o.accent; c.fillRect(x - 6.4, hy - 2.2, 12.8, 1.6);
-    if (dir === 0) { c.fillStyle = shade(o.top, -0.3); rr(c, x - 5, hy - 1.2, 10, 2.2, 1); c.fill(); }
-    else if (side) { c.fillStyle = shade(o.top, -0.3); rr(c, x + (sgn > 0 ? 2 : -9), hy - 1.4, 7, 2.2, 1); c.fill(); }
-  }
-  if (side) arm(x - 1.5 + sgn * step * 2, 0);
 }
 
 /**

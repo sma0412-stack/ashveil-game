@@ -338,7 +338,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "villager",
+            "top": "#4a6a8a",
+            "accent": "#d8c8a0"
+          }
         },
         {
           "id": "odile",
@@ -406,7 +411,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#8a5a7a",
+            "accent": "#e8e0d0",
+            "hairStyle": 2
+          }
         },
         {
           "id": "heirloom",
@@ -451,7 +462,12 @@
               "cmd": "say",
               "text": "She says the carved waystones only answer to their line. Catch one and they'll pull you through!"
             }
-          ]
+          ],
+          "outfit": {
+            "style": "child",
+            "top": "#c8803a",
+            "hairStyle": 3
+          }
         },
         {
           "id": "distorted",
@@ -564,6 +580,12 @@
                 "is": false
               }
             ]
+          },
+          "outfit": {
+            "style": "elder",
+            "top": "#5a4a7a",
+            "accent": "#c8a050",
+            "hair": "#e8e4dc"
           }
         },
         {
@@ -613,7 +635,13 @@
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
         }
       ],
       "encounters": {
@@ -761,7 +789,14 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          }
         }
       ]
     },
@@ -966,7 +1001,14 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "villager",
+            "top": "#3a4a6a",
+            "bottom": "#2a2e3a",
+            "accent": "#c8a050",
+            "hairStyle": 0
+          }
         },
         {
           "id": "choir-rep",
@@ -1053,7 +1095,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "robe",
+            "top": "#6a3a8a",
+            "accent": "#e8d8f0",
+            "hairStyle": 1
+          }
         },
         {
           "id": "nessa",
@@ -1104,6 +1152,12 @@
           ],
           "visibleIf": {
             "switch": "ch2-met-factions"
+          },
+          "outfit": {
+            "style": "villager",
+            "top": "#2a7a7a",
+            "accent": "#f0c040",
+            "hairStyle": 2
           }
         },
         {
@@ -1153,7 +1207,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#6a5a3a",
+            "accent": "#c8b890"
+          }
         },
         {
           "id": "messenger",
@@ -1268,7 +1327,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "hood",
+            "top": "#8a6a3a",
+            "accent": "#5a7a4a"
+          }
         },
         {
           "id": "depot-clerk",
@@ -1301,7 +1365,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "villager",
+            "top": "#3a4a6a",
+            "accent": "#c8a050"
+          }
         },
         {
           "id": "stall-keeper",
@@ -1334,7 +1403,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#6a3a8a",
+            "accent": "#e8d8f0"
+          }
         },
         {
           "id": "trader",
@@ -1383,7 +1457,13 @@
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
         }
       ]
     },
@@ -1502,7 +1582,14 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          }
         }
       ]
     },
@@ -1699,6 +1786,12 @@
           "visibleIf": {
             "switch": "beat-drillers",
             "is": false
+          },
+          "outfit": {
+            "style": "miner",
+            "top": "#5a5a6a",
+            "bottom": "#3a4a6a",
+            "hair": "#3a2a1a"
           }
         },
         {
@@ -1716,6 +1809,12 @@
           "visibleIf": {
             "switch": "beat-drillers",
             "is": false
+          },
+          "outfit": {
+            "style": "miner",
+            "top": "#6a5a4a",
+            "bottom": "#3a4a6a",
+            "hair": "#7a4a2a"
           }
         },
         {
@@ -1729,7 +1828,12 @@
               "text": "Pilgrim clearance. Fine. The lower terminals are sealed, by the way. Concord orders.",
               "speaker": "Terminal clerk"
             }
-          ]
+          ],
+          "outfit": {
+            "style": "guard",
+            "top": "#3a4a6a",
+            "accent": "#c83a3a"
+          }
         },
         {
           "id": "trader",
@@ -1778,7 +1882,13 @@
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
         }
       ],
       "encounters": {
@@ -2175,7 +2285,12 @@
               "text": "The path to the Confluence runs through the blooms. Force your way and they close up. Be patient with them.",
               "speaker": "Acolyte"
             }
-          ]
+          ],
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#5a8a3a"
+          }
         },
         {
           "id": "worried-acolyte",
@@ -2243,7 +2358,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#6a9a4a"
+          }
         },
         {
           "id": "lost-bloom",
@@ -2325,7 +2445,13 @@
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
         }
       ],
       "encounters": {
@@ -2485,7 +2611,14 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          }
         }
       ]
     },
@@ -2602,7 +2735,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#4a7a3a"
+          }
         },
         {
           "id": "acolyte-2",
@@ -2636,7 +2774,12 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#4a7a3a"
+          }
         },
         {
           "id": "keeper",
@@ -2718,7 +2861,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "outfit": {
+            "style": "robe",
+            "top": "#2a6a3a",
+            "accent": "#e0c060",
+            "hairStyle": 1
+          }
         },
         {
           "id": "trader",
@@ -2767,7 +2916,13 @@
               "speaker": "Tamsin",
               "text": "Safe roads. I'll be somewhere along them."
             }
-          ]
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
         }
       ]
     }

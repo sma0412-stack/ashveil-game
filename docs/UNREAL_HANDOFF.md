@@ -152,6 +152,12 @@ that a warp stands on. Every warp is on an exit tile and every exit tile leads s
 checks this), so a door mesh goes exactly where the data has a door. Water and walls are always
 solid; put collision on them.
 
+People can carry an `outfit` in the data (`skin`, `hair`, `top`, `bottom`, `accent` as hex colours,
+`style` one of villager, child, elder, robe, hood, guard, miner, apron, hero, and `hairStyle` 0 to 3).
+The prototype paints them as small pixel figures from that (`src/render/people.ts`); in Unreal it is
+a hint for which character model and material colours to use. Missing fields come from a hash of
+the NPC id, so every NPC still looks the same each time.
+
 ## 6. Movement and camera
 
 `AAshveilCharacter` reproduces the prototype: walk 4.5 tiles/s, run 7.5, reaches full speed in

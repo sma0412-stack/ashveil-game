@@ -1033,6 +1033,13 @@ export type Condition =
   | { all: Condition[] }
   | { any: Condition[] };
 
+/** How a person is dressed in the overworld. Every field is optional. */
+export interface OutfitSpec {
+  skin?: string; hair?: string; top?: string; bottom?: string; accent?: string;
+  style?: "villager" | "child" | "elder" | "robe" | "hood" | "guard" | "miner" | "apron" | "hero";
+  /** 0 short, 1 long, 2 tied back, 3 spiky. */
+  hairStyle?: number;
+}
 export interface NpcDef {
   id: Id;
   name: string;
@@ -1043,6 +1050,8 @@ export interface NpcDef {
    * How it is drawn in the overworld. Default "person". "creature" uses spriteId's sprite when it
    * has one; the others are objects that run a script when used.
    */
+  /** Look of a person or trader: any of skin, hair, top, bottom, accent (hex colours), style, hairStyle. Unset parts come from a hash of the id. */
+  outfit?: OutfitSpec;
   look?: "person" | "trader" | "creature" | "box" | "sparkle" | "vines" | "flower";
   /** NPC hidden unless condition passes. */
   visibleIf?: Condition;
