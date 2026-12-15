@@ -176,6 +176,8 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
   if (!truthy(get(held, "onlyIfCanEvolve")) || !c.species().evolutions.empty()) v *= num(get(get(held, "statMultipliers"), STAT_NAMES[key]), 1);
   if (auto sms = get(c.hooks(), "statMultipliers"))
     for (auto& sm : *sms) if (condOk(c, sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
+  if (const json* bh = get(c.hooks(), "boostHighestStat"))
+    if (condOk(c, *bh) && highestStat(c) == key) v *= num(get(bh, key == SPE ? "speMultiplier" : "multiplier"), 1);
   {
     const std::string sk = STAT_NAMES[key];
     if (str(get(c.hooks(), "ruin")) != sk)
@@ -258,6 +260,11 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* cbo = get(held, "categoryBoost")) if (str(get(cbo, "category")) == move.category) power = std::max(1.0, modify(power, num(get(cbo, "multiplier"), 1)));
   if (auto bps = get(user.hooks(), "basePower"))
     for (auto& bp : *bps) if (condOk(user, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
+  {
+    bool aura = false, brk = false;
+    for (auto* o : allActive()) { if (str(get(o->hooks(), "aura")) == ctx.moveType && get(o->hooks(), "aura")) aura = true; if (truthy(get(o->hooks(), "auraBreak"))) brk = true; }
+    if (aura) power = std::max(1.0, modify(power, brk ? 3072.0 / 4096 : 5448.0 / 4096));
+  }
   if (const BattleCreature* ua = allyOf(user)) if (!ua->fainted())
     if (const json* abp = get(ua->hooks(), "allyBasePower"))
       for (auto& bp : *abp) if (moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
@@ -333,7 +340,9 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   const json* mt = get(user.hooks(), "onModifyMoveType");
   if (mt) {
     const json* from = get(mt, "fromTypes");
-    if (!from || jsonHas(from, type)) {
+    bool flagOk = true;
+    if (const json* fl = get(mt, "flags")) { flagOk = false; for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) flagOk = true; }
+    if ((!from || jsonHas(from, type)) && flagOk) {
       type = str(get(mt, "toType"));
       powerMult *= num(get(mt, "powerMultiplier"), 1);
       ignoreTypeChart = truthy(get(mt, "ignoreTypeChart"));
@@ -429,7 +438,7 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
     msg(target.name() + "'s " + tName + " activated!");
     boost(target, *get(th, "superEffectiveStats"));
   }
-  if (truthy(get(th, "contactDamagePercent")) && move.hasFlag("contact") && !user.fainted()) {
+  if (truthy(get(th, "contactDamagePercent")) && makesContact(user, move) && !user.fainted()) {
     msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * num(get(th, "contactDamagePercent"), 0))), {true, nullptr});
   }
@@ -595,7 +604,7 @@ void Battle::checkThreshold(BattleCreature& c) {
   }
 }
 
-void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* source) {
+void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* source, bool reflected) {
   if (!stats.is_object()) return;
   double mult = num(get(c.hooks(), "statChangeMultiplier"), 1);
   bool droppedByFoe = false;
@@ -611,6 +620,12 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     if (v < 0 && source && source != &c) {
       const json* p = get(defHooks(source, c), "preventStatDrops");
       if (p && ((p->is_boolean() && p->get<bool>()) || jsonHas(p, k))) { msg("[" + abilityName(c) + "] " + c.name() + "'s " + k + " was not lowered!"); continue; }
+      if (!reflected && source->side != c.side && truthy(get(defHooks(source, c), "mirrorStats"))) {
+        msg("[" + abilityName(c) + "] " + c.name() + " reflected the stat drop!");
+        json r = json::object(); r[k] = val;
+        boost(const_cast<BattleCreature&>(*source), r, &c, true);
+        continue;
+      }
     }
     int before = c.boosts[i];
     c.boosts[i] = std::max(-6, std::min(6, before + v));
@@ -630,6 +645,12 @@ void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
+  for (auto* o : allActive()) if (o != &c) if (const json* af = get(o->hooks(), "onAnyFaint")) boost(*o, *get(af, "stats"));
+  BattleCreature* heir = allyOf(c);
+  if (heir && truthy(get(heir->hooks(), "inheritsAllyAbility")) && !truthy(get(get(data.abilities.find(c.ability), "hooks"), "cantBeCopied")) && heir->ability != c.ability) {
+    heir->ability = c.ability;
+    msg(heir->name() + " took over " + c.name() + "'s " + abilityName(*heir) + "!");
+  }
   if (c.side == 1) awardExp(c);
 }
 
@@ -735,6 +756,16 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     }
   }
   if (auto ss = get(si, "selfStats")) boost(c, *ss);
+  if (truthy(get(si, "clearScreens"))) {
+    bool any = false;
+    for (auto& s : sides) for (const auto& [id, t] : s.conditions.snapshot()) if (get(data.sideConditions.find(id), "damageReduction")) { s.conditions.erase(id); any = true; }
+    if (any) msg("[" + abilityName(c) + "] All screens on the field were cleansed!");
+  }
+  if (const json* ah = get(si, "allyHealPercent")) {
+    BattleCreature* al = allyOf(c);
+    if (al && al->hp() < al->maxHp()) { heal(*al, jsFloor(al->maxHp() * ah->get<double>())); msg(al->name() + " drank down all the matcha that " + c.name() + " made!"); }
+  }
+  if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
   if (truthy(get(si, "download"))) {
     double def = 0, spd = 0; bool any = false;
     for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
@@ -1051,7 +1082,7 @@ void Battle::clearTurnFlags() {
 }
 
 BattleCreature* Battle::redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target) {
-  if (format != "doubles" || target->side == user.side || move.hasFlag("snipe")) return target;
+  if (format != "doubles" || target->side == user.side || move.hasFlag("snipe") || truthy(get(user.hooks(), "ignoresRedirection"))) return target;
   std::vector<BattleCreature*> foes;
   for (auto* c : foeSide(user).active) if (c && !c->fainted()) foes.push_back(c);
   BattleCreature* to = nullptr;
@@ -1406,7 +1437,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
   contactAbility(user, target, move);
   if (crit && !target.fainted()) if (const json* oc = get(target.hooks(), "onCritTaken")) boost(target, *get(oc, "stats"));
   const json* hd = get(user.hooks(), "onHitDealt");
-  if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || move.hasFlag("contact")) && chance(rng, num(get(hd, "chance"), 0) / 100)) {
+  if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || makesContact(user, move)) && chance(rng, num(get(hd, "chance"), 0) / 100)) {
     std::string st = str(get(hd, "status"));
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
   }
@@ -1415,7 +1446,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     target.typeOverride = std::vector<std::string>{moveType};
     msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
   }
-  if (const json* of = get(target.hooks(), "onFainted")) if (target.fainted() && !user.fainted() && (!truthy(get(of, "contactOnly")) || move.hasFlag("contact"))) {
+  if (const json* of = get(target.hooks(), "onFainted")) if (target.fainted() && !user.fainted() && (!truthy(get(of, "contactOnly")) || makesContact(user, move))) {
     double amt = truthy(get(of, "lastHp")) ? (target.lastHit ? target.lastHit->amount : 0) : jsFloor(user.maxHp() * num(get(of, "damagePercent"), 0));
     if (amt > 0) { msg("[" + abilityName(target) + "] " + user.name() + " was hurt!"); applyDamage(user, std::max(1.0, amt), {true, nullptr}); }
   }
@@ -1439,7 +1470,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     }
   }
   const json* cs = get(dh, "contactStacks");
-  if (cs && move.hasFlag("contact") && !user.fainted()) {
+  if (cs && makesContact(user, move) && !user.fainted()) {
     target.contactStacks = std::min(static_cast<int>(num(get(cs, "max"), 0)), target.contactStacks + 1);
     const json* steps = get(cs, "recoilSteps");
     double pct = steps && steps->is_array() && !steps->empty()
@@ -1459,6 +1490,7 @@ bool Battle::abilityImmune(BattleCreature& target, const MoveDef& move, const st
   if (jsonHas(get(im, "types"), moveType)) blocked = true;
   if (truthy(get(im, "statusMoves")) && move.category == "status" && user && user != &target) blocked = true;
   if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, user) <= 1) blocked = true;
+  if (truthy(get(im, "allyMoves")) && move.category != "status" && user && user != &target && user->side == target.side) blocked = true;
   if (!blocked) return false;
   const json* abDef = data.abilities.find(target.ability);
   msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] It doesn't affect " + target.name() + "...");
@@ -1473,6 +1505,7 @@ bool Battle::wouldAffect(const BattleCreature& user, const BattleCreature& targe
     if (jsonHas(get(im, "types"), moveType)) return false;
     if (truthy(get(im, "statusMoves")) && move.category == "status" && &user != &target) return false;
     if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, &user) <= 1) return false;
+    if (truthy(get(im, "allyMoves")) && move.category != "status" && &user != &target && user.side == target.side) return false;
   }
   if (const json* fi = get(data.typechart, "flagImmunities"))
     for (const auto& f : move.flags)
@@ -1880,6 +1913,12 @@ void Battle::tryRun(BattleCreature& c) {
 }
 
 // ======================================================================= end of turn
+int Battle::highestStat(const BattleCreature& c) const {
+  int best = ATK;
+  for (int k : {DEF, SPA, SPD, SPE}) if (c.stats[k] > c.stats[best]) best = k;
+  return best;
+}
+
 void Battle::moody(BattleCreature& c) {
   const int keys[] = {ATK, DEF, SPA, SPD, SPE};
   std::vector<int> ups, downs;
@@ -1982,6 +2021,10 @@ void Battle::endOfTurn() {
       }
     }
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
+    if (const json* hc = get(c->hooks(), "healsAllyStatusChance")) {
+      BattleCreature* pal = allyOf(*c);
+      if (!c->fainted() && pal && pal->status() && chance(rng, hc->get<double>() / 100)) { pal->setStatus(std::nullopt); msg("[" + abilityName(*c) + "] " + c->name() + " cured " + pal->name() + "'s status!"); }
+    }
     if (const json* dcy = get(c->hooks(), "decoy"))
       if (c->decoyUsed && !c->fainted() && activeWeather() && jsonHas(get(dcy, "restoreInWeather"), activeWeather()->id)) {
         c->decoyUsed = false;
@@ -2176,7 +2219,7 @@ bool Battle::priorityBlocked(BattleCreature& user, BattleCreature& target, const
 
 void Battle::contactAbility(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
   const json* oc = get(target.hooks(), "onContact");
-  if (!oc || !move.hasFlag("contact") || user.fainted()) return;
+  if (!oc || !makesContact(user, move) || user.fainted()) return;
   if (truthy(get(oc, "damagePercent"))) {
     msg(user.name() + " was hurt by " + target.name() + "'s " + abilityName(target) + "!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * frac(get(oc, "damagePercent")))), {true, nullptr});
@@ -2381,7 +2424,7 @@ bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const M
     if (!p || (truthy(get(p, "damagingOnly")) && move.category == "status")) continue;
     msg(target.name() + " protected itself!");
     const json* k = get(p, "contact");
-    if (k && move.hasFlag("contact") && !user.fainted()) {
+    if (k && makesContact(user, move) && !user.fainted()) {
       if (truthy(get(k, "damagePercent"))) applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * num(get(k, "damagePercent"), 0))), {true, nullptr});
       if (const json* st = get(k, "status")) { std::string s = st->get<std::string>(); if (!user.fainted() && !user.status() && !statusImmune(user, s, &target)) inflictStatus(user, s, &target); }
       if (const json* bs = get(k, "stats")) if (!user.fainted()) boost(user, *bs, &target);

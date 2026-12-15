@@ -111,8 +111,9 @@
     "id": "aura-break",
     "name": "Aura Break",
     "description": "Makes Dark Aura and Fairy Aura weaken moves of their respective types.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "auraBreak": true
+    }
   },
   {
     "id": "bad-dreams",
@@ -411,8 +412,9 @@
     "id": "dark-aura",
     "name": "Dark Aura",
     "description": "Strengthens Dark moves to 1.33× their power for all friendly and opposing Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "aura": "Dark"
+    }
   },
   {
     "id": "dauntless-shield",
@@ -608,8 +610,9 @@
     "id": "fairy-aura",
     "name": "Fairy Aura",
     "description": "Strengthens Fairy moves to 1.33× their power for all friendly and opposing Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "aura": "Fairy"
+    }
   },
   {
     "id": "filter",
@@ -726,8 +729,11 @@
     "id": "frisk",
     "name": "Frisk",
     "description": "Reveals an opponent's held item upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "frisk": true
+      }
+    }
   },
   {
     "id": "full-metal-body",
@@ -898,8 +904,9 @@
     "id": "healer",
     "name": "Healer",
     "description": "Has a 30% chance of curing each adjacent ally of any major status ailment after each turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "healsAllyStatusChance": 30
+    }
   },
   {
     "id": "heatproof",
@@ -935,8 +942,11 @@
     "id": "hospitality",
     "name": "Hospitality",
     "description": "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "allyHealPercent": 0.25
+      }
+    }
   },
   {
     "id": "huge-power",
@@ -1308,15 +1318,22 @@
     "id": "liquid-voice",
     "name": "Liquid Voice",
     "description": "Sound-based moves become Water-type.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onModifyMoveType": {
+        "flags": [
+          "sound"
+        ],
+        "toType": "Water"
+      }
+    }
   },
   {
     "id": "long-reach",
     "name": "Long Reach",
     "description": "This Pokémon's moves do not make contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "noContact": true
+    }
   },
   {
     "id": "magic-bounce",
@@ -1427,8 +1444,9 @@
     "id": "mirror-armor",
     "name": "Mirror Armor",
     "description": "Reflects any stat-lowering effects.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "mirrorStats": true
+    }
   },
   {
     "id": "misty-surge",
@@ -1793,8 +1811,9 @@
     "id": "propeller-tail",
     "name": "Propeller Tail",
     "description": "Ignores moves and abilities that draw in moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ignoresRedirection": true
+    }
   },
   {
     "id": "protean",
@@ -1809,9 +1828,15 @@
     "name": "Protosynthesis",
     "description": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "boostHighestStat": {
+        "weather": [
+          "sun"
+        ],
+        "multiplier": 1.3,
+        "speMultiplier": 1.5
+      }
+    }
   },
   {
     "id": "psychic-surge",
@@ -1887,9 +1912,15 @@
     "name": "Quark Drive",
     "description": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "boostHighestStat": {
+        "terrain": [
+          "electric-terrain"
+        ],
+        "multiplier": 1.3,
+        "speMultiplier": 1.5
+      }
+    }
   },
   {
     "id": "queenly-majesty",
@@ -1951,9 +1982,9 @@
     "name": "Receiver",
     "description": "When an ally faints, this Pokémon gains its Ability.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "inheritsAllyAbility": true
+    }
   },
   {
     "id": "reckless",
@@ -2171,8 +2202,11 @@
     "id": "screen-cleaner",
     "name": "Screen Cleaner",
     "description": "Nullifies effects of Light Screen, Reflect, and Aurora Veil.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "clearScreens": true
+      }
+    }
   },
   {
     "id": "seed-sower",
@@ -2402,8 +2436,13 @@
     "id": "soul-heart",
     "name": "Soul-Heart",
     "description": "This Pokémon's Special Attack rises by one stage every time any Pokémon faints.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onAnyFaint": {
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
   },
   {
     "id": "soundproof",
@@ -2450,8 +2489,9 @@
     "id": "stalwart",
     "name": "Stalwart",
     "description": "Ignores moves and abilities that draw in moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ignoresRedirection": true
+    }
   },
   {
     "id": "stamina",
@@ -2747,8 +2787,11 @@
     "id": "telepathy",
     "name": "Telepathy",
     "description": "Protects against friendly Pokémon's damaging moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "allyMoves": true
+      }
+    }
   },
   {
     "id": "tera-shift",

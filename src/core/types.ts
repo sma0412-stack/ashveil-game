@@ -222,10 +222,16 @@ export interface AbilityHooks {
     download?: boolean;
     /** Copies the first foe's ability, unless that ability has cantBeCopied (Trace). */
     trace?: boolean;
+    /** Removes damage-reducing screens from both sides (Screen Cleaner). */
+    clearScreens?: boolean;
+    /** Heals the holder's ally by this fraction of its max HP (Hospitality). */
+    allyHealPercent?: number;
+    /** Announces the foes' held items (Frisk). */
+    frisk?: boolean;
   };
   /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked.
    * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
-  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; onlySuperEffective?: boolean; stats?: Partial<Record<BoostKey, number>> };
+  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; onlySuperEffective?: boolean; allyMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
   /** Boost when a speed-boosting side condition (tailwind-style) starts on the holder's side. */
   onAllyTailwind?: { stats: Partial<Record<BoostKey, number>> };
   /** Doubles: draws in single-target foe moves of these types (all types if omitted). */
@@ -233,6 +239,8 @@ export interface AbilityHooks {
   onModifyMoveType?: {
     /** Only convert moves of these types; omitted = every move. */
     fromTypes?: string[];
+    /** Only convert moves with one of these flags (Liquid Voice: sound). */
+    flags?: string[];
     toType: string;
     /** Converted moves deal neutral (1x) damage regardless of the type chart, immunities included. */
     ignoreTypeChart?: boolean;
@@ -370,6 +378,26 @@ export interface AbilityHooks {
   allyDamageTaken?: number;
   /** Status immunities that hold only under a condition (Leaf Guard in sun). */
   statusImmunitiesWhen?: (HookCondition & { blocks: MajorStatus[] })[];
+  /** Moves of this type used by anyone get 4/3 power while the holder is out (Dark Aura, Fairy Aura). */
+  aura?: string;
+  /** Auras weaken moves to 3/4 instead (Aura Break). */
+  auraBreak?: boolean;
+  /** The holder's moves never make contact (Long Reach). */
+  noContact?: boolean;
+  /** The holder's moves ignore redirection (Propeller Tail, Stalwart). */
+  ignoresRedirection?: boolean;
+  /** Stat drops from other creatures bounce back to them (Mirror Armor). */
+  mirrorStats?: boolean;
+  /** Boosts whenever any other creature faints (Soul-Heart). */
+  onAnyFaint?: { stats: Partial<Record<BoostKey, number>> };
+  /** Takes the ability of an ally that faints (Receiver, Power of Alchemy). */
+  inheritsAllyAbility?: boolean;
+  /** Damaging moves from the holder's own ally don't affect it (Telepathy). */
+  allyMoveImmunity?: boolean;
+  /** End of turn: percent chance to cure the ally's major status (Healer). */
+  healsAllyStatusChance?: number;
+  /** The holder's highest raw stat x multiplier (Speed x speMultiplier) while the conditions hold (Protosynthesis, Quark Drive). */
+  boostHighestStat?: HookCondition & { multiplier: number; speMultiplier: number };
   /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
   reflectsStatusMoves?: boolean;
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */

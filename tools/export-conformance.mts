@@ -100,7 +100,7 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
 const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
 let featurePool: string[] = [];
 // abilities using hooks that rarely come up by chance, picked by hook key so the C++ port is exercised on them
-const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen"];
+const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat"];
 let featureAbilities: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
@@ -110,7 +110,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)))).map((m) => m.id);
   const abilityPool = [...data.abilities.values()].filter((a) => Object.keys(a.hooks ?? {}).length).map((a) => a.id);
-  featureAbilities = [...data.abilities.values()].filter((a) => RARE_HOOKS.some((k) => k in (a.hooks ?? {})) || ["download", "trace"].some((k) => k in (a.hooks?.onSwitchIn ?? {})) || "onlySuperEffective" in (a.hooks?.onImmunity ?? {})
+  featureAbilities = [...data.abilities.values()].filter((a) => RARE_HOOKS.some((k) => k in (a.hooks ?? {})) || ["download", "trace", "clearScreens", "allyHealPercent", "frisk"].some((k) => k in (a.hooks?.onSwitchIn ?? {})) || ["onlySuperEffective", "allyMoves"].some((k) => k in (a.hooks?.onImmunity ?? {}))
     || ["giveAbility", "swapAbility", "bothVolatile", "stealItem"].some((k) => k in (a.hooks?.onContact ?? {})) || "attackerVolatile" in (a.hooks?.onDamagingHit ?? {})).map((a) => a.id);
   const items = [...data.items.values()];
   const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);

@@ -246,7 +246,11 @@ class Battle {
   void heal(BattleCreature& c, double amount);
   void checkThreshold(BattleCreature& c);
   /** Applies stat stages from a JSON object ({"atk": 1, ...}) in its key order. */
-  void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr);
+  void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr, bool reflected = false);
+  /** The move makes contact for this user (Long Reach turns contact off). */
+  bool makesContact(const BattleCreature& user, const MoveDef& move) const { return move.hasFlag("contact") && !truthy(get(user.hooks(), "noContact")); }
+  /** Raw stat (no stages or modifiers) that a highest-stat ability picks; ties go to the earlier stat. */
+  int highestStat(const BattleCreature& c) const;
   void onFaint(BattleCreature& c);
   void awardExp(BattleCreature& defeated);
   /** Records which player creatures have been on the field with which foes. */
