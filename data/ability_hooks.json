@@ -235,7 +235,7 @@
   "magician": { "stealsOnHit": true },
   "cursed-body": { "onDamagingHit": { "attackerVolatile": { "id": "disable", "chance": 30 } } },
   "disguise": { "cantBeCopied": true, "decoy": { "damagePercent": 0.125, "message": "Its disguise served it as a decoy!" } },
-  "ice-face": { "cantBeCopied": true, "decoy": { "category": "physical", "message": "{ name }'s ice face took the hit!", "restoreInWeather": ["snow", "hail"] } },
+  "ice-face": { "cantBeCopied": true, "decoy": { "category": "physical", "message": "{name}'s ice face took the hit!", "restoreInWeather": ["snow", "hail"] } },
   "slow-start": { "statMultipliers": [{ "activeTurnsBelow": 5, "stats": { "atk": 0.5, "spe": 0.5 } }] },
   "stall": { "stall": true },
   "friend-guard": { "allyDamageTaken": 0.75 },

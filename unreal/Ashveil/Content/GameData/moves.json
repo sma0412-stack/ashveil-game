@@ -1594,7 +1594,7 @@
     ],
     "description": "User bounces high into the air, dodging all attacks, and hits next turn.",
     "charge": {
-      "message": "{ name } sprang up!",
+      "message": "{name} sprang up!",
       "invulnerable": "air"
     }
   },
@@ -3270,7 +3270,7 @@
     ],
     "description": "User digs underground, dodging all attacks, and hits next turn.",
     "charge": {
-      "message": "{ name } burrowed its way under the ground!",
+      "message": "{name} burrowed its way under the ground!",
       "invulnerable": "ground"
     }
   },
@@ -3397,7 +3397,7 @@
     ],
     "description": "User dives underwater, dodging all attacks, and hits next turn.",
     "charge": {
-      "message": "{ name } hid underwater!",
+      "message": "{name} hid underwater!",
       "invulnerable": "water"
     }
   },
@@ -4365,7 +4365,7 @@
     ],
     "description": "",
     "charge": {
-      "message": "{ name } absorbed electricity!",
+      "message": "{name} absorbed electricity!",
       "skipInWeather": [
         "rain"
       ],
@@ -5651,7 +5651,7 @@
     ],
     "description": "User flies high into the air, dodging all attacks, and hits next turn.",
     "charge": {
-      "message": "{ name } flew up high!",
+      "message": "{name} flew up high!",
       "invulnerable": "air"
     }
   },
@@ -6160,7 +6160,7 @@
     ],
     "description": "Takes one turn to charge, then raises the user’s Special Attack, Special Defense, and Speed by two stages.",
     "charge": {
-      "message": "{ name } is absorbing power!"
+      "message": "{name} is absorbing power!"
     }
   },
   {
@@ -10593,7 +10593,7 @@
     ],
     "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect.",
     "charge": {
-      "message": "{ name } vanished instantly!",
+      "message": "{name} vanished instantly!",
       "invulnerable": "vanished"
     }
   },
@@ -13057,7 +13057,7 @@
     ],
     "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect.",
     "charge": {
-      "message": "{ name } vanished instantly!",
+      "message": "{name} vanished instantly!",
       "invulnerable": "vanished"
     }
   },
@@ -13479,7 +13479,7 @@
     ],
     "description": "Raises the user’s Defense by one stage.  User charges for one turn before attacking.",
     "charge": {
-      "message": "{ name } tucked in its head!",
+      "message": "{name} tucked in its head!",
       "selfStats": {
         "def": 1
       }
@@ -13515,7 +13515,7 @@
     ],
     "description": "User charges for one turn before attacking.  Has a chance to make the target flinch.",
     "charge": {
-      "message": "{ name } became cloaked in a harsh light!"
+      "message": "{name} became cloaked in a harsh light!"
     }
   },
   {
@@ -13989,7 +13989,7 @@
     ],
     "description": "Requires a turn to charge before attacking.",
     "charge": {
-      "message": "{ name } absorbed light!",
+      "message": "{name} absorbed light!",
       "skipInWeather": [
         "sun"
       ]
@@ -14032,7 +14032,7 @@
     ],
     "description": "Requires a turn to charge before attacking.",
     "charge": {
-      "message": "{ name } absorbed light!",
+      "message": "{name} absorbed light!",
       "skipInWeather": [
         "sun"
       ]

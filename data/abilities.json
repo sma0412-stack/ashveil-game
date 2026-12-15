@@ -1048,7 +1048,7 @@
       "cantBeCopied": true,
       "decoy": {
         "category": "physical",
-        "message": "{ name }'s ice face took the hit!",
+        "message": "{name}'s ice face took the hit!",
         "restoreInWeather": [
           "snow",
           "hail"

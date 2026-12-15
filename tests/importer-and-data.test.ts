@@ -104,4 +104,18 @@ describe("data integrity", () => {
     if (!existsSync(join(dir, "species.json"))) return;
     expect((await loadGameDataFromDir(dir)).validate()).toEqual([]);
   });
+  it("message placeholders in ./data are written {name}, never with spaces inside the braces", () => {
+    const dir = join(__dirname, "..", "data");
+    const bad: string[] = [];
+    for (const f of ["moves.json", "abilities.json", "fields.json", "items.json", "move_effects.json", "ability_hooks.json", "standard_fields.json"]) {
+      if (!existsSync(join(dir, f))) continue;
+      const walk = (v: unknown, path: string): void => {
+        if (typeof v === "string") { if (/\{\s+\w+\s*\}|\{\w+\s+\}/.test(v)) bad.push(`${f} ${path}: ${v}`); }
+        else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+        else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
+      };
+      walk(JSON.parse(readFileSync(join(dir, f), "utf8")), "");
+    }
+    expect(bad).toEqual([]);
+  });
 });
