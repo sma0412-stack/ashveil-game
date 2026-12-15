@@ -970,7 +970,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "crashOnMiss": 0.5
   },
   {
     "id": "baby-doll-eyes",
@@ -3060,7 +3061,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Ignores the target’s stat modifiers."
+    "description": "Ignores the target’s stat modifiers.",
+    "ignoresTargetBoosts": true
   },
   {
     "id": "dazzling-gleam",
@@ -3309,7 +3311,18 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "statusOneOf": [
+          "psn",
+          "par",
+          "slp"
+        ],
+        "chance": 50
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -3809,7 +3822,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
+    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power.",
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
   },
   {
     "id": "dragon-hammer",
@@ -4590,7 +4607,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
+    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power.",
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
   },
   {
     "id": "expanding-force",
@@ -4631,7 +4652,8 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "User faints."
+    "description": "User faints.",
+    "userFaints": "always"
   },
   {
     "id": "extrasensory",
@@ -5693,7 +5715,8 @@
       "nonsky",
       "protect"
     ],
-    "description": "Deals both Fighting and Flying-type damage."
+    "description": "Deals both Fighting and Flying-type damage.",
+    "extraType": "Flying"
   },
   {
     "id": "focus-blast",
@@ -7146,7 +7169,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If the user misses, it takes half the damage it would have inflicted in recoil."
+    "description": "If the user misses, it takes half the damage it would have inflicted in recoil.",
+    "crashOnMiss": 0.5
   },
   {
     "id": "hone-claws",
@@ -9660,7 +9684,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Cannot be disrupted by abilities."
+    "description": "Cannot be disrupted by abilities.",
+    "ignoresAbility": true
   },
   {
     "id": "moonlight",
@@ -10666,7 +10691,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts regular damage with no additional effect."
+    "description": "Inflicts regular damage with no additional effect.",
+    "ignoresAbility": true
   },
   {
     "id": "pin-missile",
@@ -12644,7 +12670,8 @@
       "protect",
       "slicing"
     ],
-    "description": "Ignores the target’s stat modifiers."
+    "description": "Ignores the target’s stat modifiers.",
+    "ignoresTargetBoosts": true
   },
   {
     "id": "safeguard",
@@ -13048,7 +13075,8 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "User faints."
+    "description": "User faints.",
+    "userFaints": "always"
   },
   {
     "id": "shadow-ball",
@@ -15075,7 +15103,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Cannot be disrupted by abilities."
+    "description": "Cannot be disrupted by abilities.",
+    "ignoresAbility": true
   },
   {
     "id": "super-fang",
@@ -16463,7 +16492,18 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "statusOneOf": [
+          "brn",
+          "par",
+          "frz"
+        ],
+        "chance": 20
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -17078,7 +17118,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power."
+    "description": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power.",
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
   },
   {
     "id": "waterfall",
@@ -18022,7 +18066,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "crashOnMiss": 0.5
   },
   {
     "id": "bitter-malice",

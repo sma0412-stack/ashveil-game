@@ -99,7 +99,8 @@ export interface MultiHitDef {
 
 export type MoveEffect =
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number }
-  | { type: "status"; status: MajorStatus; chance?: number }
+  /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
+  | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
   | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition }
   | { type: "setHazard"; hazard: Id; layers?: number }
   | { type: "setWeather"; weather: Id; turns?: number }
@@ -163,10 +164,10 @@ export interface MoveDef {
    * Base power worked out at the moment of the hit.
    * targetWeight: 20/40/60/80/100/120 at under 10/25/50/100/200 kg and above. weightRatio: user weight / target
    * weight of 5+, 4, 3, 2, less gives 120/100/80/60/40. userHpLow: the lower the user's HP the stronger (20 to 200).
-   * targetHpHigh: `max` (default 120) times the target's HP share. slowerIsStronger: 25 x target speed / user
+   * targetHpHigh: `max` (default 120) times the target's HP share. userHpHigh: `max` (default 150) times the user's HP share (Eruption). slowerIsStronger: 25 x target speed / user
    * speed + 1, at most 150. fasterIsStronger: user speed / target speed of 4+, 3, 2, 1, less gives 150/120/80/60/40.
    */
-  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "slowerIsStronger" | "fasterIsStronger"; max?: number };
+  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "userHpHigh" | "slowerIsStronger" | "fasterIsStronger"; max?: number };
   /**
    * Base power multipliers that apply when their condition holds. targetStatus / userStatus: has a major status
    * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
@@ -189,6 +190,19 @@ export interface MoveDef {
   recharge?: boolean;
   /** Never misses when the user has one of these types (Toxic used by a Poison type). */
   sureHitForTypes?: string[];
+  /**
+   * The user faints. "always": as soon as the move is used, hit or miss (Explosion; from Gen 5 the
+   * damage still uses the user's stats). "ifHit": only when the move lands on something.
+   */
+  userFaints?: "always" | "ifHit";
+  /** On a miss, or when every target was immune or protected, the user loses this share of its max HP (High Jump Kick). */
+  crashOnMiss?: number;
+  /** Ignores the target's Defense / Sp. Def and evasion stages (Sacred Sword, Darkest Lariat). */
+  ignoresTargetBoosts?: boolean;
+  /** Ignores the target's ability for this move only, as Mold Breaker does (Sunsteel Strike). */
+  ignoresAbility?: boolean;
+  /** A second type whose effectiveness multiplies the move's own (Flying Press). Immunities come from the main type only. */
+  extraType?: string;
   /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
@@ -207,6 +221,8 @@ export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 
 // ---------- abilities.json ----------
 export interface AbilityHooks {
+  /** While the holder is in battle no one can use a move that makes its user faint, and Aftermath-style damage doesn't happen (Damp). */
+  preventsSelfKO?: boolean;
   /** Always escapes from wild battles (Run Away). */
   alwaysEscape?: boolean;
   /** Hits through a substitute. */

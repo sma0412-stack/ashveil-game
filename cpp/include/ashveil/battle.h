@@ -312,6 +312,13 @@ class Battle {
   BattleCreature* redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target);
   std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
   void useMove(BattleCreature& user, const Action& a);
+  void useMoveInner(BattleCreature& user, const Action& a);
+  /** Someone in battle has Damp (seen through user's Mold Breaker); except doesn't count. */
+  bool dampActive(const BattleCreature& user, const BattleCreature* except = nullptr) const;
+  /** The user of a self-destructing move faints outright. */
+  void faintSelf(BattleCreature& c);
+  /** The creature whose current move ignores abilities (Sunsteel Strike), while that move runs. */
+  const BattleCreature* abilityIgnorer = nullptr;
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);
   bool rollCrit(int baseStage, const BattleCreature* user = nullptr, const BattleCreature* target = nullptr);

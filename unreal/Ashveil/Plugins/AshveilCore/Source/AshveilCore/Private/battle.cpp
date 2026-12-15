@@ -254,6 +254,11 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
     }
     m *= e;
   }
+  // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
+  if (move && !move->extraType.empty() && m != 0) {
+    const json* row2 = get(get(data.typechart, "chart"), move->extraType);
+    for (const auto& t : target.types()) m *= num(get(row2, t), 1);
+  }
   return m;
 }
 
@@ -269,7 +274,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* k = get(ss, "defenseStat")) defKey = statIdx(k->get<std::string>());
   const json& tHooks = defHooks(&user, target);
   double A = stat(str(get(ss, "attacker")) == "target" ? target : user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
-  double D = stat(target, defKey, truthy(get(user.hooks(), "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
+  double D = stat(target, defKey, truthy(get(user.hooks(), "unaware")) || move.ignoresTargetBoosts ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
   const json* held = heldOf(user);
   double power = ctx.power;
   const json* tb = get(held, "typeBoost");
@@ -1261,6 +1266,23 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
 }  // namespace
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; throw; }
+  abilityIgnorer = nullptr;
+}
+
+bool Battle::dampActive(const BattleCreature& user, const BattleCreature* except) const {
+  for (const auto* o : allActive())
+    if (o != except && !o->fainted() && truthy(get(defHooks(&user, *o), "preventsSelfKO"))) return true;
+  return false;
+}
+
+void Battle::faintSelf(BattleCreature& c) {
+  if (c.fainted()) return;
+  c.ref->hp = 0;
+  onFaint(c);
+}
+
+void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   selfSwitch.reset();
   const MoveDef& move = moveFor(user, a);
   bool guards = false;
@@ -1320,7 +1342,18 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     }
   }
   if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
+  if (!move.userFaints.empty() && dampActive(user)) {
+    for (auto* o : allActive()) if (!o->fainted() && truthy(get(defHooks(&user, *o), "preventsSelfKO"))) {
+      msg("[" + abilityName(*o) + "] " + user.name() + " cannot use " + move.name + "!");
+      break;
+    }
+    return;
+  }
+  abilityIgnorer = move.ignoresAbility ? &user : nullptr;
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  // from Gen 5 the user faints the moment the move is used; the hits still use its stats
+  const bool selfKO = move.userFaints == "always";
+  if (selfKO) faintSelf(user);
 
   ResolvedType rt = resolveMoveType(user, move);
   const std::string type = rt.type;
@@ -1414,7 +1447,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     Hits hits = rollHits(mh, &user);
     int landed = 0;
     for (int i = 0; i < hits.count; ++i) {
-      if (target.fainted() || user.fainted()) break;
+      if (target.fainted() || (user.fainted() && !selfKO)) break;
       if (hits.perHit && i > 0) {
         int hitNo = i + 1;
         if (hitNo > mh->min.value_or(1)) {  // hits 2..min land automatically once the first one connects
@@ -1473,6 +1506,12 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     if (partner) { msg("The blast splashed onto " + partner->name() + "!"); hitTarget(*partner, num(get(splash, "powerMultiplier"), 1), true); }
   }
 
+  if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
+  // a miss, an immunity or a Protect: the user crashes down
+  if (move.crashOnMiss > 0 && !anyLanded && !user.fainted()) {
+    msg(user.name() + " kept going and crashed!");
+    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
+  }
   if (move.recharge && totalDealt > 0 && !user.fainted()) user.volatiles.set("recharge", -1);
   if (move.rampage && !user.fainted()) {
     if (!anyLanded) user.locked.reset();  // a miss or a blocked hit ends the rampage without confusion
@@ -1516,7 +1555,8 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   if (!accuracy) return true;
   if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
-  double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - target.boosts[B_EVA])));
+  const int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
+  double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
   for (const auto& [id, t] : pseudo) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
   acc *= fieldMods().accuracyMultiplier;
@@ -1542,7 +1582,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     target.typeOverride = std::vector<std::string>{moveType};
     msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
   }
-  if (const json* of = get(target.hooks(), "onFainted")) if (target.fainted() && !user.fainted() && (!truthy(get(of, "contactOnly")) || makesContact(user, move))) {
+  if (const json* of = get(target.hooks(), "onFainted")) if (target.fainted() && !user.fainted() && (!truthy(get(of, "contactOnly")) || makesContact(user, move)) && !dampActive(user, &target)) {
     double amt = truthy(get(of, "lastHp")) ? (target.lastHit ? target.lastHit->amount : 0) : jsFloor(user.maxHp() * num(get(of, "damagePercent"), 0));
     if (amt > 0) { msg("[" + abilityName(target) + "] " + user.name() + " was hurt!"); applyDamage(user, std::max(1.0, amt), {true, nullptr}); }
   }
@@ -1702,9 +1742,11 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
       else for (auto* t : targets) if (!t->fainted() && !shielded(t) && roll()) boost(*t, stats, &user);
     } else if (type == "status") {
-      std::string s = str(get(e, "status"));
+      const json* oneOf = get(e, "statusOneOf");
       for (auto* t : targets) {
         if (t->fainted() || shielded(t) || !roll()) continue;
+        std::string s = oneOf && oneOf->is_array() && !oneOf->empty()
+            ? (*oneOf)[randInt(rng, 0, static_cast<int>(oneOf->size()) - 1)].get<std::string>() : str(get(e, "status"));
         // only a status move announces failure; a damaging move's added effect fails silently
         if (move.category == "status") { if (t->status()) msg("But it failed!"); else inflictStatus(*t, s, &user); }
         else if (!t->status() && !statusImmune(*t, s, &user)) inflictStatus(*t, s, &user);
@@ -2241,7 +2283,7 @@ std::string Battle::abilityName(const BattleCreature& c) const {
 
 const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& target) const {
   static const json EMPTY = json::object();
-  return user && user != &target && truthy(get(user->hooks(), "moldBreaker")) ? EMPTY : target.hooks();
+  return user && user != &target && (truthy(get(user->hooks(), "moldBreaker")) || abilityIgnorer == user) ? EMPTY : target.hooks();
 }
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
@@ -2437,6 +2479,7 @@ double Battle::variableBase(const BattleCreature& user, const BattleCreature& ta
     return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
   }
   if (kind == "targetHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 120) * target.hp()) / target.maxHp()));
+  if (kind == "userHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 150) * user.hp()) / user.maxHp()));
   if (kind == "slowerIsStronger") return std::min(150.0, jsFloor((25 * speed(target)) / std::max(1.0, speed(user))) + 1);
   if (kind == "fasterIsStronger") {
     double ts = speed(target);

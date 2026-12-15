@@ -92,6 +92,11 @@ struct MoveDef {
   std::vector<std::string> hitsInvulnerable;  // invulnerable tags this move can still hit
   bool rampage = false;
   std::vector<std::string> sureHitForTypes;  // never misses when the user has one of these types
+  std::string userFaints;      // "", "always" (Explosion) or "ifHit"
+  double crashOnMiss = 0;      // share of max HP lost on a miss (High Jump Kick)
+  bool ignoresTargetBoosts = false;  // Sacred Sword
+  bool ignoresAbility = false;       // Sunsteel Strike
+  std::string extraType;             // Flying Press
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 

@@ -126,6 +126,11 @@ MoveDef readMove(const json& e) {
   m.hitsInvulnerable = strList(get(e, "hitsInvulnerable"));
   m.rampage = truthy(get(e, "rampage"));
   m.sureHitForTypes = strList(get(e, "sureHitForTypes"));
+  m.userFaints = str(get(e, "userFaints"));
+  m.crashOnMiss = num(get(e, "crashOnMiss"), 0);
+  m.ignoresTargetBoosts = truthy(get(e, "ignoresTargetBoosts"));
+  m.ignoresAbility = truthy(get(e, "ignoresAbility"));
+  m.extraType = str(get(e, "extraType"));
   return m;
 }
 

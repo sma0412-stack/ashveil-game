@@ -263,6 +263,8 @@ export class Battle {
   observer?: (line: string) => void;
   /** Set while the "X used Y!" line is written, so the observer knows which move to animate. */
   usingMove: { user: BattleCreature; move: MoveDef; type: string } | null = null;
+  /** The creature whose current move ignores abilities (Sunsteel Strike), while that move runs. */
+  abilityIgnorer: BattleCreature | null = null;
   msg(s: string) { this.log.push(s); this.observer?.(s); }
 
   /** Sends out the leads and runs switch-in effects. Call once before the first turn. */
@@ -355,6 +357,11 @@ export class Battle {
       }
       m *= e;
     }
+    // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
+    if (move?.extraType && m !== 0) {
+      const row2 = this.data.typechart.chart[move.extraType] ?? {};
+      for (const t of target.types) m *= row2[t] ?? 1;
+    }
     return m;
   }
 
@@ -362,7 +369,7 @@ export class Battle {
   abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; }
   /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
   defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
-    return user && user !== target && user.hooks.moldBreaker ? {} : target.hooks;
+    return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) ? {} : target.hooks;
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
@@ -473,7 +480,7 @@ export class Battle {
     const defKey = ss?.defenseStat ?? (phys ? "def" : "spd");
     const tHooks = this.defHooks(user, target);
     const A = this.stat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
-    const D = this.stat(target, defKey, user.hooks.unaware ? "all" : ctx.crit ? "positive" : "none");
+    const D = this.stat(target, defKey, user.hooks.unaware || move.ignoresTargetBoosts ? "all" : ctx.crit ? "positive" : "none");
     const held = this.heldOf(user);
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
@@ -1343,6 +1350,22 @@ export class Battle {
   }
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; }
+  }
+
+  /** Someone in battle has Damp (seen through `user`'s Mold Breaker); `except` doesn't count. */
+  dampActive(user: BattleCreature, except?: BattleCreature): boolean {
+    return this.allActive().some((o) => o !== except && !o.fainted && this.defHooks(user, o).preventsSelfKO);
+  }
+
+  /** The user of a self-destructing move faints outright: no Sturdy, Endure or Magic Guard. */
+  faintSelf(c: BattleCreature) {
+    if (c.fainted) return;
+    c.hp = 0;
+    this.onFaint(c);
+  }
+
+  private useMoveInner(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.selfSwitch = null;
     let move = this.moveFor(user, a);
     if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
@@ -1397,9 +1420,18 @@ export class Battle {
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    if (move.userFaints && this.dampActive(user)) {
+      const holder = this.allActive().find((o) => !o.fainted && this.defHooks(user, o).preventsSelfKO)!;
+      this.msg(`[${this.abilityName(holder)}] ${user.name} cannot use ${move.name}!`);
+      return;
+    }
+    this.abilityIgnorer = move.ignoresAbility ? user : null;
     this.usingMove = { user, move, type };
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    // from Gen 5 the user faints the moment the move is used; the hits still use its stats
+    const selfKO = move.userFaints === "always";
+    if (selfKO) this.faintSelf(user);
 
     if (user.hooks.protean && !user.proteanUsed && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
       user.typeOverride = [type];
@@ -1484,7 +1516,7 @@ export class Battle {
       const hits = this.rollHits(mh, user);
       let landed = 0;
       for (let i = 0; i < hits.count; i++) {
-        if (target.fainted || user.fainted) break;
+        if (target.fainted || (user.fainted && !selfKO)) break;
         if (hits.perHit && i > 0) {
           const hitNo = i + 1;
           if (hitNo > (mh!.min ?? 1)) { // hits 2..min land automatically once the first one connects
@@ -1539,6 +1571,12 @@ export class Battle {
       if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); hitTarget(partner, splash.powerMultiplier, true); }
     }
 
+    if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
+    // a miss, an immunity or a Protect: the user crashes down
+    if (move.crashOnMiss && !anyLanded && !user.fainted) {
+      this.msg(`${user.name} kept going and crashed!`);
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
+    }
     if (move.recharge && totalDealt > 0 && !user.fainted) user.volatiles.set("recharge", -1);
     if (move.rampage && !user.fainted) {
       if (!anyLanded) user.locked = null; // a miss or a blocked hit ends the rampage without confusion
@@ -1583,7 +1621,8 @@ export class Battle {
     if (accuracy === null) return true;
     if (user.hooks.noGuard || target.hooks.noGuard) return true;
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
-    let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
+    const eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
+    let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     acc *= this.fieldMods().accuracyMultiplier;
@@ -1754,6 +1793,7 @@ export class Battle {
         return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
       }
       case "targetHpHigh": return Math.max(1, Math.floor(((vp.max ?? 120) * target.hp) / target.maxHp));
+      case "userHpHigh": return Math.max(1, Math.floor(((vp.max ?? 150) * user.hp) / user.maxHp));
       case "slowerIsStronger": return Math.min(150, Math.floor((25 * this.speed(target)) / Math.max(1, this.speed(user))) + 1);
       case "fasterIsStronger": {
         const ts = this.speed(target);
@@ -1796,7 +1836,7 @@ export class Battle {
       this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
     }
     const of = target.hooks.onFainted;
-    if (of && target.fainted && !user.fainted && (!of.contactOnly || this.makesContact(user, move))) {
+    if (of && target.fainted && !user.fainted && (!of.contactOnly || this.makesContact(user, move)) && !this.dampActive(user, target)) {
       const amt = of.lastHp ? (target.lastHit?.amount ?? 0) : Math.floor(user.maxHp * (of.damagePercent ?? 0));
       if (amt > 0) { this.msg(`[${this.abilityName(target)}] ${user.name} was hurt!`); this.applyDamage(user, Math.max(1, amt), { indirect: true }); }
     }
@@ -1917,9 +1957,10 @@ export class Battle {
         case "status":
           for (const t of targets) {
             if (t.fainted || shielded(t) || !roll(e.chance)) continue;
+            const s = e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status;
             // only a status move announces failure; a damaging move's added effect fails silently
-            if (move.category === "status") { if (t.status) this.msg("But it failed!"); else this.inflictStatus(t, e.status, user); }
-            else if (!t.status && !this.statusImmune(t, e.status, user)) this.inflictStatus(t, e.status, user);
+            if (move.category === "status") { if (t.status) this.msg("But it failed!"); else this.inflictStatus(t, s, user); }
+            else if (!t.status && !this.statusImmune(t, s, user)) this.inflictStatus(t, s, user);
           }
           break;
         case "volatile":

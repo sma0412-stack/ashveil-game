@@ -266,5 +266,6 @@
   "cheek-pouch": { "berryHealBonus": 0.33334 },
   "unnerve": { "blocksFoeBerries": true },
   "harvest": { "regrowBerry": { "chance": 50, "alwaysInWeather": ["sun"] } },
-  "cud-chew": { "reuseBerry": true }
+  "cud-chew": { "reuseBerry": true },
+  "damp": { "preventsSelfKO": true }
 }

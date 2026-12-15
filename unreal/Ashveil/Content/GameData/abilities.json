@@ -400,8 +400,9 @@
     "id": "damp",
     "name": "Damp",
     "description": "Prevents Self-Destruct, Explosion, and Aftermath from working while the Pokémon is in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventsSelfKO": true
+    }
   },
   {
     "id": "dancer",
