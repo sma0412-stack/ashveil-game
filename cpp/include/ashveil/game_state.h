@@ -1,0 +1,88 @@
+// Everything that persists between sessions, plus the story rules that read it
+// (switches, variables, faction reputation, chapters and level caps, conditions).
+// Port of src/overworld/gameState.ts. Saves use the same JSON shape as the browser build.
+#pragma once
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "ashveil/creature.h"
+
+namespace ashveil {
+
+constexpr int SAVE_VERSION = 2;
+
+struct Position {
+  Id map;
+  double x = 0, y = 0;          // tile units in the prototype; Unreal may store its own transform
+  std::string facing = "down";  // up | down | left | right
+  std::optional<double> heading;
+};
+struct Respawn { Id map; double x = 0, y = 0; };
+
+struct GameStateData {
+  int version = SAVE_VERSION;
+  OrderedMap<bool> switches;
+  OrderedMap<long long> variables;
+  OrderedMap<long long> reputation;
+  std::vector<std::string> fastTravel;
+  int chapter = 1;
+  OrderedMap<std::string> puzzles;
+  std::vector<Creature> party;
+  std::vector<Creature> box;
+  OrderedMap<long long> bag;
+  long long money = 0;
+  Position position;
+  std::optional<Respawn> respawn;
+  double playTimeSec = 0;
+  long long rngSeed = 12345;
+};
+
+class GameState {
+ public:
+  GameStateData d;
+
+  GameState() = default;
+  explicit GameState(GameStateData data) : d(std::move(data)) {}
+  /** Rules that need game data (faction limits and tiers) read it from here. Not saved. */
+  GameState& bind(const GameData& data) { data_ = &data; return *this; }
+  const GameData* boundData() const { return data_; }
+
+  static GameState fresh(const GameData& data, long long seed = 12345);
+
+  bool getSwitch(const std::string& k) const { auto p = d.switches.ptr(k); return p && *p; }
+  void setSwitch(const std::string& k, bool v) { d.switches.set(k, v); }
+  long long getVar(const std::string& k) const { auto p = d.variables.ptr(k); return p ? *p : 0; }
+  void setVar(const std::string& k, long long v) { d.variables.set(k, v); }
+  void addVar(const std::string& k, long long v) { d.variables.set(k, getVar(k) + v); }
+  long long getRep(const std::string& f) const { auto p = d.reputation.ptr(f); return p ? *p : 0; }
+  /** Changes reputation, clamped to the faction's range; an opposed faction moves the other way by `ratio` (toward zero). */
+  void addRep(const std::string& f, long long v);
+  /** The faction's current tier object from progression.json, or nullptr. */
+  const json* repTier(const std::string& f) const;
+  void unlockFastTravel(const std::string& node) { if (!contains(d.fastTravel, node)) d.fastTravel.push_back(node); }
+  bool hasFastTravel(const std::string& node) const { return contains(d.fastTravel, node); }
+  void addItem(const Id& id, long long qty = 1) { auto p = d.bag.ptr(id); d.bag.set(id, (p ? *p : 0) + qty); }
+  bool removeItem(const Id& id, long long qty = 1);
+  std::optional<std::string> getPuzzle(const std::string& k) const { auto p = d.puzzles.ptr(k); return p ? std::optional<std::string>(*p) : std::nullopt; }
+  void setPuzzle(const std::string& k, const std::string& s) { d.puzzles.set(k, s); }
+  /** Adds to the party (max 6) or the box. */
+  void addCreature(Creature c) { (d.party.size() < 6 ? d.party : d.box).push_back(std::move(c)); }
+
+  /** Current chapter's level cap (uncapped and unknown chapters mean 100). */
+  int levelCap(const GameData& data) const;
+  /** Moves to `chapter` if its unlock switch (if any) is set. Returns whether it changed. */
+  bool setChapter(const GameData& data, int chapter);
+  /** Evaluates a Condition object from the data files. */
+  bool checkCondition(const json& cond) const;
+
+  json toJson() const;
+  static GameState fromJson(const json& j);
+
+ private:
+  const GameData* data_ = nullptr;
+  const json* faction(const std::string& id) const;
+};
+
+}  // namespace ashveil

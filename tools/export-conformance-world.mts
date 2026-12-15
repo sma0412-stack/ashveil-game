@@ -1,0 +1,172 @@
+/**
+ * Records reference results for the world layer (game state, scripts, saves, evolution,
+ * encounters, waystones) from the TypeScript engine, for the C++ core's conformance test.
+ *
+ *   npx tsx tools/export-conformance-world.mts
+ *
+ * Writes cpp/tests/conformance/world-cases.json.
+ */
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { loadGameDataFromDir } from "../src/core/nodeReader";
+import type { GameData } from "../src/core/data";
+import { createCreature, type Creature } from "../src/core/creature";
+import { SeededRng } from "../src/core/rng";
+import { GameState } from "../src/overworld/gameState";
+import { Overworld } from "../src/overworld/overworld";
+import { runScript } from "../src/overworld/script";
+import { serializeSave } from "../src/overworld/save";
+import { tryEvolve, type EvoTrigger } from "../src/core/evolution";
+import type { ScriptCmd } from "../src/core/types";
+
+const R = new SeededRng(Number(process.env.CONF_SEED ?? 4242));
+const int = (lo: number, hi: number) => lo + Math.floor(R.next() * (hi - lo + 1));
+const pick = <T,>(a: T[]): T => a[Math.floor(R.next() * a.length)];
+const maybe = (p: number) => R.next() < p;
+const stripUids = (v: unknown) => JSON.parse(JSON.stringify(v, (k, x) => (k === "uid" ? undefined : x)));
+
+/** Every switch name a script or condition mentions, so random states exercise real branches. */
+function switchNames(data: GameData): string[] {
+  const out = new Set<string>();
+  JSON.stringify(data.world, (k, v) => { if ((k === "switch" || k === "key" || k === "winSwitch") && typeof v === "string") out.add(v); return v; });
+  JSON.stringify(data.progression, (k, v) => { if ((k === "switch" || k === "unlockSwitch") && typeof v === "string") out.add(v); return v; });
+  return [...out];
+}
+
+function randomState(data: GameData, seed: number, usable: string[]): GameState {
+  const s = GameState.fresh(data, seed);
+  for (const k of switchNames(data)) if (maybe(0.3)) s.setSwitch(k, maybe(0.8));
+  const chapters = data.progression.chapters.map((c) => c.id);
+  if (chapters.length && maybe(0.6)) s.d.chapter = pick(chapters);
+  for (const f of data.progression.factions ?? []) if (maybe(0.5)) s.addRep(f.id, int(-120, 120));
+  const mk = new SeededRng(seed ^ 0x2545f491);
+  for (let i = int(0, 3); i > 0; i--) s.addCreature(createCreature(data, { speciesId: pick(usable), level: int(2, 60), rng: mk }));
+  const line = (data.progression.waystones?.lineSpecies ?? []).map(String).filter((id) => data.species.has(id));
+  if (line.length && maybe(0.4)) s.addCreature(createCreature(data, { speciesId: pick(line), level: 20, rng: mk }));
+  for (const m of data.maps.values()) if (m.fastTravelNode && maybe(0.5)) s.unlockFastTravel(m.fastTravelNode.id);
+  for (const id of [...data.items.keys()].slice(0, 6)) if (maybe(0.3)) s.addItem(id, int(1, 3));
+  s.d.money = int(0, 5000);
+  return s;
+}
+
+const out: Record<string, unknown[]> = { scripts: [], evolutions: [], encounters: [], waystones: [], saves: [], states: [] };
+for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] as const) {
+  const data = await loadGameDataFromDir(join(process.cwd(), dir));
+  const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
+
+  // ---- scripts: every NPC and trigger script, run from several random states
+  const scripts: { where: string; cmds: ScriptCmd[] }[] = [];
+  for (const m of data.maps.values()) {
+    for (const n of m.npcs) scripts.push({ where: `${m.id}/npc/${n.id}`, cmds: n.script });
+    for (const t of m.triggers ?? []) scripts.push({ where: `${m.id}/trigger/${t.id}`, cmds: t.script });
+  }
+  for (const sc of scripts) {
+    for (let rep = 0; rep < 3; rep++) {
+      const seed = int(1, 2 ** 31 - 1);
+      const state = randomState(data, seed, usable);
+      if (maybe(0.5)) { const m = pick([...data.maps.values()]); state.d.position = { map: m.id, x: int(0, 9) + 0.5, y: int(0, 9) + 0.5, facing: "down" }; }
+      const start = stripUids(state.d);
+      const gen = runScript(sc.cmds, state, data);
+      const trace: unknown[] = [];
+      let input: unknown = undefined;
+      for (let guard = 0; guard < 200; guard++) {
+        const r = gen.next(input as never);
+        if (r.done) { trace.push({ done: r.value }); break; }
+        const req = r.value;
+        input = req.kind === "choice" ? int(0, req.options.length) : req.kind === "battle" || req.kind === "bossBattle" ? maybe(0.7) : null;
+        trace.push({ request: req, input });
+      }
+      out.scripts.push({ dataset: ds, where: sc.where, start, trace, end: stripUids(state.d) });
+    }
+  }
+
+  // ---- states: conditions, reputation, level caps, chapter changes
+  for (let i = 0; i < 40; i++) {
+    const seed = int(1, 2 ** 31 - 1);
+    const state = randomState(data, seed, usable);
+    const start = stripUids(state.d);
+    const ops: unknown[] = [];
+    for (let j = 0; j < 8; j++) {
+      const f = data.progression.factions ?? [];
+      const r = R.next();
+      if (r < 0.4 && f.length) { const op = { op: "addRep", faction: pick(f).id, value: int(-60, 60) }; state.addRep(op.faction, op.value); ops.push(op); }
+      else if (r < 0.6) { const op = { op: "setChapter", chapter: int(0, 18) }; ops.push({ ...op, result: state.setChapter(data, op.chapter) }); }
+      else if (r < 0.8) { const op = { op: "removeItem", item: pick([...data.items.keys()]), qty: int(1, 2) }; ops.push({ ...op, result: state.removeItem(op.item, op.qty) }); }
+      else { const op = { op: "addVar", key: pick(["a", "b", "steps"]), value: int(-5, 5) }; state.addVar(op.key, op.value); ops.push(op); }
+    }
+    const checks: unknown[] = [];
+    const conds: unknown[] = [];
+    JSON.stringify([data.world, data.progression], (k, v) => { if ((k === "cond" || k === "requires" || k === "visibleIf" || k === "blockedIf") && v) conds.push(v); return v; });
+    for (const f of data.progression.factions ?? []) {
+      conds.push({ rep: f.id, op: ">=", value: 10 });
+      for (const t of f.tiers) conds.push({ repTier: f.id, atLeast: t.id });
+    }
+    conds.push({ chapter: ">=", value: 3 }, { var: "steps", op: "<", value: 1 }, { any: [{ switch: "x" }, { switch: "y", is: false }] });
+    for (const c of conds) checks.push({ cond: c, result: state.check(c as never) });
+    const tiers = (data.progression.factions ?? []).map((f) => ({ faction: f.id, tier: state.repTier(f.id)?.id ?? null }));
+    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), tiers, end: stripUids(state.d) });
+  }
+
+  // ---- evolutions
+  const evolvers = usable.filter((id) => data.getSpecies(id).evolutions.length);
+  const evoItems = [...new Set(evolvers.flatMap((id) => data.getSpecies(id).evolutions.map((e) => e.item).filter(Boolean) as string[]))];
+  for (let i = 0; i < 120 && evolvers.length; i++) {
+    const seed = int(1, 2 ** 31 - 1);
+    const id = pick(evolvers);
+    const sp = data.getSpecies(id);
+    const c = createCreature(data, { speciesId: id, level: int(1, 70), rng: new SeededRng(seed), ability: maybe(0.3) && sp.hiddenAbility ? sp.hiddenAbility : undefined });
+    c.friendship = int(0, 255);
+    if (maybe(0.4)) c.hp = Math.max(1, c.hp - int(0, c.hp));
+    const before = stripUids(c);
+    const trigger: EvoTrigger = maybe(0.6) || !evoItems.length
+      ? { kind: "levelUp", switches: Object.fromEntries(switchNames(data).filter(() => maybe(0.3)).map((k) => [k, true])) }
+      : { kind: "item", item: pick(evoItems) };
+    const result = tryEvolve(data, c, trigger);
+    out.evolutions.push({ dataset: ds, creature: before, trigger, result, after: stripUids(c) });
+  }
+
+  // ---- encounters
+  for (const m of data.maps.values()) {
+    if (!m.encounters) continue;
+    for (let i = 0; i < 25; i++) {
+      const seed = int(1, 2 ** 31 - 1);
+      const state = randomState(data, int(1, 2 ** 31 - 1), usable);
+      if (maybe(0.1)) state.d.party.forEach((p) => (p.hp = 0));
+      state.d.position = { map: m.id, x: 1.5, y: 1.5, facing: "down" };
+      const ow = new Overworld(data, state, new SeededRng(seed));
+      const party = stripUids(state.d.party);
+      const rolls = Array.from({ length: 6 }, () => { const w = ow.rollEncounter(); return w ? stripUids(w) : null; });
+      out.encounters.push({ dataset: ds, map: m.id, seed, party, rolls });
+    }
+  }
+
+  // ---- waystones / fast travel
+  for (let i = 0; i < 40; i++) {
+    const state = randomState(data, int(1, 2 ** 31 - 1), usable);
+    const ow = new Overworld(data, state, new SeededRng(1));
+    const start = stripUids(state.d);
+    const targets = ow.fastTravelTargets();
+    const nodes = [...data.maps.values()].map((m) => m.fastTravelNode?.id).filter(Boolean) as string[];
+    const uses = nodes.filter(() => maybe(0.4)).map((n) => ({ node: n, result: ow.useWaystone(n) }));
+    out.waystones.push({ dataset: ds, start, targets, uses, end: stripUids(state.d) });
+  }
+
+  // ---- saves: TypeScript-written saves the C++ core must read
+  for (let i = 0; i < 10; i++) {
+    const state = randomState(data, int(1, 2 ** 31 - 1), usable);
+    if (i === 0) state.d.party[0] && (state.d.party[0].nickname = "Ëmber “Spark” 火");
+    out.saves.push({ dataset: ds, text: serializeSave(state), state: JSON.parse(JSON.stringify(state.d)) });
+  }
+}
+// a version 1 save (tile position) to check the migration
+{
+  const v1 = { version: 1, switches: {}, variables: {}, reputation: {}, fastTravel: [], chapter: 1, puzzles: {}, party: [], box: [], bag: {}, money: 5, position: { map: "m", x: 3, y: 4, facing: "up" }, playTimeSec: 0, rngSeed: 9 };
+  const payload = JSON.stringify(v1);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < payload.length; i++) { h ^= payload.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  out.saves.push({ dataset: "none", text: JSON.stringify({ format: "tamer-save", version: 1, savedAt: "2026-01-01T00:00:00.000Z", checksum: (h >>> 0).toString(16).padStart(8, "0"), payload }), state: { ...v1, version: 2, position: { map: "m", x: 3.5, y: 4.5, facing: "up" } } });
+}
+const dirOut = join(process.cwd(), "cpp", "tests", "conformance");
+mkdirSync(dirOut, { recursive: true });
+writeFileSync(join(dirOut, "world-cases.json"), JSON.stringify(out));
+console.log(Object.entries(out).map(([k, v]) => `${k} ${v.length}`).join(", "));
