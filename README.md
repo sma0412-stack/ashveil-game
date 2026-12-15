@@ -70,7 +70,7 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 | `ignoreStatusImmunity` | `true` | Can poison Poison and Steel types (Corrosion). Type-based status immunities come from `statusImmunities` in typechart.json |
 | `onModifyDamage` | `doublesSplash.powerMultiplier`, `singlesStabMultiplier`, `damageMultiplier` | Doubles splash onto the target's ally; STAB override in singles |
 | `onTryHit` | `absorbType`, `healPercent`, `reflectPercent`, `stats` | Absorbs a type; heals, boosts, and/or reflects part of the would-be damage |
-| `onDamagingHit` | move filter, `contactStacks {max, recoilPercentPerStack \| recoilSteps}`, `stats`, `othersStats`, `setWeather`, `setTerrain`, `setHazardOnAttacker` | After a matching damaging hit: contact counter (recoil per stack or a step table like `[0.125, 0.1667, 0.25]`), boosts to the holder or to everyone else, or field effects (Sand Spit, Seed Sower, Toxic Debris) |
+| `onDamagingHit` | move filter, `contactStacks {max, recoilPercentPerStack \| recoilSteps}`, `stats`, `othersStats`, `setWeather`, `setTerrain`, `setHazardOnAttacker` | After a matching damaging hit: contact counter (recoil per stack or a step table like `[0.125, 0.1667, 0.25]`), boosts to the holder or to everyone else, or field effects (Sand Spit, Seed Sower, Toxic Debris); `attackerVolatile {id, chance}` (Cursed Body) |
 | `onHpThreshold` | `threshold`, `formChange`, `aboveForm`, `belowForm`, `stats`, `once` | One-way (`formChange`) or two-way (`aboveForm`/`belowForm`) form switching at an HP fraction |
 | `onBeforeMove` | `stance {offensiveForm, defensiveForm, defensiveFlag}`, `autoMega` | Stance swap before acting; automatic mega evolution |
 
@@ -85,7 +85,8 @@ Standard abilities use a second set of generic hooks, written in `data/ability_h
 | `unaware`, `moldBreaker` | Ignore the other side's stat stages; ignore the target's defensive hooks |
 | `onSwitchOut` | `healPercent`, `cureStatus` when withdrawn (Regenerator, Natural Cure) |
 | `onResidual` | End of turn: `stats`, `healPercent`, `cureStatusChance` (Speed Boost, Rain Dish, Shed Skin) |
-| `onContact` | Hit by contact: `statuses` + `chance`, `damagePercent`, `attackerStats`, `volatile` (Static, Rough Skin, Gooey) |
+| `onContact` | Hit by contact: `statuses` + `chance`, `damagePercent`, `attackerStats`, `volatile` (Static, Rough Skin, Gooey); `bothVolatile` (Perish Body), `giveAbility` (Mummy), `swapAbility` (Wandering Spirit), `stealItem` (Pickpocket) |
+| `stealsOnHit` | Takes the target's item after a hit when the holder has none (Magician) |
 | `onKO`, `onStatDropped` | Boost after a knockout (`stats`, or `highestStat` for Beast Boost) / after a foe lowers a stat (Defiant) |
 | `statusImmunities`, `volatileImmunities`, `preventStatDrops` | Can't get these statuses / volatiles; foes can't lower these stats (`true` = all) |
 | `statChangeMultiplier` | Multiplies received stat changes (Simple 2, Contrary -1) |
