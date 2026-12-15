@@ -86,6 +86,8 @@ export class BattleCreature {
   damagedThisTurn = false;
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
+  proteanUsed = false;
+  truantLoaf = false;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string } | null = null;
 
@@ -133,6 +135,9 @@ export class BattleCreature {
     this.moveActions = 0;
     this.locked = null;
     this.consecutiveUses = 0;
+    this.proteanUsed = false;
+    this.truantLoaf = false;
+    this.typeOverride = null;
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -266,9 +271,10 @@ export class Battle {
     for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
-    const held = c.item ? this.data.items.get(c.item)?.held : undefined;
+    const held = this.heldOf(c);
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
+    if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key)) v *= 0.75;
     const w = this.weather && this.data.weather.get(this.weather.id);
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     return Math.floor(v);
@@ -356,6 +362,10 @@ export class Battle {
   /** A priority-boosted move against a foe of a type that blocks it (Prankster against Dark). */
   priorityBlocked(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string): boolean {
     if (target.side === user.side) return false;
+    if (move.priority + this.priorityBonus(user, move) > 0) {
+      const guard = [target, this.allyOf(target)].find((x) => x && !x.fainted && this.defHooks(user, x).blocksPriority);
+      if (guard) { this.msg(`[${this.abilityName(guard)}] ${user.name} cannot use ${move.name}!`); return true; }
+    }
     if (this.terrain && this.data.terrains.get(this.terrain.id)?.blockPriority && this.isGrounded(target)
         && move.priority + this.priorityBonus(user, move) > 0) {
       this.msg(`${target.name} is protected by the ${this.data.terrains.get(this.terrain.id)!.name}!`);
@@ -796,6 +806,21 @@ export class Battle {
       }
     }
     if (si.selfStats) this.boost(c, si.selfStats);
+    if (si.download) {
+      const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
+      if (foes.length) {
+        const def = foes.reduce((n, f) => n + this.stat(f, "def"), 0), spd = foes.reduce((n, f) => n + this.stat(f, "spd"), 0);
+        this.boost(c, def < spd ? { atk: 1 } : { spa: 1 });
+      }
+    }
+    if (si.trace) {
+      const foe = this.foeSide(c).active.find((f) => f && !f.fainted && !this.data.abilities.get(f.ability)?.hooks?.cantBeCopied);
+      if (foe) {
+        this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
+        c.ability = foe.ability;
+        this.runSwitchInAbility(c);
+      }
+    }
   }
 
   doSwitch(side: Side, slot: number, partyIndex: number, pass = false) {
@@ -1095,6 +1120,7 @@ export class Battle {
       if (move.flags.includes("defrost") || chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
+    if (c.hooks.truant && c.truantLoaf) { c.truantLoaf = false; this.msg(`${c.name} is loafing around!`); return false; }
     if (c.volatiles.has("flinch")) {
       this.msg(`${c.name} flinched and couldn't move!`);
       if (c.hooks.onFlinch) this.boost(c, c.hooks.onFlinch.stats);
@@ -1131,6 +1157,7 @@ export class Battle {
     const continuing = user.locked?.moveId === move.id;
     if (user.locked && !continuing) user.locked = null;
     if (!this.canAct(user, move)) { user.locked = null; return; }
+    if (user.hooks.truant) user.truantLoaf = true;
 
     // onBeforeMove: stance changes and automatic mega evolution
     const bm = user.hooks.onBeforeMove;
@@ -1180,7 +1207,14 @@ export class Battle {
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
 
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    if (user.hooks.protean && !user.proteanUsed && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
+      user.typeOverride = [type];
+      user.proteanUsed = true;
+      this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);
+    }
     const targets = this.resolveTargets(user, move, a.target, type);
+    if (!continuing && slot && move.id !== this.fallbackMove.id)
+      for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - 1);
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
     if (move.needsTargetAttacking) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
@@ -1404,6 +1438,7 @@ export class Battle {
   /** The target is behind Protect (or similar) and this move is stopped by it. */
   protectedFrom(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     if (target === user || !move.flags.includes("protect")) return false;
+    if (user.hooks.contactIgnoresProtect && move.flags.includes("contact")) return false;
     for (const [v] of target.volatiles) {
       const p = this.data.volatiles.get(v)?.protect;
       if (!p || (p.damagingOnly && move.category === "status")) continue;
@@ -1438,7 +1473,11 @@ export class Battle {
   /** Trapping volatiles keep a creature in; Ghost types always get out. */
   canSwitchOut(c: BattleCreature): boolean {
     if (c.types.includes("Ghost")) return true;
-    return !c.volatiles.has("trapped") && !this.hasVolatileWith(c, (d) => !!d.trapsHolder);
+    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder)) return false;
+    return !this.foeSide(c).active.some((f) => {
+      const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
+      return !!tf && (!tf.types || tf.types.some((t) => c.types.includes(t))) && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
+    });
   }
 
   /** Weight in kg; a custom form without one uses its base dex species. */
@@ -1524,6 +1563,10 @@ export class Battle {
     if (hd && !target.fainted && (!hd.contactOnly || move.flags.includes("contact")) && chance(this.rng, hd.chance / 100)) {
       if (!target.status && !this.statusImmune(target, hd.status, user)) this.inflictStatus(target, hd.status, user);
     }
+    if (target.hooks.becomeHitType && !target.fainted && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
+      target.typeOverride = [moveType];
+      this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
+    }
     const dh = target.hooks.onDamagingHit;
     if (!dh) return;
     if (dh.stats && !target.fainted && this.moveMatches(dh, move, moveType)) this.boost(target, dh.stats);
@@ -1543,7 +1586,8 @@ export class Battle {
   abilityImmune(target: BattleCreature, move: MoveDef, moveType: string, user?: BattleCreature): boolean {
     const im = this.defHooks(user, target).onImmunity;
     if (!im) return false;
-    const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType);
+    const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType)
+      || (!!im.statusMoves && move.category === "status" && !!user && user !== target);
     if (!blocked) return false;
     this.msg(`[${this.data.abilities.get(target.ability)?.name}] It doesn't affect ${target.name}...`);
     if (im.stats) this.boost(target, im.stats);
@@ -1559,6 +1603,7 @@ export class Battle {
     if (target.boss?.immunities?.moves?.includes(move.id)) return false;
     const im = this.defHooks(user, target).onImmunity;
     if (im && ((im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType))) return false;
+    if (im?.statusMoves && move.category === "status" && user !== target) return false;
     const fi = this.data.typechart.flagImmunities;
     if (fi && move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
     if (move.category === "status" && move.flags.includes("checkImmunity") && this.effectiveness(moveType, target, user) === 0) return false;

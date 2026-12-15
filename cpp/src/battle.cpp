@@ -78,6 +78,9 @@ void BattleCreature::resetOnSwitchOut() {
   moveActions = 0;
   locked.reset();
   consecutiveUses = 0;
+  proteanUsed = false;
+  truantLoaf = false;
+  typeOverride.reset();
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -170,6 +173,11 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
   if (!truthy(get(held, "onlyIfCanEvolve")) || !c.species().evolutions.empty()) v *= num(get(get(held, "statMultipliers"), STAT_NAMES[key]), 1);
   if (auto sms = get(c.hooks(), "statMultipliers"))
     for (auto& sm : *sms) if (condOk(c, sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
+  {
+    const std::string sk = STAT_NAMES[key];
+    if (str(get(c.hooks(), "ruin")) != sk)
+      for (auto* o : allActive()) if (o != &c && !o->fainted() && str(get(o->hooks(), "ruin")) == sk) { v *= 0.75; break; }
+  }
   if (weather) if (auto wsm = get(data.weather.find(weather->id), "statModifiers"))
     for (auto& sm : *wsm) {
       bool match = false;
@@ -673,6 +681,20 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     }
   }
   if (auto ss = get(si, "selfStats")) boost(c, *ss);
+  if (truthy(get(si, "download"))) {
+    double def = 0, spd = 0; bool any = false;
+    for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
+    if (any) boost(c, def < spd ? json{{"atk", 1}} : json{{"spa", 1}});
+  }
+  if (truthy(get(si, "trace"))) {
+    BattleCreature* foe = nullptr;
+    for (auto* f : foeSide(c).active) if (f && !f->fainted() && !truthy(get(get(data.abilities.find(f->ability), "hooks"), "cantBeCopied"))) { foe = f; break; }
+    if (foe) {
+      msg("[" + abilityName(c) + "] " + c.name() + " traced " + foe->name() + "'s " + abilityName(*foe) + "!");
+      c.ability = foe->ability;
+      runSwitchInAbility(c);
+    }
+  }
 }
 
 void Battle::doSwitch(Side& side, int slot, int partyIndex, bool pass) {
@@ -1020,6 +1042,7 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
     if (move.hasFlag("defrost") || chance(b.rng, 0.2)) { c.setStatus(std::nullopt); b.msg(c.name() + " thawed out!"); }
     else { b.msg(c.name() + " is frozen solid!"); return false; }
   }
+  if (truthy(get(c.hooks(), "truant")) && c.truantLoaf) { c.truantLoaf = false; b.msg(c.name() + " is loafing around!"); return false; }
   if (c.volatiles.has("flinch")) {
     b.msg(c.name() + " flinched and couldn't move!");
     if (const json* of = get(c.hooks(), "onFlinch")) b.boost(c, *get(of, "stats"));
@@ -1064,6 +1087,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   const bool continuing = user.locked && user.locked->moveId == move.id;
   if (user.locked && !continuing) user.locked.reset();
   if (!canAct(*this, user, move)) { user.locked.reset(); return; }
+  if (truthy(get(user.hooks(), "truant"))) user.truantLoaf = true;
 
   // onBeforeMove: stance changes and automatic mega evolution
   const json* bm = get(user.hooks(), "onBeforeMove");
@@ -1118,7 +1142,14 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
 
   ResolvedType rt = resolveMoveType(user, move);
   const std::string type = rt.type;
+  if (truthy(get(user.hooks(), "protean")) && !user.proteanUsed && type != "???" && !(user.types().size() == 1 && user.types()[0] == type)) {
+    user.typeOverride = std::vector<std::string>{type};
+    user.proteanUsed = true;
+    msg("[" + abilityName(user) + "] " + user.name() + " transformed into the " + type + " type!");
+  }
   auto targets = resolveTargets(user, move, a.target, type);
+  if (!continuing && hasSlot && move.id != fallbackMove().id)
+    for (auto* t : targets) if (t->side != user.side && !t->fainted() && truthy(get(t->hooks(), "pressure"))) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   if (move.firstTurnOnly && user.moveActions > 1) { msg("But it failed!"); return; }
   if (move.needsTargetAttacking) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
@@ -1308,6 +1339,10 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     std::string st = str(get(hd, "status"));
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
   }
+  if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
+    target.typeOverride = std::vector<std::string>{moveType};
+    msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
+  }
   const json* dh = get(target.hooks(), "onDamagingHit");
   if (!dh) return;
   if (auto s = get(dh, "stats")) if (!target.fainted() && moveMatches(*dh, move, moveType)) boost(target, *s);
@@ -1330,6 +1365,7 @@ bool Battle::abilityImmune(BattleCreature& target, const MoveDef& move, const st
   bool blocked = false;
   if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) blocked = true;
   if (jsonHas(get(im, "types"), moveType)) blocked = true;
+  if (truthy(get(im, "statusMoves")) && move.category == "status" && user && user != &target) blocked = true;
   if (!blocked) return false;
   const json* abDef = data.abilities.find(target.ability);
   msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] It doesn't affect " + target.name() + "...");
@@ -1342,6 +1378,7 @@ bool Battle::wouldAffect(const BattleCreature& user, const BattleCreature& targe
   if (const json* im = get(defHooks(&user, target), "onImmunity")) {
     if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) return false;
     if (jsonHas(get(im, "types"), moveType)) return false;
+    if (truthy(get(im, "statusMoves")) && move.category == "status" && &user != &target) return false;
   }
   if (const json* fi = get(data.typechart, "flagImmunities"))
     for (const auto& f : move.flags)
@@ -1938,6 +1975,11 @@ int Battle::priorityBonus(const BattleCreature& c, const MoveDef& move) const {
 
 bool Battle::priorityBlocked(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& type) {
   if (target.side == user.side) return false;
+  if (move.priority + priorityBonus(user, move) > 0) {
+    BattleCreature* guard = nullptr;
+    for (BattleCreature* x : {&target, allyOf(target)}) if (x && !x->fainted() && truthy(get(defHooks(&user, *x), "blocksPriority"))) { guard = x; break; }
+    if (guard) { msg("[" + abilityName(*guard) + "] " + user.name() + " cannot use " + move.name + "!"); return true; }
+  }
   if (terrain) {
     const json* td = data.terrains.find(terrain->id);
     if (truthy(get(td, "blockPriority")) && isGrounded(target) && move.priority + priorityBonus(user, move) > 0) {
@@ -2121,6 +2163,7 @@ void Battle::volatileResiduals(BattleCreature& c) {
 
 bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
   if (&target == &user || !move.hasFlag("protect")) return false;
+  if (truthy(get(user.hooks(), "contactIgnoresProtect")) && move.hasFlag("contact")) return false;
   for (const auto& [v, n] : target.volatiles.snapshot()) {
     const json* p = get(data.volatiles.find(v), "protect");
     if (!p || (truthy(get(p, "damagingOnly")) && move.category == "status")) continue;
@@ -2154,7 +2197,16 @@ double Battle::hitSubstitute(BattleCreature& target, double damage) {
 
 bool Battle::canSwitchOut(const BattleCreature& c) const {
   if (c.hasType("Ghost")) return true;
-  return !c.volatiles.has("trapped") && !hasVolatileWith(c, "trapsHolder");
+  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder")) return false;
+  for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
+    const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;
+    if (!tf) continue;
+    bool typeOk = true;
+    if (const json* ts = get(tf, "types")) { typeOk = false; for (auto& t : *ts) if (c.hasType(t.get<std::string>())) typeOk = true; }
+    const json* ex = get(tf, "exceptAbility");
+    if (typeOk && (!truthy(get(tf, "groundedOnly")) || isGrounded(c)) && (!truthy(ex) || c.ability != ex->get<std::string>())) return false;
+  }
+  return true;
 }
 
 }  // namespace ashveil

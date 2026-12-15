@@ -68,15 +68,19 @@
     "id": "arena-trap",
     "name": "Arena Trap",
     "description": "Prevents opponents from fleeing or switching out.  Eluded by Flying-types and Pokémon in the air.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "trapsFoes": {
+        "groundedOnly": true
+      }
+    }
   },
   {
     "id": "armor-tail",
     "name": "Armor Tail",
     "description": "Prevents the opponent from using any moves that have priority, such as Quick Attack.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "blocksPriority": true
+    }
   },
   {
     "id": "aroma-veil",
@@ -132,8 +136,9 @@
     "id": "beads-of-ruin",
     "name": "Beads of Ruin",
     "description": "Lowers Special Defense of all Pokémon except itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ruin": "spd"
+    }
   },
   {
     "id": "beast-boost",
@@ -248,8 +253,9 @@
     "id": "color-change",
     "name": "Color Change",
     "description": "Changes type to match when hit by a damaging move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "becomeHitType": true
+    }
   },
   {
     "id": "comatose",
@@ -263,14 +269,17 @@
         "tox",
         "slp",
         "frz"
-      ]
+      ],
+      "cantBeCopied": true
     }
   },
   {
     "id": "commander",
     "name": "Commander",
     "description": "Goes inside the mouth of an ally Dondozo if one is on the field.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -389,8 +398,9 @@
     "id": "dazzling",
     "name": "Dazzling",
     "description": "Opposing Pokémon cannot use priority attacks.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "blocksPriority": true
+    }
   },
   {
     "id": "defeatist",
@@ -424,15 +434,20 @@
     "id": "disguise",
     "name": "Disguise",
     "description": "Prevents the first instance of battle damage.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
     "id": "download",
     "name": "Download",
     "description": "Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "download": true
+      }
+    }
   },
   {
     "id": "dragons-maw",
@@ -617,7 +632,9 @@
     "id": "flower-gift",
     "name": "Flower Gift",
     "description": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -650,7 +667,9 @@
     "id": "forecast",
     "name": "Forecast",
     "description": "Changes Castform's type and form to match the weather.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -723,8 +742,11 @@
     "id": "good-as-gold",
     "name": "Good as Gold",
     "description": "Gives immunity to status moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "statusMoves": true
+      }
+    }
   },
   {
     "id": "gooey",
@@ -788,7 +810,9 @@
     "id": "gulp-missile",
     "name": "Gulp Missile",
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -896,7 +920,9 @@
     "id": "hunger-switch",
     "name": "Hunger Switch",
     "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -963,7 +989,9 @@
     "id": "ice-face",
     "name": "Ice Face",
     "description": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -993,7 +1021,9 @@
     "id": "illusion",
     "name": "Illusion",
     "description": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1010,7 +1040,9 @@
     "id": "imposter",
     "name": "Imposter",
     "description": "Transforms upon entering battle.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1153,8 +1185,9 @@
     "id": "libero",
     "name": "Libero",
     "description": "Libero changes the Pokémon's type to that of its previously used attack.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "protean": true
+    }
   },
   {
     "id": "light-metal",
@@ -1256,8 +1289,13 @@
     "id": "magnet-pull",
     "name": "Magnet Pull",
     "description": "Prevents Steel opponents from fleeing or switching out.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "trapsFoes": {
+        "types": [
+          "Steel"
+        ]
+      }
+    }
   },
   {
     "id": "marvel-scale",
@@ -1381,7 +1419,9 @@
     "id": "multitype",
     "name": "Multitype",
     "description": "Changes Arceus's type and form to match its held Plate.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1412,7 +1452,9 @@
     "id": "neutralizing-gas",
     "name": "Neutralizing Gas",
     "description": "Neutralizes abilities of all Pokémon in battle.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1626,8 +1668,9 @@
     "id": "pressure",
     "name": "Pressure",
     "description": "Increases the PP cost of moves targetting the Pokémon by one.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "pressure": true
+    }
   },
   {
     "id": "prism-armor",
@@ -1653,14 +1696,17 @@
     "id": "protean",
     "name": "Protean",
     "description": "Changes the bearer's type to match each move it uses.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "protean": true
+    }
   },
   {
     "id": "protosynthesis",
     "name": "Protosynthesis",
     "description": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1736,15 +1782,18 @@
     "id": "quark-drive",
     "name": "Quark Drive",
     "description": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
     "id": "queenly-majesty",
     "name": "Queenly Majesty",
     "description": "Opposing Pokémon cannot use priority attacks.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "blocksPriority": true
+    }
   },
   {
     "id": "quick-feet",
@@ -1797,7 +1846,9 @@
     "id": "receiver",
     "name": "Receiver",
     "description": "When an ally faints, this Pokémon gains its Ability.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1855,7 +1906,9 @@
     "id": "rks-system",
     "name": "RKS System",
     "description": "Changes this Pokémon's type to match its held Memory.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -1985,7 +2038,9 @@
     "id": "schooling",
     "name": "Schooling",
     "description": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -2044,8 +2099,11 @@
     "id": "shadow-tag",
     "name": "Shadow Tag",
     "description": "Prevents opponents from fleeing or switching out.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "trapsFoes": {
+        "exceptAbility": "shadow-tag"
+      }
+    }
   },
   {
     "id": "sharpness",
@@ -2108,7 +2166,9 @@
     "id": "shields-down",
     "name": "Shields Down",
     "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -2289,7 +2349,9 @@
     "id": "stance-change",
     "name": "Stance Change",
     "description": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -2502,8 +2564,9 @@
     "id": "sword-of-ruin",
     "name": "Sword of Ruin",
     "description": "Lowers Defense of all Pokémon except itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ruin": "def"
+    }
   },
   {
     "id": "symbiosis",
@@ -2524,8 +2587,9 @@
     "id": "tablets-of-ruin",
     "name": "Tablets of Ruin",
     "description": "Lowers Attack of all Pokémon except itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ruin": "atk"
+    }
   },
   {
     "id": "tangled-feet",
@@ -2558,7 +2622,9 @@
     "id": "tera-shift",
     "name": "Tera Shift",
     "description": "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle. ",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -2686,8 +2752,12 @@
     "id": "trace",
     "name": "Trace",
     "description": "Copies an opponent's ability upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "trace": true
+      },
+      "cantBeCopied": true
+    }
   },
   {
     "id": "transistor",
@@ -2721,8 +2791,9 @@
     "id": "truant",
     "name": "Truant",
     "description": "Skips every second turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "truant": true
+    }
   },
   {
     "id": "turboblaze",
@@ -2766,15 +2837,17 @@
     "id": "unseen-fist",
     "name": "Unseen Fist",
     "description": "Contact moves can strike through Protect/Detect.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "contactIgnoresProtect": true
+    }
   },
   {
     "id": "vessel-of-ruin",
     "name": "Vessel of Ruin",
     "description": "Lowers Special Attack of all Pokémon except itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "ruin": "spa"
+    }
   },
   {
     "id": "victory-star",
@@ -2946,7 +3019,9 @@
     "id": "wonder-guard",
     "name": "Wonder Guard",
     "description": "Protects against damaging moves that are not super effective.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
@@ -2960,14 +3035,18 @@
     "id": "zen-mode",
     "name": "Zen Mode",
     "description": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {
     "id": "zero-to-hero",
     "name": "Zero to Hero",
     "description": "Transforms into its Hero Form when switching out.",
-    "hooks": {},
+    "hooks": {
+      "cantBeCopied": true
+    },
     "stub": true
   },
   {

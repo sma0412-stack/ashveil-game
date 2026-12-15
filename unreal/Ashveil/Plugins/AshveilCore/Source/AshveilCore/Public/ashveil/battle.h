@@ -84,6 +84,8 @@ class BattleCreature {
   bool damagedThisTurn = false;
   /** Times in a row the current move has been used (Metronome item). */
   int consecutiveUses = 0;
+  bool proteanUsed = false;
+  bool truantLoaf = false;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; };
   std::optional<Locked> locked;

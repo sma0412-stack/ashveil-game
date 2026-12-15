@@ -212,9 +212,14 @@ export interface AbilityHooks {
     foeStats?: Partial<Record<BoostKey, number>>;
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
+    /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
+    download?: boolean;
+    /** Copies the first foe's ability, unless that ability has cantBeCopied (Trace). */
+    trace?: boolean;
   };
-  /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked. */
-  onImmunity?: { flags?: string[]; types?: string[]; stats?: Partial<Record<BoostKey, number>> };
+  /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked.
+   * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
+  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
   /** Boost when a speed-boosting side condition (tailwind-style) starts on the holder's side. */
   onAllyTailwind?: { stats: Partial<Record<BoostKey, number>> };
   /** Doubles: draws in single-target foe moves of these types (all types if omitted). */
@@ -320,6 +325,24 @@ export interface AbilityHooks {
   multiHitMax?: boolean;
   /** Added to the holder's critical-hit stage (Super Luck). */
   critStage?: number;
+  /** Every other active creature's stat is multiplied by 0.75 (the Ruin abilities). */
+  ruin?: Exclude<StatKey, "hp">;
+  /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
+  trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id };
+  /** Foes' priority moves fail against the holder and its ally (Dazzling, Queenly Majesty, Armor Tail). */
+  blocksPriority?: boolean;
+  /** The holder's contact moves go through Protect (Unseen Fist). */
+  contactIgnoresProtect?: boolean;
+  /** Before its first move after each switch-in, the holder becomes the move's type (Protean, Libero). */
+  protean?: boolean;
+  /** After a damaging hit, the holder becomes the move's type (Color Change). */
+  becomeHitType?: boolean;
+  /** The holder acts only every other turn (Truant). */
+  truant?: boolean;
+  /** Foes' moves aimed at the holder use one extra PP (Pressure). */
+  pressure?: boolean;
+  /** Trace (and similar) can't copy this ability. */
+  cantBeCopied?: boolean;
   /** The holder's held item has no effect (Klutz). */
   klutz?: boolean;
   /** Multiplies the holder's weight (Heavy Metal 2, Light Metal 0.5). */

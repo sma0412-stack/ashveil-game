@@ -26,7 +26,8 @@ for (const [id, h] of Object.entries(hooks)) {
   const a = abilities.find((x) => x.id === id);
   if (!a) { warn.push(`ability_hooks.json: no ability "${id}" in abilities.json`); continue; }
   a.hooks = { ...a.hooks, ...h };
-  delete a.stub;
+  // a marker like cantBeCopied alone doesn't give the ability an effect
+  if (Object.keys(h).some((k) => k !== "cantBeCopied")) delete a.stub;
   nAb++;
 }
 write("abilities.json", abilities);
