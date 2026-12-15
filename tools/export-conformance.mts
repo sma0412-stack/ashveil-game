@@ -1,0 +1,162 @@
+/**
+ * Records reference results from the TypeScript engine so another implementation (the C++ core
+ * in cpp/) can be checked against it line for line.
+ *
+ *   npx tsx tools/export-conformance.mts [count-per-dataset]
+ *
+ * Writes cpp/tests/conformance/cases.json:
+ *   - creatures: createCreature() inputs (with an RNG seed) and the creature that came out
+ *   - battles:   full starting parties, options, an RNG seed and AI tiers, plus the complete
+ *                battle log and end state the TypeScript engine produced
+ * Battles are generated at random (from a fixed seed) over both ./data and the test fixtures,
+ * which still contain weather, rooms, screens, megas and other mechanics the real data lacks.
+ */
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { loadGameDataFromDir } from "../src/core/nodeReader";
+import type { GameData } from "../src/core/data";
+import { Battle, type Action, type BattleOptions } from "../src/battle/battle";
+import { chooseActions } from "../src/battle/ai";
+import { createCreature, creatureFromTrainerMon, defaultMoves, type Creature } from "../src/core/creature";
+import { SeededRng, type Rng } from "../src/core/rng";
+import type { BossDef } from "../src/core/types";
+
+const COUNT = Number(process.argv[2] ?? 150);
+const MAX_TURNS = 60;
+const DATASETS = { data: "data", fixtures: "tests/fixtures/data" } as const;
+
+const strip = (c: Creature) => { const { uid: _u, ...rest } = c; return JSON.parse(JSON.stringify(rest)); };
+
+/** Runs one battle the same way the C++ conformance test does. */
+export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: BattleCase) {
+  const opts: BattleOptions = {
+    format: sc.format, rng: new SeededRng(sc.seed), wild: sc.wild, levelCap: sc.levelCap,
+    foeTrainer: sc.trainer ? data.getTrainer(sc.trainer) : undefined,
+    foeBosses: sc.foeBosses?.map((id) => (id ? data.getBoss(id) : null)),
+    startTerrain: sc.startTerrain, startWeather: sc.startWeather,
+  };
+  const b = new Battle(data, p0, p1, opts);
+  b.start();
+  let n = 0;
+  while (!b.ended && n++ < MAX_TURNS) {
+    let a0 = chooseActions(b, 0, sc.tier0);
+    const scripted = sc.script?.find((s) => s.turn === b.turn + 1);
+    if (scripted && a0.length) a0 = [scripted.action, ...a0.slice(1)];
+    const a1 = chooseActions(b, 1, sc.tier1);
+    b.runTurn(a0, a1);
+    for (const slot of b.pendingReplacements(0)) { const bench = b.benchFor(0); if (bench.length) b.replace(0, slot, bench[0]); }
+  }
+  return {
+    log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, captured: !!b.captured, turn: b.turn,
+    p0: b.sides[0].party.map((c) => strip(c.ref)), p1: b.sides[1].party.map((c) => strip(c.ref)),
+  };
+}
+
+interface BattleCase {
+  dataset: keyof typeof DATASETS;
+  seed: number;
+  format: "singles" | "doubles";
+  wild?: boolean;
+  levelCap?: number;
+  trainer?: string;
+  foeBosses?: (string | null)[];
+  startTerrain?: string;
+  startWeather?: string;
+  tier0: number;
+  tier1: number;
+  script?: { turn: number; action: Action }[];
+}
+
+const R = new SeededRng(Number(process.env.CONF_SEED ?? 20261215));
+const int = (lo: number, hi: number) => lo + Math.floor(R.next() * (hi - lo + 1));
+const pick = <T,>(a: T[]): T => a[Math.floor(R.next() * a.length)];
+const maybe = (p: number) => R.next() < p;
+
+function randomMon(data: GameData, usable: string[], abilityPool: string[], heldPool: string[], rng: Rng): Creature {
+  const speciesId = pick(usable);
+  const level = int(3, 100);
+  const sp = data.getSpecies(speciesId);
+  const learn = [...new Set(sp.learnset.map((l) => l.move))];
+  const moves = maybe(0.5) ? defaultMoves(data, speciesId, level) : [...new Set(Array.from({ length: int(1, 4) }, () => pick(learn)))];
+  const c = createCreature(data, {
+    speciesId, level, rng, moves: moves.length ? moves : undefined,
+    ability: maybe(0.35) && abilityPool.length ? pick(abilityPool) : maybe(0.3) ? pick(sp.abilities) : undefined,
+    item: maybe(0.4) && heldPool.length ? pick(heldPool) : null,
+    evs: maybe(0.4) ? { hp: int(0, 252), atk: int(0, 252), spe: int(0, 252) } : undefined,
+    ivs: maybe(0.3) ? { def: int(0, 31), spd: int(0, 31) } : undefined,
+  });
+  if (maybe(0.12)) c.status = pick(["brn", "par", "psn", "tox", "slp", "frz"] as const);
+  if (c.status === "slp") c.sleepTurns = int(0, 3);
+  if (maybe(0.15)) c.hp = Math.max(1, Math.floor(c.hp * R.next()));
+  if (maybe(0.08)) for (const m of c.moves) m.pp = int(0, 2);
+  return c;
+}
+
+const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
+for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
+  const data = await loadGameDataFromDir(join(process.cwd(), dir));
+  const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
+  const abilityPool = [...data.abilities.values()].filter((a) => Object.keys(a.hooks ?? {}).length).map((a) => a.id);
+  const items = [...data.items.values()];
+  const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);
+  const captureItems = items.filter((i) => i.capture).map((i) => i.id);
+  const healItems = items.filter((i) => i.heal).map((i) => i.id);
+  const terrains = [...data.terrains.keys()];
+  const weathers = [...data.weather.keys()];
+  const trainers = [...data.trainers.keys()];
+  const bosses = [...data.bosses.keys()];
+
+  for (let i = 0; i < 40; i++) {
+    const seed = int(1, 2 ** 31 - 1);
+    const speciesId = pick(usable);
+    const input = { speciesId, level: int(1, 100), ...(maybe(0.3) ? { nature: pick([...data.natures.keys()]) } : {}) };
+    const c = createCreature(data, { ...input, rng: new SeededRng(seed) });
+    out.creatures.push({ dataset: ds, seed, input, creature: strip(c) });
+  }
+
+  for (let i = 0; i < COUNT; i++) {
+    const seed = int(1, 2 ** 31 - 1);
+    const mk = new SeededRng(seed ^ 0x5bd1e995);
+    const format = maybe(0.35) ? "doubles" : "singles";
+    const sc: BattleCase = { dataset: ds, seed, format, tier0: int(0, 2), tier1: int(0, 2) };
+    const kind = R.next();
+    let p1: Creature[];
+    if (kind < 0.3 && trainers.length) {
+      const t = data.getTrainer(pick(trainers));
+      sc.trainer = t.id; sc.format = t.format; sc.tier1 = t.aiTier;
+      p1 = t.party.map((m) => creatureFromTrainerMon(data, m, mk));
+    } else if (kind < 0.4 && bosses.length) {
+      const boss: BossDef = data.getBoss(pick(bosses));
+      sc.wild = true; sc.format = "singles"; sc.foeBosses = [boss.id];
+      p1 = [boss.mon ? creatureFromTrainerMon(data, boss.mon, mk) : randomMon(data, usable, abilityPool, heldPool, mk)];
+    } else {
+      sc.wild = maybe(0.5);
+      p1 = Array.from({ length: sc.wild ? (format === "doubles" ? 2 : 1) : int(1, 4) }, () => randomMon(data, usable, abilityPool, heldPool, mk));
+    }
+    const p0 = Array.from({ length: int(1, 4) }, () => randomMon(data, usable, abilityPool, heldPool, mk));
+    if (maybe(0.3) && terrains.length) sc.startTerrain = pick(terrains);
+    if (maybe(0.2) && weathers.length) sc.startWeather = pick(weathers);
+    if (maybe(0.3)) sc.levelCap = int(10, 100);
+    if (sc.wild && maybe(0.6)) {
+      sc.script = [];
+      for (let t = 1; t <= 6; t++) {
+        if (!maybe(0.35)) continue;
+        const r = R.next();
+        const action: Action = r < 0.5 && captureItems.length ? { kind: "capture", slot: 0, itemId: pick(captureItems) }
+          : r < 0.75 ? { kind: "run", slot: 0 }
+          : healItems.length ? { kind: "item", slot: 0, itemId: pick(healItems), partyIndex: int(0, p0.length - 1) }
+          : { kind: "run", slot: 0 };
+        sc.script.push({ turn: t, action });
+      }
+    }
+    if (!sc.wild && maybe(0.25) && p0.length > 1) sc.script = [{ turn: int(1, 3), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
+    const start0 = p0.map(strip), start1 = p1.map(strip);
+    const result = runBattle(data, p0, p1, sc);
+    out.battles.push({ ...sc, p0: start0, p1: start1, expect: result });
+  }
+}
+const dir = join(process.cwd(), "cpp", "tests", "conformance");
+mkdirSync(dir, { recursive: true });
+writeFileSync(join(dir, "cases.json"), JSON.stringify(out));
+const lines = (out.battles as { expect: { log: string[] } }[]).reduce((n, b) => n + b.expect.log.length, 0);
+console.log(`Wrote ${out.creatures.length} creature cases and ${out.battles.length} battles (${lines} log lines).`);

@@ -1,0 +1,266 @@
+// Turn-based battle engine (singles and doubles). A line-for-line port of src/battle/battle.ts:
+// given the same data, parties, options, actions and RNG seed it produces the same log.
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "ashveil/creature.h"
+
+namespace ashveil {
+
+struct SlotRef { int side = 0; int slot = 0; };
+
+struct Action {
+  enum Kind { Move, Switch, Item, Capture, Run } kind = Move;
+  int slot = 0;
+  int moveIndex = 0;
+  std::optional<SlotRef> target;
+  bool mega = false;
+  bool z = false;
+  int partyIndex = 0;
+  Id itemId;
+  static Action move(int slot, int moveIndex, std::optional<SlotRef> target = std::nullopt, bool mega = false, bool z = false) {
+    Action a; a.kind = Move; a.slot = slot; a.moveIndex = moveIndex; a.target = target; a.mega = mega; a.z = z; return a;
+  }
+  static Action switchTo(int slot, int partyIndex) { Action a; a.kind = Switch; a.slot = slot; a.partyIndex = partyIndex; return a; }
+  static Action useItem(int slot, Id itemId, int partyIndex) { Action a; a.kind = Item; a.slot = slot; a.itemId = std::move(itemId); a.partyIndex = partyIndex; return a; }
+  static Action capture(int slot, Id itemId) { Action a; a.kind = Capture; a.slot = slot; a.itemId = std::move(itemId); return a; }
+  static Action run(int slot) { Action a; a.kind = Run; a.slot = slot; return a; }
+};
+
+/** Stat stages, in the order atk, def, spa, spd, spe, acc, eva. */
+enum BoostKey { B_ATK = 0, B_DEF, B_SPA, B_SPD, B_SPE, B_ACC, B_EVA };
+extern const char* const BOOST_NAMES[7];
+int boostIndex(const std::string& name);
+
+class Battle;
+
+/** In-battle wrapper around a party creature. HP, status and PP are written through to `ref`. */
+class BattleCreature {
+ public:
+  BattleCreature(const GameData& d, Creature* ref, int side, int partyIndex);
+
+  Id formId;
+  Id ability;
+  std::optional<Id> item;
+  Stats stats;
+  std::array<int, 7> boosts{};
+  OrderedMap<int> volatiles;  // name -> turns left (-1 = until switch)
+  int contactStacks = 0;
+  bool thresholdFired = false;
+  bool megaEvolved = false;
+  const json* boss = nullptr;  // BossDef
+  int shields = 0;
+  int shieldMax = 0;
+  bool bossEntryDone = false;
+  std::optional<std::vector<std::string>> typeOverride;
+  std::optional<std::vector<MoveSlot>> originalMoves;
+  std::optional<Id> lastMoveId;
+  std::optional<Id> lockedMove;
+  int toxicCounter = 0;
+  bool isActive = false;
+  Creature* ref;
+  int side;
+  int partyIndex;
+
+  int hp() const { return ref->hp; }
+  void setHp(double v);
+  int maxHp() const { return stats[HP]; }
+  const std::optional<std::string>& status() const { return ref->status; }
+  void setStatus(std::optional<std::string> s) { ref->status = std::move(s); }
+  bool hasStatus(const char* s) const { return ref->status && *ref->status == s; }
+  bool fainted() const { return ref->hp <= 0; }
+  int sleepTurns() const { return ref->sleepTurns.value_or(0); }
+  void setSleepTurns(int v) { ref->sleepTurns = v; }
+  const std::vector<std::string>& types() const;
+  std::string name() const;
+  const json& hooks() const { return data_->hooksOf(ability); }
+  const SpeciesDef& species() const { return data_->getSpecies(formId); }
+  int baseExp() const { return species().baseExp.value_or(60); }
+  Id rootId() const { return rootSpecies(*data_, ref->speciesId); }
+  std::optional<Id> resolveForm(const Id& key) const { return resolveFormKey(*data_, rootId(), key); }
+  bool hasType(const std::string& t) const { return contains(types(), t); }
+
+  /** Changes species form, keeping the HP percentage. */
+  void changeForm(const Id& formId, bool adoptAbility);
+  /** Leaving the field: volatile state resets; stance-like forms revert, megas do not. */
+  void resetOnSwitchOut();
+
+ private:
+  const GameData* data_;
+};
+
+struct Side {
+  int id = 0;
+  std::vector<std::unique_ptr<BattleCreature>> party;
+  std::vector<BattleCreature*> active;
+  OrderedMap<int> hazards;     // hazard id -> layers
+  OrderedMap<int> conditions;  // side condition id -> turns left
+  bool megaUsed = false;
+  bool zUsed = false;
+  const json* trainer = nullptr;
+};
+
+struct BattleOptions {
+  std::string format = "singles";
+  Rng* rng = nullptr;
+  bool wild = false;
+  const json* foeTrainer = nullptr;
+  std::optional<int> levelCap;
+  /** Boss definitions for the foe party by index (wild bosses); empty = none given. */
+  std::vector<const json*> foeBosses;
+  std::optional<Id> startTerrain;
+  std::optional<Id> startWeather;
+};
+
+struct DamageContext {
+  std::string moveType;
+  double power = 0;
+  bool spread = false;
+  bool crit = false;
+  int roll = 15;  // 0..15, added to 85 for the random factor
+  bool ignoreTypeChart = false;
+};
+struct DamageResult { double damage; double eff; };
+struct ResolvedType { std::string type; double powerMult; bool ignoreTypeChart; };
+
+/** Applies a multiplier as the games do: a 4096-based fraction, exact halves rounding down. */
+double modify(double value, double mult);
+
+class Battle {
+ public:
+  Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Creature*> party1, BattleOptions opts);
+
+  const GameData& data;
+  BattleOptions opts;
+  Rng& rng;
+  std::string format;
+  int levelCap;
+  Side sides[2];
+  struct Weather { Id id; int turns; };
+  struct Terrain { Id id; int turns; std::optional<int> phase; std::optional<int> phaseLeft; };
+  std::optional<Weather> weather;
+  std::optional<Terrain> terrain;
+  OrderedMap<int> pseudo;
+  int turn = 0;
+  std::vector<std::string> log;
+  std::optional<int> winner;
+  bool ended = false;
+  Creature* captured = nullptr;
+  bool fled = false;
+
+  int slotsPerSide() const { return format == "doubles" ? 2 : 1; }
+  void msg(std::string s) { log.push_back(std::move(s)); }
+
+  void start();
+  void runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1);
+
+  std::vector<BattleCreature*> allActive() const;
+  Side& foeSide(const BattleCreature& c) { return sides[c.side == 0 ? 1 : 0]; }
+  Side& ownSide(const BattleCreature& c) { return sides[c.side]; }
+  BattleCreature* allyOf(const BattleCreature& c);
+
+  // stats
+  static double stageMult(int stage) { return stage >= 0 ? (2.0 + stage) / 2 : 2.0 / (2 - stage); }
+  static double accStageMult(int stage) { return stage >= 0 ? (3.0 + stage) / 3 : 3.0 / (3 - stage); }
+  enum class IgnoreBoost { None, Positive, Negative };
+  double stat(const BattleCreature& c, int key, IgnoreBoost ignore = IgnoreBoost::None) const;
+  double speed(const BattleCreature& c) const;
+  bool isGrounded(const BattleCreature& c) const;
+  bool trickRoom() const;
+  double effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr) const;
+
+  // damage
+  DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;
+  ResolvedType resolveMoveType(const BattleCreature& user, const MoveDef& move) const;
+  double applyDamage(BattleCreature& target, double amount);
+  const json* heldOf(const BattleCreature& c) const { return c.item ? data.heldOf(*c.item) : nullptr; }
+  std::string itemName(const std::optional<Id>& id) const;
+  void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
+  void checkPinchHeal(BattleCreature& c);
+
+  // bosses
+  const json* breakEffect(const BattleCreature& c) const;
+  void breakShield(BattleCreature& c, const json* eff);
+  bool bossImmune(BattleCreature& target, const MoveDef& move);
+  void applyBossEffect(BattleCreature& c, const json& e);
+
+  void heal(BattleCreature& c, double amount);
+  void checkThreshold(BattleCreature& c);
+  /** Applies stat stages from a JSON object ({"atk": 1, ...}) in its key order. */
+  void boost(BattleCreature& c, const json& stats);
+  void onFaint(BattleCreature& c);
+  void awardExp(BattleCreature& defeated);
+
+  // entry / switching
+  void onEntry(BattleCreature& c);
+  void runSwitchInAbility(BattleCreature& c);
+  void doSwitch(Side& side, int slot, int partyIndex);
+  void setWeather(const Id& id, std::optional<int> turns);
+  void setTerrain(const Id& id, std::optional<int> turns);
+  const json* currentPhase() const;
+  struct FieldMods {
+    std::vector<const json*> typeMultipliers;
+    std::vector<const json*> statModifiers;
+    std::vector<const json*> moveTransforms;
+    std::vector<const json*> endOfTurn;
+    double accuracyMultiplier = 1;
+  };
+  FieldMods fieldMods() const;
+  void applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order);
+  void setPseudo(const Id& id, std::optional<int> turns, bool toggle = true, bool allowRefresh = true);
+
+  // actions
+  std::vector<int> validMoves(const BattleCreature& c) const;
+  struct Usable { bool ok; std::string reason; };
+  Usable canUseMove(const BattleCreature& c, int i) const;
+  std::optional<Id> canMega(const BattleCreature& c) const;
+  bool megaEvolve(BattleCreature& c);
+  bool canZ(const BattleCreature& c, const MoveDef& move) const;
+  const MoveDef& fallbackMove() const;
+  const MoveDef& moveFor(const BattleCreature& c, const Action& a) const;
+  BattleCreature* redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target);
+  std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
+  void useMove(BattleCreature& user, const Action& a);
+  struct Hits { int count; bool perHit; };
+  Hits rollHits(const std::optional<MultiHitDef>& mh);
+  bool rollCrit(int stage);
+  bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy);
+  void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move);
+  bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType);
+  bool flagImmune(BattleCreature& target, const MoveDef& move);
+  bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
+  void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);
+  void applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt);
+  bool statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const;
+  void inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source = nullptr);
+  bool effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const;
+  void addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns);
+
+  // items / capture / run
+  void useItem(Side& side, const Id& itemId, int partyIndex);
+  double captureChance(const BattleCreature& target, double ballRate) const;
+  void tryCapture(BattleCreature& user, const Id& itemId);
+  void releaseBoss(BattleCreature& c);
+  bool isBossBattle() const;
+  void tryRun(BattleCreature& c);
+
+  // end of turn / fainting
+  void endOfTurn();
+  void checkEnd();
+  std::vector<int> pendingReplacements(int side) const;
+  std::vector<int> benchFor(int side) const;
+  void replace(int side, int slot, int partyIndex);
+  void autoReplace(int side);
+
+ private:
+  struct TerrainStateInit { int turns; };
+  Terrain newTerrainState(const Id& id, int turns) const;
+  void bossSideChange(Side& side, const json& ch);
+  MoveDef fallback_;
+};
+
+}  // namespace ashveil

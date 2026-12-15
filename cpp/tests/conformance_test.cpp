@@ -1,0 +1,153 @@
+// Replays the reference cases recorded from the TypeScript engine (tools/export-conformance.mts)
+// and checks the C++ core produces identical creatures, battle logs and end states.
+//
+//   conformance_test <repo root>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <sstream>
+
+#include "ashveil/ai.h"
+#include "ashveil/battle.h"
+
+using namespace ashveil;
+
+namespace {
+
+nlohmann::json plain(const json& j) { return nlohmann::json::parse(j.dump()); }
+
+nlohmann::json withoutUid(const json& c) {
+  nlohmann::json p = plain(c);
+  p.erase("uid");
+  return p;
+}
+
+Action actionFromJson(const json& j) {
+  Action a;
+  std::string k = str(get(j, "kind"));
+  a.kind = k == "switch" ? Action::Switch : k == "item" ? Action::Item : k == "capture" ? Action::Capture : k == "run" ? Action::Run : Action::Move;
+  a.slot = static_cast<int>(num(get(j, "slot"), 0));
+  a.moveIndex = static_cast<int>(num(get(j, "moveIndex"), 0));
+  a.partyIndex = static_cast<int>(num(get(j, "partyIndex"), 0));
+  a.itemId = str(get(j, "itemId"));
+  a.mega = truthy(get(j, "mega"));
+  a.z = truthy(get(j, "z"));
+  if (auto t = get(j, "target")) a.target = SlotRef{static_cast<int>(num(get(t, "side"), 0)), static_cast<int>(num(get(t, "slot"), 0))};
+  return a;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::string root = argc > 1 ? argv[1] : ".";
+  std::ifstream f(root + "/cpp/tests/conformance/cases.json");
+  if (!f) { std::cerr << "cases.json not found under " << root << "\n"; return 2; }
+  std::stringstream ss;
+  ss << f.rdbuf();
+  json cases = json::parse(ss.str());
+
+  std::map<std::string, std::unique_ptr<GameData>> datasets;
+  auto dataFor = [&](const std::string& name) -> GameData& {
+    auto& p = datasets[name];
+    if (!p) p = std::make_unique<GameData>(GameData::fromDirectory(root + (name == "data" ? "/data" : "/tests/fixtures/data")));
+    return *p;
+  };
+
+  int failures = 0, creaturesOk = 0, battlesOk = 0;
+  const int maxReports = 8;
+
+  for (const auto& cc : cases["creatures"]) {
+    GameData& d = dataFor(cc["dataset"]);
+    SeededRng rng(static_cast<uint32_t>(cc["seed"].get<long long>()));
+    const json& in = cc["input"];
+    CreateOptions o;
+    o.speciesId = idOf(in["speciesId"]);
+    o.level = in["level"].get<int>();
+    if (auto n = get(in, "nature")) o.nature = n->get<std::string>();
+    Creature c = createCreature(d, o, rng);
+    if (withoutUid(creatureToJson(c)) != withoutUid(cc["creature"])) {
+      if (++failures <= maxReports)
+        std::cerr << "creature mismatch (seed " << cc["seed"] << ")\n  got:    " << withoutUid(creatureToJson(c)).dump()
+                  << "\n  expect: " << withoutUid(cc["creature"]).dump() << "\n";
+    } else creaturesOk++;
+  }
+
+  int index = 0;
+  for (const auto& bc : cases["battles"]) {
+    ++index;
+    GameData& d = dataFor(bc["dataset"]);
+    std::vector<Creature> p0, p1;
+    for (const auto& c : bc["p0"]) p0.push_back(creatureFromJson(c));
+    for (const auto& c : bc["p1"]) p1.push_back(creatureFromJson(c));
+    std::vector<Creature*> r0, r1;
+    for (auto& c : p0) r0.push_back(&c);
+    for (auto& c : p1) r1.push_back(&c);
+
+    SeededRng rng(static_cast<uint32_t>(bc["seed"].get<long long>()));
+    BattleOptions o;
+    o.format = bc["format"];
+    o.rng = &rng;
+    o.wild = truthy(get(bc, "wild"));
+    if (auto lc = get(bc, "levelCap")) o.levelCap = lc->get<int>();
+    if (auto t = get(bc, "trainer")) o.foeTrainer = &d.getTrainer(t->get<std::string>());
+    if (auto fb = get(bc, "foeBosses")) for (auto& id : *fb) o.foeBosses.push_back(id.is_null() ? nullptr : &d.getBoss(id.get<std::string>()));
+    if (auto t = get(bc, "startTerrain")) o.startTerrain = t->get<std::string>();
+    if (auto w = get(bc, "startWeather")) o.startWeather = w->get<std::string>();
+
+    std::string error;
+    Battle b(d, r0, r1, o);
+    try {
+      b.start();
+      int n = 0, tier0 = bc["tier0"], tier1 = bc["tier1"];
+      while (!b.ended && n++ < 60) {
+        auto a0 = chooseActions(b, 0, tier0);
+        if (auto script = get(bc, "script"))
+          for (auto& s : *script)
+            if (s["turn"].get<int>() == b.turn + 1 && !a0.empty()) { a0[0] = actionFromJson(s["action"]); break; }
+        auto a1 = chooseActions(b, 1, tier1);
+        b.runTurn(a0, a1);
+        for (int slot : b.pendingReplacements(0)) { auto bench = b.benchFor(0); if (!bench.empty()) b.replace(0, slot, bench[0]); }
+      }
+    } catch (const std::exception& e) {
+      error = std::string("exception: ") + e.what();
+    }
+
+    const json& ex = bc["expect"];
+    const json& log = ex["log"];
+    if (error.empty()) {
+      size_t n = std::max(log.size(), b.log.size());
+      for (size_t i = 0; i < n; ++i) {
+        std::string want = i < log.size() ? log[i].get<std::string>() : "<end>";
+        std::string got = i < b.log.size() ? b.log[i] : "<end>";
+        if (want != got) { error = "log line " + std::to_string(i + 1) + "\n    want: " + want + "\n    got:  " + got; break; }
+      }
+    }
+    if (error.empty()) {
+      nlohmann::json winner = b.winner ? nlohmann::json(*b.winner) : nlohmann::json(nullptr);
+      if (winner != plain(ex["winner"]) || b.ended != ex["ended"].get<bool>() || b.fled != ex["fled"].get<bool>() ||
+          (b.captured != nullptr) != ex["captured"].get<bool>() || b.turn != ex["turn"].get<int>())
+        error = "end state differs";
+    }
+    if (error.empty()) {
+      for (int s = 0; s < 2 && error.empty(); ++s) {
+        auto& party = s == 0 ? p0 : p1;
+        const json& want = ex[s == 0 ? "p0" : "p1"];
+        for (size_t i = 0; i < party.size(); ++i)
+          if (withoutUid(creatureToJson(party[i])) != withoutUid(want[i])) {
+            error = "final creature differs (side " + std::to_string(s) + " #" + std::to_string(i) + ")\n    got:    " +
+                    withoutUid(creatureToJson(party[i])).dump() + "\n    expect: " + withoutUid(want[i]).dump();
+            break;
+          }
+      }
+    }
+    if (!error.empty()) {
+      if (++failures <= maxReports)
+        std::cerr << "battle " << index << " (" << bc["dataset"].get<std::string>() << ", seed " << bc["seed"] << "): " << error << "\n";
+    } else battlesOk++;
+  }
+
+  std::cout << "creatures " << creaturesOk << "/" << cases["creatures"].size() << ", battles " << battlesOk << "/"
+            << cases["battles"].size() << "\n";
+  return failures == 0 ? 0 : 1;
+}

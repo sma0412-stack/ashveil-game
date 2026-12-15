@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "import-paste": "tsx tools/import-pokepaste.ts"
+    "import-paste": "tsx tools/import-pokepaste.ts",
+    "conformance:export": "tsx tools/export-conformance.mts",
+    "cpp:test": "cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build cpp/build && ctest --test-dir cpp/build --output-on-failure"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
