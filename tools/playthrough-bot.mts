@@ -287,6 +287,8 @@ step("Wellspring outer terminal", () => {
     if (!state.getSwitch("beat-drillers")) { report.push("  lost at the checkpoint, retrying"); if (state.d.position.map === "hearthfall") grind(0, null); }
   }
   if (!state.getSwitch("beat-drillers")) problems.push("could not get past the drillers checkpoint");
+  // heal before heading on, as a player would: the checkpoint fights leave the party hurt
+  if (state.d.party.some((c) => c.hp < calcStats(data, c).hp)) { goWarp("hearthfall"); talk("healer"); goWarp("wellspring-outer"); }
   walkTo(11, 1);
   goWarp("verdant-hollow");
 });

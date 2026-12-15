@@ -400,7 +400,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1,
           "def": 1,
@@ -456,7 +456,7 @@
     "pp": 20,
     "priority": 0,
     "target": "normal",
-    "critRate": 0,
+    "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
     "flags": [
@@ -527,10 +527,11 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": 1
-        }
+        },
+        "chance": 100
       }
     ],
     "flags": [
@@ -602,7 +603,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": -1,
           "spd": -1
@@ -824,7 +825,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": 1
         },
@@ -956,7 +957,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -1031,7 +1038,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 50
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -1199,8 +1212,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -1251,7 +1263,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "drain",
+        "percentOfDamage": 0.5
+      }
+    ],
     "flags": [
       "contact",
       "heal",
@@ -1301,7 +1318,16 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -1954,7 +1980,7 @@
     "type": "Fire",
     "category": "status",
     "power": 0,
-    "accuracy": 0,
+    "accuracy": null,
     "pp": 10,
     "priority": 4,
     "target": "self",
@@ -2091,7 +2117,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": 1
         },
@@ -2206,8 +2232,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -2233,11 +2258,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -2317,12 +2341,11 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": -1,
           "spd": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -3231,7 +3254,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": 2
         },
@@ -3655,12 +3678,11 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": -1,
           "spd": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -4348,15 +4370,7 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [
-      {
-        "type": "stat",
-        "target": "target",
-        "stats": {
-          "spa": 1
-        }
-      }
-    ],
+    "onHitEffects": [],
     "flags": [
       "charge",
       "metronome",
@@ -4971,7 +4985,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": 1
         },
@@ -5169,8 +5183,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -5313,7 +5326,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": 1
         },
@@ -5492,11 +5505,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -2
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -5617,7 +5629,7 @@
     "pp": 10,
     "priority": 0,
     "target": "normal",
-    "critRate": 0,
+    "critRate": 6,
     "multiHit": null,
     "onHitEffects": [],
     "flags": [
@@ -6680,11 +6692,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -6837,7 +6848,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -7539,11 +7559,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -7785,8 +7804,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -7937,7 +7955,7 @@
     "pp": 10,
     "priority": 0,
     "target": "normal",
-    "critRate": 0,
+    "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
     "flags": [
@@ -8283,11 +8301,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -2
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -8653,7 +8670,8 @@
         "target": "target",
         "stats": {
           "spd": -2
-        }
+        },
+        "chance": 100
       }
     ],
     "flags": [
@@ -8880,8 +8898,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -8956,7 +8973,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -1
         }
@@ -8980,7 +8997,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "tox",
+        "chance": 50
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -9000,7 +9023,17 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 20
+      },
+      {
+        "type": "drain",
+        "percentOfDamage": 0.5
+      }
+    ],
     "flags": [
       "defrost",
       "heal",
@@ -9194,7 +9227,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1
         },
@@ -9278,7 +9311,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1
         },
@@ -9691,7 +9724,13 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -9850,7 +9889,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1
+        },
+        "chance": 100
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -10337,11 +10385,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -2
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -10941,7 +10988,10 @@
     "priority": 0,
     "target": "normal",
     "critRate": 0,
-    "multiHit": null,
+    "multiHit": {
+      "hits": 10,
+      "perHitAccuracy": true
+    },
     "onHitEffects": [],
     "flags": [
       "contact",
@@ -11116,7 +11166,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1
         },
@@ -11397,11 +11447,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -2
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -11464,7 +11513,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1
+        },
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -11821,7 +11879,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": 1
         },
@@ -12675,8 +12733,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -12698,7 +12755,13 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 20
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -13315,7 +13378,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1,
           "def": 1,
@@ -14262,7 +14325,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": -2
         }
@@ -14428,7 +14491,16 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 30
+      }
+    ],
     "flags": [
       "mirror",
       "protect",
@@ -14523,7 +14595,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": 1
         },
@@ -15045,12 +15117,11 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": -1,
           "def": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -15387,12 +15458,14 @@
     "type": "Steel",
     "category": "special",
     "power": 50,
-    "accuracy": 0,
+    "accuracy": null,
     "pp": 10,
     "priority": 0,
     "target": "normal",
     "critRate": 0,
-    "multiHit": null,
+    "multiHit": {
+      "hits": 2
+    },
     "onHitEffects": [],
     "flags": [
       "metronome",
@@ -15561,7 +15634,7 @@
     "category": "status",
     "power": 0,
     "accuracy": null,
-    "pp": 10,
+    "pp": 15,
     "priority": 0,
     "target": "allySide",
     "critRate": 0,
@@ -15959,8 +16032,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -16223,10 +16295,11 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": 1
-        }
+        },
+        "chance": 100
       }
     ],
     "flags": [
@@ -16477,7 +16550,9 @@
     "priority": 0,
     "target": "normal",
     "critRate": 0,
-    "multiHit": null,
+    "multiHit": {
+      "hits": 3
+    },
     "onHitEffects": [],
     "flags": [
       "contact",
@@ -16551,7 +16626,9 @@
     "priority": 0,
     "target": "normal",
     "critRate": 0,
-    "multiHit": null,
+    "multiHit": {
+      "hits": 2
+    },
     "onHitEffects": [],
     "flags": [
       "mirror",
@@ -16690,13 +16767,12 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
+          "spe": -1,
           "def": -1,
-          "spd": -1,
-          "spe": -1
-        },
-        "chance": 100
+          "spd": -1
+        }
       }
     ],
     "flags": [
@@ -16801,7 +16877,10 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "contact",
+      "protect"
+    ],
     "description": "Inflicts regular damage with no additional effect."
   },
   {
@@ -17040,7 +17119,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfDamage": 0.33
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -17095,8 +17179,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -17224,7 +17307,13 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 20
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -17438,8 +17527,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [
@@ -17791,11 +17879,10 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "def": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -17821,7 +17908,7 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "atk": 1,
           "def": 1,
@@ -17949,8 +18036,19 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
-    "flags": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "protect"
+    ],
     "description": ""
   },
   {
@@ -17968,14 +18066,15 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spa": -2
-        },
-        "chance": 100
+        }
       }
     ],
-    "flags": [],
+    "flags": [
+      "protect"
+    ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
   },
   {
@@ -18000,7 +18099,10 @@
         "chance": 30
       }
     ],
-    "flags": [],
+    "flags": [
+      "bullet",
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
   },
   {
@@ -18016,7 +18118,9 @@
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
-    "flags": [],
+    "flags": [
+      "protect"
+    ],
     "description": "Fails if the target has no held item."
   },
   {
@@ -18041,7 +18145,9 @@
         "chance": 20
       }
     ],
-    "flags": [],
+    "flags": [
+      "protect"
+    ],
     "description": "Has a chance to lower the target’s Defense by one stage."
   },
   {
@@ -18059,13 +18165,17 @@
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "target",
+        "target": "self",
         "stats": {
           "spe": 1
-        }
+        },
+        "chance": 100
       }
     ],
-    "flags": [],
+    "flags": [
+      "contact",
+      "protect"
+    ],
     "description": ""
   }
 ]

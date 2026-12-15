@@ -104,6 +104,20 @@ describe("data integrity", () => {
     if (!existsSync(join(dir, "species.json"))) return;
     expect((await loadGameDataFromDir(dir)).validate()).toEqual([]);
   });
+  it("no damaging move in ./data raises the target's stats or gives a damaging move zero accuracy", () => {
+    // An import once put every damaging move's stat change on the target, so self-boosts helped the foe.
+    // Self-drops (lowering the user's own stats) can't be told apart from target drops by shape alone:
+    // tools/check-moves-vs-showdown.cjs compares those against a reference.
+    const f = join(__dirname, "..", "data", "moves.json");
+    if (!existsSync(f)) return;
+    const bad: string[] = [];
+    for (const m of JSON.parse(readFileSync(f, "utf8")) as { id: string; category: string; accuracy: number | null; onHitEffects: { type: string; target?: string; stats?: Record<string, number> }[] }[]) {
+      if (m.category === "status") continue;
+      if (m.accuracy === 0) bad.push(`${m.id}: accuracy 0`);
+      for (const e of m.onHitEffects) if (e.type === "stat" && e.target === "target" && Object.values(e.stats ?? {}).some((v) => v > 0)) bad.push(`${m.id}: raises the target's stats`);
+    }
+    expect(bad).toEqual([]);
+  });
   it("message placeholders in ./data are written {name}, never with spaces inside the braces", () => {
     const dir = join(__dirname, "..", "data");
     const bad: string[] = [];

@@ -27,6 +27,16 @@ Type rules from the flags:
 - Status moves ignore type immunity unless flagged `checkImmunity`. That flag is set on the moves Showdown marks with `ignoreImmunity: false`; in the current data, that's Thunder Wave.
 - Toxic and Poison Fang inflict bad poison.
 
+## Move data checked against Showdown
+
+`tools/check-moves-vs-showdown.cjs` compares `data/moves.json` with Pokemon Showdown's move data (installed separately; see the comment at the top of the script). The first run found a serious import error: every damaging move's stat change was applied to the target. So Overheat, Draco Meteor, Leaf Storm, Close Combat, Superpower, V-create, Hammer Arm and similar moves lowered the foe's stats instead of the user's, and Flame Charge, Power-Up Punch, Ancient Power, Charge Beam, Metal Claw and others raised the foe's stats. That also meant Defiant and Competitive triggered on the wrong side. 71 moves were corrected through `data/move_effects.json`, so a re-import can't undo it:
+   - Stat changes now go to the right creature. Self-drops (Close Combat and the rest) carry no chance, so Sheer Force no longer boosts them, as in the games.
+   - Newer moves that came in with no effect at all now have one: Population Bomb (10 hits, each checking accuracy), Triple Dive, Twin Beam and Tachyon Cutter (multi-hit), Bitter Blade and Matcha Gotcha (drain), Wave Crash (recoil), Axe Kick (confusion), Barb Barrage, Malignant Chain, Mortal Spin, Sandsear Storm and Wildbolt Storm (added statuses), Springtide Storm, Bleakwind Storm and Bitter Malice (target drops), Mystical Power and Psyshield Bash (self boosts), Headlong Rush (self-drop).
+   - Tachyon Cutter and Burning Bulwark had accuracy 0, meaning they could never hit; they now never miss. Flower Trick always crits; Aqua Cutter and Ivy Cudgel have a raised crit rate. Take Heart has 15 PP.
+   - Binding moves (Wrap, Fire Spin and the rest) no longer count their trapping as an added effect, so Sheer Force and Shield Dust don't affect it.
+   - Missing "protect" flags were added to Draco Meteor, Vice Grip, Mud Bomb, Poltergeist, Shadow Bone, Trailblaze and Bitter Malice, so Protect now blocks them.
+   Differences that remain on purpose, because Showdown runs these moves in code our data only approximates: Syrup Bomb lowers Speed once instead of for three turns; Salt Cure, Sparkling Aria and Psychic Noise's Heal Block do nothing extra; Diamond Storm's 50% Defense boost counts as an added effect (Sheer Force removes it; in Showdown it doesn't); Beat Up stays at a fixed 6 hits. A data test now rejects any damaging move that raises the target's stats or has accuracy 0. Self-drops can't be caught by a shape test, so rerun the comparison script after any re-import.
+
 ## Still missing
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.
