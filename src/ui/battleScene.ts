@@ -69,6 +69,8 @@ export class BattleScene {
   /** Lines written by the engine and not yet shown. main.ts moves them into its message queue. */
   incoming: Line[] = [];
   private shown: Snap;
+  /** Creatures already announced; the engine places everyone first and announces them one line at a time. */
+  private revealed = new Set<string>();
   private hp = new Map<string, number>();
   private anims: Anim[] = [];
   private textStart = 0;
@@ -131,8 +133,16 @@ export class BattleScene {
       this.hpTarget.set(v.uid, n && n.uid === v.uid ? n.hp : v.hp);
       const p = prev.slots[side]?.[slot];
       if (!this.hp.has(v.uid) || !p || p.uid !== v.uid) this.hp.set(v.uid, v.hp);
-      if ((!p || p.uid !== v.uid || p.fainted) && !v.fainted && line) this.anims.push({ kind: "sendOut", t0: now, dur: 0.45, side, slot });
       if (p && p.uid === v.uid && !p.fainted && v.fainted) this.anims.push({ kind: "faint", t0: now, dur: 0.55, side, slot });
+    }));
+    // an entry line reveals the creature it names; any other line reveals whoever is already out
+    const entry = line && /^(?:A wild (.+) appeared!|.+ sent out (.+)!|Go! (.+)!)$/.exec(line.text);
+    const entryName = entry ? entry[1] ?? entry[2] ?? entry[3] : null;
+    ident.slots.forEach((row, side) => row.forEach((v, slot) => {
+      if (!v || v.fainted || this.revealed.has(v.uid)) return;
+      if (entryName !== null && v.name !== entryName) return;
+      this.revealed.add(v.uid);
+      if (line) this.anims.push({ kind: "sendOut", t0: now, dur: 0.45, side, slot });
     }));
     this.lineText = line?.text ?? "";
     this.textStart = now;
@@ -222,7 +232,7 @@ export class BattleScene {
     }
     // creatures, far side first
     const boxes: (Box | null)[][] = [[], []];
-    for (const side of [1, 0]) this.shown.slots[side].forEach((v, slot) => { boxes[side][slot] = v ? this.drawCreature(v, side, slot, counts[side], now) : null; });
+    for (const side of [1, 0]) this.shown.slots[side].forEach((v, slot) => { boxes[side][slot] = v && this.revealed.has(v.uid) ? this.drawCreature(v, side, slot, counts[side], now) : null; });
     this.drawWeather(now);
     for (const a of this.anims) if (a.kind === "move" && now >= a.t0) this.drawMoveFx(a, now, counts);
     for (const a of this.anims) if ((a.kind === "stat" || a.kind === "heal") && now >= a.t0) this.drawAuraFx(a, now, counts);
@@ -373,11 +383,11 @@ export class BattleScene {
           }
         } else {
           // a stream of type particles along a slight arc
-          for (let i = 0; i < 9; i++) {
-            const q = clamp01(k - i * 0.07);
+          for (let i = 0; i < 14; i++) {
+            const q = clamp01(k - i * 0.05);
             if (q <= 0) continue;
-            const x = from.x + (to.x - from.x) * q, y = from.y + (to.y - from.y) * q - Math.sin(q * Math.PI) * 18 + Math.sin(now * 20 + i) * 3;
-            c.globalAlpha = 1 - i * 0.08; particle(type, x, y, 6 - i * 0.4, now + i, col);
+            const x = from.x + (to.x - from.x) * q, y = from.y + (to.y - from.y) * q - Math.sin(q * Math.PI) * 18 + Math.sin(now * 20 + i) * 4;
+            c.globalAlpha = 1 - i * 0.06; particle(type, x, y, 9 - i * 0.5, now + i, col);
           }
         }
       }
@@ -394,7 +404,7 @@ export class BattleScene {
       }
       for (let i = 0; i < 10; i++) {
         const ang = hash(i + 11) * Math.PI * 2, r = ease.outCubic(k) * (to.size * 0.45) * (0.5 + hash(i + 2) * 0.6);
-        particle(type, to.x + Math.cos(ang) * r, to.y + Math.sin(ang) * r - (type === "Fire" ? k * 10 : 0), 5 * (1 - k * 0.5), now + i, col);
+        particle(type, to.x + Math.cos(ang) * r, to.y + Math.sin(ang) * r - (type === "Fire" ? k * 10 : 0), 7 * (1 - k * 0.5), now + i, col);
       }
       if (a.category === "physical" && a.contact) { // a slash across the target
         c.globalAlpha = 1 - k; c.strokeStyle = "#fff"; c.lineWidth = 3;
@@ -461,8 +471,9 @@ export class BattleScene {
   private drawHud() {
     const s = this.shown;
     const foes = s.slots[1], mine = s.slots[0];
-    foes.forEach((v, i) => { if (v && !v.fainted) this.drawInfoBox(v, 10, foes.length > 1 ? 8 + i * 46 : 18, false); });
-    mine.forEach((v, i) => { if (v && !v.fainted) this.drawInfoBox(v, 270, mine.length > 1 ? 150 + i * 46 : 176, true, mine.length > 1); });
+    const out = (v: SlotView | null): v is SlotView => !!v && !v.fainted && this.revealed.has(v.uid);
+    foes.forEach((v, i) => { if (out(v)) this.drawInfoBox(v, 10, foes.length > 1 ? 8 + i * 46 : 18, false); });
+    mine.forEach((v, i) => { if (out(v)) this.drawInfoBox(v, 270, mine.length > 1 ? 150 + i * 46 : 176, true, mine.length > 1); });
     if (!this.opts.wild) drawBalls(s.balls[1], 18, foes.length > 1 ? 102 : 70, false);
     drawBalls(s.balls[0], 462, mine.length > 1 ? 145 : 170, true);
   }
