@@ -19,7 +19,8 @@ export interface GameStateData {
   box: Creature[];
   bag: Record<Id, number>;
   money: number;
-  position: { map: Id; x: number; y: number; facing: Facing };
+  /** `heading` is the exact facing angle in radians (0 = right); `facing` is its nearest of 4 directions. */
+  position: { map: Id; x: number; y: number; facing: Facing; heading?: number };
   /** Where the player recovers after losing: the last place their team was healed. Missing = start. */
   respawn?: { map: Id; x: number; y: number };
   playTimeSec: number;

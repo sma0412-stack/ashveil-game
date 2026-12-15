@@ -39,6 +39,15 @@ export const REACH = 1.1;
 export const CORNER_SLACK = 0.4;
 
 const FACING_VEC: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** Seconds for speed to close ~63% of the gap to the target when starting and when stopping. */
+export const ACCEL_TIME = 0.06;
+export const DECEL_TIME = 0.05;
+/** Distance along the leader's path between each party member walking behind. */
+export const FOLLOW_GAP = 0.85;
+/** How many party members walk behind the leader. */
+export const MAX_FOLLOWERS = 3;
+/** Nearest of 8 compass directions to an angle (0 = right, clockwise in screen space). */
+export const octant = (heading: number) => ((Math.round(heading / (Math.PI / 4)) % 8) + 8) % 8;
 const EPS = 1e-6;
 
 export class Overworld {
@@ -51,9 +60,56 @@ export class Overworld {
   /** "run" triggers that already fired during the current stay inside them. */
   private ranIn = new Set<string>();
 
+  /** Current velocity in tiles per second (eases toward the input, not saved). */
+  vel = { x: 0, y: 0 };
+  /** Recent leader positions, newest first; party members walk along it. */
+  private trail: { x: number; y: number }[] = [];
+
   constructor(public data: GameData, public state: GameState, public rng: Rng) {
     state.bind(data);
     this.initPuzzles(this.map);
+    this.resetTrail();
+  }
+
+  /** Direction the player faces, in radians (0 = right, PI/2 = down). */
+  get heading(): number {
+    const pos = this.state.d.position;
+    if (pos.heading !== undefined) return pos.heading;
+    const [fx, fy] = FACING_VEC[pos.facing];
+    return Math.atan2(fy, fx);
+  }
+
+  private resetTrail() {
+    const pos = this.state.d.position;
+    this.trail = [{ x: pos.x, y: pos.y }];
+    this.vel = { x: 0, y: 0 };
+  }
+
+  /** Positions of the party members walking behind the leader, nearest first. */
+  followers(count = MAX_FOLLOWERS): { x: number; y: number; heading: number }[] {
+    const out: { x: number; y: number; heading: number }[] = [];
+    let walked = 0, i = 0;
+    for (let n = 1; n <= count; n++) {
+      const want = n * FOLLOW_GAP;
+      while (i < this.trail.length - 1 && walked + this.seg(i) < want) { walked += this.seg(i); i++; }
+      const a = this.trail[i], b = this.trail[i + 1];
+      if (!b) { out.push({ x: a.x, y: a.y, heading: out.at(-1)?.heading ?? this.heading }); continue; }
+      const t = Math.min(1, (want - walked) / (this.seg(i) || 1));
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, heading: Math.atan2(a.y - b.y, a.x - b.x) });
+    }
+    return out;
+  }
+  private seg(i: number) { const a = this.trail[i], b = this.trail[i + 1]; return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; }
+  private recordTrail() {
+    const pos = this.state.d.position, head = this.trail[0];
+    if (head && Math.hypot(pos.x - head.x, pos.y - head.y) < 0.05) return;
+    this.trail.unshift({ x: pos.x, y: pos.y });
+    // keep just enough path for the last follower
+    let len = 0;
+    for (let i = 0; i < this.trail.length - 1; i++) {
+      len += this.seg(i);
+      if (len > FOLLOW_GAP * (MAX_FOLLOWERS + 1)) { this.trail.length = i + 2; break; }
+    }
   }
 
   get map(): MapDef { return this.data.getMap(this.state.d.position.map); }
@@ -97,25 +153,49 @@ export class Overworld {
    * normalised). Walls are resolved per axis, so the player slides along them.
    * Returns at most one event (warp, encounter or fast-travel unlock).
    */
+  /**
+   * Advances movement by `dt` seconds. `ix`/`iy` is the input direction: keys give -1/0/1 per axis,
+   * an analog stick gives any vector up to length 1, and a part-tilted stick walks slower.
+   * Speed eases toward the target over ACCEL_TIME/DECEL_TIME; the player turns to face the input at once.
+   */
   update(dt: number, ix: number, iy: number, running = false): MoveEvent | null {
     const pos = this.state.d.position;
-    const len = Math.hypot(ix, iy);
-    if (len < EPS) return null;
-    const nx = ix / len, ny = iy / len;
-    pos.facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "right" : "left") : ny > 0 ? "down" : "up";
-    const dist = (running ? RUN_SPEED : WALK_SPEED) * Math.min(dt, 0.1);
+    dt = Math.min(dt, 0.1);
+    let len = Math.hypot(ix, iy);
+    if (len > 1) { ix /= len; iy /= len; len = 1; }
+    if (len >= EPS) {
+      pos.heading = Math.atan2(iy, ix);
+      pos.facing = Math.abs(ix) > Math.abs(iy) ? (ix > 0 ? "right" : "left") : iy > 0 ? "down" : "up";
+    }
+    const top = running ? RUN_SPEED : WALK_SPEED;
+    const tx = ix * top, ty = iy * top;
+    const k = 1 - Math.exp(-dt / (len >= EPS ? ACCEL_TIME : DECEL_TIME));
+    this.vel.x += (tx - this.vel.x) * k;
+    this.vel.y += (ty - this.vel.y) * k;
+    if (len < EPS && Math.hypot(this.vel.x, this.vel.y) < 0.05) { this.vel = { x: 0, y: 0 }; return null; }
+
+    const dx = this.vel.x * dt, dy = this.vel.y * dt;
     const sx = pos.x, sy = pos.y;
     // sub-steps keep fast movement from skipping through thin walls
-    const steps = Math.max(1, Math.ceil(dist / 0.25));
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.25));
     for (let i = 0; i < steps; i++) {
       const sx0 = pos.x, sy0 = pos.y;
-      pos.x += this.allowed(pos.x, pos.y, (nx * dist) / steps, 0);
-      pos.y += this.allowed(pos.x, pos.y, 0, (ny * dist) / steps);
+      const mx = this.allowed(pos.x, pos.y, dx / steps, 0);
+      pos.x += mx;
+      const my = this.allowed(pos.x, pos.y, 0, dy / steps);
+      pos.y += my;
+      // stop pushing into walls so speed doesn't build up against them
+      if (Math.abs(mx) < Math.abs(dx / steps) - 1e-9) this.vel.x = 0;
+      if (Math.abs(my) < Math.abs(dy / steps) - 1e-9) this.vel.y = 0;
       // straight-line input that clips a corner: slide sideways around it
-      if (pos.x === sx0 && pos.y === sy0) this.cornerNudge(nx, ny, dist / steps);
+      if (pos.x === sx0 && pos.y === sy0 && len >= EPS) {
+        const ax = Math.abs(ix) < 0.2 ? 0 : Math.sign(ix), ay = Math.abs(iy) < 0.2 ? 0 : Math.sign(iy);
+        this.cornerNudge(ax, ay, (top * len * dt) / steps);
+      }
     }
     const moved = Math.hypot(pos.x - sx, pos.y - sy);
     if (moved < EPS) return null;
+    this.recordTrail();
     return this.afterMove(moved, running);
   }
 
@@ -214,6 +294,7 @@ export class Overworld {
     pos.map = map; pos.x = tx + 0.5; pos.y = ty + 0.5;
     this.warpArmed = false;
     this.grassDistance = 0;
+    this.resetTrail();
     this.initPuzzles(this.map);
     // arriving inside a zone doesn't count as entering it
     this.insideTriggers = new Set(this.triggersAt(tx, ty).map((t) => t.id));
@@ -236,7 +317,7 @@ export class Overworld {
   /** The NPC the player would talk to: the closest one within reach in front of them. */
   facingNpc(): NpcDef | null {
     const pos = this.state.d.position;
-    const [fx, fy] = FACING_VEC[pos.facing];
+    const fx = Math.cos(this.heading), fy = Math.sin(this.heading);
     let best: NpcDef | null = null, bestD = Infinity;
     for (const n of this.visibleNpcs()) {
       const dx = n.x + 0.5 - pos.x, dy = n.y + 0.5 - pos.y;

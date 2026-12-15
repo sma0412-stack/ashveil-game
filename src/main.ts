@@ -4,7 +4,7 @@ import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SideId } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
 import { GameState } from "./overworld/gameState";
-import { Overworld } from "./overworld/overworld";
+import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache, idColor } from "./render/sprites";
@@ -129,16 +129,47 @@ function onKey(k: string) {
   }
 }
 
+// Gamepad (standard mapping): left stick or d-pad moves, A = confirm, B = back and hold to run,
+// Start = menu. Buttons are turned into the same key presses the keyboard sends.
+const PAD_KEYS: Record<number, string> = { 0: "z", 1: "x", 9: "m", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
+const padDown = new Set<number>();
+const STICK_DEAD_ZONE = 0.2;
+let pad = { x: 0, y: 0, run: false };
+function pollGamepad() {
+  const gp = navigator.getGamepads?.().find((g) => g && g.connected);
+  pad = { x: 0, y: 0, run: false };
+  if (!gp) { padDown.clear(); return; }
+  for (const [i, key] of Object.entries(PAD_KEYS)) {
+    const on = !!gp.buttons[+i]?.pressed;
+    if (on && !padDown.has(+i)) { padDown.add(+i); onKey(key); }
+    else if (!on) padDown.delete(+i);
+  }
+  // radial dead zone, rescaled so a light push still starts slowly from zero
+  const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0, mag = Math.hypot(ax, ay);
+  if (mag > STICK_DEAD_ZONE) {
+    const scaled = Math.min(1, (mag - STICK_DEAD_ZONE) / (1 - STICK_DEAD_ZONE));
+    pad.x = (ax / mag) * scaled; pad.y = (ay / mag) * scaled;
+  }
+  if (gp.buttons[12]?.pressed) pad.y -= 1;
+  if (gp.buttons[13]?.pressed) pad.y += 1;
+  if (gp.buttons[14]?.pressed) pad.x -= 1;
+  if (gp.buttons[15]?.pressed) pad.x += 1;
+  pad.run = !!gp.buttons[1]?.pressed;
+}
+
+let frameDt = 0;
 function update(now: number) {
   const dt = lastFrame ? (now - lastFrame) / 1000 : 0;
   lastFrame = now;
-  if (mode.kind !== "overworld" || dt <= 0) return;
+  frameDt = dt;
+  pollGamepad();
+  if (mode.kind !== "overworld" || dt <= 0) { if (ow) ow.vel = { x: 0, y: 0 }; return; }
   let ix = 0, iy = 0;
   for (const [key, [dx, dy]] of Object.entries(AXIS)) if (held.has(key)) { ix += dx; iy += dy; }
-  ix = Math.sign(ix); iy = Math.sign(iy);
-  if (!ix && !iy) return;
+  ix = Math.sign(ix) + pad.x; iy = Math.sign(iy) + pad.y;
   state.d.playTimeSec += dt;
-  const r = ow.update(dt, ix, iy, held.has("Shift"));
+  const r = ow.update(dt, ix, iy, held.has("Shift") || pad.run);
+  if (r) ow.vel = r.kind === "warped" || r.kind === "fastTravelUnlocked" ? ow.vel : { x: 0, y: 0 };
   if (r?.kind === "encounter") startWildBattle(r.wild);
   if (r?.kind === "warped") say(ow.map.name);
   if (r?.kind === "fastTravelUnlocked") say("Fast travel point unlocked!");
@@ -447,12 +478,39 @@ function wrap(s: string, max = 62): string[] {
   return out;
 }
 
+// Camera: trails the player smoothly and looks a little ahead of where they are walking.
+const CAMERA_FOLLOW_RATE = 6;   // higher = tighter follow
+const CAMERA_LOOK_AHEAD = 0.25; // seconds of current velocity to lead by
+let cam: { x: number; y: number; map: string } | null = null;
+let walkClock = 0;
+
+function cameraTarget(px: number, py: number, mw: number, mh: number) {
+  const clamp = (v: number, size: number, view: number) => (size <= view ? (size - view) / 2 : Math.max(0, Math.min(v - view / 2, size - view)));
+  return { x: clamp(px, mw, W), y: clamp(py, mh, H) };
+}
+
+/** A standing figure: shadow, body, a nose dot showing which of 8 directions it faces. */
+function drawFigure(x: number, y: number, w: number, h: number, color: string, heading: number, bob: number, label?: string) {
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.beginPath(); ctx.ellipse(x, y + h / 2 - 1, w * 0.55, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = color; ctx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2 - bob), w, h);
+  const a = octant(heading) * (Math.PI / 4);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(Math.round(x - 3 + Math.cos(a) * (w / 2 - 4)), Math.round(y - 3 - bob + Math.sin(a) * (h / 2 - 5)), 6, 6);
+  if (label) text(label, x, y - h / 2 - bob - 3, "#fff", 10, "center");
+}
+
 function drawOverworld() {
   const map = ow.map, pos = state.d.position;
   const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
-  // follow the player; centre maps smaller than the screen
-  const camX = Math.round(mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(pos.x * T - W / 2, mw - W)));
-  const camY = Math.round(mh <= H ? (mh - H) / 2 : Math.max(0, Math.min(pos.y * T - H / 2, mh - H)));
+  const lead = { x: (pos.x + ow.vel.x * CAMERA_LOOK_AHEAD) * T, y: (pos.y + ow.vel.y * CAMERA_LOOK_AHEAD) * T };
+  const want = cameraTarget(lead.x, lead.y, mw, mh);
+  if (!cam || cam.map !== map.id) cam = { ...want, map: map.id }; // new map: cut, don't pan
+  else {
+    const k = 1 - Math.exp(-Math.min(frameDt, 0.1) * CAMERA_FOLLOW_RATE);
+    cam.x += (want.x - cam.x) * k; cam.y += (want.y - cam.y) * k;
+  }
+  const camX = Math.round(cam.x), camY = Math.round(cam.y);
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   map.tiles.forEach((row, y) => [...row].forEach((ch, x) => {
     const t = map.legend[ch];
@@ -462,16 +520,28 @@ function drawOverworld() {
   }));
   if (map.fastTravelNode) { const f = map.fastTravelNode; text("✦", f.x * T - camX + T / 2, f.y * T - camY + 22, "#7a5a00", 18, "center"); }
   for (const w of map.warps) { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(w.x * T - camX + 4, w.y * T - camY + 4, (w.w ?? 1) * T - 8, (w.h ?? 1) * T - 8); }
+
+  // everything that stands on the map, drawn back to front so nearer figures overlap farther ones
+  const speed = Math.hypot(ow.vel.x, ow.vel.y);
+  if (speed > 0.2) walkClock += Math.min(frameDt, 0.1) * (4 + speed * 2);
+  const bob = speed > 0.2 ? Math.abs(Math.sin(walkClock)) * 2 : 0;
+  const figures: { y: number; draw: () => void }[] = [];
   for (const n of ow.visibleNpcs()) {
-    ctx.fillStyle = idColor(n.id); ctx.fillRect(n.x * T - camX + 4, n.y * T - camY + 2, T - 8, T - 4);
-    text(n.name[0], n.x * T - camX + T / 2, n.y * T - camY + 21, "#fff", 14, "center");
+    const cx = (n.x + 0.5) * T - camX, cy = (n.y + 0.5) * T - camY;
+    figures.push({ y: n.y + 0.5, draw: () => drawFigure(cx, cy, T - 8, T - 4, idColor(n.id), Math.PI / 2, 0, n.name[0]) });
   }
-  const px = Math.round(pos.x * T - camX), py = Math.round(pos.y * T - camY); // player centre
-  ctx.fillStyle = "#d33"; ctx.fillRect(px - 11, py - 13, 22, 26);
-  const f = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[pos.facing];
-  ctx.fillStyle = "#fff"; ctx.fillRect(px - 3 + f[0] * 8, py - 3 + f[1] * 8, 6, 6);
+  const walkers = state.d.party.filter((c) => c.hp > 0).slice(0, MAX_FOLLOWERS);
+  ow.followers(walkers.length).forEach((f, i) => {
+    const c = walkers[i];
+    const cx = f.x * T - camX, cy = f.y * T - camY;
+    figures.push({ y: f.y - 0.001 * (i + 1), draw: () => drawFigure(cx, cy, 18, 18, idColor(c.speciesId), f.heading, bob, (displayName(data, c).split(" ").at(-1) ?? "?")[0]) });
+  });
+  const px = pos.x * T - camX, py = pos.y * T - camY;
+  figures.push({ y: pos.y, draw: () => drawFigure(px, py, 22, 26, "#d33", ow.heading, bob) });
+  figures.sort((a, b) => a.y - b.y).forEach((f) => f.draw());
+
   ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, 18);
-  text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk  [Shift] run  [M] menu`, 6, 13, "#fff", 11);
+  text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk [Shift] run [M] menu`, 6, 13, "#fff", 11);
 }
 
 function drawHpBar(c: BattleCreature, x: number, y: number, w: number) {

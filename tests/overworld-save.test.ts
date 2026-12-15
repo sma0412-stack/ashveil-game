@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GameState } from "../src/overworld/gameState";
 import { deserializeSave, serializeSave, SaveError } from "../src/overworld/save";
 import { runScript, type ScriptRequest } from "../src/overworld/script";
-import { NPC_HALF, Overworld, PLAYER_HALF, RUN_SPEED, WALK_SPEED } from "../src/overworld/overworld";
+import { FOLLOW_GAP, NPC_HALF, Overworld, PLAYER_HALF, RUN_SPEED, WALK_SPEED, octant } from "../src/overworld/overworld";
 import { ScriptedRng } from "../src/core/rng";
 import { expForLevel, gainExp } from "../src/core/creature";
 import { fixtureData, mon } from "./helpers";
@@ -121,15 +121,28 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
     return null;
   };
 
-  it("moves continuously at walk and run speed", () => {
+  /** Runs `secs` of movement in 1/60 s frames. */
+  const walk = (ow: Overworld, secs: number, ix: number, iy: number, run = false) => {
+    for (let t = 0; t < secs - 1e-9; t += 1 / 60) ow.update(1 / 60, ix, iy, run);
+  };
+
+  it("moves continuously, easing up to walk speed and then run speed", () => {
     const s = GameState.fresh(data);
     const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
-    ow.warpTo("town-1", 2, 5);
-    ow.update(0.1, 1, 0);
-    expect(s.d.position.x).toBeCloseTo(2.5 + WALK_SPEED * 0.1, 5);
+    ow.warpTo("town-1", 1, 8);
+    ow.update(1 / 60, 1, 0);
+    // the first frame is slower than full speed: speed eases in
+    expect(s.d.position.x - 1.5).toBeLessThan(WALK_SPEED / 60);
+    expect(s.d.position.x - 1.5).toBeGreaterThan(0);
     expect(s.d.position.facing).toBe("right");
-    ow.update(0.1, 1, 0, true);
-    expect(s.d.position.x).toBeCloseTo(2.5 + (WALK_SPEED + RUN_SPEED) * 0.1, 5);
+    walk(ow, 0.4, 1, 0);
+    let x = s.d.position.x;
+    walk(ow, 0.1, 1, 0);
+    expect(s.d.position.x - x).toBeCloseTo(WALK_SPEED * 0.1, 2);
+    walk(ow, 0.4, 1, 0, true);
+    x = s.d.position.x;
+    walk(ow, 0.1, 1, 0, true);
+    expect(s.d.position.x - x).toBeCloseTo(RUN_SPEED * 0.1, 2);
     // positions are not snapped to tiles
     expect(s.d.position.x % 0.5).not.toBe(0);
   });
@@ -137,9 +150,52 @@ describe("overworld free movement, warps, encounters, puzzles, fast travel", asy
   it("diagonal input is normalised so it is not faster than straight movement", () => {
     const s = GameState.fresh(data);
     const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 2, 4);
+    walk(ow, 0.3, 1, 1);
+    const { x, y } = s.d.position;
+    walk(ow, 0.1, 1, 1);
+    expect(Math.hypot(s.d.position.x - x, s.d.position.y - y)).toBeCloseTo(WALK_SPEED * 0.1, 2);
+  });
+
+  it("a part-tilted stick walks proportionally slower and faces the exact stick angle", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 1, 8);
+    walk(ow, 0.4, 0.5, 0);
+    const x = s.d.position.x;
+    walk(ow, 0.1, 0.5, 0);
+    expect(s.d.position.x - x).toBeCloseTo(WALK_SPEED * 0.05, 2);
+    ow.update(1 / 60, 0.3, 0.3);
+    expect(ow.heading).toBeCloseTo(Math.PI / 4, 5);
+    expect(octant(ow.heading)).toBe(1); // down-right
+  });
+
+  it("releasing the input slides to a stop within a short distance", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 1, 8);
+    walk(ow, 0.5, 1, 0);
+    const x = s.d.position.x;
+    walk(ow, 0.5, 0, 0);
+    expect(s.d.position.x - x).toBeGreaterThan(0);
+    expect(s.d.position.x - x).toBeLessThan(0.4);
+    expect(ow.vel).toEqual({ x: 0, y: 0 });
+  });
+
+  it("party members walk the leader's path at a fixed gap and reset on warping", () => {
+    const s = GameState.fresh(data);
+    const ow = new Overworld(data, s, new ScriptedRng([], 0.99));
+    ow.warpTo("town-1", 1, 8);
+    walk(ow, 1, 1, 0);       // right along row 8
+    walk(ow, 0.5, 0, -1);    // then up
+    const p = s.d.position;
+    const [f1, f2, f3] = ow.followers();
+    // the first follower is FOLLOW_GAP behind along the path, which turned a corner
+    expect(f1.x).toBeCloseTo(p.x, 1);
+    expect(f1.y - p.y).toBeCloseTo(FOLLOW_GAP, 1);
+    expect(f3.x).toBeLessThan(f2.x + 1e-6);
     ow.warpTo("town-1", 5, 5);
-    ow.update(0.1, 1, 1);
-    expect(Math.hypot(s.d.position.x - 5.5, s.d.position.y - 5.5)).toBeCloseTo(WALK_SPEED * 0.1, 5);
+    expect(ow.followers().every((f) => f.x === 5.5 && f.y === 5.5)).toBe(true);
   });
 
   it("walls block and the player slides along them", () => {
