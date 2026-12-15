@@ -30,10 +30,10 @@ it; right-click (two-finger click on a touchpad) goes back; the scroll wheel mov
 On the field, hold the pointer down to walk toward it (far away runs), and tap close to yourself to
 turn that way and talk or interact.
 
-The game starts in a two-screen layout like the dual-screen handhelds: the scene on top, a touch
-panel below with the area map, your party, big battle buttons (Fight, Bag, Party, Run, the four
-moves) and a d-pad with A and B for every other screen. F2, or "Screens" in the pause menu,
-switches between two screens and one; the choice is remembered.
+The game starts on one screen, played with the keyboard or a gamepad. Menu > Settings has two
+switches, both remembered: "Screens" (or F2) adds a second screen below like the dual-screen
+handhelds, with the area map, your party, big battle buttons and a d-pad; "Mouse & touch" turns on
+clicking, tapping and walking with the pointer (described above). Both are off by default.
 
 Saves are kept by the app itself (one slot, from the menu). They survive closing the app and updating it.
 

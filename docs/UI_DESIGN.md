@@ -151,6 +151,9 @@ Dialog uses the battle message box style with a yellow speaker tag, types out at
 
 ## Pointer input and the two-screen layout
 
+Both are options, off by default (Menu > Settings; stored in localStorage as `ashveil.pointer` and
+`ashveil.layout`). With the pointer off, the canvas ignores clicks, taps and the wheel entirely.
+
 Every clickable thing registers a hit region while it is drawn (`src/ui/pointer.ts`); the regions
 of the last finished frame answer the mouse. Hover moves the keyboard cursor, a click moves it and
 presses A, so the two never disagree. Right-click is Back, the wheel sends Up and Down.

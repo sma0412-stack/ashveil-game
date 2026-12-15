@@ -30,8 +30,11 @@ const sprites = new SpriteCache();
 
 // ------------------------------------------------------------------ screen layout
 // "dual": the scene on a top screen and a touch panel below it, as on dual-screen handhelds.
-// "single": the scene alone. F2 or the pause menu switches; the choice is remembered.
-let dual = localStorage.getItem("ashveil.layout") !== "single";
+// "single" (the default): the scene alone. F2 or Menu > Settings switches; the choice is remembered.
+let dual = localStorage.getItem("ashveil.layout") === "dual";
+// Mouse and touch input is off unless turned on in Menu > Settings; the game is played on keys.
+let pointerOn = localStorage.getItem("ashveil.pointer") === "on";
+function setPointer(on: boolean) { pointerOn = on; localStorage.setItem("ashveil.pointer", on ? "on" : "off"); pointerWalk = null; }
 const totalH = () => (dual ? H * 2 + HINGE : H);
 function applyLayout() {
   canvas.width = W * SCALE; canvas.height = totalH() * SCALE;
@@ -174,6 +177,7 @@ const toLogical = (e: { clientX: number; clientY: number }) => {
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
   canvas.focus();
+  if (!pointerOn) return;
   const p = toLogical(e);
   if (e.button === 2) { onKey("x"); return; }
   if (e.button !== 0) return;
@@ -187,6 +191,7 @@ canvas.addEventListener("pointerdown", (e) => {
   } else if ((mode.kind === "dialog" && mode.req?.kind !== "choice") || (mode.kind === "battle" && mode.phase === "log" && !mode.learn)) onKey("z");
 });
 canvas.addEventListener("pointermove", (e) => {
+  if (!pointerOn) return;
   const p = toLogical(e);
   if (pointerWalk && e.pointerId === pointerWalk.id) {
     pointerWalk.x = p.x; pointerWalk.y = p.y;
@@ -207,6 +212,7 @@ canvas.addEventListener("pointerup", endWalk);
 canvas.addEventListener("pointercancel", (e) => { if (pointerWalk?.id === e.pointerId) pointerWalk = null; });
 let wheelAcc = 0;
 canvas.addEventListener("wheel", (e) => {
+  if (!pointerOn) return;
   e.preventDefault();
   wheelAcc += e.deltaY;
   while (Math.abs(wheelAcc) >= 40) { onKey(wheelAcc > 0 ? "ArrowDown" : "ArrowUp"); wheelAcc -= Math.sign(wheelAcc) * 40; }
@@ -388,11 +394,18 @@ function openPauseMenu() {
         ];
         mode = { kind: "menu", title: "State", cursor: 0, back: openPauseMenu, items: lines.map((l) => ({ label: l, run: () => {} })) };
       } },
-      { label: dual ? "Screens: two (F2)" : "Screens: one (F2)", run: () => { setLayout(!dual); openPauseMenu(); (mode as MenuMode).cursor = 7; } },
+      { label: "Settings", run: openSettings },
       { label: "Debug", run: openDebugMenu },
       { label: "Close", run: () => (mode = { kind: "overworld" }) },
     ],
   };
+}
+function openSettings(cursor = 0) {
+  mode = { kind: "menu", title: "Settings", cursor, back: openPauseMenu, items: [
+    { label: dual ? "Screens: two, handheld style (F2)" : "Screens: one (F2)", run: () => { setLayout(!dual); openSettings(0); } },
+    { label: pointerOn ? "Mouse & touch: on" : "Mouse & touch: off", run: () => { setPointer(!pointerOn); openSettings(1); } },
+    { label: "Back", run: openPauseMenu },
+  ] };
 }
 function openDebugMenu() {
   openDebug({
@@ -1125,7 +1138,7 @@ function drawTitle(m: { cursor: number }) {
     if (i === m.cursor) cursorArrow(W / 2 - 54, y - 4, PAL.accent);
     outlined(s, W / 2 - 40, y, i === m.cursor ? "#fff" : PAL.textDim, 14, "left", i === m.cursor ? "bold" : "normal");
   });
-  outlined("Arrows / WASD or mouse · Z confirm · X back · M menu · F2 screens", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
+  outlined("Arrows / WASD move · Z confirm · X back · M menu", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
 }
 
 function loop(now: number) {
