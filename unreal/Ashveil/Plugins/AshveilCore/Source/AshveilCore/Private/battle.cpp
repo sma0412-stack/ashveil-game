@@ -77,6 +77,7 @@ void BattleCreature::resetOnSwitchOut() {
   encoreMove.reset();
   moveActions = 0;
   locked.reset();
+  consecutiveUses = 0;
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -261,6 +262,10 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
 
   double fin = 1;
   if (truthy(get(held, "damageMultiplier"))) fin *= num(get(held, "damageMultiplier"), 1);
+  if (truthy(get(held, "superEffectiveMultiplier")) && eff > 1) fin *= num(get(held, "superEffectiveMultiplier"), 1);
+  if (const json* cb = get(held, "consecutiveBoost")) if (user.lastMoveId && *user.lastMoveId == move.id)
+    fin *= std::min(num(get(cb, "max"), 1), 1 + num(get(cb, "step"), 0) * user.consecutiveUses);
+  if (resistBerryApplies(target, ctx.moveType, eff)) fin *= 0.5;
   const json* dm = get(get(user.hooks(), "onModifyDamage"), "damageMultiplier");
   if (truthy(dm)) fin *= dm->get<double>();
   HitInfo hit{eff, ctx.crit};
@@ -647,13 +652,24 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   const json* si = get(c.hooks(), "onSwitchIn");
   if (!si) return;
   auto turns = optInt(get(si, "turns"));
-  if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns);
+  if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns, &c);
   if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns);
   if (truthy(get(si, "setPseudo"))) {
     const json* ar = get(si, "allowRefresh");
     setPseudo(idOf(*get(si, "setPseudo")), turns, false, ar ? ar->get<bool>() : true);
   }
-  if (auto fs = get(si, "foeStats")) for (auto* f : foeSide(c).active) if (f && !f->fainted()) boost(*f, *fs, &c);
+  if (auto fs = get(si, "foeStats")) for (auto* f : foeSide(c).active) {
+    if (!f || f->fainted()) continue;
+    boost(*f, *fs, &c);
+    const json* orb = get(heldOf(*f), "onIntimidatedStats");
+    bool lowers = false;
+    for (auto& [k, v] : fs->items()) if (v.get<double>() < 0) lowers = true;
+    if (orb && lowers) {
+      msg(f->name() + " used its " + itemName(f->item) + "!");
+      f->item.reset();
+      boost(*f, *orb);
+    }
+  }
   if (auto ss = get(si, "selfStats")) boost(c, *ss);
 }
 
@@ -703,10 +719,21 @@ void Battle::finishSelfSwitch(BattleCreature& user, const Action& a, const MoveD
   doSwitch(side, slot, to, p->passBoosts);
 }
 
-void Battle::setWeather(const Id& id, std::optional<int> turns) {
+bool Battle::resistBerryApplies(const BattleCreature& target, const std::string& moveType, double eff) const {
+  const json* rb = get(heldOf(target), "resistBerry");
+  return rb && str(get(rb, "type")) == moveType && (eff > 1 || truthy(get(rb, "anyHit")));
+}
+
+int Battle::turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const {
+  if (turns) return *turns;
+  if (source) if (const json* ext = get(get(heldOf(*source), "extendsTurns"), id)) return static_cast<int>(ext->get<double>());
+  return def;
+}
+
+void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCreature* source) {
   const json* def = data.weather.find(id);
   if (!def) return;
-  weather = Weather{id, turns ? *turns : static_cast<int>(num(get(def, "defaultTurns"), 0))};
+  weather = Weather{id, turnsFor(id, turns, source, static_cast<int>(num(get(def, "defaultTurns"), 0)))};
   msg(str(get(def, "name")) + " began.");
 }
 
@@ -800,6 +827,7 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) return {false, "tormented"};
   if (c.disabledMove && *c.disabledMove == mv.id) return {false, "disabled"};
   if (c.encoreMove && *c.encoreMove != mv.id && std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.encoreMove && m.pp > 0; })) return {false, "encored"};
+  if (mv.category == "status" && truthy(get(heldOf(c), "blocksStatusMoves"))) return {false, "its item prevents status moves"};
   if (c.lockedMove && *c.lockedMove != mv.id && truthy(get(heldOf(c), "lockMove"))) {
     bool lockedUsable = std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.lockedMove && m.pp > 0; });
     if (lockedUsable) return {false, "locked in by its item"};
@@ -1048,6 +1076,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
   // the second turn of a two-turn move and the later turns of a rampage use no PP
   if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
+  user.consecutiveUses = user.lastMoveId && *user.lastMoveId == move.id ? user.consecutiveUses + 1 : 0;
   user.lastMoveId = move.id;
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = move.id;
 
@@ -1175,6 +1204,10 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       int roll = randInt(rng, 0, 15);
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
+      if (!subbed && resistBerryApplies(target, type, r.eff)) {
+        msg("The " + itemName(target.item) + " weakened the damage to " + target.name() + "!");
+        target.item.reset();
+      }
       if (crit) msg("A critical hit!");
       if (i == 0 && r.eff > 1) msg("It's super effective!");
       if (i == 0 && r.eff < 1) msg("It's not very effective...");
@@ -1396,7 +1429,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       Id wid = idOf(e.at("weather"));
-      if (weather && weather->id == wid) msg("But it failed!"); else setWeather(wid, optInt(get(e, "turns")));
+      if (weather && weather->id == wid) msg("But it failed!"); else setWeather(wid, optInt(get(e, "turns")), &user);
     } else if (type == "setTerrain") {
       if (done()) continue;
       mark();
@@ -1414,7 +1447,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       bool weatherOk = true;
       if (const json* rw = get(def, "requiresWeather")) weatherOk = jsonHas(rw, weather ? weather->id : std::string());
       if (side.conditions.has(cid) || !weatherOk) { msg("But it failed!"); continue; }
-      side.conditions.set(cid, static_cast<int>(num(get(e, "turns"), num(get(def, "defaultTurns"), 0))));
+      side.conditions.set(cid, turnsFor(cid, optInt(get(e, "turns")), &user, static_cast<int>(num(get(def, "defaultTurns"), 0))));
       const json* sm = get(def, "startMessage");
       std::string text = sm && sm->is_string() ? sm->get<std::string>() : std::string("{cond} blew in behind {name}'s team!");
       msg(replaceAll(replaceAll(text, "{name}", user.name()), "{cond}", str(get(def, "name"))));
@@ -1572,16 +1605,21 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
   if (def && def->contains("startMessage")) {
     std::string sm = str(get(def, "startMessage"));
     if (!sm.empty()) msg(replaceAll(fmtVolatile(sm, t, *def), "{move}", moveName));
-    return;
+  } else {
+    std::string text;
+    if (v == "taunt") text = "fell for the taunt";
+    else if (v == "torment") text = "was subjected to torment";
+    else if (v == "infatuation") text = "fell in love";
+    else if (v == "flinch") text = "flinched";
+    else if (v == "redirect") text = "became the center of attention";
+    else text = "is affected by " + v;
+    if (v != "flinch") msg(t.name() + " " + text + "!");
   }
-  std::string text;
-  if (v == "taunt") text = "fell for the taunt";
-  else if (v == "torment") text = "was subjected to torment";
-  else if (v == "infatuation") text = "fell in love";
-  else if (v == "flinch") text = "flinched";
-  else if (v == "redirect") text = "became the center of attention";
-  else text = "is affected by " + v;
-  if (v != "flinch") msg(t.name() + " " + text + "!");
+  if (jsonHas(get(heldOf(t), "curesVolatiles"), v)) {
+    msg(t.name() + " used its " + itemName(t.item) + "!");
+    t.item.reset();
+    endVolatile(t, v);
+  }
 }
 
 // ======================================================================= items / capture / run

@@ -82,6 +82,8 @@ class BattleCreature {
   /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
   std::set<const BattleCreature*> hitBy;
   bool damagedThisTurn = false;
+  /** Times in a row the current move has been used (Metronome item). */
+  int consecutiveUses = 0;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; };
   std::optional<Locked> locked;
@@ -246,7 +248,10 @@ class Battle {
   /** The target is out of reach (flying, underground...) and this move can't follow it there. */
   bool invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   void finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move);
-  void setWeather(const Id& id, std::optional<int> turns);
+  void setWeather(const Id& id, std::optional<int> turns, const BattleCreature* source = nullptr);
+  bool resistBerryApplies(const BattleCreature& target, const std::string& moveType, double eff) const;
+  /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
+  int turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const;
   void setTerrain(const Id& id, std::optional<int> turns);
   const json* currentPhase() const;
   struct FieldMods {

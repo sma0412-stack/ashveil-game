@@ -542,7 +542,11 @@
     "name": "Adrenaline Orb",
     "category": "held",
     "description": "Makes wild Pokémon more likely to summon allies.  Held: increases the holder’s Speed by one stage when affected by Intimidate.",
-    "held": {},
+    "held": {
+      "onIntimidatedStats": {
+        "spe": 1
+      }
+    },
     "stub": true
   },
   {
@@ -550,7 +554,11 @@
     "name": "Shuca Berry",
     "category": "held",
     "description": "Held: Consumed when struck by a super-effective Ground-type attack to halve the damage.",
-    "held": {},
+    "held": {
+      "resistBerry": {
+        "type": "Ground"
+      }
+    },
     "stub": true
   },
   {
@@ -558,7 +566,12 @@
     "name": "Metronome",
     "category": "held",
     "description": "Held: Consectutive uses of the same attack have a cumulative damage boost of 10%. Maximum 100% boost.",
-    "held": {},
+    "held": {
+      "consecutiveBoost": {
+        "step": 0.2,
+        "max": 2
+      }
+    },
     "stub": true
   },
   {
@@ -566,7 +579,15 @@
     "name": "Mental Herb",
     "category": "held",
     "description": "Held: Consumed to cure infatuation. Gen V: Also removes Taunt, Encore, Torment, Disable, and Cursed Body.",
-    "held": {},
+    "held": {
+      "curesVolatiles": [
+        "infatuation",
+        "taunt",
+        "encore",
+        "torment",
+        "disable"
+      ]
+    },
     "stub": true
   },
   {
@@ -574,7 +595,9 @@
     "name": "Expert Belt",
     "category": "held",
     "description": "Held: Holder’s Super Effective moves do 20% extra damage.",
-    "held": {},
+    "held": {
+      "superEffectiveMultiplier": 1.2
+    },
     "stub": true
   },
   {
@@ -582,7 +605,13 @@
     "name": "Light Clay",
     "category": "held",
     "description": "Held: Light Screen and Reflect used by the holder last 8 rounds instead of 5.",
-    "held": {},
+    "held": {
+      "extendsTurns": {
+        "reflect": 8,
+        "light-screen": 8,
+        "aurora-veil": 8
+      }
+    },
     "stub": true
   },
   {
@@ -590,7 +619,11 @@
     "name": "Damp Rock",
     "category": "held",
     "description": "Held: Rain Dance by the holder lasts 8 rounds instead of 5.",
-    "held": {},
+    "held": {
+      "extendsTurns": {
+        "rain": 8
+      }
+    },
     "stub": true
   },
   {
@@ -598,7 +631,12 @@
     "name": "Assault Vest",
     "category": "held",
     "description": "Raises the holder’s Special Defense to 1.5×.  Prevents the holder from selecting a status move.",
-    "held": {},
+    "held": {
+      "statMultipliers": {
+        "spd": 1.5
+      },
+      "blocksStatusMoves": true
+    },
     "stub": true
   },
   {

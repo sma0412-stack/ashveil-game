@@ -376,6 +376,20 @@ export interface ItemDef {
   held?: {
     /** A two-turn move strikes at once, using up the item (Power Herb). */
     skipCharge?: boolean;
+    /** Damage multiplier for the holder's super-effective hits (Expert Belt). */
+    superEffectiveMultiplier?: number;
+    /** The holder can't pick status moves (Assault Vest). */
+    blocksStatusMoves?: boolean;
+    /** Weather, side conditions and so on the holder starts last this many turns instead (Light Clay, Damp Rock). */
+    extendsTurns?: Record<Id, number>;
+    /** Consumed: halves one hit of this type, if super effective (or any hit with anyHit) (resist berries). */
+    resistBerry?: { type: string; anyHit?: boolean };
+    /** Each consecutive use of the same move adds `step` to its damage multiplier, up to `max` (Metronome). */
+    consecutiveBoost?: { step: number; max: number };
+    /** Consumed: removes one of these volatiles as soon as the holder gets it (Mental Herb). */
+    curesVolatiles?: string[];
+    /** Consumed: stat stages gained when a foe's switch-in ability lowers the holder's stats (Adrenaline Orb). */
+    onIntimidatedStats?: Partial<Record<BoostKey, number>>;
     /** Always escapes from wild battles (Smoke Ball). */
     alwaysEscape?: boolean;
     damageMultiplier?: number;

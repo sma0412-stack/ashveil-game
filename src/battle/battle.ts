@@ -84,6 +84,8 @@ export class BattleCreature {
   /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
   hitBy = new Set<BattleCreature>();
   damagedThisTurn = false;
+  /** Times in a row the current move has been used (Metronome item). */
+  consecutiveUses = 0;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string } | null = null;
 
@@ -130,6 +132,7 @@ export class BattleCreature {
     this.encoreMove = null;
     this.moveActions = 0;
     this.locked = null;
+    this.consecutiveUses = 0;
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -430,6 +433,9 @@ export class Battle {
 
     let final = 1;
     if (held?.damageMultiplier) final *= held.damageMultiplier;
+    if (held?.superEffectiveMultiplier && eff > 1) final *= held.superEffectiveMultiplier;
+    if (held?.consecutiveBoost && user.lastMoveId === move.id) final *= Math.min(held.consecutiveBoost.max, 1 + held.consecutiveBoost.step * user.consecutiveUses);
+    if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= 0.5;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
@@ -446,6 +452,16 @@ export class Battle {
     }
     if (final !== 1) dmg = modify(dmg, final);
     return { damage: Math.max(1, dmg), eff };
+  }
+
+  resistBerryApplies(target: BattleCreature, moveType: string, eff: number): boolean {
+    const rb = this.heldOf(target)?.resistBerry;
+    return !!rb && rb.type === moveType && (eff > 1 || !!rb.anyHit);
+  }
+
+  /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
+  turnsFor(id: Id, turns: number | undefined, source: BattleCreature | undefined, def: number): number {
+    return turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? def;
   }
 
   /** Works out the move's final type/power after ability and field transforms. */
@@ -761,10 +777,19 @@ export class Battle {
     const si = c.hooks.onSwitchIn;
     if (!si) return;
     const turns = si.turns;
-    if (si.setWeather) this.setWeather(si.setWeather, turns);
+    if (si.setWeather) this.setWeather(si.setWeather, turns, c);
     if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
-    if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats, c);
+    if (si.foeStats) for (const f of this.foeSide(c).active) {
+      if (!f || f.fainted) continue;
+      this.boost(f, si.foeStats, c);
+      const orb = this.heldOf(f)?.onIntimidatedStats;
+      if (orb && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) {
+        this.msg(`${f.name} used its ${this.data.getItem(f.item!).name}!`);
+        f.item = null;
+        this.boost(f, orb);
+      }
+    }
     if (si.selfStats) this.boost(c, si.selfStats);
   }
 
@@ -805,10 +830,10 @@ export class Battle {
     this.doSwitch(side, slot, to, p.passBoosts);
   }
 
-  setWeather(id: Id, turns?: number) {
+  setWeather(id: Id, turns?: number, source?: BattleCreature) {
     const def = this.data.weather.get(id);
     if (!def) return;
-    this.weather = { id, turns: turns ?? def.defaultTurns };
+    this.weather = { id, turns: this.turnsFor(id, turns, source, def.defaultTurns) };
     this.msg(`${def.name} began.`);
   }
   setTerrain(id: Id, turns?: number) {
@@ -890,6 +915,7 @@ export class Battle {
     if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
     if (c.disabledMove === mv.id) return { ok: false, reason: "disabled" };
     if (c.encoreMove && c.encoreMove !== mv.id && c.ref.moves.some((m) => m.id === c.encoreMove && m.pp > 0)) return { ok: false, reason: "encored" };
+    if (mv.category === "status" && this.heldOf(c)?.blocksStatusMoves) return { ok: false, reason: "its item prevents status moves" };
     if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       return { ok: false, reason: "locked in by its item" };
     }
@@ -1114,6 +1140,7 @@ export class Battle {
     const slot = user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
+    user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = move.id;
 
@@ -1231,6 +1258,10 @@ export class Battle {
         const roll = randInt(this.rng, 0, 15);
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
+        if (!subbed && this.resistBerryApplies(target, type, eff)) {
+          this.msg(`The ${this.data.getItem(target.item!).name} weakened the damage to ${target.name}!`);
+          target.item = null;
+        }
         if (crit) this.msg("A critical hit!");
         if (i === 0 && eff > 1) this.msg("It's super effective!");
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
@@ -1582,7 +1613,7 @@ export class Battle {
         }
         case "setWeather":
           if (once.has(key)) break; once.add(key);
-          if (this.weather?.id === e.weather) this.msg("But it failed!"); else this.setWeather(e.weather, e.turns);
+          if (this.weather?.id === e.weather) this.msg("But it failed!"); else this.setWeather(e.weather, e.turns, user);
           break;
         case "setTerrain":
           if (once.has(key)) break; once.add(key);
@@ -1594,7 +1625,7 @@ export class Battle {
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
           if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.weather?.id ?? ""))) { this.msg("But it failed!"); break; }
-          side.conditions.set(e.condition, e.turns ?? def.defaultTurns);
+          side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
           if ((def.speedMultiplier ?? 1) > 1) {
             for (const c of side.active) if (c && !c.fainted && c.hooks.onAllyTailwind) this.boost(c, c.hooks.onAllyTailwind.stats);
@@ -1739,6 +1770,11 @@ export class Battle {
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
+    if (this.heldOf(t)?.curesVolatiles?.includes(v)) {
+      this.msg(`${t.name} used its ${this.data.getItem(t.item!).name}!`);
+      t.item = null;
+      this.endVolatile(t, v);
+    }
   }
 
   // ------------------------------------------------------------------ items / capture / run
