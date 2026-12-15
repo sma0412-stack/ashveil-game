@@ -1073,6 +1073,8 @@ export interface MapDef {
   triggers?: TriggerDef[];
   /** Field effect (terrains id) active in every battle started on this map. */
   battleTerrain?: Id;
+  /** Look of the battle backdrop on this map: field, forest, cave, town, industrial or shrine (src/ui/battleScene.ts). */
+  battleBackdrop?: string;
   puzzles?: Record<string, { initial: string }>;
 }
 export interface WorldFile {

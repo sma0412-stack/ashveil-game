@@ -8,6 +8,8 @@ import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache, idColor } from "./render/sprites";
+import { setContext, SCALE, text, panel, cursorArrow } from "./ui/gfx";
+import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import { drawTile } from "./render/tiles";
 import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
@@ -15,6 +17,7 @@ import { tryEvolve, type EvoTrigger } from "./core/evolution";
 const W = 480, H = 320, T = 32;
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
+setContext(ctx);
 const sprites = new SpriteCache();
 const store = localStorageBackend();
 
@@ -29,7 +32,7 @@ type MenuMode = { kind: "menu"; items: { label: string; run: () => void }[]; cur
 type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace" | "pivot";
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
-  phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: string[]; seen: number;
+  phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
   mega: boolean; z: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
   levelsBefore: Map<string, number>;
 };
@@ -380,28 +383,37 @@ function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
-  if (trainer) b.msg(`${trainer.class ? trainer.class + " " : ""}${trainer.name} wants to battle!`);
-  else b.msg(intro ?? "A wild creature appeared!");
+  const tName = trainer ? `${trainer.class ? trainer.class + " " : ""}${trainer.name}` : undefined;
+  const scene = new BattleScene(data, sprites, b, ow?.map.battleBackdrop ?? "field", { wild: !trainer, boss: !!intro, trainerName: tName });
+  // the creatures' own entry lines say "A wild X appeared!" / "Go! X!"; trainers and bosses get an opening line
+  if (trainer) b.msg(`${tName} wants to battle!`);
+  else if (intro) b.msg(intro);
   b.start();
-  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], seen: 0, mega: false, z: false, replaceSlots: [],
+  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, replaceSlots: [],
     levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])) };
   pumpLog(mode);
 }
 
 function pumpLog(m: BattleMode) {
-  m.queue.push(...m.b.log.slice(m.seen));
-  m.seen = m.b.log.length;
+  const wasEmpty = !m.queue.length;
+  m.queue.push(...m.scene.incoming.splice(0));
   m.phase = "log";
   if (!m.queue.length) afterLog(m);
+  else if (wasEmpty) showHead(m);
 }
+/** Puts the first queued line on screen; the field shows HP moving toward the next line's state. */
+function showHead(m: BattleMode) { m.scene.show(m.queue[0], m.queue.slice(1, 8).map((l) => l.snap)); }
 function afterLog(m: BattleMode) {
   const b = m.b;
   if (b.ended) return finishBattle(m);
+  m.scene.show(null, []);
   const rep = b.pendingReplacements(0);
   if (rep.length) { m.replaceSlots = rep; m.phase = "replace"; m.cursor = firstSwitchable(m); return; }
   m.actions = []; m.slot = -1; nextSlot(m);
 }
 function nextSlot(m: BattleMode) {
+  const last = m.actions[m.actions.length - 1];
+  if (last && last.slot === m.slot && m.slot >= 0) remember(m, last);
   const act = m.b.sides[0].active;
   for (;;) {
     do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
@@ -415,7 +427,7 @@ function nextSlot(m: BattleMode) {
     pumpLog(m);
     return;
   }
-  m.phase = "command"; m.cursor = 0; m.mega = false; m.z = false;
+  m.phase = "command"; m.cursor = memOf(act[m.slot]!).cmd; m.mega = false; m.z = false;
 }
 function finishBattle(m: BattleMode) {
   const b = m.b;
@@ -466,10 +478,33 @@ function queueMove(m: BattleMode, act: Extract<Action, { kind: "move" }>) {
   nextSlot(m);
 }
 function cur(m: BattleMode): BattleCreature { return m.b.sides[0].active[m.slot]!; }
+/**
+ * Cursor memory, as in the mainline games: each creature's menus open on what it did last
+ * (the Fight or Bag button, the same move whichever slot it is in, the same bag item), so
+ * pressing A repeatedly repeats the last action. Kept by creature for the whole session.
+ */
+const cursorMemory = new Map<string, { cmd: number; move?: Id; item?: Id }>();
+const memOf = (c: BattleCreature) => { let r = cursorMemory.get(c.ref.uid); if (!r) cursorMemory.set(c.ref.uid, (r = { cmd: 0 })); return r; };
+function remember(m: BattleMode, a: Action) {
+  const c = m.b.sides[0].active[a.slot];
+  if (!c) return;
+  const r = memOf(c);
+  if (a.kind === "move") { r.cmd = 0; r.move = c.ref.moves[a.moveIndex]?.id; }
+  else if (a.kind === "item" || a.kind === "capture") { r.cmd = 1; r.item = a.itemId; }
+  else if (a.kind === "switch") r.cmd = 2;
+}
+const moveCursorFor = (c: BattleCreature) => Math.max(0, c.ref.moves.findIndex((mv) => mv.id === memOf(c).move));
 function battleKey(m: BattleMode, k: string) {
   const b = m.b;
   switch (m.phase) {
-    case "log": if (isOk(k)) { m.queue.shift(); if (!m.queue.length) afterLog(m); } break;
+    case "log": {
+      if (!isOk(k)) break;
+      // the first press finishes typing the line; while a hit or HP bar is still animating, wait
+      if (m.scene.busy()) { if (m.scene.typed() < (m.queue[0]?.text.length ?? 0)) m.scene.finishText(); break; }
+      m.queue.shift();
+      if (!m.queue.length) afterLog(m); else showHead(m);
+      break;
+    }
     case "command": {
       m.cursor = moveCursor(k, 4, m.cursor, 2);
       const autoSkipped = (a: Action) => { const c = b.sides[0].active[a.slot]; return !!c && skipsCommand(c); };
@@ -477,11 +512,11 @@ function battleKey(m: BattleMode, k: string) {
       if (isBack(k) && m.actions.length) {
         const prev = m.actions.pop()!;
         if (prev.kind === "capture" || prev.kind === "item") state.addItem(prev.itemId); // refund
-        m.slot = prev.slot; m.cursor = 0; return;
+        m.slot = prev.slot; m.cursor = memOf(cur(m)).cmd; return;
       }
       if (!isOk(k)) return;
-      if (m.cursor === 0) { m.phase = "moves"; m.cursor = 0; }
-      else if (m.cursor === 1) { m.phase = "bag"; m.cursor = 0; }
+      if (m.cursor === 0) { m.phase = "moves"; m.cursor = moveCursorFor(cur(m)); }
+      else if (m.cursor === 1) { m.phase = "bag"; m.cursor = Math.max(0, bagItems(m).indexOf(memOf(cur(m)).item ?? "")); }
       else if (m.cursor === 2) {
         if (!b.canSwitchOut(cur(m))) { say(`${cur(m).name} can't be switched out!`); return; }
         m.phase = "party"; m.cursor = firstSwitchable(m);
@@ -582,17 +617,11 @@ function targetOptions(m: BattleMode) {
 }
 
 // ------------------------------------------------------------------ drawing
-function text(s: string, x: number, y: number, color = "#111", size = 12, align: CanvasTextAlign = "left") {
-  ctx.fillStyle = color; ctx.font = `${size}px monospace`; ctx.textAlign = align; ctx.fillText(s, x, y);
-}
-function panel(x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = "#f8f8f0"; ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = "#333"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-}
 function list(items: string[], x: number, y: number, cursor: number, cols = 1, colW = 220, rowH = 16) {
   items.forEach((s, i) => {
     const cx = x + (i % cols) * colW, cy = y + Math.floor(i / cols) * rowH;
-    text((i === cursor ? "▶ " : "  ") + s, cx, cy);
+    if (i === cursor) cursorArrow(cx + 4, cy - 4);
+    text(s, cx + 14, cy, "#1b2230", 12, "left", i === cursor ? "bold" : "normal");
   });
 }
 function wrap(s: string, max = 62): string[] {
@@ -666,54 +695,32 @@ function drawOverworld() {
   text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk [Shift] run [M] menu`, 6, 13, "#fff", 11);
 }
 
-function drawHpBar(c: BattleCreature, x: number, y: number, w: number) {
-  panel(x, y, w, 40);
-  text(`${c.name.replace("Foe ", "")} Lv${c.ref.level}${c.status ? " " + c.status.toUpperCase() : ""}`, x + 6, y + 14, "#111", 11);
-  const frac = c.hp / c.maxHp;
-  ctx.fillStyle = "#555"; ctx.fillRect(x + 6, y + 20, w - 12, 7);
-  ctx.fillStyle = frac > 0.5 ? "#3c3" : frac > 0.2 ? "#ec3" : "#e33"; ctx.fillRect(x + 6, y + 20, (w - 12) * frac, 7);
-  for (let i = 0; i < c.shieldMax; i++) {
-    ctx.fillStyle = i < c.shields ? "#39f" : "#bbb";
-    ctx.beginPath(); ctx.arc(x + w - 10 - i * 12, y + 9, 5, 0, Math.PI * 2); ctx.fill();
-  }
-  text(`${c.hp}/${c.maxHp}${c.formId !== c.ref.speciesId ? "  [" + c.species.name + "]" : ""}`, x + 6, y + 37, "#333", 10);
-}
-
 function drawBattle(m: BattleMode) {
   const b = m.b;
-  ctx.fillStyle = "#cfe6f5"; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#a8d08d"; ctx.fillRect(0, 150, W, 70);
-  const foes = b.sides[1].active, mine = b.sides[0].active;
-  foes.forEach((c, i) => { if (!c || c.fainted) return; const x = 300 + i * 90 - (foes.length - 1) * 30; sprites.draw(ctx, c.formId, x, 60, 72, true, c.ref.gender); drawHpBar(c, 8 + i * 150, 8 + i * 0, 145); });
-  mine.forEach((c, i) => { if (!c || c.fainted) return; const x = 40 + i * 90; sprites.draw(ctx, c.formId, x, 140, 80, false, c.ref.gender); drawHpBar(c, 330, 178 - (mine.length - 1) * 44 + i * 44, 145); });
-  const fx: string[] = [];
-  if (b.weather) fx.push(data.weather.get(b.weather.id)?.name ?? b.weather.id);
-  if (b.terrain) { const ph = b.currentPhase(); fx.push((data.terrains.get(b.terrain.id)?.name ?? b.terrain.id) + (ph ? ` (${ph.name})` : "")); }
-  for (const [id, t] of b.pseudo) fx.push(`${data.pseudo.get(id)?.name}(${t})`);
-  for (const s of b.sides) for (const [id, t] of s.conditions) fx.push(`${s.id ? "Foe " : ""}${data.sideConditions.get(id)?.name}(${t})`);
-  for (const s of b.sides) for (const [id, n] of s.hazards) fx.push(`${s.id ? "Foe " : ""}${data.hazards.get(id)?.name}x${n}`);
-  if (fx.length) text(fx.join(" · "), 8, 66, "#334", 10);
-
-  panel(0, H - 96, W, 96);
-  const y0 = H - 74;
+  m.scene.draw();
   switch (m.phase) {
-    case "log": wrap(m.queue[0] ?? "").forEach((l, i) => text(l, 12, y0 + i * 16)); text("▼", W - 20, H - 10); break;
-    case "command":
-      text(`What will ${cur(m).name} do?`, 12, y0);
-      list(["Fight", "Bag", "Party", m.wild && !m.b.isBossBattle ? "Run" : "Run (n/a)"], 12, y0 + 22, m.cursor, 2, 160);
-      break;
+    case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
+    case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, m.wild && !b.isBossBattle); break;
     case "moves": {
       const c = cur(m);
-      list(c.ref.moves.map((mv) => { const d = data.getMove(mv.id); return `${d.name} ${d.type} ${mv.pp}/${mv.maxPp}`; }), 12, y0, m.cursor, 2, 230);
-      const flags = [b.canMega(c) ? `[M] Mega: ${m.mega ? "ON" : "off"}` : "", c.item && data.items.get(c.item)?.zCrystal && !b.sides[0].zUsed ? `[C] Crystal: ${m.z ? "ON" : "off"}` : ""].filter(Boolean).join("   ");
-      text(flags, 12, H - 12, "#245", 11);
+      const moves = c.ref.moves.map((mv, i) => {
+        const d = data.getMove(mv.id);
+        return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok };
+      });
+      const flags = [b.canMega(c) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", c.item && data.items.get(c.item)?.zCrystal && !b.sides[0].zUsed ? `[C] Crystal ${m.z ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
+      drawMoves(moves, m.cursor, flags);
       break;
     }
-    case "target": text("Target:", 12, y0); list(targetOptions(m).map((o) => o.label), 80, y0, m.cursor); break;
-    case "bag": { const its = bagItems(m); if (!its.length) text("Nothing usable. [X] back", 12, y0); list(its.map((id) => `${data.getItem(id).name} x${state.d.bag[id]}`), 12, y0, m.cursor); break; }
+    case "target": drawBottomList("Use it on which?", targetOptions(m).map((o) => o.label), m.cursor); break;
+    case "bag": {
+      const its = bagItems(m);
+      if (!its.length) drawBottomList("Bag", ["Nothing usable here."], 0);
+      else drawBottomList("Bag", its.map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`), m.cursor, data.items.get(its[m.cursor])?.description);
+      break;
+    }
     case "bagTarget": case "party": case "replace": case "pivot":
-      text(m.phase === "replace" ? "Choose a replacement:" : m.phase === "pivot" ? "Who comes in after the move?" : "Choose:", 12, y0 - 2, "#511", 11);
-      list(b.sides[0].party.map((c) => `${c.name} ${c.hp}/${c.maxHp}`), 12, y0 + 14, m.cursor, 2, 230, 14);
+      drawBottomList(m.phase === "replace" ? "Choose a replacement" : m.phase === "pivot" ? "Who comes in after the move?" : m.phase === "bagTarget" ? "Use it on which?" : "Switch to which?",
+        b.sides[0].party.map((c) => `${c.name.replace(/^Foe /, "")}  Lv${c.ref.level}  ${c.hp}/${c.maxHp}${c.fainted ? "  (fainted)" : c.status ? "  " + c.status.toUpperCase() : ""}`), m.cursor);
       break;
   }
 }
@@ -758,6 +765,8 @@ function drawTitle(m: { cursor: number }) {
 }
 
 function loop(now: number) {
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   update(now);
   switch (mode.kind) {
     case "title": drawTitle(mode); break;

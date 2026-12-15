@@ -256,7 +256,14 @@ export class Battle {
   }
 
   get slotsPerSide() { return this.format === "doubles" ? 2 : 1; }
-  msg(s: string) { this.log.push(s); }
+  /**
+   * Presentation hook: called with every log line as it is written, while the battle state is exactly
+   * as that line describes (the UI snapshots HP there to animate it). Never changes the rules.
+   */
+  observer?: (line: string) => void;
+  /** Set while the "X used Y!" line is written, so the observer knows which move to animate. */
+  usingMove: { user: BattleCreature; move: MoveDef; type: string } | null = null;
+  msg(s: string) { this.log.push(s); this.observer?.(s); }
 
   /** Sends out the leads and runs switch-in effects. Call once before the first turn. */
   start() {
@@ -1385,9 +1392,11 @@ export class Battle {
       }
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
-    this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
-
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    this.usingMove = { user, move, type };
+    this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
+    this.usingMove = null;
+
     if (user.hooks.protean && !user.proteanUsed && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
       user.typeOverride = [type];
       user.proteanUsed = true;

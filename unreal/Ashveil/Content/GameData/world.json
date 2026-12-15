@@ -13,6 +13,7 @@
     {
       "id": "underlevels",
       "name": "The Underlevels",
+      "battleBackdrop": "cave",
       "tiles": [
         "##############################",
         "#HHH....HHH....HHH......##LL##",
@@ -599,6 +600,7 @@
     {
       "id": "hearthfall",
       "name": "Hearthfall",
+      "battleBackdrop": "town",
       "tiles": [
         "##############################",
         "#LL#.....HHHH......HHHH......#",
@@ -1174,6 +1176,7 @@
     {
       "id": "wellspring-outer",
       "name": "Wellspring Outer Terminal",
+      "battleBackdrop": "industrial",
       "tiles": [
         "##############################",
         "#,,,,,,,,,#........#,,,,,,VV,#",
@@ -1441,6 +1444,7 @@
     {
       "id": "verdant-hollow",
       "name": "Verdant Hollow",
+      "battleBackdrop": "forest",
       "tiles": [
         "####################GG##########",
         "#,TT,,,,,,,,,,,##........#,,,,,#",
@@ -1915,6 +1919,7 @@
     {
       "id": "verdant-confluence",
       "name": "Verdant Hollow Confluence",
+      "battleBackdrop": "shrine",
       "tiles": [
         "####################",
         "#TT..............TT#",
