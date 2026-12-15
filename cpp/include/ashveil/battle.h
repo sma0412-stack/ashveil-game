@@ -252,6 +252,8 @@ class Battle {
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
   void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);
   void applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt);
+  /** Why a side condition or terrain blocks this status (empty = not blocked). */
+  std::string statusShield(const BattleCreature& t, const std::string& s, const BattleCreature* source) const;
   bool statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const;
   void inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source = nullptr);
   bool effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const;

@@ -1,10 +1,47 @@
 {
-  "_comment": "Standard weather, screens and rooms. Upserted into fields.json by `npx tsx tools/apply-battle-data.mts`.",
+  "_comment": "Standard weather, terrains, hazards, rooms and side conditions. Upserted into fields.json by `npx tsx tools/apply-battle-data.mts`.",
   "weather": [
     { "id": "rain", "name": "Rain", "defaultTurns": 5, "typeMultipliers": { "Water": 1.5, "Fire": 0.5 } },
     { "id": "sun", "name": "Harsh sunlight", "defaultTurns": 5, "typeMultipliers": { "Fire": 1.5, "Water": 0.5 } },
     { "id": "sandstorm", "name": "Sandstorm", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625,
       "immuneTypes": ["Rock", "Ground", "Steel"], "statModifiers": [{ "types": ["Rock"], "stats": { "spd": 1.5 } }] },
-    { "id": "snow", "name": "Snow", "defaultTurns": 5, "typeMultipliers": {}, "statModifiers": [{ "types": ["Ice"], "stats": { "def": 1.5 } }] }
+    { "id": "snow", "name": "Snow", "defaultTurns": 5, "typeMultipliers": {}, "statModifiers": [{ "types": ["Ice"], "stats": { "def": 1.5 } }] },
+    { "id": "hail", "name": "Hail", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625, "immuneTypes": ["Ice"] }
+  ],
+  "terrains": [
+    { "id": "electric-terrain", "name": "Electric Terrain", "defaultTurns": 5, "typeMultipliers": { "Electric": 1.3 },
+      "groundedAttackerOnly": true, "preventStatus": ["slp"] },
+    { "id": "grassy-terrain", "name": "Grassy Terrain", "defaultTurns": 5, "typeMultipliers": { "Grass": 1.3 },
+      "groundedAttackerOnly": true, "endOfTurn": [{ "groundedOnly": true, "healPercent": 0.0625 }] },
+    { "id": "misty-terrain", "name": "Misty Terrain", "defaultTurns": 5, "typeMultipliers": {},
+      "groundedTargetTypeMultipliers": { "Dragon": 0.5 }, "preventStatus": ["brn", "par", "psn", "tox", "slp", "frz"] },
+    { "id": "psychic-terrain", "name": "Psychic Terrain", "defaultTurns": 5, "typeMultipliers": { "Psychic": 1.3 },
+      "groundedAttackerOnly": true, "blockPriority": true }
+  ],
+  "hazards": [
+    { "id": "stealth-rock", "name": "Pointed stones", "maxLayers": 1, "groundedOnly": false, "kind": "typeScaled", "type": "Rock", "basePercent": 0.125 },
+    { "id": "spikes", "name": "Spikes", "maxLayers": 3, "groundedOnly": true, "kind": "layered", "layerPercents": [0.125, 0.16666666666666666, 0.25] },
+    { "id": "toxic-spikes", "name": "Toxic Spikes", "maxLayers": 2, "groundedOnly": true, "kind": "layered",
+      "statusByLayer": ["psn", "tox"], "absorbedByTypes": ["Poison"] },
+    { "id": "sticky-web", "name": "Sticky Web", "maxLayers": 1, "groundedOnly": true, "kind": "layered", "boosts": { "spe": -1 } }
+  ],
+  "pseudo": [
+    { "id": "trick-room", "name": "Trick Room", "defaultTurns": 5, "reverseSpeedOrder": true },
+    { "id": "gravity", "name": "Gravity", "defaultTurns": 5, "accuracyMultiplier": 1.6666666666666667, "groundsAll": true,
+      "negateImmunities": { "Ground": ["Flying"] }, "disabledFlags": ["gravity"] }
+  ],
+  "sideConditions": [
+    { "id": "reflect", "name": "Reflect", "defaultTurns": 5, "damageReduction": { "category": "physical", "multiplier": 0.5 },
+      "startMessage": "Reflect made {name}'s team stronger against physical moves!" },
+    { "id": "light-screen", "name": "Light Screen", "defaultTurns": 5, "damageReduction": { "category": "special", "multiplier": 0.5 },
+      "startMessage": "Light Screen made {name}'s team stronger against special moves!" },
+    { "id": "aurora-veil", "name": "Aurora Veil", "defaultTurns": 5, "damageReduction": { "category": "any", "multiplier": 0.5 },
+      "requiresWeather": ["snow", "hail"], "startMessage": "Aurora Veil made {name}'s team stronger against physical and special moves!" },
+    { "id": "tailwind", "name": "Tailwind", "defaultTurns": 4, "speedMultiplier": 2,
+      "startMessage": "The Tailwind blew from behind {name}'s team!" },
+    { "id": "safeguard", "name": "Safeguard", "defaultTurns": 5, "blocksStatus": true,
+      "startMessage": "{name}'s team cloaked itself in a mystical veil!" },
+    { "id": "mist", "name": "Mist", "defaultTurns": 5, "blocksStatDrops": true,
+      "startMessage": "{name}'s team became shrouded in mist!" }
   ]
 }

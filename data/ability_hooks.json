@@ -133,5 +133,9 @@
   "regenerator": { "onSwitchOut": { "healPercent": 0.33334 } },
   "poison-heal": { "poisonHeal": true },
   "sturdy": { "sturdy": true },
-  "unaware": { "unaware": true }
+  "unaware": { "unaware": true },
+  "electric-surge": { "onSwitchIn": { "setTerrain": "electric-terrain" } },
+  "grassy-surge": { "onSwitchIn": { "setTerrain": "grassy-terrain" } },
+  "misty-surge": { "onSwitchIn": { "setTerrain": "misty-terrain" } },
+  "psychic-surge": { "onSwitchIn": { "setTerrain": "psychic-terrain" } }
 }

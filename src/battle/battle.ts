@@ -316,6 +316,11 @@ export class Battle {
   /** A priority-boosted move against a foe of a type that blocks it (Prankster against Dark). */
   priorityBlocked(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string): boolean {
     if (target.side === user.side) return false;
+    if (this.terrain && this.data.terrains.get(this.terrain.id)?.blockPriority && this.isGrounded(target)
+        && move.priority + this.priorityBonus(user, move) > 0) {
+      this.msg(`${target.name} is protected by the ${this.data.terrains.get(this.terrain.id)!.name}!`);
+      return true;
+    }
     for (const p of user.hooks.priority ?? []) {
       if (!p.blockedByTypes || !this.condOk(user, p) || !this.moveMatches(p, move, type)) continue;
       if (p.blockedByTypes.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return true; }
@@ -372,7 +377,12 @@ export class Battle {
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
     if (this.weather) dmg = modify(dmg, this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1);
-    if (this.terrain) for (const tm of this.fieldMods().typeMultipliers) dmg = modify(dmg, tm[ctx.moveType] ?? 1);
+    if (this.terrain) {
+      const tdef = this.data.terrains.get(this.terrain.id);
+      if (!tdef?.groundedAttackerOnly || this.isGrounded(user)) for (const tm of this.fieldMods().typeMultipliers) dmg = modify(dmg, tm[ctx.moveType] ?? 1);
+      const gt = tdef?.groundedTargetTypeMultipliers?.[ctx.moveType];
+      if (gt !== undefined && this.isGrounded(target)) dmg = modify(dmg, gt);
+    }
     if (ctx.crit) dmg = tr(dmg * 1.5);
     dmg = tr((dmg * (85 + ctx.roll)) / 100);
 
@@ -392,8 +402,11 @@ export class Battle {
     if (!ctx.crit) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
-        // screens are weaker when they cover two targets
-        if (red && red.category === move.category) final *= this.format === "doubles" && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier;
+        // screens are weaker when they cover two targets; two screens for the same category do not stack
+        if (red && (red.category === move.category || red.category === "any")) {
+          final *= this.format === "doubles" && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier;
+          break;
+        }
       }
     }
     if (final !== 1) dmg = modify(dmg, final);
@@ -621,6 +634,9 @@ export class Battle {
     let droppedByFoe = false;
     for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
       const v = v0 * mult;
+      if (v < 0 && source && source.side !== c.side && [...this.ownSide(c).conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksStatDrops)) {
+        this.msg(`${c.name} is protected by the mist!`); continue;
+      }
       if (v < 0 && source && source !== c) {
         const p = this.defHooks(source, c).preventStatDrops;
         if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${k} was not lowered!`); continue; }
@@ -661,12 +677,22 @@ export class Battle {
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
       if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
+      if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
+        side.hazards.delete(hz);
+        this.msg(`${c.name} absorbed the ${def.name}!`);
+        continue;
+      }
       let pct = 0;
       if (def.kind === "typeScaled") pct = (def.basePercent ?? 0) * this.effectiveness(def.type ?? "", c);
       else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
       const dmg = Math.floor(c.maxHp * pct);
       if (dmg > 0 && !c.hooks.magicGuard) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg, { indirect: true }); }
       if (c.fainted) return;
+      const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
+      // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
+      const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
+      if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
+      if (def.boosts) this.boost(c, def.boosts, setter);
     }
     this.checkThreshold(c); // two-way HP forms settle on entry
     this.runSwitchInAbility(c);
@@ -1171,16 +1197,22 @@ export class Battle {
           this.msg(`${def.name} scattered around the opposing side!`);
           break;
         }
-        case "setWeather": if (!once.has(key)) { once.add(key); this.setWeather(e.weather, e.turns); } break;
-        case "setTerrain": if (!once.has(key)) { once.add(key); this.setTerrain(e.terrain, e.turns); } break;
+        case "setWeather":
+          if (once.has(key)) break; once.add(key);
+          if (this.weather?.id === e.weather) this.msg("But it failed!"); else this.setWeather(e.weather, e.turns);
+          break;
+        case "setTerrain":
+          if (once.has(key)) break; once.add(key);
+          if (this.terrain?.id === e.terrain) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns);
+          break;
         case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns); } break;
         case "setSideCondition": {
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition)) { this.msg("But it failed!"); break; }
+          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.weather?.id ?? ""))) { this.msg("But it failed!"); break; }
           side.conditions.set(e.condition, e.turns ?? def.defaultTurns);
-          this.msg(`${def.name} blew in behind ${user.name}'s team!`);
+          this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
           if ((def.speedMultiplier ?? 1) > 1) {
             for (const c of side.active) if (c && !c.fainted && c.hooks.onAllyTailwind) this.boost(c, c.hooks.onAllyTailwind.stats);
           }
@@ -1206,7 +1238,21 @@ export class Battle {
   }
 
   /** True if `t`'s types make it immune to `s` (typechart statusImmunities), unless the source ignores that. */
+  /** Why a status cannot be given by a side condition or terrain, or null. */
+  statusShield(t: BattleCreature, s: MajorStatus, source?: BattleCreature): string | null {
+    if (source && source.side !== t.side) {
+      for (const [id] of this.ownSide(t).conditions) {
+        const d = this.data.sideConditions.get(id);
+        if (d?.blocksStatus) return `${t.name} is protected by ${d.name}!`;
+      }
+    }
+    const td = this.terrain && this.data.terrains.get(this.terrain.id);
+    if (td?.preventStatus?.includes(s) && this.isGrounded(t)) return `${t.name} is protected by the ${td.name}!`;
+    return null;
+  }
+
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
+    if (this.statusShield(t, s, source)) return true;
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
     if (source?.hooks.ignoreStatusImmunity) return false;
@@ -1217,6 +1263,8 @@ export class Battle {
 
   inflictStatus(t: BattleCreature, s: MajorStatus, source?: BattleCreature) {
     if (t.status || t.fainted) return;
+    const shield = this.statusShield(t, s, source);
+    if (shield) { if (source) this.msg(shield); return; }
     if (this.statusImmune(t, s, source)) { if (source) this.msg(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
     if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);

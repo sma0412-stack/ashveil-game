@@ -3267,7 +3267,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "38-alola"
+    ],
     "catchRate": 75,
     "baseExp": 177
   },
@@ -9366,7 +9368,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "105-alola"
+    ],
     "catchRate": 75,
     "baseExp": 149
   },
@@ -23633,7 +23637,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "260-mega"
+    ],
     "catchRate": 45,
     "baseExp": 241
   },
@@ -51396,7 +51402,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "571-hisui"
+    ],
     "catchRate": 45,
     "baseExp": 179
   },
@@ -57768,7 +57776,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "641-therian"
+    ],
     "catchRate": 3,
     "baseExp": 261
   },
@@ -94893,5 +94903,455 @@
     "baseDexId": 289,
     "catchRate": 45,
     "baseExp": 236
+  },
+  {
+    "id": "38-alola",
+    "baseDexId": 38,
+    "name": "Ninetales (Alola)",
+    "types": [
+      "Ice",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 73,
+      "atk": 67,
+      "def": 75,
+      "spa": 81,
+      "spd": 100,
+      "spe": 109
+    },
+    "abilities": [
+      "snow-cloak"
+    ],
+    "hiddenAbility": "snow-warning",
+    "genderRatio": 0.25,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "dazzling-gleam"
+      },
+      {
+        "level": 1,
+        "move": "blizzard"
+      },
+      {
+        "level": 1,
+        "move": "icy-wind"
+      },
+      {
+        "level": 1,
+        "move": "imprison"
+      },
+      {
+        "level": 1,
+        "move": "tail-whip"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 75,
+    "baseExp": 177,
+    "baseSpecies": "38"
+  },
+  {
+    "id": "571-hisui",
+    "baseDexId": 571,
+    "name": "Zoroark (Hisui)",
+    "types": [
+      "Normal",
+      "Ghost"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 100,
+      "def": 60,
+      "spa": 125,
+      "spd": 60,
+      "spe": 110
+    },
+    "abilities": [
+      "illusion"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.875,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "shadow-claw"
+      },
+      {
+        "level": 1,
+        "move": "hone-claws"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "torment"
+      },
+      {
+        "level": 1,
+        "move": "u-turn"
+      },
+      {
+        "level": 12,
+        "move": "shadow-sneak"
+      },
+      {
+        "level": 16,
+        "move": "curse"
+      },
+      {
+        "level": 20,
+        "move": "taunt"
+      },
+      {
+        "level": 24,
+        "move": "knock-off"
+      },
+      {
+        "level": 28,
+        "move": "spite"
+      },
+      {
+        "level": 34,
+        "move": "agility"
+      },
+      {
+        "level": 40,
+        "move": "shadow-ball"
+      },
+      {
+        "level": 46,
+        "move": "bitter-malice"
+      },
+      {
+        "level": 52,
+        "move": "nasty-plot"
+      },
+      {
+        "level": 58,
+        "move": "foul-play"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 179,
+    "baseSpecies": "571"
+  },
+  {
+    "id": "105-alola",
+    "baseDexId": 105,
+    "name": "Marowak (Alola)",
+    "types": [
+      "Fire",
+      "Ghost"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 80,
+      "def": 110,
+      "spa": 50,
+      "spd": 80,
+      "spe": 45
+    },
+    "abilities": [
+      "cursed-body",
+      "lightning-rod"
+    ],
+    "hiddenAbility": "rock-head",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "shadow-bone"
+      },
+      {
+        "level": 1,
+        "move": "double-edge"
+      },
+      {
+        "level": 1,
+        "move": "false-swipe"
+      },
+      {
+        "level": 1,
+        "move": "fire-spin"
+      },
+      {
+        "level": 1,
+        "move": "focus-energy"
+      },
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 1,
+        "move": "headbutt"
+      },
+      {
+        "level": 1,
+        "move": "mud-slap"
+      },
+      {
+        "level": 1,
+        "move": "retaliate"
+      },
+      {
+        "level": 1,
+        "move": "tail-whip"
+      },
+      {
+        "level": 12,
+        "move": "flame-wheel"
+      },
+      {
+        "level": 16,
+        "move": "hex"
+      },
+      {
+        "level": 20,
+        "move": "fling"
+      },
+      {
+        "level": 24,
+        "move": "stomping-tantrum"
+      },
+      {
+        "level": 31,
+        "move": "bone-rush"
+      },
+      {
+        "level": 36,
+        "move": "will-o-wisp"
+      },
+      {
+        "level": 42,
+        "move": "endeavor"
+      },
+      {
+        "level": 48,
+        "move": "bonemerang"
+      },
+      {
+        "level": 54,
+        "move": "thrash"
+      },
+      {
+        "level": 60,
+        "move": "flare-blitz"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 75,
+    "baseExp": 149,
+    "baseSpecies": "105"
+  },
+  {
+    "id": "260-mega",
+    "baseDexId": 260,
+    "name": "Swampert (Mega)",
+    "types": [
+      "Water",
+      "Ground"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 150,
+      "def": 110,
+      "spa": 95,
+      "spd": 110,
+      "spe": 70
+    },
+    "abilities": [
+      "swift-swim"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.875,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 1,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 1,
+        "move": "mud-shot"
+      },
+      {
+        "level": 1,
+        "move": "mud-slap"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 1,
+        "move": "water-gun"
+      },
+      {
+        "level": 4,
+        "move": "water-gun"
+      },
+      {
+        "level": 9,
+        "move": "mud-slap"
+      },
+      {
+        "level": 12,
+        "move": "foresight"
+      },
+      {
+        "level": 18,
+        "move": "bide"
+      },
+      {
+        "level": 22,
+        "move": "mud-bomb"
+      },
+      {
+        "level": 28,
+        "move": "rock-slide"
+      },
+      {
+        "level": 32,
+        "move": "protect"
+      },
+      {
+        "level": 39,
+        "move": "muddy-water"
+      },
+      {
+        "level": 44,
+        "move": "take-down"
+      },
+      {
+        "level": 51,
+        "move": "earthquake"
+      },
+      {
+        "level": 56,
+        "move": "endeavor"
+      },
+      {
+        "level": 63,
+        "move": "hammer-arm"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 286,
+    "baseSpecies": "260",
+    "requiredItem": "swampertite"
+  },
+  {
+    "id": "641-therian",
+    "baseDexId": 641,
+    "name": "Tornadus (Therian)",
+    "types": [
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 79,
+      "atk": 100,
+      "def": 80,
+      "spa": 110,
+      "spd": 90,
+      "spe": 121
+    },
+    "abilities": [
+      "regenerator"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 1,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "gust"
+      },
+      {
+        "level": 5,
+        "move": "leer"
+      },
+      {
+        "level": 10,
+        "move": "swagger"
+      },
+      {
+        "level": 15,
+        "move": "bite"
+      },
+      {
+        "level": 20,
+        "move": "air-cutter"
+      },
+      {
+        "level": 25,
+        "move": "agility"
+      },
+      {
+        "level": 30,
+        "move": "tailwind"
+      },
+      {
+        "level": 35,
+        "move": "air-slash"
+      },
+      {
+        "level": 40,
+        "move": "crunch"
+      },
+      {
+        "level": 45,
+        "move": "extrasensory"
+      },
+      {
+        "level": 50,
+        "move": "uproar"
+      },
+      {
+        "level": 55,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 60,
+        "move": "rain-dance"
+      },
+      {
+        "level": 65,
+        "move": "hurricane"
+      },
+      {
+        "level": 70,
+        "move": "thrash"
+      },
+      {
+        "level": 77,
+        "move": "bleakwind-storm"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 290,
+    "baseSpecies": "641"
   }
 ]

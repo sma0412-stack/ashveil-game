@@ -230,7 +230,13 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
   if (weather) dmg = modify(dmg, num(get(get(data.weather.find(weather->id), "typeMultipliers"), ctx.moveType), 1));
-  if (terrain) for (const json* tm : fieldMods().typeMultipliers) dmg = modify(dmg, num(get(tm, ctx.moveType), 1));
+  if (terrain) {
+    const json* tdef = data.terrains.find(terrain->id);
+    if (!truthy(get(tdef, "groundedAttackerOnly")) || isGrounded(user))
+      for (const json* tm : fieldMods().typeMultipliers) dmg = modify(dmg, num(get(tm, ctx.moveType), 1));
+    const json* gt = get(get(tdef, "groundedTargetTypeMultipliers"), ctx.moveType);
+    if (gt && gt->is_number() && isGrounded(target)) dmg = modify(dmg, gt->get<double>());
+  }
   if (ctx.crit) dmg = jsTrunc(dmg * 1.5);
   dmg = jsTrunc((dmg * (85 + ctx.roll)) / 100);
 
@@ -254,10 +260,11 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (!ctx.crit) {
     for (const auto& [id, t] : sides[target.side].conditions) {
       const json* red = get(data.sideConditions.find(id), "damageReduction");
-      if (red && str(get(red, "category")) == move.category) {
+      if (red && (str(get(red, "category")) == move.category || str(get(red, "category")) == "any")) {
         double mult = num(get(red, "multiplier"), 1);
-        // screens are weaker when they cover two targets
+        // screens are weaker when they cover two targets; two screens for the same category do not stack
         fin *= format == "doubles" && mult == 0.5 ? 2732.0 / 4096 : mult;
+        break;
       }
     }
   }
@@ -513,6 +520,11 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     int i = boostIndex(k);
     if (i < 0 || !val.is_number()) continue;
     int v = static_cast<int>(val.get<double>() * mult);
+    if (v < 0 && source && source->side != c.side) {
+      bool mist = false;
+      for (const auto& [cid, ct] : sides[c.side].conditions) if (truthy(get(data.sideConditions.find(cid), "blocksStatDrops"))) mist = true;
+      if (mist) { msg(c.name() + " is protected by the mist!"); continue; }
+    }
     if (v < 0 && source && source != &c) {
       const json* p = get(defHooks(source, c), "preventStatDrops");
       if (p && ((p->is_boolean() && p->get<bool>()) || jsonHas(p, k))) { msg("[" + abilityName(c) + "] " + c.name() + "'s " + k + " was not lowered!"); continue; }
@@ -559,6 +571,15 @@ void Battle::onEntry(BattleCreature& c) {
     for (const auto& [hz, layers] : side.hazards.snapshot()) {
       const json* def = data.hazards.find(hz);
       if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c))) continue;
+      if (const json* ab = get(def, "absorbedByTypes")) {
+        bool absorbs = false;
+        for (auto& t : *ab) if (c.hasType(t.get<std::string>())) absorbs = true;
+        if (absorbs && isGrounded(c)) {
+          side.hazards.erase(hz);
+          msg(c.name() + " absorbed the " + str(get(def, "name")) + "!");
+          continue;
+        }
+      }
       double pct = 0;
       if (str(get(def, "kind")) == "typeScaled") pct = num(get(def, "basePercent"), 0) * effectiveness(str(get(def, "type")), c);
       else if (auto lp = get(def, "layerPercents")) {
@@ -568,6 +589,17 @@ void Battle::onEntry(BattleCreature& c) {
       double dmg = jsFloor(c.maxHp() * pct);
       if (dmg > 0 && !truthy(get(c.hooks(), "magicGuard"))) { msg(c.name() + " was hurt by " + str(get(def, "name")) + "!"); applyDamage(c, dmg, {true, nullptr}); }
       if (c.fainted()) return;
+      // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
+      BattleCreature* setter = nullptr;
+      for (auto* f : foeSide(c).active) if (f && !f->fainted()) { setter = f; break; }
+      if (const json* sbl = get(def, "statusByLayer"); sbl && sbl->is_array() && !sbl->empty()) {
+        int idx = std::min(layers, static_cast<int>(sbl->size())) - 1;
+        if (idx >= 0) {
+          std::string st = (*sbl)[idx].get<std::string>();
+          if (!st.empty() && !c.status() && statusShield(c, st, setter).empty() && !statusImmune(c, st, nullptr)) inflictStatus(c, st, nullptr);
+        }
+      }
+      if (const json* bs = get(def, "boosts")) boost(c, *bs, setter);
     }
   }
   checkThreshold(c);  // two-way HP forms settle on entry
@@ -1138,9 +1170,15 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       side.hazards.set(hz, std::min(max, cur + static_cast<int>(num(get(e, "layers"), 1))));
       msg(str(get(def, "name")) + " scattered around the opposing side!");
     } else if (type == "setWeather") {
-      if (!done()) { mark(); setWeather(idOf(e.at("weather")), optInt(get(e, "turns"))); }
+      if (done()) continue;
+      mark();
+      Id wid = idOf(e.at("weather"));
+      if (weather && weather->id == wid) msg("But it failed!"); else setWeather(wid, optInt(get(e, "turns")));
     } else if (type == "setTerrain") {
-      if (!done()) { mark(); setTerrain(idOf(e.at("terrain")), optInt(get(e, "turns"))); }
+      if (done()) continue;
+      mark();
+      Id tid = idOf(e.at("terrain"));
+      if (terrain && terrain->id == tid) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")));
     } else if (type == "setPseudo") {
       if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns"))); }
     } else if (type == "setSideCondition") {
@@ -1150,9 +1188,13 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const json* def = data.sideConditions.find(cid);
       if (!def) throw std::runtime_error("Unknown side condition " + cid);
       Side& side = ownSide(user);
-      if (side.conditions.has(cid)) { msg("But it failed!"); continue; }
+      bool weatherOk = true;
+      if (const json* rw = get(def, "requiresWeather")) weatherOk = jsonHas(rw, weather ? weather->id : std::string());
+      if (side.conditions.has(cid) || !weatherOk) { msg("But it failed!"); continue; }
       side.conditions.set(cid, static_cast<int>(num(get(e, "turns"), num(get(def, "defaultTurns"), 0))));
-      msg(str(get(def, "name")) + " blew in behind " + user.name() + "'s team!");
+      const json* sm = get(def, "startMessage");
+      std::string text = sm && sm->is_string() ? sm->get<std::string>() : std::string("{cond} blew in behind {name}'s team!");
+      msg(replaceAll(replaceAll(text, "{name}", user.name()), "{cond}", str(get(def, "name"))));
       if (num(get(def, "speedMultiplier"), 1) > 1)
         for (auto* c : side.active) if (c && !c->fainted()) if (auto tw = get(c->hooks(), "onAllyTailwind")) boost(*c, *get(tw, "stats"));
     } else if (type == "heal") {
@@ -1179,7 +1221,22 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
   }
 }
 
+std::string Battle::statusShield(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
+  if (source && source->side != t.side) {
+    for (const auto& [cid, ct] : sides[t.side].conditions) {
+      const json* d = data.sideConditions.find(cid);
+      if (truthy(get(d, "blocksStatus"))) return t.name() + " is protected by " + str(get(d, "name")) + "!";
+    }
+  }
+  if (terrain) {
+    const json* td = data.terrains.find(terrain->id);
+    if (jsonHas(get(td, "preventStatus"), s) && isGrounded(t)) return t.name() + " is protected by the " + str(get(td, "name")) + "!";
+  }
+  return {};
+}
+
 bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
+  if (!statusShield(t, s, source).empty()) return true;
   if (const json* ab = get(defHooks(source, t), "statusImmunities"))
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
   if (source && truthy(get(source->hooks(), "ignoreStatusImmunity"))) return false;
@@ -1193,6 +1250,7 @@ bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const B
 
 void Battle::inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source) {
   if (t.status() || t.fainted()) return;
+  if (std::string shield = statusShield(t, s, source); !shield.empty()) { if (source) msg(shield); return; }
   if (statusImmune(t, s, source)) { if (source) msg("It doesn't affect " + t.name() + "..."); return; }
   t.setStatus(s);
   if (s == "slp") t.setSleepTurns(randInt(rng, 1, 3));
@@ -1512,6 +1570,13 @@ int Battle::priorityBonus(const BattleCreature& c, const MoveDef& move) const {
 
 bool Battle::priorityBlocked(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& type) {
   if (target.side == user.side) return false;
+  if (terrain) {
+    const json* td = data.terrains.find(terrain->id);
+    if (truthy(get(td, "blockPriority")) && isGrounded(target) && move.priority + priorityBonus(user, move) > 0) {
+      msg(target.name() + " is protected by the " + str(get(td, "name")) + "!");
+      return true;
+    }
+  }
   const json* list = get(user.hooks(), "priority");
   if (!list) return false;
   for (auto& p : *list) {

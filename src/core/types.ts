@@ -412,6 +412,14 @@ export interface TerrainDef extends FieldModifiers {
   id: Id;
   name: string;
   typeMultipliers: Record<string, number>;
+  /** typeMultipliers apply only when the attacker is grounded. */
+  groundedAttackerOnly?: boolean;
+  /** Move type multipliers against a grounded target. */
+  groundedTargetTypeMultipliers?: Record<string, number>;
+  /** Major statuses a grounded creature cannot receive. */
+  preventStatus?: MajorStatus[];
+  /** Grounded creatures are not hit by foes' moves with priority above 0. */
+  blockPriority?: boolean;
   description?: string;
   phases?: FieldPhase[];
   events?: FieldEvent[];
@@ -427,6 +435,12 @@ export interface HazardDef {
   type?: string;
   basePercent?: number;
   layerPercents?: number[];
+  /** Status given to a grounded creature on entry, by layer count (layer 1 = index 0). */
+  statusByLayer?: MajorStatus[];
+  /** A grounded creature of one of these types removes the hazard on entry instead of being affected. */
+  absorbedByTypes?: string[];
+  /** Stat stages applied on entry (counts as a foe's stat drop). */
+  boosts?: Partial<Record<BoostKey, number>>;
   stub?: boolean;
 }
 export interface PseudoDef {
@@ -446,7 +460,16 @@ export interface SideConditionDef {
   name: string;
   defaultTurns: number;
   speedMultiplier?: number;
-  damageReduction?: { category: MoveCategory; multiplier: number };
+  /** "any" covers physical and special. Two conditions covering the same category apply once. */
+  damageReduction?: { category: MoveCategory | "any"; multiplier: number };
+  /** The move setting it fails unless one of these weathers is active. */
+  requiresWeather?: Id[];
+  /** Shown when it is set. {name} = the user. */
+  startMessage?: string;
+  /** Major status from the other side cannot be inflicted on this side. */
+  blocksStatus?: boolean;
+  /** Stat drops caused by the other side are blocked. */
+  blocksStatDrops?: boolean;
 }
 export interface FieldsFile {
   weather: WeatherDef[];

@@ -497,8 +497,11 @@
     "id": "electric-surge",
     "name": "Electric Surge",
     "description": "When this Pokémon enters battle, it changes the terrain to Electric Terrain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setTerrain": "electric-terrain"
+      }
+    }
   },
   {
     "id": "electromorphosis",
@@ -700,8 +703,11 @@
     "id": "grassy-surge",
     "name": "Grassy Surge",
     "description": "When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setTerrain": "grassy-terrain"
+      }
+    }
   },
   {
     "id": "grim-neigh",
@@ -1224,8 +1230,11 @@
     "id": "misty-surge",
     "name": "Misty Surge",
     "description": "When this Pokémon enters battle, it changes the terrain to Misty Terrain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setTerrain": "misty-terrain"
+      }
+    }
   },
   {
     "id": "mold-breaker",
@@ -1552,8 +1561,11 @@
     "id": "psychic-surge",
     "name": "Psychic Surge",
     "description": "When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setTerrain": "psychic-terrain"
+      }
+    }
   },
   {
     "id": "punk-rock",

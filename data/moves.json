@@ -861,7 +861,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "aurora-veil"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -4094,7 +4099,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "electric-terrain"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -6084,7 +6094,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "grassy-terrain"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -6131,7 +6146,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "gravity"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -6361,7 +6381,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "hail"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -8137,7 +8162,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "light-screen"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -9130,7 +9160,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "mist"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -9179,7 +9214,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "misty-terrain"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -10930,7 +10970,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "psychic-terrain"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -11343,7 +11388,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "rain"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -11487,7 +11537,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "reflect"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -12109,7 +12164,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "safeguard"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -12217,7 +12277,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "sandstorm"
+      }
+    ],
     "flags": [
       "metronome",
       "wind"
@@ -13378,7 +13443,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "snow"
+      }
+    ],
     "flags": [],
     "description": ""
   },
@@ -13630,7 +13700,12 @@
     "target": "foeSide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "spikes"
+      }
+    ],
     "flags": [
       "metronome",
       "mustpressure",
@@ -13855,7 +13930,12 @@
     "target": "foeSide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "stealth-rock"
+      }
+    ],
     "flags": [
       "metronome",
       "mustpressure",
@@ -13952,7 +14032,12 @@
     "target": "foeSide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "sticky-web"
+      }
+    ],
     "flags": [
       "metronome",
       "reflectable"
@@ -14364,7 +14449,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "sun"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -14870,7 +14960,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "tailwind"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch",
@@ -15610,7 +15705,12 @@
     "target": "foeSide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "toxic-spikes"
+      }
+    ],
     "flags": [
       "metronome",
       "mustpressure",
@@ -15753,7 +15853,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "trick-room"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror"
@@ -17145,6 +17250,137 @@
       "mirror",
       "protect"
     ],
+    "description": ""
+  },
+  {
+    "id": "bitter-malice",
+    "name": "Bitter Malice",
+    "type": "Ghost",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": ""
+  },
+  {
+    "id": "draco-meteor",
+    "name": "Draco Meteor",
+    "type": "Dragon",
+    "category": "special",
+    "power": 130,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spa": -2
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [],
+    "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
+  },
+  {
+    "id": "mud-bomb",
+    "name": "Mud Bomb",
+    "type": "Ground",
+    "category": "special",
+    "power": 65,
+    "accuracy": 85,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "acc": -1
+        },
+        "chance": 30
+      }
+    ],
+    "flags": [],
+    "description": "Has a chance to lower the target’s accuracy by one stage."
+  },
+  {
+    "id": "poltergeist",
+    "name": "Poltergeist",
+    "type": "Ghost",
+    "category": "physical",
+    "power": 110,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "Fails if the target has no held item."
+  },
+  {
+    "id": "shadow-bone",
+    "name": "Shadow Bone",
+    "type": "Ghost",
+    "category": "physical",
+    "power": 85,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 20
+      }
+    ],
+    "flags": [],
+    "description": "Has a chance to lower the target’s Defense by one stage."
+  },
+  {
+    "id": "trailblaze",
+    "name": "Trailblaze",
+    "type": "Grass",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": 1
+        }
+      }
+    ],
+    "flags": [],
     "description": ""
   }
 ]
