@@ -458,9 +458,13 @@ function battleKey(m: BattleMode, k: string) {
       if (!isOk(k)) return;
       if (m.cursor === 0) { m.phase = "moves"; m.cursor = 0; }
       else if (m.cursor === 1) { m.phase = "bag"; m.cursor = 0; }
-      else if (m.cursor === 2) { m.phase = "party"; m.cursor = firstSwitchable(m); }
+      else if (m.cursor === 2) {
+        if (!b.canSwitchOut(cur(m))) { say(`${cur(m).name} can't be switched out!`); return; }
+        m.phase = "party"; m.cursor = firstSwitchable(m);
+      }
       else if (!m.wild) say("There's no running from a trainer battle!");
       else if (b.isBossBattle) say("You can't run from this fight!");
+      else if (!b.canSwitchOut(cur(m)) && !cur(m).hooks.alwaysEscape && !b.heldOf(cur(m))?.alwaysEscape) say("Can't escape!");
       else { m.actions.push({ kind: "run", slot: m.slot }); nextSlot(m); }
       break;
     }

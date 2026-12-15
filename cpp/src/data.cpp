@@ -187,6 +187,7 @@ GameData::GameData(const JsonReader& read) {
   indexJson(hazards, get(fi, "hazards"), "fields.hazards");
   indexJson(pseudo, get(fi, "pseudo"), "fields.pseudo");
   indexJson(sideConditions, get(fi, "sideConditions"), "fields.sideConditions");
+  indexJson(volatiles, get(fi, "volatiles"), "fields.volatiles");
   typechart = std::move(tc);
   progression = std::move(pr);
   world = std::move(wo);

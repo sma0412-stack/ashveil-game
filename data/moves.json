@@ -494,7 +494,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "aqua-ring"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -984,7 +989,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "baneful-bunker"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist"
@@ -1153,7 +1163,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -1300,7 +1316,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -1887,7 +1908,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "burning-bulwark"
+      }
+    ],
     "flags": [
       "failcopycat",
       "metronome",
@@ -2069,7 +2095,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 100
+      }
+    ],
     "flags": [
       "bypasssub",
       "distance",
@@ -2119,7 +2151,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -2381,7 +2419,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -2402,7 +2445,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 10
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -3094,7 +3143,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "protect"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist"
@@ -3188,7 +3242,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "disable"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -3285,7 +3344,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 20
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -3979,7 +4044,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -4276,7 +4347,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "encore"
+      }
+    ],
     "flags": [
       "bypasssub",
       "failencore",
@@ -4324,7 +4400,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "endure"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist"
@@ -4974,7 +5055,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -5257,6 +5344,10 @@
         "stats": {
           "spa": 1
         }
+      },
+      {
+        "type": "volatile",
+        "volatile": "confusion"
       }
     ],
     "flags": [
@@ -5508,7 +5599,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "focus-energy"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -6490,7 +6586,11 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "clearAllBoosts"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome"
@@ -7013,7 +7113,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      }
+    ],
     "flags": [
       "distance",
       "metronome",
@@ -7516,7 +7622,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -7537,7 +7649,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "ingrain"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky",
@@ -7799,7 +7916,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "kings-shield"
+      }
+    ],
     "flags": [
       "failcopycat",
       "failinstruct",
@@ -8096,7 +8218,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "leech-seed"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -8583,7 +8710,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -8722,7 +8855,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -9841,7 +9979,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "obstruct"
+      }
+    ],
     "flags": [
       "failinstruct"
     ],
@@ -10182,10 +10325,15 @@
     "accuracy": null,
     "pp": 5,
     "priority": 0,
-    "target": "field",
+    "target": "all",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "perish-song"
+      }
+    ],
     "flags": [
       "bypasssub",
       "distance",
@@ -10885,7 +11033,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "protect"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist"
@@ -10904,7 +11057,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 10
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -11656,7 +11815,11 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "rest"
+      }
+    ],
     "flags": [
       "heal",
       "metronome",
@@ -11802,7 +11965,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -12290,7 +12457,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -12897,11 +13070,8 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "stat",
-        "target": "self",
-        "stats": {
-          "spe": -1
-        }
+        "type": "volatile",
+        "volatile": "silk-trap"
       }
     ],
     "flags": [],
@@ -13789,7 +13959,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "spiky-shield"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist"
@@ -13927,7 +14102,11 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "nothing"
+      }
+    ],
     "flags": [
       "gravity",
       "metronome"
@@ -14471,7 +14650,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "substitute"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky",
@@ -14611,7 +14795,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -14662,6 +14851,10 @@
         "stats": {
           "atk": 2
         }
+      },
+      {
+        "type": "volatile",
+        "volatile": "confusion"
       }
     ],
     "flags": [
@@ -14710,7 +14903,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -15127,7 +15325,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "taunt",
+        "turns": 3
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -15217,7 +15421,12 @@
     "target": "allAdjacent",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion"
+      }
+    ],
     "flags": [
       "dance",
       "metronome",
@@ -15432,7 +15641,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "mirror",
       "protect"
@@ -16359,7 +16574,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 20
+      }
+    ],
     "flags": [
       "distance",
       "metronome",
@@ -16512,7 +16733,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -16532,7 +16759,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -16833,7 +17064,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -16901,7 +17138,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "yawn"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",

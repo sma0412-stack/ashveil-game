@@ -70,6 +70,11 @@ void BattleCreature::changeForm(const Id& f, bool adoptAbility) {
 void BattleCreature::resetOnSwitchOut() {
   boosts.fill(0);
   volatiles.clear();
+  volatileSource.clear();
+  substituteHp = 0;
+  protectStreak = 0;
+  disabledMove.reset();
+  encoreMove.reset();
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -310,6 +315,10 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   if (opts.source && !opts.indirect && amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(defHooks(opts.source, target), "sturdy"))) {
     amt = target.hp() - 1;
     msg("[" + abilityName(target) + "] " + target.name() + " endured the hit!");
+  }
+  if (opts.source && !opts.indirect && amt >= target.hp() && hasVolatileWith(target, "endure")) {
+    amt = target.hp() - 1;
+    msg(target.name() + " endured the hit!");
   }
   const json* held = target.item ? data.items.find(*target.item) : nullptr;
   if (amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(get(held, "held"), "surviveAtFullHp"))) {
@@ -746,6 +755,8 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   const MoveDef& mv = data.getMove(slot.id);
   if (c.volatiles.has("taunt") && mv.category == "status") return {false, "taunted"};
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) return {false, "tormented"};
+  if (c.disabledMove && *c.disabledMove == mv.id) return {false, "disabled"};
+  if (c.encoreMove && *c.encoreMove != mv.id && std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.encoreMove && m.pp > 0; })) return {false, "encored"};
   if (c.lockedMove && *c.lockedMove != mv.id && truthy(get(heldOf(c), "lockMove"))) {
     bool lockedUsable = std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.lockedMove && m.pp > 0; });
     if (lockedUsable) return {false, "locked in by its item"};
@@ -844,7 +855,10 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
     Side& side = sides[q.side];
     if (q.c->fainted() || side.active[q.a.slot] != q.c) continue;
     switch (q.a.kind) {
-      case Action::Switch: doSwitch(side, q.a.slot, q.a.partyIndex); break;
+      case Action::Switch:
+        if (!canSwitchOut(*q.c)) { msg(q.c->name() + " can't be switched out!"); break; }
+        doSwitch(side, q.a.slot, q.a.partyIndex);
+        break;
       case Action::Item: useItem(side, q.a.itemId, q.a.partyIndex); break;
       case Action::Capture: tryCapture(*q.c, q.a.itemId); break;
       case Action::Run: tryRun(*q.c); break;
@@ -881,6 +895,7 @@ std::vector<BattleCreature*> Battle::resolveTargets(BattleCreature& user, const 
   if (t == "ally") return ally ? std::vector<BattleCreature*>{ally} : std::vector<BattleCreature*>{};
   if (t == "allAdjacentFoes") return foes;
   if (t == "allAdjacent") { auto v = foes; if (ally) v.push_back(ally); return v; }
+  if (t == "all") { std::vector<BattleCreature*> v; for (auto* c : allActive()) if (!c->fainted()) v.push_back(c); return v; }
   if (t == "allySide" || t == "foeSide" || t == "field") return {};
   if (chosen && chosen->side >= 0 && chosen->side < 2) {
     auto& act = sides[chosen->side].active;
@@ -903,8 +918,30 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
     else { b.msg(c.name() + " is frozen solid!"); return false; }
   }
   if (c.volatiles.has("flinch")) { b.msg(c.name() + " flinched and couldn't move!"); return false; }
+  if (c.disabledMove && *c.disabledMove == move.id) { b.msg(c.name() + "'s " + move.name + " is disabled!"); return false; }
   if (c.volatiles.has("taunt") && move.category == "status") { b.msg(c.name() + " can't use " + move.name + " after the taunt!"); return false; }
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == move.id) { b.msg(c.name() + " can't use the same move twice in a row due to the torment!"); return false; }
+  for (const auto& [v, n] : c.volatiles.snapshot()) {
+    const json* def = b.data.volatiles.find(v);
+    const json* sh = get(def, "selfHit");
+    if (!sh) continue;
+    if (truthy(get(def, "countOnMove")) && n > 0) {
+      if (n <= 1) { b.endVolatile(c, v); continue; }
+      c.volatiles.set(v, n - 1);
+    }
+    b.msg(b.fmtVolatile(str(get(sh, "message"), "{name} is affected by {volatile}!"), c, *def));
+    if (chance(b.rng, num(get(sh, "chance"), 0))) {
+      b.msg(b.fmtVolatile(str(get(sh, "hitMessage"), "It hurt itself!"), c, *def));
+      MoveDef self = b.fallbackMove();
+      self.id = "__self-hit"; self.name = str(get(def, "name")); self.type = "???"; self.category = "physical";
+      self.power = num(get(sh, "power"), 0); self.onHitEffects = json::array(); self.flags.clear();
+      self.fixedDamage = nullptr; self.variablePower = nullptr; self.multiHit.reset();
+      int roll = randInt(b.rng, 0, 15);
+      DamageResult r = b.computeDamage(c, c, self, {"???", self.power, false, false, roll, true});
+      b.applyDamage(c, r.damage, {false, nullptr});
+      return false;
+    }
+  }
   if (c.volatiles.has("infatuation") && chance(b.rng, 0.5)) { b.msg(c.name() + " is immobilized by love!"); return false; }
   if (c.hasStatus("par") && chance(b.rng, 0.25)) { b.msg(c.name() + " is paralyzed! It can't move!"); return false; }
   return true;
@@ -913,6 +950,9 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
   const MoveDef& move = moveFor(user, a);
+  bool guards = false;
+  for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) guards = true;
+  if (!guards) user.protectStreak = 0;
   if (!canAct(*this, user, move)) return;
 
   // onBeforeMove: stance changes and automatic mega evolution
@@ -959,7 +999,8 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   std::vector<int> onceDone;
 
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
-    if (bossImmune(target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
+    if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
+    const bool subbed = subBlocks(user, target, move);
     if (move.fixedDamage.is_object() && !(zPower && *zPower != 0)) {
       const std::string kind = str(get(move.fixedDamage, "kind"));
       if ((rt.ignoreTypeChart ? 1 : effectiveness(type, target, &user)) == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
@@ -974,13 +1015,15 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       }
       std::optional<double> amount = fixedDamageFor(user, target, move);
       if (!amount || *amount <= 0) { msg("But it failed!"); return; }
-      if (kind == "ohko") msg("It's a one-hit KO!");
-      double dealt = applyDamage(target, *amount, {false, &user});
-      totalDealt += dealt;
-      afterDamagingHit(user, target, move);
-      afterHitItems(user, target, move, 1);
+      if (kind == "ohko" && !subbed) msg("It's a one-hit KO!");
+      if (subbed) totalDealt += hitSubstitute(target, *amount);
+      else {
+        totalDealt += applyDamage(target, *amount, {false, &user});
+        afterDamagingHit(user, target, move);
+        afterHitItems(user, target, move, 1);
+      }
       if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
-      if (!isSplash) applyEffects(user, move, {&target}, onceDone, totalDealt);
+      if (!isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
       return;
     }
     const double variable = zPower ? *zPower : basePowerFor(user, target, move);
@@ -1033,6 +1076,8 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       if (crit) msg("A critical hit!");
       if (i == 0 && r.eff > 1) msg("It's super effective!");
       if (i == 0 && r.eff < 1) msg("It's not very effective...");
+      if (subbed && target.substituteHp > 0) { totalDealt += hitSubstitute(target, r.damage); landed++; continue; }
+      if (subbed) break;  // the substitute already broke on an earlier hit
       double dealt = applyDamage(target, r.damage, {false, &user});
       if (target.hasStatus("frz") && type == "Fire" && !target.fainted()) { target.setStatus(std::nullopt); msg(target.name() + " thawed out!"); }
       totalDealt += dealt;
@@ -1041,7 +1086,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       afterHitItems(user, target, move, r.eff);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
-    if (landed > 0 && !isSplash) applyEffects(user, move, {&target}, onceDone, totalDealt);
+    if (landed > 0 && !isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
   };
 
   for (auto* t : targets) hitTarget(*t, 1, false);
@@ -1077,6 +1122,7 @@ Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const Battle
 bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCreature* target) {
   if (target && truthy(get(defHooks(user, *target), "critImmune"))) return false;
   int stage = baseStage + (user ? static_cast<int>(num(get(user->hooks(), "critStage"), 0)) : 0);
+  if (user) for (const auto& [v, n] : user->volatiles) stage += static_cast<int>(num(get(data.volatiles.find(v), "critStage"), 0));
   double p = stage <= 0 ? 1.0 / 24 : stage == 1 ? 1.0 / 8 : stage == 2 ? 1.0 / 2 : 1;
   return chance(rng, p);
 }
@@ -1165,8 +1211,11 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
   if (needsTarget) {
     std::vector<BattleCreature*> kept;
     for (auto* t : targets)
-      if (t == &user || (!bossImmune(*t, move) && !priorityBlocked(user, *t, move, moveType) && !abilityImmune(*t, move, moveType, &user) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
+      if (t == &user || (!bossImmune(*t, move) && !protectedFrom(user, *t, move) && !priorityBlocked(user, *t, move, moveType) && !abilityImmune(*t, move, moveType, &user) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
         kept.push_back(t);
+    targets = kept;
+    kept.clear();
+    for (auto* t : targets) { if (!subBlocks(user, *t, move)) kept.push_back(t); else msg("But it failed!"); }
     targets = kept;
   }
   if (needsTarget && targets.empty()) return;
@@ -1250,6 +1299,35 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       msg(replaceAll(replaceAll(text, "{name}", user.name()), "{cond}", str(get(def, "name"))));
       if (num(get(def, "speedMultiplier"), 1) > 1)
         for (auto* c : side.active) if (c && !c->fainted()) if (auto tw = get(c->hooks(), "onAllyTailwind")) boost(*c, *get(tw, "stats"));
+    } else if (type == "rest") {
+      if (done()) continue;
+      mark();
+      if (user.hp() >= user.maxHp() || user.hasStatus("slp") || statusImmune(user, "slp", &user)) { msg("But it failed!"); continue; }
+      user.setStatus(std::string("slp")); user.setSleepTurns(2); user.toxicCounter = 0;
+      heal(user, user.maxHp());
+      msg(user.name() + " slept and became healthy!");
+    } else if (type == "clearAllBoosts") {
+      if (done()) continue;
+      mark();
+      for (auto* c : allActive()) c->boosts.fill(0);
+      msg("All stat changes were eliminated!");
+    } else if (type == "nothing") {
+      if (!done()) { mark(); msg("But nothing happened!"); }
+    } else if (type == "forceSwitch") {
+      for (auto* t : targets) {
+        if (t->fainted() || t == &user || ended) continue;
+        if (t->boss || hasVolatileWith(*t, "anchored")) { msg("But it failed!"); continue; }
+        if (opts.wild) { msg(t->name() + " was blown away!"); fled = true; ended = true; return; }
+        Side& sd = sides[t->side];
+        std::vector<int> bench;
+        for (int k = 0; k < static_cast<int>(sd.party.size()); ++k) if (!sd.party[k]->fainted() && !sd.party[k]->isActive) bench.push_back(k);
+        if (bench.empty()) { msg("But it failed!"); continue; }
+        int pickIdx = bench[randInt(rng, 0, static_cast<int>(bench.size()) - 1)];
+        msg(t->name() + " was dragged out!");
+        int slot = -1;
+        for (int k = 0; k < static_cast<int>(sd.active.size()); ++k) if (sd.active[k] == t) slot = k;
+        doSwitch(sd, slot, pickIdx);
+      }
     } else if (type == "heal") {
       if (done()) continue;
       mark();
@@ -1329,12 +1407,50 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (v != "flinch") msg("[" + abilityName(t) + "] " + t.name() + " is unaffected!");
     return;
   }
-  if (t.volatiles.has(v)) { msg("But it failed!"); return; }
+  const json* def = data.volatiles.find(v);
+  if (def) {
+    if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
+    if (const json* sa = get(def, "shieldAs")) if (&t != &user) { std::string why = statusShield(t, sa->get<std::string>(), &user); if (!why.empty()) { msg(why); return; } }
+    if (truthy(get(def, "needsNoStatus")) && t.status()) { msg("But it failed!"); return; }
+    if (get(def, "protect") || truthy(get(def, "endure"))) {
+      if (t.protectStreak > 0 && !chance(rng, std::pow(1.0 / 3, t.protectStreak))) { t.protectStreak = 0; msg("But it failed!"); return; }
+      t.protectStreak++;
+    }
+  }
+  if (t.volatiles.has(v)) { msg(get(def, "substitute") ? t.name() + " already has a substitute!" : std::string("But it failed!")); return; }
   if (v == "infatuation") {
     const std::string &g1 = user.ref->gender, &g2 = t.ref->gender;
     if (g1 == "N" || g2 == "N" || g1 == g2) { msg("But it failed!"); return; }
   }
-  t.volatiles.set(v, turns.value_or(-1));
+  std::string moveName;
+  if (const json* sub = get(def, "substitute")) {
+    double cost = jsFloor(t.maxHp() * num(get(sub, "costPercent"), 0));
+    if (t.hp() <= cost) { msg("But it does not have enough HP left to make a substitute!"); return; }
+    t.setHp(t.hp() - cost);
+    t.substituteHp = cost;
+  }
+  if (truthy(get(def, "disablesLastMove")) || truthy(get(def, "locksLastMove"))) {
+    const std::optional<Id>& last = t.lastMoveId;
+    bool usable = last && *last != fallbackMove().id && std::any_of(t.ref->moves.begin(), t.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *last && m.pp > 0; });
+    if (!usable) { msg("But it failed!"); return; }
+    if (truthy(get(def, "disablesLastMove"))) t.disabledMove = *last; else t.encoreMove = *last;
+    moveName = data.getMove(*last).name;
+  }
+  int n = -1;
+  if (turns) n = *turns;
+  else if (const json* d = get(def, "duration")) {
+    if (d->is_array()) n = randInt(rng, (*d)[0].get<int>(), (*d)[1].get<int>());
+    else if (d->is_number()) n = d->get<int>();
+  }
+  t.volatiles.set(v, n);
+  int uslot = -1;
+  for (int k = 0; k < static_cast<int>(sides[user.side].active.size()); ++k) if (sides[user.side].active[k] == &user) uslot = k;
+  t.volatileSource.set(v, {&user, user.side, uslot});
+  if (def && def->contains("startMessage")) {
+    std::string sm = str(get(def, "startMessage"));
+    if (!sm.empty()) msg(replaceAll(fmtVolatile(sm, t, *def), "{move}", moveName));
+    return;
+  }
   std::string text;
   if (v == "taunt") text = "fell for the taunt";
   else if (v == "torment") text = "was subjected to torment";
@@ -1401,6 +1517,7 @@ bool Battle::isBossBattle() const {
 void Battle::tryRun(BattleCreature& c) {
   if (!opts.wild) { msg("There's no running from a trainer battle!"); return; }
   if (isBossBattle()) { msg("You can't run from this fight!"); return; }
+  if (!truthy(get(c.hooks(), "alwaysEscape")) && !truthy(get(heldOf(c), "alwaysEscape")) && !canSwitchOut(c)) { msg("Can't escape!"); return; }
   BattleCreature* foe = nullptr;
   for (auto* x : sides[1].active) if (x && !x->fainted()) { foe = x; break; }
   // the games' escape formula: faster always escapes; otherwise odds grow with each failed attempt
@@ -1480,9 +1597,13 @@ void Battle::endOfTurn() {
       }
     }
     c->volatiles.erase("flinch");
+    volatileResiduals(*c);
     for (const auto& [v, t] : c->volatiles.snapshot()) {
-      if (t < 0) continue;
-      if (t <= 1) { c->volatiles.erase(v); msg(c->name() + "'s " + v + " wore off."); }
+      if (t < 0 || c->fainted() || !c->volatiles.has(v)) continue;
+      const json* def = data.volatiles.find(v);
+      if (truthy(get(def, "countOnMove"))) continue;
+      if (const json* cm = get(def, "countdownMessage")) msg(replaceAll(fmtVolatile(cm->get<std::string>(), *c, *def), "{n}", std::to_string(t - 1)));
+      if (t <= 1) endVolatile(*c, v);
       else c->volatiles.set(v, t - 1);
     }
   }
@@ -1727,6 +1848,97 @@ std::optional<double> Battle::fixedDamageFor(const BattleCreature& user, const B
     return static_cast<double>(target.hp());
   }
   return std::nullopt;
+}
+
+// ======================================================================= data-defined volatiles
+std::string Battle::fmtVolatile(const std::string& text, const BattleCreature& c, const json& def) const {
+  return replaceAll(replaceAll(text, "{name}", c.name()), "{volatile}", str(get(&def, "name")));
+}
+
+bool Battle::hasVolatileWith(const BattleCreature& c, const char* key) const {
+  for (const auto& [v, n] : c.volatiles) if (truthy(get(data.volatiles.find(v), key))) return true;
+  return false;
+}
+
+bool Battle::isGuard(const std::string& v) const {
+  const json* d = data.volatiles.find(alias(v));
+  return get(d, "protect") || truthy(get(d, "endure"));
+}
+
+void Battle::endVolatile(BattleCreature& c, const std::string& v) {
+  const json* def = data.volatiles.find(v);
+  c.volatiles.erase(v);
+  c.volatileSource.erase(v);
+  if (truthy(get(def, "disablesLastMove"))) c.disabledMove.reset();
+  if (truthy(get(def, "locksLastMove"))) c.encoreMove.reset();
+  if (get(def, "substitute")) c.substituteHp = 0;
+  if (!def || !def->contains("endMessage")) msg(c.name() + "'s " + (def ? str(get(def, "name")) : v) + " wore off.");
+  else { std::string em = str(get(def, "endMessage")); if (!em.empty()) msg(fmtVolatile(em, c, *def)); }
+  if (const json* es = get(def, "onEndStatus")) {
+    std::string s = es->get<std::string>();
+    if (!c.fainted() && !c.status() && !statusImmune(c, s, nullptr)) inflictStatus(c, s, nullptr);
+  }
+  if (truthy(get(def, "faintOnEnd")) && !c.fainted()) applyDamage(c, c.hp(), {false, nullptr});
+}
+
+void Battle::volatileResiduals(BattleCreature& c) {
+  for (const auto& [v, n] : c.volatiles.snapshot()) {
+    const json* def = data.volatiles.find(v);
+    if (!def || c.fainted()) continue;
+    const BattleCreature::VolatileSource* src = c.volatileSource.ptr(v);
+    if (truthy(get(def, "endsWhenSourceLeaves")) && (!src || !src->c || src->c->fainted() || !src->c->isActive)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
+    const json* r = get(def, "residual");
+    if (!r) continue;
+    if (truthy(get(r, "damagePercent"))) {
+      if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
+      double dealt = applyDamage(c, std::max(1.0, jsFloor(c.maxHp() * num(get(r, "damagePercent"), 0))), {true, nullptr});
+      BattleCreature* healer = nullptr;
+      if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];
+      if (healer && !healer->fainted() && dealt > 0) heal(*healer, dealt);
+    }
+    if (truthy(get(r, "healPercent")) && c.hp() < c.maxHp()) {
+      heal(c, c.maxHp() * num(get(r, "healPercent"), 0));
+      if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
+    }
+  }
+}
+
+bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
+  if (&target == &user || !move.hasFlag("protect")) return false;
+  for (const auto& [v, n] : target.volatiles.snapshot()) {
+    const json* p = get(data.volatiles.find(v), "protect");
+    if (!p || (truthy(get(p, "damagingOnly")) && move.category == "status")) continue;
+    msg(target.name() + " protected itself!");
+    const json* k = get(p, "contact");
+    if (k && move.hasFlag("contact") && !user.fainted()) {
+      if (truthy(get(k, "damagePercent"))) applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * num(get(k, "damagePercent"), 0))), {true, nullptr});
+      if (const json* st = get(k, "status")) { std::string s = st->get<std::string>(); if (!user.fainted() && !user.status() && !statusImmune(user, s, &target)) inflictStatus(user, s, &target); }
+      if (const json* bs = get(k, "stats")) if (!user.fainted()) boost(user, *bs, &target);
+    }
+    return true;
+  }
+  return false;
+}
+
+bool Battle::subBlocks(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  return &target != &user && target.substituteHp > 0 && !move.hasFlag("sound") && !move.hasFlag("bypasssub") && !truthy(get(user.hooks(), "infiltrator"));
+}
+
+double Battle::hitSubstitute(BattleCreature& target, double damage) {
+  double dealt = std::min(target.substituteHp, std::max(0.0, jsFloor(damage)));
+  target.substituteHp -= dealt;
+  msg("The substitute took damage for " + target.name() + "!");
+  if (target.substituteHp <= 0) {
+    for (const auto& [v, n] : target.volatiles.snapshot()) if (get(data.volatiles.find(v), "substitute")) { target.volatiles.erase(v); target.volatileSource.erase(v); }
+    target.substituteHp = 0;
+    msg(target.name() + "'s substitute faded!");
+  }
+  return dealt;
+}
+
+bool Battle::canSwitchOut(const BattleCreature& c) const {
+  if (c.hasType("Ghost")) return true;
+  return !c.volatiles.has("trapped") && !hasVolatileWith(c, "trapsHolder");
 }
 
 }  // namespace ashveil

@@ -138,5 +138,6 @@
   "grassy-surge": { "onSwitchIn": { "setTerrain": "grassy-terrain" } },
   "misty-surge": { "onSwitchIn": { "setTerrain": "misty-terrain" } },
   "psychic-surge": { "onSwitchIn": { "setTerrain": "psychic-terrain" } },
-  "run-away": { "alwaysEscape": true }
+  "run-away": { "alwaysEscape": true },
+  "infiltrator": { "infiltrator": true }
 }

@@ -64,7 +64,11 @@ TARGET_MAP = {
 }
 SELF_TARGETS = {"user", "users-field", "user-and-allies", "all-allies", "user-or-ally"}
 AILMENTS = {"burn": "brn", "paralysis": "par", "poison": "psn", "sleep": "slp", "freeze": "frz"}
-VOLATILES = {"infatuation": "infatuation", "torment": "torment"}
+VOLATILES = {
+    # only volatiles the engine defines (data/standard_fields.json "volatiles", or built in)
+    "infatuation": "infatuation", "torment": "torment", "confusion": "confusion", "leech-seed": "leech-seed",
+    "yawn": "yawn", "disable": "disable", "trap": "bound", "perish-song": "perish-song", "ingrain": "ingrain",
+}
 SKIP_TYPES = {"unknown", "shadow", "stellar"}
 EVO_EXTRA_CONDITIONS = [
     "held_item", "known_move", "known_move_type", "location", "min_affection", "min_beauty",

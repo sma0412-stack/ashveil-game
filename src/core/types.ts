@@ -65,7 +65,8 @@ export type MoveTarget =
   | "ally"
   | "allySide"
   | "foeSide"
-  | "field";
+  | "field"
+  | "all"; // every creature on the field, the user included (Perish Song)
 
 export interface MultiHitDef {
   /** Fixed hit count. */
@@ -103,6 +104,14 @@ export type MoveEffect =
   | { type: "setPseudo"; pseudo: Id; turns?: number }
   | { type: "setSideCondition"; condition: Id; turns?: number }
   | { type: "heal"; percent: number }
+  /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
+  | { type: "rest" }
+  /** Every active creature's stat stages go back to 0. */
+  | { type: "clearAllBoosts" }
+  /** Drags the target out (a random benched creature comes in); ends a wild battle. */
+  | { type: "forceSwitch" }
+  /** Does nothing, and says so. */
+  | { type: "nothing" }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
   | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
   | { type: "drain"; percentOfDamage: number };
@@ -154,6 +163,8 @@ export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 export interface AbilityHooks {
   /** Always escapes from wild battles (Run Away). */
   alwaysEscape?: boolean;
+  /** Hits through a substitute. */
+  infiltrator?: boolean;
   /** The holder's moves of a listed type hit the listed defending types normally instead of not at all (Scrappy). */
   onModifyEffectiveness?: { negateImmunities: Record<string, string[]> };
   /** The holder can inflict statuses on types normally immune to them (Corrosion). */
@@ -499,6 +510,59 @@ export interface FieldsFile {
   hazards: HazardDef[];
   pseudo: PseudoDef[];
   sideConditions: SideConditionDef[];
+  volatiles?: VolatileDef[];
+}
+
+/**
+ * A condition on one creature that ends when it leaves the field (confusion, Leech Seed, Protect...).
+ * Messages use {name} for the holder and {move} for the move it concerns.
+ */
+export interface VolatileDef {
+  id: Id;
+  name: string;
+  startMessage?: string;
+  /** Said when it ends; "" says nothing. Default "{name}'s {volatile} wore off." */
+  endMessage?: string;
+  /** Turns: a number, or [min, max] rolled when it starts. Missing = until the holder leaves. */
+  duration?: number | [number, number];
+  /** Counts down when the holder tries to move instead of at the end of the turn (confusion). */
+  countOnMove?: boolean;
+  /** On each move attempt: said first, then a chance to hit itself instead with a typeless physical hit. */
+  selfHit?: { chance: number; power: number; message?: string; hitMessage?: string };
+  /** End of turn: lose or gain a share of max HP. drainToSource heals whoever stands where the setter stood. */
+  residual?: { damagePercent?: number; healPercent?: number; drainToSource?: boolean; message?: string };
+  /** Holders of these types can't get it. */
+  immuneTypes?: string[];
+  /** Safeguard and terrains that stop status also stop this (checked as `shieldAs`). */
+  shieldAs?: string;
+  /** Fails on a target that already has a major status (Yawn). */
+  needsNoStatus?: boolean;
+  /** Major status given when it runs out (Yawn). */
+  onEndStatus?: MajorStatus;
+  /** Faints the holder when it runs out; counts down out loud with countdownMessage ({n}). */
+  faintOnEnd?: boolean;
+  countdownMessage?: string;
+  /** Holder can't switch out or run (Ghost types are free). */
+  trapsHolder?: boolean;
+  /** Holder can't be forced out by Roar-style moves. */
+  anchored?: boolean;
+  /** Ends when the creature that caused it leaves the field (binding moves). */
+  endsWhenSourceLeaves?: boolean;
+  /** Added crit stages while it lasts. */
+  critStage?: number;
+  /**
+   * Shields the holder this turn from moves with the "protect" flag. Using it twice in a row works 1/3 of
+   * the time, then 1/9... damagingOnly lets status moves through. contact punishes an attacker that touched it.
+   */
+  protect?: { damagingOnly?: boolean; contact?: { damagePercent?: number; status?: MajorStatus; stats?: Partial<Record<BoostKey, number>> } };
+  /** Survives any hit this turn at 1 HP (shares the consecutive-use rule with protect). */
+  endure?: boolean;
+  /** A decoy with `costPercent` of max HP that takes hits and blocks status moves from others. */
+  substitute?: { costPercent: number };
+  /** Holder's last move can't be selected while it lasts (Disable). */
+  disablesLastMove?: boolean;
+  /** Holder can only use its last move while it lasts (Encore). */
+  locksLastMove?: boolean;
 }
 
 // ---------- typechart.json ----------

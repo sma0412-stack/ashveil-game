@@ -121,7 +121,7 @@ class GameData {
   Table<NatureDef> natures;
   Table<json> trainers;       // TrainerDef (party slots normalised; legacy bossShields expanded)
   Table<json> bosses;         // BossDef
-  Table<json> weather, terrains, hazards, pseudo, sideConditions;
+  Table<json> weather, terrains, hazards, pseudo, sideConditions, volatiles;
   Table<json> maps;           // world.maps
   json typechart;
   json progression;

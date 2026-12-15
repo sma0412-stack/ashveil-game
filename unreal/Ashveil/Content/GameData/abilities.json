@@ -944,8 +944,9 @@
     "id": "infiltrator",
     "name": "Infiltrator",
     "description": "Bypasses Light Screen, Reflect, and Safeguard.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "infiltrator": true
+    }
   },
   {
     "id": "innards-out",

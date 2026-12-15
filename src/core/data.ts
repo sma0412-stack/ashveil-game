@@ -1,7 +1,7 @@
 import type {
   AbilityDef, FieldsFile, ItemDef, MoveDef, NatureDef, ProgressionFile, SpeciesDef,
   TrainerDef, TypeChartFile, WorldFile, HazardDef, WeatherDef, TerrainDef, PseudoDef,
-  SideConditionDef, MapDef, Id, BossDef, BossEffect, BossesFile, TrainerMon,
+  SideConditionDef, VolatileDef, MapDef, Id, BossDef, BossEffect, BossesFile, TrainerMon,
 } from "./types";
 import { formKeysOf, resolveFormKey, rootSpecies } from "./forms";
 
@@ -47,6 +47,7 @@ export class GameData {
   hazards: Map<Id, HazardDef>;
   pseudo: Map<Id, PseudoDef>;
   sideConditions: Map<Id, SideConditionDef>;
+  volatiles: Map<Id, VolatileDef>;
   maps: Map<Id, MapDef>;
   typechart: TypeChartFile;
   progression: ProgressionFile;
@@ -66,6 +67,7 @@ export class GameData {
     this.hazards = indexById(f.hazards ?? [], "fields.hazards");
     this.pseudo = indexById(f.pseudo ?? [], "fields.pseudo");
     this.sideConditions = indexById(f.sideConditions ?? [], "fields.sideConditions");
+    this.volatiles = indexById(f.volatiles ?? [], "fields.volatiles");
     this.typechart = raw.typechart as TypeChartFile;
     this.progression = raw.progression as ProgressionFile;
     this.world = raw.world as WorldFile;
@@ -311,7 +313,9 @@ export class GameData {
       for (const k of ["hp", "atk", "def", "spa", "spd", "spe"] as const)
         chk(typeof s.baseStats?.[k] === "number", `species ${s.id}: baseStats.${k} missing`);
     }
-    const targets = ["normal", "any", "allAdjacentFoes", "allAdjacent", "self", "ally", "allySide", "foeSide", "field"];
+    const targets = ["normal", "any", "allAdjacentFoes", "allAdjacent", "self", "ally", "allySide", "foeSide", "field", "all"];
+    // volatiles the engine knows by name; everything else must be defined in fields.json "volatiles"
+    const builtIn = ["flinch", "infatuation", "attract", "torment", "taunt", "redirect", "trapped"];
     for (const m of this.moves.values()) {
       chk(types.has(m.type), `move ${m.id}: unknown type ${m.type}`);
       chk(targets.includes(m.target), `move ${m.id}: unknown target ${m.target}`);
@@ -319,6 +323,7 @@ export class GameData {
       chk(Array.isArray(m.flags), `move ${m.id}: flags must be an array`);
       for (const e of m.onHitEffects ?? []) {
         if (e.type === "setHazard") chk(this.hazards.has(e.hazard), `move ${m.id}: unknown hazard ${e.hazard}`);
+        if (e.type === "volatile") chk(builtIn.includes(e.volatile) || this.volatiles.has(e.volatile), `move ${m.id}: unknown volatile ${e.volatile}`);
         if (e.type === "setWeather") chk(this.weather.has(e.weather), `move ${m.id}: unknown weather ${e.weather}`);
         if (e.type === "setTerrain") chk(this.terrains.has(e.terrain), `move ${m.id}: unknown terrain ${e.terrain}`);
         if (e.type === "setPseudo") chk(this.pseudo.has(e.pseudo), `move ${m.id}: unknown pseudo ${e.pseudo}`);

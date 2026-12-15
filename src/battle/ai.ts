@@ -73,7 +73,7 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
     }
   }
 
-  if (tier >= 2 && best.score <= 0) {
+  if (tier >= 2 && best.score <= 0 && b.canSwitchOut(c)) {
     // nothing useful to do: switch to a bench creature if any
     const bench = b.benchFor(c.side).filter((i) => !reserved.has(i));
     if (bench.length) { reserved.add(bench[0]); return { kind: "switch", slot, partyIndex: bench[0] }; }
@@ -86,6 +86,23 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
 const TARGETED = ["normal", "any", "allAdjacentFoes", "allAdjacent"];
 
 /** How useful a status move is right now; 0 when it would fail or do nothing. */
+/** How useful putting this volatile on `h` is right now (0 when it would fail). */
+function volatileScore(b: Battle, c: BattleCreature, h: BattleCreature, v: string): number {
+  if (h.volatiles.has(v)) return 0;
+  const d = b.data.volatiles.get(v);
+  if (!d) return 35;
+  if (d.immuneTypes?.some((x) => h.types.includes(x))) return 0;
+  if (d.needsNoStatus && h.status) return 0;
+  if (d.shieldAs && h !== c && b.statusShield(h, d.shieldAs as never, c)) return 0;
+  if ((d.disablesLastMove || d.locksLastMove) && !h.lastMoveId) return 0;
+  if (d.protect || d.endure) return h.protectStreak === 0 ? 8 : 0;
+  if (d.substitute) return h.hp > h.maxHp / 2 ? 30 : 0;
+  if (d.residual?.healPercent) return h.hp < h.maxHp * 0.75 ? 25 : 5;
+  if (d.trapsHolder && h !== c) return 10;
+  if (d.critStage) return 20;
+  return 35;
+}
+
 function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCreature): number {
   if (TARGETED.includes(mv.target) && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
   const foeSide = b.foeSide(c);
@@ -117,7 +134,19 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
           if (downs.every(([k]) => t.boosts[k] >= 0)) score += 10;
         }
         break;
-      case "volatile": if (!t.volatiles.has(e.volatile)) score += 35; break;
+      case "volatile": score += volatileScore(b, c, mv.target === "self" ? c : t, e.volatile); break;
+      case "rest": if (c.hp < c.maxHp * 0.4 && c.status !== "slp" && !b.statusImmune(c, "slp", c)) score += 65; break;
+      case "clearAllBoosts": {
+        const up = (x: BattleCreature) => Object.values(x.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+        const down = (x: BattleCreature) => Object.values(x.boosts).reduce((n, v) => n + Math.max(0, -v), 0);
+        score += 15 * (foeSide.active.reduce((n, x) => n + (x && !x.fainted ? up(x) : 0), 0) + down(c));
+        break;
+      }
+      case "forceSwitch": {
+        const boosted = Object.values(t.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+        score += boosted >= 2 && foesLeft > 1 ? 40 : 5;
+        break;
+      }
       case "status": if (!t.status && !b.statusImmune(t, e.status, c)) score += 55; break;
       case "heal": if (c.hp < c.maxHp / 2) score += 70; else if (c.hp < c.maxHp) score += 15; break;
     }

@@ -1,6 +1,6 @@
 import type { GameData } from "../core/data";
 import type { FieldModifiers, HookCondition, MoveFilter, FieldPhase, FieldRule,
-  AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
+  AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
 import { type Rng, chance, randInt } from "../core/rng";
@@ -71,6 +71,13 @@ export class BattleCreature {
   isActive = false;
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   facedBy = new Set<number>();
+  /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
+  volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number }>();
+  substituteHp = 0;
+  /** Protect-style moves used in a row (each repeat works a third as often). */
+  protectStreak = 0;
+  disabledMove: Id | null = null;
+  encoreMove: Id | null = null;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -108,6 +115,11 @@ export class BattleCreature {
   resetOnSwitchOut() {
     this.boosts = zeroBoosts();
     this.volatiles.clear();
+    this.volatileSource.clear();
+    this.substituteHp = 0;
+    this.protectStreak = 0;
+    this.disabledMove = null;
+    this.encoreMove = null;
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -452,6 +464,10 @@ export class Battle {
     if (opts.source && !opts.indirect && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
       amt = target.hp - 1;
       this.msg(`[${this.abilityName(target)}] ${target.name} endured the hit!`);
+    }
+    if (opts.source && !opts.indirect && amt >= target.hp && this.hasVolatileWith(target, (d) => !!d.endure)) {
+      amt = target.hp - 1;
+      this.msg(`${target.name} endured the hit!`);
     }
     const held = target.item ? this.data.items.get(target.item) : undefined;
     if (amt >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
@@ -828,6 +844,8 @@ export class Battle {
     const mv = this.data.getMove(slot.id);
     if (c.volatiles.has("taunt") && mv.category === "status") return { ok: false, reason: "taunted" };
     if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
+    if (c.disabledMove === mv.id) return { ok: false, reason: "disabled" };
+    if (c.encoreMove && c.encoreMove !== mv.id && c.ref.moves.some((m) => m.id === c.encoreMove && m.pp > 0)) return { ok: false, reason: "encored" };
     if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       return { ok: false, reason: "locked in by its item" };
     }
@@ -907,7 +925,9 @@ export class Battle {
       const { a, c, side } = q;
       if (c.fainted || side.active[a.slot] !== c) continue;
       switch (a.kind) {
-        case "switch": this.doSwitch(side, a.slot, a.partyIndex); break;
+        case "switch":
+          if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
+          this.doSwitch(side, a.slot, a.partyIndex); break;
         case "item": this.useItem(side, a.itemId, a.partyIndex); break;
         case "capture": this.tryCapture(c, a.itemId); break;
         case "run": this.tryRun(c); break;
@@ -949,6 +969,7 @@ export class Battle {
       case "ally": return ally ? [ally] : [];
       case "allAdjacentFoes": return foes;
       case "allAdjacent": return ally ? [...foes, ally] : foes;
+      case "all": return this.allActive().filter((c) => !c.fainted);
       case "allySide": case "foeSide": case "field": return [];
       case "normal": case "any": default: {
         if (chosen) {
@@ -973,8 +994,25 @@ export class Battle {
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
     if (c.volatiles.has("flinch")) { this.msg(`${c.name} flinched and couldn't move!`); return false; }
+    if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
     if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
     if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
+    for (const [v, n] of [...c.volatiles]) {
+      const def = this.data.volatiles.get(v);
+      if (!def?.selfHit) continue;
+      if (def.countOnMove && n > 0) {
+        if (n <= 1) { this.endVolatile(c, v); continue; }
+        c.volatiles.set(v, n - 1);
+      }
+      this.msg(this.fmtVolatile(def.selfHit.message ?? "{name} is affected by {volatile}!", c, def));
+      if (chance(this.rng, def.selfHit.chance)) {
+        this.msg(this.fmtVolatile(def.selfHit.hitMessage ?? "It hurt itself!", c, def));
+        const selfMove: MoveDef = { ...this.fallbackMove, id: "__self-hit", name: def.name, type: "???", category: "physical", power: def.selfHit.power, onHitEffects: [], flags: [], multiHit: null, fixedDamage: undefined, variablePower: undefined };
+        const { damage } = this.computeDamage(c, c, selfMove, { moveType: "???", power: def.selfHit.power, spread: false, crit: false, roll: randInt(this.rng, 0, 15), ignoreTypeChart: true });
+        this.applyDamage(c, damage, {});
+        return false;
+      }
+    }
     if (c.volatiles.has("infatuation") && chance(this.rng, 0.5)) { this.msg(`${c.name} is immobilized by love!`); return false; }
     if (c.status === "par" && chance(this.rng, 0.25)) { this.msg(`${c.name} is paralyzed! It can't move!`); return false; }
     return true;
@@ -982,6 +1020,7 @@ export class Battle {
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     let move = this.moveFor(user, a);
+    if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
     if (!this.canAct(user, move)) return;
 
     // onBeforeMove: stance changes and automatic mega evolution
@@ -1025,7 +1064,8 @@ export class Battle {
     const onceDone = new Set<string>();
 
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
-      if (this.bossImmune(target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
+      if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
+      const subbed = this.subBlocks(user, target, move);
       if (move.fixedDamage && !zPower) {
         const fd = move.fixedDamage;
         if ((ignoreTypeChart ? 1 : this.effectiveness(type, target, user)) === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
@@ -1039,13 +1079,15 @@ export class Battle {
         }
         const amount = this.fixedDamageFor(user, target, move);
         if (amount === null || amount <= 0) { this.msg("But it failed!"); return; }
-        if (fd.kind === "ohko") this.msg("It's a one-hit KO!");
-        const dealt = this.applyDamage(target, amount, { source: user });
-        totalDealt += dealt;
-        this.afterDamagingHit(user, target, move);
-        this.afterHitItems(user, target, move, 1);
+        if (fd.kind === "ohko" && !subbed) this.msg("It's a one-hit KO!");
+        if (subbed) totalDealt += this.hitSubstitute(target, amount);
+        else {
+          totalDealt += this.applyDamage(target, amount, { source: user });
+          this.afterDamagingHit(user, target, move);
+          this.afterHitItems(user, target, move, 1);
+        }
         if (fd.kind === "userHp" && !user.fainted) this.applyDamage(user, user.hp, { indirect: true });
-        if (!isSplash) this.applyEffects(user, move, [target], onceDone, totalDealt);
+        if (!isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
         return;
       }
       const variable = this.basePowerFor(user, target, move);
@@ -1095,6 +1137,8 @@ export class Battle {
         if (crit) this.msg("A critical hit!");
         if (i === 0 && eff > 1) this.msg("It's super effective!");
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
+        if (subbed && target.substituteHp > 0) { totalDealt += this.hitSubstitute(target, damage); landed++; continue; }
+        if (subbed) break; // the substitute already broke on an earlier hit
         const dealt = this.applyDamage(target, damage, { source: user });
         if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
@@ -1103,7 +1147,7 @@ export class Battle {
         this.afterHitItems(user, target, move, eff);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
-      if (landed > 0 && !isSplash) this.applyEffects(user, move, [target], onceDone, totalDealt);
+      if (landed > 0 && !isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
     };
 
     for (const t of targets) hitTarget(t, 1, false);
@@ -1137,7 +1181,8 @@ export class Battle {
 
   rollCrit(baseStage: number, user?: BattleCreature, target?: BattleCreature): boolean {
     if (target && this.defHooks(user, target).critImmune) return false;
-    const stage = baseStage + (user?.hooks.critStage ?? 0);
+    let stage = baseStage + (user?.hooks.critStage ?? 0);
+    for (const [v] of user?.volatiles ?? []) stage += this.data.volatiles.get(v)?.critStage ?? 0;
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
   }
@@ -1152,6 +1197,93 @@ export class Battle {
     if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) acc *= a.multiplier;
     for (const e of this.defHooks(user, target).evasion ?? []) if (this.condOk(target, e)) acc *= e.multiplier;
     return this.rng.next() * 100 < Math.floor(acc);
+  }
+
+  // ------------------------------------------------------------------ data-defined volatiles
+  fmtVolatile(text: string, c: BattleCreature, def: VolatileDef) {
+    return text.replace(/\{name\}/g, c.name).replace(/\{volatile\}/g, def.name);
+  }
+  hasVolatileWith(c: BattleCreature, test: (d: VolatileDef) => boolean): boolean {
+    for (const [v] of c.volatiles) { const d = this.data.volatiles.get(v); if (d && test(d)) return true; }
+    return false;
+  }
+  /** True for a volatile that guards the user this turn (Protect, Endure): they share the repeat penalty. */
+  isGuard(v: string) { const d = this.data.volatiles.get(VOLATILE_ALIASES[v] ?? v); return !!(d?.protect || d?.endure); }
+
+  endVolatile(c: BattleCreature, v: string) {
+    const def = this.data.volatiles.get(v);
+    c.volatiles.delete(v);
+    c.volatileSource.delete(v);
+    if (def?.disablesLastMove) c.disabledMove = null;
+    if (def?.locksLastMove) c.encoreMove = null;
+    if (def?.substitute) c.substituteHp = 0;
+    const end = def ? def.endMessage : undefined;
+    if (end === undefined) this.msg(`${c.name}'s ${def?.name ?? v} wore off.`);
+    else if (end) this.msg(this.fmtVolatile(end, c, def!));
+    if (def?.onEndStatus && !c.fainted && !c.status && !this.statusImmune(c, def.onEndStatus)) this.inflictStatus(c, def.onEndStatus);
+    if (def?.faintOnEnd && !c.fainted) this.applyDamage(c, c.hp, {});
+  }
+
+  /** End-of-turn damage and healing from volatiles (Leech Seed, binding, Ingrain). */
+  volatileResiduals(c: BattleCreature) {
+    for (const [v] of [...c.volatiles]) {
+      const def = this.data.volatiles.get(v);
+      if (!def || c.fainted) continue;
+      const src = c.volatileSource.get(v);
+      if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
+      const r = def.residual;
+      if (!r) continue;
+      if (r.damagePercent) {
+        if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
+        const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * r.damagePercent)), { indirect: true });
+        const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
+        if (healer && !healer.fainted && dealt > 0) this.heal(healer, dealt);
+      }
+      if (r.healPercent && c.hp < c.maxHp) {
+        this.heal(c, c.maxHp * r.healPercent);
+        if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
+      }
+    }
+  }
+
+  /** The target is behind Protect (or similar) and this move is stopped by it. */
+  protectedFrom(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
+    if (target === user || !move.flags.includes("protect")) return false;
+    for (const [v] of target.volatiles) {
+      const p = this.data.volatiles.get(v)?.protect;
+      if (!p || (p.damagingOnly && move.category === "status")) continue;
+      this.msg(`${target.name} protected itself!`);
+      const k = p.contact;
+      if (k && move.flags.includes("contact") && !user.fainted) {
+        if (k.damagePercent) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * k.damagePercent)), { indirect: true });
+        if (k.status && !user.fainted && !user.status && !this.statusImmune(user, k.status, target)) this.inflictStatus(user, k.status, target);
+        if (k.stats && !user.fainted) this.boost(user, k.stats, target);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /** A substitute takes this move instead of the target (sound moves and bypasssub moves go through). */
+  subBlocks(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
+    return target !== user && target.substituteHp > 0 && !move.flags.includes("sound") && !move.flags.includes("bypasssub") && !user.hooks.infiltrator;
+  }
+  hitSubstitute(target: BattleCreature, damage: number): number {
+    const dealt = Math.min(target.substituteHp, Math.max(0, Math.floor(damage)));
+    target.substituteHp -= dealt;
+    this.msg(`The substitute took damage for ${target.name}!`);
+    if (target.substituteHp <= 0) {
+      for (const [v] of [...target.volatiles]) if (this.data.volatiles.get(v)?.substitute) { target.volatiles.delete(v); target.volatileSource.delete(v); }
+      target.substituteHp = 0;
+      this.msg(`${target.name}'s substitute faded!`);
+    }
+    return dealt;
+  }
+
+  /** Trapping volatiles keep a creature in; Ghost types always get out. */
+  canSwitchOut(c: BattleCreature): boolean {
+    if (c.types.includes("Ghost")) return true;
+    return !c.volatiles.has("trapped") && !this.hasVolatileWith(c, (d) => !!d.trapsHolder);
   }
 
   /** Weight in kg; a custom form without one uses its base dex species. */
@@ -1265,7 +1397,8 @@ export class Battle {
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
-    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.priorityBlocked(user, t, move, moveType) && !this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType) && !this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => { if (!this.subBlocks(user, t, move)) return true; this.msg("But it failed!"); return false; });
     if (needsTarget && targets.length === 0) return;
     const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move)) : targets;
     if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
@@ -1330,6 +1463,34 @@ export class Battle {
           }
           break;
         }
+        case "rest":
+          if (once.has(key)) break; once.add(key);
+          if (user.hp >= user.maxHp || user.status === "slp" || this.statusImmune(user, "slp", user)) { this.msg("But it failed!"); break; }
+          user.status = "slp"; user.sleepTurns = 2; user.toxicCounter = 0;
+          this.heal(user, user.maxHp);
+          this.msg(`${user.name} slept and became healthy!`);
+          break;
+        case "clearAllBoosts":
+          if (once.has(key)) break; once.add(key);
+          for (const c of this.allActive()) c.boosts = zeroBoosts();
+          this.msg("All stat changes were eliminated!");
+          break;
+        case "nothing":
+          if (!once.has(key)) { once.add(key); this.msg("But nothing happened!"); }
+          break;
+        case "forceSwitch":
+          for (const t of targets) {
+            if (t.fainted || t === user || this.ended) continue;
+            if (t.boss || this.hasVolatileWith(t, (d) => !!d.anchored)) { this.msg("But it failed!"); continue; }
+            if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.ended = true; return; }
+            const side = this.sides[t.side];
+            const bench = side.party.map((_, i) => i).filter((i) => !side.party[i].fainted && !side.party[i].isActive);
+            if (!bench.length) { this.msg("But it failed!"); continue; }
+            const pickIdx = bench[randInt(this.rng, 0, bench.length - 1)];
+            this.msg(`${t.name} was dragged out!`);
+            this.doSwitch(side, side.active.indexOf(t), pickIdx);
+          }
+          break;
         case "heal":
           if (once.has(key)) break; once.add(key);
           if (move.category === "status" && user.hp >= user.maxHp) { this.msg(`${user.name}'s HP is full!`); break; }
@@ -1403,14 +1564,40 @@ export class Battle {
       if (v !== "flinch") this.msg(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
       return;
     }
-    if (t.volatiles.has(v)) { this.msg("But it failed!"); return; }
+    const def = this.data.volatiles.get(v);
+    if (def) {
+      if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.msg(`It doesn't affect ${t.name}...`); return; }
+      if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
+      if (def.needsNoStatus && t.status) { this.msg("But it failed!"); return; }
+      if (def.protect || def.endure) {
+        if (t.protectStreak > 0 && !chance(this.rng, Math.pow(1 / 3, t.protectStreak))) { t.protectStreak = 0; this.msg("But it failed!"); return; }
+        t.protectStreak++;
+      }
+    }
+    if (t.volatiles.has(v)) { this.msg(def?.substitute ? `${t.name} already has a substitute!` : "But it failed!"); return; }
     if (v === "infatuation") {
       const g1 = user.ref.gender, g2 = t.ref.gender;
       if (g1 === "N" || g2 === "N" || g1 === g2) { this.msg("But it failed!"); return; }
     }
-    t.volatiles.set(v, turns ?? -1);
+    let moveName = "";
+    if (def?.substitute) {
+      const cost = Math.floor(t.maxHp * def.substitute.costPercent);
+      if (t.hp <= cost) { this.msg("But it does not have enough HP left to make a substitute!"); return; }
+      t.hp = t.hp - cost;
+      t.substituteHp = cost;
+    }
+    if (def?.disablesLastMove || def?.locksLastMove) {
+      const last = t.lastMoveId;
+      if (!last || last === this.fallbackMove.id || !t.ref.moves.some((m) => m.id === last && m.pp > 0)) { this.msg("But it failed!"); return; }
+      if (def.disablesLastMove) t.disabledMove = last; else t.encoreMove = last;
+      moveName = this.data.getMove(last).name;
+    }
+    const d = def?.duration;
+    t.volatiles.set(v, turns ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
+    t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user) });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
-    if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
+    if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName)); }
+    else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
   }
 
   // ------------------------------------------------------------------ items / capture / run
@@ -1460,6 +1647,7 @@ export class Battle {
   tryRun(c: BattleCreature) {
     if (!this.opts.wild) { this.msg("There's no running from a trainer battle!"); return; }
     if (this.isBossBattle) { this.msg("You can't run from this fight!"); return; }
+    if (!c.hooks.alwaysEscape && !this.heldOf(c)?.alwaysEscape && !this.canSwitchOut(c)) { this.msg("Can't escape!"); return; }
     const foe = this.sides[1].active.find((x) => x && !x.fainted);
     // the games' escape formula: faster always escapes; otherwise odds grow with each failed attempt
     this.runAttempts++;
@@ -1522,9 +1710,13 @@ export class Battle {
         if (r.stats) this.boost(c, r.stats);
       }
       c.volatiles.delete("flinch");
+      this.volatileResiduals(c);
       for (const [v, t] of [...c.volatiles]) {
-        if (t < 0) continue;
-        if (t <= 1) { c.volatiles.delete(v); this.msg(`${c.name}'s ${v} wore off.`); }
+        if (t < 0 || c.fainted || !c.volatiles.has(v)) continue;
+        const def = this.data.volatiles.get(v);
+        if (def?.countOnMove) continue;
+        if (def?.countdownMessage) this.msg(this.fmtVolatile(def.countdownMessage, c, def).replace(/\{n\}/g, String(t - 1)));
+        if (t <= 1) this.endVolatile(c, v);
         else c.volatiles.set(v, t - 1);
       }
     }

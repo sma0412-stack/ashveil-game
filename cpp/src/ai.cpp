@@ -37,6 +37,23 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
 const char* const TARGETED[] = {"normal", "any", "allAdjacentFoes", "allAdjacent"};
 
 /** How useful a status move is right now; 0 when it would fail or do nothing. */
+/** How useful putting this volatile on `h` is right now (0 when it would fail). */
+double volatileScore(Battle& b, BattleCreature& c, BattleCreature& h, const std::string& v) {
+  if (h.volatiles.has(v)) return 0;
+  const json* d = b.data.volatiles.find(v);
+  if (!d) return 35;
+  if (auto im = get(d, "immuneTypes")) for (auto& x : *im) if (h.hasType(x.get<std::string>())) return 0;
+  if (truthy(get(d, "needsNoStatus")) && h.status()) return 0;
+  if (const json* sa = get(d, "shieldAs")) if (&h != &c && !b.statusShield(h, sa->get<std::string>(), &c).empty()) return 0;
+  if ((truthy(get(d, "disablesLastMove")) || truthy(get(d, "locksLastMove"))) && !h.lastMoveId) return 0;
+  if (get(d, "protect") || truthy(get(d, "endure"))) return h.protectStreak == 0 ? 8 : 0;
+  if (get(d, "substitute")) return h.hp() > h.maxHp() / 2.0 ? 30 : 0;
+  if (truthy(get(get(d, "residual"), "healPercent"))) return h.hp() < h.maxHp() * 0.75 ? 25 : 5;
+  if (truthy(get(d, "trapsHolder")) && &h != &c) return 10;
+  if (truthy(get(d, "critStage"))) return 20;
+  return 35;
+}
+
 double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv, BattleCreature& t) {
   bool targeted = false;
   for (const char* k : TARGETED) if (mv.target == k) targeted = true;
@@ -81,7 +98,18 @@ double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv, BattleCr
         }
         if (fresh) score += 10;
       }
-    } else if (ty == "volatile") { if (!t.volatiles.has(str(get(e, "volatile")))) score += 35; }
+    } else if (ty == "volatile") { score += volatileScore(b, c, mv.target == "self" ? c : t, str(get(e, "volatile"))); }
+    else if (ty == "rest") { if (c.hp() < c.maxHp() * 0.4 && !c.hasStatus("slp") && !b.statusImmune(c, "slp", &c)) score += 65; }
+    else if (ty == "clearAllBoosts") {
+      int n = 0;
+      for (auto* x : foeSide.active) if (x && !x->fainted()) for (int v : x->boosts) n += std::max(0, v);
+      for (int v : c.boosts) n += std::max(0, -v);
+      score += 15 * n;
+    } else if (ty == "forceSwitch") {
+      int boosted = 0;
+      for (int v : t.boosts) boosted += std::max(0, v);
+      score += boosted >= 2 && foesLeft > 1 ? 40 : 5;
+    }
     else if (ty == "status") { if (!t.status() && !b.statusImmune(t, str(get(e, "status")), &c)) score += 55; }
     else if (ty == "heal") { if (c.hp() < c.maxHp() / 2.0) score += 70; else if (c.hp() < c.maxHp()) score += 15; }
   }
@@ -123,7 +151,7 @@ Action chooseFor(Battle& b, BattleCreature& c, int slot, int tier, std::set<int>
     }
   }
 
-  if (tier >= 2 && bestScore <= 0) {
+  if (tier >= 2 && bestScore <= 0 && b.canSwitchOut(c)) {
     // nothing useful to do: switch to a bench creature if any
     for (int i : b.benchFor(c.side)) {
       if (reserved.count(i)) continue;

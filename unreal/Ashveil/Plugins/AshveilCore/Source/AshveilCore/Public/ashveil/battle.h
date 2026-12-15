@@ -65,6 +65,14 @@ class BattleCreature {
   bool isActive = false;
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   std::set<int> facedBy;
+  /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
+  struct VolatileSource { BattleCreature* c = nullptr; int side = 0; int slot = -1; };
+  OrderedMap<VolatileSource> volatileSource;
+  double substituteHp = 0;
+  /** Protect-style moves used in a row (each repeat works a third as often). */
+  int protectStreak = 0;
+  std::optional<Id> disabledMove;
+  std::optional<Id> encoreMove;
   Creature* ref;
   int side;
   int partyIndex;
@@ -278,6 +286,17 @@ class Battle {
   void inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source = nullptr);
   bool effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const;
   void addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns);
+  // data-defined volatiles (fields.json "volatiles")
+  std::string fmtVolatile(const std::string& text, const BattleCreature& c, const json& def) const;
+  bool hasVolatileWith(const BattleCreature& c, const char* key) const;
+  bool isGuard(const std::string& v) const;
+  void endVolatile(BattleCreature& c, const std::string& v);
+  void volatileResiduals(BattleCreature& c);
+  bool protectedFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move);
+  bool subBlocks(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
+  double hitSubstitute(BattleCreature& target, double damage);
+  /** Trapping volatiles keep a creature in; Ghost types always get out. */
+  bool canSwitchOut(const BattleCreature& c) const;
 
   // items / capture / run
   void useItem(Side& side, const Id& itemId, int partyIndex);
