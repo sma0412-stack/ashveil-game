@@ -25,6 +25,9 @@ export interface GameStateData {
   respawn?: { map: Id; x: number; y: number };
   playTimeSec: number;
   rngSeed: number;
+  /** The player's name and 5-digit trainer ID (summary screen). Optional so older saves load. */
+  playerName?: string;
+  trainerId?: number;
 }
 
 export class GameState {
@@ -87,7 +90,11 @@ export class GameState {
   setPuzzle(k: string, s: string) { this.d.puzzles[k] = s; }
 
   /** Adds to party (max 6) or box. */
-  addCreature(c: Creature) { (this.d.party.length < 6 ? this.d.party : this.d.box).push(c); }
+  addCreature(c: Creature) {
+    // where and at what level it joined, for the summary screen (kept if it already has one)
+    c.met ??= { map: this.d.position.map, level: c.level };
+    (this.d.party.length < 6 ? this.d.party : this.d.box).push(c);
+  }
 
   /** Party to box. Refused (with the reason) if it would leave no creature able to fight. */
   deposit(partyIndex: number): string | null {

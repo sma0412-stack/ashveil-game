@@ -445,5 +445,25 @@
         "blockedText": "Concord blasting has collapsed the burrow behind this waystone."
       }
     ]
-  }
+  },
+  "fieldMoves": [
+    {
+      "move": "fly",
+      "effect": "fastTravel"
+    },
+    {
+      "move": "teleport",
+      "effect": "teleport"
+    },
+    {
+      "move": "soft-boiled",
+      "effect": "healAlly",
+      "percent": 0.2
+    },
+    {
+      "move": "milk-drink",
+      "effect": "healAlly",
+      "percent": 0.2
+    }
+  ]
 }

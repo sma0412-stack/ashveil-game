@@ -9,6 +9,7 @@ import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache, idColor } from "./render/sprites";
 import { setContext, SCALE, text, panel, cursorArrow } from "./ui/gfx";
+import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import { drawTile } from "./render/tiles";
 import type { BossDef, Id, TrainerDef } from "./core/types";
@@ -35,8 +36,10 @@ type BattleMode = {
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
   mega: boolean; z: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
   levelsBefore: Map<string, number>;
+  /** The full-screen party view while choosing who to switch in, or what to use an item on. */
+  overlay?: Screen; overlayPhase?: BattlePhase;
 };
-type Mode = { kind: "title"; cursor: number } | { kind: "overworld" } | DialogMode | MenuMode | BattleMode;
+type Mode = { kind: "title"; cursor: number } | { kind: "overworld" } | DialogMode | MenuMode | BattleMode | { kind: "screen"; screen: Screen };
 let mode: Mode = { kind: "title", cursor: 0 };
 // Short notices queue up so one never hides another (money, catch, evolution after a battle).
 let toast: { text: string; until: number } | null = null;
@@ -72,6 +75,7 @@ function newGame() {
   for (const p of ng?.party ?? []) state.addCreature(createCreature(data, { speciesId: String(p.speciesId), level: p.level, rng, item: p.item ?? null }));
   for (const [id, n] of Object.entries(ng?.items ?? {})) state.addItem(id, n);
   state.d.money = ng?.money ?? 0;
+  ensureTrainerCard();
   ow = new Overworld(data, state, rng);
   mode = { kind: "overworld" };
 }
@@ -82,11 +86,22 @@ async function continueGame() {
   try {
     state = deserializeSave(text);
     rng = new SeededRng(state.d.rngSeed + Date.now());
+    ensureTrainerCard();
     ow = new Overworld(data, state, rng);
     mode = { kind: "overworld" };
     say("Game loaded.");
   } catch (e) { say(String((e as Error).message)); }
 }
+
+/**
+ * The player's name and 5-digit ID, shown on the summary screen. There is no naming screen yet,
+ * so the name defaults to "Pilgrim"; older saves get an ID the first time they load.
+ */
+function ensureTrainerCard() {
+  state.d.playerName ??= "Pilgrim";
+  state.d.trainerId ??= Math.floor(Math.random() * 65536);
+}
+const trainerCard = () => ({ name: state.d.playerName ?? "Pilgrim", id: state.d.trainerId ?? 0 });
 
 // ------------------------------------------------------------------ input
 const held = new Set<string>();
@@ -145,6 +160,7 @@ function onKey(k: string) {
       break;
     }
     case "battle": battleKey(mode, k); break;
+    case "screen": mode.screen.key(k); break;
   }
 }
 
@@ -274,18 +290,91 @@ function confirm(question: string, yes: () => void, back: () => void = openPause
   mode = { kind: "menu", title: question, cursor: 1, back, items: [{ label: "Yes", run: yes }, { label: "No", run: back }] };
 }
 
-/** Party list: pick one creature, then another, to swap their places (the first one leads in battle). */
-function openPartyMenu(picked: number | null = null, cursor = 0) {
-  const label = (c: Creature, i: number) =>
-    `${i === picked ? "> " : ""}${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}${c.status ? " " + c.status.toUpperCase() : ""}${c.item ? " @" + data.getItem(c.item).name : ""}`;
-  mode = {
-    kind: "menu", title: picked === null ? "Party (choose one to move)" : "Swap with which?", cursor, back: picked === null ? openPauseMenu : () => openPartyMenu(),
-    items: state.d.party.map((c, i) => ({ label: label(c, i), run: () => {
-      if (picked === null) { openPartyMenu(i, i); return; }
-      if (picked !== i) [state.d.party[picked], state.d.party[i]] = [state.d.party[i], state.d.party[picked]];
-      openPartyMenu(null, i);
-    } })),
-  };
+/**
+ * The party screen, as in the mainline games: choose a creature, then Summary, any field move it
+ * knows, Switch (reorder; the first one leads in battle), Item (give or take a held item).
+ */
+function openPartyMenu(cursor = 0) {
+  const ps: PartyScreen = new PartyScreen({
+    data, sprites, trainer: trainerCard(), entries: () => fieldEntries(data, state.d.party), prompt: "Choose a creature.", say,
+    options: (i) => fieldOptions(ps, i),
+    onCancel: openPauseMenu,
+    onSwap: (a, b) => { const p = state.d.party; [p[a], p[b]] = [p[b], p[a]]; ps.cursor = b; },
+  }, cursor);
+  mode = { kind: "screen", screen: ps };
+}
+const backTo = (s: Screen) => () => { mode = { kind: "screen", screen: s }; };
+
+function fieldOptions(ps: PartyScreen, i: number): MenuOption[] {
+  const c = state.d.party[i];
+  const opts: MenuOption[] = [{ label: "Summary", run: () => ps.openSummary(i) }];
+  for (const fm of data.progression.fieldMoves ?? []) {
+    if (!c.moves.some((m) => m.id === fm.move)) continue;
+    opts.push({ label: data.moves.get(fm.move)?.name ?? fm.move, run: () => useFieldMove(ps, i, fm) });
+  }
+  opts.push({ label: "Switch", run: () => ps.beginSwap(i) });
+  opts.push({ label: "Item", run: () => {
+    const held = c.item ? data.items.get(c.item)?.name ?? c.item : null;
+    ps.openSubmenu([
+      { label: "Give", run: () => openGiveItem(ps, i) },
+      { label: "Take", run: () => {
+        if (!c.item) { say(`${displayName(data, c)} isn't holding anything.`); return; }
+        state.addItem(c.item); say(`Received ${held} from ${displayName(data, c)}.`); c.item = null; ps.closeSub();
+      } },
+      { label: "Cancel", run: () => ps.closeSub() },
+    ], held ? `${displayName(data, c)} is holding ${held}.` : `${displayName(data, c)} isn't holding anything.`);
+  } });
+  opts.push({ label: "Cancel", run: () => ps.closeSub() });
+  return opts;
+}
+
+/** Items that can be held: held-effect items, mega stones and crystals. Giving one swaps out the old. */
+function openGiveItem(ps: PartyScreen, i: number) {
+  const c = state.d.party[i];
+  const ids = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return state.d.bag[id] > 0 && it && (it.held || it.megaStone || it.zCrystal || it.category === "held"); });
+  if (!ids.length) { say("You have no items that can be held."); return; }
+  mode = { kind: "screen", screen: new ListScreen("Give which item?", ids.map((id) => {
+    const it = data.getItem(id);
+    return { label: `${it.name}  x${state.d.bag[id]}`, detail: it.description, run: () => {
+      const old = c.item;
+      state.removeItem(id);
+      if (old) state.addItem(old);
+      c.item = id;
+      say(old ? `Swapped ${data.items.get(old)?.name ?? old} for ${it.name}.` : `${displayName(data, c)} was given ${it.name} to hold.`);
+      ps.closeSub(); backTo(ps)();
+    } };
+  }), backTo(ps), () => ps.draw()) };
+}
+
+function useFieldMove(ps: PartyScreen, i: number, fm: NonNullable<GameData["progression"]["fieldMoves"]>[number]) {
+  const c = state.d.party[i], who = displayName(data, c), mvName = data.moves.get(fm.move)?.name ?? fm.move;
+  ps.closeSub();
+  if (fm.effect === "fastTravel") {
+    const targets = ow.fastTravelTargets().filter((t) => !ow.waystoneDef(t.node));
+    if (!targets.length) { say("There's nowhere to go yet."); return; }
+    mode = { kind: "menu", title: `${mvName}: where to?`, cursor: 0, back: backTo(ps), items: targets.map((t) => ({
+      label: t.name, run: () => { ow.fastTravel(t.node); mode = { kind: "overworld" }; say(`${who} used ${mvName}! ${t.name}`); } })) };
+  } else if (fm.effect === "teleport") {
+    const r = state.d.respawn;
+    if (r) ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); else ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
+    mode = { kind: "overworld" }; say(`${who} used ${mvName}! ${ow.map.name}`);
+  } else if (fm.effect === "healAlly") {
+    const cost = Math.floor(maxHpOf(c) * (fm.percent ?? 0.2));
+    if (c.hp <= cost) { say(`${who} doesn't have enough HP.`); return; }
+    const pick: PartyScreen = new PartyScreen({
+      data, sprites, trainer: trainerCard(), entries: () => fieldEntries(data, state.d.party), prompt: `Use ${mvName} on which creature?`, say,
+      onCancel: backTo(ps),
+      onPick: (j) => {
+        const t = state.d.party[j];
+        if (j === i || t.hp <= 0 || t.hp >= maxHpOf(t)) { say("It won't have any effect."); return; }
+        if (c.hp <= cost) { say(`${who} doesn't have enough HP.`); return; }
+        const gain = Math.min(cost, maxHpOf(t) - t.hp);
+        c.hp -= cost; t.hp += gain;
+        say(`${displayName(data, t)} regained ${gain} HP.`);
+      },
+    }, i);
+    mode = { kind: "screen", screen: pick };
+  }
 }
 
 // Box: a creature put in the box is healed, as in the PC of the mainline games.
@@ -495,7 +584,39 @@ function remember(m: BattleMode, a: Action) {
   else if (a.kind === "switch") r.cmd = 2;
 }
 const moveCursorFor = (c: BattleCreature) => Math.max(0, c.ref.moves.findIndex((mv) => mv.id === memOf(c).move));
+/**
+ * While choosing who to send in (or what to use an item on) the party screen takes over. It only
+ * picks the index; the checks and the queued action stay in battleInput, which it calls with A.
+ */
+const OVERLAY_PHASES: BattlePhase[] = ["party", "replace", "pivot", "bagTarget"];
+function battleOverlay(m: BattleMode): Screen | undefined {
+  if (!OVERLAY_PHASES.includes(m.phase)) { m.overlay = undefined; return undefined; }
+  if (m.overlay && m.overlayPhase === m.phase) return m.overlay;
+  const side = m.b.sides[0], phase = m.phase;
+  const entries = (): PartyEntry[] => side.party.map((bc) => ({
+    creature: bc.ref, formId: bc.formId, name: bc.name.replace(/^Foe /, ""), level: bc.ref.level, hp: bc.hp, maxHp: bc.maxHp,
+    status: bc.status, item: bc.item, gender: bc.ref.gender, fainted: bc.fainted, active: side.active.includes(bc),
+  }));
+  const pickAt = (i: number) => { m.cursor = i; battleInput(m, "z"); };
+  const prompt = phase === "replace" ? "Choose a creature to send out." : phase === "pivot" ? "Who comes in after the move?" : phase === "bagTarget" ? `Use ${data.items.get(m.pendingItem ?? "")?.name ?? "it"} on which creature?` : "Choose a creature.";
+  const ps: PartyScreen = new PartyScreen({
+    data, sprites, trainer: trainerCard(), entries, prompt, say, summaryReorder: false,
+    options: phase === "bagTarget" ? undefined : (i) => [
+      { label: phase === "party" ? "Shift" : "Send Out", run: () => { ps.closeSub(); pickAt(i); } },
+      { label: "Summary", run: () => ps.openSummary(i) },
+      { label: "Cancel", run: () => ps.closeSub() },
+    ],
+    onPick: pickAt,
+    onCancel: phase === "replace" ? undefined : () => battleInput(m, "x"),
+  }, m.cursor);
+  m.overlay = ps; m.overlayPhase = phase;
+  return ps;
+}
 function battleKey(m: BattleMode, k: string) {
+  const o = battleOverlay(m);
+  if (o) o.key(k); else battleInput(m, k);
+}
+function battleInput(m: BattleMode, k: string) {
   const b = m.b;
   switch (m.phase) {
     case "log": {
@@ -698,6 +819,8 @@ function drawOverworld() {
 
 function drawBattle(m: BattleMode) {
   const b = m.b;
+  const o = battleOverlay(m);
+  if (o) { o.draw(); return; }
   m.scene.draw();
   switch (m.phase) {
     case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
@@ -719,10 +842,6 @@ function drawBattle(m: BattleMode) {
       else drawBottomList("Bag", its.map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`), m.cursor, data.items.get(its[m.cursor])?.description);
       break;
     }
-    case "bagTarget": case "party": case "replace": case "pivot":
-      drawBottomList(m.phase === "replace" ? "Choose a replacement" : m.phase === "pivot" ? "Who comes in after the move?" : m.phase === "bagTarget" ? "Use it on which?" : "Switch to which?",
-        b.sides[0].party.map((c) => `${c.name.replace(/^Foe /, "")}  Lv${c.ref.level}  ${c.hp}/${c.maxHp}${c.fainted ? "  (fainted)" : c.status ? "  " + c.status.toUpperCase() : ""}`), m.cursor);
-      break;
   }
 }
 
@@ -775,12 +894,13 @@ function loop(now: number) {
     case "dialog": drawDialog(mode); break;
     case "menu": drawMenu(mode); break;
     case "battle": drawBattle(mode); break;
+    case "screen": mode.screen.draw(); break;
   }
   tickToast(now);
   if (toast) {
     const lines = wrap(toast.text, 62);
     // with a menu open the notice goes to the bottom so it never covers the choices
-    const top = mode.kind === "menu" ? H - 24 - lines.length * 16 : 24;
+    const top = mode.kind === "menu" || mode.kind === "screen" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 24;
     panel(10, top, W - 20, 10 + lines.length * 16);
     lines.forEach((l, i) => text(l, W / 2, top + 18 + i * 16, "#111", 12, "center"));
   }

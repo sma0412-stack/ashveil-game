@@ -971,6 +971,12 @@ export interface ProgressionFile {
   chapters: ChapterDef[];
   factions?: FactionDef[];
   waystones?: WaystoneConfig;
+  /**
+   * Moves usable from the party screen outside battle (src/ui/party.ts via main.ts).
+   * fastTravel: opens the fast-travel list (Fly). teleport: back to the last rest point (Teleport).
+   * healAlly: gives `percent` of the user's max HP to another party member (Soft-Boiled, Milk Drink).
+   */
+  fieldMoves?: { move: Id; effect: "fastTravel" | "teleport" | "healAlly"; percent?: number }[];
 }
 
 // ---------- world.json ----------

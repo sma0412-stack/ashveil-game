@@ -29,6 +29,10 @@ export interface Creature {
   moveTypes?: Record<Id, string>;
   /** 0-255. Optional so older saves load; read it through friendshipOf(). */
   friendship?: number;
+  /** Original trainer (shown on the summary). Missing means the player's own. */
+  ot?: { name: string; id: number };
+  /** Where and at what level it joined (caught or received). */
+  met?: { map: Id; level: number };
 }
 
 export const BASE_FRIENDSHIP = 70;
