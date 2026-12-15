@@ -117,6 +117,9 @@ MoveDef readMove(const json& e) {
   m.needsTargetAttacking = truthy(get(e, "needsTargetAttacking"));
   m.removesTargetItem = truthy(get(e, "removesTargetItem"));
   m.recharge = truthy(get(e, "recharge"));
+  if (auto x = get(e, "charge")) m.charge = *x;
+  m.hitsInvulnerable = strList(get(e, "hitsInvulnerable"));
+  m.rampage = truthy(get(e, "rampage"));
   return m;
 }
 

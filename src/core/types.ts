@@ -160,7 +160,8 @@ export interface MoveDef {
    * targetHasItem: target holds an item that can be removed.
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
-    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged"; statuses?: MajorStatus[]; multiplier: number }[];
+    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather";
+    statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[]; multiplier: number }[];
   /** Base power added per positive stat stage of the user (Stored Power). */
   powerPerBoost?: number;
   /** Uses other stats: the target's own attack (`attacker: "target"`), or a different attack or defense stat. */
@@ -173,6 +174,14 @@ export interface MoveDef {
   removesTargetItem?: boolean;
   /** The user must spend its next turn recharging after the move hits. */
   recharge?: boolean;
+  /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
+   * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
+   * skipInWeather strikes at once in those weathers. */
+  charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; selfStats?: Partial<Record<BoostKey, number>> };
+  /** Invulnerable states (charge.invulnerable tags) this move can still hit. */
+  hitsInvulnerable?: string[];
+  /** Locks the user in for 2 to 3 turns, then confuses it (Outrage style). */
+  rampage?: boolean;
 }
 
 /** Per-target condition for an on-hit effect. */
@@ -365,6 +374,8 @@ export interface ItemDef {
   heal?: { hp?: number; percent?: number; cureStatus?: boolean };
   capture?: { rate: number };
   held?: {
+    /** A two-turn move strikes at once, using up the item (Power Herb). */
+    skipCharge?: boolean;
     /** Always escapes from wild battles (Smoke Ball). */
     alwaysEscape?: boolean;
     damageMultiplier?: number;

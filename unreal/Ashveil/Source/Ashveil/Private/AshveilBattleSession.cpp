@@ -122,10 +122,10 @@ bool UAshveilBattleSession::MoveSwitchesUser(int32 Slot, int32 MoveIndex) const
 	return false;
 }
 
-bool UAshveilBattleSession::MustRecharge(int32 Slot) const
+bool UAshveilBattleSession::SkipsCommand(int32 Slot) const
 {
 	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
-	return C && C->volatiles.has("recharge");
+	return C && (C->volatiles.has("recharge") || C->locked.has_value());
 }
 
 bool UAshveilBattleSession::CanSwitchOut(int32 Slot) const

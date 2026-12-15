@@ -76,6 +76,7 @@ void BattleCreature::resetOnSwitchOut() {
   disabledMove.reset();
   encoreMove.reset();
   moveActions = 0;
+  locked.reset();
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -854,7 +855,10 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   noteMatchups();
   struct Q { Action a; BattleCreature* c; int side; double prio; double spe; double tie; };
   std::vector<Q> queue;
-  const std::vector<Action>* all[2] = {&actions0, &actions1};
+  std::vector<Action> fixed0, fixed1;
+  for (const auto& a : actions0) fixed0.push_back(lockedAction(0, a));
+  for (const auto& a : actions1) fixed1.push_back(lockedAction(1, a));
+  const std::vector<Action>* all[2] = {&fixed0, &fixed1};
 
   // Mega evolution happens before anything else, so speed order uses the new form.
   for (int sid = 0; sid < 2; ++sid)
@@ -917,6 +921,22 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   checkEnd();
   if (!ended) autoReplace(1);
   clearTurnFlags();  // so the AI's power estimates between turns don't see last turn's order
+}
+
+Action Battle::lockedAction(int side, const Action& a) {
+  if (a.slot < 0 || a.slot >= static_cast<int>(sides[side].active.size())) return a;
+  BattleCreature* c = sides[side].active[a.slot];
+  if (!c || !c->locked || c->fainted()) return a;
+  int idx = -1;
+  for (int k = 0; k < static_cast<int>(c->ref->moves.size()); ++k) if (c->ref->moves[k].id == c->locked->moveId) { idx = k; break; }
+  if (idx < 0) { c->locked.reset(); return a; }
+  return Action::move(a.slot, idx, c->locked->target);
+}
+
+bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  if (!target.locked || target.locked->kind != "charge" || target.locked->invulnerable.empty() || &target == &user) return false;
+  if (contains(move.hitsInvulnerable, target.locked->invulnerable)) return false;
+  return !(truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard")));
 }
 
 void Battle::clearTurnFlags() {
@@ -1007,7 +1027,9 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   bool guards = false;
   for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) guards = true;
   if (!guards) user.protectStreak = 0;
-  if (!canAct(*this, user, move)) return;
+  const bool continuing = user.locked && user.locked->moveId == move.id;
+  if (user.locked && !continuing) user.locked.reset();
+  if (!canAct(*this, user, move)) { user.locked.reset(); return; }
 
   // onBeforeMove: stance changes and automatic mega evolution
   const json* bm = get(user.hooks(), "onBeforeMove");
@@ -1024,7 +1046,8 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   }
 
   bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
-  if (move.id != fallbackMove().id && hasSlot) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
+  // the second turn of a two-turn move and the later turns of a rampage use no PP
+  if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   user.lastMoveId = move.id;
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = move.id;
 
@@ -1040,6 +1063,22 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     user.item.reset();
     user.ref->item.reset();
   }
+  if (move.charge.is_object() && !continuing && !(zPower && *zPower != 0)) {
+    const json& ch = move.charge;
+    std::string m = str(get(ch, "message"));
+    for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
+    msg(m);
+    if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
+    bool inWeather = weather && jsonHas(get(ch, "skipInWeather"), weather->id);
+    if (!inWeather && truthy(get(heldOf(user), "skipCharge"))) {
+      msg(user.name() + " became fully charged due to its " + itemName(user.item) + "!");
+      user.item.reset();
+    } else if (!inWeather) {
+      user.locked = BattleCreature::Locked{move.id, "charge", 1, a.target, str(get(ch, "invulnerable"))};
+      return;
+    }
+  }
+  if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
 
   ResolvedType rt = resolveMoveType(user, move);
@@ -1058,7 +1097,9 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   double totalDealt = 0;
   std::vector<int> onceDone;
 
+  bool anyLanded = false;
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
+    if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
     const bool subbed = subBlocks(user, target, move);
     if (move.fixedDamage.is_object() && !(zPower && *zPower != 0)) {
@@ -1076,6 +1117,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       std::optional<double> amount = fixedDamageFor(user, target, move);
       if (!amount || *amount <= 0) { msg("But it failed!"); return; }
       if (kind == "ohko" && !subbed) msg("It's a one-hit KO!");
+      anyLanded = true;
       if (subbed) totalDealt += hitSubstitute(target, *amount);
       else {
         totalDealt += applyDamage(target, *amount, {false, &user});
@@ -1146,6 +1188,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       afterHitItems(user, target, move, r.eff);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
+    if (landed > 0) anyLanded = true;
     if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target)) {
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
       target.item.reset();
@@ -1165,6 +1208,14 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   }
 
   if (move.recharge && totalDealt > 0 && !user.fainted()) user.volatiles.set("recharge", -1);
+  if (move.rampage && !user.fainted()) {
+    if (!anyLanded) user.locked.reset();  // a miss or a blocked hit ends the rampage without confusion
+    else if (!continuing) user.locked = BattleCreature::Locked{move.id, "rampage", randInt(rng, 2, 3) - 1, a.target, ""};
+    else if (user.locked && --user.locked->turns <= 0) {
+      user.locked.reset();  // worn out: confused (the volatile's own message says so)
+      if (!user.volatiles.has("confusion")) addVolatile(user, user, "confusion", std::nullopt);
+    }
+  }
 
   // Held item recoil (life-orb style)
   const json* held = heldOf(user);
@@ -1277,6 +1328,9 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
   if (needsTarget && targets.empty()) { msg("But it failed!"); return; }
   if (needsTarget) {
     std::vector<BattleCreature*> kept;
+    for (auto* t : targets) { if (!invulnerableTo(user, *t, move)) kept.push_back(t); else msg(user.name() + "'s move missed!"); }
+    targets = kept;
+    kept.clear();
     for (auto* t : targets)
       if (t == &user || (!bossImmune(*t, move) && !protectedFrom(user, *t, move) && !priorityBlocked(user, *t, move, moveType) && !abilityImmune(*t, move, moveType, &user) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
         kept.push_back(t);
@@ -1889,7 +1943,9 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "targetBelowHalf" ? target.hp() * 2 <= target.maxHp() : w == "userNoItem" ? !user.item
         : w == "targetHasItem" ? itemRemovable(target)
         : w == "userHitByTarget" ? user.hitBy.count(&target) > 0 : w == "targetMoved" ? target.movedThisTurn
-        : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn : false;
+        : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn
+        : w == "targetInvulnerable" ? target.locked && target.locked->kind == "charge" && !target.locked->invulnerable.empty() && (!get(pb, "tags") || jsonHas(get(pb, "tags"), target.locked->invulnerable))
+        : w == "weather" ? weather && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), weather->id)) : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }
   return p;

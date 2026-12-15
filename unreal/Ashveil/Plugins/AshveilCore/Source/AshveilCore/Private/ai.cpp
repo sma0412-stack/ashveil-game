@@ -37,6 +37,11 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
   if (mv.recharge && r.damage * hits < target.hp()) v *= 0.6;
   if (mv.needsTargetAttacking) v *= 0.75;
+  // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
+  bool instant = !mv.charge.is_object() || (user.locked && user.locked->moveId == mv.id) || truthy(get(b.heldOf(user), "skipCharge"))
+      || (b.weather && jsonHas(get(mv.charge, "skipInWeather"), b.weather->id));
+  if (!instant) v *= 0.5;
+  if (b.invulnerableTo(user, target, mv)) v *= 0.3;
   return v;
 }
 

@@ -111,8 +111,9 @@ handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`), `Evolutions` and `
 `ReplaceFainted`. Otherwise for each player slot pick `ChooseMove` / `ChooseSwitch` / `ChooseItem`
 / `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside `CommitTurn`.
 
-**Command menu checks.** Before showing a slot's commands, call `MustRecharge(Slot)`: if true the
-creature loses this turn (after Hyper Beam and similar), so skip the menu and call `ChooseMove(Slot, 0)`.
+**Command menu checks.** Before showing a slot's commands, call `SkipsCommand(Slot)`: if true the
+creature has no choice this turn (recharging after Hyper Beam, or locked into Fly, Solar Beam, Outrage
+and similar), so skip the menu and call `ChooseMove(Slot, 0)`; the core replaces or skips it.
 Hide or refuse Switch and Run when `CanSwitchOut(Slot)` is false (trapped). When the player picks a
 move and `MoveSwitchesUser(Slot, MoveIndex)` is true (U-turn, Volt Switch, Baton Pass...), ask who
 comes in and pass that party index as `SwitchInAfter`. The prototype asks at selection time; the

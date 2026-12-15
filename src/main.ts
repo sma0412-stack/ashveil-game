@@ -405,8 +405,9 @@ function nextSlot(m: BattleMode) {
   const act = m.b.sides[0].active;
   for (;;) {
     do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
-    // A creature that must recharge gets no command; its queued move is skipped by the engine.
-    if (m.slot < act.length && act[m.slot]!.volatiles.has("recharge")) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
+    // A creature that must recharge, or is locked into a two-turn move or rampage, gets no command:
+    // the engine skips or replaces whatever is queued for it.
+    if (m.slot < act.length && skipsCommand(act[m.slot]!)) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
     break;
   }
   if (m.slot >= act.length) {
@@ -443,6 +444,7 @@ function finishBattle(m: BattleMode) {
   m.onEnd(won && b.winner !== 1);
 }
 
+function skipsCommand(c: BattleCreature): boolean { return c.volatiles.has("recharge") || !!c.locked; }
 /** Party slots already promised to a queued switch or a switching move this turn. */
 function reservedSwitches(m: BattleMode): Set<number> {
   const r = new Set<number>();
@@ -470,7 +472,7 @@ function battleKey(m: BattleMode, k: string) {
     case "log": if (isOk(k)) { m.queue.shift(); if (!m.queue.length) afterLog(m); } break;
     case "command": {
       m.cursor = moveCursor(k, 4, m.cursor, 2);
-      const autoSkipped = (a: Action) => !!b.sides[0].active[a.slot]?.volatiles.has("recharge");
+      const autoSkipped = (a: Action) => { const c = b.sides[0].active[a.slot]; return !!c && skipsCommand(c); };
       while (isBack(k) && m.actions.length && autoSkipped(m.actions[m.actions.length - 1])) m.actions.pop();
       if (isBack(k) && m.actions.length) {
         const prev = m.actions.pop()!;

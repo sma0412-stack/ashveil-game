@@ -600,5 +600,13 @@
     "description": "Raises the holder’s Special Defense to 1.5×.  Prevents the holder from selecting a status move.",
     "held": {},
     "stub": true
+  },
+  {
+    "id": "power-herb",
+    "name": "Power Herb",
+    "category": "held",
+    "held": {
+      "skipCharge": true
+    }
   }
 ]

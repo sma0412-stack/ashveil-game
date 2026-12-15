@@ -1592,7 +1592,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User bounces high into the air, dodging all attacks, and hits next turn."
+    "description": "User bounces high into the air, dodging all attacks, and hits next turn.",
+    "charge": {
+      "message": "{ name } sprang up!",
+      "invulnerable": "air"
+    }
   },
   {
     "id": "branch-poke",
@@ -3255,7 +3259,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User digs underground, dodging all attacks, and hits next turn."
+    "description": "User digs underground, dodging all attacks, and hits next turn.",
+    "charge": {
+      "message": "{ name } burrowed its way under the ground!",
+      "invulnerable": "ground"
+    }
   },
   {
     "id": "dire-claw",
@@ -3378,7 +3386,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User dives underwater, dodging all attacks, and hits next turn."
+    "description": "User dives underwater, dodging all attacks, and hits next turn.",
+    "charge": {
+      "message": "{ name } hid underwater!",
+      "invulnerable": "water"
+    }
   },
   {
     "id": "dizzy-punch",
@@ -4157,7 +4169,19 @@
       "nonsky",
       "protect"
     ],
-    "description": "Inflicts regular damage and can hit Dig users."
+    "description": "Inflicts regular damage and can hit Dig users.",
+    "hitsInvulnerable": [
+      "ground"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "ground"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "echoed-voice",
@@ -4326,7 +4350,16 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "charge": {
+      "message": "{ name } absorbed electricity!",
+      "skipInWeather": [
+        "rain"
+      ],
+      "selfStats": {
+        "spa": 1
+      }
+    }
   },
   {
     "id": "electroweb",
@@ -5603,7 +5636,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User flies high into the air, dodging all attacks, and hits next turn."
+    "description": "User flies high into the air, dodging all attacks, and hits next turn.",
+    "charge": {
+      "message": "{ name } flew up high!",
+      "invulnerable": "air"
+    }
   },
   {
     "id": "flying-press",
@@ -6104,7 +6141,10 @@
       "nonsky",
       "nosleeptalk"
     ],
-    "description": "Takes one turn to charge, then raises the user’s Special Attack, Special Defense, and Speed by two stages."
+    "description": "Takes one turn to charge, then raises the user’s Special Attack, Special Defense, and Speed by two stages.",
+    "charge": {
+      "message": "{ name } is absorbing power!"
+    }
   },
   {
     "id": "giga-drain",
@@ -6543,7 +6583,19 @@
       "protect",
       "wind"
     ],
-    "description": "Inflicts regular damage and can hit Pokémon in the air."
+    "description": "Inflicts regular damage and can hit Pokémon in the air.",
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "air"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "gyro-ball",
@@ -7210,7 +7262,10 @@
       "protect",
       "wind"
     ],
-    "description": "Has a chance to confuse the target."
+    "description": "Has a chance to confuse the target.",
+    "hitsInvulnerable": [
+      "air"
+    ]
   },
   {
     "id": "hydro-pump",
@@ -10213,7 +10268,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits every turn for 2-3 turns, then confuses the user."
+    "description": "Hits every turn for 2-3 turns, then confuses the user.",
+    "rampage": true
   },
   {
     "id": "overdrive",
@@ -10484,7 +10540,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits every turn for 2-3 turns, then confuses the user."
+    "description": "Hits every turn for 2-3 turns, then confuses the user.",
+    "rampage": true
   },
   {
     "id": "phantom-force",
@@ -10508,7 +10565,11 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect."
+    "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect.",
+    "charge": {
+      "message": "{ name } vanished instantly!",
+      "invulnerable": "vanished"
+    }
   },
   {
     "id": "photon-geyser",
@@ -11688,7 +11749,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "rampage": true
   },
   {
     "id": "rain-dance",
@@ -12961,7 +13023,11 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect."
+    "description": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect.",
+    "charge": {
+      "message": "{ name } vanished instantly!",
+      "invulnerable": "vanished"
+    }
   },
   {
     "id": "shadow-punch",
@@ -13379,7 +13445,13 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Raises the user’s Defense by one stage.  User charges for one turn before attacking."
+    "description": "Raises the user’s Defense by one stage.  User charges for one turn before attacking.",
+    "charge": {
+      "message": "{ name } tucked in its head!",
+      "selfStats": {
+        "def": 1
+      }
+    }
   },
   {
     "id": "sky-attack",
@@ -13409,7 +13481,10 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User charges for one turn before attacking.  Has a chance to make the target flinch."
+    "description": "User charges for one turn before attacking.  Has a chance to make the target flinch.",
+    "charge": {
+      "message": "{ name } became cloaked in a harsh light!"
+    }
   },
   {
     "id": "slack-off",
@@ -13628,7 +13703,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Removes any immunity to Ground damage."
+    "description": "Removes any immunity to Ground damage.",
+    "hitsInvulnerable": [
+      "air"
+    ]
   },
   {
     "id": "smart-strike",
@@ -13872,7 +13950,25 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Requires a turn to charge before attacking."
+    "description": "Requires a turn to charge before attacking.",
+    "charge": {
+      "message": "{ name } absorbed light!",
+      "skipInWeather": [
+        "sun"
+      ]
+    },
+    "powerBoost": [
+      {
+        "when": "weather",
+        "weathers": [
+          "rain",
+          "sandstorm",
+          "snow",
+          "hail"
+        ],
+        "multiplier": 0.5
+      }
+    ]
   },
   {
     "id": "solar-blade",
@@ -13897,7 +13993,25 @@
       "protect",
       "slicing"
     ],
-    "description": "Requires a turn to charge before attacking."
+    "description": "Requires a turn to charge before attacking.",
+    "charge": {
+      "message": "{ name } absorbed light!",
+      "skipInWeather": [
+        "sun"
+      ]
+    },
+    "powerBoost": [
+      {
+        "when": "weather",
+        "weathers": [
+          "rain",
+          "sandstorm",
+          "snow",
+          "hail"
+        ],
+        "multiplier": 0.5
+      }
+    ]
   },
   {
     "id": "spacial-rend",
@@ -14951,7 +15065,19 @@
       "nonsky",
       "protect"
     ],
-    "description": "Inflicts regular damage and can hit Dive users."
+    "description": "Inflicts regular damage and can hit Dive users.",
+    "hitsInvulnerable": [
+      "water"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "water"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "swagger",
@@ -15706,7 +15832,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits every turn for 2-3 turns, then confuses the user."
+    "description": "Hits every turn for 2-3 turns, then confuses the user.",
+    "rampage": true
   },
   {
     "id": "throat-chop",
@@ -15753,7 +15880,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to paralyze the target."
+    "description": "Has a chance to paralyze the target.",
+    "hitsInvulnerable": [
+      "air"
+    ]
   },
   {
     "id": "thunder-cage",
@@ -16420,7 +16550,19 @@
       "protect",
       "wind"
     ],
-    "description": "Has a chance to make the target flinch."
+    "description": "Has a chance to make the target flinch.",
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "air"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "u-turn",
@@ -16890,7 +17032,19 @@
       "mirror",
       "protect"
     ],
-    "description": "Prevents the target from leaving battle and inflicts 1/16 its max HP in damage for 2-5 turns."
+    "description": "Prevents the target from leaving battle and inflicts 1/16 its max HP in damage for 2-5 turns.",
+    "hitsInvulnerable": [
+      "water"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "water"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "whirlwind",

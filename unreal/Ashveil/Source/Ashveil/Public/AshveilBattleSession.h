@@ -48,8 +48,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false, int32 SwitchInAfter = -1);
 	/** True when this move switches the user out afterwards (U-turn style): ask the player who comes in, then pass it to ChooseMove. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MoveSwitchesUser(int32 Slot, int32 MoveIndex) const;
-	/** True when the creature in this slot must recharge: skip its command and call ChooseMove(Slot, 0). */
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MustRecharge(int32 Slot) const;
+	/** True when the creature in this slot gets no command this turn (recharging after Hyper Beam, or locked
+	 *  into a two-turn move or a rampage): skip its menu and call ChooseMove(Slot, 0); the core does the rest. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool SkipsCommand(int32 Slot) const;
 	/** False when the creature is trapped (Mean Look, binding moves...): hide Switch and Run. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanSwitchOut(int32 Slot) const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseSwitch(int32 Slot, int32 PartyIndex);

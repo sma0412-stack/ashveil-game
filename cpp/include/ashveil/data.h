@@ -83,6 +83,9 @@ struct MoveDef {
   bool needsTargetAttacking = false;
   bool removesTargetItem = false;
   bool recharge = false;
+  json charge;                                // null, or { message, invulnerable?, skipInWeather?, selfStats? }
+  std::vector<std::string> hitsInvulnerable;  // invulnerable tags this move can still hit
+  bool rampage = false;
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 

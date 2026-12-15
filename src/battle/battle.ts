@@ -84,6 +84,8 @@ export class BattleCreature {
   /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
   hitBy = new Set<BattleCreature>();
   damagedThisTurn = false;
+  /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
+  locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string } | null = null;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -127,6 +129,7 @@ export class BattleCreature {
     this.disabledMove = null;
     this.encoreMove = null;
     this.moveActions = 0;
+    this.locked = null;
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -930,7 +933,7 @@ export class Battle {
     this.noteMatchups();
     type Q = { a: Action; c: BattleCreature; side: Side; prio: number; spe: number; tie: number };
     const queue: Q[] = [];
-    const all = [[0, actions0], [1, actions1]] as const;
+    const all = [[0, actions0.map((a) => this.lockedAction(0, a))], [1, actions1.map((a) => this.lockedAction(1, a))]] as const;
 
     // Mega evolution happens before anything else, so speed order uses the new form.
     for (const [sid, acts] of all) {
@@ -984,6 +987,23 @@ export class Battle {
     this.checkEnd();
     if (!this.ended) this.autoReplace(1);
     this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
+  }
+
+  /** A creature locked into a two-turn move or rampage repeats that move whatever was chosen. */
+  lockedAction(side: SideId, a: Action): Action {
+    const c = this.sides[side].active[a.slot];
+    if (!c?.locked || c.fainted) return a;
+    const idx = c.ref.moves.findIndex((m) => m.id === c.locked!.moveId);
+    if (idx < 0) { c.locked = null; return a; }
+    return { kind: "move", slot: a.slot, moveIndex: idx, target: c.locked.target };
+  }
+
+  /** The target is out of reach (flying, underground...) and this move can't follow it there. */
+  invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
+    const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : undefined;
+    if (!tag || target === user) return false;
+    if (move.hitsInvulnerable?.includes(tag)) return false;
+    return !(user.hooks.noGuard || target.hooks.noGuard);
   }
 
   clearTurnFlags() {
@@ -1073,7 +1093,9 @@ export class Battle {
     this.selfSwitch = null;
     let move = this.moveFor(user, a);
     if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
-    if (!this.canAct(user, move)) return;
+    const continuing = user.locked?.moveId === move.id;
+    if (user.locked && !continuing) user.locked = null;
+    if (!this.canAct(user, move)) { user.locked = null; return; }
 
     // onBeforeMove: stance changes and automatic mega evolution
     const bm = user.hooks.onBeforeMove;
@@ -1090,7 +1112,8 @@ export class Battle {
     }
 
     const slot = user.ref.moves[a.moveIndex];
-    if (move.id !== this.fallbackMove.id && slot) slot.pp = Math.max(0, slot.pp - 1);
+    // the second turn of a two-turn move and the later turns of a rampage use no PP
+    if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
     user.lastMoveId = move.id;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = move.id;
 
@@ -1104,6 +1127,20 @@ export class Battle {
       user.item = null;
       user.ref.item = null;
     }
+    if (move.charge && !continuing && !zPower) {
+      const ch = move.charge;
+      this.msg(ch.message.replaceAll("{name}", user.name));
+      if (ch.selfStats) this.boost(user, ch.selfStats);
+      const inWeather = !!this.weather && !!ch.skipInWeather?.includes(this.weather.id);
+      if (!inWeather && this.heldOf(user)?.skipCharge) {
+        this.msg(`${user.name} became fully charged due to its ${this.data.getItem(user.item!).name}!`);
+        user.item = null;
+      } else if (!inWeather) {
+        user.locked = { moveId: move.id, kind: "charge", turns: 1, target: a.target, invulnerable: ch.invulnerable };
+        return;
+      }
+    }
+    if (continuing && user.locked?.kind === "charge") user.locked = null;
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
 
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
@@ -1120,7 +1157,9 @@ export class Battle {
     let totalDealt = 0;
     const onceDone = new Set<string>();
 
+    let anyLanded = false;
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
+      if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
       const subbed = this.subBlocks(user, target, move);
       if (move.fixedDamage && !zPower) {
@@ -1137,6 +1176,7 @@ export class Battle {
         const amount = this.fixedDamageFor(user, target, move);
         if (amount === null || amount <= 0) { this.msg("But it failed!"); return; }
         if (fd.kind === "ohko" && !subbed) this.msg("It's a one-hit KO!");
+        anyLanded = true;
         if (subbed) totalDealt += this.hitSubstitute(target, amount);
         else {
           totalDealt += this.applyDamage(target, amount, { source: user });
@@ -1204,6 +1244,7 @@ export class Battle {
         this.afterHitItems(user, target, move, eff);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
+      if (landed > 0) anyLanded = true;
       if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target)) {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
@@ -1221,6 +1262,14 @@ export class Battle {
     }
 
     if (move.recharge && totalDealt > 0 && !user.fainted) user.volatiles.set("recharge", -1);
+    if (move.rampage && !user.fainted) {
+      if (!anyLanded) user.locked = null; // a miss or a blocked hit ends the rampage without confusion
+      else if (!continuing) user.locked = { moveId: move.id, kind: "rampage", turns: randInt(this.rng, 2, 3) - 1, target: a.target };
+      else if (user.locked && --user.locked.turns <= 0) {
+        user.locked = null; // worn out: confused (the volatile's own message says so)
+        if (!user.volatiles.has("confusion")) this.addVolatile(user, user, "confusion");
+      }
+    }
 
     // Held item recoil (life-orb style)
     const held = user.item ? this.data.items.get(user.item)?.held : undefined;
@@ -1368,7 +1417,9 @@ export class Battle {
         : pb.when === "targetBelowHalf" ? target.hp * 2 <= target.maxHp : pb.when === "userNoItem" ? !user.item
         : pb.when === "targetHasItem" ? this.itemRemovable(target)
         : pb.when === "userHitByTarget" ? user.hitBy.has(target) : pb.when === "targetMoved" ? target.movedThisTurn
-        : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn : false;
+        : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn
+        : pb.when === "targetInvulnerable" ? target.locked?.kind === "charge" && !!target.locked.invulnerable && (!pb.tags || pb.tags.includes(target.locked.invulnerable))
+        : pb.when === "weather" ? !!this.weather && (!pb.weathers || pb.weathers.includes(this.weather.id)) : false;
       if (ok) p = modify(p, pb.multiplier);
     }
     return p;
@@ -1483,6 +1534,7 @@ export class Battle {
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
+    if (needsTarget) targets = targets.filter((t) => { if (!this.invulnerableTo(user, t, move)) return true; this.msg(`${user.name}'s move missed!`); return false; });
     if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType) && !this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
     if (needsTarget) targets = targets.filter((t) => { if (!this.subBlocks(user, t, move)) return true; this.msg("But it failed!"); return false; });
     if (needsTarget && targets.length === 0) return;

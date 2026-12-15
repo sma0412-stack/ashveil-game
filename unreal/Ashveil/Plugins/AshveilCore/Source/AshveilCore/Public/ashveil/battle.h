@@ -82,6 +82,9 @@ class BattleCreature {
   /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
   std::set<const BattleCreature*> hitBy;
   bool damagedThisTurn = false;
+  /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
+  struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; };
+  std::optional<Locked> locked;
   Creature* ref;
   int side;
   int partyIndex;
@@ -238,6 +241,10 @@ class Battle {
   void doSwitch(Side& side, int slot, int partyIndex, bool pass = false);
   /** Carries out a pending selfSwitch for `user` after its move. */
   void clearTurnFlags();
+  /** A creature locked into a two-turn move or rampage repeats that move whatever was chosen. */
+  Action lockedAction(int side, const Action& a);
+  /** The target is out of reach (flying, underground...) and this move can't follow it there. */
+  bool invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   void finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move);
   void setWeather(const Id& id, std::optional<int> turns);
   void setTerrain(const Id& id, std::optional<int> turns);
