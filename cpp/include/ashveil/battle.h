@@ -87,6 +87,8 @@ class BattleCreature {
   /** Times in a row the current move has been used (Metronome item). */
   int consecutiveUses = 0;
   bool proteanUsed = false;
+  bool decoyUsed = false;  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
+  int activeTurns = 0;     // turns that have ended since it came in (Slow Start)
   bool truantLoaf = false;
   /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
   struct LastHit { double amount; std::string category; BattleCreature* from; };
@@ -214,7 +216,7 @@ class Battle {
   std::vector<BattleCreature*> allActive() const;
   Side& foeSide(const BattleCreature& c) { return sides[c.side == 0 ? 1 : 0]; }
   Side& ownSide(const BattleCreature& c) { return sides[c.side]; }
-  BattleCreature* allyOf(const BattleCreature& c);
+  BattleCreature* allyOf(const BattleCreature& c) const;
 
   // stats
   static double stageMult(int stage) { return stage >= 0 ? (2.0 + stage) / 2 : 2.0 / (2 - stage); }

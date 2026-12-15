@@ -100,7 +100,7 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
 const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
 let featurePool: string[] = [];
 // abilities using hooks that rarely come up by chance, picked by hook key so the C++ port is exercised on them
-const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit"];
+const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen"];
 let featureAbilities: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));

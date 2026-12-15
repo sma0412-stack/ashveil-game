@@ -74,7 +74,7 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 | `onHpThreshold` | `threshold`, `formChange`, `aboveForm`, `belowForm`, `stats`, `once` | One-way (`formChange`) or two-way (`aboveForm`/`belowForm`) form switching at an HP fraction |
 | `onBeforeMove` | `stance {offensiveForm, defensiveForm, defensiveFlag}`, `autoMega` | Stance swap before acting; automatic mega evolution |
 
-Standard abilities use a second set of generic hooks, written in `data/ability_hooks.json` and merged into `abilities.json` by `npx tsx tools/apply-battle-data.mts` (re-run it after a fetch). Most take a list of entries; an entry applies when all its conditions hold. Conditions: `weather` (list of weather ids), `terrain` (list of terrain ids), `statused`, `statuses` (list), `hpAtMost` (fraction), `fullHp`, `itemLost`, `volatiles` (list), `movesLast`. Move filters: `types`, `flags` (any of), `category`, `maxPower`, `recoil`, `secondary`, `healing`, and for damage hooks `superEffective`, `notVeryEffective`, `crit`, `contact`.
+Standard abilities use a second set of generic hooks, written in `data/ability_hooks.json` and merged into `abilities.json` by `npx tsx tools/apply-battle-data.mts` (re-run it after a fetch). Most take a list of entries; an entry applies when all its conditions hold. Conditions: `weather` (list of weather ids), `terrain` (list of terrain ids), `statused`, `statuses` (list), `hpAtMost` (fraction), `fullHp`, `itemLost`, `volatiles` (list), `movesLast`, `activeTurnsBelow`, `allyAbilities` (list). Move filters: `types`, `flags` (any of), `category`, `maxPower`, `recoil`, `secondary`, `healing`, and for damage hooks `superEffective`, `notVeryEffective`, `crit`, `contact`.
 
 | Hook | What it does |
 |---|---|
@@ -105,6 +105,8 @@ Standard abilities use a second set of generic hooks, written in `data/ability_h
 | `truant`, `pressure`, `suppressesWeather` | Acts every other turn; foes' moves aimed at it cost an extra PP; weather has no effect while it is out (Cloud Nine) |
 | `drainHurts`, `statusMoveAccuracy`, `moody`, `powerPerFaintedAlly` | Liquid Ooze, Wonder Skin, Moody, Supreme Overlord |
 | `klutz`, `weightMultiplier`, `noRecoil`, `stickyHold`, `anchored`, `synchronize`, `earlyBird`, `flinchChance`, `alwaysCritAgainst` | Klutz, Heavy/Light Metal, Rock Head, Sticky Hold, Suction Cups, Synchronize, Early Bird, Stench, Merciless |
+| `decoy`, `stall` | First matching hit does no damage, once per battle (Disguise, Ice Face); moves last in its priority bracket (Stall) |
+| `allyBasePower`, `allyDamageTaken`, `statusImmunitiesWhen` | Battery, Power Spot; Friend Guard; Leaf Guard |
 | `cantBeCopied` | Trace and similar can't copy it; on its own this does not make an ability count as working |
 
 I added `onTryHit` to your list because absorption has to happen before damage is calculated, which `onDamagingHit` is too late for. Percentages written as whole numbers (`healPercent: 25`) are read as 25% by both the engine and the converter.

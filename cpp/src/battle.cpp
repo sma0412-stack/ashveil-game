@@ -80,6 +80,7 @@ void BattleCreature::resetOnSwitchOut() {
   locked.reset();
   consecutiveUses = 0;
   proteanUsed = false;
+  activeTurns = 0;
   truantLoaf = false;
   lastHit.reset();
   typeOverride.reset();
@@ -154,8 +155,8 @@ std::vector<BattleCreature*> Battle::allActive() const {
   return out;
 }
 
-BattleCreature* Battle::allyOf(const BattleCreature& c) {
-  for (auto* a : ownSide(c).active) if (a && a != &c && !a->fainted()) return a;
+BattleCreature* Battle::allyOf(const BattleCreature& c) const {
+  for (auto* a : sides[c.side].active) if (a && a != &c && !a->fainted()) return a;
   return nullptr;
 }
 
@@ -257,6 +258,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* cbo = get(held, "categoryBoost")) if (str(get(cbo, "category")) == move.category) power = std::max(1.0, modify(power, num(get(cbo, "multiplier"), 1)));
   if (auto bps = get(user.hooks(), "basePower"))
     for (auto& bp : *bps) if (condOk(user, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
+  if (const BattleCreature* ua = allyOf(user)) if (!ua->fainted())
+    if (const json* abp = get(ua->hooks(), "allyBasePower"))
+      for (auto& bp : *abp) if (moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
   if (const json* pfa = get(user.hooks(), "powerPerFaintedAlly")) {
     int n = 0;
     for (const auto& p : sides[user.side].party) if (p->fainted()) n++;
@@ -298,6 +302,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     for (auto& d : *dd) if (condOk(user, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
   if (auto dt = get(tHooks, "damageTaken"))
     for (auto& d : *dt) if (condOk(target, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
+  if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
   if (!ctx.crit) {
     for (const auto& [id, t] : sides[target.side].conditions) {
       const json* red = get(data.sideConditions.find(id), "damageReduction");
@@ -354,6 +359,18 @@ std::string Battle::itemName(const std::optional<Id>& id) const {
 double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opts) {
   if (amount <= 0 || target.fainted()) return 0;
   if (opts.indirect && truthy(get(target.hooks(), "magicGuard"))) return 0;
+  if (opts.source && !opts.indirect && !opts.category.empty() && opts.category != "status") {
+    const json* dc = get(defHooks(opts.source, target), "decoy");
+    const json* dcat = get(dc, "category");
+    if (dc && !target.decoyUsed && (!truthy(dcat) || dcat->get<std::string>() == opts.category)) {
+      target.decoyUsed = true;
+      std::string m = str(get(dc, "message"));
+      for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + target.name().size())) m.replace(p, 6, target.name());
+      msg(m);
+      if (truthy(get(dc, "damagePercent"))) applyDamage(target, std::max(1.0, jsFloor(target.maxHp() * num(get(dc, "damagePercent"), 0))), {true, nullptr});
+      return 0;
+    }
+  }
   double amt = std::min(jsFloor(amount), static_cast<double>(target.hp()));
   if (opts.source && !opts.indirect && amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(defHooks(opts.source, target), "sturdy"))) {
     amt = target.hp() - 1;
@@ -965,7 +982,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       double prio = 0;
       if (a.kind == Action::Switch || a.kind == Action::Run) prio = 7;
       else if (a.kind == Action::Item || a.kind == Action::Capture) prio = 6;
-      else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv); }
+      else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) ? 0.1 : 0); }
       double spe = speed(*c);
       const json* pp = get(heldOf(*c), "pinchPriority");
       if (a.kind == Action::Move && pp && c->hp() <= c->maxHp() * frac(get(pp, "belowPercent"))) {
@@ -1680,6 +1697,8 @@ bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const B
   if (!statusShield(t, s, source).empty()) return true;
   if (const json* ab = get(defHooks(source, t), "statusImmunities"))
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
+  if (const json* iw = get(defHooks(source, t), "statusImmunitiesWhen"))
+    for (auto& w : *iw) if (condOk(t, w) && (jsonHas(get(w, "blocks"), s) || (s == "tox" && jsonHas(get(w, "blocks"), "psn")))) return true;
   if (source && truthy(get(source->hooks(), "ignoreStatusImmunity"))) return false;
   const json* im = get(data.typechart, "statusImmunities");
   const json* list = get(im, s);
@@ -1963,6 +1982,12 @@ void Battle::endOfTurn() {
       }
     }
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
+    if (const json* dcy = get(c->hooks(), "decoy"))
+      if (c->decoyUsed && !c->fainted() && activeWeather() && jsonHas(get(dcy, "restoreInWeather"), activeWeather()->id)) {
+        c->decoyUsed = false;
+        msg("[" + abilityName(*c) + "] " + c->name() + " restored its " + abilityName(*c) + "!");
+      }
+    if (!c->fainted()) c->activeTurns++;
     c->volatiles.erase("flinch");
     volatileResiduals(*c);
     for (const auto& [v, t] : c->volatiles.snapshot()) {
@@ -2081,6 +2106,8 @@ bool Battle::condOk(const BattleCreature& c, const json& k) const {
     if (!any) return false;
   }
   if (truthy(get(k, "movesLast"))) for (auto* o : allActive()) if (o != &c && !o->fainted() && !o->movedThisTurn) return false;
+  if (const json* at = get(k, "activeTurnsBelow")) if (at->is_number() && c.activeTurns >= at->get<double>()) return false;
+  if (const json* aa = get(k, "allyAbilities")) { const BattleCreature* al = allyOf(c); if (!al || al->fainted() || !jsonHas(aa, al->ability)) return false; }
   return true;
 }
 

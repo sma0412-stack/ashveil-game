@@ -359,6 +359,17 @@ export interface AbilityHooks {
   ruin?: Exclude<StatKey, "hp">;
   /** While the holder is on the field, weather has no effect (Cloud Nine, Air Lock). */
   suppressesWeather?: boolean;
+  /** The first damaging hit (of `category`, if set) does no damage; the holder loses damagePercent of max HP instead.
+   * Used once per battle; restoreInWeather brings it back at the end of a turn in that weather (Disguise, Ice Face). */
+  decoy?: { category?: MoveCategory; damagePercent?: number; message: string; restoreInWeather?: Id[] };
+  /** Moves last within its priority bracket (Stall). */
+  stall?: boolean;
+  /** Base power multipliers for the holder's ally's matching moves (Battery, Power Spot). */
+  allyBasePower?: (MoveFilter & { multiplier: number })[];
+  /** Damage the holder's ally takes is multiplied by this (Friend Guard). */
+  allyDamageTaken?: number;
+  /** Status immunities that hold only under a condition (Leaf Guard in sun). */
+  statusImmunitiesWhen?: (HookCondition & { blocks: MajorStatus[] })[];
   /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
   reflectsStatusMoves?: boolean;
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
@@ -430,6 +441,10 @@ export interface HookCondition {
   volatiles?: Id[];
   /** Every other creature on the field has already moved this turn (Analytic). */
   movesLast?: boolean;
+  /** Fewer than this many turns have ended since the holder came in (Slow Start). */
+  activeTurnsBelow?: number;
+  /** The holder's ally has one of these abilities (Plus, Minus). */
+  allyAbilities?: Id[];
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {

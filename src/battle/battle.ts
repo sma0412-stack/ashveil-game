@@ -89,6 +89,10 @@ export class BattleCreature {
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
   proteanUsed = false;
+  /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
+  decoyUsed = false;
+  /** Turns that have ended since it came in (Slow Start). */
+  activeTurns = 0;
   truantLoaf = false;
   /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
   lastHit: { amount: number; category: "physical" | "special" | "status"; from: BattleCreature } | null = null;
@@ -141,6 +145,7 @@ export class BattleCreature {
     this.locked = null;
     this.consecutiveUses = 0;
     this.proteanUsed = false;
+    this.activeTurns = 0;
     this.truantLoaf = false;
     this.lastHit = null;
     this.typeOverride = null;
@@ -349,6 +354,8 @@ export class Battle {
     if (k.terrain && !(this.terrain && k.terrain.includes(this.terrain.id))) return false;
     if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (k.movesLast && !this.allActive().every((o) => o === c || o.fainted || o.movedThisTurn)) return false;
+    if (k.activeTurnsBelow !== undefined && c.activeTurns >= k.activeTurnsBelow) return false;
+    if (k.allyAbilities) { const al = this.allyOf(c); if (!al || al.fainted || !k.allyAbilities.includes(al.ability)) return false; }
     return true;
   }
   hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
@@ -455,6 +462,8 @@ export class Battle {
     for (const bp of user.hooks.basePower ?? []) {
       if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
+    const uAlly = this.allyOf(user);
+    if (uAlly && !uAlly.fainted) for (const bp of uAlly.hooks.allyBasePower ?? []) if (this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     const pfa = user.hooks.powerPerFaintedAlly;
     if (pfa) {
       const n = Math.min(pfa.max, this.sides[user.side].party.filter((p) => p.fainted).length);
@@ -490,6 +499,8 @@ export class Battle {
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
     for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
+    const tAlly = this.allyOf(target);
+    if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
     if (!ctx.crit) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
@@ -546,6 +557,13 @@ export class Battle {
   applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature; category?: "physical" | "special" | "status" } = {}): number {
     if (amount <= 0 || target.fainted) return 0;
     if (opts.indirect && target.hooks.magicGuard) return 0;
+    const dc = opts.source && !opts.indirect && opts.category && opts.category !== "status" ? this.defHooks(opts.source, target).decoy : undefined;
+    if (dc && !target.decoyUsed && (!dc.category || dc.category === opts.category)) {
+      target.decoyUsed = true;
+      this.msg(dc.message.replace(/\{name\}/g, target.name));
+      if (dc.damagePercent) this.applyDamage(target, Math.max(1, Math.floor(target.maxHp * dc.damagePercent)), { indirect: true });
+      return 0;
+    }
     let amt = Math.min(Math.floor(amount), target.hp);
     if (opts.source && !opts.indirect && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
       amt = target.hp - 1;
@@ -1060,7 +1078,7 @@ export class Battle {
         let prio = 0;
         if (a.kind === "switch" || a.kind === "run") prio = 7;
         else if (a.kind === "item" || a.kind === "capture") prio = 6;
-        else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv); }
+        else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv) - (c.hooks.stall ? 0.1 : 0); }
         let spe = this.speed(c);
         const pp = this.heldOf(c)?.pinchPriority;
         if (a.kind === "move" && pp && c.hp <= c.maxHp * frac(pp.belowPercent)) {
@@ -1880,6 +1898,7 @@ export class Battle {
     if (this.statusShield(t, s, source)) return true;
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
+    for (const w of this.defHooks(source, t).statusImmunitiesWhen ?? []) if (this.condOk(t, w) && (w.blocks.includes(s) || (s === "tox" && w.blocks.includes("psn")))) return true;
     if (source?.hooks.ignoreStatusImmunity) return false;
     const im = this.data.typechart.statusImmunities;
     const list = im?.[s] ?? (s === "tox" ? im?.psn : undefined);
@@ -2115,6 +2134,12 @@ export class Battle {
         if (r.stats) this.boost(c, r.stats);
       }
       if (c.hooks.moody && !c.fainted) this.moody(c);
+      const dcy = c.hooks.decoy;
+      if (dcy?.restoreInWeather && c.decoyUsed && !c.fainted && this.activeWeather && dcy.restoreInWeather.includes(this.activeWeather.id)) {
+        c.decoyUsed = false;
+        this.msg(`[${this.abilityName(c)}] ${c.name} restored its ${this.abilityName(c)}!`);
+      }
+      if (!c.fainted) c.activeTurns++;
       c.volatiles.delete("flinch");
       this.volatileResiduals(c);
       for (const [v, t] of [...c.volatiles]) {
