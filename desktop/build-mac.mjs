@@ -1,4 +1,5 @@
-// Builds Ashveil.app for Apple Silicon Macs into desktop/out/. Run from the repo root:
+// Builds Ashveil.app for Apple Silicon Macs (or, with ASHVEIL_PLATFORM=win32, Ashveil.exe for
+// Windows) into desktop/out/. Run from the repo root:
 //   npm run build && (cd desktop && npm install && npm run package:mac)
 // On a Mac the result is ad-hoc signed by packager's default behaviour only if you sign it; see
 // docs/MAC_APP.md for the one Terminal command that makes macOS accept an unsigned build.
@@ -33,4 +34,13 @@ if (process.env.RCODESIGN && (process.env.ASHVEIL_PLATFORM ?? "darwin") === "dar
   rmSync(join(here, "out", "Ashveil-mac-arm64.zip"), { force: true });
   execFileSync("zip", ["-qry", join(here, "out", "Ashveil-mac-arm64.zip"), "Ashveil.app"], { cwd: out[0] });
   console.log("Signed (ad-hoc) and zipped: desktop/out/Ashveil-mac-arm64.zip");
+}
+
+// Windows: ASHVEIL_PLATFORM=win32 ASHVEIL_ARCH=x64 node build-mac.mjs builds and zips the folder.
+if (process.env.ASHVEIL_PLATFORM === "win32") {
+  const { execFileSync } = await import("node:child_process");
+  const name = `Ashveil-windows-${process.env.ASHVEIL_ARCH ?? "x64"}.zip`;
+  rmSync(join(here, "out", name), { force: true });
+  execFileSync("zip", ["-qry", join(here, "out", name), "."], { cwd: out[0] });
+  console.log(`Zipped: desktop/out/${name}`);
 }

@@ -6,7 +6,8 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "package:mac": "node build-mac.mjs"
+    "package:mac": "node build-mac.mjs",
+    "package:win": "ASHVEIL_PLATFORM=win32 ASHVEIL_ARCH=x64 node build-mac.mjs"
   },
   "devDependencies": {
     "electron": "^39.0.0",
