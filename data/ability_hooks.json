@@ -260,5 +260,11 @@
   "healer": { "healsAllyStatusChance": 30 },
   "frisk": { "onSwitchIn": { "frisk": true } },
   "protosynthesis": { "cantBeCopied": true, "boostHighestStat": { "weather": ["sun"], "multiplier": 1.3, "speMultiplier": 1.5 } },
-  "quark-drive": { "cantBeCopied": true, "boostHighestStat": { "terrain": ["electric-terrain"], "multiplier": 1.3, "speMultiplier": 1.5 } }
+  "quark-drive": { "cantBeCopied": true, "boostHighestStat": { "terrain": ["electric-terrain"], "multiplier": 1.3, "speMultiplier": 1.5 } },
+  "gluttony": { "earlyPinchBerries": true },
+  "ripen": { "berryEffectMultiplier": 2 },
+  "cheek-pouch": { "berryHealBonus": 0.33334 },
+  "unnerve": { "blocksFoeBerries": true },
+  "harvest": { "regrowBerry": { "chance": 50, "alwaysInWeather": ["sun"] } },
+  "cud-chew": { "reuseBerry": true }
 }

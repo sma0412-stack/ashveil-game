@@ -81,6 +81,7 @@ void BattleCreature::resetOnSwitchOut() {
   consecutiveUses = 0;
   proteanUsed = false;
   activeTurns = 0;
+  cudChew.reset();
   truantLoaf = false;
   lastHit.reset();
   typeOverride.reset();
@@ -301,7 +302,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (truthy(get(held, "superEffectiveMultiplier")) && eff > 1) fin *= num(get(held, "superEffectiveMultiplier"), 1);
   if (const json* cb = get(held, "consecutiveBoost")) if (user.lastMoveId && *user.lastMoveId == move.id)
     fin *= std::min(num(get(cb, "max"), 1), 1 + num(get(cb, "step"), 0) * user.consecutiveUses);
-  if (resistBerryApplies(target, ctx.moveType, eff)) fin *= 0.5;
+  if (resistBerryApplies(target, ctx.moveType, eff)) fin *= berryMult(target) >= 2 ? 0.25 : 0.5;
   const json* dm = get(get(user.hooks(), "onModifyDamage"), "damageMultiplier");
   if (truthy(dm)) fin *= dm->get<double>();
   HitInfo hit{eff, ctx.crit};
@@ -451,13 +452,89 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
     target.volatiles.set("flinch", 1);
 }
 
+static json scaled(const json& stats, double m) {
+  json out = json::object();
+  for (auto& [k, v] : stats.items()) out[k] = v.get<double>() * m;
+  return out;
+}
+
 void Battle::checkPinchHeal(BattleCreature& c) {
-  const json* h = get(heldOf(c), "pinchHeal");
-  if (!h || c.fainted() || c.hp() > c.maxHp() * frac(get(h, "belowPercent"))) return;
-  std::string name = itemName(c.item);
+  const json* held = heldOf(c);
+  const json* h = get(held, "pinchHeal");
+  const json* ps = get(held, "pinchStats");
+  if (c.fainted() || !canEatBerry(c)) return;
+  if (h && c.hp() <= c.maxHp() * pinchAt(c, get(h, "belowPercent"))) {
+    std::string name = itemName(c.item);
+    double m = berryMult(c);
+    const json* amt = get(h, "amount");
+    consumeItem(c);
+    heal(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(h, "healPercent")) * m);
+    msg(c.name() + " restored HP using its " + name + "!");
+  } else if (ps && c.hp() <= c.maxHp() * pinchAt(c, get(ps, "belowPercent"))) {
+    std::string name = itemName(c.item);
+    double m = berryMult(c);
+    json st = scaled(*get(ps, "stats"), m);
+    consumeItem(c);
+    msg(c.name() + " used its " + name + "!");
+    boost(c, st);
+  }
+}
+
+bool Battle::canEatBerry(const BattleCreature& c) const {
+  if (!truthy(get(heldOf(c), "berry"))) return true;
+  for (auto* f : sides[c.side == 0 ? 1 : 0].active) if (f && !f->fainted() && truthy(get(f->hooks(), "blocksFoeBerries"))) return false;
+  return true;
+}
+
+double Battle::pinchAt(const BattleCreature& c, const json* below) const {
+  double b = frac(below);
+  return truthy(get(c.hooks(), "earlyPinchBerries")) && truthy(get(heldOf(c), "berry")) && b <= 0.25 ? 0.5 : b;
+}
+
+void Battle::consumeItem(BattleCreature& c) {
+  std::optional<Id> id = c.item;
+  bool berry = truthy(get(heldOf(c), "berry"));
   c.item.reset();
-  heal(c, c.maxHp() * frac(get(h, "healPercent")));
-  msg(c.name() + " restored HP using its " + name + "!");
+  if (!id || !berry) return;
+  c.lastBerry = id;
+  if (truthy(get(c.hooks(), "reuseBerry")) && !c.cudChew) c.cudChew = BattleCreature::CudChew{*id, 2};
+  if (const json* hb = get(c.hooks(), "berryHealBonus")) if (truthy(hb) && !c.fainted() && c.hp() < c.maxHp()) {
+    heal(c, jsFloor(c.maxHp() * hb->get<double>()));
+    msg("[" + abilityName(c) + "] " + c.name() + " restored HP.");
+  }
+}
+
+void Battle::eatBerryAgain(BattleCreature& c, const Id& id) {
+  const json* h = get(data.items.find(id), "held");
+  if (!h || c.fainted()) return;
+  msg("[" + abilityName(c) + "] " + c.name() + " ate its " + itemName(id) + " again!");
+  double m = berryMult(c);
+  if (const json* ph = get(h, "pinchHeal")) {
+    const json* amt = get(ph, "amount");
+    heal(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(ph, "healPercent")) * m);
+  }
+  if (const json* ps = get(h, "pinchStats")) boost(c, scaled(*get(ps, "stats"), m));
+  const json* cure = get(h, "curesStatus");
+  if (c.status() && cure && ((cure->is_boolean() && cure->get<bool>()) || jsonHas(cure, *c.status()))) { c.setStatus(std::nullopt); msg(c.name() + " was cured of its status!"); }
+}
+
+void Battle::berryUpkeep(BattleCreature& c) {
+  if (c.fainted()) return;
+  if (const json* rg = get(c.hooks(), "regrowBerry")) if (!c.item && c.lastBerry) {
+    bool always = activeWeather() && jsonHas(get(rg, "alwaysInWeather"), activeWeather()->id);
+    if (always || chance(rng, num(get(rg, "chance"), 0) / 100)) {
+      c.item = c.lastBerry;
+      msg("[" + abilityName(c) + "] " + c.name() + " harvested one " + itemName(c.item) + "!");
+    }
+  }
+  if (c.cudChew && --c.cudChew->turns <= 0) { Id id = c.cudChew->item; c.cudChew.reset(); eatBerryAgain(c, id); }
+  checkPinchHeal(c);
+  const json* cure = get(heldOf(c), "curesStatus");
+  if (c.status() && cure && ((cure->is_boolean() && cure->get<bool>()) || jsonHas(cure, *c.status())) && canEatBerry(c)) {
+    msg(c.name() + "'s " + itemName(c.item) + " cured its status!");
+    consumeItem(c);
+    c.setStatus(std::nullopt);
+  }
 }
 
 // ======================================================================= bosses
@@ -830,7 +907,7 @@ void Battle::finishSelfSwitch(BattleCreature& user, const Action& a, const MoveD
 
 bool Battle::resistBerryApplies(const BattleCreature& target, const std::string& moveType, double eff) const {
   const json* rb = get(heldOf(target), "resistBerry");
-  return rb && str(get(rb, "type")) == moveType && (eff > 1 || truthy(get(rb, "anyHit")));
+  return rb && str(get(rb, "type")) == moveType && (eff > 1 || truthy(get(rb, "anyHit"))) && canEatBerry(target);
 }
 
 int Battle::turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const {
@@ -1016,10 +1093,10 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) ? 0.1 : 0); }
       double spe = speed(*c);
       const json* pp = get(heldOf(*c), "pinchPriority");
-      if (a.kind == Action::Move && pp && c->hp() <= c->maxHp() * frac(get(pp, "belowPercent"))) {
+      if (a.kind == Action::Move && pp && c->hp() <= c->maxHp() * pinchAt(*c, get(pp, "belowPercent")) && canEatBerry(*c)) {
         spe = trickRoom() ? -INF : INF;
         msg(c->name() + "'s " + itemName(c->item) + " let it move first!");
-        c->item.reset();
+        consumeItem(*c);
       }
       queue.push_back({a, c, sid, prio, spe, rng.next()});
     }
@@ -1343,7 +1420,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
       if (!subbed && resistBerryApplies(target, type, r.eff)) {
         msg("The " + itemName(target.item) + " weakened the damage to " + target.name() + "!");
-        target.item.reset();
+        consumeItem(target);
       }
       if (crit) msg("A critical hit!");
       if (i == 0 && r.eff > 1) msg("It's super effective!");
@@ -1755,9 +1832,9 @@ void Battle::inflictStatus(BattleCreature& t, const std::string& s, const Battle
     inflictStatus(*const_cast<BattleCreature*>(source), s, &t);
   }
   const json* cure = get(heldOf(t), "curesStatus");
-  if (cure && ((cure->is_boolean() && cure->get<bool>()) || (cure->is_array() && jsonHas(cure, s)))) {
+  if (cure && ((cure->is_boolean() && cure->get<bool>()) || (cure->is_array() && jsonHas(cure, s))) && canEatBerry(t)) {
     msg(t.name() + "'s " + itemName(t.item) + " cured its status!");
-    t.item.reset();
+    consumeItem(t);
     t.setStatus(std::nullopt);
   }
 }
@@ -1836,9 +1913,9 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     else text = "is affected by " + v;
     if (v != "flinch") msg(t.name() + " " + text + "!");
   }
-  if (jsonHas(get(heldOf(t), "curesVolatiles"), v)) {
+  if (jsonHas(get(heldOf(t), "curesVolatiles"), v) && canEatBerry(t)) {
     msg(t.name() + " used its " + itemName(t.item) + "!");
-    t.item.reset();
+    consumeItem(t);
     endVolatile(t, v);
   }
 }
@@ -2030,6 +2107,7 @@ void Battle::endOfTurn() {
         c->decoyUsed = false;
         msg("[" + abilityName(*c) + "] " + c->name() + " restored its " + abilityName(*c) + "!");
       }
+    berryUpkeep(*c);
     if (!c->fainted()) c->activeTurns++;
     c->volatiles.erase("flinch");
     volatileResiduals(*c);

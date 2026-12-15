@@ -89,6 +89,9 @@ export class BattleCreature {
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
   proteanUsed = false;
+  /** The last berry this creature ate (Harvest), and one waiting to be eaten again (Cud Chew). */
+  lastBerry: Id | null = null;
+  cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
   /** Turns that have ended since it came in (Slow Start). */
@@ -146,6 +149,7 @@ export class BattleCreature {
     this.consecutiveUses = 0;
     this.proteanUsed = false;
     this.activeTurns = 0;
+    this.cudChew = null;
     this.truantLoaf = false;
     this.lastHit = null;
     this.typeOverride = null;
@@ -498,7 +502,7 @@ export class Battle {
     if (held?.damageMultiplier) final *= held.damageMultiplier;
     if (held?.superEffectiveMultiplier && eff > 1) final *= held.superEffectiveMultiplier;
     if (held?.consecutiveBoost && user.lastMoveId === move.id) final *= Math.min(held.consecutiveBoost.max, 1 + held.consecutiveBoost.step * user.consecutiveUses);
-    if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= 0.5;
+    if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= this.berryMult(target) >= 2 ? 0.25 : 0.5;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
@@ -521,7 +525,42 @@ export class Battle {
 
   resistBerryApplies(target: BattleCreature, moveType: string, eff: number): boolean {
     const rb = this.heldOf(target)?.resistBerry;
-    return !!rb && rb.type === moveType && (eff > 1 || !!rb.anyHit);
+    return !!rb && rb.type === moveType && (eff > 1 || !!rb.anyHit) && this.canEatBerry(target);
+  }
+
+  /** A held berry can be eaten now (no foe with Unnerve); non-berries always can be used. */
+  canEatBerry(c: BattleCreature): boolean {
+    if (!this.heldOf(c)?.berry) return true;
+    return !this.foeSide(c).active.some((f) => f && !f.fainted && f.hooks.blocksFoeBerries);
+  }
+  /** The HP fraction at which a pinch item fires for this holder (Gluttony moves 1/4 up to 1/2 for berries). */
+  pinchAt(c: BattleCreature, below: number): number {
+    return c.hooks.earlyPinchBerries && this.heldOf(c)?.berry && frac(below) <= 0.25 ? 0.5 : frac(below);
+  }
+  berryMult(c: BattleCreature) { return c.hooks.berryEffectMultiplier ?? 1; }
+  /** Removes the held item; for a berry, remembers it and applies eating bonuses (Cheek Pouch, Cud Chew). */
+  consumeItem(c: BattleCreature) {
+    const id = c.item;
+    const berry = !!this.heldOf(c)?.berry;
+    c.item = null;
+    if (!id || !berry) return;
+    c.lastBerry = id;
+    if (c.hooks.reuseBerry && !c.cudChew) c.cudChew = { item: id, turns: 2 };
+    if (c.hooks.berryHealBonus && !c.fainted && c.hp < c.maxHp) {
+      this.heal(c, Math.floor(c.maxHp * c.hooks.berryHealBonus));
+      this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`);
+    }
+  }
+  /** The effect of eating a berry outside its normal trigger (Cud Chew). */
+  eatBerryAgain(c: BattleCreature, id: Id) {
+    const h = this.data.items.get(id)?.held;
+    if (!h || c.fainted) return;
+    this.msg(`[${this.abilityName(c)}] ${c.name} ate its ${this.data.items.get(id)!.name} again!`);
+    const m = this.berryMult(c);
+    if (h.pinchHeal) this.heal(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
+    if (h.pinchStats) this.boost(c, Object.fromEntries(Object.entries(h.pinchStats.stats).map(([k, v]) => [k, v * m])));
+    const cure = h.curesStatus;
+    if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status)))) { c.status = null; this.msg(`${c.name} was cured of its status!`); }
   }
 
   /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
@@ -640,12 +679,40 @@ export class Battle {
 
   /** Consumable pinch heal (checked after HP drops). */
   checkPinchHeal(c: BattleCreature) {
-    const h = this.heldOf(c)?.pinchHeal;
-    if (!h || c.fainted || c.hp > c.maxHp * frac(h.belowPercent)) return;
-    const name = this.data.items.get(c.item!)!.name;
-    c.item = null;
-    this.heal(c, c.maxHp * frac(h.healPercent));
-    this.msg(`${c.name} restored HP using its ${name}!`);
+    const held = this.heldOf(c);
+    const h = held?.pinchHeal, ps = held?.pinchStats;
+    if (c.fainted || !this.canEatBerry(c)) return;
+    if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
+      const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
+      this.consumeItem(c);
+      this.heal(c, h.amount !== undefined ? h.amount * m : c.maxHp * frac(h.healPercent ?? 0) * m);
+      this.msg(`${c.name} restored HP using its ${name}!`);
+    } else if (ps && c.hp <= c.maxHp * this.pinchAt(c, ps.belowPercent)) {
+      const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
+      this.consumeItem(c);
+      this.msg(`${c.name} used its ${name}!`);
+      this.boost(c, Object.fromEntries(Object.entries(ps.stats).map(([k, v]) => [k, v * m])));
+    }
+  }
+  /** End of turn: berries come back (Harvest) or are eaten again (Cud Chew), and held items get a chance to react. */
+  berryUpkeep(c: BattleCreature) {
+    if (c.fainted) return;
+    const rg = c.hooks.regrowBerry;
+    if (rg && !c.item && c.lastBerry) {
+      const always = !!this.activeWeather && !!rg.alwaysInWeather?.includes(this.activeWeather.id);
+      if (always || chance(this.rng, rg.chance / 100)) {
+        c.item = c.lastBerry;
+        this.msg(`[${this.abilityName(c)}] ${c.name} harvested one ${this.data.items.get(c.item)?.name ?? c.item}!`);
+      }
+    }
+    if (c.cudChew && --c.cudChew.turns <= 0) { const id = c.cudChew.item; c.cudChew = null; this.eatBerryAgain(c, id); }
+    this.checkPinchHeal(c);
+    const cure = this.heldOf(c)?.curesStatus;
+    if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status))) && this.canEatBerry(c)) {
+      this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} cured its status!`);
+      this.consumeItem(c);
+      c.status = null;
+    }
   }
 
   // ------------------------------------------------------------------ bosses
@@ -1116,10 +1183,10 @@ export class Battle {
         else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv) - (c.hooks.stall ? 0.1 : 0); }
         let spe = this.speed(c);
         const pp = this.heldOf(c)?.pinchPriority;
-        if (a.kind === "move" && pp && c.hp <= c.maxHp * frac(pp.belowPercent)) {
+        if (a.kind === "move" && pp && c.hp <= c.maxHp * this.pinchAt(c, pp.belowPercent) && this.canEatBerry(c)) {
           spe = this.trickRoom ? -Infinity : Infinity;
           this.msg(`${c.name}'s ${this.data.items.get(c.item!)!.name} let it move first!`);
-          c.item = null;
+          this.consumeItem(c);
         }
         queue.push({ a, c, side, prio, spe, tie: this.rng.next() });
       }
@@ -1420,7 +1487,7 @@ export class Battle {
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (!subbed && this.resistBerryApplies(target, type, eff)) {
           this.msg(`The ${this.data.getItem(target.item!).name} weakened the damage to ${target.name}!`);
-          target.item = null;
+          this.consumeItem(target);
         }
         if (crit) this.msg("A critical hit!");
         if (i === 0 && eff > 1) this.msg("It's super effective!");
@@ -1957,9 +2024,9 @@ export class Battle {
       this.inflictStatus(source, s, t);
     }
     const cure = this.heldOf(t)?.curesStatus;
-    if (cure === true || (Array.isArray(cure) && cure.includes(s))) {
+    if ((cure === true || (Array.isArray(cure) && cure.includes(s))) && this.canEatBerry(t)) {
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} cured its status!`);
-      t.item = null;
+      this.consumeItem(t);
       t.status = null;
     }
   }
@@ -2021,9 +2088,9 @@ export class Battle {
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
-    if (this.heldOf(t)?.curesVolatiles?.includes(v)) {
+    if (this.heldOf(t)?.curesVolatiles?.includes(v) && this.canEatBerry(t)) {
       this.msg(`${t.name} used its ${this.data.getItem(t.item!).name}!`);
-      t.item = null;
+      this.consumeItem(t);
       this.endVolatile(t, v);
     }
   }
@@ -2178,6 +2245,7 @@ export class Battle {
         c.decoyUsed = false;
         this.msg(`[${this.abilityName(c)}] ${c.name} restored its ${this.abilityName(c)}!`);
       }
+      this.berryUpkeep(c);
       if (!c.fainted) c.activeTurns++;
       c.volatiles.delete("flinch");
       this.volatileResiduals(c);

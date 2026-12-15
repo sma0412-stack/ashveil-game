@@ -398,6 +398,18 @@ export interface AbilityHooks {
   healsAllyStatusChance?: number;
   /** The holder's highest raw stat x multiplier (Speed x speMultiplier) while the conditions hold (Protosynthesis, Quark Drive). */
   boostHighestStat?: HookCondition & { multiplier: number; speMultiplier: number };
+  /** Berries that trigger at 1/4 HP or lower trigger at 1/2 instead (Gluttony). */
+  earlyPinchBerries?: boolean;
+  /** Berry effects are multiplied by this (Ripen: 2). */
+  berryEffectMultiplier?: number;
+  /** Eating a berry also heals this fraction of max HP (Cheek Pouch). */
+  berryHealBonus?: number;
+  /** Foes can't eat berries while the holder is out (Unnerve). */
+  blocksFoeBerries?: boolean;
+  /** End of turn: chance to regrow the last berry eaten, always in these weathers (Harvest). */
+  regrowBerry?: { chance: number; alwaysInWeather?: Id[] };
+  /** Eats its last berry again at the end of the next turn (Cud Chew). */
+  reuseBerry?: boolean;
   /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
   reflectsStatusMoves?: boolean;
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
@@ -548,8 +560,12 @@ export interface ItemDef {
     endOfTurnHealTypes?: string[];
     /** Fraction of max HP lost at end of turn by holders not in endOfTurnHealTypes. */
     endOfTurnDamagePercent?: number;
-    /** Consumed: heals healPercent of max HP once HP is at or below belowPercent. */
-    pinchHeal?: { belowPercent: number; healPercent: number };
+    /** Consumed: heals healPercent of max HP (or a flat amount) once HP is at or below belowPercent. */
+    pinchHeal?: { belowPercent: number; healPercent?: number; amount?: number };
+    /** Consumed: stat stages once HP is at or below belowPercent (Liechi Berry). */
+    pinchStats?: { belowPercent: number; stats: Partial<Record<BoostKey, number>> };
+    /** The item is a berry: Unnerve, Gluttony, Ripen, Cheek Pouch, Harvest and Cud Chew care about this. */
+    berry?: boolean;
     /** Consumed: the holder moves first in its priority bracket once HP is at or below belowPercent. */
     pinchPriority?: { belowPercent: number };
     accuracyMultiplier?: number;

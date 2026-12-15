@@ -87,7 +87,10 @@ class BattleCreature {
   /** Times in a row the current move has been used (Metronome item). */
   int consecutiveUses = 0;
   bool proteanUsed = false;
-  bool decoyUsed = false;  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
+  bool decoyUsed = false;
+  std::optional<Id> lastBerry;  // the last berry it ate (Harvest)
+  struct CudChew { Id item; int turns; };
+  std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
   int activeTurns = 0;     // turns that have ended since it came in (Slow Start)
   bool truantLoaf = false;
   /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
@@ -236,6 +239,17 @@ class Battle {
   std::string itemName(const std::optional<Id>& id) const;
   void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
   void checkPinchHeal(BattleCreature& c);
+  /** A held berry can be eaten now (no foe with Unnerve); non-berries always can be used. */
+  bool canEatBerry(const BattleCreature& c) const;
+  /** The HP fraction at which a pinch item fires for this holder (Gluttony moves 1/4 up to 1/2 for berries). */
+  double pinchAt(const BattleCreature& c, const json* below) const;
+  double berryMult(const BattleCreature& c) const { return num(get(c.hooks(), "berryEffectMultiplier"), 1); }
+  /** Removes the held item; for a berry, remembers it and applies eating bonuses (Cheek Pouch, Cud Chew). */
+  void consumeItem(BattleCreature& c);
+  /** The effect of eating a berry outside its normal trigger (Cud Chew). */
+  void eatBerryAgain(BattleCreature& c, const Id& id);
+  /** End of turn: berries come back (Harvest) or are eaten again (Cud Chew), and held items get a chance to react. */
+  void berryUpkeep(BattleCreature& c);
 
   // bosses
   const json* breakEffect(const BattleCreature& c) const;

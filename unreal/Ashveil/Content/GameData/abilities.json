@@ -223,8 +223,9 @@
     "id": "cheek-pouch",
     "name": "Cheek Pouch",
     "description": "Restores HP upon eating a Berry, in addition to the Berry's effect.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "berryHealBonus": 0.33334
+    }
   },
   {
     "id": "chilling-neigh",
@@ -367,8 +368,9 @@
     "id": "cud-chew",
     "name": "Cud Chew",
     "description": "Causes the Pokémon to reuse an already consumed Berry at the end of the next turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "reuseBerry": true
+    }
   },
   {
     "id": "cursed-body",
@@ -777,8 +779,9 @@
     "id": "gluttony",
     "name": "Gluttony",
     "description": "Makes the Pokémon eat any held Berry triggered by low HP below 1/2 its max HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "earlyPinchBerries": true
+    }
   },
   {
     "id": "good-as-gold",
@@ -897,8 +900,14 @@
     "id": "harvest",
     "name": "Harvest",
     "description": "Has a 50% chance of restoring a used Berry after each turn if the Pokémon has held no items in the meantime.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "regrowBerry": {
+        "chance": 50,
+        "alwaysInWeather": [
+          "sun"
+        ]
+      }
+    }
   },
   {
     "id": "healer",
@@ -2027,8 +2036,9 @@
     "id": "ripen",
     "name": "Ripen",
     "description": "Doubles the effect of berries.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "berryEffectMultiplier": 2
+    }
   },
   {
     "id": "rivalry",
@@ -3009,8 +3019,9 @@
     "id": "unnerve",
     "name": "Unnerve",
     "description": "Prevents opposing Pokémon from eating held Berries.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "blocksFoeBerries": true
+    }
   },
   {
     "id": "unseen-fist",

@@ -90,6 +90,13 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
     evs: maybe(0.4) ? { hp: int(0, 252), atk: int(0, 252), spe: int(0, 252) } : undefined,
     ivs: maybe(0.3) ? { def: int(0, 31), spd: int(0, 31) } : undefined,
   });
+  // berry abilities only show up when the holder has a berry
+  const BERRY_HOOKS = ["earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "regrowBerry", "reuseBerry"];
+  const ab = c.ability ? data.abilities.get(c.ability)?.hooks ?? {} : {};
+  if (berryPool.length && BERRY_HOOKS.some((k) => k in ab) && maybe(0.8)) {
+    c.item = pick(berryPool);
+    if (maybe(0.6)) c.hp = Math.max(1, Math.floor(c.hp * 0.55));
+  }
   if (maybe(0.12)) c.status = pick(["brn", "par", "psn", "tox", "slp", "frz"] as const);
   if (c.status === "slp") c.sleepTurns = int(0, 3);
   if (maybe(0.15)) c.hp = Math.max(1, Math.floor(c.hp * R.next()));
@@ -100,8 +107,9 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
 const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
 let featurePool: string[] = [];
 // abilities using hooks that rarely come up by chance, picked by hook key so the C++ port is exercised on them
-const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat"];
+const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat", "earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "blocksFoeBerries", "regrowBerry", "reuseBerry"];
 let featureAbilities: string[] = [];
+let berryPool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
@@ -114,6 +122,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     || ["giveAbility", "swapAbility", "bothVolatile", "stealItem"].some((k) => k in (a.hooks?.onContact ?? {})) || "attackerVolatile" in (a.hooks?.onDamagingHit ?? {})).map((a) => a.id);
   const items = [...data.items.values()];
   const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);
+  berryPool = items.filter((i) => i.held?.berry && (i.held.pinchHeal || i.held.pinchStats || i.held.curesStatus)).map((i) => i.id);
   const captureItems = items.filter((i) => i.capture).map((i) => i.id);
   const healItems = items.filter((i) => i.heal).map((i) => i.id);
   const terrains = [...data.terrains.keys()];

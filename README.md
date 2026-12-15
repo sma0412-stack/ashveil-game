@@ -109,6 +109,7 @@ Standard abilities use a second set of generic hooks, written in `data/ability_h
 | `allyBasePower`, `allyDamageTaken`, `statusImmunitiesWhen` | Battery, Power Spot; Friend Guard; Leaf Guard |
 | `aura`, `auraBreak`, `noContact`, `ignoresRedirection`, `mirrorStats` | Dark/Fairy Aura, Aura Break, Long Reach, Propeller Tail, Mirror Armor |
 | `onAnyFaint`, `inheritsAllyAbility`, `healsAllyStatusChance`, `boostHighestStat` | Soul-Heart, Receiver, Healer, Protosynthesis/Quark Drive. Also `onSwitchIn.clearScreens`, `allyHealPercent`, `frisk`, `onImmunity.allyMoves`, `onModifyMoveType.flags` |
+| `earlyPinchBerries`, `berryEffectMultiplier`, `berryHealBonus`, `blocksFoeBerries`, `regrowBerry`, `reuseBerry` | Gluttony, Ripen, Cheek Pouch, Unnerve, Harvest, Cud Chew. They act on items whose `held.berry` is true |
 | `cantBeCopied` | Trace and similar can't copy it; on its own this does not make an ability count as working |
 
 I added `onTryHit` to your list because absorption has to happen before damage is calculated, which `onDamagingHit` is too late for. Percentages written as whole numbers (`healPercent: 25`) are read as 25% by both the engine and the converter.

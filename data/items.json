@@ -358,7 +358,8 @@
     "held": {
       "pinchPriority": {
         "belowPercent": 0.25
-      }
+      },
+      "berry": true
     }
   },
   {
@@ -423,7 +424,8 @@
       "pinchHeal": {
         "belowPercent": 0.5,
         "healPercent": 0.25
-      }
+      },
+      "berry": true
     }
   },
   {
@@ -565,7 +567,8 @@
     "held": {
       "resistBerry": {
         "type": "Ground"
-      }
+      },
+      "berry": true
     }
   },
   {
@@ -655,7 +658,8 @@
     "held": {
       "resistBerry": {
         "type": "Fire"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Fire-type attack to halve the damage."
   },
@@ -666,7 +670,8 @@
     "held": {
       "resistBerry": {
         "type": "Water"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Water-type attack to halve the damage."
   },
@@ -677,7 +682,8 @@
     "held": {
       "resistBerry": {
         "type": "Electric"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Electric-type attack to halve the damage."
   },
@@ -688,7 +694,8 @@
     "held": {
       "resistBerry": {
         "type": "Grass"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Grass-type attack to halve the damage."
   },
@@ -699,7 +706,8 @@
     "held": {
       "resistBerry": {
         "type": "Ice"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Ice-type attack to halve the damage."
   },
@@ -710,7 +718,8 @@
     "held": {
       "resistBerry": {
         "type": "Fighting"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Fighting-type attack to halve the damage."
   },
@@ -721,7 +730,8 @@
     "held": {
       "resistBerry": {
         "type": "Poison"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Poison-type attack to halve the damage."
   },
@@ -732,7 +742,8 @@
     "held": {
       "resistBerry": {
         "type": "Flying"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Flying-type attack to halve the damage."
   },
@@ -743,7 +754,8 @@
     "held": {
       "resistBerry": {
         "type": "Psychic"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Psychic-type attack to halve the damage."
   },
@@ -754,7 +766,8 @@
     "held": {
       "resistBerry": {
         "type": "Bug"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Bug-type attack to halve the damage."
   },
@@ -765,7 +778,8 @@
     "held": {
       "resistBerry": {
         "type": "Rock"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Rock-type attack to halve the damage."
   },
@@ -776,7 +790,8 @@
     "held": {
       "resistBerry": {
         "type": "Ghost"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Ghost-type attack to halve the damage."
   },
@@ -787,7 +802,8 @@
     "held": {
       "resistBerry": {
         "type": "Dragon"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Dragon-type attack to halve the damage."
   },
@@ -798,7 +814,8 @@
     "held": {
       "resistBerry": {
         "type": "Dark"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Dark-type attack to halve the damage."
   },
@@ -809,7 +826,8 @@
     "held": {
       "resistBerry": {
         "type": "Steel"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Steel-type attack to halve the damage."
   },
@@ -820,7 +838,8 @@
     "held": {
       "resistBerry": {
         "type": "Fairy"
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a super-effective Fairy-type attack to halve the damage."
   },
@@ -832,7 +851,8 @@
       "resistBerry": {
         "type": "Normal",
         "anyHit": true
-      }
+      },
+      "berry": true
     },
     "description": "Held: Consumed when struck by a Normal-type attack to halve the damage."
   },
@@ -856,7 +876,8 @@
       "curesStatus": true,
       "curesVolatiles": [
         "confusion"
-      ]
+      ],
+      "berry": true
     },
     "description": "Held: Consumed to cure any major status condition or confusion."
   },
@@ -1132,5 +1153,166 @@
     "held": {
       "critStage": 1
     }
+  },
+  {
+    "id": "oran-berry",
+    "name": "Oran Berry",
+    "category": "held",
+    "held": {
+      "pinchHeal": {
+        "belowPercent": 0.5,
+        "amount": 10
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/2 max HP to recover 10 HP."
+  },
+  {
+    "id": "cheri-berry",
+    "name": "Cheri Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": [
+        "par"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure paralysis."
+  },
+  {
+    "id": "chesto-berry",
+    "name": "Chesto Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": [
+        "slp"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure sleep."
+  },
+  {
+    "id": "pecha-berry",
+    "name": "Pecha Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": [
+        "psn",
+        "tox"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure poison."
+  },
+  {
+    "id": "rawst-berry",
+    "name": "Rawst Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": [
+        "brn"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure a burn."
+  },
+  {
+    "id": "aspear-berry",
+    "name": "Aspear Berry",
+    "category": "held",
+    "held": {
+      "curesStatus": [
+        "frz"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure freezing."
+  },
+  {
+    "id": "persim-berry",
+    "name": "Persim Berry",
+    "category": "held",
+    "held": {
+      "curesVolatiles": [
+        "confusion"
+      ],
+      "berry": true
+    },
+    "description": "Held: Consumed to cure confusion."
+  },
+  {
+    "id": "liechi-berry",
+    "name": "Liechi Berry",
+    "category": "held",
+    "held": {
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "stats": {
+          "atk": 1
+        }
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/4 max HP to raise Attack by one stage."
+  },
+  {
+    "id": "ganlon-berry",
+    "name": "Ganlon Berry",
+    "category": "held",
+    "held": {
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "stats": {
+          "def": 1
+        }
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/4 max HP to raise Defense by one stage."
+  },
+  {
+    "id": "salac-berry",
+    "name": "Salac Berry",
+    "category": "held",
+    "held": {
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "stats": {
+          "spe": 1
+        }
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/4 max HP to raise Speed by one stage."
+  },
+  {
+    "id": "petaya-berry",
+    "name": "Petaya Berry",
+    "category": "held",
+    "held": {
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "stats": {
+          "spa": 1
+        }
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/4 max HP to raise Sp. Atk by one stage."
+  },
+  {
+    "id": "apicot-berry",
+    "name": "Apicot Berry",
+    "category": "held",
+    "held": {
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "stats": {
+          "spd": 1
+        }
+      },
+      "berry": true
+    },
+    "description": "Held: Consumed at 1/4 max HP to raise Sp. Def by one stage."
   }
 ]
