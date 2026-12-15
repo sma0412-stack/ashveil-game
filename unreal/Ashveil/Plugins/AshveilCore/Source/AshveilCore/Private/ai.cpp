@@ -11,6 +11,7 @@ namespace {
 double expected(Battle& b, BattleCreature& user, BattleCreature& target, int moveIndex) {
   const MoveDef& mv = b.data.getMove(user.ref->moves[moveIndex].id);
   if (mv.category == "status") return 0;
+  if (mv.firstTurnOnly && user.moveActions > 0) return 0;
   ResolvedType rt = b.resolveMoveType(user, mv);
   double hits = 1;
   if (mv.multiHit) hits = mv.multiHit->hits ? *mv.multiHit->hits : (mv.multiHit->min.value_or(2) + mv.multiHit->max.value_or(5)) / 2.0;
@@ -31,7 +32,12 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   DamageResult r = b.computeDamage(user, target, mv, {rt.type, jsFloor(b.basePowerFor(user, target, mv) * rt.powerMult), false, false, 7, rt.ignoreTypeChart});
   if (r.eff == 0) return 0;
   bool absorbed = str(get(get(target.hooks(), "onTryHit"), "absorbType"), "\x01") == rt.type;
-  return absorbed ? -1 : r.damage * hits * (mv.accuracy.value_or(100) / 100);
+  if (absorbed) return -1;
+  double v = r.damage * hits * (mv.accuracy.value_or(100) / 100);
+  // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
+  if (mv.recharge && r.damage * hits < target.hp()) v *= 0.6;
+  if (mv.needsTargetAttacking) v *= 0.75;
+  return v;
 }
 
 const char* const TARGETED[] = {"normal", "any", "allAdjacentFoes", "allAdjacent"};

@@ -78,6 +78,9 @@ export class BattleCreature {
   protectStreak = 0;
   disabledMove: Id | null = null;
   encoreMove: Id | null = null;
+  /** Move actions taken since this creature came in (first-turn-only moves need this to be 1). */
+  moveActions = 0;
+  movedThisTurn = false;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -120,6 +123,7 @@ export class BattleCreature {
     this.protectStreak = 0;
     this.disabledMove = null;
     this.encoreMove = null;
+    this.moveActions = 0;
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -186,6 +190,8 @@ export class Battle {
   /** Moves a creature reached while already knowing four; the game asks the player after the battle. */
   moveOffers: { creature: Creature; move: Id }[] = [];
   fled = false;
+  /** This turn's chosen actions, for moves that depend on what the target is about to do. */
+  chosen = new Map<BattleCreature, Action>();
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
   rng: Rng;
@@ -380,10 +386,11 @@ export class Battle {
     const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target, user);
     if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
     const phys = move.category === "physical";
-    const atkKey = phys ? "atk" : "spa";
-    const defKey = phys ? "def" : "spd";
+    const ss = move.statSource;
+    const atkKey = ss?.attackStat ?? (phys ? "atk" : "spa");
+    const defKey = ss?.defenseStat ?? (phys ? "def" : "spd");
     const tHooks = this.defHooks(user, target);
-    const A = this.stat(user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
+    const A = this.stat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
     const D = this.stat(target, defKey, user.hooks.unaware ? "all" : ctx.crit ? "positive" : "none");
     const held = user.item ? this.data.items.get(user.item)?.held : undefined;
     let power = ctx.power;
@@ -710,6 +717,7 @@ export class Battle {
   // ------------------------------------------------------------------ entry / switching
   onEntry(c: BattleCreature) {
     c.isActive = true;
+    c.moveActions = 0;
     this.noteMatchups();
     const side = this.ownSide(c);
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {
@@ -920,10 +928,14 @@ export class Battle {
     const tr = this.trickRoom;
     queue.sort((x, y) => y.prio - x.prio || (tr && x.prio < 6 ? x.spe - y.spe : y.spe - x.spe) || x.tie - y.tie);
 
+    this.chosen = new Map(queue.map((q) => [q.c, q.a]));
+    for (const q of queue) q.c.movedThisTurn = false;
     for (const q of queue) {
       if (this.ended) break;
       const { a, c, side } = q;
       if (c.fainted || side.active[a.slot] !== c) continue;
+      c.movedThisTurn = true;
+      if (a.kind !== "move" && c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); continue; }
       switch (a.kind) {
         case "switch":
           if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
@@ -931,7 +943,7 @@ export class Battle {
         case "item": this.useItem(side, a.itemId, a.partyIndex); break;
         case "capture": this.tryCapture(c, a.itemId); break;
         case "run": this.tryRun(c); break;
-        case "move": this.useMove(c, a); break;
+        case "move": c.moveActions++; this.useMove(c, a); break;
       }
       this.checkEnd();
     }
@@ -984,7 +996,8 @@ export class Battle {
 
   /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
   private canAct(c: BattleCreature, move: MoveDef): boolean {
-    // Same order as the games: sleep, freeze, flinch, taunt/torment, infatuation, paralysis.
+    // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
+    if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
       if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); return false; }
       c.status = null; this.msg(`${c.name} woke up!`);
@@ -1056,6 +1069,11 @@ export class Battle {
 
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
     const targets = this.resolveTargets(user, move, a.target, type);
+    if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
+    if (move.needsTargetAttacking) {
+      const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
+      if (!t || t.movedThisTurn || ta?.kind !== "move" || this.moveFor(t, ta).category === "status") { this.msg("But it failed!"); return; }
+    }
     if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
     if (targets.length === 0) { this.msg("But there was no target..."); return; }
 
@@ -1147,6 +1165,10 @@ export class Battle {
         this.afterHitItems(user, target, move, eff);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
+      if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target)) {
+        this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
+        target.item = null;
+      }
       if (landed > 0 && !isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
     };
 
@@ -1158,6 +1180,8 @@ export class Battle {
       const partner = this.ownSide(targets[0]).active.find((x) => x && x !== targets[0] && !x.fainted && x !== user);
       if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); hitTarget(partner, splash.powerMultiplier, true); }
     }
+
+    if (move.recharge && totalDealt > 0 && !user.fainted) user.volatiles.set("recharge", -1);
 
     // Held item recoil (life-orb style)
     const held = user.item ? this.data.items.get(user.item)?.held : undefined;
@@ -1294,8 +1318,28 @@ export class Battle {
     return base?.weightKg ?? 1;
   }
 
-  /** Base power for this hit: a variablePower rule if the move has one, else its listed power. */
+  /** Base power for this hit: the variablePower rule or listed power, then powerPerBoost and powerBoost. */
   basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
+    let p = this.variableBase(user, target, move);
+    if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+    for (const pb of move.powerBoost ?? []) {
+      const st = (c: BattleCreature) => !!c.status && (!pb.statuses || pb.statuses.includes(c.status));
+      const ok = pb.when === "targetStatus" ? st(target) : pb.when === "userStatus" ? st(user)
+        : pb.when === "targetBelowHalf" ? target.hp * 2 <= target.maxHp : pb.when === "userNoItem" ? !user.item
+        : pb.when === "targetHasItem" ? this.itemRemovable(target) : false;
+      if (ok) p = modify(p, pb.multiplier);
+    }
+    return p;
+  }
+
+  /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
+  itemRemovable(c: BattleCreature): boolean {
+    if (!c.item) return false;
+    const it = this.data.items.get(c.item);
+    return !!it && !it.megaStone && !it.zCrystal;
+  }
+
+  variableBase(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
     const vp = move.variablePower;
     if (!vp) return move.power;
     switch (vp.kind) {

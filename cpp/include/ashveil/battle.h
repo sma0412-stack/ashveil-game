@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -73,6 +74,9 @@ class BattleCreature {
   int protectStreak = 0;
   std::optional<Id> disabledMove;
   std::optional<Id> encoreMove;
+  /** Move actions taken since this creature came in (first-turn-only moves need this to be 1). */
+  int moveActions = 0;
+  bool movedThisTurn = false;
   Creature* ref;
   int side;
   int partyIndex;
@@ -170,6 +174,8 @@ class Battle {
   struct MoveOffer { Creature* creature; Id move; };
   std::vector<MoveOffer> moveOffers;
   bool fled = false;
+  /** This turn's chosen actions, for moves that depend on what the target is about to do. */
+  std::map<const BattleCreature*, Action> chosen;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   int runAttempts = 0;
 
@@ -275,6 +281,9 @@ class Battle {
   double weightOf(const BattleCreature& c) const;
   /** Base power for this hit: the move's variablePower rule, else its listed power. */
   double basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
+  double variableBase(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
+  /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
+  bool itemRemovable(const BattleCreature& c) const;
   /** Damage of a fixedDamage move, or nullopt when it would fail (no randomness). */
   std::optional<double> fixedDamageFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);

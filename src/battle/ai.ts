@@ -22,6 +22,7 @@ export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
 function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveIndex: number) {
   const mv = b.data.getMove(user.ref.moves[moveIndex].id);
   if (mv.category === "status") return 0;
+  if (mv.firstTurnOnly && user.moveActions > 0) return 0;
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);
   const hits = mv.multiHit ? (mv.multiHit.hits ?? ((mv.multiHit.min ?? 2) + (mv.multiHit.max ?? 5)) / 2) : 1;
   if (!b.wouldAffect(user, target, mv, type)) return 0;
@@ -42,7 +43,12 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   });
   if (eff === 0) return 0;
   const absorbed = target.hooks.onTryHit?.absorbType === type;
-  return absorbed ? -1 : damage * hits * ((mv.accuracy ?? 100) / 100);
+  if (absorbed) return -1;
+  let v = damage * hits * ((mv.accuracy ?? 100) / 100);
+  // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
+  if (mv.recharge && damage * hits < target.hp) v *= 0.6;
+  if (mv.needsTargetAttacking) v *= 0.75;
+  return v;
 }
 
 function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, reserved: Set<number>): Action {

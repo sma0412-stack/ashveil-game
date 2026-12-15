@@ -151,6 +151,24 @@ export interface MoveDef {
    * speed + 1, at most 150. fasterIsStronger: user speed / target speed of 4+, 3, 2, 1, less gives 150/120/80/60/40.
    */
   variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "slowerIsStronger" | "fasterIsStronger"; max?: number };
+  /**
+   * Base power multipliers that apply when their condition holds. targetStatus / userStatus: has a major status
+   * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
+   * targetHasItem: target holds an item that can be removed.
+   */
+  powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"; statuses?: MajorStatus[]; multiplier: number }[];
+  /** Base power added per positive stat stage of the user (Stored Power). */
+  powerPerBoost?: number;
+  /** Uses other stats: the target's own attack (`attacker: "target"`), or a different attack or defense stat. */
+  statSource?: { attacker?: "target"; attackStat?: "atk" | "def" | "spa"; defenseStat?: "def" | "spd" };
+  /** Fails unless it is the user's first turn since coming in (Fake Out). */
+  firstTurnOnly?: boolean;
+  /** Fails unless the target has chosen a damaging move and not used it yet this turn (Sucker Punch). */
+  needsTargetAttacking?: boolean;
+  /** Knocks the target's held item away for the rest of the battle. */
+  removesTargetItem?: boolean;
+  /** The user must spend its next turn recharging after the move hits. */
+  recharge?: boolean;
 }
 
 /** Per-target condition for an on-hit effect. */

@@ -75,6 +75,7 @@ void BattleCreature::resetOnSwitchOut() {
   protectStreak = 0;
   disabledMove.reset();
   encoreMove.reset();
+  moveActions = 0;
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -222,8 +223,12 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (eff == 0 || ctx.power <= 0) return {0, eff};
   bool phys = move.category == "physical";
   int atkKey = phys ? ATK : SPA, defKey = phys ? DEF : SPD;
+  const json* ss = move.statSource.is_object() ? &move.statSource : nullptr;
+  auto statIdx = [](const std::string& k) { return k == "atk" ? ATK : k == "def" ? DEF : k == "spa" ? SPA : k == "spd" ? SPD : SPE; };
+  if (const json* k = get(ss, "attackStat")) atkKey = statIdx(k->get<std::string>());
+  if (const json* k = get(ss, "defenseStat")) defKey = statIdx(k->get<std::string>());
   const json& tHooks = defHooks(&user, target);
-  double A = stat(user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
+  double A = stat(str(get(ss, "attacker")) == "target" ? target : user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
   double D = stat(target, defKey, truthy(get(user.hooks(), "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
   const json* held = heldOf(user);
   double power = ctx.power;
@@ -590,6 +595,7 @@ void Battle::awardExp(BattleCreature& defeated) {
 // ======================================================================= entry / switching
 void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
+  c.moveActions = 0;
   noteMatchups();
   Side& side = ownSide(c);
   if (!truthy(get(heldOf(c), "hazardImmune"))) {
@@ -850,10 +856,15 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   };
   std::stable_sort(queue.begin(), queue.end(), [&](const Q& x, const Q& y) { return cmp(x, y) < 0; });
 
+  chosen.clear();
+  for (auto& q : queue) chosen[q.c] = q.a;
+  for (auto& q : queue) q.c->movedThisTurn = false;
   for (auto& q : queue) {
     if (ended) break;
     Side& side = sides[q.side];
     if (q.c->fainted() || side.active[q.a.slot] != q.c) continue;
+    q.c->movedThisTurn = true;
+    if (q.a.kind != Action::Move && q.c->volatiles.has("recharge")) { q.c->volatiles.erase("recharge"); msg(q.c->name() + " must recharge!"); continue; }
     switch (q.a.kind) {
       case Action::Switch:
         if (!canSwitchOut(*q.c)) { msg(q.c->name() + " can't be switched out!"); break; }
@@ -862,7 +873,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       case Action::Item: useItem(side, q.a.itemId, q.a.partyIndex); break;
       case Action::Capture: tryCapture(*q.c, q.a.itemId); break;
       case Action::Run: tryRun(*q.c); break;
-      case Action::Move: useMove(*q.c, q.a); break;
+      case Action::Move: q.c->moveActions++; useMove(*q.c, q.a); break;
     }
     checkEnd();
   }
@@ -909,6 +920,7 @@ std::vector<BattleCreature*> Battle::resolveTargets(BattleCreature& user, const 
 namespace {
 /** Pre-move checks for status conditions and volatiles. Same order as the games. */
 bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
+  if (c.volatiles.has("recharge")) { c.volatiles.erase("recharge"); b.msg(c.name() + " must recharge!"); return false; }
   if (c.hasStatus("slp")) {
     if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); return false; }
     c.setStatus(std::nullopt); b.msg(c.name() + " woke up!");
@@ -991,6 +1003,12 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   ResolvedType rt = resolveMoveType(user, move);
   const std::string type = rt.type;
   auto targets = resolveTargets(user, move, a.target, type);
+  if (move.firstTurnOnly && user.moveActions > 1) { msg("But it failed!"); return; }
+  if (move.needsTargetAttacking) {
+    BattleCreature* t = targets.empty() ? nullptr : targets[0];
+    auto it = t ? chosen.find(t) : chosen.end();
+    if (!t || t->movedThisTurn || it == chosen.end() || it->second.kind != Action::Move || moveFor(*t, it->second).category == "status") { msg("But it failed!"); return; }
+  }
   if (move.category == "status") { applyStatusMove(user, move, targets, type); return; }
   if (targets.empty()) { msg("But there was no target..."); return; }
 
@@ -1086,6 +1104,10 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       afterHitItems(user, target, move, r.eff);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
+    if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target)) {
+      msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
+      target.item.reset();
+    }
     if (landed > 0 && !isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
   };
 
@@ -1099,6 +1121,8 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     for (auto* x : ownSide(*first).active) if (x && x != first && !x->fainted() && x != &user) { partner = x; break; }
     if (partner) { msg("The blast splashed onto " + partner->name() + "!"); hitTarget(*partner, num(get(splash, "powerMultiplier"), 1), true); }
   }
+
+  if (move.recharge && totalDealt > 0 && !user.fainted()) user.volatiles.set("recharge", -1);
 
   // Held item recoil (life-orb style)
   const json* held = heldOf(user);
@@ -1808,6 +1832,28 @@ double Battle::weightOf(const BattleCreature& c) const {
 }
 
 double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  double p = variableBase(user, target, move);
+  if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
+  if (move.powerBoost.is_array())
+    for (const auto& pb : move.powerBoost) {
+      const json* sts = get(pb, "statuses");
+      auto st = [&](const BattleCreature& c) { return c.status() && (!sts || jsonHas(sts, *c.status())); };
+      const std::string w = str(get(pb, "when"));
+      bool ok = w == "targetStatus" ? st(target) : w == "userStatus" ? st(user)
+        : w == "targetBelowHalf" ? target.hp() * 2 <= target.maxHp() : w == "userNoItem" ? !user.item
+        : w == "targetHasItem" ? itemRemovable(target) : false;
+      if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
+    }
+  return p;
+}
+
+bool Battle::itemRemovable(const BattleCreature& c) const {
+  if (!c.item) return false;
+  const json* it = data.items.find(*c.item);
+  return it && !truthy(get(it, "megaStone")) && !truthy(get(it, "zCrystal"));
+}
+
+double Battle::variableBase(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
   const json& vp = move.variablePower;
   if (!vp.is_object()) return move.power;
   const std::string kind = str(get(vp, "kind"));

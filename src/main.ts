@@ -403,7 +403,12 @@ function afterLog(m: BattleMode) {
 }
 function nextSlot(m: BattleMode) {
   const act = m.b.sides[0].active;
-  do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
+  for (;;) {
+    do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
+    // A creature that must recharge gets no command; its queued move is skipped by the engine.
+    if (m.slot < act.length && act[m.slot]!.volatiles.has("recharge")) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
+    break;
+  }
   if (m.slot >= act.length) {
     m.b.runTurn(m.actions, chooseActions(m.b, 1, m.trainer?.aiTier ?? 1));
     pumpLog(m);
@@ -450,6 +455,8 @@ function battleKey(m: BattleMode, k: string) {
     case "log": if (isOk(k)) { m.queue.shift(); if (!m.queue.length) afterLog(m); } break;
     case "command": {
       m.cursor = moveCursor(k, 4, m.cursor, 2);
+      const autoSkipped = (a: Action) => !!b.sides[0].active[a.slot]?.volatiles.has("recharge");
+      while (isBack(k) && m.actions.length && autoSkipped(m.actions[m.actions.length - 1])) m.actions.pop();
       if (isBack(k) && m.actions.length) {
         const prev = m.actions.pop()!;
         if (prev.kind === "capture" || prev.kind === "item") state.addItem(prev.itemId); // refund

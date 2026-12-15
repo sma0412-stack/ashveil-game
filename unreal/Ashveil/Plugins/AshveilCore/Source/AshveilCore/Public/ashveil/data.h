@@ -76,6 +76,13 @@ struct MoveDef {
   bool stub = false;
   json fixedDamage;    // null, or { kind, value?, immuneTypes? } (see the TypeScript MoveDef)
   json variablePower;  // null, or { kind, max? }
+  json powerBoost;     // null, or [{ when, statuses?, multiplier }]
+  double powerPerBoost = 0;
+  json statSource;     // null, or { attacker?, attackStat?, defenseStat? }
+  bool firstTurnOnly = false;
+  bool needsTargetAttacking = false;
+  bool removesTargetItem = false;
+  bool recharge = false;
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 

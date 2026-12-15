@@ -152,7 +152,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Has double power if the user has no held item."
+    "description": "Has double power if the user has no held item.",
+    "powerBoost": [
+      {
+        "when": "userNoItem",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "acupressure",
@@ -1019,7 +1025,17 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "baton-pass",
@@ -1373,7 +1389,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. "
+    "description": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. ",
+    "statSource": {
+      "attackStat": "def"
+    }
   },
   {
     "id": "body-slam",
@@ -1667,7 +1686,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Has double power against Pokémon that have less than half their max HP remaining."
+    "description": "Has double power against Pokémon that have less than half their max HP remaining.",
+    "powerBoost": [
+      {
+        "when": "targetBelowHalf",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "brutal-swing",
@@ -4589,9 +4614,22 @@
       "contact",
       "metronome",
       "mirror",
-      "protect"
+      "protect",
+      "ignoresBurn"
     ],
-    "description": "Power doubles if user is burned, paralyzed, or poisoned."
+    "description": "Power doubles if user is burned, paralyzed, or poisoned.",
+    "powerBoost": [
+      {
+        "when": "userStatus",
+        "statuses": [
+          "brn",
+          "par",
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "fairy-lock",
@@ -4659,7 +4697,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Can only be used as the first move after the user enters battle.  Causes the target to flinch."
+    "description": "Can only be used as the first move after the user enters battle.  Causes the target to flinch.",
+    "firstTurnOnly": true
   },
   {
     "id": "fake-tears",
@@ -5088,7 +5127,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Can only be used as the first move after the user enters battle."
+    "description": "Can only be used as the first move after the user enters battle.",
+    "firstTurnOnly": true
   },
   {
     "id": "fishious-rend",
@@ -5745,7 +5785,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Calculates damage with the target’s attacking stat."
+    "description": "Calculates damage with the target’s attacking stat.",
+    "statSource": {
+      "attacker": "target"
+    }
   },
   {
     "id": "freeze-dry",
@@ -6076,7 +6119,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "gigaton-hammer",
@@ -6908,7 +6952,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Has double power if the target has a major status ailment."
+    "description": "Has double power if the target has a major status ailment.",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "hidden-power",
@@ -7189,7 +7239,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "hyper-drill",
@@ -7948,7 +7999,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Target drops its held item."
+    "description": "Target drops its held item.",
+    "powerBoost": [
+      {
+        "when": "targetHasItem",
+        "multiplier": 1.5
+      }
+    ],
+    "removesTargetItem": true
   },
   {
     "id": "kowtow-cleave",
@@ -9089,7 +9147,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "meteor-mash",
@@ -10906,7 +10965,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×."
+    "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×.",
+    "powerPerBoost": 20
   },
   {
     "id": "power-up-punch",
@@ -11019,7 +11079,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "protect",
@@ -11297,7 +11358,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage based on the target’s Defense, not Special Defense."
+    "description": "Inflicts damage based on the target’s Defense, not Special Defense.",
+    "statSource": {
+      "defenseStat": "def"
+    }
   },
   {
     "id": "psystrike",
@@ -11317,7 +11381,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage based on the target’s Defense, not Special Defense."
+    "description": "Inflicts damage based on the target’s Defense, not Special Defense.",
+    "statSource": {
+      "defenseStat": "def"
+    }
   },
   {
     "id": "purify",
@@ -12001,7 +12068,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "rock-blast",
@@ -12179,7 +12247,8 @@
       "protect",
       "recharge"
     ],
-    "description": "User foregoes its next turn to recharge."
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
   },
   {
     "id": "role-play",
@@ -12671,7 +12740,10 @@
       "protect",
       "slicing"
     ],
-    "description": "Inflicts damage based on the target’s Defense, not Special Defense."
+    "description": "Inflicts damage based on the target’s Defense, not Special Defense.",
+    "statSource": {
+      "defenseStat": "def"
+    }
   },
   {
     "id": "seed-bomb",
@@ -14424,7 +14496,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×."
+    "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×.",
+    "powerPerBoost": 20
   },
   {
     "id": "storm-throw",
@@ -14682,7 +14755,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Only works if the target is about to use a damaging move."
+    "description": "Only works if the target is about to use a damaging move.",
+    "needsTargetAttacking": true
   },
   {
     "id": "sunny-day",
@@ -15812,7 +15886,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "needsTargetAttacking": true
   },
   {
     "id": "tickle",
@@ -16441,7 +16516,17 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts double damage if the target is Poisoned."
+    "description": "Inflicts double damage if the target is Poisoned.",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "vice-grip",

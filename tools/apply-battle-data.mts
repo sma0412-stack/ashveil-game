@@ -58,6 +58,8 @@ for (const [id, patch] of Object.entries(effects)) {
   delete m.stub;
   nM++;
 }
+// Moves the import flags "recharge" (the user must rest next turn) get the engine field.
+for (const m of moves as { flags?: string[]; recharge?: boolean }[]) if (m.flags?.includes("recharge")) m.recharge = true;
 write("moves.json", moves);
 
 console.log(`Applied ${nAb} ability hook sets, ${nF} field entries, ${nM} move patches.`);

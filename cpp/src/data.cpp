@@ -110,6 +110,13 @@ MoveDef readMove(const json& e) {
   m.stub = truthy(get(e, "stub"));
   if (auto x = get(e, "fixedDamage")) m.fixedDamage = *x;
   if (auto x = get(e, "variablePower")) m.variablePower = *x;
+  if (auto x = get(e, "powerBoost")) m.powerBoost = *x;
+  m.powerPerBoost = num(get(e, "powerPerBoost"), 0);
+  if (auto x = get(e, "statSource")) m.statSource = *x;
+  m.firstTurnOnly = truthy(get(e, "firstTurnOnly"));
+  m.needsTargetAttacking = truthy(get(e, "needsTargetAttacking"));
+  m.removesTargetItem = truthy(get(e, "removesTargetItem"));
+  m.recharge = truthy(get(e, "recharge"));
   return m;
 }
 
