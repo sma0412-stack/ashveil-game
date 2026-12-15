@@ -3,6 +3,33 @@ import type { Gender, Id, MajorStatus, Stats, StatKey, TrainerMon } from "./type
 import type { Rng } from "./rng";
 
 export const STAT_KEYS: StatKey[] = ["hp", "atk", "def", "spa", "spd", "spe"];
+/** Effort value caps (Gen 6 onward): 252 in one stat, 510 in all. */
+export const EV_STAT_MAX = 252, EV_TOTAL_MAX = 510;
+/** The effort values a species gives when defeated. A form without its own uses its base species'
+ * (`baseSpecies`), then its base dex species' (`baseDexId`). */
+export function evYieldOf(data: GameData, speciesId: Id): Partial<Stats> {
+  const sp = data.species.get(speciesId);
+  if (sp?.evYield) return sp.evYield;
+  for (const id of [sp?.baseSpecies, sp?.baseDexId != null ? String(sp.baseDexId) : undefined]) {
+    const y = id ? data.species.get(String(id))?.evYield : undefined;
+    if (y) return y;
+  }
+  return {};
+}
+/** Adds a defeated foe's effort values, after the holder's item, up to the caps. Returns what was gained. */
+export function gainEvs(data: GameData, c: Creature, yields: Partial<Stats>): Partial<Stats> {
+  const eg = c.item ? data.items.get(c.item)?.held?.evGain : undefined;
+  const gained: Partial<Stats> = {};
+  for (const k of STAT_KEYS) {
+    const n = ((yields[k] ?? 0) + (eg?.stat === k ? eg.bonus ?? 0 : 0)) * (eg?.multiplier ?? 1);
+    if (n <= 0) continue;
+    const total = STAT_KEYS.reduce((s, j) => s + c.evs[j], 0);
+    const add = Math.min(n, EV_STAT_MAX - c.evs[k], EV_TOTAL_MAX - total);
+    if (add > 0) { c.evs[k] += add; gained[k] = add; }
+  }
+  return gained;
+}
+
 const full = (v: number, p?: Partial<Stats>): Stats =>
   Object.fromEntries(STAT_KEYS.map((k) => [k, p?.[k] ?? v])) as Stats;
 

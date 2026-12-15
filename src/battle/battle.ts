@@ -2,7 +2,7 @@ import type { GameData } from "../core/data";
 import type { FieldModifiers, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
-import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
+import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
 import { type Rng, chance, randInt } from "../core/rng";
 import { frac, resolveFormKey, rootSpecies } from "../core/forms";
 
@@ -912,11 +912,14 @@ export class Battle {
   awardExp(defeated: BattleCreature) {
     const base = defeated.baseExp;
     const amount = Math.floor((base * defeated.ref.level) / 7 * (this.opts.wild ? 1 : 1.5));
+    const evYield = evYieldOf(this.data, defeated.formId);
     // everyone who battled this foe gets full exp; with Exp. Share the rest of the party gets half
     for (const c of this.sides[0].party) {
       if (c.fainted) continue;
       const share = defeated.facedBy.has(c.partyIndex) ? amount : this.opts.expShare ? Math.floor(amount / 2) : 0;
       if (share <= 0) continue;
+      // effort values first (as in the games), from everyone who earns exp, even at the level cap
+      gainEvs(this.data, c.ref, evYield);
       const r = gainExp(this.data, c.ref, share, this.levelCap);
       if (r.levelsGained > 0) {
         c.stats = calcStats(this.data, c.ref, c.formId);

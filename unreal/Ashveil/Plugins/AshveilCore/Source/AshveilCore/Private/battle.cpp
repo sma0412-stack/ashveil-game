@@ -757,12 +757,15 @@ void Battle::noteMatchups() {
 void Battle::awardExp(BattleCreature& defeated) {
   double base = defeated.baseExp();
   long long amount = static_cast<long long>(jsFloor((base * defeated.ref->level) / 7 * (opts.wild ? 1 : 1.5)));
+  const Stats evYield = evYieldOf(data, defeated.formId);
   // everyone who battled this foe gets full exp; with Exp. Share the rest of the party gets half
   for (auto& cp : sides[0].party) {
     BattleCreature* c = cp.get();
     if (c->fainted()) continue;
     long long share = defeated.facedBy.count(c->partyIndex) ? amount : opts.expShare ? amount / 2 : 0;
     if (share <= 0) continue;
+    // effort values first (as in the games), from everyone who earns exp, even at the level cap
+    gainEvs(data, *c->ref, evYield);
     ExpResult r = gainExp(data, *c->ref, share, levelCap);
     if (r.levelsGained > 0) {
       c->stats = calcStats(data, *c->ref, c->formId);

@@ -72,6 +72,13 @@ void healCreature(const GameData& d, Creature& c);
 struct ExpResult { int levelsGained = 0; std::vector<Id> learned; std::vector<Id> offered; };
 /** Gives experience, stopping at the level cap. Learns level-up moves (a full moveset replaces slot 0). */
 ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap);
+
+/** Effort value caps (Gen 6 onward): 252 in one stat, 510 in all. */
+constexpr int EV_STAT_MAX = 252, EV_TOTAL_MAX = 510;
+/** The effort values a species gives when defeated; custom forms without their own use their base dex species'. */
+Stats evYieldOf(const GameData& d, const Id& speciesId);
+/** Adds a defeated foe's effort values, after the holder's item (held.evGain), up to the caps. */
+Stats gainEvs(const GameData& d, Creature& c, const Stats& yields);
 /** Teaches an offered move in place of the move at `forget` (the player's choice). */
 bool replaceMove(const GameData& d, Creature& c, int forget, const Id& moveId);
 

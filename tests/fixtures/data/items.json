@@ -138,5 +138,28 @@
       "percent": 0.5
     },
     "price": 2000
+  },
+  {
+    "id": "effort-brace",
+    "name": "Effort Brace",
+    "category": "held",
+    "description": "Invented: doubles effort values gained.",
+    "held": {
+      "evGain": {
+        "multiplier": 2
+      }
+    }
+  },
+  {
+    "id": "vigor-band",
+    "name": "Vigor Band",
+    "category": "held",
+    "description": "Invented: +8 HP effort values from each foe.",
+    "held": {
+      "evGain": {
+        "stat": "hp",
+        "bonus": 8
+      }
+    }
   }
 ]

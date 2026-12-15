@@ -27,6 +27,19 @@ Type rules from the flags:
 - Status moves ignore type immunity unless flagged `checkImmunity`. That flag is set on the moves Showdown marks with `ignoreImmunity: false`; in the current data, that's Thunder Wave.
 - Toxic and Poison Fang inflict bad poison.
 
+## Effort values (EVs)
+
+Every creature that earns exp from a knocked-out foe (it faced the foe, or Exp. Share is on) also
+gains the foe's EV yield, before the exp, in wild and trainer battles alike and even at the level
+cap. Caps are 252 per stat and 510 in all (Gen 6 onward; Gen 3 to 5 allowed 255 per stat). Yields
+come from PokeAPI's `pokemon_stats.csv` (`tools/backfill-ev-yields.mjs`); custom forms use their base
+species' yield until they are given their own. Held items can add a bonus to one stat or multiply
+the total (`held.evGain`), but no such item is in `items.json` yet.
+
+Not done, and I am not certain of the mainline behaviour: whether catching a creature gives EVs
+(I believe exp for catching arrived in Gen 6, and am unsure about EVs), Pokerus doubling, EV-reducing
+berries and vitamins.
+
 ## Move data checked against Showdown
 
 `tools/check-moves-vs-showdown.cjs` compares `data/moves.json` with Pokemon Showdown's move data (installed separately; see the comment at the top of the script). The first run found a serious import error: every damaging move's stat change was applied to the target. So Overheat, Draco Meteor, Leaf Storm, Close Combat, Superpower, V-create, Hammer Arm and similar moves lowered the foe's stats instead of the user's, and Flame Charge, Power-Up Punch, Ancient Power, Charge Beam, Metal Claw and others raised the foe's stats. That also meant Defiant and Competitive triggered on the wrong side. 71 moves were corrected through `data/move_effects.json`, so a re-import can't undo it:

@@ -46,6 +46,7 @@ struct SpeciesDef {
   std::optional<int> baseExp;
   std::optional<double> weightKg;  // missing on custom forms: the base dex species' weight is used
   std::optional<int> baseDexId;
+  std::optional<Stats> evYield;  // missing on custom forms: the base dex species' yield is used
   bool stub = false;
   json raw;  // the entry as loaded, for fields the engine does not interpret
 };

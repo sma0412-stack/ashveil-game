@@ -77,6 +77,7 @@ SpeciesDef readSpecies(const json& e) {
   if (auto x = get(e, "baseExp")) s.baseExp = x->get<int>();
   if (auto x = get(e, "weightKg")) if (x->is_number()) s.weightKg = x->get<double>();
   if (auto x = get(e, "baseDexId")) if (x->is_number()) s.baseDexId = x->get<int>();
+  if (auto x = get(e, "evYield")) s.evYield = readStats(x);
   s.stub = truthy(get(e, "stub"));
   return s;
 }

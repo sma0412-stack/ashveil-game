@@ -110,6 +110,31 @@ void healCreature(const GameData& d, Creature& c) {
   for (auto& m : c.moves) m.pp = m.maxPp;
 }
 
+Stats evYieldOf(const GameData& d, const Id& speciesId) {
+  const SpeciesDef* sp = d.species.find(speciesId);
+  if (sp && sp->evYield) return *sp->evYield;
+  if (sp && sp->baseSpecies) if (const SpeciesDef* base = d.species.find(*sp->baseSpecies)) if (base->evYield) return *base->evYield;
+  if (sp && sp->baseDexId) if (const SpeciesDef* base = d.species.find(std::to_string(*sp->baseDexId))) if (base->evYield) return *base->evYield;
+  return Stats{};
+}
+
+Stats gainEvs(const GameData& d, Creature& c, const Stats& yields) {
+  const json* eg = nullptr;
+  if (c.item) if (const json* it = d.items.find(*c.item)) if (const json* h = get(it, "held")) eg = get(h, "evGain");
+  const int bonusStat = eg ? statIndex(str(get(eg, "stat"))) : -1;
+  const double bonus = eg ? num(get(eg, "bonus"), 0) : 0, mult = eg ? num(get(eg, "multiplier"), 1) : 1;
+  Stats gained;
+  for (int k = 0; k < 6; ++k) {
+    const double n = (yields[k] + (bonusStat == k ? bonus : 0)) * mult;
+    if (n <= 0) continue;
+    int total = 0;
+    for (int j = 0; j < 6; ++j) total += c.evs[j];
+    const int add = static_cast<int>(std::min({n, double(EV_STAT_MAX - c.evs[k]), double(EV_TOTAL_MAX - total)}));
+    if (add > 0) { c.evs[k] += add; gained[k] = add; }
+  }
+  return gained;
+}
+
 ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap) {
   ExpResult r;
   if (c.level >= levelCap) return r;

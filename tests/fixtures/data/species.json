@@ -39,7 +39,10 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "evYield": {
+      "spa": 1
+    }
   },
   {
     "id": "2",
@@ -83,7 +86,10 @@
       "2-mega"
     ],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "evYield": {
+      "spd": 1
+    }
   },
   {
     "id": "2-mega",
@@ -151,7 +157,11 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "evYield": {
+      "atk": 1,
+      "hp": 1
+    }
   },
   {
     "id": "3-warden-boss",
@@ -230,7 +240,10 @@
       "4-shattered"
     ],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "evYield": {
+      "def": 2
+    }
   },
   {
     "id": "4-shattered",
@@ -300,7 +313,10 @@
       "5-blade"
     ],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "evYield": {
+      "spe": 2
+    }
   },
   {
     "id": "5-blade",
