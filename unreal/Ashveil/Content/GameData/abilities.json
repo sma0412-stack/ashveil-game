@@ -11,8 +11,12 @@
     "id": "aftermath",
     "name": "Aftermath",
     "description": "Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onFainted": {
+        "damagePercent": 0.25,
+        "contactOnly": true
+      }
+    }
   },
   {
     "id": "air-lock",
@@ -26,8 +30,14 @@
     "id": "analytic",
     "name": "Analytic",
     "description": "Strengthens moves to 1.3× their power when moving last.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "movesLast": true,
+          "multiplier": 1.3
+        }
+      ]
+    }
   },
   {
     "id": "anger-point",
@@ -145,8 +155,11 @@
     "id": "beast-boost",
     "name": "Beast Boost",
     "description": "Raises this Pokémon's highest stat by one stage when it faints another Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onKO": {
+        "highestStat": 1
+      }
+    }
   },
   {
     "id": "berserk",
@@ -335,8 +348,13 @@
     "id": "cotton-down",
     "name": "Cotton Down",
     "description": "When Ignores moves and abilities that draw in moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "othersStats": {
+          "spe": -1
+        }
+      }
+    }
   },
   {
     "id": "cud-chew",
@@ -1059,8 +1077,11 @@
     "id": "innards-out",
     "name": "Innards Out",
     "description": "When this Pokémon faints from an opponent's move, that opponent takes damage equal to the HP this Pokémon had remaining.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onFainted": {
+        "lastHp": true
+      }
+    }
   },
   {
     "id": "inner-focus",
@@ -1238,8 +1259,9 @@
     "id": "liquid-ooze",
     "name": "Liquid Ooze",
     "description": "Damages opponents using leeching moves for as much as they would heal.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "drainHurts": true
+    }
   },
   {
     "id": "liquid-voice",
@@ -1376,8 +1398,9 @@
     "id": "moody",
     "name": "Moody",
     "description": "Raises a random stat two stages and lowers another one stage after each turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "moody": true
+    }
   },
   {
     "id": "motor-drive",
@@ -1995,8 +2018,11 @@
     "id": "sand-spit",
     "name": "Sand Spit",
     "description": "Creates a sandstorm when hit by an attack.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "setWeather": "sandstorm"
+      }
+    }
   },
   {
     "id": "sand-stream",
@@ -2073,8 +2099,11 @@
     "id": "seed-sower",
     "name": "Seed Sower",
     "description": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "setTerrain": "grassy-terrain"
+      }
+    }
   },
   {
     "id": "serene-grace",
@@ -2516,8 +2545,12 @@
     "id": "supreme-overlord",
     "name": "Supreme Overlord",
     "description": "Attack and Special Attack are boosted for each party Pokémon that has been defeated.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "powerPerFaintedAlly": {
+        "step": 0.1,
+        "max": 5
+      }
+    }
   },
   {
     "id": "swarm",
@@ -2597,8 +2630,16 @@
     "id": "tangled-feet",
     "name": "Tangled Feet",
     "description": "Doubles evasion when confused.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "evasion": [
+        {
+          "volatiles": [
+            "confusion"
+          ],
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "technician",
@@ -2747,8 +2788,12 @@
     "id": "toxic-debris",
     "name": "Toxic Debris",
     "description": "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "category": "physical",
+        "setHazardOnAttacker": "toxic-spikes"
+      }
+    }
   },
   {
     "id": "trace",
@@ -3022,16 +3067,19 @@
     "name": "Wonder Guard",
     "description": "Protects against damaging moves that are not super effective.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "onImmunity": {
+        "onlySuperEffective": true
+      }
+    }
   },
   {
     "id": "wonder-skin",
     "name": "Wonder Skin",
     "description": "Lowers incoming non-damaging moves' base accuracy to exactly 50%.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusMoveAccuracy": 50
+    }
   },
   {
     "id": "zen-mode",

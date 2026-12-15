@@ -344,6 +344,8 @@ export class Battle {
     if (k.itemLost !== undefined && (!!c.ref.item && !c.item) !== k.itemLost) return false;
     if (k.statuses && !(c.status && k.statuses.includes(c.status))) return false;
     if (k.terrain && !(this.terrain && k.terrain.includes(this.terrain.id))) return false;
+    if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
+    if (k.movesLast && !this.allActive().every((o) => o === c || o.fainted || o.movedThisTurn)) return false;
     return true;
   }
   hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
@@ -436,6 +438,11 @@ export class Battle {
     if (held?.categoryBoost && held.categoryBoost.category === move.category) power = Math.max(1, modify(power, held.categoryBoost.multiplier));
     for (const bp of user.hooks.basePower ?? []) {
       if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
+    }
+    const pfa = user.hooks.powerPerFaintedAlly;
+    if (pfa) {
+      const n = Math.min(pfa.max, this.sides[user.side].party.filter((p) => p.fainted).length);
+      if (n > 0) power = Math.max(1, modify(power, 1 + pfa.step * n));
     }
     let dmg = tr(tr(tr(tr((2 * user.ref.level) / 5 + 2) * power * A) / D) / 50) + 2;
 
@@ -558,7 +565,13 @@ export class Battle {
     if (target.fainted) {
       this.onFaint(target);
       const src = opts.source;
-      if (src && src !== target && !src.fainted && src.hooks.onKO) this.boost(src, src.hooks.onKO.stats);
+      const ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
+      if (src && ko?.stats) this.boost(src, ko.stats);
+      if (src && ko?.highestStat) {
+        let best: "atk" | "def" | "spa" | "spd" | "spe" = "atk";
+        for (const k of ["def", "spa", "spd", "spe"] as const) if (src.stats[k] > src.stats[best]) best = k;
+        this.boost(src, { [best]: ko.highestStat });
+      }
     } else { this.checkThreshold(target); this.checkPinchHeal(target); }
     return dealt;
   }
@@ -1418,6 +1431,8 @@ export class Battle {
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     acc *= this.fieldMods().accuracyMultiplier;
     if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) acc *= a.multiplier;
+    const wsk = this.defHooks(user, target).statusMoveAccuracy;
+    if (move?.category === "status" && wsk !== undefined && target !== user) acc = Math.min(acc, wsk);
     for (const e of this.defHooks(user, target).evasion ?? []) if (this.condOk(target, e)) acc *= e.multiplier;
     return this.rng.next() * 100 < Math.floor(acc);
   }
@@ -1460,7 +1475,10 @@ export class Battle {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
         const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * r.damagePercent)), { indirect: true });
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
-        if (healer && !healer.fainted && dealt > 0) this.heal(healer, dealt);
+        if (healer && !healer.fainted && dealt > 0) {
+          if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, dealt, { indirect: true }); }
+          else this.heal(healer, dealt);
+        }
       }
       if (r.healPercent && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * r.healPercent);
@@ -1606,9 +1624,24 @@ export class Battle {
       target.typeOverride = [moveType];
       this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
     }
+    const of = target.hooks.onFainted;
+    if (of && target.fainted && !user.fainted && (!of.contactOnly || move.flags.includes("contact"))) {
+      const amt = of.lastHp ? (target.lastHit?.amount ?? 0) : Math.floor(user.maxHp * (of.damagePercent ?? 0));
+      if (amt > 0) { this.msg(`[${this.abilityName(target)}] ${user.name} was hurt!`); this.applyDamage(user, Math.max(1, amt), { indirect: true }); }
+    }
     const dh = target.hooks.onDamagingHit;
     if (!dh) return;
     if (dh.stats && !target.fainted && this.moveMatches(dh, move, moveType)) this.boost(target, dh.stats);
+    if (this.moveMatches(dh, move, moveType)) {
+      if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
+      if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
+      if (dh.setTerrain && this.terrain?.id !== dh.setTerrain) this.setTerrain(dh.setTerrain, undefined, target);
+      const hz = dh.setHazardOnAttacker ? this.data.hazards.get(dh.setHazardOnAttacker) : undefined;
+      if (hz) {
+        const side = this.sides[user.side], cur = side.hazards.get(hz.id) ?? 0;
+        if (cur < hz.maxLayers) { side.hazards.set(hz.id, cur + 1); this.msg(`[${this.abilityName(target)}] ${hz.name} scattered around ${user.name}'s side!`); }
+      }
+    }
     if (dh.contactStacks && move.flags.includes("contact") && !user.fainted) {
       const cs = dh.contactStacks;
       target.contactStacks = Math.min(cs.max, target.contactStacks + 1);
@@ -1626,7 +1659,8 @@ export class Battle {
     const im = this.defHooks(user, target).onImmunity;
     if (!im) return false;
     const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType)
-      || (!!im.statusMoves && move.category === "status" && !!user && user !== target);
+      || (!!im.statusMoves && move.category === "status" && !!user && user !== target)
+      || (!!im.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user) <= 1);
     if (!blocked) return false;
     this.msg(`[${this.data.abilities.get(target.ability)?.name}] It doesn't affect ${target.name}...`);
     if (im.stats) this.boost(target, im.stats);
@@ -1643,6 +1677,7 @@ export class Battle {
     const im = this.defHooks(user, target).onImmunity;
     if (im && ((im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType))) return false;
     if (im?.statusMoves && move.category === "status" && user !== target) return false;
+    if (im?.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user) <= 1) return false;
     const fi = this.data.typechart.flagImmunities;
     if (fi && move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
     if (move.category === "status" && move.flags.includes("checkImmunity") && this.effectiveness(moveType, target, user) === 0) return false;
@@ -1778,7 +1813,12 @@ export class Battle {
           this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, amt), { indirect: !e.percentOfMaxHp });
           break;
         }
-        case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1))); } break;
+        case "drain": if (!once.has(key) && damageDealt > 0) {
+          once.add(key);
+          const amt = Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1));
+          if (targets.some((t) => t.hooks.drainHurts)) { this.msg(`${user.name} sucked up the liquid ooze!`); this.applyDamage(user, amt, { indirect: true }); }
+          else this.heal(user, amt);
+        } break;
       }
     }
   }
@@ -1952,6 +1992,19 @@ export class Battle {
   }
 
   // ------------------------------------------------------------------ end of turn
+  /** Moody: a random stat that can still rise goes up 2, then a different one that can still fall goes down 1. */
+  moody(c: BattleCreature) {
+    const keys = ["atk", "def", "spa", "spd", "spe"] as const;
+    const ups = keys.filter((k) => c.boosts[k] < 6);
+    const up = ups.length ? ups[randInt(this.rng, 0, ups.length - 1)] : null;
+    const downs = keys.filter((k) => k !== up && c.boosts[k] > -6);
+    const down = downs.length ? downs[randInt(this.rng, 0, downs.length - 1)] : null;
+    const st: Partial<Record<BoostKey, number>> = {};
+    if (up) st[up] = 2;
+    if (down) st[down] = -1;
+    if (up || down) this.boost(c, st);
+  }
+
   /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
   landFutureAttacks() {
     for (const f of [...this.futureAttacks]) {
@@ -2022,6 +2075,7 @@ export class Battle {
         if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`); }
         if (r.stats) this.boost(c, r.stats);
       }
+      if (c.hooks.moody && !c.fainted) this.moody(c);
       c.volatiles.delete("flinch");
       this.volatileResiduals(c);
       for (const [v, t] of [...c.volatiles]) {

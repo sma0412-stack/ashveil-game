@@ -225,7 +225,7 @@ export interface AbilityHooks {
   };
   /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked.
    * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
-  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
+  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; onlySuperEffective?: boolean; stats?: Partial<Record<BoostKey, number>> };
   /** Boost when a speed-boosting side condition (tailwind-style) starts on the holder's side. */
   onAllyTailwind?: { stats: Partial<Record<BoostKey, number>> };
   /** Doubles: draws in single-target foe moves of these types (all types if omitted). */
@@ -259,7 +259,23 @@ export interface AbilityHooks {
     /** recoilSteps[n-1] of max HP at n stacks, or recoilPercentPerStack * n. */
     contactStacks?: { max: number; recoilPercentPerStack?: number; recoilSteps?: number[] };
     stats?: Partial<Record<BoostKey, number>>;
+    /** Every other creature on the field gets these (Cotton Down). */
+    othersStats?: Partial<Record<BoostKey, number>>;
+    setWeather?: Id;
+    setTerrain?: Id;
+    /** One layer of this hazard on the attacker's side (Toxic Debris). */
+    setHazardOnAttacker?: Id;
   };
+  /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the holder had (lastHp). */
+  onFainted?: { damagePercent?: number; contactOnly?: boolean; lastHp?: boolean };
+  /** Draining moves and Leech Seed hurt the drainer instead of healing it (Liquid Ooze). */
+  drainHurts?: boolean;
+  /** Status moves aimed at the holder have at most this accuracy (Wonder Skin). */
+  statusMoveAccuracy?: number;
+  /** End of turn: one random stat +2, another -1 (Moody). */
+  moody?: boolean;
+  /** Base power x(1 + step per fainted party member, up to max of them) (Supreme Overlord). */
+  powerPerFaintedAlly?: { step: number; max: number };
   onHpThreshold?: {
     /** Fraction of max HP, e.g. 0.5. Triggers when HP falls to or below it. */
     threshold: number;
@@ -302,7 +318,8 @@ export interface AbilityHooks {
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string };
   /** When the holder's move knocks out a target (Moxie). */
-  onKO?: { stats: Partial<Record<BoostKey, number>> };
+  /** On knocking out a foe: these boosts, and/or raise the holder's highest raw stat by highestStat stages (Beast Boost). */
+  onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number };
   /** Major statuses the holder can't get (Limber, Insomnia...). "psn" also covers "tox". */
   statusImmunities?: MajorStatus[];
   /** Volatiles the holder can't get (Inner Focus: flinch, Oblivious: infatuation, taunt). */
@@ -400,6 +417,10 @@ export interface HookCondition {
   statuses?: MajorStatus[];
   /** The active terrain is one of these (Grass Pelt). */
   terrain?: Id[];
+  /** The holder has one of these volatiles (Tangled Feet: confusion). */
+  volatiles?: Id[];
+  /** Every other creature on the field has already moved this turn (Analytic). */
+  movesLast?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {

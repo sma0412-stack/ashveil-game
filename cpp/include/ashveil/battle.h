@@ -353,6 +353,8 @@ class Battle {
   void endOfTurn();
   /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
   void landFutureAttacks();
+  /** Moody: a random stat that can still rise goes up 2, then a different one that can still fall goes down 1. */
+  void moody(BattleCreature& c);
   void checkEnd();
   std::vector<int> pendingReplacements(int side) const;
   std::vector<int> benchFor(int side) const;

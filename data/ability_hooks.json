@@ -215,7 +215,20 @@
   "tera-shift": { "cantBeCopied": true },
   "protosynthesis": { "cantBeCopied": true },
   "quark-drive": { "cantBeCopied": true },
-  "wonder-guard": { "cantBeCopied": true },
   "cloud-nine": { "suppressesWeather": true },
-  "air-lock": { "suppressesWeather": true }
+  "air-lock": { "suppressesWeather": true },
+  "wonder-guard": { "cantBeCopied": true, "onImmunity": { "onlySuperEffective": true } },
+  "aftermath": { "onFainted": { "damagePercent": 0.25, "contactOnly": true } },
+  "innards-out": { "onFainted": { "lastHp": true } },
+  "beast-boost": { "onKO": { "highestStat": 1 } },
+  "liquid-ooze": { "drainHurts": true },
+  "wonder-skin": { "statusMoveAccuracy": 50 },
+  "moody": { "moody": true },
+  "supreme-overlord": { "powerPerFaintedAlly": { "step": 0.1, "max": 5 } },
+  "cotton-down": { "onDamagingHit": { "othersStats": { "spe": -1 } } },
+  "sand-spit": { "onDamagingHit": { "setWeather": "sandstorm" } },
+  "seed-sower": { "onDamagingHit": { "setTerrain": "grassy-terrain" } },
+  "toxic-debris": { "onDamagingHit": { "category": "physical", "setHazardOnAttacker": "toxic-spikes" } },
+  "tangled-feet": { "evasion": [{ "volatiles": ["confusion"], "multiplier": 0.5 }] },
+  "analytic": { "basePower": [{ "movesLast": true, "multiplier": 1.3 }] }
 }
