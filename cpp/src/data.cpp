@@ -130,6 +130,7 @@ MoveDef readMove(const json& e) {
   m.crashOnMiss = num(get(e, "crashOnMiss"), 0);
   m.ignoresTargetBoosts = truthy(get(e, "ignoresTargetBoosts"));
   m.ignoresAbility = truthy(get(e, "ignoresAbility"));
+  m.teraBlast = truthy(get(e, "teraBlast"));
   m.extraType = str(get(e, "extraType"));
   return m;
 }

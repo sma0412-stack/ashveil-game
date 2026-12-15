@@ -1,0 +1,104 @@
+{{Quote | quote = ''Hate and anger radiates.''}}
+[[File:BattlebgAngie.png|thumb]]
+
+Frozen Dimensional Field is a field effect exclusive to Rejuvenation. It is categorized as an Elemental field and can be found in the battle against [[Angie]]. A modified version is used during the battle against [[Deagan]] in Where Love Lies.
+
+==Transitions From Other Fields==
+
+* [[Dimensional Field]] will transform into this field if the moves Blizzard, [[Cold Truth]], or Sheer Cold are used 2 times, or if the moves Freeze Shock, Glaciate, or Ice Burn are used 1 time.
+** ''The dimension froze up!''
+
+== General Effects ==
+
+* Dark & Ice-type moves increase in base power by 1.5x.
+** ''The darkness is here!''
+** ''The dimension mutated the ice!''
+* Ghost type moves increase in base power by 1.3x.
+** ''The evil aura powered up the attack!''
+* Ghost-type Pokémon's Defense and Special Defense increase by 1.5x.
+* Ice-type Pokémon's Defense and Special Defense increase by 1.2x.
+** These defense boosting effects can stack with each other.
+* Fire-type Pokémon's Defense and Special Defense decrease to 0.8x.
+* The following moves/effects fail on use. If these effects were already active when the previous field transformed into this field, the effects will never end.
+** [[Electric Terrain]], [[Grassy Terrain]], Gravity, Magic Room, [[Misty Terrain]], [[Psychic Terrain]], Trick Room, Wonder Room
+*** ''The frozen dimensions remain unchanged.''
+* Snow becomes Hail.
+* Hail weather lasts for 8 turns.
+* Hail and Shadow Sky end of turn damage is doubled to 1/8 max HP.
+
+== Abilities Affected ==
+
+* Anger Point and Justified additionally boosts the bearer's Attack by 1 stage on switch-in.
+* Anger Shell additionally boosts the bearer's Attack, Special Attack and Speed by 1 stage, but lowers Defense and Special Defense by 1 stage on switch-in.
+* Berserk additionally boosts the bearer's Special Attack by 1 stage on switch-in.
+* Beast Boost now boosts the user's highest stat by 2 stages.
+* Beads of Ruin, Sword of Ruin, Tablets of Ruin, and Vessel of Ruin do not reduce allies stats.
+* Blaze, Flame Body, Flare Boost, Flash Fire, Magma Armor, and Solar Power are disabled.
+* Dark Aura lets its user recover 1/4th of the damage they deal with attacks.
+* Hunger Switch sets the user to always be in Hangry Mode.
+* Ice Body, Slush Rush, and Snow Cloak are activated.
+* Ice Face now protects against all moves.
+* Mimicry changes the user's type to Ice.
+* Pressure additionally lowers all opponents' Defense and Special Defense by 1 stage on switch-in.
+* Rattled additionally boosts the bearer's Speed by 1 stage on switch-in.
+* Refrigerate's damage boost increases to 1.5x.
+* Unnerve additionally lowers all opponents' Speed by 1 stage on switch-in.
+
+==Moves Affected==
+
+===Moves which receive an attack buff===
+
+* Black Hole Eclipse, Fiery Wrath, Freezing Glare, Lash Out, Outrage, Raging Fury, Rage, Roar of Time, Stomping Tantrum, Thrash → 1.5x boost.
+** ''The rage continues.''
+* Bitter Blade, Bitter Malice → 1.5x boost, Ice Sub-typing.
+** ''The ice warped the attack.''
+* Dark Pulse, Hydro Pump, Muddy Water, Night Slash, Surf, Water Pulse → 1.2x boost, Ice sub-typing.
+** ''The ice warped the attack.''
+* Hyperspace Fury, Hyperspace Hole → 1.2x boost.
+** ''The ice warped the attack.''
+
+===Other moves===
+
+* Aurora Veil can be activated regardless of weather.
+* Court Change and Teatime fail on use.
+* Dark Void's accuracy increases to 100%.
+* Dragon Rage deals 140 flat HP damage.
+** ''Unstoppable Rage!''
+* Embargo traps the target in addition to its normal effect.
+* Heal Block inflicts damage like a binding move in addition to its normal effect.
+* Freeze Shock, Ice Burn, Phantom Force and Shadow Force only take 1 turn to use.
+* Parting Shot additionally lowers the target's Speed by 1 stage.
+* Power Trip now receives 40 BP for each boost.
+* Rage becomes a 60 BP Dark-type physical attack that always raises Attack by 1 stage.
+* Quash gains +1 priority.
+* Snarl lowers the target's Special Attack by 2 stages.
+
+=== Field-dependent moves ===
+
+* Camouflage changes the user's type to Ice.
+* Nature Power becomes Ice Beam.
+* Secret Power may Freeze.
+* Shelter halves damage from Ice-type moves.
+* Terrain Pulse's type becomes Ice.
+
+==Transitions to Other Fields==
+
+'''Any move in this section inherently gains a 1.3x damage boost if it changes the field, unless noted otherwise.'''
+
+* This field will transform into [[Dimensional Field]] if Eruption, Inferno Overdrive, or Lava Plume is used, or if any of the following moves are used twice:
+**  Burning Jealousy, Fire Pledge, Flame Burst, Heat Wave, Incinerate, Mind Blown, Raging Fury, Searing Shot
+*** ''The dimension thawed away!''
+* This field will transform into [[Icy Field]] if the move Purify is used.
+** ''The dimension was purified!''
+
+==Items==
+
+* [[Elemental Seed]] boosts Speed by 2 stages, but Torments the user.
+* When held by Latios or Latias, Soul Dew allows it to resist Dark and Ghost-type moves.
+* Never-Melt Ice reduces the damage taken by fire type moves by 33%
+
+==Other Notes==
+* [[Deagan]] in WLL uses a Alternated Version of the Frozen Dimensional Field.
+
+{{Field Effects Nav}}
+[[Category:Field Effects]]

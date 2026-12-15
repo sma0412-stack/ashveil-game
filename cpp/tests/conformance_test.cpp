@@ -33,6 +33,7 @@ Action actionFromJson(const json& j) {
   a.itemId = str(get(j, "itemId"));
   a.mega = truthy(get(j, "mega"));
   a.z = truthy(get(j, "z"));
+  a.tera = truthy(get(j, "tera"));
   a.pivotTo = static_cast<int>(num(get(j, "switchTo"), -1));
   if (auto t = get(j, "target")) a.target = SlotRef{static_cast<int>(num(get(t, "side"), 0)), static_cast<int>(num(get(t, "slot"), 0))};
   return a;
@@ -95,6 +96,8 @@ int main(int argc, char** argv) {
     if (auto fb = get(bc, "foeBosses")) for (auto& id : *fb) o.foeBosses.push_back(id.is_null() ? nullptr : &d.getBoss(id.get<std::string>()));
     if (auto t = get(bc, "startTerrain")) o.startTerrain = t->get<std::string>();
     if (auto w = get(bc, "startWeather")) o.startWeather = w->get<std::string>();
+    if (auto ta = get(bc, "teraAllowed")) o.teraAllowed = {truthy(&(*ta)[0]), truthy(&(*ta)[1])};
+    o.aiTerastallizesAll = truthy(get(bc, "aiTerastallizesAll"));
 
     std::string error;
     Battle b(d, r0, r1, o);

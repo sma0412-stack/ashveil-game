@@ -1,0 +1,53 @@
+{{Infobox_item|title=Elemental Seed|image=Elemental Seed.png|type=Comsumable held item|effects="A single-use seed that boosts its holder in Elemental Fields."|source=Various Locations - Hidden Item|buy=N/A|sell=$1,500}}
+
+The '''Elemental Seed''' is a type of consumable held item introduced in Pokémon Reborn. It boosts the holder in various ways based on the current [[:Category:Field Effects|Field Effect]].
+
+== Effect ==
+Elemental Seeds are consumed and provide specific boosts when the holder enters a Elemental Field Effect. The different boosts are:
+
+* [[Electric Terrain]]: Boosts defense and applies to Charge to the user.
+* [[Grassy Terrain]]: Boosts Defense and applies Ingrain to the user.
+* [[Misty Terrain]]: Boosts Special Defense and applies Healing Wish to the user.
+* [[Volcanic Field]]: Boosts Special Attack, Attack and Speed and applies Fire Spin to the user.
+* [[Corrosive Mist Field]]: Boosts Attack and Special Attack and badly poisons the user.
+* [[Icy Field]]: Boosts Speed by two stages and causes the user to receive Spikes damage.
+* [[Water Surface]]: Boosts Special Defense and applies Aqua Ring to the user.
+* [[Underwater Field]]: Boosts Speed and applies Soak to the user.
+* [[Murkwater Surface]]: Boosts Speed and applies Aqua Ring and poisons the user.
+* [[Dragon's Den]]: Boosts Special Attack and applies Flash Fire boost to the user.
+* [[Frozen Dimensional Field]]: Raises Speed by 2 stages, but Torments the user.
+* [[Sky Field]]: Boosts Defense and Special Defense.
+* [[Infernal Field]]: Boosts Attack and Special Attack and traps the user.
+
+Elemental Seeds can be recovered in battle with the move Recycle.
+
+== Acquisition ==
+{| class="article-table"
+!Area
+!Location
+|-
+|[[Mirimura Cave]]
+|Hidden Item: in the flower patch on the bottom floor, right of elevator
+|-
+|[[River's End]]
+|Hidden Item: in the pink flower patch between the building where [[Eizen]] gives you Aevian Munna and the building accessible through [[Amethyst Cave]]
+|-
+|[[Aquamarine Cave]]
+|Hidden Item: on the base floor, in a tree near the ladder to B1F
+|-
+|[[Secluded Shore]]
+|Hidden Item: right of the main platform, near the eastern most tree
+|-
+|[[Tower of Theolia|Tower Cellar]]
+|Hidden Item: Left of the TM for Frost Breath
+|-
+|[[Wispy Ruins#Wispy Chasm|Wispy Chasm]]
+|Inside the chest in the treasury room behind the 8 Badge door
+|-
+|[[Route 7]]
+|Hidden Item: Yui's Ranch area; in a small patch between the golden tall grass above the ranch, right side of the road
+|-
+|[[Neo East Gearen City]]
+|Hidden Item: on a small flowers-patch above the shack between building, to the right of the Laboratory
+|-
+|}

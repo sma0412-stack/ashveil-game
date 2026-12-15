@@ -30,6 +30,7 @@ struct Creature {
   std::optional<int> sleepTurns;      // turns left asleep; kept so sleep carries between battles
   std::optional<bool> shiny;
   std::optional<OrderedMap<std::string>> moveTypes;  // move id -> type override
+  std::optional<std::string> teraType;  // the type it becomes when it Terastallizes; missing = species' first type
   std::optional<int> friendship;      // 0-255; read through friendshipOf()
   struct Trainer { std::string name; long long id = 0; };
   struct Met { Id map; int level = 1; };

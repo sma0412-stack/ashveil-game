@@ -1,0 +1,71 @@
+{{Quote | quote=''Everlasting glow and glamour!''}}
+[[File:Darch.png|thumb]]
+
+Bewitched Woods is a field effect exclusive to Rejuvenation. It is categorized as a Magical field and can be found in the [[Darchlight Woods]], being used in two notable battles: [[Florin]] or [[Flora]]'s and [[Dufaux]]'s.
+
+==General Effects==
+
+* Fairy-type moves increase in base power by 1.5x, deal super-effective damage to Steel-types, and deal neutral damage to Dark-types.
+** ''The fairy aura amplified the attack's power!''
+* Grass-type moves increase in base power by 1.5x.
+** ''Flourish!''
+* Dark-type moves increase in base power by 1.3x and deal neutral damage to Fairy-types.
+**''The dark aura amplified the attack's power!''
+* Poison-type moves deal neutral damage to Grass-types.
+* Grounded Grass-types restore 1/16 of their max HP each turn.
+** ''The woods healed the grass Pokémon on the field.''
+* Sleeping Pokémon are damaged for 1/16 of their max HP each turn.
+** ''[Pokémon]'s dream is corrupted by the evil in the woods!''
+
+==Abilities Affected==
+
+* Cotton Down now lowers Speed by 2 stages when activated.
+* Effect Spore's activation rate is doubled to 60%.
+* Flower Gift is always activated.
+* Flower Veil now affects all Pokémon regardless of their typing.
+* Mimicry changes the bearer's type to Fairy.
+* Natural Cure additionally heals status at the end of the turn.
+* Pastel Veil additionally negates the bearer's Fairy-type weaknesses.
+* Power Spot the power of partner's moves by 1.5x.
+* Prankster can now affect Dark-types.
+
+==Moves Affected==
+
+===Moves which receive an attack buff===
+
+* Hex, Mystical Fire, Spirit Break → 1.5x boost.
+** ''Magic aura amplified the attack!''
+* Aurora Beam, Bubblebeam, Charge Beam, Flash Cannon, Hyper Beam, Ice Beam, Magical Leaf, Mirror Beam, Psybeam, Signal Beam → 1.4x boost.
+** ''Magic aura amplified the attack!''
+* Dark Pulse, Moonblast, Night Daze → 1.2x boost.
+** ''The forest is cursed with nightfall!''
+
+===Other moves===
+
+* Forest's Curse additionally Curses the target.
+* Grass Whistle, Poison Powder, Sleep Powder, and Stun Spore's accuracy is increased to 85%.
+* Magic Powder additionally inflicts Sleep on the target.
+* Moonlight heals 75% of the user's max HP.
+* Strength Sap additionally lowers the target's Special Attack by 1 stage.
+
+===Field-dependent moves===
+
+* Camouflage changes the user's type to Fairy.
+* Nature Power becomes Dazzling Gleam.
+* Secret Power may inflict Sleep, Poison, or Paralysis.
+* Shelter halves damage from Fairy-type moves.
+* Terrain Pulse's type becomes Fairy.
+
+==Transitions to Other Fields==
+
+'''Any move in this section inherently gains a 1.3x damage boost if it changes the field, unless noted otherwise.'''
+
+* This field will transform into [[Forest Field]] if the move Purify is used.
+** ''The evil spirits have been exorcised!''
+
+==Items==
+
+* [[Magical Seed]] boosts Special Defense and applies Ingrain to the user.
+
+{{Field Effects Nav}}
+[[Category:Field Effects]]

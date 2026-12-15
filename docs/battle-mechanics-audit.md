@@ -62,6 +62,21 @@ From here on each rule is read from Pokémon Showdown's `data/moves.ts`, `data/a
 - Sunsteel Strike, Moongeist Beam and Photon Geyser (`ignoresAbility`): the target's ability is ignored for that move, as with Mold Breaker. Like the existing Mold Breaker this ignores every ability, not only the ones Showdown flags `breakable`; that is a known difference. Photon Geyser does not yet switch to physical when Attack is higher.
 - Flying Press (`extraType`): the second type's effectiveness multiplies in; immunity comes from the main type only, as in Showdown's `onEffectiveness`.
 
+## Terastallization (December 2026, checked against Showdown's `sim/battle-actions.ts`, `sim/pokemon.ts` and `data/moves.ts`)
+
+Rejuvenation does not have Terastallization as far as I know; this follows Showdown's Gen 9 rules.
+
+- Who can: a battle option `teraAllowed` per side. The player needs a bag item with `enablesTera` (the Tera Orb key item); a trainer side is allowed when one of its party entries has `terastallize: true`, and that entry is the one the AI Terastallizes. A creature's `teraType` defaults to its species' first type. Once per side per battle. As in Showdown it is refused while the creature holds a Z-Crystal or can Mega Evolve.
+- When: after Mega Evolution and before any move, so it counts for that turn's moves. It lasts until the end of the battle, switching out included, and is cleared if the creature faints.
+- Types: the creature becomes its Tera type alone. Stellar keeps its original types for defence.
+- STAB: the original types keep 1.5; the Tera type gets 1.5, or 2 if it was already one of the originals. Adaptability gives 2.25 on a Tera type that matches an original and 2 otherwise, and only to types it has now (an original type it lost keeps 1.5).
+- Stellar: each type gets one boosted hit (2 for the original types, 4915/4096 for others), used up when a move of that type lands; after that the normal STAB applies.
+- The 60 power floor: a Tera-type move (Stellar: a not yet boosted type) below 60 power hits at 60, except priority moves, multi-hit moves and moves whose power depends on the situation, following Showdown's `basePowerCallback` exception list as far as this engine marks those moves.
+- Tera Blast (`teraBlast`): takes the Tera type once Terastallized; physical when Attack beats Sp. Atk, counting stages and nothing else; as Stellar it has 100 power, lowers the user's Attack and Sp. Atk by 1, and is super effective on Terastallized targets and neutral on everything else.
+- Protean, Libero and Color Change do nothing while Terastallized.
+
+Not done: Tera Starstorm and Terapagos's forms, Tera Shell, Teraform Zero, Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The rounding of the 60 floor for moves that change power after base power (Technician and similar) was not checked against Showdown in detail; I am fairly but not fully sure the floor is applied before those modifiers in Showdown, while here it is applied after the base power modifiers, so a weak move with Technician can differ.
+
 ## Still missing
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.

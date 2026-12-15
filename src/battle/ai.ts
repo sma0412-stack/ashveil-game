@@ -63,10 +63,12 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
   if (valid.length === 0 || foes.length === 0) return { kind: "move", slot, moveIndex: 0 };
   const ref = (t: BattleCreature): SlotRef => ({ side: t.side, slot: b.sides[t.side].active.indexOf(t) });
   const mega = !!b.canMega(c);
+  // a trainer's ace Terastallizes the first time it attacks
+  const tera = b.canTera(c) && b.teraPlanned(c);
 
   if (tier <= 0) {
     const mi = valid[Math.floor(b.rng.next() * valid.length)];
-    return { kind: "move", slot, moveIndex: mi, target: ref(foes[Math.floor(b.rng.next() * foes.length)]), mega };
+    return { kind: "move", slot, moveIndex: mi, target: ref(foes[Math.floor(b.rng.next() * foes.length)]), mega, tera };
   }
 
   let best = { score: -Infinity, moveIndex: valid[0], target: foes[0] };
@@ -92,7 +94,7 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
   }
   const mv = b.data.getMove(c.ref.moves[best.moveIndex].id);
   const z = tier >= 2 && b.canZ(c, mv) && best.score < best.target.hp * 2;
-  return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z };
+  return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z, tera };
 }
 
 const TARGETED = ["normal", "any", "allAdjacentFoes", "allAdjacent"];

@@ -54,6 +54,8 @@ export interface Creature {
   shiny?: boolean;
   /** Per-move type overrides (move id -> type). */
   moveTypes?: Record<Id, string>;
+  /** The type it becomes when it Terastallizes ("Stellar" allowed). Missing: its species' first type. */
+  teraType?: string;
   /** 0-255. Optional so older saves load; read it through friendshipOf(). */
   friendship?: number;
   /** Original trainer (shown on the summary). Missing means the player's own. */
@@ -145,6 +147,7 @@ export function creatureFromTrainerMon(data: GameData, t: TrainerMon, rng: Rng):
   });
   if (t.moveTypes) c.moveTypes = { ...t.moveTypes };
   if (t.shiny) c.shiny = true;
+  if (t.teraType) c.teraType = t.teraType;
   return c;
 }
 

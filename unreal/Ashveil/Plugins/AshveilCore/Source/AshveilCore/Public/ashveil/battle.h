@@ -22,12 +22,13 @@ struct Action {
   std::optional<SlotRef> target;
   bool mega = false;
   bool z = false;
+  bool tera = false;
   int partyIndex = 0;
   Id itemId;
   /** For a move with a selfSwitch effect: the party index to bring in (-1 = first healthy one). */
   int pivotTo = -1;
-  static Action move(int slot, int moveIndex, std::optional<SlotRef> target = std::nullopt, bool mega = false, bool z = false) {
-    Action a; a.kind = Move; a.slot = slot; a.moveIndex = moveIndex; a.target = target; a.mega = mega; a.z = z; return a;
+  static Action move(int slot, int moveIndex, std::optional<SlotRef> target = std::nullopt, bool mega = false, bool z = false, bool tera = false) {
+    Action a; a.kind = Move; a.slot = slot; a.moveIndex = moveIndex; a.target = target; a.mega = mega; a.z = z; a.tera = tera; return a;
   }
   static Action switchTo(int slot, int partyIndex) { Action a; a.kind = Switch; a.slot = slot; a.partyIndex = partyIndex; return a; }
   static Action useItem(int slot, Id itemId, int partyIndex) { Action a; a.kind = Item; a.slot = slot; a.itemId = std::move(itemId); a.partyIndex = partyIndex; return a; }
@@ -63,6 +64,11 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
+  /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
+  std::optional<std::string> terastallized;
+  /** Stellar: types that have had their one-time boost. */
+  std::set<std::string> stellarBoosted;
+  std::vector<std::string> teraTypes_;  // backing store for types() while Terastallized
   std::optional<std::vector<MoveSlot>> originalMoves;
   std::optional<Id> lastMoveId;
   std::optional<Id> lockedMove;
@@ -113,6 +119,9 @@ class BattleCreature {
   int sleepTurns() const { return ref->sleepTurns.value_or(0); }
   void setSleepTurns(int v) { ref->sleepTurns = v; }
   const std::vector<std::string>& types() const;
+  /** Its types before Terastallizing (still count for STAB afterwards). */
+  const std::vector<std::string>& baseTypes() const;
+  std::string teraType() const;
   std::string name() const;
   const json& hooks() const { return data_->hooksOf(ability); }
   const SpeciesDef& species() const { return data_->getSpecies(formId); }
@@ -138,6 +147,7 @@ struct Side {
   OrderedMap<int> conditions;  // side condition id -> turns left
   bool megaUsed = false;
   bool zUsed = false;
+  bool teraUsed = false;
   int lastFaintTurn = -1;  // turn a creature on this side last fainted (Retaliate)
   const json* trainer = nullptr;
 };
@@ -154,6 +164,10 @@ struct BattleOptions {
   std::optional<Id> startWeather;
   /** Party members that did not battle get half the exp (the later games' Exp. Share). */
   bool expShare = false;
+  /** Which sides may Terastallize this battle. */
+  std::array<bool, 2> teraAllowed{false, false};
+  /** The AI Terastallizes any creature it can (test and conformance runs). */
+  bool aiTerastallizesAll = false;
 };
 
 struct DamageContext {
@@ -306,6 +320,11 @@ class Battle {
   Usable canUseMove(const BattleCreature& c, int i) const;
   std::optional<Id> canMega(const BattleCreature& c) const;
   bool megaEvolve(BattleCreature& c);
+  bool canTera(const BattleCreature& c) const;
+  bool teraPlanned(const BattleCreature& c) const;
+  void terastallize(BattleCreature& c);
+  double stabFor(const BattleCreature& user, const std::string& type) const;
+  MoveDef teraBlastFor(const BattleCreature& user, const MoveDef& move) const;
   bool canZ(const BattleCreature& c, const MoveDef& move) const;
   const MoveDef& fallbackMove() const;
   const MoveDef& moveFor(const BattleCreature& c, const Action& a) const;

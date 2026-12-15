@@ -1,0 +1,48 @@
+{{Infobox_item|title=Magical Seed|image=Magical Seed.png|type=Comsumable held item|effects="A single-use seed that boosts its holder in Magical Fields."|source=Various Locations - Hidden Item|buy=N/A|sell=$1,500}}
+
+The '''Magical Seed''' is a type of consumable held item initially introduced in Pokémon Reborn. It boosts the holder in various ways based on the current [[:Category:Field Effects|Field Effect]].
+
+== Effect ==
+Magical Seeds are consumed and provide specific boosts when the holder enters a Magical Field Effect. The different boosts are:
+
+* [[Dark Crystal Cavern]]: Boosts Special Defense and applies Magic Coat to the user.
+* [[Rainbow Field]]: Boosts Special Attack and applies Healing Wish to the user.
+* [[Crystal Cavern]]: Boosts Special Attack and applies Magic Coat to the user.
+* [[Blessed Field]]: Boosts Special Attack and applies Magic Coat to the user.
+* [[Fairy Tale Field]]: Applies King's Shield to the user.
+* [[Starlight Arena]]: Boosts Special Attack and applies Wish to the user.
+* [[New World]]: Boosts all stats and makes the user recharge.
+* [[Inverse Field]]: Changes the user's type to Normal and gives them Normalize.
+* [[Psychic Terrain]]: Boosts Special Attack and Special Defense and confuses the user.
+* [[Dimensional Field]]: Boosts Defense and sets Trick Room.
+* [[Haunted Field]]: Boosts Defense and Special Defense and burns the user.
+* [[Bewitched Woods]]: Boosts Special Defense and applies Ingrain to the user.
+* [[Deux Finalis (Field)]]: Boosts the Defense, Special Defense and Speed by one stage, but applies Perish Song to them.
+Magical Seeds can be recovered in battle with the move Recycle.
+
+== Acquisition ==
+{| class="article-table"
+!Area
+!Locations
+|-
+|[[Spring of Purification]]
+|North the second bridge from the entrance
+|-
+|[[Mirage Woods]]
+|Hidden Item: Inside the small section that contains the TM for Round
+|-
+|[[Phasial Cave]]
+|Hidden Item: left the first tall rock above the northwest pond
+|-
+|[[Secluded Shore]]
+|Hidden Item: on the small right rock on top of the main platform
+|-
+|[[Isle of Angels]] (Unfrozen)
+|Hidden Item: in the tree left of the main glass-like path
+|-
+|[[Darchlight Village]]
+|Hidden Item: Southeast of the eastern berry patch
+|-
+|[[Grand Dream City]]
+|Hidden Item: by the middle window of the eastern house in the dream district
+|}

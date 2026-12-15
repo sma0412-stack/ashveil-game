@@ -1,0 +1,1176 @@
+{{Quote |quote= ''The Core is pulling you in...''}}
+[[File:battlebgDeepEarth.png|thumb|Default background of the Deep Earth Field.]]
+
+Deep Earth is a [[Field Effect]] present in ''Rejuvenation''. It is classified as a Telluric Field.
+
+==Overview==
+
+The Deep Earth Field is mainly associated with Rejuvenation's second act, as most major battles fought on that field occur from {{Chapter|15}} onwards. It is a field strongly associated with the [[Core]], which several interactions' flavor text mention by name. It is one amongst few Field Effects which do not have built-in methods that let it transition to other fields, making it relatively difficult to get rid of.
+
+While its mechanics and identity are mainly centered around the {{bp|Ground_(Type)|Ground}} type, the {{bp|Psychic_(Type)|Psychic}} and {{bp|Rock_(type)|Rock}} types see smaller boosts. Furthermore, most other types see some of their moves affected favorably: only the Ghost, Poison, Fairy and Flying types are not represented beyond signature moves (Xerneas' Geomancy and Toucannon's Beak Blast). Excluding type-wide boosts, the majority of buffed moves are physical. [[Zygarde]] and [[Regigigas]] in particular are heavily featured in the field's buffs, as all of their signature moves and abilities recieve beneficial changes besides Zygarde's {{bp|Aura_Break_(ability)|Aura Break}}.
+
+Generally, this field's interactions are centered around weight and seemingly counterproductive turn orders. In the former's case, all moves, items and abilities that interact with a Pokémon's weight gain additional effects. In the latter's, several effects allow Pokémon to trade Speed for power, and moves with a negative priority are encouraged. Finally, the presence of permanent {{bp|Gravity_(move)#Effect|Gravity}} not only raises the prevalence of Ground-type Pokémon, but also makes any move with 60% accuracy or above perfectly accurate under normal conditions. Additionally, several inaccurate moves with chances to flinch receive power boosts, and Secret Power becomes capable of causing opponents to flinch. The Deep Earth Field therefore lends itself to strategies centered around using faster Pokémon to cause foes to flinch.
+
+==Appearances==
+===Areas===
+{{Spoilerbox}}
+* [[Between Space and Time]]
+* [[Garufa Sanctuary]]
+* [[Zeight]]
+** More specifically, the versions of Zeight that enforce Deep Earth Field are the one where [[Crescent]] is fought and the one accessed through the Obelisk starting in the [[.Karma Files]].
+{{SpoilerEnd}}
+
+===Notable Battles===
+{{Spoilerbox}}
+===={{Chapter|8}}====
+
+* Behemoth [[Groudon]] ([[Garufa Sanctuary|Cubi Expergis]])
+** Upon having its shield broken, the field transitions to [[Volcanic Field]].
+
+====[[.Karma Files]]====
+
+* Interceptor [[Crescent]] ([[Zeight]])
+* Inevitable Grief gauntlet (Zeight)
+* [[Spacea]] ([[Between Space and Time]])
+* [[Tiempa]] (Between Space and Time)
+
+===={{Chapter|16-1r}}====
+
+* Protector of Aevium [[Anju]] ([[Cyrela's Estate]])
+* Protector of Aevium [[Hazuki]] (Cyrela's Estate)
+* Protector of Aevium [[Nymiera]] (Cyrela's Estate)
+
+====Sidequests====
+* [[ADMIN]] ([[Garufa Sanctuary]], during [[Vivian's Regret]])
+{{SpoilerEnd}}
+
+====[[New Game+]]====
+{{NG+ Spoilerbox}}
+* Sensei [[Vivian|Vivian]] ([[Sacrificial Chamber]])
+* Umbral [[Umbral Bosses|Regirock]] (Sacrificial Chamber)
+{{SpoilerEnd}}
+
+==Transitions==
+===Transition to Deep Earth Field===
+
+* [[Cave Field]] will transform into this field if the {{bp|Gravity}} effect is applied twice.
+** ''"Intense gravity is pulling from deep below..."''
+** ''"The battle was pulled deeper into the earth!"''
+*** The [[Gravity Control]] ability can only contribute one of the two applications necessary to change the field.
+* [[Domain Shift]] can temporarily transform the field into Deep Earth for 5&nbsp;turns, regardless of route.
+
+===Transition away from Deep Earth Field===
+
+Deep Earth Field cannot transition into any other Field Effect through normal means.
+
+==General Effects==
+===Damage Modifiers===
+
+* {{bp|Ground}}-type moves → 1.5x boost against non-Ground-type Pokémon.
+** ''"The earth empowered the attack!"''
+* Ground-type moves are resisted by Ground-type Pokémon.
+* {{bp|Rock}}-type moves → 1.3x boost.
+** ''"The earth empowered the attack!"''
+* {{bp|Psychic}}-type moves → 1.3x boost.
+** ''"The Core's magical forces are immense!"''
+* {{bp|Priority#Move_priority|Negative priority}} moves → 1.3x boost.
+** ''"Slow and heavy!"''
+*** {{bp|Core_Enforcer|Core Enforcer}} is the only move whose priority can be decreased on the Deep Earth Field (see the [[#Moves|Moves]] section for more details).
+* Positive priority moves → 0.7x decrease.
+** ''"The intense pull slowed the attack..."''
+** The following effects can increase the priority of a move:
+*** The {{bp|Gale_Wings|Gale Wings}} ability when the bearer is at maximum HP. If its HP are decreased before it attacks, the move will retain a higher priority but will not recieve a decrease in power.
+*** The {{bp|Prankster}} ability (although this does not apply in this instance, as only damaging moves see a decrease).
+*** The {{bp|Triage}} ability for applicable moves.
+*** {{bp|Grassy_Glide|Grassy Glide}} on the [[Grassy Terrain]] overlay.
+*** The [[Feraligatr Crest]] on the first move after being sent out.
+
+===Others===
+
+* {{bp|Gravity_(move)#Effect|Gravity}} is always active.
+** In Pokémon Rejuvenation, the accuracy multiplier from Gravity is 1.67x instead of the canonical 6840/4096.
+* Weight is doubled.
+** Moves that rely on the weight ratio between two Pokémon see that ratio doubled, see the [[#Moves|Moves]] section for more details.
+
+==Field-Dependant Interactions==
+* The field's natural type is Ground.
+** {{bp|Mimicry}} changes the bearer's type to Ground.
+** {{bp|Camouflage}} changes the user's type to Ground.
+** {{bp|Shelter}} causes the user to take halved damage from Ground-type moves.
+** {{bp|Terrain_Pulse|Terrain Pulse}} becomes a Ground-type move.
+* {{bp|Nature_Power|Nature Power}} becomes Gravity.
+* {{bp|Secret_Power|Secret Power}} has a 30% chance to cause the target to flinch.
+* [[Burmy]] will change its cloak to the Sandy Cloak.
+
+==Specific Effects==
+===Items===
+
+* [[Telluric Seed]] is consumed on entry, raising the holder's Defense by 1 stage and doubling their weight.
+** ''"[Pokémon]'s weight increased!"''
+* {{bp|Float_Stone|Float Stone}} boosts the holder's Speed by 20%.
+* {{bp|Iron_Ball|Iron Ball}} lowers the holder's Speed by 2 stages on entry.
+* {{bp|Magnet}} raises the holder's Special Attack and lowers their Speed by 1 stage on entry.
+** ''"[Pokémon]'s [Item] is affected by the magnetic field!"''
+
+===Abilities===
+{{Fieldability/Header|color1=6FAFE2|color2=D7AC8E}}
+{{Fieldability/Body|change=Buff|Contrary|Contrary|Constant|Bearer|
+* The bearer levitates.||||''Gravity's just a theory, after all...''|}}
+{{Fieldability/Body|change=Buff|rejuv=y|Gravity_Control|Gravity Control|Constant|Bearer|
+* The bearer levitates.|||[[Cave Field]] [1/2]||
+* Despite applying Gravity, Gravity Control does not halve the HP of other Pokémon on entry.
+* Unlike the move Gravity, Gravity Control cannot provide both increments to change Cave Field to Deep Earth Field.
+* As of V14.0.28, Gravity Control is not mentionned in Deep Earth Field's in-game Field Notes.}}
+{{Fieldability/Body|change=Adjust|Heavy_Metal|Heavy Metal|Entry|Bearer|
+* Raises the bearer's Defense and lowers its Speed by 1 stage each.||||''[Pokémon]'s weight makes it harder to be moved!''|}}
+{{Fieldability/Body|change=Buff|Light_Metal|Light Metal|Entry|Bearer|
+* Raises the bearer's Speed by 1 stage.|||||}}
+{{Fieldability/Body|change=Buff|Magnet_Pull|Magnet Pull|Constant|Bearer|
+* The bearer levitates.||||''The strong magnetism causes [Pokémon] to float!''|}}
+{{Fieldability/Body|change=Buff|Oblivious|Oblivious|Constant|Bearer|
+* The bearer levitates.||||''[Pokémon] fails to notice the intense gravity...''|}}
+{{Fieldability/Body|change=Buff|Power_Construct|Power Construct|Activated|Bearer|
+* Raises all of the bearer's stats by 1 stage after it changes forms.||||''The Core's energy empowered [Pokémon]!''|}}
+{{Fieldability/Body|change=Buff|Power_Spot|Power Spot|Constant|Partner|
+* The power of moves used by the allies of the Pokémon with Power Spot is increased by 50%.|The power of moves used by the allies of the Pokémon with Power Spot is increased by 30%.||||}}
+{{Fieldability/Body|change=Buff|Pressure|Pressure|Constant|Bearer|
+* When another Pokémon uses a move targeting a Pokémon that has Pressure, 3 PP are deduced.|When another Pokémon uses a move targeting a Pokémon that has Pressure, 2 PP are deduced.||||}}
+{{Fieldability/Body|change=Adjust|Slow_Start|Slow Start|Entry|Bearer|
+* Raises Attack, Defense and Special Defense by 1 stage. Lowers Speed and Evasion by 6 stages.|Halves Attack, Special Attack and Speed for the first 5 turns the bearer is in battle.|||''Slow but powerful!''|}}
+{{Fieldability/Body|change=Buff|Unaware|Unaware|Constant|Bearer|
+* The bearer levitates.||||''[Pokémon] fails to notice the intense gravity...''|}}
+{{Fieldability/Footer|color=D7AC8E}}
+
+
+===Moves===
+
+{{Fieldmoves/Header
+|color1    =6FAFE2
+|color2    =D7AC8E
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Ancient Power
+|type      =Rock
+|type2     =
+|cat       =Special
+|tpwr      =117
+|pwr       =60
+|mult      =1.95
+|acc       =100
+|pp        =5
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of ages gone by...'' (Move-specific message)
+* ''The earth empowered the attack!'' (General message for Rock-type moves)
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Autotomize
+|type      =Steel
+|type2     =
+|cat       =Status
+|pp        =15
+|other     =
+* Raises the user's Speed by 3 stages.
+|origin    =
+* Raises the user's Speed by 2 stages.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Body Press
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =120
+|pwr       =80
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Body Slam
+|type      =Normal
+|type2     =
+|cat       =Physical
+|tpwr      =127.5
+|pwr       =85
+|mult      =1.5
+|acc       =100
+|pp        =15
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!'
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Bounce
+|type      =Flying
+|type2     =
+|cat       =Physical
+|tpwr      =0
+|pwr       =85
+|mult      =0
+|acc       =85
+|pp        =5
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* If the field changes to Deep Earth Field during the move's charging turn, the move is cancelled immediately.
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Circle Throw
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =117
+|pwr       =60
+|mult      =1.95
+|acc       =90
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!'' (Move-specific message)
+* ''Slow and heavy!'' (General message for negative priority moves)
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Core Enforcer
+|type      =Dragon
+|type2     =
+|cat       =Special
+|tpwr      =200
+|pwr       =100
+|mult      =2
+|acc       =100
+|pp        =10
+|other     =
+* The move has a priority of -1.
+|origin    =
+* The move has a priority of +0.
+|transto   =
+* ''The power of the Core obliterates all!'' (Move-specific message)
+* ''Slow and heavy!'' (General message for negative priority moves)
+|transaway =
+|flavor    =
+|notes     =
+* If the field changes to Deep Earth Field after Core Enforcer is selected but before it is used, it will keep its regular priority and still recieve a power boost.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Crabhammer
+|type      =Water
+|type2     =
+|cat       =Physical
+|tpwr      =150
+|pwr       =100
+|mult      =1.5
+|acc       =95
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''[Pokémon] threw their whole weight into it!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Crush Grip
+|type      =Normal
+|type2     =
+|cat       =Physical
+|tpwr      =240
+|pwr       =
+|mult      =2
+|acc       =100
+|pp        =5
+|other     =
+* The move's base power is always maximal, regardless of the target's HP.
+|origin    =
+The move's base power is 120 times the HP percentage of the target.
+|transto   =
+|transaway =
+|flavor    =
+* ''CRUSHED!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Dragon Rush
+|type      =Dragon
+|type2     =
+|cat       =Physical
+|tpwr      =150
+|pwr       =100
+|mult      =1.5
+|acc       =75
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Eerie Impulse
+|type      =Electric
+|type2     =
+|cat       =Status
+|acc       =100
+|pp        =15
+|other     =
+* Lowers the target's Special Attack by 3 stages.
+|origin    =
+* Lowers the target's Special Attack by 2 stages.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Fling
+|type      =Dark
+|type2     =
+|cat       =Physical
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+* Fling's power varies from 0 to 130 depending on the item, making the total power around 0-195.
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Fly
+|type      =Flying
+|type2     =
+|cat       =Physical
+|tpwr      =0
+|pwr       =90
+|mult      =0
+|acc       =95
+|pp        =15
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* If the field changes to Deep Earth Field during the move's charging turn, the move is cancelled immediately.
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Flying Press
+|type      =Fighting
+|type2     =Flying
+|cat       =Physical
+|tpwr      =0
+|pwr       =100
+|mult      =0
+|acc       =95
+|pp        =10
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Geomancy
+|type      =Fairy
+|type2     =
+|cat       =Status
+|pp        =10
+|other     =
+* Skips the charging turn.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* If the user is holding a Power Herb, it will be not be consumed.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Grass Knot
+|type      =Grass
+|type2     =
+|cat       =Special
+|mult      =1.5
+|acc       =100
+|pp        =20
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Enjoy the trip!''
+|notes     =
+* Grass Knot's power varies from 20 to 120 depending on the target's weight, making the total power around 30-180.
+* For more information on the power depending on weight, please refer to the [[#Grass Knot / Low Kick / Topsy Turvy table|table below]].
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Grav Apple
+|type      =Grass
+|type2     =
+|cat       =Physical
+|tpwr      =202.5
+|pwr       =90
+|mult      =2.25
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+* Gravity is accounted for in the multiplier
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Gravity
+|type      =Psychic
+|type2     =
+|cat       =Physical
+|pp        =5
+|other     =
+* Is a physical spread move that affects all adjacent opponents.
+* Deals damage equal to 50% of the targets' current HP, rounded down.
+|origin    =
+* Applies Gravity.
+|transto   =
+|transaway =[[Cave Field]] [1/2]
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Gyro Ball
+|type      =Steel
+|type2     =
+|cat       =Physical
+|tpwr      =150
+|acc       =100
+|pp        =5
+|other     =
+* Base power is 150 regardless of Speed.
+|origin    =
+* Inflicts more damage the slower the user is compared to the target, with a maximum base power of 150.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Hammer Arm
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =150
+|pwr       =100
+|mult      =1.5
+|acc       =90
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''[Pokémon] threw their whole weight into it!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Hard Press
+|type      =Steel
+|type2     =
+|cat       =Physical
+|tpwr      =100
+|acc       =100
+|pp        =10
+|other     =
+* The move's base power is 100, regardless of the target's HP.
+|origin    =
+* The move's base power is 100 times the HP percentage of the target.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Heat Crash
+|type      =Fire
+|type2     =
+|cat       =Physical
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+* The user's weight is effectively doubled during the calculation of the weight ratio, making it easier to obtain a higher base power.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+* Heat Crash's power varies from 40 to 120, making the total power around 60 to 180.
+* For more information on the power depending on weight, please refer to the [[#Heat Crash / Heavy Slam table|table below]].
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Heavy Slam
+|type      =Steel
+|type2     =
+|cat       =Physical
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+* The user's weight is effectively doubled during the calculation of the weight ratio, making it easier to obtain a higher base power.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+* Heavy Slam's power varies from 40 to 120, making the total power around 60 to 180.
+* For more information on the power depending on weight, please refer to the [[#Heat Crash / Heavy Slam table|table below]].
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =High Jump Kick
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =0
+|pwr       =130
+|mult      =0
+|acc       =90
+|pp        =10
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Ice Hammer
+|type      =Ice
+|type2     =
+|cat       =Physical
+|tpwr      =150
+|pwr       =100
+|mult      =1.5
+|acc       =90
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''[Pokémon] threw their whole weight into it!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Icicle Crash
+|type      =Ice
+|type2     =
+|cat       =Physical
+|tpwr      =127.5
+|pwr       =85
+|mult      =1.5
+|acc       =90
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Jump Kick
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =0
+|pwr       =100
+|mult      =0
+|acc       =95
+|pp        =10
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Land's Wrath
+|type      =Ground
+|type2     =
+|cat       =Physical
+|tpwr      =<u>270</u>
+|pwr       =90
+|mult      =<u>3</u>
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of the earth is utterly overwhelming!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Ground-type moves)
+|notes     =
+* Against Ground-type Pokémon, the multiplier is 2x for a total power of 180.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Low Kick
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|mult      =1.5
+|acc       =100
+|pp        =20
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Enjoy the trip!''
+|notes     =
+* Low Kick's power varies from 20 to 120 depending on the target's weight, making the total power around 30-180.
+* For more information on the power depending on weight, please refer to the [[#Grass Knot / Low Kick / Topsy Turvy table|table below]].
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Magnet Bomb
+|type      =Steel
+|type2     =
+|cat       =Physical
+|tpwr      =120
+|pwr       =60
+|mult      =2
+|pp        =20
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The magnetic field is strengthened!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Magnet Ris
+|type      =Electric
+|type2     =
+|cat       =Status
+|pp        =10
+|other     =
+* Raises the user's Speed by 2 stages.
+|origin    =
+* Causes the user to levitate.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* ''[Pokémon] uses electromagnetism to move faster!''
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Magnetic Flux
+|type      =Electric
+|type2     =
+|cat       =Status
+|pp        =20
+|other     =
+* Raises the Defense and Special Defense of allied Pokémon (including the user) with the Ability Plus or Minus by 2 stage each.
+|origin    =
+* Raises the Defense and Special Defense of allied Pokémon (including the user) with the Ability Plus or Minus by 1 stage each.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Precipice Blades
+|type      =Ground
+|type2     =
+|cat       =Physical
+|tpwr      =<u>360</u>
+|pwr       =120
+|mult      =<u>3</u>
+|acc       =85
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of the earth is utterly overwhelming!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Ground-type moves)
+|notes     =
+* Against Ground-type Pokémon, the multiplier is 2x for a total power of 240.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Psywave
+|type      =Psychic
+|type2     =
+|cat       =Special
+|acc       =100
+|pp        =15
+|other     =
+* Inflicts a random amount of damage, varying between 1x and 2x the user's level.
+|origin    =
+* Inflicts a random amount of damage, varying between 0.5x and 1.5x the user's level.
+|transto   =
+|transaway =
+|flavor    =
+* ''The Core's magical forces are immense!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Rototiller
+|type      =Ground
+|type2     =
+|cat       =Status
+|pp        =10
+|other     =
+* Raises the Attack and Special Attack of all grounded Grass-type Pokémon on the field by 2 stages, except those that are in the semi-invulnerable turn of a move.
+|origin    =
+* Raises the Attack and Special Attack of all grounded Grass-type Pokémon on the field by 1 stage, except those that are in the semi-invulnerable turn of a move.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Seismic Toss
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|acc       =100
+|pp        =20
+|other     =
+* Inflicts damage equal to 1.5x the user's level.
+|origin    =
+* Inflicts damage equal to the user's level.
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Sky Drop
+|type      =Flying
+|type2     =
+|cat       =Physical
+|tpwr      =0
+|pwr       =60
+|mult      =0
+|acc       =100
+|pp        =10
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* If the field changes to Deep Earth Field during the move's charging turn, the move is cancelled immediately.
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Smack Down
+|type      =Rock
+|type2     =
+|cat       =Physical
+|tpwr      =130
+|pwr       =50
+|mult      =2.6
+|acc       =100
+|pp        =15
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Rock-type moves)
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Spacial Rend
+|type      =Dragon
+|type2     =
+|cat       =Special
+|tpwr      =150
+|pwr       =100
+|mult      =1.5
+|acc       =95
+|pp        =5
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The intense gravity is ruptured!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Splash
+|type      =Normal
+|type2     =
+|cat       =Status
+|pp        =40
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Steamroller
+|type      =Bug
+|type2     =
+|cat       =Physical
+|tpwr      =97.5
+|pwr       =65
+|mult      =1.5
+|acc       =100
+|pp        =20
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Stomp
+|type      =Normal
+|type2     =
+|cat       =Physical
+|tpwr      =97.5
+|pwr       =65
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The attack came crashing down!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Storm Throw
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =90
+|pwr       =60
+|mult      =1.5
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Submission
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =120
+|pwr       =80
+|mult      =1.5
+|acc       =80
+|pp        =20
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!''
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Tectonic Rage
+|type      =Ground
+|type2     =
+|mult      =<u>3</u>
+|pp        =1
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of the earth is utterly overwhelming!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Ground-type moves)
+|notes     =
+* Against Ground-type Pokémon, the multiplier is 2x.
+* Z-Moves have between 100 and 200 power, making the total power around 300-600, or 200-400 against Ground-type Pokémon.
+}}
+{{Fieldmoves/Body
+|change    =Nerf
+|move      =Telekinesis
+|type      =Psychic
+|type2     =
+|cat       =Status
+|pp        =15
+|other     =
+* Move fails and cannot be selected.
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* This effect is due to Gravity being applied and is not exclusive to the Deep Earth Field.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Thousand Arrows
+|type      =Ground
+|type2     =
+|cat       =Physical
+|tpwr      =<u>270</u>
+|pwr       =90
+|mult      =<u>3</u>
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of the earth is utterly overwhelming!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Ground-type moves)
+|notes     =
+* Against Ground-type Pokémon, the multiplier is 2x for a total power of 180.
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Thousand Waves
+|type      =Ground
+|type2     =
+|cat       =Physical
+|tpwr      =<u>270</u>
+|pwr       =90
+|mult      =<u>3</u>
+|acc       =100
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''The power of the earth is utterly overwhelming!'' (Move-specic message)
+* ''The earth empowered the attack!'' (General message for Ground-type moves)
+|notes     =
+* Against Ground-type Pokémon, the multiplier is 2x for a total power of 180.}
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Topsy-Turvy
+|type      =Ground
+|type2     =
+|cat       =Physical
+|mult      =<u>1.5</u>
+|pp        =20
+|other     =
+* Becomes a physical Ground-type spread move affecting all Pokémon adjacent to the user.
+* Reverses all stat stages on all targets affected by the move.
+|origin    =
+* Reverses all stat modifiers on the target.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* Topsy Turvy's power varies from 20 to 120 depending on the target's weight, making the total power around 30-180.
+* Against Ground-type Pokémon, does not gain a modifier.
+* For more information on the power depending on weight, please refer to the [[#Grass Knot / Low Kick / Topsy Turvy table|table below]].
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Vital Throw
+|type      =Fighting
+|type2     =
+|cat       =Physical
+|tpwr      =136.5
+|pwr       =70
+|mult      =1.95
+|pp        =10
+|other     =
+|origin    =
+|transto   =
+|transaway =
+|flavor    =
+* ''Slammed into the ground!'' (Move-specific message)
+* ''Slow and heavy!'' (General message for negative priority moves)
+|notes     =
+}}
+{{Fieldmoves/Body
+|change    =Buff
+|move      =Wring Out
+|type      =Normal
+|type2     =
+|cat       =Physical
+|tpwr      =120
+|acc       =100
+|pp        =5
+|other     =
+* The move's base power is 120, regardless of the target's HP.
+|origin    =
+* The move's base power is 120 times the HP percentage of the target.
+|transto   =
+|transaway =
+|flavor    =
+|notes     =
+* As of V14.0.28, Wring Out is not mentionned in Deep Earth Field's in-game Field Notes.
+}}
+{{Fieldmoves/Footer
+|color2    =D7AC8E
+}}
+
+====Heat Crash / Heavy Slam====
+This table describes the total power for Heat Crash and Heavy Slam depending on the relative weight of the user and target.
+* Please note that weights can be affected through moves and items, and as such this table is only to be used under standard conditions.
+
+{| class="wikitable"
+! Target's relative weight !! Total Power
+|-
+| More than 100% || 60
+|-
+| 66.68% - 100% || 90
+|-
+| 50.01% - 66.67% || 120
+|-
+| 40.01% - 50% || 150
+|-
+| 40% or less || 180
+|}
+
+====Grass Knot / Low Kick / Topsy Turvy====
+This table describes the total power for Grass Knot, Low Kick and Topsy Torvy depending on the target's weight, taking into account a doubled weight.
+* Please note that weights can be affected through moves and items, and as such this table is only to be used under standard conditions.
+* The game uses the metric system during weight calculation; as such, the US customary values are purely indicative.
+* While this place applies to Topsy-Turvy, against Ground-type Pokémon all values must be divided by 3/2 (1.5).
+
+{| class="wikitable"
+! Target's weight (metric) !! Target's weight (US customary) !! Total Power
+|-
+| 0.1 kg - 4.9 kg || 0.1 lbs. - 10.9 lbs. || 30
+|-
+| 5.0 kg - 12.4 kg || 11.0 lbs. - 27.3 lbs. || 60
+|-
+| 12.5 kg - 24.9 kg ||  27.6 lbs. - 54.9 lbs. || 90
+|-
+| 25.0 kg - 49.9 kg || 55.1 lbs. - 110.0 lbs. || 120
+|-
+| 50.0 kg - 99.9 kg || 110.2 lbs. - 220.2 lbs. || 150
+|-
+| 100.0 kg or more || 220.5 lbs. or more || 180
+|}
+
+==Gallery==
+
+{{Spoilerbox}}
+{{Gallery|size=200|
+battlebgDeepEarth.png{{!}}Default background used by the Deep Earth Field.
+battlebgZeight.png{{!}}Background used during Crescent's boss battle.
+battlebgZeight3.png{{!}}Background used during the Inevitable Grief gauntlet.
+battlebgZeight4.png{{!}}Background used during the battle against Spacea and Tiempa.
+}}
+{{SpoilerEnd}}
+
+{{Field Effects Nav}}
+[[Category:Field Effects]]

@@ -15851,6 +15851,27 @@
     "description": "Immediately ends wild battles.  No effect otherwise."
   },
   {
+    "id": "tera-blast",
+    "name": "Tera Blast",
+    "type": "Normal",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "If the user has Terastallized, it takes the user's Tera type, and becomes physical when the user's Attack is higher than its Sp. Atk.",
+    "teraBlast": true
+  },
+  {
     "id": "tera-starstorm",
     "name": "Tera Starstorm",
     "type": "Normal",

@@ -34,6 +34,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     foeTrainer: sc.trainer ? data.getTrainer(sc.trainer) : undefined,
     foeBosses: sc.foeBosses?.map((id) => (id ? data.getBoss(id) : null)),
     startTerrain: sc.startTerrain, startWeather: sc.startWeather,
+    teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll,
   };
   const b = new Battle(data, p0, p1, opts);
   b.start();
@@ -62,6 +63,8 @@ interface BattleCase {
   foeBosses?: (string | null)[];
   startTerrain?: string;
   startWeather?: string;
+  teraAllowed?: [boolean, boolean];
+  aiTerastallizesAll?: boolean;
   tier0: number;
   tier1: number;
   script?: { turn: number; action: Action }[];
@@ -124,7 +127,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch"]);
   featurePool = [...data.moves.values()].filter((m) => m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
-    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.breaksProtect || m.hitsAirborne
+    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)))).map((m) => m.id);
   protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
   breakPool = [...data.moves.values()].filter((m) => m.breaksProtect).map((m) => m.id);
@@ -172,6 +175,13 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     if (maybe(0.3) && terrains.length) sc.startTerrain = pick(terrains);
     if (maybe(0.2) && weathers.length) sc.startWeather = pick(weathers);
     if (maybe(0.3)) sc.levelCap = int(10, 100);
+    // Terastallization: some battles let one or both sides do it, with random Tera types (Stellar included)
+    if (maybe(0.3)) {
+      sc.teraAllowed = [maybe(0.7), maybe(0.7)];
+      sc.aiTerastallizesAll = maybe(0.8);
+      const teraTypes = [...Object.keys(data.typechart.chart), "Stellar"];
+      for (const c of [...p0, ...p1]) if (maybe(0.6)) c.teraType = pick(teraTypes);
+    }
     if (sc.wild && maybe(0.6)) {
       sc.script = [];
       for (let t = 1; t <= 6; t++) {

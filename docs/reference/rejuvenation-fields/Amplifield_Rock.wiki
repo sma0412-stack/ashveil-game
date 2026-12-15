@@ -1,0 +1,9 @@
+{{Infobox_item|title=Amplifield Rock|image=Amplifield Rock.png|type=Weather Rock|effects="A Pokémon held item that extends the duration of the area-altering moves used by the holder."|buy=N/A|sell=1500|source=Mining Rocks}}
+
+The '''Amplifield Rock''' is a weather rock item unique to Pokémon Rejuvenation.
+
+==Effect ==
+If held by a Pokémon, this item extends the number of turns certain terrains and fields stay for. It affects Misty Terrain, Grassy Terrain, Electric Terrain, Psychic Terrain, [[Glitch Field]] when activated by Conversion or Conversion 2, Magic Room, Gravity, Trick Room, Wonder Room, [[Inverse Field]] when created by Topsy-Turvy, Steel Roller's effect of destroying fields, and the field made by combining two of the pledge moves (Grass/Fire/Water).
+
+== Acquisition ==
+This item can be mined from [[Mining Rock]]s or found being held by [[Lapras|Aevian Lapras]].

@@ -199,6 +199,9 @@ export interface MoveDef {
   crashOnMiss?: number;
   /** Ignores the target's Defense / Sp. Def and evasion stages (Sacred Sword, Darkest Lariat). */
   ignoresTargetBoosts?: boolean;
+  /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
+   * and as Stellar has 100 power and lowers the user's Attack and Sp. Atk by 1 (Tera Blast). */
+  teraBlast?: boolean;
   /** Ignores the target's ability for this move only, as Mold Breaker does (Sunsteel Strike). */
   ignoresAbility?: boolean;
   /** A second type whose effectiveness multiplies the move's own (Flying Press). Immunities come from the main type only. */
@@ -545,6 +548,8 @@ export interface ItemDef {
   category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
   /** Outside battle: the holder's stats change as if it had this nature; its own nature stays (mints). */
   mint?: { nature: Id };
+  /** A key item: while it is in the bag the player may Terastallize once per battle. */
+  enablesTera?: boolean;
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
   levelUp?: number;
   /** `revive`: only works on a fainted creature, bringing it back with `percent` of its max HP. */
@@ -850,6 +855,10 @@ export interface TrainerMon {
   /** Per-move type for this creature (move id -> type), e.g. a move whose type varies by user. */
   moveTypes?: Record<Id, string>;
   shiny?: boolean;
+  /** Its Tera type (default: its species' first type). */
+  teraType?: string;
+  /** The trainer Terastallizes this creature the first time it attacks (the trainer side must be allowed to). */
+  terastallize?: boolean;
   /** Makes this creature a boss: a bosses.json id or an inline definition. */
   boss?: Id | BossDef;
 }

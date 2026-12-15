@@ -73,7 +73,7 @@ type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" 
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
-  mega: boolean; z: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
+  mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
   levelsBefore: Map<string, number>;
   /** The full-screen party view while choosing who to switch in, or what to use an item on. */
   overlay?: Screen; overlayPhase?: BattlePhase;
@@ -613,18 +613,21 @@ function openBag() {
 }
 
 // ------------------------------------------------------------------ battles
+/** The player can Terastallize while a key item that allows it (the Tera Orb) is in the bag. */
+const playerCanTera = () => Object.keys(state.d.bag).some((id) => state.d.bag[id] > 0 && data.items.get(id)?.enablesTera);
 function startWildBattle(wild: Creature) {
-  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain }), true, undefined, () => {});
+  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, teraAllowed: [playerCanTera(), false] }), true, undefined, () => {});
 }
 function startWildBoss(def: BossDef, onEnd: (won: boolean) => void) {
   if (!def.mon) { say(`Boss ${def.id} has no creature defined.`); return; }
   const foe = creatureFromTrainerMon(data, def.mon, rng);
-  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain });
+  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, teraAllowed: [playerCanTera(), false] });
   beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
 }
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
   const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
-  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain }), false, t, onEnd);
+  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain,
+    teraAllowed: [playerCanTera(), t.party.some((p) => p.terastallize)] }), false, t, onEnd);
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
@@ -634,7 +637,7 @@ function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, 
   if (trainer) b.msg(`${tName} wants to battle!`);
   else if (intro) b.msg(intro);
   b.start();
-  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, replaceSlots: [],
+  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, tera: false, replaceSlots: [],
     levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])) };
   pumpLog(mode);
 }
@@ -672,7 +675,7 @@ function nextSlot(m: BattleMode) {
     pumpLog(m);
     return;
   }
-  m.phase = "command"; m.cursor = memOf(act[m.slot]!).cmd; m.mega = false; m.z = false;
+  m.phase = "command"; m.cursor = memOf(act[m.slot]!).cmd; m.mega = false; m.z = false; m.tera = false;
 }
 function finishBattle(m: BattleMode) {
   const b = m.b;
@@ -827,13 +830,14 @@ function battleInput(m: BattleMode, k: string) {
       m.cursor = moveCursor(k, c.ref.moves.length, m.cursor, 2);
       if (k === "m" && b.canMega(c)) m.mega = !m.mega;
       if (k === "c") m.z = !m.z;
+      if (k === "t" && b.canTera(c)) m.tera = !m.tera;
       if (isBack(k)) { m.phase = "command"; m.cursor = 0; return; }
       if (!isOk(k)) return;
       const chk = b.canUseMove(c, m.cursor);
       if (!chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
       const mv = data.getMove(c.ref.moves[m.cursor].id);
       if (b.format === "doubles" && mv.target === "normal") { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
-      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv) });
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv), tera: m.tera && b.canTera(c) });
       break;
     }
     case "target": {
@@ -842,7 +846,7 @@ function battleInput(m: BattleMode, k: string) {
       if (isBack(k)) { m.phase = "moves"; m.cursor = m.pendingMove ?? 0; return; }
       if (!isOk(k) || !opts.length) return;
       const c = cur(m), mv = data.getMove(c.ref.moves[m.pendingMove!].id);
-      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, mv) });
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, mv), tera: m.tera && b.canTera(c) });
       break;
     }
     case "bag": {
@@ -1082,7 +1086,8 @@ function moveRows(m: BattleMode) {
 }
 const canCrystal = (m: BattleMode) => { const c = cur(m); return !!c.item && !!data.items.get(c.item)?.zCrystal && !m.b.sides[0].zUsed; };
 function moveFlags(m: BattleMode) {
-  return [m.b.canMega(cur(m)) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
+  return [m.b.canMega(cur(m)) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : "",
+    m.b.canTera(cur(m)) ? `[T] Tera (${cur(m).teraType}) ${m.tera ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
 }
 /** What the top screen's message box says while the touch screen holds the choices. */
 function battlePrompt(m: BattleMode): string {
@@ -1302,6 +1307,7 @@ function drawBottomBattle(m: BattleMode) {
       back(16, 230, 140, 76);
       const c = cur(m);
       if (m.b.canMega(c)) button(166, 230, 144, 76, { label: m.mega ? "Mega: ON" : "Mega: off", color: m.mega ? "#c84a9a" : "#5a4a6a", onClick: () => battleKey(m, "m") });
+      if (m.b.canTera(c) && !m.b.canMega(c)) button(166, 230, 144, 76, { label: m.tera ? `Tera: ON` : `Tera ${c.teraType}`, color: m.tera ? "#3ab0c8" : "#5a4a6a", onClick: () => battleKey(m, "t") });
       if (canCrystal(m)) button(320, 230, 144, 76, { label: m.z ? "Crystal: ON" : "Crystal: off", color: m.z ? "#c8a03a" : "#5a4a6a", onClick: () => battleKey(m, "c") });
       break;
     }

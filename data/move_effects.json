@@ -212,5 +212,6 @@
   "sunsteel-strike": { "ignoresAbility": true },
   "moongeist-beam": { "ignoresAbility": true },
   "photon-geyser": { "ignoresAbility": true },
-  "flying-press": { "extraType": "Flying" }
+  "flying-press": { "extraType": "Flying" },
+  "tera-blast": { "teraBlast": true }
 }

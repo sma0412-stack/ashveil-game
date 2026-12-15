@@ -1602,5 +1602,12 @@
     "mint": {
       "nature": "serious"
     }
+  },
+  {
+    "id": "tera-orb",
+    "name": "Tera Orb",
+    "category": "key",
+    "enablesTera": true,
+    "description": "Lets one of your creatures Terastallize once in each battle."
   }
 ]

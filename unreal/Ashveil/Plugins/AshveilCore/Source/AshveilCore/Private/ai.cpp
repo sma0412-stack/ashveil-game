@@ -152,11 +152,13 @@ Action chooseFor(Battle& b, BattleCreature& c, int slot, int tier, std::set<int>
     return SlotRef{t->side, static_cast<int>(std::find(act.begin(), act.end(), t) - act.begin())};
   };
   bool mega = b.canMega(c).has_value();
+  // a trainer's ace Terastallizes the first time it attacks
+  bool tera = b.canTera(c) && b.teraPlanned(c);
 
   if (tier <= 0) {
     int mi = valid[static_cast<size_t>(jsFloor(b.rng.next() * static_cast<double>(valid.size())))];
     BattleCreature* t = foes[static_cast<size_t>(jsFloor(b.rng.next() * static_cast<double>(foes.size())))];
-    return Action::move(slot, mi, ref(t), mega);
+    return Action::move(slot, mi, ref(t), mega, false, tera);
   }
 
   double bestScore = -std::numeric_limits<double>::infinity();
@@ -187,7 +189,7 @@ Action chooseFor(Battle& b, BattleCreature& c, int slot, int tier, std::set<int>
   }
   const MoveDef& mv = b.data.getMove(c.ref->moves[bestMove].id);
   bool z = tier >= 2 && b.canZ(c, mv) && bestScore < bestTarget->hp() * 2;
-  return Action::move(slot, bestMove, ref(bestTarget), tier >= 1 && mega, z);
+  return Action::move(slot, bestMove, ref(bestTarget), tier >= 1 && mega, z, tera);
 }
 
 }  // namespace

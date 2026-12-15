@@ -64,7 +64,9 @@ BattleCreature::BattleCreature(const GameData& d, Creature* r, int s, int pi)
 
 void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, std::min(static_cast<double>(stats[HP]), jsFloor(v)))); }
 
-const std::vector<std::string>& BattleCreature::types() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
+const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
+const std::vector<std::string>& BattleCreature::types() const { return terastallized && *terastallized != "Stellar" ? teraTypes_ : baseTypes(); }
+std::string BattleCreature::teraType() const { return ref->teraType ? *ref->teraType : data_->getSpecies(ref->speciesId).types[0]; }
 
 std::string BattleCreature::name() const { return (side == 1 ? "Foe " : "") + displayName(*data_, *ref); }
 
@@ -236,6 +238,8 @@ bool Battle::trickRoom() const {
 }
 
 double Battle::effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user, const MoveDef* move) const {
+  // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
+  if (moveType == "Stellar") return target.terastallized ? 2 : 1;
   const bool hitsAir = move && move->hitsAirborne;
   const json* row = get(get(data.typechart, "chart"), moveType);
   // an item that makes the holder airborne gives the same immunity airborne types have
@@ -296,6 +300,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     n = std::min(n, static_cast<int>(num(get(pfa, "max"), 0)));
     if (n > 0) power = std::max(1.0, modify(power, 1 + num(get(pfa, "step"), 0) * n));
   }
+  // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
+  if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
+      && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
@@ -310,10 +317,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (ctx.crit) dmg = jsTrunc(dmg * 1.5);
   dmg = jsTrunc((dmg * (85 + ctx.roll)) / 100);
 
-  if (user.hasType(ctx.moveType)) {
-    double singlesStab = num(get(get(user.hooks(), "onModifyDamage"), "singlesStabMultiplier"), 0);
-    const json* stabM = get(user.hooks(), "stabMultiplier");
-    dmg = modify(dmg, stabM && !stabM->is_null() ? num(stabM, 1.5) : format == "singles" && singlesStab != 0 ? singlesStab : 1.5);
+  {
+    double stab = stabFor(user, ctx.moveType);
+    if (stab != 1) dmg = modify(dmg, stab);
   }
   dmg = eff >= 1 ? dmg * eff : jsTrunc(dmg * eff);
   if (phys && user.hasStatus("brn") && !move.hasFlag("ignoresBurn") && !truthy(get(user.hooks(), "ignoreBurnDrop"))) dmg = modify(dmg, 0.5);
@@ -347,9 +353,28 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   return {std::max(1.0, dmg), eff};
 }
 
+double Battle::stabFor(const BattleCreature& user, const std::string& type) const {
+  if (type == "???") return 1;
+  const bool has = user.hasType(type), orig = contains(user.baseTypes(), type);
+  const bool isStab = has || orig;
+  double singlesStab = num(get(get(user.hooks(), "onModifyDamage"), "singlesStabMultiplier"), 0);
+  double base = format == "singles" && singlesStab != 0 ? singlesStab : 1.5;
+  double stab = isStab ? base : 1;
+  if (user.terastallized && *user.terastallized == "Stellar") {
+    if (!user.stellarBoosted.count(type)) stab = isStab ? 2 : 4915.0 / 4096;
+    return stab;
+  }
+  if (user.terastallized && *user.terastallized == type && orig) stab = 2;
+  const json* stabM = get(user.hooks(), "stabMultiplier");
+  double sm = stabM && !stabM->is_null() ? num(stabM, 0) : 0;
+  if (sm != 0 && has) stab = stab == 2 ? 2.25 : sm;
+  return stab;
+}
+
 ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& move) const {
   std::string type = move.type;
   if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
+  if (move.teraBlast && user.terastallized) type = *user.terastallized;
   double powerMult = 1;
   bool ignoreTypeChart = false;
   if (const json* tf = move.typeByField.is_object() ? &move.typeByField : nullptr) {
@@ -741,6 +766,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
 
 void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
+  c.terastallized.reset();
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
   for (auto* o : allActive()) if (o != &c) if (const json* af = get(o->hooks(), "onAnyFaint")) boost(*o, *get(af, "stats"));
@@ -1049,6 +1075,39 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   return {true, ""};
 }
 
+bool Battle::canTera(const BattleCreature& c) const {
+  if (c.terastallized || c.fainted() || !opts.teraAllowed[static_cast<size_t>(c.side)] || sides[c.side].teraUsed) return false;
+  const json* it = c.item ? data.items.find(*c.item) : nullptr;
+  return !truthy(get(it, "zCrystal")) && !canMega(c);
+}
+
+bool Battle::teraPlanned(const BattleCreature& c) const {
+  if (opts.aiTerastallizesAll) return true;
+  const json* tr = sides[c.side].trainer;
+  const json* party = get(tr, "party");
+  if (!party || !party->is_array() || c.partyIndex < 0 || c.partyIndex >= static_cast<int>(party->size())) return false;
+  return truthy(get(&(*party)[static_cast<size_t>(c.partyIndex)], "terastallize"));
+}
+
+void Battle::terastallize(BattleCreature& c) {
+  if (!canTera(c)) return;
+  c.terastallized = c.teraType();
+  c.teraTypes_ = {*c.terastallized};
+  ownSide(c).teraUsed = true;
+  msg(c.name() + " Terastallized into the " + *c.terastallized + " type!");
+}
+
+MoveDef Battle::teraBlastFor(const BattleCreature& user, const MoveDef& move) const {
+  auto raw = [&](int k, int b) { return jsFloor(user.stats[k] * stageMult(user.boosts[b])); };
+  MoveDef out = move;
+  if (raw(ATK, B_ATK) > raw(SPA, B_SPA)) out.category = "physical";
+  if (user.terastallized && *user.terastallized == "Stellar") {
+    out.power = 100;
+    out.onHitEffects.push_back(json{{"type", "stat"}, {"target", "self"}, {"stats", {{"atk", -1}, {"spa", -1}}}});
+  }
+  return out;
+}
+
 std::optional<Id> Battle::canMega(const BattleCreature& c) const {
   if (c.megaEvolved || sides[c.side].megaUsed || !c.item) return std::nullopt;
   const json* ms = get(data.items.find(*c.item), "megaStone");
@@ -1105,6 +1164,13 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       if (a.slot < 0 || a.slot >= static_cast<int>(sides[sid].active.size())) continue;
       BattleCreature* c = sides[sid].active[a.slot];
       if (a.kind == Action::Move && a.mega && c && !c->fainted()) megaEvolve(*c);
+    }
+  // then Terastallization, still before anyone moves
+  for (int sid = 0; sid < 2; ++sid)
+    for (const auto& a : *all[sid]) {
+      if (a.slot < 0 || a.slot >= static_cast<int>(sides[sid].active.size())) continue;
+      BattleCreature* c = sides[sid].active[a.slot];
+      if (a.kind == Action::Move && a.tera && c && !c->fainted()) terastallize(*c);
     }
   for (int sid = 0; sid < 2; ++sid)
     for (const auto& a : *all[sid]) {
@@ -1284,7 +1350,11 @@ void Battle::faintSelf(BattleCreature& c) {
 
 void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   selfSwitch.reset();
-  const MoveDef& move = moveFor(user, a);
+  const MoveDef& baseMove = moveFor(user, a);
+  // Tera Blast as a Terastallized user fires it (the reference swaps it in just before use; nothing in between reads the difference)
+  std::optional<MoveDef> teraCopy;
+  if (baseMove.teraBlast && user.terastallized) teraCopy = teraBlastFor(user, baseMove);
+  const MoveDef& move = teraCopy ? *teraCopy : baseMove;
   bool guards = false;
   for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) guards = true;
   if (!guards) user.protectStreak = 0;
@@ -1357,7 +1427,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
 
   ResolvedType rt = resolveMoveType(user, move);
   const std::string type = rt.type;
-  if (truthy(get(user.hooks(), "protean")) && !user.proteanUsed && type != "???" && !(user.types().size() == 1 && user.types()[0] == type)) {
+  if (truthy(get(user.hooks(), "protean")) && !user.proteanUsed && !user.terastallized && type != "???" && !(user.types().size() == 1 && user.types()[0] == type)) {
     user.typeOverride = std::vector<std::string>{type};
     user.proteanUsed = true;
     msg("[" + abilityName(user) + "] " + user.name() + " transformed into the " + type + " type!");
@@ -1506,6 +1576,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     if (partner) { msg("The blast splashed onto " + partner->name() + "!"); hitTarget(*partner, num(get(splash, "powerMultiplier"), 1), true); }
   }
 
+  if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
   if (move.crashOnMiss > 0 && !anyLanded && !user.fainted()) {
@@ -1578,7 +1649,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
   }
   if (truthy(get(user.hooks(), "stealsOnHit")) && !user.fainted()) stealItem(user, target);
-  if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
+  if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !target.terastallized && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
     target.typeOverride = std::vector<std::string>{moveType};
     msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
   }

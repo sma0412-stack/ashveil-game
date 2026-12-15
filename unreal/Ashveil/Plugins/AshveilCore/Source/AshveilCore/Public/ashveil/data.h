@@ -96,6 +96,7 @@ struct MoveDef {
   double crashOnMiss = 0;      // share of max HP lost on a miss (High Jump Kick)
   bool ignoresTargetBoosts = false;  // Sacred Sword
   bool ignoresAbility = false;       // Sunsteel Strike
+  bool teraBlast = false;            // takes the Tera type once Terastallized
   std::string extraType;             // Flying Press
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };

@@ -1,0 +1,49 @@
+{{Infobox_item|title=Telluric Seed|image=Telluric Seed.png|type=Consumable held item|effects="A single-use seed that boosts its holder in Telluric Fields."|source=Various Locations - Hidden Item|buy=N/A|sell=$1,500}}
+
+The '''Telluric Seed''' is a type of consumable held item initially introduced in Pokémon Reborn. It boosts the holder in various ways based on the current [[:Category:Field Effects|Field Effect]].
+
+== Effect ==
+Telluric Seeds are consumed and provide specific boosts when the holder enters a Telluric Field Effect. The different boosts are:
+
+* [[Swamp Field]]: Boosts Defense and changes the holder's ability to Clear Body.
+* [[Corrosive Field]]: Applies Baneful Bunker to the user.
+* [[Desert Field]]: Boosts Defense, Special Defense and Speed and applies Sand Tomb to the user.
+* [[Rocky Field]]: Boosts Defense and Special Defense and damages the user with Stealth Rocks.
+* [[Forest Field]]: Applies Spiky Shield to the user.
+* [[Volcanic Top Field]]: Boosts Defense and applies Shell Trap to the user.
+* [[Wasteland Field]]: Boosts Attack and Special Attack and lays stealth rocks on both sides of the field.
+* [[Beach]]: Applies Focus Energy.
+* [[Cave]]: Boosts Defense and damages the user with Stealth Rocks.
+* [[Mountain]]: Boosts Attack and lowers Accuracy.
+* [[Snowy Mountain]]: Boosts Special Attack and lowers Accuracy.
+* [[Deep Earth]]: Increases the user's weight and increases the user's Defense.
+
+Telluric Seeds can be recovered in battle with the move Recycle.
+
+== Acquisition ==
+{{Cleanup}}
+{| class="article-table"
+!Area
+!Location
+|-
+|[[Gearen Alleyway]]
+|Hidden Item: near the lower dumpster inside the locked off area (accessible after the [[Goldenwood Forest]] events)
+|-
+|[[Mirage Woods]]
+|Inside the Illusory RV left unattended by the hiker during the [[broken Bell]] quest
+|-
+|[[Kakori Village]]
+|Hidden Item: Inside the large rock west of the Noctowl statue
+|-
+|[[Evergreen Forest]]
+|Hidden Item: on the very top of the southeastern mountain with the wandering [[Buneary]]
+|-
+|[[Evergreen Forest]]
+|Hidden Item: on the path all the way to the Northeast, up the stairs in a patch of grass
+|-
+|[[Aquamarine Cave]]
+|Hidden Item: Inside a small rock, on the subsection with 3 Mining rocks and the [[Aquamarine Ore]]
+|-
+|[[West Gearen City]]
+|Hidden Item: inside the big tree right from the Help Plaza.
+|}

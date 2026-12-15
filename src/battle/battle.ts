@@ -11,7 +11,7 @@ export type SideId = 0 | 1;
 export interface SlotRef { side: SideId; slot: number }
 
 export type Action =
-  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean; switchTo?: number }
+  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean; tera?: boolean; switchTo?: number }
   | { kind: "switch"; slot: number; partyIndex: number }
   | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
   | { kind: "capture"; slot: number; itemId: Id }
@@ -66,6 +66,10 @@ export class BattleCreature {
   bossEntryDone = false;
   /** Set by a boss effect; replaces the species types until the battle ends. */
   typeOverride: string[] | null = null;
+  /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
+  terastallized: string | null = null;
+  /** Stellar: types that have had their one-time boost (kept for the whole battle). */
+  stellarBoosted = new Set<string>();
   /** Moveset before a boss effect replaced it, restored if the boss is caught. */
   originalMoves: Creature["moves"] | null = null;
   lastMoveId: Id | null = null;
@@ -119,7 +123,11 @@ export class BattleCreature {
   get fainted() { return this.ref.hp <= 0; }
   get sleepTurns() { return this.ref.sleepTurns ?? 0; }
   set sleepTurns(v: number) { this.ref.sleepTurns = v; }
-  get types() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
+  /** Its types before Terastallizing (still count for STAB afterwards). */
+  get baseTypes() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
+  /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
+  get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.baseTypes; }
+  get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
   get hooks(): AbilityHooks { return this.data.abilities.get(this.ability)?.hooks ?? {}; }
   get species() { return this.data.getSpecies(this.formId); }
@@ -179,6 +187,7 @@ export interface Side {
   conditions: Map<Id, number>; // side condition id -> turns left
   megaUsed: boolean;
   zUsed: boolean;
+  teraUsed: boolean;
   /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */
   lastFaintTurn: number;
   trainer?: TrainerDef;
@@ -197,6 +206,10 @@ export interface BattleOptions {
   startWeather?: Id;
   /** Party members that did not battle get half the exp (the later games' Exp. Share). */
   expShare?: boolean;
+  /** Which sides may Terastallize this battle (player: a Tera Orb; trainers: an ace marked `terastallize`). */
+  teraAllowed?: [boolean, boolean];
+  /** The AI Terastallizes any creature it can, not only ones its trainer marked (test and conformance runs). */
+  aiTerastallizesAll?: boolean;
 }
 
 export interface DamageContext {
@@ -241,7 +254,7 @@ export class Battle {
     this.levelCap = opts.levelCap ?? 100;
     const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
       id, party: party.map((c, i) => new BattleCreature(data, c, id, i)),
-      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, lastFaintTurn: -1, trainer,
+      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
     this.sides[1].party.forEach((c, i) => {
@@ -341,6 +354,8 @@ export class Battle {
 
   /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
   effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
+    // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
+    if (moveType === "Stellar") return target.terastallized ? 2 : 1;
     const row = this.data.typechart.chart[moveType] ?? {};
     // an item that makes the holder airborne gives the same immunity airborne types have
     if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target) && !move?.hitsAirborne
@@ -498,6 +513,9 @@ export class Battle {
       const n = Math.min(pfa.max, this.sides[user.side].party.filter((p) => p.fainted).length);
       if (n > 0) power = Math.max(1, modify(power, 1 + pfa.step * n));
     }
+    // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
+    if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(move.variablePower && (move.power === 0 || move.power === 150))
+        && (user.terastallized === "Stellar" ? !user.stellarBoosted.has(ctx.moveType) : user.types.includes(ctx.moveType))) power = 60;
     let dmg = tr(tr(tr(tr((2 * user.ref.level) / 5 + 2) * power * A) / D) / 50) + 2;
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
@@ -512,10 +530,8 @@ export class Battle {
     if (ctx.crit) dmg = tr(dmg * 1.5);
     dmg = tr((dmg * (85 + ctx.roll)) / 100);
 
-    if (user.types.includes(ctx.moveType)) {
-      const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
-      dmg = modify(dmg, user.hooks.stabMultiplier ?? (this.format === "singles" && singlesStab ? singlesStab : 1.5));
-    }
+    const stab = this.stabFor(user, ctx.moveType);
+    if (stab !== 1) dmg = modify(dmg, stab);
     dmg = eff >= 1 ? dmg * eff : tr(dmg * eff);
     if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn") && !user.hooks.ignoreBurnDrop) dmg = modify(dmg, 0.5);
 
@@ -542,6 +558,28 @@ export class Battle {
     }
     if (final !== 1) dmg = modify(dmg, final);
     return { damage: Math.max(1, dmg), eff };
+  }
+
+  /**
+   * Same-type attack bonus, as in Showdown's getDamage: 1.5 for a move of one of the user's types, its
+   * original types included once Terastallized; 2 when the Tera type is also one of the originals;
+   * Adaptability makes those 2 and 2.25 for a type it has now. Stellar gives each type a single
+   * boost (2 for an original type, about 1.2 otherwise), then the usual 1.5.
+   */
+  stabFor(user: BattleCreature, type: string): number {
+    if (type === "???") return 1;
+    const has = user.types.includes(type), orig = user.baseTypes.includes(type);
+    const isStab = has || orig;
+    const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
+    const base = this.format === "singles" && singlesStab ? singlesStab : 1.5;
+    let stab = isStab ? base : 1;
+    if (user.terastallized === "Stellar") {
+      if (!user.stellarBoosted.has(type)) stab = isStab ? 2 : 4915 / 4096;
+      return stab;
+    }
+    if (user.terastallized === type && orig) stab = 2;
+    if (user.hooks.stabMultiplier && has) stab = stab === 2 ? 2.25 : user.hooks.stabMultiplier;
+    return stab;
   }
 
   resistBerryApplies(target: BattleCreature, moveType: string, eff: number): boolean {
@@ -592,6 +630,7 @@ export class Battle {
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
     let type = user.ref.moveTypes?.[move.id] ?? move.type;
+    if (move.teraBlast && user.terastallized) type = user.terastallized;
     let powerMult = 1;
     let ignoreTypeChart = false;
     const tf = move.typeByField;
@@ -899,6 +938,7 @@ export class Battle {
 
   onFaint(c: BattleCreature) {
     this.msg(`${c.name} fainted!`);
+    c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
     for (const o of this.allActive()) if (o !== c && o.hooks.onAnyFaint) this.boost(o, o.hooks.onAnyFaint.stats);
@@ -1153,6 +1193,23 @@ export class Battle {
     return { ok: true };
   }
 
+  /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
+  canTera(c: BattleCreature): boolean {
+    if (c.terastallized || c.fainted || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
+    const it = c.item ? this.data.items.get(c.item) : undefined;
+    return !it?.zCrystal && !this.canMega(c);
+  }
+  /** The trainer means to Terastallize this creature (its party slot is marked `terastallize`). */
+  teraPlanned(c: BattleCreature): boolean {
+    return !!this.opts.aiTerastallizesAll || !!this.sides[c.side].trainer?.party[c.partyIndex]?.terastallize;
+  }
+  terastallize(c: BattleCreature) {
+    if (!this.canTera(c)) return;
+    c.terastallized = c.teraType;
+    this.ownSide(c).teraUsed = true;
+    this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
+  }
+
   canMega(c: BattleCreature): Id | null {
     if (c.megaEvolved || this.ownSide(c).megaUsed || !c.item) return null;
     const ms = this.data.items.get(c.item)?.megaStone;
@@ -1195,6 +1252,13 @@ export class Battle {
       for (const a of acts) {
         const c = this.sides[sid].active[a.slot];
         if (a.kind === "move" && a.mega && c && !c.fainted) this.megaEvolve(c);
+      }
+    }
+    // then Terastallization, still before anyone moves
+    for (const [sid, acts] of all) {
+      for (const a of acts) {
+        const c = this.sides[sid].active[a.slot];
+        if (a.kind === "move" && a.tera && c && !c.fainted) this.terastallize(c);
       }
     }
     for (const [sid, acts] of all) {
@@ -1353,6 +1417,17 @@ export class Battle {
     try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; }
   }
 
+  /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
+  teraBlastFor(user: BattleCreature, move: MoveDef): MoveDef {
+    const raw = (k: "atk" | "spa") => Math.floor(user.stats[k] * this.stageMult(user.boosts[k]));
+    const out: MoveDef = { ...move, category: raw("atk") > raw("spa") ? "physical" : move.category };
+    if (user.terastallized === "Stellar") {
+      out.power = 100;
+      out.onHitEffects = [...move.onHitEffects, { type: "stat", target: "self", stats: { atk: -1, spa: -1 } }];
+    }
+    return out;
+  }
+
   /** Someone in battle has Damp (seen through `user`'s Mold Breaker); `except` doesn't count. */
   dampActive(user: BattleCreature, except?: BattleCreature): boolean {
     return this.allActive().some((o) => o !== except && !o.fainted && this.defHooks(user, o).preventsSelfKO);
@@ -1420,6 +1495,7 @@ export class Battle {
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
     const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    if (move.teraBlast && user.terastallized) move = this.teraBlastFor(user, move);
     if (move.userFaints && this.dampActive(user)) {
       const holder = this.allActive().find((o) => !o.fainted && this.defHooks(user, o).preventsSelfKO)!;
       this.msg(`[${this.abilityName(holder)}] ${user.name} cannot use ${move.name}!`);
@@ -1433,7 +1509,7 @@ export class Battle {
     const selfKO = move.userFaints === "always";
     if (selfKO) this.faintSelf(user);
 
-    if (user.hooks.protean && !user.proteanUsed && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
+    if (user.hooks.protean && !user.proteanUsed && !user.terastallized && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
       user.typeOverride = [type];
       user.proteanUsed = true;
       this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);
@@ -1571,6 +1647,7 @@ export class Battle {
       if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); hitTarget(partner, splash.powerMultiplier, true); }
     }
 
+    if (user.terastallized === "Stellar" && anyLanded) user.stellarBoosted.add(type);
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted) {
@@ -1831,7 +1908,7 @@ export class Battle {
       if (!target.status && !this.statusImmune(target, hd.status, user)) this.inflictStatus(target, hd.status, user);
     }
     if (user.hooks.stealsOnHit && !user.fainted) this.stealItem(user, target);
-    if (target.hooks.becomeHitType && !target.fainted && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
+    if (target.hooks.becomeHitType && !target.fainted && !target.terastallized && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
       target.typeOverride = [moveType];
       this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
     }

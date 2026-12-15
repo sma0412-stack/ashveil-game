@@ -96,6 +96,7 @@ Creature creatureFromTrainerMon(const GameData& d, const json& t, Rng& rng) {
     c.moveTypes = m;
   }
   if (truthy(get(t, "shiny"))) c.shiny = true;
+  if (auto tt = get(t, "teraType")) if (tt->is_string() && !tt->get<std::string>().empty()) c.teraType = tt->get<std::string>();
   return c;
 }
 
@@ -190,6 +191,7 @@ json creatureToJson(const Creature& c) {
   if (c.friendship) j["friendship"] = *c.friendship;
   if (c.moveTypes) { json o = json::object(); for (auto& [k, v] : *c.moveTypes) o[k] = v; j["moveTypes"] = o; }
   if (c.shiny) j["shiny"] = *c.shiny;
+  if (c.teraType) j["teraType"] = *c.teraType;
   if (c.sleepTurns) j["sleepTurns"] = *c.sleepTurns;
   if (c.ot) j["ot"] = {{"name", c.ot->name}, {"id", c.ot->id}};
   if (c.met) j["met"] = {{"map", c.met->map}, {"level", c.met->level}};
@@ -216,6 +218,7 @@ Creature creatureFromJson(const json& j) {
   if (auto s = get(j, "status")) c.status = s->get<std::string>();
   if (auto s = get(j, "sleepTurns")) c.sleepTurns = s->get<int>();
   if (auto s = get(j, "shiny")) c.shiny = s->get<bool>();
+  if (auto tt = get(j, "teraType")) if (tt->is_string()) c.teraType = tt->get<std::string>();
   if (auto f = get(j, "friendship")) c.friendship = f->get<int>();
   if (auto mt = get(j, "moveTypes")) { OrderedMap<std::string> m; for (auto& [k, v] : mt->items()) m.set(k, v.get<std::string>()); c.moveTypes = m; }
   if (auto o = get(j, "ot")) c.ot = Creature::Trainer{str(get(o, "name")), static_cast<long long>(num(get(o, "id"), 0))};

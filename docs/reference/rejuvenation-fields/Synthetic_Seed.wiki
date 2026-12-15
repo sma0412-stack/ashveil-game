@@ -1,0 +1,51 @@
+{{Infobox_item|title=Synthetic Seed|image=Synthetic Seed.png|type=Comsumable held item|effects="A single-use seed that boosts its holder in Synthetic Fields."|source=Various Locations - Hidden Item|buy=N/A|sell=$1,500}}
+
+The '''Synthetic Seed''' is a type of consumable held item initially introduced in Pokémon Reborn. It boosts the holder in various ways based on the current [[:Category:Field Effects|Field Effect]].
+
+== Effect ==
+Synthetic Seeds are consumed and provide specific boosts when the holder enters a Synthetic Field Effect. The different boosts are:
+
+* [[Chess Board]]: Boosts Special Attack and applies Magic Coat to the user.
+* [[Big Top Arena]]: Boosts Attack and applies Helping Hand to the user.
+* [[Factory Field]]: Boosts Special Attack and applies Laser Focus to the user.
+* [[Short-Circuit Field]]: Boosts Special Defense and applies Magnet Rise to the user.
+* [[Glitch Field]]: Boosts Defense and Special Defense and makes user ??? type.
+* [[Flower Garden]]: Boosts Special Defense and applies Ingrain to the user.
+* [[Corrupted Cave]]: Boosts Defense by two stages and badly poisons the user.
+* [[Colosseum Field]]: Boosts Attack by two stages and applies Taunt.
+* [[Concert Venue]]: Boosts Special Attack and applies Helping Hand.
+* [[Back Alley]]: Boosts Attack and Accuracy.
+* [[City]]: Boosts Attack and Accuracy.
+
+
+Synthetic Seeds can be recovered in battle with the move Recycle.
+
+== Acquisition ==
+{| class="article-table"
+!Area
+!Location
+|-
+|[[East Gearen City]]
+|Hidden Item: In an area blocked by cut, in the right eye of the face-shaped grass patch 
+|-
+|[[River's End]]
+|Hidden Item: In a patch of yellow seeds below a woman
+|-
+|[[Aquamarine Cave]]
+|Hidden Item: in B1F, between a 1-block section of stairs and a set of larger stairs
+|-
+|[[Aquamarine Cave]]
+|Hidden Item: In a rock on the side of the cave that leads to [[Secluded Shore]]
+|-
+|[[Akuwa Town]]
+|From a red-haired woman after the events of [[Valor Mountain]], in the house near the Move Tutor center
+|-
+|[[Grand Dream City]]
+|Inside Central Square, Near a dumpster
+|-
+|[[Grand Dream City]]
+|In Festival Plaza, On a grass patch 3 tiles above a breeder
+|-
+|[[Zorrialyn Desert]]
+|Hidden Item: Near [[Alamissa Urben]], behind a mining rock
+|}

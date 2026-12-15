@@ -1,0 +1,49 @@
+[[File:BattlebgMirror.png|thumb]]
+''Mirrors are layed around the field!''
+
+The Mirror Arena was one of Rejuvenation's field effects. It was removed in V13.5
+==General Effects==
+
+*The critical hit rate is increased by one stage for each of the attacker's Evasion/Accuracy boosts and for each of the defender's Evasion/Accuracy debuffs.
+*''The attack was reflected by the mirror!''<br>Single target, non-contact, special moves have a chance to reflect off the mirrors if they miss causing them to hit anyway.
+*''[Pokémon] hit a mirror instead! The mirror shattered!''<br>Missing a physical contact move causes 1/4 max HP recoil damage (with the exception of Pokémon behind a protect move and/or with the abilities Shell Armor or Battle Armor).
+
+==Abilities affected==
+
+*Illuminate Pokémon lower the opponents' accuracy upon switching in.
+*''[Pokémon]'s Magic Bounce increased its evasion!''<br>Magic Bounce increases Evasion when a move is bounced back.
+*Sand Veil, Snow Cloak, Illusion, Tangled Feet, Magic Bounce and Color Change Pokémon have their evasion boosted on switch-in.
+*Mimicry changes the users type to Steel.
+
+==Moves affected==
+
+=== Moves which change the terrain ===
+
+*''The mirror arena shattered!''<br>Earthquake, Bulldoze, Boomburst, Hyper Voice, Magnitude, Tectonic Rage → Neutral Field, also damages all active Pokémon for 1/2 of their max HP.
+
+===Moves which receive a buff===
+
+*''The beam was focused from the reflection!''<br>Charge Beam, Solar Beam, Psybeam, Tri-Attack, Ice Beam, Hyper Beam, Bubble Beam, Origin Pulse, Fleur Cannon, Moongeist Beam → 2x boost (if the initial attack missed, but the reflecting mirrors caused it to hit)
+*Mirror Coat → increases Evasion, Defense and Special Defense when used successfully.
+*Mirror Move → increases Accuracy, Attack and Special Attack when used successfully.
+*''The mirrors strengthened the attack!''<br>Mirror Shot → 2x boost, will never miss, will always lower Accuracy.
+*Flash, Double Team → stat changing effect is amplified.
+*''The reflected light was blinding!''<br>Aurora Beam, Signal Beam, Flash Cannon, Luster Purge, Doom Desire, Dazzling Gleam, Techno Blast, Prismatic Laser, Photon Geyser → 1.5x boost, will never miss.
+*Light Screen and Reflect last → 8 turns each and increase the user's Evasion
+*Aurora Veil → can be activated, will last 8 turns and boost Evasion on use.
+
+===Terrain-dependant moves===
+
+*Nature Power becomes Mirror Shot.
+*Camouflage changes the user's type to Steel.
+*Secret Power may lower Evasion.
+
+== Items affected ==
+
+* Pokémon holding Lax Incense or Bright Powder have their Evasion boosted on switch-in.
+
+==Seeds==
+
+*[[Synthetic Seed]] boosts Evasion by two stages.
+{{Field Effects Nav}}
+[[Category:Field Effects]]
