@@ -74,7 +74,8 @@ struct MoveDef {
   json onHitEffects = json::array();  // MoveEffect list
   std::vector<std::string> flags;
   bool stub = false;
-  json fixedDamage;    // null, or { kind, value?, immuneTypes? } (see the TypeScript MoveDef)
+  json fixedDamage;    // null, or { kind, value?, immuneTypes?, category? } (see the TypeScript MoveDef)
+  json typeByField;    // null, or { weather?, terrain?, groundedOnly?, powerMultiplier? }
   json variablePower;  // null, or { kind, max? }
   json powerBoost;     // null, or [{ when, statuses?, multiplier }]
   double powerPerBoost = 0;

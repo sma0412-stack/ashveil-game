@@ -86,6 +86,9 @@ class BattleCreature {
   int consecutiveUses = 0;
   bool proteanUsed = false;
   bool truantLoaf = false;
+  /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
+  struct LastHit { double amount; std::string category; BattleCreature* from; };
+  std::optional<LastHit> lastHit;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; };
   std::optional<Locked> locked;
@@ -128,6 +131,7 @@ struct Side {
   OrderedMap<int> conditions;  // side condition id -> turns left
   bool megaUsed = false;
   bool zUsed = false;
+  int lastFaintTurn = -1;  // turn a creature on this side last fainted (Retaliate)
   const json* trainer = nullptr;
 };
 
@@ -160,7 +164,7 @@ struct ResolvedType { std::string type; double powerMult; bool ignoreTypeChart; 
 double modify(double value, double mult);
 
 /** Indirect damage (status, weather, recoil...) is blocked by Magic Guard; `source` is the attacker for direct hits. */
-struct DamageOpts { bool indirect = false; BattleCreature* source = nullptr; };
+struct DamageOpts { bool indirect = false; BattleCreature* source = nullptr; std::string category; };
 
 class Battle {
  public:

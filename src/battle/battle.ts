@@ -88,6 +88,8 @@ export class BattleCreature {
   consecutiveUses = 0;
   proteanUsed = false;
   truantLoaf = false;
+  /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
+  lastHit: { amount: number; category: "physical" | "special" | "status"; from: BattleCreature } | null = null;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string } | null = null;
 
@@ -137,6 +139,7 @@ export class BattleCreature {
     this.consecutiveUses = 0;
     this.proteanUsed = false;
     this.truantLoaf = false;
+    this.lastHit = null;
     this.typeOverride = null;
     this.contactStacks = 0;
     this.toxicCounter = 0;
@@ -162,6 +165,8 @@ export interface Side {
   conditions: Map<Id, number>; // side condition id -> turns left
   megaUsed: boolean;
   zUsed: boolean;
+  /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */
+  lastFaintTurn: number;
   trainer?: TrainerDef;
 }
 
@@ -220,7 +225,7 @@ export class Battle {
     this.levelCap = opts.levelCap ?? 100;
     const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
       id, party: party.map((c, i) => new BattleCreature(data, c, id, i)),
-      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, trainer,
+      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
     this.sides[1].party.forEach((c, i) => {
@@ -289,6 +294,7 @@ export class Battle {
 
   isGrounded(c: BattleCreature) {
     for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    if (this.hasVolatileWith(c, (d) => !!d.grounds)) return true;
     if (this.heldOf(c)?.airborneUntilHit) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
   }
@@ -311,6 +317,7 @@ export class Battle {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
         if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
+        if (this.data.typechart.airborneTypes.includes(t) && this.hasVolatileWith(target, (d) => !!d.grounds)) e = 1;
       }
       m *= e;
     }
@@ -483,6 +490,11 @@ export class Battle {
     let type = user.ref.moveTypes?.[move.id] ?? move.type;
     let powerMult = 1;
     let ignoreTypeChart = false;
+    const tf = move.typeByField;
+    if (tf) {
+      const ft = (this.weather && tf.weather?.[this.weather.id]) || (this.terrain && (!tf.groundedOnly || this.isGrounded(user)) && tf.terrain?.[this.terrain.id]);
+      if (ft) { type = ft; powerMult *= tf.powerMultiplier ?? 1; }
+    }
     const mt = user.hooks.onModifyMoveType;
     if (mt && (!mt.fromTypes || mt.fromTypes.includes(type))) {
       type = mt.toType;
@@ -502,7 +514,7 @@ export class Battle {
    * Applies damage. Returns HP actually removed. Overflow past current HP is always discarded.
    * Order: survive-at-full-HP items first, then boss shields, then normal HP loss.
    */
-  applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature } = {}): number {
+  applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature; category?: "physical" | "special" | "status" } = {}): number {
     if (amount <= 0 || target.fainted) return 0;
     if (opts.indirect && target.hooks.magicGuard) return 0;
     let amt = Math.min(Math.floor(amount), target.hp);
@@ -520,7 +532,11 @@ export class Battle {
       target.item = null;
       this.msg(`${target.name} hung on using its ${held.name}!`);
     }
-    if (amt > 0) { target.damagedThisTurn = true; if (opts.source && !opts.indirect) target.hitBy.add(opts.source); }
+    if (amt > 0) {
+      target.damagedThisTurn = true;
+      if (opts.source && !opts.indirect) target.hitBy.add(opts.source);
+      if (opts.source && !opts.indirect && opts.category && opts.source.side !== target.side) target.lastHit = { amount: amt, category: opts.category, from: opts.source };
+    }
     if (target.shields > 0) {
       const eff = this.breakEffect(target);
       const floorHp = Math.round(target.maxHp * frac(eff?.threshold ?? 0));
@@ -723,6 +739,7 @@ export class Battle {
 
   onFaint(c: BattleCreature) {
     this.msg(`${c.name} fainted!`);
+    this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
     if (c.side === 1) this.awardExp(c);
   }
@@ -1063,7 +1080,7 @@ export class Battle {
   }
 
   clearTurnFlags() {
-    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; }
+    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHit = null; }
   }
 
   get fallbackMove(): MoveDef { return this.data.moves.get("__fallback") ?? FALLBACK_MOVE; }
@@ -1212,7 +1229,10 @@ export class Battle {
       user.proteanUsed = true;
       this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);
     }
-    const targets = this.resolveTargets(user, move, a.target, type);
+    let targets = this.resolveTargets(user, move, a.target, type);
+    // Counter-style moves strike whoever last hurt the user this turn.
+    const lh = move.fixedDamage?.kind === "counter" ? user.lastHit : null;
+    if (lh && !lh.from.fainted && lh.from.isActive) targets = [lh.from];
     if (!continuing && slot && move.id !== this.fallbackMove.id)
       for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - 1);
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
@@ -1249,7 +1269,7 @@ export class Battle {
         anyLanded = true;
         if (subbed) totalDealt += this.hitSubstitute(target, amount);
         else {
-          totalDealt += this.applyDamage(target, amount, { source: user });
+          totalDealt += this.applyDamage(target, amount, { source: user, category: move.category });
           this.afterDamagingHit(user, target, move, type, false);
           this.afterHitItems(user, target, move, 1);
         }
@@ -1310,7 +1330,7 @@ export class Battle {
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
         if (subbed && target.substituteHp > 0) { totalDealt += this.hitSubstitute(target, damage); landed++; continue; }
         if (subbed) break; // the substitute already broke on an earlier hit
-        const dealt = this.applyDamage(target, damage, { source: user });
+        const dealt = this.applyDamage(target, damage, { source: user, category: move.category });
         if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
         landed++;
@@ -1501,7 +1521,8 @@ export class Battle {
         : pb.when === "userHitByTarget" ? user.hitBy.has(target) : pb.when === "targetMoved" ? target.movedThisTurn
         : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn
         : pb.when === "targetInvulnerable" ? target.locked?.kind === "charge" && !!target.locked.invulnerable && (!pb.tags || pb.tags.includes(target.locked.invulnerable))
-        : pb.when === "weather" ? !!this.weather && (!pb.weathers || pb.weathers.includes(this.weather.id)) : false;
+        : pb.when === "weather" ? !!this.weather && (!pb.weathers || pb.weathers.includes(this.weather.id))
+        : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1 : false;
       if (ok) p = modify(p, pb.multiplier);
     }
     return p;
@@ -1551,6 +1572,10 @@ export class Battle {
       case "amount": return fd.value ?? 0;
       case "hpDifference": return target.hp > user.hp ? target.hp - user.hp : null;
       case "userHp": return user.hp;
+      case "counter": {
+        const h = user.lastHit;
+        return h && h.from === target && (!fd.category || h.category === fd.category) ? Math.max(1, Math.floor(h.amount * (fd.value ?? 1))) : null;
+      }
       case "ohko": return target.ref.level > user.ref.level || fd.immuneTypes?.some((t) => target.types.includes(t)) ? null : target.hp;
     }
     return null;
@@ -1817,6 +1842,11 @@ export class Battle {
         if (t.protectStreak > 0 && !chance(this.rng, Math.pow(1 / 3, t.protectStreak))) { t.protectStreak = 0; this.msg("But it failed!"); return; }
         t.protectStreak++;
       }
+    }
+    if (def?.onlyIfAirborne) {
+      const inAir = !!t.locked?.invulnerable && !!def.endsInvulnerable?.includes(t.locked.invulnerable);
+      if (!inAir && this.isGrounded(t)) return;
+      if (inAir) t.locked = null;
     }
     if (t.volatiles.has(v)) { this.msg(def?.substitute ? `${t.name} already has a substitute!` : "But it failed!"); return; }
     if (v === "infatuation") {

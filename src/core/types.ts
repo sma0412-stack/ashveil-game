@@ -145,7 +145,11 @@ export interface MoveDef {
    * userHp: the user's current HP, and the user faints. ohko: knocks out in one hit; fails on a higher-level
    * target, on `immuneTypes` and on Sturdy; accuracy is 30 + the level difference, ignoring accuracy stages.
    */
-  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko"; value?: number; immuneTypes?: string[] };
+  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter"; value?: number; immuneTypes?: string[];
+    /** counter: only damage of this category counts (Counter physical, Mirror Coat special); value is the multiplier. */
+    category?: "physical" | "special" };
+  /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
+  typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; groundedOnly?: boolean; powerMultiplier?: number };
   /**
    * Base power worked out at the moment of the hit.
    * targetWeight: 20/40/60/80/100/120 at under 10/25/50/100/200 kg and above. weightRatio: user weight / target
@@ -160,7 +164,7 @@ export interface MoveDef {
    * targetHasItem: target holds an item that can be removed.
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
-    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather";
+    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn";
     statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[]; multiplier: number }[];
   /** Base power added per positive stat stage of the user (Stored Power). */
   powerPerBoost?: number;
@@ -656,6 +660,11 @@ export interface VolatileDef {
   trapsHolder?: boolean;
   /** Holder can't be forced out by Roar-style moves. */
   anchored?: boolean;
+  /** Holder counts as grounded, and its airborne type loses its Ground immunity (Smack Down, Ingrain). */
+  grounds?: boolean;
+  /** Only starts on a creature that is airborne or in one of `endsInvulnerable` (which it ends). */
+  onlyIfAirborne?: boolean;
+  endsInvulnerable?: string[];
   /** Ends when the creature that caused it leaves the field (binding moves). */
   endsWhenSourceLeaves?: boolean;
   /** Added crit stages while it lasts. */

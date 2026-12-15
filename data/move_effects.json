@@ -110,7 +110,6 @@
   "twister": { "hitsInvulnerable": ["air"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["air"], "multiplier": 2 }] },
   "thunder": { "hitsInvulnerable": ["air"] },
   "hurricane": { "hitsInvulnerable": ["air"] },
-  "smack-down": { "hitsInvulnerable": ["air"] },
   "earthquake": { "hitsInvulnerable": ["ground"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["ground"], "multiplier": 2 }] },
   "surf": { "hitsInvulnerable": ["water"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["water"], "multiplier": 2 }] },
   "whirlpool": { "hitsInvulnerable": ["water"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["water"], "multiplier": 2 }] },
@@ -118,5 +117,13 @@
   "thrash": { "rampage": true },
   "petal-dance": { "rampage": true },
   "raging-fury": { "rampage": true },
-  "toxic": { "sureHitForTypes": ["Poison"] }
+  "toxic": { "sureHitForTypes": ["Poison"] },
+  "weather-ball": { "typeByField": { "weather": { "rain": "Water", "sun": "Fire", "sandstorm": "Rock", "snow": "Ice", "hail": "Ice" }, "powerMultiplier": 2 } },
+  "terrain-pulse": { "typeByField": { "terrain": { "electric-terrain": "Electric", "grassy-terrain": "Grass", "misty-terrain": "Fairy", "psychic-terrain": "Psychic" }, "groundedOnly": true, "powerMultiplier": 2 } },
+  "counter": { "target": "normal", "fixedDamage": { "kind": "counter", "category": "physical", "value": 2 } },
+  "mirror-coat": { "target": "normal", "fixedDamage": { "kind": "counter", "category": "special", "value": 2 } },
+  "metal-burst": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
+  "comeuppance": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
+  "retaliate": { "powerBoost": [{ "when": "allyFaintedLastTurn", "multiplier": 2 }] },
+  "smack-down": { "hitsInvulnerable": ["air"], "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] }
 }

@@ -109,6 +109,7 @@ MoveDef readMove(const json& e) {
   m.flags = strList(get(e, "flags"));
   m.stub = truthy(get(e, "stub"));
   if (auto x = get(e, "fixedDamage")) m.fixedDamage = *x;
+  if (auto x = get(e, "typeByField")) m.typeByField = *x;
   if (auto x = get(e, "variablePower")) m.variablePower = *x;
   if (auto x = get(e, "powerBoost")) m.powerBoost = *x;
   m.powerPerBoost = num(get(e, "powerPerBoost"), 0);

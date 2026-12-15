@@ -743,6 +743,7 @@
       "endMessage": "",
       "trapsHolder": true,
       "anchored": true,
+      "grounds": true,
       "residual": {
         "healPercent": 0.0625,
         "message": "{name} absorbed nutrients with its roots!"
@@ -799,6 +800,17 @@
       "name": "Taunt",
       "startMessage": "{name} fell for the taunt!",
       "endMessage": "{name} shook off the taunt!"
+    },
+    {
+      "id": "smacked-down",
+      "name": "Smack Down",
+      "startMessage": "{name} fell straight down!",
+      "endMessage": "",
+      "grounds": true,
+      "onlyIfAirborne": true,
+      "endsInvulnerable": [
+        "air"
+      ]
     }
   ]
 }

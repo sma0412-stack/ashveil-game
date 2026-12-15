@@ -80,6 +80,7 @@ void BattleCreature::resetOnSwitchOut() {
   consecutiveUses = 0;
   proteanUsed = false;
   truantLoaf = false;
+  lastHit.reset();
   typeOverride.reset();
   contactStacks = 0;
   toxicCounter = 0;
@@ -196,6 +197,7 @@ double Battle::speed(const BattleCreature& c) const {
 
 bool Battle::isGrounded(const BattleCreature& c) const {
   for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
+  if (hasVolatileWith(c, "grounds")) return true;
   if (truthy(get(heldOf(c), "airborneUntilHit"))) return false;
   const json* air = get(data.typechart, "airborneTypes");
   for (const auto& t : c.types()) if (jsonHas(air, t)) return false;
@@ -221,6 +223,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
       for (const auto& [id, turns] : pseudo)
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
       if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
+      if (jsonHas(get(data.typechart, "airborneTypes"), t) && hasVolatileWith(target, "grounds")) e = 1;
     }
     m *= e;
   }
@@ -302,6 +305,13 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
   double powerMult = 1;
   bool ignoreTypeChart = false;
+  if (const json* tf = move.typeByField.is_object() ? &move.typeByField : nullptr) {
+    std::string ft;
+    if (weather) if (const json* w = get(get(tf, "weather"), weather->id)) ft = w->get<std::string>();
+    if (ft.empty() && terrain && (!truthy(get(tf, "groundedOnly")) || isGrounded(user)))
+      if (const json* t = get(get(tf, "terrain"), terrain->id)) ft = t->get<std::string>();
+    if (!ft.empty()) { type = ft; powerMult *= num(get(tf, "powerMultiplier"), 1); }
+  }
   const json* mt = get(user.hooks(), "onModifyMoveType");
   if (mt) {
     const json* from = get(mt, "fromTypes");
@@ -346,7 +356,11 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     target.item.reset();
     msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
   }
-  if (amt > 0) { target.damagedThisTurn = true; if (opts.source && !opts.indirect) target.hitBy.insert(opts.source); }
+  if (amt > 0) {
+    target.damagedThisTurn = true;
+    if (opts.source && !opts.indirect) target.hitBy.insert(opts.source);
+    if (opts.source && !opts.indirect && !opts.category.empty() && opts.source->side != target.side) target.lastHit = BattleCreature::LastHit{amt, opts.category, opts.source};
+  }
   if (target.shields > 0) {
     const json* eff = breakEffect(target);
     double floorHp = jsRound(target.maxHp() * frac(get(eff, "threshold")));
@@ -576,6 +590,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
 
 void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
+  sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
   if (c.side == 1) awardExp(c);
 }
@@ -992,7 +1007,7 @@ bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& ta
 }
 
 void Battle::clearTurnFlags() {
-  for (auto& s : sides) for (auto& c : s.party) { c->movedThisTurn = false; c->hitBy.clear(); c->damagedThisTurn = false; }
+  for (auto& s : sides) for (auto& c : s.party) { c->movedThisTurn = false; c->hitBy.clear(); c->damagedThisTurn = false; c->lastHit.reset(); }
 }
 
 BattleCreature* Battle::redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target) {
@@ -1148,6 +1163,9 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     msg("[" + abilityName(user) + "] " + user.name() + " transformed into the " + type + " type!");
   }
   auto targets = resolveTargets(user, move, a.target, type);
+  // Counter-style moves strike whoever last hurt the user this turn.
+  if (move.fixedDamage.is_object() && str(get(move.fixedDamage, "kind")) == "counter" && user.lastHit && !user.lastHit->from->fainted() && user.lastHit->from->isActive)
+    targets = {user.lastHit->from};
   if (!continuing && hasSlot && move.id != fallbackMove().id)
     for (auto* t : targets) if (t->side != user.side && !t->fainted() && truthy(get(t->hooks(), "pressure"))) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   if (move.firstTurnOnly && user.moveActions > 1) { msg("But it failed!"); return; }
@@ -1186,7 +1204,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       anyLanded = true;
       if (subbed) totalDealt += hitSubstitute(target, *amount);
       else {
-        totalDealt += applyDamage(target, *amount, {false, &user});
+        totalDealt += applyDamage(target, *amount, {false, &user, move.category});
         afterDamagingHit(user, target, move, type, false);
         afterHitItems(user, target, move, 1);
       }
@@ -1250,7 +1268,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
       if (i == 0 && r.eff < 1) msg("It's not very effective...");
       if (subbed && target.substituteHp > 0) { totalDealt += hitSubstitute(target, r.damage); landed++; continue; }
       if (subbed) break;  // the substitute already broke on an earlier hit
-      double dealt = applyDamage(target, r.damage, {false, &user});
+      double dealt = applyDamage(target, r.damage, {false, &user, move.category});
       if (target.hasStatus("frz") && type == "Fire" && !target.fainted()) { target.setStatus(std::nullopt); msg(target.name() + " thawed out!"); }
       totalDealt += dealt;
       landed++;
@@ -1633,6 +1651,11 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
       if (t.protectStreak > 0 && !chance(rng, std::pow(1.0 / 3, t.protectStreak))) { t.protectStreak = 0; msg("But it failed!"); return; }
       t.protectStreak++;
     }
+  }
+  if (truthy(get(def, "onlyIfAirborne"))) {
+    bool inAir = t.locked && !t.locked->invulnerable.empty() && jsonHas(get(def, "endsInvulnerable"), t.locked->invulnerable);
+    if (!inAir && isGrounded(t)) return;
+    if (inAir) t.locked.reset();
   }
   if (t.volatiles.has(v)) { msg(get(def, "substitute") ? t.name() + " already has a substitute!" : std::string("But it failed!")); return; }
   if (v == "infatuation") {
@@ -2053,7 +2076,8 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "userHitByTarget" ? user.hitBy.count(&target) > 0 : w == "targetMoved" ? target.movedThisTurn
         : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn
         : w == "targetInvulnerable" ? target.locked && target.locked->kind == "charge" && !target.locked->invulnerable.empty() && (!get(pb, "tags") || jsonHas(get(pb, "tags"), target.locked->invulnerable))
-        : w == "weather" ? weather && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), weather->id)) : false;
+        : w == "weather" ? weather && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), weather->id))
+        : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1 : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }
   return p;
@@ -2100,6 +2124,12 @@ std::optional<double> Battle::fixedDamageFor(const BattleCreature& user, const B
   if (kind == "amount") return num(get(fd, "value"), 0);
   if (kind == "hpDifference") return target.hp() > user.hp() ? std::optional<double>(target.hp() - user.hp()) : std::nullopt;
   if (kind == "userHp") return static_cast<double>(user.hp());
+  if (kind == "counter") {
+    const auto& h = user.lastHit;
+    const json* cat = get(fd, "category");
+    if (h && h->from == &target && (!truthy(cat) || h->category == cat->get<std::string>())) return std::max(1.0, jsFloor(h->amount * num(get(fd, "value"), 1)));
+    return std::nullopt;
+  }
   if (kind == "ohko") {
     if (target.ref->level > user.ref->level) return std::nullopt;
     if (auto im = get(fd, "immuneTypes")) for (const auto& t : *im) if (t.is_string() && target.hasType(t.get<std::string>())) return std::nullopt;
