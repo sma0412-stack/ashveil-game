@@ -152,6 +152,13 @@ that a warp stands on. Every warp is on an exit tile and every exit tile leads s
 checks this), so a door mesh goes exactly where the data has a door. Water and walls are always
 solid; put collision on them.
 
+The tile grid is the collision and layout truth, but natural areas (themes cave, forest, shrine,
+field) should not look like squares. The prototype draws their walls, pools, chasms, grass and moss
+through a smooth field: occupancy interpolated between tile centres plus a little seeded noise
+(`src/render/organic.ts`). Straight runs keep their edge on the tile boundary, corners round off by
+up to a third of a tile, and long edges wander by a few pixels. In Unreal, do the same with landscape
+splines or sculpted meshes that follow the tile outline loosely; keep the collision on the tiles.
+
 People can carry an `outfit` in the data (`skin`, `hair`, `top`, `bottom`, `accent` as hex colours,
 `style` one of villager, child, elder, robe, hood, guard, miner, apron, hero, and `hairStyle` 0 to 3).
 The prototype paints them as small pixel figures from that (`src/render/people.ts`); in Unreal it is

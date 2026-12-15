@@ -80,7 +80,7 @@ function buildArt(m: MapDef): MapArt {
   const floorColor = m.legend["."]?.color ?? "#808080";
   const natural = NATURAL.includes(theme), softGrass = theme !== "sanctuary";
   const water: [number, number][] = [], exits: [number, number][] = [];
-  const walls: [number, number][] = [], pools: [number, number][] = [];
+  const walls: [number, number][] = [], pools: [number, number][] = [], pits: [number, number][] = [];
   const grass = new Map<string, string>(); // "x,y" -> grass colour
   const moss = new Map<string, string>();
   const plainNear = (x: number, y: number) => [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
@@ -99,7 +99,10 @@ function buildArt(m: MapDef): MapArt {
         if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pools.push([x, y]); }
         else drawWaterBase(c, m, theme, t, x, y, px, py);
         break;
-      case "pit": drawPit(c, m, t, x, y, px, py); break;
+      case "pit":
+        if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pits.push([x, y]); }
+        else drawPit(c, m, t, x, y, px, py);
+        break;
       case "moss":
         if (softGrass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); moss.set(`${x},${y}`, t.color ?? floorColor); }
         else { drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); }
@@ -122,13 +125,14 @@ function buildArt(m: MapDef): MapArt {
   }
   const seed = strHash(m.id);
   // natural walls standing in grass stand on grass, so a wall's rounded edge never shows bare floor
-  if (grass.size && natural) for (const [x, y] of walls) {
+  if (grass.size && natural) for (const [x, y] of [...walls, ...pools]) {
     const g = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dx, dy]) => grass.get(`${x + dx},${y + dy}`)).find(Boolean);
     if (g) grass.set(`${x},${y}`, g);
   }
   if (grass.size) softGrassLayer(c, m, theme, grass, seed);
   if (moss.size) softMossLayer(c, m, theme, moss, seed + 3);
   if (pools.length) softWaterLayer(c, m, theme, pools, seed + 1);
+  if (pits.length) softPitLayer(c, m, pits, seed + 4);
   // soft shadow cast onto open ground by whatever stands just above it
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const t = tileAt(m, x, y), px = x * T, py = y * T;
@@ -192,6 +196,32 @@ function softMossLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, mos
   }
   applyMask(layer, maskOf(m, f));
   putLayer(c, layer);
+}
+
+/** A chasm: a pale lip, the far wall lit from above, then darkness. */
+function softPitLayer(c: CanvasRenderingContext2D, m: MapDef, pits: [number, number][], seed: number) {
+  const set = new Set(pits.map(([x, y]) => `${x},${y}`));
+  const f = makeField(m, (x, y) => set.has(`${x},${y}`), { outside: false, amp: 0.14, seed });
+  const base = tileAt(m, pits[0][0], pits[0][1])?.color ?? "#1a1614";
+  const lip = newLayer(m), lc = lip.getContext("2d")!;
+  lc.fillStyle = shade(base, 0.55); lc.fillRect(0, 0, lip.width, lip.height);
+  applyMask(lip, maskOf(m, f, 0.42));
+  putLayer(c, lip);
+  const mask = maskOf(m, f, 0.5);
+  const hole = newLayer(m), hc = hole.getContext("2d")!;
+  hc.fillStyle = shade(base, -0.45); hc.fillRect(0, 0, hole.width, hole.height);
+  applyMask(hole, mask);
+  putLayer(c, hole);
+  // the far wall: the top band of the hole, where the hole shifted down 14px does not reach
+  const face = newLayer(m), fc = face.getContext("2d")!;
+  const ys = pits.map(([, y]) => y), top = Math.min(...ys) * T - 6, bottom = (Math.max(...ys) + 1) * T;
+  const gr = fc.createLinearGradient(0, top, 0, bottom);
+  gr.addColorStop(0, shade(base, 0.4)); gr.addColorStop(0.35, shade(base, -0.1)); gr.addColorStop(1, shade(base, -0.4));
+  fc.fillStyle = gr; fc.fillRect(0, 0, face.width / 2, face.height / 2);
+  applyMask(face, mask);
+  fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalCompositeOperation = "destination-out";
+  fc.drawImage(mask, 0, 28, face.width, face.height); fc.restore();
+  putLayer(c, face);
 }
 
 /** Natural pools: a rounded bank of earth or stone, then the water inside it. */

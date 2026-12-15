@@ -195,13 +195,21 @@ function talk(npcId: string, choices: number[] = []) {
   // next to the NPC, or straight across a counter from it
   const adj = (x: number, y: number) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1 ||
     (Math.abs(x - n.x) + Math.abs(y - n.y) === 2 && (x === n.x || y === n.y) && counterAt((x + n.x) / 2, (y + n.y) / 2));
-  if (!walkPath(adj, npcId)) return false;
+  // a lost wild battle on the way wakes the party elsewhere: walk back and try again
+  const home = String(map().id);
+  let there = false;
+  for (let i = 0; i < 4 && !there; i++) {
+    if (String(map().id) !== home && !goWarp(home)) continue;
+    if (!walkPath(adj, npcId)) return false;
+    const q = state.d.position;
+    there = String(map().id) === home && adj(Math.floor(q.x), Math.floor(q.y));
+  }
   const p = state.d.position;
   const dx = n.x + 0.5 - p.x, dy = n.y + 0.5 - p.y;
   const horiz = Math.abs(dx) > Math.abs(dy);
   for (let i = 0; i < 8; i++) ow.update(1 / 60, horiz ? Math.sign(dx) : 0, horiz ? 0 : Math.sign(dy), false);
   const facing = ow.facingNpc();
-  if (facing?.id !== npcId) { problems.push(`facing ${facing?.id ?? "nothing"} instead of ${npcId}`); return false; }
+  if (facing?.id !== npcId) { problems.push(`facing ${facing?.id ?? "nothing"} instead of ${npcId} at ${state.d.position.x.toFixed(2)},${state.d.position.y.toFixed(2)} heading ${ow.heading.toFixed(2)}`); return false; }
   log(` talk ${npcId}`);
   return play(facing.script, choices) === "done";
 }
