@@ -227,9 +227,11 @@ class Battle {
   enum class IgnoreBoost { None, Positive, Negative, All };
   double stat(const BattleCreature& c, int key, IgnoreBoost ignore = IgnoreBoost::None) const;
   double speed(const BattleCreature& c) const;
+  bool forcedGrounded(const BattleCreature& c) const;
   bool isGrounded(const BattleCreature& c) const;
+  bool typeImmune(const json* im, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const;
   bool trickRoom() const;
-  double effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr) const;
+  double effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr, const MoveDef* move = nullptr) const;
 
   // damage
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;

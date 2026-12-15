@@ -1257,7 +1257,8 @@
       "onImmunity": {
         "types": [
           "Ground"
-        ]
+        ],
+        "airborne": true
       }
     }
   },

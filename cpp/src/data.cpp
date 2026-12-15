@@ -111,6 +111,7 @@ MoveDef readMove(const json& e) {
   if (auto x = get(e, "fixedDamage")) m.fixedDamage = *x;
   if (auto x = get(e, "typeByField")) m.typeByField = *x;
   if (auto x = get(e, "breaksProtect")) m.breaksProtect = *x;
+  m.hitsAirborne = truthy(get(e, "hitsAirborne"));
   if (auto x = get(e, "delayed")) m.delayed = *x;
   if (auto x = get(e, "variablePower")) m.variablePower = *x;
   if (auto x = get(e, "powerBoost")) m.powerBoost = *x;

@@ -78,6 +78,7 @@ struct MoveDef {
   json delayed;        // null, or { turns, message } (Future Sight)
   json typeByField;    // null, or { weather?, terrain?, groundedOnly?, powerMultiplier? }
   json breaksProtect;  // null, or { message? } (Feint)
+  bool hitsAirborne = false;  // Thousand Arrows
   json variablePower;  // null, or { kind, max? }
   json powerBoost;     // null, or [{ when, statuses?, multiplier }]
   double powerPerBoost = 0;

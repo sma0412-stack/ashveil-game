@@ -17,7 +17,7 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   if (mv.multiHit) hits = mv.multiHit->hits ? *mv.multiHit->hits : (mv.multiHit->min.value_or(2) + mv.multiHit->max.value_or(5)) / 2.0;
   if (!b.wouldAffect(user, target, mv, rt.type)) return 0;
   if (mv.fixedDamage.is_object()) {
-    if (!rt.ignoreTypeChart && b.effectiveness(rt.type, target, &user) == 0) return 0;
+    if (!rt.ignoreTypeChart && b.effectiveness(rt.type, target, &user, &mv) == 0) return 0;
     std::optional<double> d = b.fixedDamageFor(user, target, mv);
     if (!d || *d <= 0) return 0;
     const std::string kind = str(get(mv.fixedDamage, "kind"));

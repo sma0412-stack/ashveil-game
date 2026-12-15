@@ -15837,13 +15837,19 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "smacked-down"
+      }
+    ],
     "flags": [
       "mirror",
       "nonsky",
       "protect"
     ],
-    "description": "Grounds the target, and hits even Flying-type or levitating Pokémon."
+    "description": "Grounds the target, and hits even Flying-type or levitating Pokémon.",
+    "hitsAirborne": true
   },
   {
     "id": "thousand-waves",

@@ -152,6 +152,8 @@ export interface MoveDef {
   delayed?: { turns: number; message: string };
   /** Removes the target's protection (Protect, Detect, King's Shield...) before hitting; the move itself ignores protection anyway by lacking the "protect" flag (Feint, Shadow Force). */
   breaksProtect?: { message?: string };
+  /** Hits airborne targets (Flying types for neutral damage, Levitate, Air Balloon) with a move whose type they'd be immune to (Thousand Arrows). */
+  hitsAirborne?: boolean;
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
   typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; groundedOnly?: boolean; powerMultiplier?: number };
   /**
@@ -233,7 +235,8 @@ export interface AbilityHooks {
   };
   /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked.
    * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
-  onImmunity?: { flags?: string[]; types?: string[]; statusMoves?: boolean; onlySuperEffective?: boolean; allyMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
+  /** airborne: the immunity comes from floating (Levitate), so the holder isn't grounded and Gravity or Smack Down cancel it. */
+  onImmunity?: { flags?: string[]; types?: string[]; airborne?: boolean; statusMoves?: boolean; onlySuperEffective?: boolean; allyMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
   /** Boost when a speed-boosting side condition (tailwind-style) starts on the holder's side. */
   onAllyTailwind?: { stats: Partial<Record<BoostKey, number>> };
   /** Doubles: draws in single-target foe moves of these types (all types if omitted). */

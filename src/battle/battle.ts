@@ -308,10 +308,15 @@ export class Battle {
     return Math.floor(v);
   }
 
-  isGrounded(c: BattleCreature) {
+  /** Pulled to the ground by Gravity or Smack Down, whatever its type, item or ability. */
+  forcedGrounded(c: BattleCreature) {
     for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.groundsAll) return true;
-    if (this.hasVolatileWith(c, (d) => !!d.grounds)) return true;
+    return this.hasVolatileWith(c, (d) => !!d.grounds);
+  }
+  isGrounded(c: BattleCreature) {
+    if (this.forcedGrounded(c)) return true;
     if (this.heldOf(c)?.airborneUntilHit) return false;
+    if (c.hooks.onImmunity?.airborne) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
   }
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
@@ -324,10 +329,10 @@ export class Battle {
   }
 
   /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
-  effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature): number {
+  effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
     const row = this.data.typechart.chart[moveType] ?? {};
     // an item that makes the holder airborne gives the same immunity airborne types have
-    if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target)
+    if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target) && !move?.hitsAirborne
         && this.data.typechart.airborneTypes.some((a) => row[a] === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
@@ -337,7 +342,7 @@ export class Battle {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
         if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
-        if (this.data.typechart.airborneTypes.includes(t) && this.hasVolatileWith(target, (d) => !!d.grounds)) e = 1;
+        if (this.data.typechart.airborneTypes.includes(t) && (move?.hitsAirborne || this.hasVolatileWith(target, (d) => !!d.grounds))) e = 1;
       }
       m *= e;
     }
@@ -451,7 +456,7 @@ export class Battle {
   // ------------------------------------------------------------------ damage
   /** Core damage formula. Pure with respect to battle state (no RNG); all randomness is in ctx. */
   computeDamage(user: BattleCreature, target: BattleCreature, move: MoveDef, ctx: DamageContext): { damage: number; eff: number } {
-    const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target, user);
+    const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target, user, move);
     if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
     const phys = move.category === "physical";
     const ss = move.statSource;
@@ -1418,7 +1423,7 @@ export class Battle {
       const subbed = this.subBlocks(user, target, move);
       if (move.fixedDamage && !zPower) {
         const fd = move.fixedDamage;
-        if ((ignoreTypeChart ? 1 : this.effectiveness(type, target, user)) === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
+        if ((ignoreTypeChart ? 1 : this.effectiveness(type, target, user, move)) === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (fd.kind === "ohko") {
           if (this.fixedDamageFor(user, target, move) === null) { this.msg(`${target.name} is unaffected!`); return; }
           if (this.defHooks(user, target).sturdy) { this.msg(`[${this.abilityName(target)}] ${target.name} can't be knocked out in one hit!`); return; }
@@ -1811,9 +1816,9 @@ export class Battle {
   abilityImmune(target: BattleCreature, move: MoveDef, moveType: string, user?: BattleCreature): boolean {
     const im = this.defHooks(user, target).onImmunity;
     if (!im) return false;
-    const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType)
+    const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || this.typeImmune(im, target, move, moveType)
       || (!!im.statusMoves && move.category === "status" && !!user && user !== target)
-      || (!!im.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user) <= 1)
+      || (!!im.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user, move) <= 1)
       || (!!im.allyMoves && move.category !== "status" && !!user && user !== target && user.side === target.side);
     if (!blocked) return false;
     this.msg(`[${this.data.abilities.get(target.ability)?.name}] It doesn't affect ${target.name}...`);
@@ -1829,9 +1834,9 @@ export class Battle {
   wouldAffect(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string): boolean {
     if (target.boss?.immunities?.moves?.includes(move.id)) return false;
     const im = this.defHooks(user, target).onImmunity;
-    if (im && ((im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType))) return false;
+    if (im && ((im.flags ?? []).some((f) => move.flags.includes(f)) || this.typeImmune(im, target, move, moveType))) return false;
     if (im?.statusMoves && move.category === "status" && user !== target) return false;
-    if (im?.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user) <= 1) return false;
+    if (im?.onlySuperEffective && move.category !== "status" && moveType !== "???" && this.effectiveness(moveType, target, user, move) <= 1) return false;
     if (im?.allyMoves && move.category !== "status" && user !== target && user.side === target.side) return false;
     const fi = this.data.typechart.flagImmunities;
     if (fi && move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
@@ -1839,6 +1844,10 @@ export class Battle {
     return true;
   }
 
+  /** An ability's type immunity. One that comes from floating (Levitate) is lost while grounded and pierced by hitsAirborne moves. */
+  typeImmune(im: NonNullable<AbilityHooks["onImmunity"]>, target: BattleCreature, move: MoveDef, moveType: string): boolean {
+    return (im.types ?? []).includes(moveType) && !(im.airborne && (move.hitsAirborne || this.forcedGrounded(target)));
+  }
   /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
   flagImmune(target: BattleCreature, move: MoveDef): boolean {
     const fi = this.data.typechart.flagImmunities;

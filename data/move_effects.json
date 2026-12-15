@@ -130,5 +130,6 @@
   "doom-desire": { "delayed": { "turns": 3, "message": "{name} chose Doom Desire as its destiny!" } },
   "feint": { "breaksProtect": { "message": "{name} fell for the feint!" } },
   "hyperspace-hole": { "breaksProtect": {} },
-  "hyperspace-fury": { "breaksProtect": {} }
+  "hyperspace-fury": { "breaksProtect": {} },
+  "thousand-arrows": { "hitsAirborne": true, "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] }
 }

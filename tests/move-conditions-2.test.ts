@@ -128,3 +128,43 @@ describe("protection-breaking moves", () => {
     expect(foe.hp).toBeLessThan(hp);
   });
 });
+
+describe("hitting airborne targets", () => {
+  async function setupAir() {
+    const data = await setup();
+    data.moves.set("arrows", { id: "arrows", name: "arrows", type: "Earth", category: "physical", power: 90, accuracy: null, pp: 10, priority: 0, target: "normal",
+      critRate: 0, multiHit: null, onHitEffects: [{ type: "volatile", volatile: "downed" }], flags: [], hitsAirborne: true } as never);
+    data.abilities.set("floaty", { id: "floaty", name: "floaty", hooks: { onImmunity: { types: ["Earth"], airborne: true } } } as never);
+    return data;
+  }
+  it("a floating ability keeps the holder off the ground, and Gravity or a grounding hit cancels it", async () => {
+    const data = await setupAir();
+    const b = battle(data, [mon(data, "3", 50, { moves: ["quake", "arrows"] })], [mon(data, "1", 50, { ability: "floaty" })]);
+    const me = active(b, 0), foe = active(b, 1);
+    expect(b.isGrounded(foe)).toBe(false);
+    b.useMove(me, use(0));
+    expect(foe.hp).toBe(foe.maxHp);
+    b.pseudo.set("heavy-gravity", 5);
+    expect(b.isGrounded(foe)).toBe(true);
+    b.useMove(me, use(0));
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    b.pseudo.delete("heavy-gravity");
+    foe.hp = foe.maxHp;
+    b.useMove(me, use(1));
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    expect(b.isGrounded(foe)).toBe(true);
+    const hp = foe.hp;
+    b.useMove(me, use(0));
+    expect(foe.hp).toBeLessThan(hp);
+  });
+  it("hits an airborne type for neutral damage and grounds it", async () => {
+    const data = await setupAir();
+    const b = battle(data, [mon(data, "3", 50, { moves: ["arrows"] })], [mon(data, "5", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    expect(b.effectiveness("Earth", foe, me, data.getMove("arrows"))).toBe(1);
+    expect(b.effectiveness("Earth", foe, me)).toBe(0);
+    b.useMove(me, use(0));
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    expect(b.isGrounded(foe)).toBe(true);
+  });
+});

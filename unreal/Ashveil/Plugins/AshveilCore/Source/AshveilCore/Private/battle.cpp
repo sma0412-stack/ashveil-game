@@ -200,10 +200,14 @@ double Battle::speed(const BattleCreature& c) const {
   return jsFloor(v);
 }
 
-bool Battle::isGrounded(const BattleCreature& c) const {
+bool Battle::forcedGrounded(const BattleCreature& c) const {
   for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
-  if (hasVolatileWith(c, "grounds")) return true;
+  return hasVolatileWith(c, "grounds");
+}
+bool Battle::isGrounded(const BattleCreature& c) const {
+  if (forcedGrounded(c)) return true;
   if (truthy(get(heldOf(c), "airborneUntilHit"))) return false;
+  if (truthy(get(get(c.hooks(), "onImmunity"), "airborne"))) return false;
   const json* air = get(data.typechart, "airborneTypes");
   for (const auto& t : c.types()) if (jsonHas(air, t)) return false;
   return true;
@@ -220,10 +224,11 @@ bool Battle::trickRoom() const {
   return false;
 }
 
-double Battle::effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user) const {
+double Battle::effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user, const MoveDef* move) const {
+  const bool hitsAir = move && move->hitsAirborne;
   const json* row = get(get(data.typechart, "chart"), moveType);
   // an item that makes the holder airborne gives the same immunity airborne types have
-  if (truthy(get(heldOf(target), "airborneUntilHit")) && !isGrounded(target)) {
+  if (truthy(get(heldOf(target), "airborneUntilHit")) && !isGrounded(target) && !hitsAir) {
     if (auto air = get(data.typechart, "airborneTypes"))
       for (auto& a : *air) { const json* e = get(row, a.get<std::string>()); if (e && e->is_number() && e->get<double>() == 0) return 0; }
   }
@@ -234,7 +239,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
       for (const auto& [id, turns] : pseudo)
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
       if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
-      if (jsonHas(get(data.typechart, "airborneTypes"), t) && hasVolatileWith(target, "grounds")) e = 1;
+      if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds"))) e = 1;
     }
     m *= e;
   }
@@ -243,7 +248,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
 
 // ======================================================================= damage
 DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const {
-  double eff = ctx.ignoreTypeChart ? 1 : effectiveness(ctx.moveType, target, &user);
+  double eff = ctx.ignoreTypeChart ? 1 : effectiveness(ctx.moveType, target, &user, &move);
   if (eff == 0 || ctx.power <= 0) return {0, eff};
   bool phys = move.category == "physical";
   int atkKey = phys ? ATK : SPA, defKey = phys ? DEF : SPD;
@@ -1347,7 +1352,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     const bool subbed = subBlocks(user, target, move);
     if (move.fixedDamage.is_object() && !(zPower && *zPower != 0)) {
       const std::string kind = str(get(move.fixedDamage, "kind"));
-      if ((rt.ignoreTypeChart ? 1 : effectiveness(type, target, &user)) == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
+      if ((rt.ignoreTypeChart ? 1 : effectiveness(type, target, &user, &move)) == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
       if (kind == "ohko") {
         if (!fixedDamageFor(user, target, move)) { msg(target.name() + " is unaffected!"); return; }
         if (truthy(get(defHooks(&user, target), "sturdy"))) { msg("[" + abilityName(target) + "] " + target.name() + " can't be knocked out in one hit!"); return; }
@@ -1559,14 +1564,18 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
   }
 }
 
+bool Battle::typeImmune(const json* im, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const {
+  return jsonHas(get(im, "types"), moveType) && !(truthy(get(im, "airborne")) && (move.hitsAirborne || forcedGrounded(target)));
+}
+
 bool Battle::abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user) {
   const json* im = get(defHooks(user, target), "onImmunity");
   if (!im) return false;
   bool blocked = false;
   if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) blocked = true;
-  if (jsonHas(get(im, "types"), moveType)) blocked = true;
+  if (typeImmune(im, target, move, moveType)) blocked = true;
   if (truthy(get(im, "statusMoves")) && move.category == "status" && user && user != &target) blocked = true;
-  if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, user) <= 1) blocked = true;
+  if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, user, &move) <= 1) blocked = true;
   if (truthy(get(im, "allyMoves")) && move.category != "status" && user && user != &target && user->side == target.side) blocked = true;
   if (!blocked) return false;
   const json* abDef = data.abilities.find(target.ability);
@@ -1579,9 +1588,9 @@ bool Battle::wouldAffect(const BattleCreature& user, const BattleCreature& targe
   if (jsonHas(get(get(target.boss, "immunities"), "moves"), move.id)) return false;
   if (const json* im = get(defHooks(&user, target), "onImmunity")) {
     if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) return false;
-    if (jsonHas(get(im, "types"), moveType)) return false;
+    if (typeImmune(im, target, move, moveType)) return false;
     if (truthy(get(im, "statusMoves")) && move.category == "status" && &user != &target) return false;
-    if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, &user) <= 1) return false;
+    if (truthy(get(im, "onlySuperEffective")) && move.category != "status" && moveType != "???" && effectiveness(moveType, target, &user, &move) <= 1) return false;
     if (truthy(get(im, "allyMoves")) && move.category != "status" && &user != &target && user.side == target.side) return false;
   }
   if (const json* fi = get(data.typechart, "flagImmunities"))

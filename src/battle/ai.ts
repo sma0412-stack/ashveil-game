@@ -27,7 +27,7 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   const hits = mv.multiHit ? (mv.multiHit.hits ?? ((mv.multiHit.min ?? 2) + (mv.multiHit.max ?? 5)) / 2) : 1;
   if (!b.wouldAffect(user, target, mv, type)) return 0;
   if (mv.fixedDamage) {
-    if (!ignoreTypeChart && b.effectiveness(type, target, user) === 0) return 0;
+    if (!ignoreTypeChart && b.effectiveness(type, target, user, mv) === 0) return 0;
     const d = b.fixedDamageFor(user, target, mv);
     if (d === null || d <= 0) return 0;
     if (mv.fixedDamage.kind === "ohko") {

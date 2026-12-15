@@ -20,7 +20,7 @@
   "bulletproof": { "onImmunity": { "flags": ["bullet"] } },
   "soundproof": { "onImmunity": { "flags": ["sound"] } },
   "overcoat": { "onImmunity": { "flags": ["powder"] } },
-  "levitate": { "onImmunity": { "types": ["Ground"] } },
+  "levitate": { "onImmunity": { "types": ["Ground"], "airborne": true } },
   "chlorophyll": { "statMultipliers": [{ "weather": ["sun"], "stats": { "spe": 2 } }] },
   "swift-swim": { "statMultipliers": [{ "weather": ["rain"], "stats": { "spe": 2 } }] },
   "sand-rush": { "statMultipliers": [{ "weather": ["sandstorm"], "stats": { "spe": 2 } }] },
