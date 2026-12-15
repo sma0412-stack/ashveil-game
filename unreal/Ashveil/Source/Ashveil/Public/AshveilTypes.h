@@ -113,6 +113,17 @@ struct FAshveilEvolution
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString FromSpecies;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString ToSpecies;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> LearnedMoves;
+	/** Moves it could have learned but it already knows four: ask the player, then call TeachMove. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> OfferedMoves;
+};
+
+/** A creature that already knows four moves reached a new one. Ask "forget which move?" and call TeachMove, or skip. */
+USTRUCT(BlueprintType)
+struct FAshveilMoveOffer
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Uid;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString MoveId;
 };
 
 /** What happened when a battle was closed with FinishBattle. */
@@ -129,4 +140,5 @@ struct FAshveilBattleOutcome
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bCaught = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MoneyGained = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilEvolution> Evolutions;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilMoveOffer> MoveOffers;
 };

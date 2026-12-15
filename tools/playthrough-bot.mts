@@ -14,7 +14,7 @@ import { runScript, type ScriptRequest } from "../src/overworld/script";
 import { SeededRng } from "../src/core/rng";
 import { Battle, type Action } from "../src/battle/battle";
 import { chooseActions } from "../src/battle/ai";
-import { createCreature, creatureFromTrainerMon, healCreature, displayName, calcStats, type Creature } from "../src/core/creature";
+import { createCreature, creatureFromTrainerMon, healCreature, displayName, calcStats, replaceMove, type Creature } from "../src/core/creature";
 import { tryEvolve } from "../src/core/evolution";
 import type { MapDef, ScriptCmd } from "../src/core/types";
 
@@ -37,6 +37,17 @@ const problems: string[] = [];
 const log = (s: string) => { if (!QUIET) console.log(s); };
 const partyStr = () => state.d.party.map((c) => `${displayName(data, c)} L${c.level} ${c.hp}/${calcStats(data, c).hp}`).join(", ");
 let frames = 0;
+
+/** The bot's answer to "forget a move?": drop the weakest move if the new one hits harder. */
+function decideMove(c: Creature, moveId: string) {
+  const power = (id: string) => data.getMove(id).power || 0;
+  let weakest = 0;
+  c.moves.forEach((m, i) => { if (power(m.id) < power(c.moves[weakest].id)) weakest = i; });
+  if (power(moveId) > power(c.moves[weakest].id)) {
+    const old = data.getMove(c.moves[weakest].id).name;
+    if (replaceMove(data, c, weakest, moveId)) report.push(`  ${displayName(data, c)} forgot ${old} for ${data.getMove(moveId).name}`);
+  }
+}
 
 // ------------------------------------------------------------------ battles
 function fight(b: Battle, label: string, wild: boolean): boolean {
@@ -62,9 +73,11 @@ function fight(b: Battle, label: string, wild: boolean): boolean {
   }
   if (b.captured) { state.addCreature(b.captured); report.push(`  caught ${displayName(data, b.captured)} L${b.captured.level}`); }
   const won = b.winner === 0 || !!b.captured;
+  for (const o of b.moveOffers) decideMove(o.creature, o.move);
   for (const c of state.d.party) if (c.hp > 0 && c.level > (levels.get(c.uid) ?? c.level)) {
     const r = tryEvolve(data, c, { kind: "levelUp", switches: state.d.switches });
     if (r) report.push(`  evolved into ${data.getSpecies(r.to).name}`);
+    for (const m of r?.offered ?? []) decideMove(c, m);
   }
   if (!won && !b.fled) {
     state.d.money = Math.floor(state.d.money / 2);

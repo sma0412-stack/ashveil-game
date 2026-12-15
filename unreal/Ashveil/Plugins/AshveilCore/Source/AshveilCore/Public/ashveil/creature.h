@@ -65,9 +65,11 @@ Creature creatureFromTrainerMon(const GameData& d, const json& mon, Rng& rng);
 std::string displayName(const GameData& d, const Creature& c);
 void healCreature(const GameData& d, Creature& c);
 
-struct ExpResult { int levelsGained = 0; std::vector<Id> learned; };
+struct ExpResult { int levelsGained = 0; std::vector<Id> learned; std::vector<Id> offered; };
 /** Gives experience, stopping at the level cap. Learns level-up moves (a full moveset replaces slot 0). */
 ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap);
+/** Teaches an offered move in place of the move at `forget` (the player's choice). */
+bool replaceMove(const GameData& d, Creature& c, int forget, const Id& moveId);
 
 /** JSON in the same shape the TypeScript engine saves (uid included when non-empty). */
 json creatureToJson(const Creature& c);

@@ -1,5 +1,5 @@
 import { fetchReader, loadGameData, type GameData } from "./core/data";
-import { calcStats, createCreature, creatureFromTrainerMon, displayName, healCreature, type Creature } from "./core/creature";
+import { calcStats, createCreature, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
 import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SideId } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
@@ -95,7 +95,7 @@ const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
-(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; } };
+(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; } };
 
 // Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.
 const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -178,6 +178,7 @@ function update(now: number) {
   lastFrame = now;
   frameDt = dt;
   pollGamepad();
+  if (mode.kind === "overworld" && moveOffers.length) { openMoveOffer(); return; }
   if (mode.kind !== "overworld" || dt <= 0) { if (ow) ow.vel = { x: 0, y: 0 }; return; }
   let ix = 0, iy = 0;
   for (const [key, [dx, dy]] of Object.entries(AXIS)) if (held.has(key)) { ix += dx; iy += dy; }
@@ -306,10 +307,31 @@ function openBox(cursor = 0) {
   mode = { kind: "menu", title: `Box (${state.d.box.length} stored)`, cursor: Math.min(cursor, items.length - 1), back: openPauseMenu, items };
 }
 
+// A creature that already knows four moves is offered the new one: forget a move, or skip it.
+const moveOffers: { creature: Creature; move: Id }[] = [];
+function openMoveOffer() {
+  const o = moveOffers[0];
+  if (!o.creature || o.creature.moves.some((m) => m.id === o.move)) { moveOffers.shift(); return; }
+  const who = displayName(data, o.creature), mv = data.getMove(o.move);
+  const done = (text: string) => { moveOffers.shift(); mode = { kind: "overworld" }; say(text); };
+  const skip = () => confirm(`Give up on learning ${mv.name}?`, () => done(`${who} did not learn ${mv.name}.`), openMoveOffer);
+  mode = {
+    kind: "menu", title: `${who} wants to learn ${mv.name} (${mv.type}, ${mv.category}${mv.power ? " " + mv.power : ""}). Forget which move?`, cursor: 0, back: skip,
+    items: [
+      ...o.creature.moves.map((m, i) => ({ label: `${data.getMove(m.id).name}  PP ${m.pp}/${m.maxPp}`, run: () => {
+        const old = data.getMove(m.id).name;
+        if (replaceMove(data, o.creature, i, o.move)) done(`${who} forgot ${old} and learned ${mv.name}!`);
+      } })),
+      { label: `Don't learn ${mv.name}`, run: skip },
+    ],
+  };
+}
+
 function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
   const before = displayName(data, c);
   const r = tryEvolve(data, c, trigger);
   if (!r) return false;
+  r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
   const learned = r.learned.map((id) => data.getMove(id).name);
   say(`${before} evolved into ${data.getSpecies(r.to).name}!${learned.length ? " Learned " + learned.join(", ") + "." : ""}`);
   return true;
@@ -406,6 +428,7 @@ function finishBattle(m: BattleMode) {
     if (r) { ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); } else ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
     say("Your team collapsed. You stagger back to safety...");
   }
+  moveOffers.push(...b.moveOffers);
   mode = { kind: "overworld" };
   // level-up evolutions (level, level_gender, happiness, flag) for anyone who levelled this battle
   for (const c of state.d.party) {
@@ -684,16 +707,24 @@ function drawDialog(m: DialogMode) {
 
 function drawMenu(m: MenuMode) {
   drawOverworld();
-  const h = Math.min(H - 20, 40 + m.items.length * 16);
+  // long titles (move offers, confirmations) wrap inside the panel instead of running off it
+  const title = wrap(m.title, 34);
+  // and long lists scroll so the cursor row is always on screen
+  const rows = Math.max(1, Math.floor((H - 44 - title.length * 16) / 16));
+  const first = Math.max(0, Math.min(m.cursor - Math.floor(rows / 2), m.items.length - rows));
+  const shown = m.items.slice(first, first + rows);
+  const h = 24 + title.length * 16 + shown.length * 16;
   panel(W - 300, 10, 290, h);
-  text(m.title, W - 290, 28, "#a33");
-  list(m.items.map((i) => i.label.slice(0, 38)), W - 290, 48, m.cursor);
+  title.forEach((l, i) => text(l, W - 290, 28 + i * 16, "#a33"));
+  list(shown.map((i) => i.label.slice(0, 38)), W - 290, 32 + title.length * 16, m.cursor - first);
+  if (first > 0) text("▲", W - 26, 28 + title.length * 16, "#a33");
+  if (first + rows < m.items.length) text("▼", W - 26, 10 + h - 8, "#a33");
 }
 
 function drawTitle(m: { cursor: number }) {
   ctx.fillStyle = "#1d2a3a"; ctx.fillRect(0, 0, W, H);
-  text("Monster Tamer: Engine Slice", W / 2, 90, "#fff", 22, "center");
-  text("mock data build", W / 2, 115, "#9ab", 12, "center");
+  text("Ashveil", W / 2, 90, "#fff", 22, "center");
+  text("playtest build", W / 2, 115, "#9ab", 12, "center");
   ctx.fillStyle = "#fff";
   ["New Game", "Continue"].forEach((s, i) => text((i === m.cursor ? "▶ " : "  ") + s, W / 2 - 50, 180 + i * 24, "#fff", 16));
   text("Arrows/WASD move · Z confirm · X back · M menu", W / 2, H - 20, "#9ab", 11, "center");
@@ -711,8 +742,10 @@ function loop(now: number) {
   tickToast(now);
   if (toast) {
     const lines = wrap(toast.text, 62);
-    panel(10, 24, W - 20, 10 + lines.length * 16);
-    lines.forEach((l, i) => text(l, W / 2, 42 + i * 16, "#111", 12, "center"));
+    // with a menu open the notice goes to the bottom so it never covers the choices
+    const top = mode.kind === "menu" ? H - 24 - lines.length * 16 : 24;
+    panel(10, top, W - 20, 10 + lines.length * 16);
+    lines.forEach((l, i) => text(l, W / 2, top + 18 + i * 16, "#111", 12, "center"));
   }
   requestAnimationFrame(loop);
 }

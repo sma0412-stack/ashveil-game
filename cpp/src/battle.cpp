@@ -571,6 +571,10 @@ void Battle::awardExp(BattleCreature& defeated) {
       msg(c->name() + " grew to level " + std::to_string(c->ref->level) + "!");
     }
     for (const auto& m : r.learned) msg(c->name() + " learned " + data.getMove(m).name + "!");
+    for (const auto& m : r.offered) {
+      msg(c->name() + " wants to learn " + data.getMove(m).name + ", but it already knows four moves.");
+      moveOffers.push_back({c->ref, m});
+    }
   }
 }
 

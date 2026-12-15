@@ -198,6 +198,37 @@ TArray<FAshveilCreatureView> UAshveilGameSubsystem::GetBox() const
 	return Out;
 }
 
+FString UAshveilGameSubsystem::DepositToBox(int32 PartyIndex)
+{
+	if (!State) return TEXT("No game loaded.");
+	const std::string Err = State->deposit(PartyIndex);
+	if (Err.empty() && !State->d.box.empty()) healCreature(*Data, State->d.box.back());
+	return ToF(Err);
+}
+
+FString UAshveilGameSubsystem::WithdrawFromBox(int32 BoxIndex)
+{
+	return State ? ToF(State->withdraw(BoxIndex)) : FString(TEXT("No game loaded."));
+}
+
+FString UAshveilGameSubsystem::SwapWithBox(int32 PartyIndex, int32 BoxIndex)
+{
+	if (!State) return TEXT("No game loaded.");
+	const std::string Err = State->swapWithBox(PartyIndex, BoxIndex);
+	if (Err.empty()) healCreature(*Data, State->d.box[BoxIndex]);
+	return ToF(Err);
+}
+
+bool UAshveilGameSubsystem::TeachMove(const FString& Uid, int32 ForgetIndex, const FString& MoveId)
+{
+	if (!State) return false;
+	const std::string U = ToStd(Uid);
+	for (auto* List : {&State->d.party, &State->d.box})
+		for (Creature& C : *List)
+			if (C.uid == U) return replaceMove(*Data, C, ForgetIndex, ToStd(MoveId));
+	return false;
+}
+
 void UAshveilGameSubsystem::HealParty()
 {
 	if (!State) return;
@@ -522,6 +553,13 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 	const bool bPlayerLost = B.winner && *B.winner == 1;
 	Out.bWon = !bPlayerLost && ((B.winner && *B.winner == 0) || B.fled || B.captured);
 
+	for (const Battle::MoveOffer& O : B.moveOffers)
+	{
+		FAshveilMoveOffer Offer;
+		Offer.Uid = ToF(O.creature->uid);
+		Offer.MoveId = ToF(O.move);
+		Out.MoveOffers.Add(Offer);
+	}
 	if (B.captured)
 	{
 		Creature Caught = *B.captured;
@@ -568,6 +606,7 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 			E.FromSpecies = ToF(R->from);
 			E.ToSpecies = ToF(R->to);
 			for (const Id& M : R->learned) E.LearnedMoves.Add(ToF(M));
+			for (const Id& M : R->offered) E.OfferedMoves.Add(ToF(M));
 			Out.Evolutions.Add(E);
 		}
 	}

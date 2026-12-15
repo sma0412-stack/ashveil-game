@@ -187,7 +187,7 @@ const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger
   return nullptr;
 }
 
-std::vector<Id> evolve(const GameData& d, Creature& c, const json& evo) {
+std::vector<Id> evolve(const GameData& d, Creature& c, const json& evo, std::vector<Id>* offered) {
   const SpeciesDef& from = d.getSpecies(c.speciesId);
   const SpeciesDef& to = d.getSpecies(idOf(evo.at("to")));
   int damage = maxHp(d, c) - c.hp;
@@ -210,8 +210,8 @@ std::vector<Id> evolve(const GameData& d, Creature& c, const json& evo) {
     if (known || !d.moves.has(id)) return;
     const MoveDef& mv = d.getMove(id);
     MoveSlot entry{mv.id, mv.pp, mv.pp};
-    if (c.moves.size() < 4) c.moves.push_back(entry); else c.moves[0] = entry;
-    learned.push_back(id);
+    if (c.moves.size() < 4) { c.moves.push_back(entry); learned.push_back(id); }
+    else if (offered && std::find(offered->begin(), offered->end(), id) == offered->end()) offered->push_back(id);
   };
   if (auto m = get(evo, "onEvolveMove")) if (truthy(m)) teach(idOf(*m));
   for (const auto& l : to.learnset) if (l.level == 0) teach(l.move);
@@ -223,7 +223,7 @@ std::optional<EvoResult> tryEvolve(const GameData& d, Creature& c, const EvoTrig
   if (!evo) return std::nullopt;
   EvoResult r;
   r.from = c.speciesId;
-  r.learned = evolve(d, c, *evo);
+  r.learned = evolve(d, c, *evo, &r.offered);
   r.to = c.speciesId;
   return r;
 }

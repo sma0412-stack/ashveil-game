@@ -158,6 +158,9 @@ class Battle {
   std::optional<int> winner;
   bool ended = false;
   Creature* captured = nullptr;
+  /** Moves a creature reached while already knowing four; the game asks the player after the battle. */
+  struct MoveOffer { Creature* creature; Id move; };
+  std::vector<MoveOffer> moveOffers;
   bool fled = false;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   int runAttempts = 0;

@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
     if (tj["kind"] == "item") { t.kind = EvoTrigger::Item; t.item = tj["item"].get<std::string>(); }
     else if (auto sw = get(tj, "switches")) for (auto& [k, v] : sw->items()) t.switches.set(k, v.get<bool>());
     auto r = tryEvolve(d, cr, t);
-    json got = r ? json{{"from", r->from}, {"to", r->to}, {"learned", r->learned}} : json(nullptr);
+    json got = r ? json{{"from", r->from}, {"to", r->to}, {"learned", r->learned}, {"offered", r->offered}} : json(nullptr);
     bool good = true;
     if (plain(got) != plain(c["result"])) { fail("evolution result", plain(got), plain(c["result"])); good = false; }
     if (clean(creatureToJson(cr)) != clean(c["after"])) { fail("evolution creature", clean(creatureToJson(cr)), clean(c["after"])); good = false; }

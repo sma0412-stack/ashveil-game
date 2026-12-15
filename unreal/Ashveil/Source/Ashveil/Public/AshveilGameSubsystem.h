@@ -73,6 +73,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilCreatureView> GetBox() const;
 	/** Heals every party member (as at a rest point) and sets the respawn point to the saved position. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") void HealParty();
+	/** Box moves. Each returns "" when done, or the reason it was refused (for example, the last creature able to fight). */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") FString DepositToBox(int32 PartyIndex);
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") FString WithdrawFromBox(int32 BoxIndex);
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") FString SwapWithBox(int32 PartyIndex, int32 BoxIndex);
+	/** Answer to a move offer: the creature (party or box) forgets the move at ForgetIndex and learns MoveId. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") bool TeachMove(const FString& Uid, int32 ForgetIndex, const FString& MoveId);
 
 	/** Where the player is, in data tiles. Call SetPlayerPosition before saving. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") void SetPlayerPosition(const FString& Map, FVector2D Tile, float HeadingRadians);

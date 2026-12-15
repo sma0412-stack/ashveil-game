@@ -128,11 +128,12 @@ export function healCreature(data: GameData, c: Creature) {
 
 /**
  * Gives experience, respecting the chapter level cap: experience stops accumulating at the cap.
- * Returns the moves learned on level-up.
+ * Returns the moves learned on level-up, and the ones offered (the creature already knew four).
  */
-export function gainExp(data: GameData, c: Creature, amount: number, levelCap: number): { levelsGained: number; learned: Id[] } {
+export function gainExp(data: GameData, c: Creature, amount: number, levelCap: number): { levelsGained: number; learned: Id[]; offered: Id[] } {
   const learned: Id[] = [];
-  if (c.level >= levelCap) return { levelsGained: 0, learned };
+  const offered: Id[] = [];
+  if (c.level >= levelCap) return { levelsGained: 0, learned, offered };
   const before = c.level;
   const capExp = expForLevel(levelCap);
   c.exp = Math.min(c.exp + amount, capExp);
@@ -144,11 +145,19 @@ export function gainExp(data: GameData, c: Creature, amount: number, levelCap: n
     for (const l of data.getSpecies(c.speciesId).learnset) {
       if (l.level === c.level && !c.moves.some((m) => m.id === l.move)) {
         const mv = data.getMove(l.move);
-        if (c.moves.length < 4) c.moves.push({ id: mv.id, pp: mv.pp, maxPp: mv.pp });
-        else c.moves[0] = { id: mv.id, pp: mv.pp, maxPp: mv.pp }; // simple: replace oldest (UI can override)
-        learned.push(mv.id);
+        // a fifth move is only offered: the player picks which move to forget, or skips it
+        if (c.moves.length < 4) { c.moves.push({ id: mv.id, pp: mv.pp, maxPp: mv.pp }); learned.push(mv.id); }
+        else if (!offered.includes(mv.id)) offered.push(mv.id);
       }
     }
   }
-  return { levelsGained: c.level - before, learned };
+  return { levelsGained: c.level - before, learned, offered };
+}
+
+/** Teaches an offered move in place of the move at `forget` (the player's choice). */
+export function replaceMove(data: GameData, c: Creature, forget: number, moveId: Id) {
+  const mv = data.getMove(moveId);
+  if (forget < 0 || forget >= c.moves.length || c.moves.some((m) => m.id === moveId)) return false;
+  c.moves[forget] = { id: mv.id, pp: mv.pp, maxPp: mv.pp };
+  return true;
 }

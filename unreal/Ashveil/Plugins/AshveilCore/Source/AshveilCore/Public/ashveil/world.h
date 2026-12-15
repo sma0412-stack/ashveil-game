@@ -71,8 +71,9 @@ struct EvoTrigger {
 /** The first matching evolution entry for this trigger, or nullptr. */
 const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger& t);
 /** Evolves in place; keeps damage taken and the ability slot; returns moves learned. */
-std::vector<Id> evolve(const GameData& d, Creature& c, const json& evo);
-struct EvoResult { Id from, to; std::vector<Id> learned; };
+/** A move that would be a fifth goes into `offered` (if given) for the player to decide. */
+std::vector<Id> evolve(const GameData& d, Creature& c, const json& evo, std::vector<Id>* offered = nullptr);
+struct EvoResult { Id from, to; std::vector<Id> learned; std::vector<Id> offered; };
 std::optional<EvoResult> tryEvolve(const GameData& d, Creature& c, const EvoTrigger& t);
 
 // ======================================================================= overworld rules

@@ -171,6 +171,8 @@ export class Battle {
   winner: SideId | null = null;
   ended = false;
   captured: Creature | null = null;
+  /** Moves a creature reached while already knowing four; the game asks the player after the battle. */
+  moveOffers: { creature: Creature; move: Id }[] = [];
   fled = false;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
@@ -682,6 +684,10 @@ export class Battle {
         this.msg(`${c.name} grew to level ${c.ref.level}!`);
       }
       r.learned.forEach((m) => this.msg(`${c.name} learned ${this.data.getMove(m).name}!`));
+      for (const m of r.offered) {
+        this.msg(`${c.name} wants to learn ${this.data.getMove(m).name}, but it already knows four moves.`);
+        this.moveOffers.push({ creature: c.ref, move: m });
+      }
     }
   }
 

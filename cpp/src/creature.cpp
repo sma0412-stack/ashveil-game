@@ -125,14 +125,22 @@ ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap
       bool known = std::any_of(c.moves.begin(), c.moves.end(), [&](const MoveSlot& m) { return m.id == l.move; });
       if (l.level == c.level && !known) {
         const MoveDef& mv = d.getMove(l.move);
-        if (c.moves.size() < 4) c.moves.push_back({mv.id, mv.pp, mv.pp});
-        else c.moves[0] = {mv.id, mv.pp, mv.pp};  // simple: replace oldest (UI can override)
-        r.learned.push_back(mv.id);
+        // a fifth move is only offered: the player picks which move to forget, or skips it
+        if (c.moves.size() < 4) { c.moves.push_back({mv.id, mv.pp, mv.pp}); r.learned.push_back(mv.id); }
+        else if (std::find(r.offered.begin(), r.offered.end(), mv.id) == r.offered.end()) r.offered.push_back(mv.id);
       }
     }
   }
   r.levelsGained = c.level - before;
   return r;
+}
+
+bool replaceMove(const GameData& d, Creature& c, int forget, const Id& moveId) {
+  const MoveDef& mv = d.getMove(moveId);
+  if (forget < 0 || forget >= static_cast<int>(c.moves.size())) return false;
+  for (const auto& m : c.moves) if (m.id == moveId) return false;
+  c.moves[forget] = {mv.id, mv.pp, mv.pp};
+  return true;
 }
 
 json creatureToJson(const Creature& c) {

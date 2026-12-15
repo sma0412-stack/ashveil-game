@@ -35,9 +35,9 @@ export function findEvolution(data: GameData, c: Creature, trigger: EvoTrigger):
 /**
  * Evolves in place. Keeps damage taken (not HP %), keeps the ability slot (regular index or hidden),
  * and teaches the evolution move plus any level-0 learnset moves of the new species.
- * Returns the moves learned. Moves beyond four replace the oldest (the UI can offer a choice later).
+ * Returns the moves learned. A move that would be a fifth is added to `offered` for the player to decide.
  */
-export function evolve(data: GameData, c: Creature, evo: EvolutionDef): Id[] {
+export function evolve(data: GameData, c: Creature, evo: EvolutionDef, offered: Id[] = []): Id[] {
   const from = data.getSpecies(c.speciesId);
   const to = data.getSpecies(String(evo.to));
   const damage = maxHp(data, c) - c.hp;
@@ -54,8 +54,8 @@ export function evolve(data: GameData, c: Creature, evo: EvolutionDef): Id[] {
     if (c.moves.some((m) => m.id === id) || !data.moves.has(id)) return;
     const mv = data.getMove(id);
     const entry = { id: mv.id, pp: mv.pp, maxPp: mv.pp };
-    if (c.moves.length < 4) c.moves.push(entry); else c.moves[0] = entry;
-    learned.push(id);
+    if (c.moves.length < 4) { c.moves.push(entry); learned.push(id); }
+    else if (!offered.includes(id)) offered.push(id);
   };
   if (evo.onEvolveMove) teach(String(evo.onEvolveMove));
   for (const l of to.learnset) if (l.level === 0) teach(l.move);
@@ -63,10 +63,11 @@ export function evolve(data: GameData, c: Creature, evo: EvolutionDef): Id[] {
 }
 
 /** Convenience: check and apply in one step. */
-export function tryEvolve(data: GameData, c: Creature, trigger: EvoTrigger): { from: Id; to: Id; learned: Id[] } | null {
+export function tryEvolve(data: GameData, c: Creature, trigger: EvoTrigger): { from: Id; to: Id; learned: Id[]; offered: Id[] } | null {
   const evo = findEvolution(data, c, trigger);
   if (!evo) return null;
   const from = c.speciesId;
-  const learned = evolve(data, c, evo);
-  return { from, to: c.speciesId, learned };
+  const offered: Id[] = [];
+  const learned = evolve(data, c, evo, offered);
+  return { from, to: c.speciesId, learned, offered };
 }
