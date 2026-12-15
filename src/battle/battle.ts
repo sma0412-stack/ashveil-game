@@ -282,7 +282,7 @@ export class Battle {
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
     if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key)) v *= 0.75;
-    const w = this.weather && this.data.weather.get(this.weather.id);
+    const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     return Math.floor(v);
   }
@@ -299,6 +299,10 @@ export class Battle {
     if (this.hasVolatileWith(c, (d) => !!d.grounds)) return true;
     if (this.heldOf(c)?.airborneUntilHit) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
+  }
+  /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
+  get activeWeather() {
+    return this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.weather : null;
   }
   get trickRoom() {
     for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.reverseSpeedOrder) return true;
@@ -333,7 +337,7 @@ export class Battle {
     return user && user !== target && user.hooks.moldBreaker ? {} : target.hooks;
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
-    if (k.weather && !(this.weather && k.weather.includes(this.weather.id))) return false;
+    if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
     if (k.fullHp && c.hp < c.maxHp) return false;
@@ -437,7 +441,7 @@ export class Battle {
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
-    if (this.weather) dmg = modify(dmg, this.data.weather.get(this.weather.id)?.typeMultipliers[ctx.moveType] ?? 1);
+    if (this.activeWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
     if (this.terrain) {
       const tdef = this.data.terrains.get(this.terrain.id);
       if (!tdef?.groundedAttackerOnly || this.isGrounded(user)) for (const tm of this.fieldMods().typeMultipliers) dmg = modify(dmg, tm[ctx.moveType] ?? 1);
@@ -494,7 +498,7 @@ export class Battle {
     let ignoreTypeChart = false;
     const tf = move.typeByField;
     if (tf) {
-      const ft = (this.weather && tf.weather?.[this.weather.id]) || (this.terrain && (!tf.groundedOnly || this.isGrounded(user)) && tf.terrain?.[this.terrain.id]);
+      const ft = (this.activeWeather && tf.weather?.[this.activeWeather.id]) || (this.terrain && (!tf.groundedOnly || this.isGrounded(user)) && tf.terrain?.[this.terrain.id]);
       if (ft) { type = ft; powerMult *= tf.powerMultiplier ?? 1; }
     }
     const mt = user.hooks.onModifyMoveType;
@@ -808,6 +812,7 @@ export class Battle {
   }
 
   runSwitchInAbility(c: BattleCreature) {
+    if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     const si = c.hooks.onSwitchIn;
     if (!si) return;
     const turns = si.turns;
@@ -1213,7 +1218,7 @@ export class Battle {
       const ch = move.charge;
       this.msg(ch.message.replaceAll("{name}", user.name));
       if (ch.selfStats) this.boost(user, ch.selfStats);
-      const inWeather = !!this.weather && !!ch.skipInWeather?.includes(this.weather.id);
+      const inWeather = !!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id);
       if (!inWeather && this.heldOf(user)?.skipCharge) {
         this.msg(`${user.name} became fully charged due to its ${this.data.getItem(user.item!).name}!`);
         user.item = null;
@@ -1530,7 +1535,7 @@ export class Battle {
         : pb.when === "userHitByTarget" ? user.hitBy.has(target) : pb.when === "targetMoved" ? target.movedThisTurn
         : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn
         : pb.when === "targetInvulnerable" ? target.locked?.kind === "charge" && !!target.locked.invulnerable && (!pb.tags || pb.tags.includes(target.locked.invulnerable))
-        : pb.when === "weather" ? !!this.weather && (!pb.weathers || pb.weathers.includes(this.weather.id))
+        : pb.when === "weather" ? !!this.activeWeather && (!pb.weathers || pb.weathers.includes(this.activeWeather.id))
         : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1 : false;
       if (ok) p = modify(p, pb.multiplier);
     }
@@ -1720,7 +1725,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.weather?.id ?? ""))) { this.msg("But it failed!"); break; }
+          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.activeWeather?.id ?? ""))) { this.msg("But it failed!"); break; }
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
           if ((def.speedMultiplier ?? 1) > 1) {
@@ -1967,7 +1972,7 @@ export class Battle {
 
   endOfTurn() {
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
-    const w = this.weather && this.data.weather.get(this.weather.id);
+    const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     if (w?.endOfTurnDamagePercent) {
       for (const c of order) {
         if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t))) continue;

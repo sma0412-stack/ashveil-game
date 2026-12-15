@@ -49,7 +49,7 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   if (mv.recharge && damage * hits < target.hp) v *= 0.6;
   if (mv.needsTargetAttacking) v *= 0.75;
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
-  const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || (!!b.weather && !!mv.charge.skipInWeather?.includes(b.weather.id));
+  const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || (!!b.activeWeather && !!mv.charge.skipInWeather?.includes(b.activeWeather.id));
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
   // A delayed attack lands later and fails while one is already pending on that position.
@@ -125,7 +125,7 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
       case "setPseudo": if (!b.pseudo.has(e.pseudo)) score += b.turn <= 1 ? 120 : 40; break;
       case "setSideCondition": {
         const def = b.data.sideConditions.get(e.condition);
-        const weatherOk = !def?.requiresWeather || def.requiresWeather.includes(b.weather?.id ?? "");
+        const weatherOk = !def?.requiresWeather || def.requiresWeather.includes(b.activeWeather?.id ?? "");
         if (!b.ownSide(c).conditions.has(e.condition) && weatherOk) score += b.turn <= 1 ? 110 : 30;
         break;
       }

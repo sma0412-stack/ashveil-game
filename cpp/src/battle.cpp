@@ -179,7 +179,7 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
     if (str(get(c.hooks(), "ruin")) != sk)
       for (auto* o : allActive()) if (o != &c && !o->fainted() && str(get(o->hooks(), "ruin")) == sk) { v *= 0.75; break; }
   }
-  if (weather) if (auto wsm = get(data.weather.find(weather->id), "statModifiers"))
+  if (activeWeather()) if (auto wsm = get(data.weather.find(activeWeather()->id), "statModifiers"))
     for (auto& sm : *wsm) {
       bool match = false;
       if (auto ts = get(sm, "types")) for (auto& t : *ts) if (c.hasType(t.get<std::string>())) { match = true; break; }
@@ -202,6 +202,12 @@ bool Battle::isGrounded(const BattleCreature& c) const {
   const json* air = get(data.typechart, "airborneTypes");
   for (const auto& t : c.types()) if (jsonHas(air, t)) return false;
   return true;
+}
+
+const Battle::Weather* Battle::activeWeather() const {
+  if (!weather) return nullptr;
+  for (auto* c : allActive()) if (!c->fainted() && truthy(get(c->hooks(), "suppressesWeather"))) return nullptr;
+  return &*weather;
 }
 
 bool Battle::trickRoom() const {
@@ -253,7 +259,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
-  if (weather) dmg = modify(dmg, num(get(get(data.weather.find(weather->id), "typeMultipliers"), ctx.moveType), 1));
+  if (activeWeather()) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
   if (terrain) {
     const json* tdef = data.terrains.find(terrain->id);
     if (!truthy(get(tdef, "groundedAttackerOnly")) || isGrounded(user))
@@ -307,7 +313,7 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   bool ignoreTypeChart = false;
   if (const json* tf = move.typeByField.is_object() ? &move.typeByField : nullptr) {
     std::string ft;
-    if (weather) if (const json* w = get(get(tf, "weather"), weather->id)) ft = w->get<std::string>();
+    if (activeWeather()) if (const json* w = get(get(tf, "weather"), activeWeather()->id)) ft = w->get<std::string>();
     if (ft.empty() && terrain && (!truthy(get(tf, "groundedOnly")) || isGrounded(user)))
       if (const json* t = get(get(tf, "terrain"), terrain->id)) ft = t->get<std::string>();
     if (!ft.empty()) { type = ft; powerMult *= num(get(tf, "powerMultiplier"), 1); }
@@ -674,6 +680,7 @@ void Battle::onEntry(BattleCreature& c) {
 }
 
 void Battle::runSwitchInAbility(BattleCreature& c) {
+  if (truthy(get(c.hooks(), "suppressesWeather")) && weather) msg("[" + abilityName(c) + "] The effects of the weather disappeared.");
   const json* si = get(c.hooks(), "onSwitchIn");
   if (!si) return;
   auto turns = optInt(get(si, "turns"));
@@ -1143,7 +1150,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
     msg(m);
     if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
-    bool inWeather = weather && jsonHas(get(ch, "skipInWeather"), weather->id);
+    bool inWeather = activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id);
     if (!inWeather && truthy(get(heldOf(user), "skipCharge"))) {
       msg(user.name() + " became fully charged due to its " + itemName(user.item) + "!");
       user.item.reset();
@@ -1525,7 +1532,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!def) throw std::runtime_error("Unknown side condition " + cid);
       Side& side = ownSide(user);
       bool weatherOk = true;
-      if (const json* rw = get(def, "requiresWeather")) weatherOk = jsonHas(rw, weather ? weather->id : std::string());
+      if (const json* rw = get(def, "requiresWeather")) weatherOk = jsonHas(rw, activeWeather() ? activeWeather()->id : std::string());
       if (side.conditions.has(cid) || !weatherOk) { msg("But it failed!"); continue; }
       side.conditions.set(cid, turnsFor(cid, optInt(get(e, "turns")), &user, static_cast<int>(num(get(def, "defaultTurns"), 0))));
       const json* sm = get(def, "startMessage");
@@ -1811,7 +1818,7 @@ void Battle::landFutureAttacks() {
 void Battle::endOfTurn() {
   auto order = allActive();
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
-  const json* w = weather ? data.weather.find(weather->id) : nullptr;
+  const json* w = activeWeather() ? data.weather.find(activeWeather()->id) : nullptr;
   if (truthy(get(w, "endOfTurnDamagePercent"))) {
     for (auto* c : order) {
       bool immune = false;
@@ -1982,7 +1989,7 @@ const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& t
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
   if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
   if (const json* tr = get(k, "terrain")) if (!(terrain && jsonHas(tr, terrain->id))) return false;
-  if (const json* w = get(k, "weather")) if (!(weather && jsonHas(w, weather->id))) return false;
+  if (const json* w = get(k, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
   if (const json* st = get(k, "statused")) if (st->is_boolean() && static_cast<bool>(c.status()) != st->get<bool>()) return false;
   if (const json* h = get(k, "hpAtMost")) if (h->is_number() && c.hp() > c.maxHp() * h->get<double>()) return false;
   if (truthy(get(k, "fullHp")) && c.hp() < c.maxHp()) return false;
@@ -2109,7 +2116,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "userHitByTarget" ? user.hitBy.count(&target) > 0 : w == "targetMoved" ? target.movedThisTurn
         : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn
         : w == "targetInvulnerable" ? target.locked && target.locked->kind == "charge" && !target.locked->invulnerable.empty() && (!get(pb, "tags") || jsonHas(get(pb, "tags"), target.locked->invulnerable))
-        : w == "weather" ? weather && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), weather->id))
+        : w == "weather" ? activeWeather() && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), activeWeather()->id))
         : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1 : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }

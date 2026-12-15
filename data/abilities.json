@@ -18,8 +18,9 @@
     "id": "air-lock",
     "name": "Air Lock",
     "description": "Negates all effects of weather, but does not prevent the weather itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "suppressesWeather": true
+    }
   },
   {
     "id": "analytic",
@@ -246,8 +247,9 @@
     "id": "cloud-nine",
     "name": "Cloud Nine",
     "description": "Negates all effects of weather, but does not prevent the weather itself.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "suppressesWeather": true
+    }
   },
   {
     "id": "color-change",

@@ -182,6 +182,8 @@ class Battle {
   std::vector<FutureAttack> futureAttacks;
   struct Terrain { Id id; int turns; std::optional<int> phase; std::optional<int> phaseLeft; };
   std::optional<Weather> weather;
+  /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
+  const Weather* activeWeather() const;
   std::optional<Terrain> terrain;
   OrderedMap<int> pseudo;
   int turn = 0;

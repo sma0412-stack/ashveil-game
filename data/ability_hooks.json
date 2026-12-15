@@ -215,5 +215,7 @@
   "tera-shift": { "cantBeCopied": true },
   "protosynthesis": { "cantBeCopied": true },
   "quark-drive": { "cantBeCopied": true },
-  "wonder-guard": { "cantBeCopied": true }
+  "wonder-guard": { "cantBeCopied": true },
+  "cloud-nine": { "suppressesWeather": true },
+  "air-lock": { "suppressesWeather": true }
 }

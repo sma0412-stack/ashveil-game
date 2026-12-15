@@ -112,3 +112,18 @@ describe("ability hooks, third batch", () => {
     expect(active(b3, 0).ability).toBe("copy");
   });
 });
+
+describe("weather suppression", () => {
+  it("an ability on the field cancels weather effects while the weather still counts down", async () => {
+    const data = await setup({ calm: { suppressesWeather: true } });
+    const b = battle(data, [mon(data, "3", 50, { moves: ["plain"] })], [mon(data, "1", 50)]);
+    const me = active(b, 0);
+    b.weather = { id: "rain", turns: 3 };
+    expect(b.activeWeather?.id).toBe("rain");
+    me.ability = "calm";
+    expect(b.activeWeather).toBeNull();
+    expect(b.weather?.id).toBe("rain");
+    me.ability = "steady";
+    expect(b.activeWeather?.id).toBe("rain");
+  });
+});

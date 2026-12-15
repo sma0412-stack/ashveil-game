@@ -39,7 +39,7 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   if (mv.needsTargetAttacking) v *= 0.75;
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
   bool instant = !mv.charge.is_object() || (user.locked && user.locked->moveId == mv.id) || truthy(get(b.heldOf(user), "skipCharge"))
-      || (b.weather && jsonHas(get(mv.charge, "skipInWeather"), b.weather->id));
+      || (b.activeWeather() && jsonHas(get(mv.charge, "skipInWeather"), b.activeWeather()->id));
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
   // A delayed attack lands later and fails while one is already pending on that position.
@@ -87,7 +87,7 @@ double statusMoveScore(Battle& b, BattleCreature& c, const MoveDef& mv, BattleCr
     else if (ty == "setSideCondition") {
       Id cid = idOf(e["condition"]);
       const json* rw = get(b.data.sideConditions.find(cid), "requiresWeather");
-      bool weatherOk = !rw || jsonHas(rw, b.weather ? b.weather->id : std::string());
+      bool weatherOk = !rw || jsonHas(rw, b.activeWeather() ? b.activeWeather()->id : std::string());
       if (!b.ownSide(c).conditions.has(cid) && weatherOk) score += b.turn <= 1 ? 110 : 30;
     } else if (ty == "setWeather") { if (!b.weather || b.weather->id != idOf(e["weather"])) score += 60; }
     else if (ty == "setTerrain") { if (!b.terrain || b.terrain->id != idOf(e["terrain"])) score += 60; }
