@@ -23,6 +23,17 @@ bool inList(const char* const* list, size_t n, const std::string& s) {
   for (size_t i = 0; i < n; ++i) if (s == list[i]) return true;
   return false;
 }
+/** How stat names read in battle messages, as in the games. */
+std::string statLabel(const std::string& k) {
+  if (k == "atk") return "Attack";
+  if (k == "def") return "Defense";
+  if (k == "spa") return "Sp. Atk";
+  if (k == "spd") return "Sp. Def";
+  if (k == "spe") return "Speed";
+  if (k == "acc") return "accuracy";
+  if (k == "eva") return "evasiveness";
+  return k;
+}
 std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
   size_t p = 0;
   while ((p = s.find(from, p)) != std::string::npos) { s.replace(p, from.size(), to); p += to.size(); }
@@ -701,7 +712,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     }
     if (v < 0 && source && source != &c) {
       const json* p = get(defHooks(source, c), "preventStatDrops");
-      if (p && ((p->is_boolean() && p->get<bool>()) || jsonHas(p, k))) { msg("[" + abilityName(c) + "] " + c.name() + "'s " + k + " was not lowered!"); continue; }
+      if (p && ((p->is_boolean() && p->get<bool>()) || jsonHas(p, k))) { msg("[" + abilityName(c) + "] " + c.name() + "'s " + statLabel(k) + " was not lowered!"); continue; }
       if (!reflected && source->side != c.side && truthy(get(defHooks(source, c), "mirrorStats"))) {
         msg("[" + abilityName(c) + "] " + c.name() + " reflected the stat drop!");
         json r = json::object(); r[k] = val;
@@ -713,9 +724,9 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     c.boosts[i] = std::max(-6, std::min(6, before + v));
     if (c.boosts[i] != before) {
       std::string how = std::abs(v) > 2 ? " drastically" : std::abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : "";
-      msg(c.name() + "'s " + k + " " + (v > 0 ? "rose" : "fell") + how + "!");
+      msg(c.name() + "'s " + statLabel(k) + " " + (v > 0 ? "rose" : "fell") + how + "!");
     } else if (v != 0) {
-      msg(c.name() + "'s " + k + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
+      msg(c.name() + "'s " + statLabel(k) + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
     }
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
   }

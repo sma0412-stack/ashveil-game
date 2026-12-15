@@ -32,6 +32,8 @@ export function modify(value: number, mult: number): number {
 }
 
 const BOOST_KEYS: BoostKey[] = ["atk", "def", "spa", "spd", "spe", "acc", "eva"];
+/** How stat names read in battle messages, as in the games. */
+const STAT_LABEL: Record<BoostKey, string> = { atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed", acc: "accuracy", eva: "evasiveness" };
 const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Record<BoostKey, number>;
 
 /**
@@ -865,7 +867,7 @@ export class Battle {
       }
       if (v < 0 && source && source !== c) {
         const p = this.defHooks(source, c).preventStatDrops;
-        if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${k} was not lowered!`); continue; }
+        if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue; }
         if (!reflected && source.side !== c.side && this.defHooks(source, c).mirrorStats) {
           this.msg(`[${this.abilityName(c)}] ${c.name} reflected the stat drop!`);
           this.boost(source, { [k]: v0 }, c, true);
@@ -874,8 +876,8 @@ export class Battle {
       }
       const before = c.boosts[k];
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
-      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${k} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
-      else if (v !== 0) this.msg(`${c.name}'s ${k} won't go any ${v > 0 ? "higher" : "lower"}!`);
+      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
+      else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
     }
     if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
