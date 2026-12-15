@@ -12,6 +12,7 @@ import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow
 import { OverworldRenderer, themeOf, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
+import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import type { BossDef, Id, TrainerDef } from "./core/types";
@@ -40,6 +41,8 @@ type BattleMode = {
   levelsBefore: Map<string, number>;
   /** The full-screen party view while choosing who to switch in, or what to use an item on. */
   overlay?: Screen; overlayPhase?: BattlePhase;
+  /** The forget-a-move screen, open over the battle while a level-up offer is decided. */
+  learn?: Screen;
 };
 type Mode = { kind: "title"; cursor: number } | { kind: "overworld" } | DialogMode | MenuMode | BattleMode | { kind: "screen"; screen: Screen };
 let mode: Mode = { kind: "title", cursor: 0 };
@@ -423,19 +426,12 @@ const moveOffers: { creature: Creature; move: Id }[] = [];
 function openMoveOffer() {
   const o = moveOffers[0];
   if (!o.creature || o.creature.moves.some((m) => m.id === o.move)) { moveOffers.shift(); return; }
-  const who = displayName(data, o.creature), mv = data.getMove(o.move);
-  const done = (text: string) => { moveOffers.shift(); mode = { kind: "overworld" }; say(text); };
-  const skip = () => confirm(`Give up on learning ${mv.name}?`, () => done(`${who} did not learn ${mv.name}.`), openMoveOffer);
-  mode = {
-    kind: "menu", title: `${who} wants to learn ${mv.name} (${mv.type}, ${mv.category}${mv.power ? " " + mv.power : ""}). Forget which move?`, cursor: 0, back: skip,
-    items: [
-      ...o.creature.moves.map((m, i) => ({ label: `${data.getMove(m.id).name}  PP ${m.pp}/${m.maxPp}`, run: () => {
-        const old = data.getMove(m.id).name;
-        if (replaceMove(data, o.creature, i, o.move)) done(`${who} forgot ${old} and learned ${mv.name}!`);
-      } })),
-      { label: `Don't learn ${mv.name}`, run: skip },
-    ],
-  };
+  mode = { kind: "screen", screen: new MoveLearnScreen(data, sprites, o.creature, o.move, (r) => {
+    moveOffers.shift();
+    mode = { kind: "overworld" };
+    const lines = learnLines(data, o.creature, o.move, r);
+    say(lines[lines.length - 1]);
+  }) };
 }
 
 function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
@@ -643,7 +639,23 @@ function battleOverlay(m: BattleMode): Screen | undefined {
   m.overlay = ps; m.overlayPhase = phase;
   return ps;
 }
+/** Asks right away, as the games do, which move to forget; then the result lines follow in the log. */
+function openBattleLearn(m: BattleMode, head: Line) {
+  const o = head.offer!;
+  head.offer = undefined;
+  const resolve = () => { const i = m.b.moveOffers.indexOf(o); if (i >= 0) m.b.moveOffers.splice(i, 1); };
+  // fainted since, or learned it another way: nothing to ask
+  if (o.creature.moves.some((mv) => mv.id === o.move)) { resolve(); battleInput(m, "z"); return; }
+  m.learn = new MoveLearnScreen(data, sprites, o.creature, o.move, (r) => {
+    m.learn = undefined;
+    resolve();
+    m.queue.shift();
+    m.queue.unshift(...learnLines(data, o.creature, o.move, r).map((text) => ({ text, snap: head.snap })));
+    showHead(m);
+  });
+}
 function battleKey(m: BattleMode, k: string) {
+  if (m.learn) { m.learn.key(k); return; }
   const o = battleOverlay(m);
   if (o) o.key(k); else battleInput(m, k);
 }
@@ -654,6 +666,8 @@ function battleInput(m: BattleMode, k: string) {
       if (!isOk(k)) break;
       // the first press finishes typing the line; while a hit or HP bar is still animating, wait
       if (m.scene.busy()) { if (m.scene.typed() < (m.queue[0]?.text.length ?? 0)) m.scene.finishText(); break; }
+      const head = m.queue[0];
+      if (head?.offer) { openBattleLearn(m, head); break; }
       m.queue.shift();
       if (!m.queue.length) afterLog(m); else showHead(m);
       break;
@@ -883,6 +897,7 @@ function drawTalkMark(c: CanvasRenderingContext2D, x: number, y: number, t: numb
 
 function drawBattle(m: BattleMode) {
   const b = m.b;
+  if (m.learn) { m.learn.draw(); return; }
   const o = battleOverlay(m);
   if (o) { o.draw(); return; }
   m.scene.draw();

@@ -924,8 +924,9 @@ export class Battle {
       }
       r.learned.forEach((m) => this.msg(`${c.name} learned ${this.data.getMove(m).name}!`));
       for (const m of r.offered) {
-        this.msg(`${c.name} wants to learn ${this.data.getMove(m).name}, but it already knows four moves.`);
+        // recorded before the line so whoever watches the log can tie the line to its offer
         this.moveOffers.push({ creature: c.ref, move: m });
+        this.msg(`${c.name} wants to learn ${this.data.getMove(m).name}, but it already knows four moves.`);
       }
     }
   }

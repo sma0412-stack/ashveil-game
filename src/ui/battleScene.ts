@@ -1,5 +1,6 @@
 import type { GameData } from "../core/data";
-import { expForLevel } from "../core/creature";
+import { expForLevel, type Creature } from "../core/creature";
+import type { Id } from "../core/types";
 import type { Battle, BattleCreature } from "../battle/battle";
 import type { SpriteCache, Box } from "../render/sprites";
 import {
@@ -23,6 +24,8 @@ export interface SlotView {
 export interface Snap { slots: (SlotView | null)[][]; weather: string | null; terrain: string | null; balls: ("ok" | "st" | "fnt")[][] }
 export interface Line {
   text: string; snap: Snap;
+  /** A level-up move offer: the UI asks which move to forget when this line is dismissed. */
+  offer?: { creature: Creature; move: Id };
   move?: { uid: string; side: number; type: string; category: string; power: number; selfTarget: boolean; contact: boolean };
 }
 
@@ -97,6 +100,7 @@ export class BattleScene {
       const at = foeEntry ? this.incoming.findIndex((l) => /^Go! /.test(l.text)) : -1;
       this.incoming.splice(at >= 0 ? at : this.incoming.length, 0, {
         text: line, snap: takeSnap(b),
+        offer: / wants to learn .+, but it already knows four moves\.$/.test(line) ? b.moveOffers[b.moveOffers.length - 1] : undefined,
         move: u ? {
           uid: u.user.ref.uid, side: u.user.side, type: u.type, category: u.move.category, power: u.move.power,
           selfTarget: ["self", "allySide", "allies", "adjacentAllyOrSelf", "entireField", "all"].includes(target),
