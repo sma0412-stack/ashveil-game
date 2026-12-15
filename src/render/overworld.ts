@@ -1,0 +1,749 @@
+import type { MapDef, NpcDef, TileDef } from "../core/types";
+import type { SpriteCache } from "./sprites";
+
+/**
+ * Overworld art for the 2D prototype, in a three-quarter view: the ground of each map is drawn
+ * once into a cache (textured floors, walls with front faces, cast shadows, shorelines), then
+ * buildings, trees, stones, people and following creatures are drawn back to front so things
+ * nearer the bottom of the screen overlap things behind them. Water, exits and the area's
+ * lighting are animated every frame.
+ *
+ * Everything is procedural and driven by the map data: the legend's colours and `look`, the map's
+ * `battleBackdrop` (which doubles as the area's theme) and each NPC's `look`. No art assets.
+ */
+export type Theme = "cave" | "town" | "industrial" | "forest" | "shrine" | "field";
+const T = 32;
+const THEMES: Theme[] = ["cave", "town", "industrial", "forest", "shrine", "field"];
+export const themeOf = (m: MapDef): Theme => (THEMES as string[]).includes(m.battleBackdrop ?? "") ? (m.battleBackdrop as Theme) : "field";
+
+// ---------------------------------------------------------------- colour and noise helpers
+function rgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+/** Lighter (f > 0) or darker (f < 0). */
+export function shade(hex: string, f: number): string {
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(f >= 0 ? v + (255 - v) * f : v * (1 + f))));
+  const [r, g, b] = rgb(hex);
+  return `rgb(${ch(r)},${ch(g)},${ch(b)})`;
+}
+function mix(a: string, b: string, k: number): string {
+  const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b);
+  return `rgb(${Math.round(r1 + (r2 - r1) * k)},${Math.round(g1 + (g2 - g1) * k)},${Math.round(b1 + (b2 - b1) * k)})`;
+}
+const hexOf = (s: string) => {
+  if (s.startsWith("#")) return s;
+  const m = s.match(/\d+/g)!.map(Number);
+  return "#" + m.slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("");
+};
+/** Deterministic noise in [0, 1) for a tile and a salt. */
+function rnd(x: number, y: number, s = 0): number {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function strHash(s: string): number { let h = 0; for (const ch of s) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; return h >>> 0; }
+const pick = <A>(arr: A[], h: number) => arr[h % arr.length];
+
+function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function ellipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string) {
+  c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2); c.fill();
+}
+
+// ---------------------------------------------------------------- map cache
+interface Thing { /** sort key: the y (in tiles) where it touches the ground */ y: number; draw: (c: CanvasRenderingContext2D, ox: number, oy: number, t: number) => void }
+interface MapArt { id: string; ground: HTMLCanvasElement; things: Thing[]; water: [number, number][]; exits: [number, number][] }
+
+function tileAt(m: MapDef, x: number, y: number): TileDef | undefined {
+  const ch = m.tiles[y]?.[x];
+  return ch === undefined ? undefined : m.legend[ch];
+}
+const isWall = (t?: TileDef) => !!t && t.look === "wall";
+const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" || t.look === "tree" || t.look === "stone" || t.look === "vine");
+
+function buildArt(m: MapDef): MapArt {
+  const w = m.tiles[0].length, h = m.tiles.length, theme = themeOf(m);
+  const cv = document.createElement("canvas");
+  cv.width = w * T * 2; cv.height = h * T * 2;
+  const c = cv.getContext("2d")!;
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  const floorColor = m.legend["."]?.color ?? "#808080";
+  const water: [number, number][] = [], exits: [number, number][] = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = tileAt(m, x, y);
+    const px = x * T, py = y * T;
+    if (t?.exit) { exits.push([x, y]); drawExitGround(c, m, theme, t, x, y, px, py); continue; }
+    switch (t?.look) {
+      case "wall": drawWall(c, m, theme, t, x, y, px, py); break;
+      case "water": water.push([x, y]); drawWaterBase(c, m, theme, t, x, y, px, py); break;
+      case "pit": drawPit(c, m, t, x, y, px, py); break;
+      case "moss": drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); break;
+      // tall things stand on the floor; the floor under them is drawn here, the thing later
+      case "house": case "tree": case "stone": case "vine": {
+        // the ground under it matches its surroundings (tall grass around a tree, cobbles around a house)
+        const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1]].map(([dx, dy]) => tileAt(m, x + dx, y + dy))
+          .find((n) => n && !n.solid && !n.exit && !n.look);
+        if (near?.grass) drawTallGrass(c, theme, near.color ?? floorColor, x, y, px, py);
+        else drawFloor(c, theme, near?.color ?? floorColor, x, y, px, py);
+        break;
+      }
+      default:
+        if (t?.grass) drawTallGrass(c, theme, t.color ?? floorColor, x, y, px, py);
+        else drawFloor(c, theme, t?.color ?? floorColor, x, y, px, py);
+    }
+    // soft shadow cast onto open ground by whatever stands just above it
+    if (!t?.solid && !isWall(t)) {
+      const above = tileAt(m, x, y - 1);
+      if (isTall(above) || above?.look === "water") {
+        const deep = above?.look === "water" ? 0 : above?.look === "wall" ? 0.32 : 0.24;
+        if (deep) { const gr = c.createLinearGradient(0, py, 0, py + 12); gr.addColorStop(0, `rgba(0,0,0,${deep})`); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, T, 12); }
+      }
+      if (isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
+    }
+  }
+  return { id: m.id, ground: cv, things: buildThings(m, theme), water, exits };
+}
+
+// ---------------------------------------------------------------- ground tiles
+function drawFloor(c: CanvasRenderingContext2D, theme: Theme, base: string, x: number, y: number, px: number, py: number) {
+  c.fillStyle = base; c.fillRect(px, py, T, T);
+  if (theme === "town") {
+    // cobbles in staggered rows
+    c.fillStyle = shade(base, -0.22); c.fillRect(px, py, T, T);
+    for (let r = 0; r < 3; r++) {
+      const off = (y * 3 + r) % 2 ? 5 : 0;
+      for (let k = -1; k < 3; k++) {
+        const sx = px + k * 11 + off, sy = py + r * 11 - 0.5;
+        const cx0 = Math.max(px, sx + 0.8), cx1 = Math.min(px + T, sx + 10.2);
+        if (cx1 <= cx0) continue;
+        const v = (rnd(x * 7 + k, y * 5 + r, 3) - 0.5) * 0.14;
+        c.fillStyle = shade(base, v); rr(c, cx0, sy + 1, cx1 - cx0, 9.4, 2.5); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.10)"; c.fillRect(cx0 + 1, sy + 1.6, Math.max(0, cx1 - cx0 - 2), 1);
+      }
+    }
+    return;
+  }
+  if (theme === "industrial") {
+    c.fillStyle = shade(base, -0.18); c.fillRect(px, py + T - 1, T, 1); c.fillRect(px + T - 1, py, 1, T);
+    c.fillStyle = shade(base, 0.12); c.fillRect(px, py, T, 1); c.fillRect(px, py, 1, T);
+    c.fillStyle = shade(base, -0.3);
+    for (const [ax, ay] of [[3, 3], [T - 4, 3], [3, T - 4], [T - 4, T - 4]]) { c.beginPath(); c.arc(px + ax, py + ay, 0.9, 0, Math.PI * 2); c.fill(); }
+    if (rnd(x, y, 9) < 0.25) ellipse(c, px + 8 + rnd(x, y, 10) * 16, py + 8 + rnd(x, y, 11) * 16, 5 + rnd(x, y, 12) * 5, 3 + rnd(x, y, 13) * 3, "rgba(20,15,25,0.12)");
+    return;
+  }
+  if (theme === "cave") {
+    for (let i = 0; i < 3; i++) ellipse(c, px + rnd(x, y, i) * T, py + rnd(x, y, i + 5) * T, 6 + rnd(x, y, i + 9) * 8, 3 + rnd(x, y, i + 13) * 4, i % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)");
+    for (let i = 0; i < 3; i++) {
+      if (rnd(x, y, 20 + i) > 0.55) continue;
+      const sx = px + 3 + rnd(x, y, 30 + i) * (T - 6), sy = py + 3 + rnd(x, y, 40 + i) * (T - 6), r = 1.2 + rnd(x, y, 50 + i) * 1.6;
+      ellipse(c, sx, sy + 0.8, r, r * 0.6, "rgba(0,0,0,0.25)");
+      ellipse(c, sx, sy, r, r * 0.7, shade(base, 0.12));
+    }
+    return;
+  }
+  // grassy ground (forest, shrine, field): short blades and the odd flower
+  for (let i = 0; i < 14; i++) {
+    const bx = px + rnd(x, y, i) * T, by = py + rnd(x, y, i + 40) * T;
+    c.fillStyle = i % 3 === 0 ? shade(base, 0.16) : shade(base, -0.14);
+    c.fillRect(bx, by, 1, 2.5);
+  }
+  if (rnd(x, y, 99) < 0.1) {
+    const fx = px + 6 + rnd(x, y, 98) * (T - 12), fy = py + 6 + rnd(x, y, 97) * (T - 12);
+    const col = pick(["#fff4e0", "#ffd84a", "#ff9ec0", "#c8b8ff"], Math.floor(rnd(x, y, 96) * 4));
+    c.fillStyle = col;
+    for (const [dx, dy] of [[-1.3, 0], [1.3, 0], [0, -1.3], [0, 1.3]]) { c.beginPath(); c.arc(fx + dx, fy + dy, 1.1, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = "#e8a020"; c.beginPath(); c.arc(fx, fy, 0.8, 0, Math.PI * 2); c.fill();
+  }
+}
+
+function drawTallGrass(c: CanvasRenderingContext2D, theme: Theme, base: string, x: number, y: number, px: number, py: number) {
+  c.fillStyle = shade(base, -0.18); c.fillRect(px, py, T, T);
+  // three rows of tufts, back to front
+  for (let r = 0; r < 3; r++) {
+    for (let k = 0; k < 4; k++) {
+      const bx = px + 2 + k * 8 + (r % 2) * 4 + rnd(x, y, r * 4 + k) * 2, by = py + 10 + r * 9;
+      tuft(c, bx, by, base, 7 + rnd(x, y, 50 + r * 4 + k) * 2);
+    }
+  }
+  if (theme === "cave" || theme === "industrial") { c.fillStyle = "rgba(60,40,20,0.12)"; c.fillRect(px, py, T, T); }
+}
+/** One clump of grass blades with its base at (x, y). */
+function tuft(c: CanvasRenderingContext2D, x: number, y: number, base: string, h: number) {
+  const dark = shade(base, -0.3), mid = base, light = shade(base, 0.22);
+  c.fillStyle = dark;
+  c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x - 2, y - h * 0.8); c.lineTo(x, y); c.fill();
+  c.fillStyle = mid;
+  c.beginPath(); c.moveTo(x - 1.5, y); c.lineTo(x + 0.5, y - h); c.lineTo(x + 2, y); c.fill();
+  c.fillStyle = light;
+  c.beginPath(); c.moveTo(x + 1, y); c.lineTo(x + 3.5, y - h * 0.7); c.lineTo(x + 3.5, y); c.fill();
+}
+
+function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileDef, x: number, y: number, px: number, py: number) {
+  const base = t.color ?? "#555555";
+  const below = tileAt(m, x, y + 1), above = tileAt(m, x, y - 1);
+  const front = !isWall(below) && below !== undefined; // a visible face toward the camera
+  const faceH = front ? 20 : 0, topH = T - faceH;
+  if (theme === "forest" || theme === "shrine") {
+    // a dense wall of foliage
+    c.fillStyle = shade(base, -0.25); c.fillRect(px, py, T, T);
+    for (let i = 0; i < 5; i++) {
+      const bx = px + rnd(x, y, i) * T, by = py + rnd(x, y, i + 7) * (T - (front ? 12 : 0)), r = 7 + rnd(x, y, i + 3) * 5;
+      ellipse(c, bx, by + 1.5, r, r * 0.85, shade(base, -0.35));
+      ellipse(c, bx, by, r, r * 0.85, shade(base, 0.05 + rnd(x, y, i + 11) * 0.1));
+      ellipse(c, bx - r * 0.3, by - r * 0.35, r * 0.4, r * 0.3, shade(base, 0.25));
+    }
+    if (front) {
+      const gr = c.createLinearGradient(0, py + T - 12, 0, py + T);
+      gr.addColorStop(0, shade(base, -0.3)); gr.addColorStop(1, shade(base, -0.6));
+      c.fillStyle = gr; c.fillRect(px, py + T - 10, T, 10);
+      c.fillStyle = shade(base, -0.65);
+      for (let i = 0; i < 3; i++) c.fillRect(px + 4 + rnd(x, y, 60 + i) * 24, py + T - 8, 2, 8);
+    }
+    return;
+  }
+  // stone: a lit top surface and, where it faces the camera, a face of blocks
+  const top = theme === "cave" ? shade(base, 0.1) : shade(base, 0.18);
+  c.fillStyle = top; c.fillRect(px, py, T, topH);
+  if (theme === "cave") {
+    for (let i = 0; i < 4; i++) ellipse(c, px + rnd(x, y, i) * T, py + rnd(x, y, i + 4) * topH, 5 + rnd(x, y, i + 8) * 6, 3 + rnd(x, y, i + 12) * 3, i % 2 ? shade(base, 0.2) : shade(base, -0.05));
+  } else {
+    c.fillStyle = shade(base, 0.05);
+    for (let i = 0; i < 2; i++) c.fillRect(px + rnd(x, y, i) * 26, py + 3 + rnd(x, y, i + 3) * Math.max(1, topH - 8), 6, 1);
+  }
+  if (!isWall(above)) { c.fillStyle = shade(base, 0.4); c.fillRect(px, py, T, 1.5); }
+  if (!isWall(tileAt(m, x - 1, y))) { c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(px, py, 1.5, T); }
+  if (!isWall(tileAt(m, x + 1, y))) { c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(px + T - 1.5, py, 1.5, T); }
+  if (front) {
+    const fy = py + topH;
+    const gr = c.createLinearGradient(0, fy, 0, py + T);
+    gr.addColorStop(0, shade(base, -0.15)); gr.addColorStop(1, shade(base, -0.45));
+    c.fillStyle = gr; c.fillRect(px, fy, T, faceH);
+    c.fillStyle = shade(base, 0.3); c.fillRect(px, fy, T, 1);
+    c.fillStyle = shade(base, -0.5);
+    if (theme === "cave") {
+      for (let i = 0; i < 4; i++) { const sx = px + rnd(x, y, 70 + i) * T; c.fillRect(sx, fy + 2 + rnd(x, y, 80 + i) * 6, 1, 6 + rnd(x, y, 90 + i) * 8); }
+    } else {
+      for (let r = 0; r < 3; r++) {
+        const ry = fy + 1 + r * 6.5;
+        c.fillRect(px, ry + 6, T, 0.8);
+        const off = (r + x) % 2 ? 8 : 0;
+        for (let k = off; k < T; k += 16) c.fillRect(px + k, ry, 0.8, 6.5);
+      }
+    }
+  }
+}
+
+function drawWaterBase(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileDef, x: number, y: number, px: number, py: number) {
+  const base = t.color ?? "#3a6a9a";
+  c.fillStyle = shade(base, -0.1); c.fillRect(px, py, T, T);
+  for (let i = 0; i < 2; i++) ellipse(c, px + rnd(x, y, i + 300) * T, py + rnd(x, y, i + 310) * T, 9, 5, "rgba(0,10,30,0.10)");
+  // the rim where water meets land: a stone curb in built-up places, an earth bank elsewhere
+  const isW = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === "water" || tileAt(m, x + dx, y + dy) === undefined;
+  const built = theme === "town" || theme === "industrial";
+  const rim = built ? "#b9ad98" : theme === "cave" ? "#5e554c" : "#6a5438";
+  const rw = built ? 4 : 3;
+  const edge = (rx: number, ry: number, w: number, h: number, lit: boolean) => {
+    c.fillStyle = shade(rim, -0.25); c.fillRect(rx, ry, w, h);
+    c.fillStyle = lit ? shade(rim, 0.15) : rim; c.fillRect(rx, ry, w - (w > h ? 0 : 1), h - (w > h ? 1 : 0));
+  };
+  if (!isW(0, -1)) { edge(px, py, T, rw, true); c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(px, py + rw, T, 4); }
+  if (!isW(0, 1)) edge(px, py + T - rw, T, rw, false);
+  if (!isW(-1, 0)) edge(px, py, rw, T, true);
+  if (!isW(1, 0)) edge(px + T - rw, py, rw, T, false);
+  if (built) {
+    c.fillStyle = shade(rim, -0.35);
+    if (!isW(0, -1)) for (let k = 8; k < T; k += 10) c.fillRect(px + k, py, 0.8, rw);
+    if (!isW(0, 1)) for (let k = 3; k < T; k += 10) c.fillRect(px + k, py + T - rw, 0.8, rw);
+  }
+}
+function drawPit(c: CanvasRenderingContext2D, m: MapDef, t: TileDef, x: number, y: number, px: number, py: number) {
+  const base = t.color ?? "#1a1614";
+  c.fillStyle = shade(base, -0.4); c.fillRect(px, py, T, T);
+  const isP = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === "pit";
+  if (!isP(0, -1)) {
+    // the far wall of the hole, lit from above
+    const gr = c.createLinearGradient(0, py, 0, py + 14);
+    gr.addColorStop(0, shade(base, 0.45)); gr.addColorStop(1, shade(base, -0.4));
+    c.fillStyle = gr; c.fillRect(px, py, T, 14);
+  }
+  if (!isP(-1, 0)) { c.fillStyle = shade(base, 0.15); c.fillRect(px, py, 2, T); }
+  if (!isP(1, 0)) { c.fillStyle = shade(base, 0.05); c.fillRect(px + T - 2, py, 2, T); }
+  if (!isP(0, 1)) { c.fillStyle = shade(base, 0.35); c.fillRect(px, py + T - 2, T, 2); }
+}
+function drawMoss(c: CanvasRenderingContext2D, base: string, x: number, y: number, px: number, py: number) {
+  for (let i = 0; i < 5; i++) {
+    const bx = px + rnd(x, y, i + 200) * T, by = py + rnd(x, y, i + 210) * T, r = 3 + rnd(x, y, i + 220) * 4;
+    ellipse(c, bx, by, r, r * 0.7, shade(base, 0.12 + rnd(x, y, i + 230) * 0.1));
+  }
+}
+function drawExitGround(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileDef, x: number, y: number, px: number, py: number) {
+  const base = t.color ?? "#888888";
+  if (t.exit === "path") { drawFloor(c, theme, base, x, y, px, py); return; }
+  if (t.exit === "door") {
+    drawFloor(c, theme, m.legend["."]?.color ?? base, x, y, px, py);
+    c.fillStyle = "#3a2414"; rr(c, px + 5, py + 1, T - 10, T - 1, 4); c.fill();
+    c.fillStyle = "#6a4426"; rr(c, px + 7, py + 3, T - 14, T - 3, 3); c.fill();
+    c.fillStyle = "#4a2e18"; c.fillRect(px + T / 2 - 0.5, py + 3, 1, T - 3);
+    c.fillStyle = "#e8c070"; c.beginPath(); c.arc(px + T - 11, py + T / 2 + 2, 1.3, 0, Math.PI * 2); c.fill();
+    return;
+  }
+  if (t.exit === "stairs") {
+    for (let i = 0; i < 5; i++) {
+      c.fillStyle = shade(base, -0.05 - i * 0.08); c.fillRect(px, py + i * 6.4, T, 6.4);
+      c.fillStyle = shade(base, 0.25); c.fillRect(px, py + i * 6.4, T, 1);
+    }
+    return;
+  }
+  if (t.exit === "ladder") {
+    c.fillStyle = "#120e10"; c.fillRect(px, py, T, T);
+    c.fillStyle = shade(base, -0.1); c.fillRect(px + 7, py, 2.5, T); c.fillRect(px + T - 9.5, py, 2.5, T);
+    for (let i = 0; i < 5; i++) { c.fillStyle = shade(base, 0.1); c.fillRect(px + 7, py + 3 + i * 6.4, T - 14, 2); }
+    return;
+  }
+  // lift: a metal platform with a grate
+  c.fillStyle = shade(base, -0.45); c.fillRect(px, py, T, T);
+  c.fillStyle = shade(base, -0.15); c.fillRect(px + 2, py + 2, T - 4, T - 4);
+  c.fillStyle = shade(base, -0.5);
+  for (let i = 0; i < 6; i++) c.fillRect(px + 4, py + 5 + i * 4.2, T - 8, 1.4);
+  c.fillStyle = shade(base, 0.35); c.fillRect(px + 2, py + 2, T - 4, 1);
+}
+
+// ---------------------------------------------------------------- standing things
+function buildThings(m: MapDef, theme: Theme): Thing[] {
+  const things: Thing[] = [];
+  const w = m.tiles[0].length, h = m.tiles.length;
+  const seen = new Set<string>();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = tileAt(m, x, y);
+    if (!t) continue;
+    if (t.look === "house" && !seen.has(`${x},${y}`)) {
+      // one building per connected block of house tiles
+      const ch = m.tiles[y][x];
+      let x1 = x; while (m.tiles[y][x1 + 1] === ch) x1++;
+      let y1 = y; while (m.tiles[y1 + 1]?.[x] === ch) y1++;
+      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) seen.add(`${xx},${yy}`);
+      const bx = x, by = y, bw = x1 - x + 1, bh = y1 - y + 1;
+      things.push({ y: y1 + 1, draw: (c, ox, oy, tm) => drawBuilding(c, theme, t.color ?? "#7a5640", bx * T - ox, by * T - oy, bw * T, bh * T, strHash(`${m.id}${bx},${by}`), tm) });
+    } else if (t.look === "tree" && !seen.has(`${x},${y}`)) {
+      const ch = m.tiles[y][x];
+      if (m.tiles[y][x + 1] === ch && m.tiles[y + 1]?.[x] === ch && m.tiles[y + 1]?.[x + 1] === ch && !seen.has(`${x + 1},${y}`)) {
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) seen.add(`${x + dx},${y + dy}`);
+        things.push({ y: y + 1.9, draw: (c, ox, oy, tm) => drawTree(c, t.color ?? "#3f7a3a", (x + 1) * T - ox, (y + 2) * T - oy - 5, x, y, tm, 1.9) });
+        continue;
+      }
+      things.push({ y: y + 0.9, draw: (c, ox, oy, tm) => drawTree(c, t.color ?? "#3f7a3a", x * T - ox + T / 2, y * T - oy + T - 3, x, y, tm) });
+    } else if (t.look === "stone") {
+      const isNode = m.fastTravelNode?.x === x && m.fastTravelNode?.y === y;
+      things.push({ y: y + 0.85, draw: (c, ox, oy, tm) => drawStone(c, t.color ?? "#8a8a8a", x * T - ox + T / 2, y * T - oy + T - 4, isNode, x, y, tm) });
+    } else if (t.look === "vine") {
+      things.push({ y: y + 0.8, draw: (c, ox, oy, tm) => drawVines(c, t.color ?? "#2f5a2a", x * T - ox, y * T - oy, x, y, tm) });
+    }
+  }
+  return things;
+}
+
+function drawBuilding(c: CanvasRenderingContext2D, theme: Theme, base: string, x: number, y: number, w: number, h: number, hs: number, tm: number) {
+  const cave = theme === "cave" || theme === "industrial";
+  const roofCol = cave ? pick(["#5b5f6e", "#6e5446", "#4f6670"], hs) : pick(["#b4473f", "#3f6fb4", "#3f8f72", "#8f5fae", "#c27a2e"], hs);
+  const wallCol = cave ? shade(base, 0.05) : mix(hexOf(shade(base, 0.55)), "#efe2c4", 0.5);
+  const faceTop = y + h * 0.42, roofTop = y - 12, over = 5;
+  // ground shadow
+  ellipse(c, x + w / 2, y + h + 1, w / 2 + 6, 6, "rgba(0,0,0,0.25)");
+  // walls
+  c.fillStyle = wallCol; c.fillRect(x + 2, faceTop, w - 4, y + h - faceTop);
+  if (!cave) { // timber frame
+    c.fillStyle = shade(base, -0.25);
+    c.fillRect(x + 2, faceTop, w - 4, 2); c.fillRect(x + 2, y + h - 3, w - 4, 3);
+    for (let k = 0; k <= w / T; k++) c.fillRect(Math.min(x + w - 5, x + 2 + k * T), faceTop, 3, y + h - faceTop);
+  } else {
+    c.fillStyle = shade(base, -0.2);
+    for (let r = faceTop + 6; r < y + h; r += 7) c.fillRect(x + 2, r, w - 4, 0.8);
+  }
+  // windows, lit warm, one per tile column except where the door would be
+  const cols = Math.round(w / T), wy = faceTop + (y + h - faceTop) * 0.28;
+  for (let k = 0; k < cols; k++) {
+    const wx = x + k * T + T / 2 - 6;
+    if (cols >= 3 && k === Math.floor(cols / 2)) {
+      // a closed door (decoration only; these buildings have no interiors yet)
+      c.fillStyle = shade(base, -0.45); rr(c, wx + 1, wy - 2, 10, y + h - wy + 1, 3); c.fill();
+      c.fillStyle = shade(base, -0.2); rr(c, wx + 2.5, wy - 0.5, 7, y + h - wy - 1, 2); c.fill();
+      continue;
+    }
+    const glow = 0.75 + 0.25 * Math.sin(tm * 1.3 + k + hs);
+    c.fillStyle = shade(base, -0.4); c.fillRect(wx - 1, wy - 1, 14, 12);
+    c.fillStyle = `rgba(255,${200 + Math.round(30 * glow)},120,${0.85 * glow + 0.1})`; c.fillRect(wx, wy, 12, 10);
+    c.fillStyle = shade(base, -0.4); c.fillRect(wx + 5.5, wy, 1, 10); c.fillRect(wx, wy + 4.5, 12, 1);
+  }
+  // roof: a gable seen from the front, darker toward the eaves
+  const ry1 = faceTop + 3;
+  const gr = c.createLinearGradient(0, roofTop, 0, ry1);
+  gr.addColorStop(0, shade(roofCol, 0.18)); gr.addColorStop(1, shade(roofCol, -0.25));
+  c.fillStyle = gr;
+  c.beginPath();
+  c.moveTo(x - over, ry1); c.lineTo(x + 6, roofTop); c.lineTo(x + w - 6, roofTop); c.lineTo(x + w + over, ry1); c.closePath(); c.fill();
+  // tile rows
+  c.strokeStyle = shade(roofCol, -0.35); c.lineWidth = 1;
+  for (let r = roofTop + 6; r < ry1; r += 6) {
+    const k = (r - roofTop) / (ry1 - roofTop);
+    c.beginPath(); c.moveTo(x + 6 - (6 + over) * k, r); c.lineTo(x + w - 6 + (6 + over) * k, r); c.stroke();
+  }
+  c.fillStyle = shade(roofCol, 0.4); c.fillRect(x + 6, roofTop, w - 12, 2);
+  c.fillStyle = shade(roofCol, -0.5); c.fillRect(x - over, ry1, w + over * 2, 2.5);
+  // chimney on some
+  if (hs % 3 === 0 && !cave) {
+    const cx = x + w * 0.72;
+    c.fillStyle = shade(base, -0.3); c.fillRect(cx, roofTop - 8, 8, 12);
+    c.fillStyle = shade(base, -0.5); c.fillRect(cx - 1, roofTop - 9, 10, 2);
+    for (let i = 0; i < 3; i++) {
+      const u = ((tm * 0.35 + i / 3 + (hs % 7) / 7) % 1);
+      ellipse(c, cx + 4 + Math.sin(u * 6 + i) * 3, roofTop - 12 - u * 22, 3 + u * 5, 2.5 + u * 4, `rgba(230,230,235,${0.35 * (1 - u)})`);
+    }
+  }
+  if (cave) { // a lantern by the door
+    const lx = x + w - 8, ly = faceTop + 6;
+    ellipse(c, lx, ly + 3, 9, 9, "rgba(255,190,90,0.18)");
+    c.fillStyle = "#ffcf6a"; c.fillRect(lx - 2, ly, 4, 5);
+  }
+}
+
+function drawTree(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, x: number, y: number, tm: number, k = 1) {
+  c.save(); c.translate(cx, gy); c.scale(k, k); c.translate(-cx, -gy);
+  ellipse(c, cx, gy, 14, 4.5, "rgba(0,0,0,0.28)");
+  c.fillStyle = "#5a3d26"; c.fillRect(cx - 2.5, gy - 14, 5, 14);
+  c.fillStyle = "#3d2818"; c.fillRect(cx + 0.5, gy - 14, 2, 14);
+  const sway = Math.sin(tm * 0.8 + x * 0.7 + y) * 0.8;
+  const cy = gy - 24;
+  const lobes: [number, number, number][] = [[-8, 4, 10], [8, 4, 10], [0, -4, 12], [-5, -9, 8], [6, -8, 8]];
+  for (const [dx, dy, r] of lobes) ellipse(c, cx + dx + sway, cy + dy + 2, r, r * 0.9, shade(base, -0.4));
+  for (const [dx, dy, r] of lobes) ellipse(c, cx + dx + sway, cy + dy, r, r * 0.88, shade(base, -0.08 + rnd(x, y, dx + 50) * 0.08));
+  for (const [dx, dy, r] of lobes.slice(2)) ellipse(c, cx + dx + sway - r * 0.3, cy + dy - r * 0.35, r * 0.45, r * 0.32, shade(base, 0.28));
+  c.restore();
+}
+
+function drawStone(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, isNode: boolean, x: number, y: number, tm: number) {
+  ellipse(c, cx, gy, 13, 4, "rgba(0,0,0,0.3)");
+  const w = 20, h = isNode ? 40 : 26;
+  const left = cx - w / 2, top = gy - h;
+  c.fillStyle = shade(base, -0.25); rr(c, left, top, w, h, 6); c.fill();
+  c.fillStyle = shade(base, 0.05); rr(c, left, top, w - 5, h - 2, 6); c.fill();
+  c.fillStyle = shade(base, 0.3); c.fillRect(left + 3, top + 3, 2, h - 9);
+  if (isNode) {
+    // waystone runes pulse
+    const p = 0.5 + 0.5 * Math.sin(tm * 2.2);
+    ellipse(c, cx, top + h * 0.45, 16, 20, `rgba(120,220,255,${0.08 + 0.1 * p})`);
+    c.strokeStyle = `rgba(150,235,255,${0.55 + 0.4 * p})`; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(cx - 3, top + 9); c.lineTo(cx + 2, top + 15); c.lineTo(cx - 3, top + 21); c.lineTo(cx + 2, top + 27); c.stroke();
+    c.beginPath(); c.arc(cx - 0.5, top + 33, 2.5, 0, Math.PI * 2); c.stroke();
+  } else {
+    c.strokeStyle = shade(base, -0.35); c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(left + 6, top + 8 + rnd(x, y, 1) * 6); c.lineTo(left + 12, top + 14 + rnd(x, y, 2) * 6); c.stroke();
+  }
+}
+
+function drawVines(c: CanvasRenderingContext2D, base: string, px: number, py: number, x: number, y: number, tm: number) {
+  ellipse(c, px + T / 2, py + T - 3, 16, 4, "rgba(0,0,0,0.28)");
+  for (let s = 0; s < 4; s++) {
+    const sx = px + 5 + s * 7.5, ph = rnd(x, y, s) * 6;
+    c.strokeStyle = shade(base, s % 2 ? -0.25 : 0.05); c.lineWidth = 2.6;
+    c.beginPath();
+    for (let k = 0; k <= 12; k++) {
+      const yy = py + T - 2 - k * 3.2, xx = sx + Math.sin(k * 0.8 + ph + tm * 0.6) * 2.2;
+      k ? c.lineTo(xx, yy) : c.moveTo(xx, yy);
+    }
+    c.stroke();
+    for (let k = 2; k < 12; k += 3) {
+      const yy = py + T - 2 - k * 3.2, xx = sx + Math.sin(k * 0.8 + ph + tm * 0.6) * 2.2;
+      ellipse(c, xx + (k % 2 ? 3 : -3), yy, 3, 1.6, shade(base, 0.25));
+      c.fillStyle = "#d8d0b8"; c.fillRect(xx + (k % 2 ? -2.5 : 1.5), yy + 1, 1, 1); // thorns
+    }
+  }
+}
+
+// ---------------------------------------------------------------- people and objects
+export interface Outfit { skin: string; hair: string; top: string; bottom: string; accent: string; hat?: boolean; hairStyle: number }
+const SKINS = ["#f2c9a0", "#e0ac7e", "#c68a5c", "#9a6440", "#6e4428", "#f6d7b8"];
+const HAIRS = ["#2a1e18", "#5a3a22", "#a8662e", "#d8b46a", "#7a7a86", "#e8e4dc", "#3a2a4a", "#8a2a22"];
+const TOPS = ["#3a6ea8", "#a83a3a", "#3a8a5a", "#8a6a2a", "#6a3a8a", "#2a7a8a", "#c88a2a", "#5a5a6a", "#e0d8c8"];
+const BOTTOMS = ["#2a2e3a", "#4a3a2a", "#3a4a5a", "#5a4a3a", "#2a3a2a"];
+export function outfitFor(id: string): Outfit {
+  const h = strHash(id);
+  return { skin: pick(SKINS, h), hair: pick(HAIRS, h >>> 3), top: pick(TOPS, h >>> 6), bottom: pick(BOTTOMS, h >>> 10), accent: pick(TOPS, h >>> 13), hairStyle: (h >>> 17) % 3 };
+}
+export const PLAYER_OUTFIT: Outfit = { skin: "#f0c49a", hair: "#3a2418", top: "#c8473a", bottom: "#2e3446", accent: "#f2e6c8", hat: true, hairStyle: 0 };
+
+/** 0 down, 1 left, 2 right, 3 up, from a heading in radians (0 = right). */
+export function dir4(heading: number): number {
+  const cx = Math.cos(heading), sy = Math.sin(heading);
+  if (Math.abs(cx) > Math.abs(sy) * 1.05) return cx > 0 ? 2 : 1;
+  return sy > 0 ? 0 : 3;
+}
+
+/** A small person standing with their feet at (x, fy). `phase` drives the walk cycle. */
+export function drawPerson(c: CanvasRenderingContext2D, x: number, fy: number, dir: number, phase: number, moving: boolean, o: Outfit) {
+  const step = moving ? Math.sin(phase) : 0;
+  const bob = moving ? Math.abs(Math.cos(phase)) * 1.2 : 0;
+  const line = "rgba(24,18,26,0.9)";
+  ellipse(c, x, fy, 8, 2.8, "rgba(0,0,0,0.3)");
+  c.lineWidth = 1; c.strokeStyle = line;
+  const side = dir === 1 || dir === 2, sgn = dir === 1 ? -1 : 1;
+  // legs
+  c.fillStyle = o.bottom;
+  if (side) {
+    for (const k of [-1, 1]) { const lx = x - 2 + k * step * 2.4; rr(c, lx, fy - 8 - bob * 0.3, 4, 8, 1.2); c.fill(); c.stroke(); }
+  } else {
+    for (const k of [-1, 1]) { const lift = Math.max(0, k * step) * 2; rr(c, x + (k < 0 ? -5 : 1), fy - 8 - lift, 4, 8 - lift * 0.3, 1.2); c.fill(); c.stroke(); }
+  }
+  const by = fy - 7 - bob;
+  // arms behind the body in side view
+  const arm = (ax: number, swing: number) => { c.fillStyle = o.top; rr(c, ax, by - 11 + swing, 3.2, 8, 1.5); c.fill(); c.stroke(); c.fillStyle = o.skin; c.fillRect(ax + 0.4, by - 4 + swing, 2.4, 2); };
+  if (side) arm(x - 1.5 - sgn * step * 2, 0);
+  // torso
+  c.fillStyle = o.top; rr(c, x - 6.5, by - 12, 13, 12, 3.5); c.fill(); c.stroke();
+  c.fillStyle = shade(o.top, -0.25); c.fillRect(x - 6, by - 3, 12, 1.6); // belt / hem
+  if (!side && dir === 0) { c.fillStyle = o.accent; c.fillRect(x - 1, by - 11.5, 2, 6); } // collar / zip
+  if (!side) { arm(x - 9, step * 1.4); arm(x + 5.8, -step * 1.4); }
+  // head
+  const hy = by - 18;
+  c.fillStyle = o.skin; c.beginPath(); c.arc(x, hy, 6.8, 0, Math.PI * 2); c.fill(); c.stroke();
+  // hair
+  c.fillStyle = o.hair;
+  c.beginPath();
+  if (dir === 3) { c.arc(x, hy, 6.8, 0, Math.PI * 2); }
+  else if (side) { c.arc(x - sgn * 1.2, hy - 0.8, 6.6, sgn > 0 ? Math.PI * 0.55 : -Math.PI * 0.45, sgn > 0 ? Math.PI * 2.05 : Math.PI * 1.05); }
+  else { c.arc(x, hy - 0.6, 6.8, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(x + 6.6, hy + (o.hairStyle === 1 ? 5 : 1)); c.lineTo(x + 3, hy - 2.5); c.lineTo(x - 3, hy - 2.5); c.lineTo(x - 6.6, hy + (o.hairStyle === 1 ? 5 : 1)); }
+  c.closePath(); c.fill();
+  if (o.hairStyle === 2 && dir !== 0) { ellipse(c, x - sgn * (side ? 5 : 0), hy + (dir === 3 ? 5 : 2), 2.6, 2.6, o.hair); }
+  // face
+  if (dir === 0) {
+    c.fillStyle = "#1c1420"; c.fillRect(x - 3.2, hy + 0.5, 1.6, 2.4); c.fillRect(x + 1.6, hy + 0.5, 1.6, 2.4);
+    c.fillStyle = "rgba(220,110,110,0.35)"; c.fillRect(x - 5, hy + 3, 2, 1); c.fillRect(x + 3, hy + 3, 2, 1);
+  } else if (side) { c.fillStyle = "#1c1420"; c.fillRect(x + sgn * 3 - 0.8, hy + 0.5, 1.6, 2.4); }
+  // hat (the player's cap)
+  if (o.hat) {
+    c.fillStyle = o.top; c.strokeStyle = line;
+    c.beginPath(); c.arc(x, hy - 1.5, 6.6, Math.PI, Math.PI * 2); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = o.accent; c.fillRect(x - 6.4, hy - 2.2, 12.8, 1.6);
+    if (dir === 0) { c.fillStyle = shade(o.top, -0.3); rr(c, x - 5, hy - 1.2, 10, 2.2, 1); c.fill(); }
+    else if (side) { c.fillStyle = shade(o.top, -0.3); rr(c, x + (sgn > 0 ? 2 : -9), hy - 1.4, 7, 2.2, 1); c.fill(); }
+  }
+  if (side) arm(x - 1.5 + sgn * step * 2, 0);
+}
+
+/** Grass blades in front of the feet of whoever stands in tall grass. */
+export function drawGrassOver(c: CanvasRenderingContext2D, x: number, fy: number, base: string, t: number) {
+  for (let k = -2; k <= 2; k++) tuft(c, x + k * 4.2 + Math.sin(t * 3 + k) * 0.4, fy + 2, base, 7 + (k & 1) * 2);
+}
+
+export function drawObjectNpc(c: CanvasRenderingContext2D, look: NonNullable<NpcDef["look"]>, x: number, fy: number, base: string, t: number, sprites: SpriteCache, spriteId?: string) {
+  switch (look) {
+    case "box": {
+      ellipse(c, x, fy, 11, 3.5, "rgba(0,0,0,0.3)");
+      c.fillStyle = "#8a5a32"; c.fillRect(x - 10, fy - 16, 20, 16);
+      c.fillStyle = "#6a4224"; c.fillRect(x - 10, fy - 16, 20, 3); c.fillRect(x - 10, fy - 9, 20, 1.5);
+      c.fillStyle = "#2a1a10"; c.beginPath(); c.arc(x, fy - 11, 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#b8844e"; c.fillRect(x - 10, fy - 16, 20, 1);
+      return;
+    }
+    case "sparkle": {
+      const p = (Math.sin(t * 4) + 1) / 2;
+      ellipse(c, x, fy - 2, 5, 2, "rgba(0,0,0,0.2)");
+      c.fillStyle = `rgba(255,250,210,${0.5 + 0.5 * p})`;
+      const r = 3 + p * 3;
+      c.beginPath(); c.moveTo(x, fy - 6 - r); c.lineTo(x + 1.2, fy - 6 - 1.2); c.lineTo(x + r, fy - 6); c.lineTo(x + 1.2, fy - 4.8); c.lineTo(x, fy - 6 + r); c.lineTo(x - 1.2, fy - 4.8); c.lineTo(x - r, fy - 6); c.lineTo(x - 1.2, fy - 7.2); c.closePath(); c.fill();
+      return;
+    }
+    case "vines": { drawVines(c, base, x - T / 2, fy - T + 3, Math.round(x), Math.round(fy), t); return; }
+    case "flower": {
+      const p = (Math.sin(t * 2 + x) + 1) / 2;
+      ellipse(c, x, fy, 7, 2.5, "rgba(0,0,0,0.25)");
+      ellipse(c, x, fy - 14, 12 + p * 3, 12 + p * 3, `rgba(255,240,170,${0.12 + 0.12 * p})`);
+      c.strokeStyle = "#3a6a2a"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, fy); c.quadraticCurveTo(x - 3, fy - 7, x, fy - 13); c.stroke();
+      ellipse(c, x - 3, fy - 6, 3, 1.4, "#4a8a3a");
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + t * 0.3; ellipse(c, x + Math.cos(a) * 3.2, fy - 14 + Math.sin(a) * 3.2, 2.6, 2.6, shade("#ffe08a", 0.2 * p)); }
+      ellipse(c, x, fy - 14, 2, 2, "#e89a2a");
+      return;
+    }
+    case "creature": {
+      if (spriteId) { sprites.drawStanding(c, spriteId, "front", x, fy, 30); return; }
+      const p = (Math.sin(t * 1.7) + 1) / 2;
+      ellipse(c, x, fy, 10, 3, "rgba(0,0,0,0.3)");
+      ellipse(c, x, fy - 10 - p, 10, 9, `rgba(${rgb(base).join(",")},0.85)`);
+      ellipse(c, x, fy - 10 - p, 14 + p * 2, 13 + p * 2, `rgba(${rgb(base).join(",")},0.18)`);
+      c.fillStyle = "#fff6c0"; c.fillRect(x - 4, fy - 12 - p, 2, 2); c.fillRect(x + 2, fy - 12 - p, 2, 2);
+      return;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the renderer
+export interface FigureDraw { y: number; draw: (c: CanvasRenderingContext2D) => void }
+interface Mote { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number }
+
+export class OverworldRenderer {
+  private arts = new Map<string, MapArt>();
+  private motes: Mote[] = [];
+  private small: HTMLCanvasElement | null = null;
+  constructor(private sprites: SpriteCache) {}
+
+  art(m: MapDef): MapArt {
+    let a = this.arts.get(m.id);
+    if (!a) { a = buildArt(m); this.arts.set(m.id, a); }
+    return a;
+  }
+
+  /** Ground, then standing things and figures sorted by where they meet the ground, then water and exits animation. */
+  drawWorld(c: CanvasRenderingContext2D, m: MapDef, camX: number, camY: number, vw: number, vh: number, t: number, figures: FigureDraw[]) {
+    const a = this.art(m);
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = "#0b0a10"; c.fillRect(0, 0, vw, vh);
+    c.drawImage(a.ground, -camX, -camY, a.ground.width / 2, a.ground.height / 2);
+    const x0 = Math.floor(camX / T) - 1, x1 = Math.ceil((camX + vw) / T) + 1, y0 = Math.floor(camY / T) - 1, y1 = Math.ceil((camY + vh) / T) + 2;
+    const inView = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    for (const [x, y] of a.water) if (inView(x, y)) this.waterFx(c, m, x, y, x * T - camX, y * T - camY, t);
+    for (const [x, y] of a.exits) if (inView(x, y)) this.exitFx(c, m, x, y, x * T - camX, y * T - camY, t);
+    if (m.fastTravelNode && tileAt(m, m.fastTravelNode.x, m.fastTravelNode.y)?.look !== "stone") {
+      const f = m.fastTravelNode, fx = (f.x + 0.5) * T - camX, fy = (f.y + 0.5) * T - camY, p = (Math.sin(t * 2) + 1) / 2;
+      c.strokeStyle = `rgba(255,220,120,${0.45 + 0.35 * p})`; c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(fx, fy + 4, 11, 5, 0, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.ellipse(fx, fy + 4, 6 + p * 3, 2.5 + p, 0, 0, Math.PI * 2); c.stroke();
+    }
+    const list: FigureDraw[] = [...figures];
+    for (const th of a.things) {
+      list.push({ y: th.y, draw: (cc) => th.draw(cc, camX, camY, t) });
+    }
+    list.sort((p, q) => p.y - q.y);
+    // things entirely off screen are skipped by the canvas clip; the list is small
+    for (const f of list) f.draw(c);
+  }
+
+  private waterFx(c: CanvasRenderingContext2D, m: MapDef, x: number, y: number, sx: number, sy: number, t: number) {
+    const base = tileAt(m, x, y)?.color ?? "#3a6a9a";
+    c.fillStyle = shade(base, 0.3);
+    for (let i = 0; i < 3; i++) {
+      const ph = Math.sin(t * 1.4 + x * 0.9 + y * 1.3 + i * 2.1);
+      const lx = sx + 3 + ((i * 11 + x * 5) % 18) + ph * 2.5, ly = sy + 9 + i * 8 + Math.cos(t + i + x) * 1.2;
+      c.globalAlpha = 0.45 + 0.35 * ph; c.fillRect(lx, ly, 8, 1.4); c.fillRect(lx + 2, ly - 1.2, 4, 1.2);
+    }
+    c.globalAlpha = 1;
+    const isW = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === "water";
+    // a soft ripple along the far bank
+    if (!isW(0, -1)) {
+      c.strokeStyle = `rgba(235,248,255,${0.22 + 0.12 * Math.sin(t * 2 + x)})`; c.lineWidth = 1;
+      c.beginPath();
+      for (let k = 0; k <= 8; k++) { const xx = sx + k * 4, yy = sy + 10 + Math.sin(t * 2.4 + k * 0.9 + x * 2) * 1.2; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+      c.stroke();
+    }
+  }
+
+  private exitFx(c: CanvasRenderingContext2D, m: MapDef, x: number, y: number, sx: number, sy: number, t: number) {
+    const tl = tileAt(m, x, y);
+    if (tl?.exit !== "path") return;
+    const W = m.tiles[0].length, H = m.tiles.length;
+    const d = [y, H - 1 - y, x, W - 1 - x];
+    const dir = d.indexOf(Math.min(...d));
+    const pulse = 0.45 + 0.3 * Math.sin(t * 3);
+    c.save();
+    c.translate(sx + T / 2, sy + T / 2);
+    c.rotate([-Math.PI / 2, Math.PI / 2, Math.PI, 0][dir]);
+    c.fillStyle = `rgba(255,255,255,${pulse})`;
+    for (const off of [-6, 2]) {
+      const o = off + ((t * 6) % 3);
+      c.beginPath(); c.moveTo(o, -5); c.lineTo(o + 5, 0); c.lineTo(o, 5); c.lineTo(o + 1.8, 0); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+
+  /**
+   * The area's light: darkness with a pool of light around the player in caves, warm sun in town,
+   * cool haze in industrial areas, drifting light and leaves in forests, fireflies at shrines.
+   * (px, py) is the player on screen.
+   */
+  drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number) {
+    if (theme === "cave") {
+      const g = c.createRadialGradient(px, py - 8, 30, px, py - 8, 230);
+      g.addColorStop(0, "rgba(8,6,16,0)"); g.addColorStop(0.55, "rgba(8,6,16,0.28)"); g.addColorStop(1, "rgba(8,6,16,0.62)");
+      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+      const w = c.createRadialGradient(px, py - 8, 0, px, py - 8, 90);
+      w.addColorStop(0, "rgba(255,190,110,0.10)"); w.addColorStop(1, "rgba(255,190,110,0)");
+      c.fillStyle = w; c.fillRect(0, 0, vw, vh);
+    } else if (theme === "town") {
+      const g = c.createLinearGradient(0, 0, vw, vh);
+      g.addColorStop(0, "rgba(255,214,150,0.16)"); g.addColorStop(0.6, "rgba(255,214,150,0)"); g.addColorStop(1, "rgba(60,40,90,0.12)");
+      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+    } else if (theme === "industrial") {
+      c.fillStyle = "rgba(90,110,140,0.14)"; c.fillRect(0, 0, vw, vh);
+      const g = c.createLinearGradient(0, 0, 0, vh);
+      g.addColorStop(0, "rgba(200,205,215,0.18)"); g.addColorStop(0.4, "rgba(200,205,215,0)");
+      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+    } else if (theme === "forest" || theme === "shrine") {
+      c.save(); c.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 4; i++) {
+        const sx = ((i * 157 + t * 6) % (vw + 200)) - 100, sy = (i * 97) % vh;
+        const g = c.createRadialGradient(sx, sy, 0, sx, sy, 70);
+        g.addColorStop(0, theme === "shrine" ? "rgba(160,255,200,0.07)" : "rgba(255,240,170,0.08)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g; c.fillRect(sx - 70, sy - 70, 140, 140);
+      }
+      c.restore();
+      const g = c.createLinearGradient(0, 0, 0, vh);
+      g.addColorStop(0, "rgba(20,40,20,0)"); g.addColorStop(1, "rgba(10,30,20,0.18)");
+      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+    }
+    this.particles(c, theme, vw, vh, t, dt);
+    // a soft vignette everywhere
+    const v = c.createRadialGradient(vw / 2, vh / 2, vh * 0.45, vw / 2, vh / 2, vw * 0.62);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.32)");
+    c.fillStyle = v; c.fillRect(0, 0, vw, vh);
+  }
+
+  private particles(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, t: number, dt: number) {
+    const want = theme === "town" ? 0 : theme === "industrial" ? 10 : 16;
+    dt = Math.min(dt, 0.1);
+    while (this.motes.length < want) {
+      const max = 4 + Math.random() * 5;
+      this.motes.push({ x: Math.random() * vw, y: Math.random() * vh, vx: (Math.random() - 0.5) * 8, vy: theme === "forest" ? 10 + Math.random() * 8 : theme === "industrial" ? -12 - Math.random() * 8 : -3 - Math.random() * 4, life: Math.random() * max, max, size: 0.8 + Math.random() * 1.4 });
+    }
+    if (this.motes.length > want) this.motes.length = want;
+    for (const p of this.motes) {
+      p.life += dt; p.x += (p.vx + Math.sin(t + p.max) * 4) * dt; p.y += p.vy * dt;
+      if (p.life > p.max || p.y < -10 || p.y > vh + 10) { p.life = 0; p.x = Math.random() * vw; p.y = theme === "forest" ? -5 : theme === "industrial" ? vh + 5 : Math.random() * vh; }
+      const a = Math.sin((p.life / p.max) * Math.PI);
+      if (theme === "forest") { c.fillStyle = `rgba(214,170,70,${0.8 * a})`; c.save(); c.translate(p.x, p.y); c.rotate(t * 2 + p.max); c.fillRect(-2, -1, 4, 2); c.restore(); }
+      else if (theme === "industrial") ellipse(c, p.x, p.y, 3 + p.size * 3, 2 + p.size * 2, `rgba(220,225,235,${0.16 * a})`);
+      else if (theme === "shrine" || theme === "field") { ellipse(c, p.x, p.y, p.size * 3, p.size * 3, `rgba(190,255,170,${0.18 * a})`); ellipse(c, p.x, p.y, p.size * 0.8, p.size * 0.8, `rgba(235,255,210,${0.9 * a})`); }
+      else ellipse(c, p.x, p.y, p.size * 0.7, p.size * 0.7, `rgba(255,230,190,${0.5 * a})`);
+    }
+  }
+
+  /**
+   * Depth of field, the look of the HD-2D games: the top and bottom of the view go soft. A copy at a
+   * quarter size, scaled back up with smoothing, is the blur; it is laid over the edges in strips
+   * that fade toward the middle.
+   */
+  tiltShift(dst: CanvasRenderingContext2D, src: HTMLCanvasElement, vw: number, vh: number, top = 64, bottom = 52) {
+    const sw = Math.round(src.width / 6), sh = Math.round(src.height / 6);
+    if (!this.small) this.small = document.createElement("canvas");
+    if (this.small.width !== sw || this.small.height !== sh) { this.small.width = sw; this.small.height = sh; }
+    const s = this.small.getContext("2d")!;
+    s.imageSmoothingEnabled = true; s.imageSmoothingQuality = "low";
+    s.drawImage(src, 0, 0, sw, sh);
+    dst.save();
+    dst.imageSmoothingEnabled = true;
+    const strips = 8;
+    const band = (y0: number, h: number, fromEdge: boolean) => {
+      for (let i = 0; i < strips; i++) {
+        const k = i / strips, yy = y0 + k * h, hh = h / strips;
+        dst.globalAlpha = fromEdge ? 1 - k : k + 1 / strips;
+        dst.drawImage(this.small!, 0, (yy / vh) * sh, sw, (hh / vh) * sh, 0, yy, vw, hh + 0.5);
+      }
+    };
+    band(0, top, true);
+    band(vh - bottom, bottom, false);
+    dst.restore();
+  }
+}

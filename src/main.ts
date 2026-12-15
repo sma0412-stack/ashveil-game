@@ -7,11 +7,11 @@ import { GameState } from "./overworld/gameState";
 import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
-import { SpriteCache, idColor } from "./render/sprites";
-import { setContext, SCALE, text, panel, cursorArrow } from "./ui/gfx";
+import { SpriteCache } from "./render/sprites";
+import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL } from "./ui/gfx";
+import { OverworldRenderer, themeOf, drawPerson, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
-import { drawTile } from "./render/tiles";
 import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 
@@ -28,7 +28,7 @@ let ow: Overworld;
 let rng: SeededRng;
 
 // ------------------------------------------------------------------ modes
-type DialogMode = { kind: "dialog"; gen: Generator<ScriptRequest, any, any>; req: ScriptRequest | null; cursor: number };
+type DialogMode = { kind: "dialog"; gen: Generator<ScriptRequest, any, any>; req: ScriptRequest | null; cursor: number; t0: number };
 type MenuMode = { kind: "menu"; items: { label: string; run: () => void }[]; cursor: number; title: string; back?: () => void };
 type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace" | "pivot";
 type BattleMode = {
@@ -207,7 +207,6 @@ function update(now: number) {
   const r = ow.update(dt, ix, iy, held.has("Shift") || pad.run);
   if (r) ow.vel = r.kind === "warped" || r.kind === "fastTravelUnlocked" ? ow.vel : { x: 0, y: 0 };
   if (r?.kind === "encounter") startWildBattle(r.wild);
-  if (r?.kind === "warped") say(ow.map.name);
   if (r?.kind === "fastTravelUnlocked") say("Fast travel point unlocked!");
   if (r?.kind === "trigger") { held.clear(); startScript(runScript(r.script, state, data)); }
 }
@@ -226,14 +225,20 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
     return;
   }
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
-  mode = { kind: "dialog", gen, req, cursor: 0 };
+  mode = { kind: "dialog", gen, req, cursor: 0, t0: performance.now() / 1000 };
 }
 function dialogKey(m: DialogMode, k: string) {
   if (m.req?.kind === "choice") {
     m.cursor = moveCursor(k, m.req.options.length, m.cursor);
     if (isOk(k)) startScript(m.gen, m.cursor);
-  } else if (isOk(k)) startScript(m.gen);
+  } else if (isOk(k)) {
+    // the first press finishes the line that is still typing out, the next one moves on
+    if (m.req?.kind === "say" && typedChars(m) < m.req.text.length) m.t0 = -1e9;
+    else startScript(m.gen);
+  }
 }
+const TYPE_SPEED = 75; // characters per second, as in battle
+const typedChars = (m: DialogMode) => Math.floor((performance.now() / 1000 - m.t0) * TYPE_SPEED);
 
 // ------------------------------------------------------------------ waystones
 function touchWaystone(node: string) {
@@ -739,20 +744,6 @@ function targetOptions(m: BattleMode) {
 }
 
 // ------------------------------------------------------------------ drawing
-function list(items: string[], x: number, y: number, cursor: number, cols = 1, colW = 220, rowH = 16) {
-  items.forEach((s, i) => {
-    const cx = x + (i % cols) * colW, cy = y + Math.floor(i / cols) * rowH;
-    if (i === cursor) cursorArrow(cx + 4, cy - 4);
-    text(s, cx + 14, cy, "#1b2230", 12, "left", i === cursor ? "bold" : "normal");
-  });
-}
-function wrap(s: string, max = 62): string[] {
-  const out: string[] = []; let line = "";
-  for (const w of s.split(" ")) { if ((line + " " + w).trim().length > max) { out.push(line); line = w; } else line = (line + " " + w).trim(); }
-  if (line) out.push(line);
-  return out;
-}
-
 // Camera: trails the player smoothly and looks a little ahead of where they are walking.
 const CAMERA_FOLLOW_RATE = 6;   // higher = tighter follow
 const CAMERA_LOOK_AHEAD = 0.25; // seconds of current velocity to lead by
@@ -764,57 +755,98 @@ function cameraTarget(px: number, py: number, mw: number, mh: number) {
   return { x: clamp(px, mw, W), y: clamp(py, mh, H) };
 }
 
-/** A standing figure: shadow, body, a nose dot showing which of 8 directions it faces. */
-function drawFigure(x: number, y: number, w: number, h: number, color: string, heading: number, bob: number, label?: string) {
-  ctx.fillStyle = "rgba(0,0,0,0.28)";
-  ctx.beginPath(); ctx.ellipse(x, y + h / 2 - 1, w * 0.55, 4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = color; ctx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2 - bob), w, h);
-  const a = octant(heading) * (Math.PI / 4);
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(Math.round(x - 3 + Math.cos(a) * (w / 2 - 4)), Math.round(y - 3 - bob + Math.sin(a) * (h / 2 - 5)), 6, 6);
-  if (label) text(label, x, y - h / 2 - bob - 3, "#fff", 10, "center");
-}
+// The overworld is drawn into its own canvas first so the depth-of-field pass can blur its edges.
+const owRender = new OverworldRenderer(sprites);
+const worldCanvas = document.createElement("canvas");
+worldCanvas.width = W * SCALE; worldCanvas.height = H * SCALE;
+const wctx = worldCanvas.getContext("2d")!;
+let banner: { text: string; t0: number } | null = null;
 
 function drawOverworld() {
   const map = ow.map, pos = state.d.position;
   const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
   const lead = { x: (pos.x + ow.vel.x * CAMERA_LOOK_AHEAD) * T, y: (pos.y + ow.vel.y * CAMERA_LOOK_AHEAD) * T };
   const want = cameraTarget(lead.x, lead.y, mw, mh);
-  if (!cam || cam.map !== map.id) cam = { ...want, map: map.id }; // new map: cut, don't pan
+  const now = performance.now() / 1000;
+  if (!cam || cam.map !== map.id) { cam = { ...want, map: map.id }; banner = { text: map.name, t0: now }; } // new map: cut, don't pan
   else {
     const k = 1 - Math.exp(-Math.min(frameDt, 0.1) * CAMERA_FOLLOW_RATE);
     cam.x += (want.x - cam.x) * k; cam.y += (want.y - cam.y) * k;
   }
-  const camX = Math.round(cam.x), camY = Math.round(cam.y);
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  const time = performance.now() / 1000;
-  // only the tiles on screen
-  const x0 = Math.max(0, Math.floor(camX / T)), x1 = Math.min(map.tiles[0].length - 1, Math.floor((camX + W) / T));
-  const y0 = Math.max(0, Math.floor(camY / T)), y1 = Math.min(map.tiles.length - 1, Math.floor((camY + H) / T));
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(ctx, map, x, y, x * T - camX, y * T - camY, T, time);
-  if (map.fastTravelNode) { const f = map.fastTravelNode; text("✦", f.x * T - camX + T / 2, f.y * T - camY + 22, "#7a5a00", 18, "center"); }
+  // half-pixel steps: the backing store is twice the logical size
+  const camX = Math.round(cam.x * 2) / 2, camY = Math.round(cam.y * 2) / 2;
+  const speed = Math.hypot(ow.vel.x, ow.vel.y), moving = speed > 0.2;
+  if (moving) walkClock += Math.min(frameDt, 0.1) * (5 + speed * 2.2);
+  const grassBase = (x: number, y: number) => { const t = ow.tileAt(x, y); return t?.grass ? t.color ?? "#3f6a32" : null; };
 
-  // everything that stands on the map, drawn back to front so nearer figures overlap farther ones
-  const speed = Math.hypot(ow.vel.x, ow.vel.y);
-  if (speed > 0.2) walkClock += Math.min(frameDt, 0.1) * (4 + speed * 2);
-  const bob = speed > 0.2 ? Math.abs(Math.sin(walkClock)) * 2 : 0;
-  const figures: { y: number; draw: () => void }[] = [];
+  const figures: FigureDraw[] = [];
+  const talk = ow.facingNpc();
   for (const n of ow.visibleNpcs()) {
-    const cx = (n.x + 0.5) * T - camX, cy = (n.y + 0.5) * T - camY;
-    figures.push({ y: n.y + 0.5, draw: () => drawFigure(cx, cy, T - 8, T - 4, idColor(n.id), Math.PI / 2, 0, n.name[0]) });
+    const cx = (n.x + 0.5) * T - camX, fy = (n.y + 0.5) * T - camY + 10;
+    const look = n.look ?? "person";
+    figures.push({ y: n.y + 0.5, draw: (c) => {
+      if (look === "person") {
+        // people turn to face you when you come close
+        const dx = pos.x - (n.x + 0.5), dy = pos.y - (n.y + 0.5);
+        const facing = Math.hypot(dx, dy) < 2.5 ? dir4(Math.atan2(dy, dx)) : 0;
+        drawPerson(c, cx, fy, facing, 0, false, n.spriteId ? outfitFor(n.spriteId) : outfitFor(n.id));
+      } else drawObjectNpc(c, look, cx, fy, map.legend["v"]?.color ?? "#5a4a7a", now, sprites, n.spriteId);
+      if (talk === n) drawTalkMark(c, cx, fy - (look === "person" ? 40 : 30), now);
+    } });
   }
   const walkers = state.d.party.filter((c) => c.hp > 0).slice(0, MAX_FOLLOWERS);
   ow.followers(walkers.length).forEach((f, i) => {
-    const c = walkers[i];
-    const cx = f.x * T - camX, cy = f.y * T - camY;
-    figures.push({ y: f.y - 0.001 * (i + 1), draw: () => drawFigure(cx, cy, 18, 18, idColor(c.speciesId), f.heading, bob, (displayName(data, c).split(" ").at(-1) ?? "?")[0]) });
+    const cr = walkers[i];
+    const cx = f.x * T - camX, fy = f.y * T - camY + 8;
+    const hop = moving ? Math.abs(Math.sin(walkClock * 0.9 + i)) * 2.5 : Math.abs(Math.sin(now * 2 + i)) * 0.6;
+    const g = grassBase(f.x, f.y);
+    figures.push({ y: f.y - 0.001 * (i + 1), draw: (c) => {
+      c.fillStyle = "rgba(0,0,0,0.28)"; c.beginPath(); c.ellipse(cx, fy, 9, 3, 0, 0, Math.PI * 2); c.fill();
+      // sprites face left; turn them to the way they walk
+      sprites.drawStanding(c, cr.speciesId, "front", cx, fy - hop, 30, { gender: cr.gender, flip: Math.cos(f.heading) > 0.2 });
+      if (g) drawGrassOver(c, cx, fy, g, now);
+    } });
   });
-  const px = pos.x * T - camX, py = pos.y * T - camY;
-  figures.push({ y: pos.y, draw: () => drawFigure(px, py, 22, 26, "#d33", ow.heading, bob) });
-  figures.sort((a, b) => a.y - b.y).forEach((f) => f.draw());
+  const px = pos.x * T - camX, py = pos.y * T - camY + 10;
+  const pg = grassBase(pos.x, pos.y);
+  figures.push({ y: pos.y, draw: (c) => {
+    drawPerson(c, px, py, dir4(ow.heading), walkClock, moving, PLAYER_OUTFIT);
+    if (pg) drawGrassOver(c, px, py, pg, now);
+  } });
+  const stone = !talk ? ow.nearbyWaystone() : null;
+  if (stone && map.fastTravelNode) {
+    const f = map.fastTravelNode;
+    figures.push({ y: 999, draw: (c) => drawTalkMark(c, (f.x + 0.5) * T - camX, f.y * T - camY - 14, now) });
+  }
 
-  ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, 18);
-  text(`${map.name}   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}   [Z] talk [Shift] run [M] menu`, 6, 13, "#fff", 11);
+  wctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
+  owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt);
+  ctx.drawImage(worldCanvas, 0, 0, W, H);
+  owRender.tiltShift(ctx, worldCanvas, W, H);
+
+  // HUD: the area's name slides in on arrival; a quiet controls hint in the corner
+  if (banner) {
+    const u = now - banner.t0;
+    if (u > 3.2) banner = null;
+    else {
+      const slide = u < 0.35 ? 1 - ease.outCubic(u / 0.35) : u > 2.8 ? ease.inOut((u - 2.8) / 0.4) : 0;
+      const w = Math.max(150, textWidth(banner.text, 15, "bold") + 44), x = 10 - slide * (w + 20);
+      fillRound(x, 12, w, 34, 8, "rgba(16,22,34,0.82)");
+      ctx.fillStyle = PAL.accent; ctx.fillRect(x + 12, 20, 3, 18);
+      outlined(banner.text, x + 24, 35, "#fff", 15);
+    }
+  }
+  fillRound(W - 196, H - 22, 188, 16, 8, "rgba(16,22,34,0.55)");
+  text(`Z talk · Shift run · M menu   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}`, W - 102, H - 10.5, "#dfe6f0", 9, "center");
+}
+
+/** The bouncing speech mark over whoever you can talk to. */
+function drawTalkMark(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
+  const b = Math.sin(t * 5) * 1.5;
+  c.fillStyle = "rgba(255,255,255,0.95)"; c.strokeStyle = "rgba(20,24,34,0.9)"; c.lineWidth = 1.2;
+  c.beginPath(); c.roundRect(x - 7, y - 9 + b, 14, 12, 4); c.moveTo(x - 2, y + 3 + b); c.lineTo(x, y + 6 + b); c.lineTo(x + 2, y + 3 + b); c.fill(); c.stroke();
+  c.fillStyle = "#c8382a"; c.font = "bold 9px sans-serif"; c.textAlign = "center"; c.fillText("!", x, y + 1 + b);
 }
 
 function drawBattle(m: BattleMode) {
@@ -847,41 +879,87 @@ function drawBattle(m: BattleMode) {
 
 function drawDialog(m: DialogMode) {
   drawOverworld();
-  panel(0, H - 96, W, 96);
   const req = m.req!;
+  const y0 = H - 84;
+  darkPanel(6, y0, W - 12, 78);
   if (req.kind === "say") {
-    let y = H - 74;
-    if (req.speaker) { text(req.speaker, 12, y, "#a33"); y += 16; }
-    wrap(req.text).forEach((l, i) => text(l, 12, y + i * 16));
+    if (req.speaker) {
+      const w = textWidth(req.speaker, 12, "bold") + 26;
+      fillRound(18, y0 - 15, w, 20, 6, "#0d1320"); fillRound(20, y0 - 13, w - 4, 16, 5, PAL.accent);
+      text(req.speaker, 31, y0 - 1, PAL.ink, 12, "left", "bold");
+    }
+    const shown = req.text.slice(0, Math.max(0, typedChars(m)));
+    const lines = gfxWrap(req.text, W - 60, 13);
+    // wrap the full text once so words don't jump lines while typing, then show the typed part
+    let left = shown.length;
+    lines.slice(0, 4).forEach((l, i) => {
+      const part = l.slice(0, Math.max(0, left)); left -= l.length + 1;
+      outlined(part, 24, y0 + 26 + i * 17, PAL.text, 13, "left", "normal");
+    });
+    if (shown.length >= req.text.length && Math.floor(performance.now() / 400) % 2 === 0) {
+      ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.moveTo(W - 30, H - 20); ctx.lineTo(W - 22, H - 20); ctx.lineTo(W - 26, H - 15); ctx.closePath(); ctx.fill();
+    }
   } else if (req.kind === "choice") {
-    text(req.text, 12, H - 74);
-    list(req.options, 24, H - 54, m.cursor);
+    gfxWrap(req.text, W - 60, 13).slice(0, 4).forEach((l, i) => outlined(l, 24, y0 + 26 + i * 17, PAL.text, 13, "left", "normal"));
+    const w = Math.min(260, Math.max(120, ...req.options.map((o) => textWidth(o, 12, "bold") + 44)));
+    const h = 16 + req.options.length * 20;
+    panel(W - w - 10, y0 - h - 6, w, h);
+    req.options.forEach((o, i) => {
+      if (i === m.cursor) cursorArrow(W - w + 4, y0 - h + 12 + i * 20);
+      text(o, W - w + 14, y0 - h + 16 + i * 20, PAL.ink, 12, "left", i === m.cursor ? "bold" : "normal");
+    });
   }
 }
 
 function drawMenu(m: MenuMode) {
   drawOverworld();
+  ctx.fillStyle = "rgba(8,12,20,0.25)"; ctx.fillRect(0, 0, W, H);
   // long titles (move offers, confirmations) wrap inside the panel instead of running off it
-  const title = wrap(m.title, 34);
+  const pw = 250;
+  const title = gfxWrap(m.title, pw - 36, 12);
   // and long lists scroll so the cursor row is always on screen
-  const rows = Math.max(1, Math.floor((H - 44 - title.length * 16) / 16));
+  const rowH = 19, top = 12 + 18 + title.length * 15;
+  const rows = Math.max(1, Math.floor((H - top - 30) / rowH));
   const first = Math.max(0, Math.min(m.cursor - Math.floor(rows / 2), m.items.length - rows));
   const shown = m.items.slice(first, first + rows);
-  const h = 24 + title.length * 16 + shown.length * 16;
-  panel(W - 300, 10, 290, h);
-  title.forEach((l, i) => text(l, W - 290, 28 + i * 16, "#a33"));
-  list(shown.map((i) => i.label.slice(0, 38)), W - 290, 32 + title.length * 16, m.cursor - first);
-  if (first > 0) text("▲", W - 26, 28 + title.length * 16, "#a33");
-  if (first + rows < m.items.length) text("▼", W - 26, 10 + h - 8, "#a33");
+  const h = top - 12 + 10 + shown.length * rowH + 8;
+  const x = W - pw - 10;
+  panel(x, 12, pw, h);
+  fillRound(x + 6, 17, pw - 12, title.length * 15 + 8, 5, "#2c3a4f");
+  title.forEach((l, i) => text(l, x + 16, 30 + i * 15, "#fff6dc", 12, "left", "bold"));
+  shown.forEach((it, i) => {
+    const idx = first + i, y = top + 10 + i * rowH, sel = idx === m.cursor;
+    if (sel) { fillRound(x + 10, y - 13, pw - 20, rowH - 2, 5, "rgba(255,207,74,0.35)"); cursorArrow(x + 18, y - 4); }
+    let label = it.label;
+    while (textWidth(label, 12, sel ? "bold" : "normal") > pw - 50 && label.length > 4) label = label.slice(0, -2);
+    if (label !== it.label) label = label.trimEnd() + "…";
+    text(label, x + 30, y, PAL.ink, 12, "left", sel ? "bold" : "normal");
+  });
+  if (first > 0) text("▲", x + pw - 20, top + 2, "#a33", 10);
+  if (first + rows < m.items.length) text("▼", x + pw - 20, 12 + h - 8, "#a33", 10);
 }
 
+// The title screen pans slowly over the first town, drawn by the overworld renderer.
 function drawTitle(m: { cursor: number }) {
-  ctx.fillStyle = "#1d2a3a"; ctx.fillRect(0, 0, W, H);
-  text("Ashveil", W / 2, 90, "#fff", 22, "center");
-  text("playtest build", W / 2, 115, "#9ab", 12, "center");
-  ctx.fillStyle = "#fff";
-  ["New Game", "Continue"].forEach((s, i) => text((i === m.cursor ? "▶ " : "  ") + s, W / 2 - 50, 180 + i * 24, "#fff", 16));
-  text("Arrows/WASD move · Z confirm · X back · M menu", W / 2, H - 20, "#9ab", 11, "center");
+  const t = performance.now() / 1000;
+  const map = data.world.maps.find((mp) => themeOf(mp) === "town") ?? data.getMap(String(data.world.startMap));
+  const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
+  const camX = Math.max(0, (mw - W) / 2 + Math.sin(t * 0.05) * Math.max(0, (mw - W) / 2)), camY = Math.max(0, (mh - H) / 2);
+  wctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  owRender.drawWorld(wctx, map, Math.round(camX * 2) / 2, camY, W, H, t, []);
+  owRender.drawAtmosphere(wctx, themeOf(map), W, H, W / 2, H / 2, t, frameDt);
+  ctx.drawImage(worldCanvas, 0, 0, W, H);
+  owRender.tiltShift(ctx, worldCanvas, W, H, 120, 110);
+  ctx.fillStyle = "rgba(10,14,24,0.45)"; ctx.fillRect(0, 0, W, H);
+  outlined("ASHVEIL", W / 2, 104, "#ffe3a0", 40, "center");
+  outlined("playtest build", W / 2, 128, "#c9d4e4", 12, "center", "normal");
+  darkPanel(W / 2 - 80, 168, 160, 68);
+  ["New Game", "Continue"].forEach((s, i) => {
+    const y = 196 + i * 24;
+    if (i === m.cursor) cursorArrow(W / 2 - 54, y - 4, PAL.accent);
+    outlined(s, W / 2 - 40, y, i === m.cursor ? "#fff" : PAL.textDim, 14, "left", i === m.cursor ? "bold" : "normal");
+  });
+  outlined("Arrows / WASD move · Z confirm · X back · M menu · Shift run", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
 }
 
 function loop(now: number) {
@@ -898,11 +976,12 @@ function loop(now: number) {
   }
   tickToast(now);
   if (toast) {
-    const lines = wrap(toast.text, 62);
+    const lines = gfxWrap(toast.text, W - 60, 12);
     // with a menu open the notice goes to the bottom so it never covers the choices
-    const top = mode.kind === "menu" || mode.kind === "screen" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 24;
-    panel(10, top, W - 20, 10 + lines.length * 16);
-    lines.forEach((l, i) => text(l, W / 2, top + 18 + i * 16, "#111", 12, "center"));
+    const top = mode.kind === "menu" || mode.kind === "screen" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 56;
+    fillRound(20, top, W - 40, 12 + lines.length * 16, 8, "rgba(13,19,32,0.88)");
+    ctx.fillStyle = PAL.accent; ctx.fillRect(28, top + 6, 3, lines.length * 16);
+    lines.forEach((l, i) => outlined(l, W / 2, top + 19 + i * 16, "#fff", 12, "center", "normal"));
   }
   requestAnimationFrame(loop);
 }

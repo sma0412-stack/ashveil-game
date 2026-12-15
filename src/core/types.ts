@@ -1017,6 +1017,11 @@ export interface NpcDef {
   x: number;
   y: number;
   spriteId?: Id;
+  /**
+   * How it is drawn in the overworld. Default "person". "creature" uses spriteId's sprite when it
+   * has one; the others are objects that run a script when used.
+   */
+  look?: "person" | "creature" | "box" | "sparkle" | "vines" | "flower";
   /** NPC hidden unless condition passes. */
   visibleIf?: Condition;
   script: ScriptCmd[];

@@ -170,6 +170,7 @@
         {
           "id": "nest-box",
           "name": "Nest box",
+          "look": "box",
           "x": 4,
           "y": 2,
           "script": [
@@ -394,6 +395,7 @@
         {
           "id": "heirloom",
           "name": "Something glinting",
+          "look": "sparkle",
           "x": 21,
           "y": 6,
           "script": [
@@ -457,6 +459,7 @@
         {
           "id": "distorted",
           "name": "Distorted creature",
+          "look": "creature",
           "x": 27,
           "y": 15,
           "script": [
@@ -1607,6 +1610,7 @@
         {
           "id": "vine-gate-1",
           "name": "Vine gate",
+          "look": "vines",
           "x": 23,
           "y": 11,
           "script": [
@@ -1623,6 +1627,7 @@
         {
           "id": "vine-gate-2",
           "name": "Vine gate",
+          "look": "vines",
           "x": 18,
           "y": 7,
           "script": [
@@ -1639,6 +1644,7 @@
         {
           "id": "vine-gate-3",
           "name": "Vine gate",
+          "look": "vines",
           "x": 21,
           "y": 3,
           "script": [
@@ -1655,6 +1661,7 @@
         {
           "id": "bloom-1",
           "name": "Light-sensitive bloom",
+          "look": "flower",
           "x": 18,
           "y": 12,
           "script": [
@@ -1691,6 +1698,7 @@
         {
           "id": "bloom-2",
           "name": "Light-sensitive bloom",
+          "look": "flower",
           "x": 23,
           "y": 9,
           "script": [
@@ -1727,6 +1735,7 @@
         {
           "id": "bloom-3",
           "name": "Light-sensitive bloom",
+          "look": "flower",
           "x": 23,
           "y": 5,
           "script": [
@@ -1844,6 +1853,7 @@
         {
           "id": "lost-bloom",
           "name": "Glowing creature",
+          "look": "creature",
           "x": 29,
           "y": 10,
           "script": [

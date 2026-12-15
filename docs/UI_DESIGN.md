@@ -121,3 +121,30 @@ with left and right; up and down step through the party.
 then a coloured placeholder. Sprites are cropped to their visible pixels and stood on their feet.
 The reference sprites downloaded by `tools/fetch-sprites.mjs` are not in git and are not for
 release (see `OPEN_QUESTIONS.md` item 7).
+
+## Overworld
+
+`src/render/overworld.ts` draws the field in a three-quarter view with no art files, so it is a
+guide to the look rather than something to port line by line. In Unreal the same layers become
+a tile or mesh environment with real lighting:
+
+- The map's `battleBackdrop` doubles as its theme (cave, town, industrial, forest, shrine, field)
+  and picks floor textures, wall style, building style and the lighting overlay.
+- The ground is drawn once per map into a cache. Walls show a lit top and, where open ground lies
+  below, a front face; tall things cast a soft shadow onto the tile below them.
+- Buildings (each connected block of `house` tiles), trees (2 x 2 tree blocks become one large
+  tree), standing stones, vines, people and following creatures are sorted by where they touch
+  the ground, so the player passes behind roofs and canopies.
+- NPCs have an optional `look` in `world.json`: person (default), creature, box, sparkle, vines,
+  flower. People get clothing colours from their id and turn to face the player within 2.5 tiles.
+  A speech mark bounces over whoever the player can talk to.
+- Tall grass covers the feet of anyone standing in it.
+- Lighting: caves are dark with a warm pool of light around the player; towns get warm sunlight;
+  industrial areas a cool haze with steam; forests drifting light and falling leaves; shrines
+  fireflies. Every area has a soft vignette.
+- Depth of field: the top 64 px and bottom 52 px of the view are blurred, fading toward the
+  middle, as in the HD-2D games. In Unreal this is the cinematic depth of field on the camera.
+- Arriving in an area slides its name in at the top left for about three seconds.
+
+Dialog uses the battle message box style with a yellow speaker tag, types out at the same
+75 characters per second, and the first press of A finishes the line.
