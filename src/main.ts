@@ -61,6 +61,8 @@ function tickToast(now: number) {
 async function boot() {
   try {
     data = await loadGameData(fetchReader("./data"));
+    // looks for regional forms that have no art yet (optional: the game runs without the file)
+    fetch("./data/sprite_variants.json").then((r) => (r.ok ? r.json() : [])).then((v) => sprites.setVariants(v)).catch(() => {});
     const errs = data.validate();
     if (errs.length) console.warn("Data validation problems:\n" + errs.join("\n"));
   } catch (e) {
@@ -118,7 +120,7 @@ const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
-(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, startWildBattle,
+(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, sprites, startWildBattle,
   startTrainerBattle: (id: string) => startTrainerBattle(data.getTrainer(id), () => {}) };
 
 // Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.

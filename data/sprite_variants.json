@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "41-ashveil",
+    "ramp": [
+      "#121016",
+      "#3c3844",
+      "#7c7686",
+      "#c4bfcc",
+      "#f8f6fa"
+    ],
+    "accent": [
+      "#2a0a06",
+      "#9a2a14",
+      "#e8662a",
+      "#ffc070",
+      "#fff0c8"
+    ],
+    "keep": 0.1,
+    "neutrals": 0.5,
+    "overlays": [
+      {
+        "kind": "mist",
+        "color": "#8a8494",
+        "count": 3
+      },
+      {
+        "kind": "embers",
+        "color": "#ff9a4a",
+        "count": 2
+      }
+    ],
+    "brief": "A Zubat of the ash-choked upper tunnels: soot-grey membranes, pale silent fur, a faint ember glow at the mouth. Flies without a sound (Infiltrator)."
+  },
+  {
+    "id": "42-ashveil",
+    "ramp": [
+      "#121016",
+      "#3c3844",
+      "#7c7686",
+      "#c4bfcc",
+      "#f8f6fa"
+    ],
+    "accent": [
+      "#2a0a06",
+      "#9a2a14",
+      "#e8662a",
+      "#ffc070",
+      "#fff0c8"
+    ],
+    "keep": 0.1,
+    "neutrals": 0.5,
+    "overlays": [
+      {
+        "kind": "mist",
+        "color": "#8a8494",
+        "count": 4
+      },
+      {
+        "kind": "embers",
+        "color": "#ff9a4a",
+        "count": 2
+      }
+    ],
+    "brief": "A Golbat of the ash-choked upper tunnels: soot-grey membranes, pale silent fur, a faint ember glow at the mouth. Flies without a sound (Infiltrator)."
+  },
+  {
+    "id": "169-ashveil",
+    "ramp": [
+      "#121016",
+      "#3c3844",
+      "#7c7686",
+      "#c4bfcc",
+      "#f8f6fa"
+    ],
+    "accent": [
+      "#2a0a06",
+      "#9a2a14",
+      "#e8662a",
+      "#ffc070",
+      "#fff0c8"
+    ],
+    "keep": 0.1,
+    "neutrals": 0.5,
+    "overlays": [
+      {
+        "kind": "mist",
+        "color": "#8a8494",
+        "count": 5
+      },
+      {
+        "kind": "embers",
+        "color": "#ff9a4a",
+        "count": 2
+      }
+    ],
+    "brief": "A Crobat of the ash-choked upper tunnels: soot-grey membranes, pale silent fur, a faint ember glow at the mouth. Flies without a sound (Infiltrator)."
+  },
+  {
+    "id": "169-ashveil-evo1",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "overlays": [
+      {
+        "kind": "drips",
+        "color": "#7ad0ff",
+        "count": 5
+      },
+      {
+        "kind": "sparks",
+        "color": "#ffe066",
+        "count": 3
+      }
+    ],
+    "brief": "Crobat adapted to flooded shafts: wings like dark-blue fins with a yellow lightning edge, water beading off. Swift Swim, Lightning Rod."
+  },
+  {
+    "id": "169-ashveil-evo2",
+    "ramp": [
+      "#0a0a24",
+      "#2a2a7a",
+      "#5a5ae0",
+      "#b0b0ff",
+      "#f0f0ff"
+    ],
+    "accent": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#6a7aff",
+        "size": 1
+      },
+      {
+        "kind": "sparks",
+        "color": "#a8f0ff",
+        "count": 6
+      }
+    ],
+    "brief": "Crobat that feeds on the mountain's charged groundwater: indigo body crackling with pale-blue current. Volt Absorb, Earth Eater."
+  },
+  {
+    "id": "287-ashveil",
+    "ramp": [
+      "#1e1208",
+      "#6a4420",
+      "#b8843e",
+      "#ecc888",
+      "#fff4dc"
+    ],
+    "accent": [
+      "#220a08",
+      "#7a2618",
+      "#c45a30",
+      "#f4ac80",
+      "#fff0e4"
+    ],
+    "overlays": [
+      {
+        "kind": "stripes",
+        "color": "#7a2618",
+        "count": 4
+      },
+      {
+        "kind": "mist",
+        "color": "#c8a070",
+        "count": 3
+      }
+    ],
+    "brief": "A Slakoth of the quarry pits: ochre dust-caked fur with rust-red war stripes, knuckles worn from digging. Scrappy, Vital Spirit."
+  },
+  {
+    "id": "288-ashveil",
+    "ramp": [
+      "#1e1208",
+      "#6a4420",
+      "#b8843e",
+      "#ecc888",
+      "#fff4dc"
+    ],
+    "accent": [
+      "#220a08",
+      "#7a2618",
+      "#c45a30",
+      "#f4ac80",
+      "#fff0e4"
+    ],
+    "overlays": [
+      {
+        "kind": "stripes",
+        "color": "#7a2618",
+        "count": 4
+      },
+      {
+        "kind": "mist",
+        "color": "#c8a070",
+        "count": 3
+      }
+    ],
+    "brief": "A Vigoroth of the quarry pits: ochre dust-caked fur with rust-red war stripes, knuckles worn from digging. Scrappy, Vital Spirit."
+  },
+  {
+    "id": "289-ashveil",
+    "ramp": [
+      "#1e1208",
+      "#6a4420",
+      "#b8843e",
+      "#ecc888",
+      "#fff4dc"
+    ],
+    "accent": [
+      "#220a08",
+      "#7a2618",
+      "#c45a30",
+      "#f4ac80",
+      "#fff0e4"
+    ],
+    "overlays": [
+      {
+        "kind": "stripes",
+        "color": "#7a2618",
+        "count": 4
+      },
+      {
+        "kind": "mist",
+        "color": "#c8a070",
+        "count": 3
+      }
+    ],
+    "brief": "A Slaking of the quarry pits: ochre dust-caked fur with rust-red war stripes, knuckles worn from digging. Scrappy, Vital Spirit."
+  },
+  {
+    "id": "293-ashveil",
+    "ramp": [
+      "#08070c",
+      "#221c2c",
+      "#433a54",
+      "#7a6e92",
+      "#c8bedc"
+    ],
+    "accent": [
+      "#2e0e22",
+      "#a44a78",
+      "#f08ab8",
+      "#ffc8e0",
+      "#fff6fa"
+    ],
+    "overlays": [
+      {
+        "kind": "glints",
+        "color": "#ffb0d8",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#c05a8a",
+        "size": 0.6
+      }
+    ],
+    "brief": "A Whismur whose cries carry a sweet, unsettling chime (Pixilate): dusk-plum body, rose-pink ear and mouth tissue, glittering motes."
+  },
+  {
+    "id": "294-ashveil",
+    "ramp": [
+      "#08070c",
+      "#221c2c",
+      "#433a54",
+      "#7a6e92",
+      "#c8bedc"
+    ],
+    "accent": [
+      "#2e0e22",
+      "#a44a78",
+      "#f08ab8",
+      "#ffc8e0",
+      "#fff6fa"
+    ],
+    "overlays": [
+      {
+        "kind": "glints",
+        "color": "#ffb0d8",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#c05a8a",
+        "size": 0.6
+      }
+    ],
+    "brief": "A Loudred whose cries carry a sweet, unsettling chime (Pixilate): dusk-plum body, rose-pink ear and mouth tissue, glittering motes."
+  },
+  {
+    "id": "295-ashveil",
+    "ramp": [
+      "#08070c",
+      "#221c2c",
+      "#433a54",
+      "#7a6e92",
+      "#c8bedc"
+    ],
+    "accent": [
+      "#2e0e22",
+      "#a44a78",
+      "#f08ab8",
+      "#ffc8e0",
+      "#fff6fa"
+    ],
+    "overlays": [
+      {
+        "kind": "glints",
+        "color": "#ffb0d8",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#c05a8a",
+        "size": 0.6
+      }
+    ],
+    "brief": "A Exploud whose cries carry a sweet, unsettling chime (Pixilate): dusk-plum body, rose-pink ear and mouth tissue, glittering motes."
+  },
+  {
+    "id": "299-ashveil",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ffe066",
+        "count": 5
+      },
+      {
+        "kind": "sparks",
+        "color": "#fff0a0",
+        "count": 4
+      }
+    ],
+    "brief": "A Nosepass grown through with charged quartz: slate body, yellow crystals humming with power (Power Spot), floating slightly (Levitate)."
+  },
+  {
+    "id": "476-ashveil",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ffe066",
+        "count": 5
+      },
+      {
+        "kind": "sparks",
+        "color": "#fff0a0",
+        "count": 4
+      }
+    ],
+    "brief": "A Probopass grown through with charged quartz: slate body, yellow crystals humming with power (Power Spot), floating slightly (Levitate)."
+  },
+  {
+    "id": "406-ashveil",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "swap": true,
+    "overlays": [
+      {
+        "kind": "spots",
+        "color": "#fff07a",
+        "count": 7
+      },
+      {
+        "kind": "sparks",
+        "color": "#ffe066",
+        "count": 3
+      }
+    ],
+    "brief": "A Budew of the underground springs: deep-water blue leaves, bulbs glowing like bioluminescent lures (Illuminate), striking with sniper-precise jolts."
+  },
+  {
+    "id": "315-ashveil",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "swap": true,
+    "overlays": [
+      {
+        "kind": "spots",
+        "color": "#fff07a",
+        "count": 7
+      },
+      {
+        "kind": "sparks",
+        "color": "#ffe066",
+        "count": 3
+      }
+    ],
+    "brief": "A Roselia of the underground springs: deep-water blue leaves, bulbs glowing like bioluminescent lures (Illuminate), striking with sniper-precise jolts."
+  },
+  {
+    "id": "407-ashveil",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "swap": true,
+    "overlays": [
+      {
+        "kind": "spots",
+        "color": "#fff07a",
+        "count": 7
+      },
+      {
+        "kind": "sparks",
+        "color": "#ffe066",
+        "count": 3
+      }
+    ],
+    "brief": "A Roserade of the underground springs: deep-water blue leaves, bulbs glowing like bioluminescent lures (Illuminate), striking with sniper-precise jolts."
+  },
+  {
+    "id": "524-ashveil-1",
+    "ramp": [
+      "#040308",
+      "#140c22",
+      "#33204e",
+      "#6a4a9a",
+      "#c8b0ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "overlays": [
+      {
+        "kind": "orbit",
+        "color": "#ff8ad0",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#7a3aff",
+        "size": 1
+      },
+      {
+        "kind": "runes",
+        "color": "#ff9ad8",
+        "count": 3
+      }
+    ],
+    "brief": "Singularity Roggenrola: a stone so dense it bends space (Gravitic Pull). Void-black rock, magenta cracks, pebbles caught in orbit around it."
+  },
+  {
+    "id": "525-ashveil-1",
+    "ramp": [
+      "#040308",
+      "#140c22",
+      "#33204e",
+      "#6a4a9a",
+      "#c8b0ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "overlays": [
+      {
+        "kind": "orbit",
+        "color": "#ff8ad0",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#7a3aff",
+        "size": 1
+      },
+      {
+        "kind": "runes",
+        "color": "#ff9ad8",
+        "count": 3
+      }
+    ],
+    "brief": "Singularity Boldore: a stone so dense it bends space (Gravitic Pull). Void-black rock, magenta cracks, pebbles caught in orbit around it."
+  },
+  {
+    "id": "526-ashveil-1",
+    "ramp": [
+      "#040308",
+      "#140c22",
+      "#33204e",
+      "#6a4a9a",
+      "#c8b0ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "overlays": [
+      {
+        "kind": "orbit",
+        "color": "#ff8ad0",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#7a3aff",
+        "size": 1
+      },
+      {
+        "kind": "runes",
+        "color": "#ff9ad8",
+        "count": 3
+      }
+    ],
+    "brief": "Singularity Gigalith: a stone so dense it bends space (Gravitic Pull). Void-black rock, magenta cracks, pebbles caught in orbit around it."
+  },
+  {
+    "id": "524-ashveil-2",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#20140a",
+      "#7a4a14",
+      "#d08a2a",
+      "#ffc860",
+      "#fff2d0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ffb040",
+        "count": 6
+      }
+    ],
+    "brief": "Cluster Roggenrola: sandstone body bristling with amber crystal clusters. Sand Force."
+  },
+  {
+    "id": "525-ashveil-2",
+    "from": "525",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#0e1608",
+      "#3a5a14",
+      "#7ea02a",
+      "#c4e070",
+      "#f6ffe0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#a8e04a",
+        "count": 6
+      },
+      {
+        "kind": "glints",
+        "color": "#e0ff90",
+        "count": 3
+      }
+    ],
+    "brief": "Cluster Boldore: grey-brown stone colonised by lime-green crystal growths that move like a swarm (Schooling)."
+  },
+  {
+    "id": "525-ashveil-2-schooled",
+    "from": "525",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#0e1608",
+      "#3a5a14",
+      "#7ea02a",
+      "#c4e070",
+      "#f6ffe0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#a8e04a",
+        "count": 9
+      },
+      {
+        "kind": "glints",
+        "color": "#e0ff90",
+        "count": 3
+      }
+    ],
+    "brief": "Cluster Boldore: grey-brown stone colonised by lime-green crystal growths that move like a swarm (Schooling). (schooled: many clusters fused into one mass)"
+  },
+  {
+    "id": "525-ashveil-2-solo",
+    "from": "525",
+    "ramp": [
+      "#18130c",
+      "#5a4c34",
+      "#9e8862",
+      "#dcc89c",
+      "#fbf2de"
+    ],
+    "accent": [
+      "#0e1608",
+      "#3a5a14",
+      "#7ea02a",
+      "#c4e070",
+      "#f6ffe0"
+    ],
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#a8e04a",
+        "count": 3
+      },
+      {
+        "kind": "glints",
+        "color": "#e0ff90",
+        "count": 3
+      }
+    ],
+    "brief": "Cluster Boldore: grey-brown stone colonised by lime-green crystal growths that move like a swarm (Schooling). (alone: small, fewer crystals)"
+  },
+  {
+    "id": "526-ashveil-2",
+    "from": "526",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#2a0c10",
+      "#8a2e3a",
+      "#e0606a",
+      "#ffb0a8",
+      "#fff0ea"
+    ],
+    "swap": true,
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ff8a8a",
+        "count": 6
+      },
+      {
+        "kind": "drips",
+        "color": "#8ad8ff",
+        "count": 4
+      }
+    ],
+    "brief": "Cluster Gigalith of the flooded deeps: sea-blue stone, coral-red crystal spines that cut (Sharpness), water streaming off."
+  },
+  {
+    "id": "526-ashveil-2-amassed",
+    "from": "526",
+    "ramp": [
+      "#081830",
+      "#164e8a",
+      "#3a94d8",
+      "#9ad8f8",
+      "#eefaff"
+    ],
+    "accent": [
+      "#2a0c10",
+      "#8a2e3a",
+      "#e0606a",
+      "#ffb0a8",
+      "#fff0ea"
+    ],
+    "swap": true,
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ff8a8a",
+        "count": 10
+      },
+      {
+        "kind": "drips",
+        "color": "#8ad8ff",
+        "count": 4
+      }
+    ],
+    "brief": "Cluster Gigalith of the flooded deeps: sea-blue stone, coral-red crystal spines that cut (Sharpness), water streaming off. (amassed: crowned with a reef of coral crystal)"
+  },
+  {
+    "id": "607-ashveil",
+    "ramp": [
+      "#16081e",
+      "#4c1c6c",
+      "#8e40c0",
+      "#cc90f0",
+      "#f6e6ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "neutrals": 0.55,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d050ff",
+        "size": 1
+      },
+      {
+        "kind": "embers",
+        "color": "#ff8ae0",
+        "count": 2
+      }
+    ],
+    "brief": "A Litwick burning with a violet, toxic flame that corrodes what it touches (Corrosion): wax gone lilac, flame magenta-pink."
+  },
+  {
+    "id": "608-ashveil",
+    "ramp": [
+      "#16081e",
+      "#4c1c6c",
+      "#8e40c0",
+      "#cc90f0",
+      "#f6e6ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "neutrals": 0.55,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d050ff",
+        "size": 1
+      },
+      {
+        "kind": "embers",
+        "color": "#ff8ae0",
+        "count": 3
+      }
+    ],
+    "brief": "A Lampent burning with a violet, toxic flame that corrodes what it touches (Corrosion): wax gone lilac, flame magenta-pink."
+  },
+  {
+    "id": "609-ashveil",
+    "ramp": [
+      "#16081e",
+      "#4c1c6c",
+      "#8e40c0",
+      "#cc90f0",
+      "#f6e6ff"
+    ],
+    "accent": [
+      "#24081c",
+      "#7e2264",
+      "#d8509e",
+      "#ffa0d0",
+      "#fff0f8"
+    ],
+    "neutrals": 0.55,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d050ff",
+        "size": 1
+      },
+      {
+        "kind": "embers",
+        "color": "#ff8ae0",
+        "count": 4
+      }
+    ],
+    "brief": "A Chandelure burning with a violet, toxic flame that corrodes what it touches (Corrosion): wax gone lilac, flame magenta-pink."
+  },
+  {
+    "id": "703-ashveil",
+    "ramp": [
+      "#0e1218",
+      "#3c4a5a",
+      "#8494a8",
+      "#ccd8e6",
+      "#ffffff"
+    ],
+    "accent": [
+      "#2e0e22",
+      "#a44a78",
+      "#f08ab8",
+      "#ffc8e0",
+      "#fff6fa"
+    ],
+    "neutrals": 0.4,
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#ffa8d0",
+        "count": 5
+      },
+      {
+        "kind": "glints",
+        "color": "#ffffff",
+        "count": 5
+      }
+    ],
+    "brief": "Carbink whose gem core has hardened into polished steel with rose-quartz points. Clear Body, Sturdy, Filter."
+  },
+  {
+    "id": "758-ashveil",
+    "ramp": [
+      "#1e1208",
+      "#6a4420",
+      "#b8843e",
+      "#ecc888",
+      "#fff4dc"
+    ],
+    "accent": [
+      "#2a0a06",
+      "#9a2a14",
+      "#e8662a",
+      "#ffc070",
+      "#fff0c8"
+    ],
+    "overlays": [
+      {
+        "kind": "embers",
+        "color": "#ff8a3a",
+        "count": 4
+      },
+      {
+        "kind": "mist",
+        "color": "#b88a5a",
+        "count": 2
+      }
+    ],
+    "brief": "Salazzle of the lava flats: ochre, cracked-earth scales with molten orange seams; leaves scorched footprints. Corrosion."
+  },
+  {
+    "id": "828-ashveil",
+    "ramp": [
+      "#08070c",
+      "#221c2c",
+      "#433a54",
+      "#7a6e92",
+      "#c8bedc"
+    ],
+    "accent": [
+      "#2e0e22",
+      "#a44a78",
+      "#f08ab8",
+      "#ffc8e0",
+      "#fff6fa"
+    ],
+    "overlays": [
+      {
+        "kind": "glints",
+        "color": "#ffc0e0",
+        "count": 5
+      }
+    ],
+    "brief": "Thievul that steals by charm, not stealth: night-plum coat with a pink mask and tail tip. Stakeout, Unburden."
+  },
+  {
+    "id": "94-ashveil",
+    "ramp": [
+      "#1c1810",
+      "#5c5240",
+      "#a89a80",
+      "#e6dcc6",
+      "#fffcf2"
+    ],
+    "accent": [
+      "#0e0a1e",
+      "#33285e",
+      "#6a56a8",
+      "#ae98ec",
+      "#efe6ff"
+    ],
+    "neutrals": 0.6,
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#f0eaff",
+        "count": 6
+      },
+      {
+        "kind": "aura",
+        "color": "#9a7aff",
+        "size": 0.8
+      }
+    ],
+    "brief": "Gengar splintered into pale bone-white shards (Splintered Shards), a violet glow seeping through the cracks. Normal/Ghost."
+  },
+  {
+    "id": "94-ashveil-mega",
+    "from": "94",
+    "ramp": [
+      "#1c1810",
+      "#5c5240",
+      "#a89a80",
+      "#e6dcc6",
+      "#fffcf2"
+    ],
+    "accent": [
+      "#0e0a1e",
+      "#33285e",
+      "#6a56a8",
+      "#ae98ec",
+      "#efe6ff"
+    ],
+    "neutrals": 0.6,
+    "overlays": [
+      {
+        "kind": "crystals",
+        "color": "#f0eaff",
+        "count": 10,
+        "size": 1.3
+      },
+      {
+        "kind": "aura",
+        "color": "#b08aff",
+        "size": 1.4
+      },
+      {
+        "kind": "runes",
+        "color": "#d8c8ff",
+        "count": 4
+      }
+    ],
+    "brief": "Mega Ashveil Gengar: the shards burst outward into a crown, the violet light now pouring out of every seam."
+  },
+  {
+    "id": "474-mega",
+    "from": "474",
+    "ramp": [
+      "#1a1814",
+      "#5e584c",
+      "#a8a090",
+      "#e8e0d0",
+      "#ffffff"
+    ],
+    "accent": [
+      "#1e1606",
+      "#8a6a0e",
+      "#e8b81e",
+      "#ffe470",
+      "#fffbe0"
+    ],
+    "keep": 0.35,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#ffe066",
+        "size": 1
+      },
+      {
+        "kind": "sparks",
+        "color": "#fff0a0",
+        "count": 7
+      }
+    ],
+    "brief": "Mega Porygon-Z: its glitching polygons locked into a stable, crackling yellow-white lattice. Neutralise."
+  }
+]

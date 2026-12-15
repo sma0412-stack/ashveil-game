@@ -1,4 +1,5 @@
 import type { Id } from "../core/types";
+import { applyVariant, type VariantRecipe } from "./variants";
 
 /**
  * Battle and menu sprites, loaded on demand.
@@ -16,7 +17,7 @@ import type { Id } from "../core/types";
  * breathing motion so no creature stands frozen.
  */
 /** A decoded animation: its frames, each frame's end time in ms, and the box around every frame's pixels. */
-type Anim = { frames: ImageBitmap[]; ends: number[]; total: number };
+type Anim = { frames: (ImageBitmap | HTMLCanvasElement)[]; ends: number[]; total: number };
 type Sprite = { img: CanvasImageSource; w: number; h: number; box: Box; anim?: Anim; key: string };
 type Entry = Sprite | "missing" | "loading";
 export type Box = { x: number; y: number; w: number; h: number };
@@ -25,7 +26,14 @@ export class SpriteCache {
   private files = new Map<string, Entry>();
   /** Decoded animations in the order they were last drawn, so the oldest can be let go. */
   private animUse = new Map<string, number>();
+  private variants = new Map<string, VariantRecipe>();
   constructor(private base = "./assets/sprites") {}
+
+  /** Regional-form recipes (data/sprite_variants.json): used for a form with no art of its own. */
+  setVariants(list: VariantRecipe[]) {
+    this.variants = new Map(list.map((v) => [v.id, v]));
+    for (const k of [...this.files.keys()]) if (k.startsWith("variant:")) this.files.delete(k);
+  }
 
   private file(path: string): Entry {
     const e = this.files.get(path);
@@ -33,6 +41,7 @@ export class SpriteCache {
       if (typeof e === "object" && e.anim) this.animUse.set(path, performance.now());
       return e;
     }
+    if (path.startsWith("variant:")) return this.loadVariant(path);
     if (path.endsWith(".gif")) return this.loadAnim(path);
     this.files.set(path, "loading");
     const img = new Image();
@@ -70,13 +79,31 @@ export class SpriteCache {
     return "loading";
   }
 
+  /** "variant:{view}:{id}": the recipe applied to the base species' sprite (animated where it can be). */
+  private loadVariant(path: string): Entry {
+    const [, view, id] = path.split(":");
+    const r = this.variants.get(id);
+    if (!r) { this.files.set(path, "missing"); return "missing"; }
+    const from = encodeURIComponent(r.from ?? id.split("-")[0]);
+    const base = this.first([`official/anim/${view}/${from}.gif`, `official/${view}/${from}.png`]);
+    if (base === null) return "loading"; // not cached: asked again next frame until the base is in
+    if (base === "missing") { this.files.set(path, "missing"); return "missing"; }
+    const src = base.anim ? base.anim.frames : [base.img];
+    const v = applyVariant(src, base.w, base.h, r);
+    const sprite: Sprite = { img: v.frames[0], w: v.w, h: v.h, box: v.body, key: path,
+      anim: base.anim ? { frames: v.frames, ends: base.anim.ends, total: base.anim.total } : undefined };
+    this.files.set(path, sprite);
+    if (sprite.anim) { this.animUse.set(path, performance.now()); this.evictAnims(); }
+    return sprite;
+  }
+
   /** Keeps at most 48 decoded animations; the least recently drawn are freed and reload when needed. */
   private evictAnims() {
     if (this.animUse.size <= 48) return;
     const old = [...this.animUse.entries()].sort((a, b) => a[1] - b[1]).slice(0, this.animUse.size - 48);
     for (const [path] of old) {
       const e = this.files.get(path);
-      if (typeof e === "object" && e.anim) for (const f of e.anim.frames) f.close();
+      if (typeof e === "object" && e.anim) for (const f of e.anim.frames) if ("close" in f) f.close();
       this.files.delete(path);
       this.animUse.delete(path);
     }
@@ -96,9 +123,11 @@ export class SpriteCache {
     const baseId = id.split("-")[0];
     const enc = (s: string) => encodeURIComponent(s);
     const official = (v: string, i: string) => [`official/anim/${v}/${enc(i)}.gif`, `official/${v}/${enc(i)}.png`];
-    const front = [...(gender === "F" ? [`${enc(id)}-female.png`] : []), `${enc(id)}.png`, ...official("front", id), ...(baseId !== id ? official("front", baseId) : [])];
+    // a regional form with a recipe and no art of its own is made from the base species' sprite
+    const variant = (v: string) => (this.variants.has(id) ? [`variant:${v}:${id}`] : []);
+    const front = [...(gender === "F" ? [`${enc(id)}-female.png`] : []), `${enc(id)}.png`, ...official("front", id), ...variant("front"), ...(baseId !== id ? official("front", baseId) : [])];
     const paths = view === "front" ? front
-      : [`${enc(id)}-back.png`, ...official("back", id), ...(baseId !== id ? official("back", baseId) : []), ...front];
+      : [`${enc(id)}-back.png`, ...official("back", id), ...variant("back"), ...(baseId !== id ? official("back", baseId) : []), ...front];
     return this.first(paths);
   }
 

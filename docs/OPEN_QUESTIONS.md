@@ -33,3 +33,10 @@ what the game does right now.
    The old open-air healers are gone, including the Gardener inside the Verdant Confluence, so the
    player now walks back through the vine maze to rest before the Keeper. Put a healer back in
    the Confluence if that walk feels like a chore. Wellspring Outer Terminal has no Hearthspring.
+12. **Regional form sprites are stand-ins.** The 34 custom forms with no drawn art now get a look
+   generated at runtime from `data/sprite_variants.json`: the base creature's sprite is recoloured
+   onto new palettes and given overlays (crystals, embers, runes, mist and so on). Each recipe has a
+   `brief` field that describes the intended design, meant as an art brief for whoever draws the
+   real sprites. They are recolours, not redesigns, so silhouettes match the base creature. They
+   also depend on the private official sprites being present, so a public build shows nothing new.
+   Drop a real PNG into `assets/sprites/custom/` and it takes priority over the recipe.
