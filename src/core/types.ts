@@ -551,7 +551,7 @@ export type ScriptCmd =
   | { cmd: "setChapter"; chapter: number }
   | { cmd: "giveItem"; item: Id; qty?: number }
   /** Adds a creature to the party (or box when the party is full). */
-  | { cmd: "giveCreature"; speciesId: Id; level: number; item?: Id; nickname?: string }
+  | { cmd: "giveCreature"; speciesId: Id; level: number; item?: Id; nickname?: string; /** Omit for level-up defaults. */ moves?: Id[] }
   | { cmd: "heal" }
   | { cmd: "battle"; trainer: Id; winSwitch?: string }
   /** Wild boss battle from bosses.json. Catching the boss counts as a win. */

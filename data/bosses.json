@@ -8,17 +8,14 @@
       "entryText": "A distorted Rattata lurches out of the dark! Its outline won't hold still.",
       "mon": {
         "speciesId": "19",
-        "level": 6
+        "level": 4
       },
       "onEntry": {
         "message": "{name}'s glare is wrong somehow. It looks right through you."
       },
       "onBreak": {
         "*": {
-          "message": "The distortion around {name} flares!",
-          "bossStats": {
-            "atk": 1
-          }
+          "message": "The distortion around {name} flares, then gutters!"
         }
       }
     }

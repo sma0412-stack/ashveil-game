@@ -38,7 +38,7 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "giveItem": state.addItem(c.item, c.qty ?? 1); break;
       case "giveCreature": {
         const rng = new SeededRng(state.d.rngSeed + state.d.party.length + state.d.box.length);
-        state.addCreature(createCreature(data, { speciesId: String(c.speciesId), level: c.level, rng, item: c.item ?? null, nickname: c.nickname }));
+        state.addCreature(createCreature(data, { speciesId: String(c.speciesId), level: c.level, rng, item: c.item ?? null, nickname: c.nickname, moves: c.moves }));
         break;
       }
       case "heal": {

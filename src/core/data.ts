@@ -202,7 +202,10 @@ export class GameData {
         case "giveItem": chk(this.items.has(String(c.item)), `${where}: unknown item ${c.item}`); break;
         case "giveCreature":
           chk(this.species.has(String(c.speciesId)), `${where}: unknown species ${c.speciesId}`);
-          if (this.species.has(String(c.speciesId))) chk(this.hasMovesAt(String(c.speciesId), c.level), `${where}: ${c.speciesId} knows no moves at level ${c.level}`);
+          if (c.moves) {
+            c.moves.forEach((m) => chk(this.moves.has(m), `${where}: unknown move ${m}`));
+            chk(c.moves.length >= 1 && c.moves.length <= 4, `${where}: giveCreature needs 1-4 moves`);
+          } else if (this.species.has(String(c.speciesId))) chk(this.hasMovesAt(String(c.speciesId), c.level), `${where}: ${c.speciesId} knows no moves at level ${c.level}`);
           if (c.item) chk(this.items.has(String(c.item)), `${where}: unknown item ${c.item}`);
           break;
         case "warp": {

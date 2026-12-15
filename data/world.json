@@ -180,32 +180,47 @@
               "text": "Which of the three will come with you?",
               "options": [
                 {
-                  "label": "The stocky brawler (Timburr)",
+                  "label": "The tunnel pigeon (Pidove)",
                   "then": [
                     {
                       "cmd": "giveCreature",
-                      "speciesId": "532",
-                      "level": 5
+                      "speciesId": "519",
+                      "level": 5,
+                      "moves": [
+                        "gust",
+                        "growl",
+                        "quick-attack"
+                      ]
                     }
                   ]
                 },
                 {
-                  "label": "The little candle (Litwick)",
+                  "label": "The sand-crocodile (Sandile)",
                   "then": [
                     {
                       "cmd": "giveCreature",
-                      "speciesId": "607",
-                      "level": 5
+                      "speciesId": "551",
+                      "level": 5,
+                      "moves": [
+                        "sand-tomb",
+                        "leer",
+                        "power-trip"
+                      ]
                     }
                   ]
                 },
                 {
-                  "label": "The armoured charger (Rhyhorn)",
+                  "label": "The sparking cub (Shinx)",
                   "then": [
                     {
                       "cmd": "giveCreature",
-                      "speciesId": "111",
-                      "level": 5
+                      "speciesId": "403",
+                      "level": 5,
+                      "moves": [
+                        "thunder-shock",
+                        "leer",
+                        "tackle"
+                      ]
                     }
                   ]
                 }
