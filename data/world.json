@@ -180,46 +180,46 @@
               "text": "Which of the three will come with you?",
               "options": [
                 {
-                  "label": "The tunnel pigeon (Pidove)",
+                  "label": "The oozing candle (Ashveil Litwick)",
                   "then": [
                     {
                       "cmd": "giveCreature",
-                      "speciesId": "519",
+                      "speciesId": "607-ashveil",
                       "level": 5,
                       "moves": [
-                        "gust",
+                        "acid",
+                        "smokescreen",
+                        "astonish"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "The shrieking imp (Ashveil Whismur)",
+                  "then": [
+                    {
+                      "cmd": "giveCreature",
+                      "speciesId": "293-ashveil",
+                      "level": 5,
+                      "moves": [
+                        "pound",
                         "growl",
-                        "quick-attack"
+                        "astonish"
                       ]
                     }
                   ]
                 },
                 {
-                  "label": "The sand-crocodile (Sandile)",
+                  "label": "The burrowing brawler (Ashveil Slakoth)",
                   "then": [
                     {
                       "cmd": "giveCreature",
-                      "speciesId": "551",
+                      "speciesId": "287-ashveil",
                       "level": 5,
                       "moves": [
-                        "sand-tomb",
+                        "rock-smash",
                         "leer",
-                        "power-trip"
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "label": "The sparking cub (Shinx)",
-                  "then": [
-                    {
-                      "cmd": "giveCreature",
-                      "speciesId": "403",
-                      "level": 5,
-                      "moves": [
-                        "thunder-shock",
-                        "leer",
-                        "tackle"
+                        "scratch"
                       ]
                     }
                   ]

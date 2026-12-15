@@ -132,6 +132,10 @@ export type MajorStatus = "brn" | "par" | "psn" | "slp" | "frz";
 
 // ---------- abilities.json ----------
 export interface AbilityHooks {
+  /** The holder's moves of a listed type hit the listed defending types normally instead of not at all (Scrappy). */
+  onModifyEffectiveness?: { negateImmunities: Record<string, string[]> };
+  /** The holder can inflict statuses on types normally immune to them (Corrosion). */
+  ignoreStatusImmunity?: boolean;
   onSwitchIn?: {
     setWeather?: Id;
     setTerrain?: Id;
@@ -361,6 +365,8 @@ export interface TypeChartFile {
   chart: Record<string, Record<string, number>>;
   /** Types considered airborne (not grounded) unless gravity is active. */
   airborneTypes: string[];
+  /** Status -> types that can't receive it (e.g. "psn": ["Poison", "Steel"]). Optional. */
+  statusImmunities?: Partial<Record<MajorStatus, string[]>>;
 }
 
 // ---------- natures.json ----------

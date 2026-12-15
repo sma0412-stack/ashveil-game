@@ -63,8 +63,8 @@ describe("Chapters 1-3 story flow", async () => {
     expect(Math.floor(state.d.position.y)).toBe(8);
 
     talk("nest-box", [1]);
-    expect(state.d.party.map((c) => c.speciesId)).toEqual(["551"]);
-    expect(state.d.party[0].moves.map((m) => m.id)).toEqual(["sand-tomb", "leer", "power-trip"]);
+    expect(state.d.party.map((c) => c.speciesId)).toEqual(["293-ashveil"]);
+    expect(state.d.party[0].moves.map((m) => m.id)).toEqual(["pound", "growl", "astonish"]);
     expect(visible("nest-box")).toBe(false);
     talk("corwin");
     expect(battles).toContain("corwin-ch1");

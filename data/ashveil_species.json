@@ -997,5 +997,794 @@
     ],
     "evolutions": [],
     "description": "Placeholder: stats, abilities and learnset copied from the standard form; only the typing is Ashveil's. Replace with the real design."
+  },
+  {
+    "id": "607-ashveil",
+    "baseDexId": 607,
+    "name": "Ashveil Litwick",
+    "types": [
+      "Psychic",
+      "Poison"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 35,
+      "def": 60,
+      "spa": 80,
+      "spd": 55,
+      "spe": 30
+    },
+    "abilities": [
+      "corrosion"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 62,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "smokescreen"
+      },
+      {
+        "level": 3,
+        "move": "acid"
+      },
+      {
+        "level": 8,
+        "move": "disable"
+      },
+      {
+        "level": 11,
+        "move": "confusion"
+      },
+      {
+        "level": 14,
+        "move": "clear-smog"
+      },
+      {
+        "level": 18,
+        "move": "psybeam"
+      },
+      {
+        "level": 22,
+        "move": "venoshock"
+      },
+      {
+        "level": 26,
+        "move": "toxic"
+      },
+      {
+        "level": 30,
+        "move": "psyshock"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "608-ashveil",
+        "method": "level",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "608-ashveil",
+    "baseDexId": 608,
+    "name": "Ashveil Lampent",
+    "types": [
+      "Psychic",
+      "Poison"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 40,
+      "def": 65,
+      "spa": 105,
+      "spd": 80,
+      "spe": 55
+    },
+    "abilities": [
+      "corrosion"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 142,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "poison-gas"
+      },
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "smokescreen"
+      },
+      {
+        "level": 3,
+        "move": "acid"
+      },
+      {
+        "level": 8,
+        "move": "disable"
+      },
+      {
+        "level": 11,
+        "move": "confusion"
+      },
+      {
+        "level": 14,
+        "move": "clear-smog"
+      },
+      {
+        "level": 18,
+        "move": "psybeam"
+      },
+      {
+        "level": 22,
+        "move": "venoshock"
+      },
+      {
+        "level": 26,
+        "move": "toxic"
+      },
+      {
+        "level": 30,
+        "move": "psyshock"
+      },
+      {
+        "level": 36,
+        "move": "sludge-bomb"
+      },
+      {
+        "level": 40,
+        "move": "psychic"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "609-ashveil",
+        "method": "level",
+        "value": 36
+      }
+    ]
+  },
+  {
+    "id": "609-ashveil",
+    "baseDexId": 609,
+    "name": "Ashveil Chandelure",
+    "types": [
+      "Psychic",
+      "Poison"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 50,
+      "def": 85,
+      "spa": 145,
+      "spd": 105,
+      "spe": 70
+    },
+    "abilities": [
+      "corrosion"
+    ],
+    "hiddenAbility": "infiltrator",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 236,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "acid-armor"
+      },
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "smokescreen"
+      },
+      {
+        "level": 3,
+        "move": "acid"
+      },
+      {
+        "level": 8,
+        "move": "disable"
+      },
+      {
+        "level": 11,
+        "move": "confusion"
+      },
+      {
+        "level": 14,
+        "move": "clear-smog"
+      },
+      {
+        "level": 18,
+        "move": "psybeam"
+      },
+      {
+        "level": 22,
+        "move": "venoshock"
+      },
+      {
+        "level": 26,
+        "move": "toxic"
+      },
+      {
+        "level": 30,
+        "move": "psyshock"
+      },
+      {
+        "level": 38,
+        "move": "sludge-bomb"
+      },
+      {
+        "level": 42,
+        "move": "psychic"
+      },
+      {
+        "level": 46,
+        "move": "shadow-ball"
+      },
+      {
+        "level": 50,
+        "move": "calm-mind"
+      },
+      {
+        "level": 54,
+        "move": "sludge-wave"
+      },
+      {
+        "level": 58,
+        "move": "future-sight"
+      }
+    ]
+  },
+  {
+    "id": "293-ashveil",
+    "baseDexId": 293,
+    "name": "Ashveil Whismur",
+    "types": [
+      "Dark",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 65,
+      "def": 40,
+      "spa": 65,
+      "spd": 40,
+      "spe": 45
+    },
+    "abilities": [
+      "pixilate"
+    ],
+    "hiddenAbility": "rattled",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 62,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 1,
+        "move": "pound"
+      },
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 3,
+        "move": "astonish"
+      },
+      {
+        "level": 7,
+        "move": "echoed-voice"
+      },
+      {
+        "level": 11,
+        "move": "bite"
+      },
+      {
+        "level": 14,
+        "move": "howl"
+      },
+      {
+        "level": 18,
+        "move": "snarl"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 25,
+        "move": "uproar"
+      },
+      {
+        "level": 29,
+        "move": "facade"
+      },
+      {
+        "level": 33,
+        "move": "crunch"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "294-ashveil",
+        "method": "level",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "294-ashveil",
+    "baseDexId": 294,
+    "name": "Ashveil Loudred",
+    "types": [
+      "Dark",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 90,
+      "def": 45,
+      "spa": 90,
+      "spd": 45,
+      "spe": 75
+    },
+    "abilities": [
+      "pixilate"
+    ],
+    "hiddenAbility": "rattled",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 142,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "disarming-voice"
+      },
+      {
+        "level": 1,
+        "move": "pound"
+      },
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 3,
+        "move": "astonish"
+      },
+      {
+        "level": 7,
+        "move": "echoed-voice"
+      },
+      {
+        "level": 11,
+        "move": "bite"
+      },
+      {
+        "level": 14,
+        "move": "howl"
+      },
+      {
+        "level": 18,
+        "move": "snarl"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 25,
+        "move": "uproar"
+      },
+      {
+        "level": 29,
+        "move": "facade"
+      },
+      {
+        "level": 33,
+        "move": "crunch"
+      },
+      {
+        "level": 36,
+        "move": "hyper-voice"
+      },
+      {
+        "level": 40,
+        "move": "double-edge"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "295-ashveil",
+        "method": "level",
+        "value": 36
+      }
+    ]
+  },
+  {
+    "id": "295-ashveil",
+    "baseDexId": 295,
+    "name": "Ashveil Exploud",
+    "types": [
+      "Dark",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 120,
+      "def": 55,
+      "spa": 120,
+      "spd": 60,
+      "spe": 105
+    },
+    "abilities": [
+      "pixilate"
+    ],
+    "hiddenAbility": "rattled",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 236,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "knock-off"
+      },
+      {
+        "level": 1,
+        "move": "pound"
+      },
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 3,
+        "move": "astonish"
+      },
+      {
+        "level": 7,
+        "move": "echoed-voice"
+      },
+      {
+        "level": 11,
+        "move": "bite"
+      },
+      {
+        "level": 14,
+        "move": "howl"
+      },
+      {
+        "level": 18,
+        "move": "snarl"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 25,
+        "move": "uproar"
+      },
+      {
+        "level": 29,
+        "move": "facade"
+      },
+      {
+        "level": 33,
+        "move": "crunch"
+      },
+      {
+        "level": 38,
+        "move": "hyper-voice"
+      },
+      {
+        "level": 42,
+        "move": "double-edge"
+      },
+      {
+        "level": 46,
+        "move": "play-rough"
+      },
+      {
+        "level": 50,
+        "move": "dark-pulse"
+      },
+      {
+        "level": 54,
+        "move": "sucker-punch"
+      },
+      {
+        "level": 58,
+        "move": "boomburst"
+      }
+    ]
+  },
+  {
+    "id": "287-ashveil",
+    "baseDexId": 287,
+    "name": "Ashveil Slakoth",
+    "types": [
+      "Fighting",
+      "Ground"
+    ],
+    "baseStats": {
+      "hp": 65,
+      "atk": 75,
+      "def": 60,
+      "spa": 30,
+      "spd": 45,
+      "spe": 40
+    },
+    "abilities": [
+      "scrappy"
+    ],
+    "hiddenAbility": "vital-spirit",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 62,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 3,
+        "move": "rock-smash"
+      },
+      {
+        "level": 7,
+        "move": "mud-slap"
+      },
+      {
+        "level": 10,
+        "move": "yawn"
+      },
+      {
+        "level": 13,
+        "move": "bulldoze"
+      },
+      {
+        "level": 17,
+        "move": "revenge"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 24,
+        "move": "brick-break"
+      },
+      {
+        "level": 28,
+        "move": "dig"
+      },
+      {
+        "level": 32,
+        "move": "slack-off"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "288-ashveil",
+        "method": "level",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "288-ashveil",
+    "baseDexId": 288,
+    "name": "Ashveil Vigoroth",
+    "types": [
+      "Fighting",
+      "Ground"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 100,
+      "def": 65,
+      "spa": 40,
+      "spd": 55,
+      "spe": 80
+    },
+    "abilities": [
+      "scrappy"
+    ],
+    "hiddenAbility": "vital-spirit",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 142,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "mach-punch"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 3,
+        "move": "rock-smash"
+      },
+      {
+        "level": 7,
+        "move": "mud-slap"
+      },
+      {
+        "level": 10,
+        "move": "yawn"
+      },
+      {
+        "level": 13,
+        "move": "bulldoze"
+      },
+      {
+        "level": 17,
+        "move": "revenge"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 24,
+        "move": "brick-break"
+      },
+      {
+        "level": 28,
+        "move": "dig"
+      },
+      {
+        "level": 32,
+        "move": "slack-off"
+      },
+      {
+        "level": 36,
+        "move": "drain-punch"
+      },
+      {
+        "level": 40,
+        "move": "body-slam"
+      }
+    ],
+    "evolutions": [
+      {
+        "target": "289-ashveil",
+        "method": "level",
+        "value": 36
+      }
+    ]
+  },
+  {
+    "id": "289-ashveil",
+    "baseDexId": 289,
+    "name": "Ashveil Slaking",
+    "types": [
+      "Fighting",
+      "Ground"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 135,
+      "def": 85,
+      "spa": 50,
+      "spd": 75,
+      "spe": 85
+    },
+    "abilities": [
+      "scrappy"
+    ],
+    "hiddenAbility": "vital-spirit",
+    "genderRatio": 0.875,
+    "catchRate": 45,
+    "baseExp": 236,
+    "description": "Ashveil starter line (designed for this project; stats and learnset are placeholders to tune).",
+    "learnset": [
+      {
+        "level": 0,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "leer"
+      },
+      {
+        "level": 3,
+        "move": "rock-smash"
+      },
+      {
+        "level": 7,
+        "move": "mud-slap"
+      },
+      {
+        "level": 10,
+        "move": "yawn"
+      },
+      {
+        "level": 13,
+        "move": "bulldoze"
+      },
+      {
+        "level": 17,
+        "move": "revenge"
+      },
+      {
+        "level": 21,
+        "move": "headbutt"
+      },
+      {
+        "level": 24,
+        "move": "brick-break"
+      },
+      {
+        "level": 28,
+        "move": "dig"
+      },
+      {
+        "level": 32,
+        "move": "slack-off"
+      },
+      {
+        "level": 38,
+        "move": "drain-punch"
+      },
+      {
+        "level": 42,
+        "move": "body-slam"
+      },
+      {
+        "level": 46,
+        "move": "bulk-up"
+      },
+      {
+        "level": 50,
+        "move": "earthquake"
+      },
+      {
+        "level": 54,
+        "move": "close-combat"
+      },
+      {
+        "level": 58,
+        "move": "high-horsepower"
+      }
+    ]
   }
 ]

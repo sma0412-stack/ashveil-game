@@ -240,7 +240,7 @@ export class Battle {
   }
 
   /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
-  effectiveness(moveType: string, target: BattleCreature): number {
+  effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature): number {
     const row = this.data.typechart.chart[moveType] ?? {};
     // an item that makes the holder airborne gives the same immunity airborne types have
     if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target)
@@ -252,6 +252,7 @@ export class Battle {
         for (const [id] of this.pseudo) {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
+        if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
       }
       m *= e;
     }
@@ -261,7 +262,7 @@ export class Battle {
   // ------------------------------------------------------------------ damage
   /** Core damage formula. Pure with respect to battle state (no RNG); all randomness is in ctx. */
   computeDamage(user: BattleCreature, target: BattleCreature, move: MoveDef, ctx: DamageContext): { damage: number; eff: number } {
-    const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target);
+    const eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(ctx.moveType, target, user);
     if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
     const phys = move.category === "physical";
     const atkKey = phys ? "atk" : "spa";
@@ -993,7 +994,7 @@ export class Battle {
           else for (const t of targets) if (!t.fainted && roll(e.chance)) this.boost(t, e.stats);
           break;
         case "status":
-          for (const t of targets) if (!t.fainted && roll(e.chance)) this.inflictStatus(t, e.status);
+          for (const t of targets) if (!t.fainted && roll(e.chance)) this.inflictStatus(t, e.status, user);
           break;
         case "volatile":
           for (const t of targets) {
@@ -1033,8 +1034,15 @@ export class Battle {
     }
   }
 
-  inflictStatus(t: BattleCreature, s: MajorStatus) {
+  /** True if `t`'s types make it immune to `s` (typechart statusImmunities), unless the source ignores that. */
+  statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
+    if (source?.hooks.ignoreStatusImmunity) return false;
+    return !!this.data.typechart.statusImmunities?.[s]?.some((ty) => t.types.includes(ty));
+  }
+
+  inflictStatus(t: BattleCreature, s: MajorStatus, source?: BattleCreature) {
     if (t.status || t.fainted) return;
+    if (this.statusImmune(t, s, source)) { if (source) this.msg(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
     if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", slp: "asleep", frz: "frozen" };

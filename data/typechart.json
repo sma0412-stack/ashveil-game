@@ -179,5 +179,20 @@
   },
   "airborneTypes": [
     "Flying"
-  ]
+  ],
+  "statusImmunities": {
+    "psn": [
+      "Poison",
+      "Steel"
+    ],
+    "brn": [
+      "Fire"
+    ],
+    "par": [
+      "Electric"
+    ],
+    "frz": [
+      "Ice"
+    ]
+  }
 }

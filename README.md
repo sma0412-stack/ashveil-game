@@ -51,6 +51,8 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 | `onAllyTailwind` | `stats` | Boost when a speed-multiplying side condition starts on the holder's side |
 | `onRedirect` | `types?` | Doubles: draws in single-target foe moves of these types (all if omitted) |
 | `onModifyMoveType` | `fromTypes?`, `toType`, `ignoreTypeChart`, `powerMultiplier` | Type override; with `ignoreTypeChart` the move is always 1x, immunities included |
+| `onModifyEffectiveness` | `negateImmunities: {moveType: [targetTypes]}` | The listed immunities become 1x for this user's moves (Scrappy) |
+| `ignoreStatusImmunity` | `true` | Can poison Poison and Steel types (Corrosion). Type-based status immunities come from `statusImmunities` in typechart.json |
 | `onModifyDamage` | `doublesSplash.powerMultiplier`, `singlesStabMultiplier`, `damageMultiplier` | Doubles splash onto the target's ally; STAB override in singles |
 | `onTryHit` | `absorbType`, `healPercent`, `reflectPercent`, `stats` | Absorbs a type; heals, boosts, and/or reflects part of the would-be damage |
 | `onDamagingHit` | `contactStacks {max, recoilPercentPerStack \| recoilSteps}`, `stats` | Contact counter; recoil is per-stack or a step table like `[0.125, 0.1667, 0.25]` |
@@ -140,7 +142,7 @@ The twelve `confluence-*` fields are my own design: the design doc describes eac
 
 The mock world is gone. `world.json` now has the Underlevels, Hearthfall, the Wellspring outer terminal, Verdant Hollow and its Confluence hall. Maps can have `triggers`: zones that run a script on `enter`, or on `run` (running while inside). The Verdant vine maze uses a `run` zone, so rushing resets it and walking past the blooms opens it. Script command `giveCreature` adds a creature. Losing a battle returns you to the last place your team was healed.
 
-Content the design doc does not specify, so I wrote it: the starter choice (Pidove, Sandile or Shinx, given from a nest box with fixed starting moves), all wild encounter tables, every trainer team and level, the distorted creature (a level 4 Rattata boss with one shield), dialogue, the names Odile, Driller Hask, Driller Venn, Acolyte Lisle and Acolyte Bram, and the side-quest rewards. The Verdant Keeper is left unnamed ("Keeper of Verdant Hollow"), as in the doc.
+Content the design doc does not specify, so I wrote it: the starter choice (Ashveil regional lines of Litwick (Psychic/Poison), Whismur (Dark/Fairy) and Slakoth (Fighting/Ground), each ending at a base stat total of 535, given from a nest box with fixed starting moves; their stats, learnsets, abilities and evolution levels 16 and 36 are my design), all wild encounter tables, every trainer team and level, the distorted creature (a level 4 Rattata boss with one shield), dialogue, the names Odile, Driller Hask, Driller Venn, Acolyte Lisle and Acolyte Bram, and the side-quest rewards. The Verdant Keeper is left unnamed ("Keeper of Verdant Hollow"), as in the doc.
 
 Ashveil regional species have no learnsets in `ashveil_species.json` yet, so they can't appear wild or as gifts (they would know no moves). The validator now rejects that, and the early chapters use official species that have no Ashveil variant and no Dragon types.
 

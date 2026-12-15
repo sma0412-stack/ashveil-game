@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { mergeAshveil, type Bundle } from "./ashveil-lib";
-import { GameData, DATA_FILES } from "../src/core/data";
+import { GameData, DATA_FILES, OPTIONAL_DATA_FILES } from "../src/core/data";
 
 const argv = process.argv.slice(2);
 const flag = (n: string) => argv.includes(`--${n}`);
@@ -31,6 +31,8 @@ const { bundle: out, report } = mergeAshveil(bundle, ash);
 // Validate exactly what the game will load.
 const raw: Record<string, unknown> = {};
 for (const n of DATA_FILES) raw[n] = n in out ? (out as any)[n] : read(`${n}.json`);
+// optional files the game also loads, so cross-references to them validate
+for (const n of OPTIONAL_DATA_FILES) if (existsSync(join(dir, `${n}.json`))) raw[n] = read(`${n}.json`);
 let validation: string[] = [];
 try { validation = new GameData(JSON.parse(JSON.stringify(raw)) as any).validate(); }
 catch (e) { validation = [String((e as Error).message)]; }
