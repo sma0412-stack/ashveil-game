@@ -1,0 +1,788 @@
+[
+  {
+    "id": "corwin-ch1",
+    "name": "Corwin Dahl",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 120,
+    "party": [
+      {
+        "speciesId": "19",
+        "level": 3
+      },
+      {
+        "speciesId": "506",
+        "level": 3
+      }
+    ]
+  },
+  {
+    "id": "nessa-ch2",
+    "name": "Nessa Thorne",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 400,
+    "party": [
+      {
+        "speciesId": "270",
+        "level": 10
+      },
+      {
+        "speciesId": "187",
+        "level": 10
+      },
+      {
+        "speciesId": "43",
+        "level": 11
+      }
+    ]
+  },
+  {
+    "id": "concord-driller-1",
+    "name": "Driller Hask",
+    "class": "Concord Driller",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 250,
+    "party": [
+      {
+        "speciesId": "74",
+        "level": 9
+      },
+      {
+        "speciesId": "529",
+        "level": 9
+      }
+    ]
+  },
+  {
+    "id": "concord-driller-2",
+    "name": "Driller Venn",
+    "class": "Concord Driller",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 280,
+    "party": [
+      {
+        "speciesId": "66",
+        "level": 10
+      },
+      {
+        "speciesId": "27",
+        "level": 10
+      }
+    ]
+  },
+  {
+    "id": "verdant-acolyte-1",
+    "name": "Acolyte Lisle",
+    "class": "Gardener Acolyte",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 360,
+    "party": [
+      {
+        "speciesId": "285",
+        "level": 12
+      },
+      {
+        "speciesId": "46",
+        "level": 13
+      }
+    ]
+  },
+  {
+    "id": "verdant-acolyte-2",
+    "name": "Acolyte Bram",
+    "class": "Gardener Acolyte",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 380,
+    "party": [
+      {
+        "speciesId": "540",
+        "level": 13
+      },
+      {
+        "speciesId": "43",
+        "level": 13
+      }
+    ]
+  },
+  {
+    "id": "verdant-keeper",
+    "name": "Keeper of Verdant Hollow",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 1200,
+    "party": [
+      {
+        "speciesId": "590",
+        "level": 14
+      },
+      {
+        "speciesId": "541",
+        "level": 15
+      },
+      {
+        "speciesId": "47",
+        "level": 16,
+        "item": "sitrus-berry"
+      }
+    ]
+  },
+  {
+    "id": "warden-marshal-ferrow-castellane",
+    "name": "Warden-Marshal Ferrow Castellane",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "800-dusk",
+        "level": 85,
+        "ability": "prism-armor",
+        "item": "weakness-policy",
+        "nature": "adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "photon-geyser",
+          "sunsteel-strike",
+          "earthquake",
+          "dragon-dance"
+        ]
+      },
+      {
+        "speciesId": "796",
+        "level": 85,
+        "ability": "beast-boost",
+        "item": "psychium-z",
+        "nature": "timid",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "hypnosis",
+          "tail-glow",
+          "thunderbolt",
+          "hidden-power"
+        ],
+        "moveTypes": {
+          "hidden-power": "Ice"
+        }
+      },
+      {
+        "speciesId": "462-ashveil",
+        "level": 85,
+        "ability": "flash-fire",
+        "item": "leftovers",
+        "nature": "modest",
+        "evs": {
+          "hp": 252,
+          "spa": 252,
+          "spd": 4
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "flash-cannon",
+          "aeroblast",
+          "tri-attack",
+          "thunder-wave"
+        ]
+      },
+      {
+        "speciesId": "101-hisui",
+        "level": 85,
+        "ability": "soundproof",
+        "item": "big-root",
+        "nature": "timid",
+        "evs": {
+          "hp": 248,
+          "spa": 176,
+          "spe": 84
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "leech-seed",
+          "substitute",
+          "giga-drain",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "680",
+        "level": 85,
+        "ability": "no-guard",
+        "item": "eviolite",
+        "nature": "brave",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 252
+        },
+        "ivs": {
+          "spe": 0
+        },
+        "moves": [
+          "sacred-sword",
+          "shadow-sneak",
+          "gyro-ball",
+          "swords-dance"
+        ]
+      },
+      {
+        "speciesId": "76-alola",
+        "level": 85,
+        "ability": "sturdy",
+        "item": "custap-berry",
+        "nature": "adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 252
+        },
+        "ivs": {},
+        "moves": [
+          "counter",
+          "stealth-rock",
+          "stone-edge",
+          "supercell-slam"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warden-talia-roe",
+    "name": "Warden Talia Roe",
+    "format": "doubles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "1003",
+        "level": 85,
+        "ability": "vessel-of-ruin",
+        "item": "leftovers",
+        "nature": "relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 252
+        },
+        "ivs": {},
+        "moves": [
+          "earthquake",
+          "ruination",
+          "rock-slide",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "642-therian",
+        "level": 85,
+        "ability": "volt-absorb",
+        "item": "life-orb",
+        "nature": "timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "discharge",
+          "hidden-power",
+          "hurricane",
+          "nasty-plot"
+        ],
+        "moveTypes": {
+          "hidden-power": "Ice"
+        },
+        "gender": "M"
+      },
+      {
+        "speciesId": "373",
+        "level": 85,
+        "ability": "intimidate",
+        "item": "salamencite",
+        "nature": "adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "rock-slide",
+          "earthquake",
+          "facade",
+          "dragon-dance"
+        ]
+      },
+      {
+        "speciesId": "758-ashveil",
+        "level": 85,
+        "ability": "oblivious",
+        "item": "heavy-duty-boots",
+        "nature": "timid",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "eruption",
+          "scorching-sands",
+          "venoshock",
+          "nasty-plot"
+        ],
+        "gender": "F"
+      },
+      {
+        "speciesId": "980",
+        "level": 85,
+        "ability": "water-absorb",
+        "item": "black-sludge",
+        "nature": "careful",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "spd": 252
+        },
+        "ivs": {},
+        "moves": [
+          "toxic-spikes",
+          "poison-jab",
+          "earthquake",
+          "recover"
+        ]
+      },
+      {
+        "speciesId": "823",
+        "level": 85,
+        "ability": "mirror-armor",
+        "item": "rocky-helmet",
+        "nature": "bold",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "tailwind",
+          "body-press",
+          "taunt",
+          "roost"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warden-thessaly-vane",
+    "name": "Warden Thessaly Vane",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "475",
+        "level": 85,
+        "ability": "sharpness",
+        "item": "galladite",
+        "nature": "jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "leaf-blade",
+          "night-slash",
+          "sacred-sword",
+          "psycho-cut"
+        ],
+        "gender": "M"
+      },
+      {
+        "speciesId": "876",
+        "level": 85,
+        "ability": "psychic-surge",
+        "item": "choice-scarf",
+        "nature": "modest",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "expanding-force",
+          "hyper-voice",
+          "mystical-fire",
+          "dazzling-gleam"
+        ],
+        "gender": "M"
+      },
+      {
+        "speciesId": "103",
+        "level": 85,
+        "ability": "harvest",
+        "item": "sitrus-berry",
+        "nature": "bold",
+        "evs": {
+          "hp": 248,
+          "def": 252,
+          "spd": 8
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "leech-seed",
+          "substitute",
+          "psychic-noise",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "983",
+        "level": 85,
+        "ability": "defiant",
+        "item": "black-glasses",
+        "nature": "adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "spd": 4
+        },
+        "ivs": {},
+        "moves": [
+          "sucker-punch",
+          "kowtow-cleave",
+          "iron-head",
+          "swords-dance"
+        ]
+      },
+      {
+        "speciesId": "720-unbound",
+        "level": 85,
+        "ability": "magician",
+        "item": "choice-scarf",
+        "nature": "hasty",
+        "evs": {
+          "atk": 168,
+          "spa": 88,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "expanding-force",
+          "thunderbolt",
+          "hyperspace-fury",
+          "fire-punch"
+        ]
+      },
+      {
+        "speciesId": "828-ashveil",
+        "level": 85,
+        "ability": "unburden",
+        "item": "focus-sash",
+        "nature": "modest",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "nasty-plot",
+          "dark-pulse",
+          "moonblast",
+          "hyper-voice"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warden-sable-wren",
+    "name": "Warden Sable Wren",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "492-sky",
+        "level": 85,
+        "ability": "serene-grace",
+        "item": "wide-lens",
+        "nature": "timid",
+        "evs": {
+          "spa": 160,
+          "spd": 96,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "air-slash",
+          "seed-flare",
+          "hidden-power",
+          "ominous-wind"
+        ],
+        "moveTypes": {
+          "hidden-power": "Rock"
+        }
+      },
+      {
+        "speciesId": "1019",
+        "level": 85,
+        "ability": "regenerator",
+        "item": "life-orb",
+        "nature": "calm",
+        "evs": {
+          "hp": 252,
+          "spa": 96,
+          "spd": 160
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "fickle-beam",
+          "leaf-storm",
+          "earth-power",
+          "nasty-plot"
+        ]
+      },
+      {
+        "speciesId": "970",
+        "level": 85,
+        "ability": "toxic-debris",
+        "item": "air-balloon",
+        "nature": "bold",
+        "evs": {
+          "hp": 100,
+          "def": 252,
+          "spa": 156
+        },
+        "ivs": {},
+        "moves": [
+          "stealth-rock",
+          "mortal-spin",
+          "sludge-bomb",
+          "power-gem"
+        ]
+      },
+      {
+        "speciesId": "15",
+        "level": 85,
+        "ability": "swarm",
+        "item": "beedrillite",
+        "nature": "adamant",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "poison-jab",
+          "fell-stinger",
+          "drill-run",
+          "brick-break"
+        ]
+      },
+      {
+        "speciesId": "908",
+        "level": 85,
+        "ability": "protean",
+        "item": "heavy-duty-boots",
+        "nature": "jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "knock-off",
+          "flower-trick",
+          "u-turn",
+          "thunder-punch"
+        ]
+      },
+      {
+        "speciesId": "966",
+        "level": 85,
+        "ability": "filter",
+        "item": "leftovers",
+        "nature": "impish",
+        "evs": {
+          "hp": 108,
+          "atk": 252,
+          "def": 148
+        },
+        "ivs": {},
+        "moves": [
+          "shift-gear",
+          "iron-head",
+          "poison-jab",
+          "high-horsepower"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "warden-ysolde-frey",
+    "name": "Warden Ysolde Frey",
+    "format": "doubles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "555-galar-standard",
+        "level": 85,
+        "ability": "gorilla-tactics",
+        "item": "choice-band",
+        "nature": "brave",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 4
+        },
+        "ivs": {
+          "spe": 0
+        },
+        "moves": [
+          "icicle-crash",
+          "hammer-arm",
+          "rock-slide",
+          "u-turn"
+        ]
+      },
+      {
+        "speciesId": "719",
+        "level": 85,
+        "ability": "clear-body",
+        "item": "diancite",
+        "nature": "quiet",
+        "evs": {
+          "atk": 252,
+          "def": 80,
+          "spd": 176
+        },
+        "ivs": {},
+        "moves": [
+          "trick-room",
+          "dazzling-gleam",
+          "diamond-storm",
+          "body-press"
+        ]
+      },
+      {
+        "speciesId": "460",
+        "level": 85,
+        "ability": "snow-warning",
+        "item": "abomasite",
+        "nature": "quiet",
+        "evs": {
+          "hp": 8,
+          "spa": 252,
+          "spd": 248
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "aurora-veil",
+          "blizzard",
+          "giga-drain",
+          "earth-power"
+        ]
+      },
+      {
+        "speciesId": "213",
+        "level": 85,
+        "ability": "contrary",
+        "item": "leftovers",
+        "nature": "sassy",
+        "evs": {
+          "hp": 4,
+          "def": 252,
+          "spd": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "shell-smash",
+          "power-split",
+          "infestation",
+          "stealth-rock"
+        ]
+      },
+      {
+        "speciesId": "614",
+        "level": 85,
+        "ability": "snow-cloak",
+        "item": "kings-rock",
+        "nature": "brave",
+        "evs": {
+          "hp": 248,
+          "atk": 252,
+          "spd": 8
+        },
+        "ivs": {},
+        "moves": [
+          "liquidation",
+          "rock-slide",
+          "icicle-crash",
+          "power-up-punch"
+        ]
+      },
+      {
+        "speciesId": "970",
+        "level": 85,
+        "ability": "corrosion",
+        "item": "air-balloon",
+        "nature": "quiet",
+        "evs": {
+          "hp": 252,
+          "def": 4,
+          "spa": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "power-gem",
+          "trick-room",
+          "dazzling-gleam",
+          "earth-power"
+        ]
+      }
+    ]
+  }
+]

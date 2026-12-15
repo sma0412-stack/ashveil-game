@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Ashveil Core",
+	"Description": "Engine-independent game rules (battles, AI, creatures, story scripts, saves, evolution, encounters, waystones). Copied from cpp/ in the repository by tools/sync-unreal.mjs; edit the originals there, not these copies.",
+	"Category": "Gameplay",
+	"CanContainContent": false,
+	"Modules": [
+		{ "Name": "AshveilCore", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

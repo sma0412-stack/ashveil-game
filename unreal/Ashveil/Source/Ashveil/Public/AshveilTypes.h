@@ -1,0 +1,132 @@
+// Blueprint-visible copies of core data. The core (AshveilCore plugin) works in std::string and
+// its own structs; these are the shapes Blueprints and UI widgets read.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "AshveilTypes.generated.h"
+
+USTRUCT(BlueprintType)
+struct FAshveilMoveView
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Id;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Name;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Type;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Category;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 Power = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 PP = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MaxPP = 0;
+};
+
+USTRUCT(BlueprintType)
+struct FAshveilCreatureView
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Uid;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString SpeciesId;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Name;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 Level = 1;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 HP = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MaxHP = 0;
+	/** brn, par, psn, tox, slp, frz, or empty. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Status;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Types;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Ability;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Item;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Gender;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilMoveView> Moves;
+	/** In battle only: stat stages etc. are not exposed yet. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bActive = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 BossShields = 0;
+};
+
+UENUM(BlueprintType)
+enum class EAshveilScriptStatus : uint8
+{
+	Waiting,
+	Done,
+	Aborted
+};
+
+UENUM(BlueprintType)
+enum class EAshveilRequestKind : uint8
+{
+	None,
+	Say,
+	Choice,
+	Battle,
+	BossBattle,
+	Warp
+};
+
+/** What a running story script wants the game to do next. Answer it with ResumeScript. */
+USTRUCT(BlueprintType)
+struct FAshveilScriptRequest
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") EAshveilScriptStatus Status = EAshveilScriptStatus::Done;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") EAshveilRequestKind Kind = EAshveilRequestKind::None;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Speaker;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Options;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString TrainerId;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString BossId;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Map;
+	/** Tile coordinates from the data (1 tile = AshveilTileSize Unreal units). */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D Tile = FVector2D::ZeroVector;
+};
+
+USTRUCT(BlueprintType)
+struct FAshveilFastTravelTarget
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Node;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Map;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D Tile = FVector2D::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Name;
+};
+
+UENUM(BlueprintType)
+enum class EAshveilWaystoneKind : uint8
+{
+	Blocked,
+	NoCarrier,
+	Ready
+};
+
+USTRUCT(BlueprintType)
+struct FAshveilWaystoneResult
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") EAshveilWaystoneKind Kind = EAshveilWaystoneKind::Blocked;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Node;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bNewlyAttuned = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilFastTravelTarget> Targets;
+};
+
+USTRUCT(BlueprintType)
+struct FAshveilEvolution
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Uid;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString FromSpecies;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString ToSpecies;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> LearnedMoves;
+};
+
+/** What happened when a battle was closed with FinishBattle. */
+USTRUCT(BlueprintType)
+struct FAshveilBattleOutcome
+{
+	GENERATED_BODY()
+	/** Player won, fled successfully or caught the foe. Feed this to ResumeScript for scripted battles. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bWon = false;
+	/** The whole team fainted: the subsystem has already healed the party, halved money and moved the saved position to the respawn point. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bWhitedOut = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString RespawnMap;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D RespawnTile = FVector2D::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bCaught = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MoneyGained = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilEvolution> Evolutions;
+};

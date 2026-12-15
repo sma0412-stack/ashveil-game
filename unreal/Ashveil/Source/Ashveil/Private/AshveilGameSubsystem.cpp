@@ -1,0 +1,574 @@
+#include "AshveilGameSubsystem.h"
+
+#include <algorithm>
+#include <cstring>
+
+#include "AshveilBattleImpl.h"
+#include "AshveilBattleSession.h"
+#include "HAL/PlatformFileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+using namespace ashveil;
+using AshveilBridge::ToF;
+using AshveilBridge::ToStd;
+
+DEFINE_LOG_CATEGORY_STATIC(LogAshveil, Log, All);
+
+namespace
+{
+	/** Unreal units per data tile (100 = one metre per tile). */
+	constexpr double AshveilTileSize = 100.0;
+
+	FString GameDataDir() { return FPaths::Combine(FPaths::ProjectContentDir(), TEXT("GameData")); }
+	FString SavePath(const FString& Slot) { return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), Slot + TEXT(".json")); }
+
+	/** Reads data files through Unreal's file layer, so non-ASCII install paths work on Windows. */
+	JsonReader UnrealReader(const FString& Dir)
+	{
+		return [Dir](const std::string& Name, bool bOptional) -> json {
+			FString Text;
+			const FString Path = FPaths::Combine(Dir, ToF(Name) + TEXT(".json"));
+			if (!FFileHelper::LoadFileToString(Text, *Path))
+			{
+				if (bOptional) return json();
+				throw std::runtime_error("Failed to load " + ToStd(Path));
+			}
+			return json::parse(ToStd(Text));
+		};
+	}
+
+	const json* FindById(const json* List, const std::string& Id)
+	{
+		if (!List || !List->is_array()) return nullptr;
+		for (const json& E : *List)
+			if (str(get(E, "id")) == Id) return &E;
+		return nullptr;
+	}
+
+	std::optional<Id> MapTerrain(const GameData& D, const FString& MapId)
+	{
+		if (MapId.IsEmpty() || !D.maps.has(ToStd(MapId))) return std::nullopt;
+		if (const json* T = get(D.getMap(ToStd(MapId)), "battleTerrain")) if (truthy(T)) return idOf(*T);
+		return std::nullopt;
+	}
+
+	std::vector<std::string> ToStdList(const TArray<FString>& A)
+	{
+		std::vector<std::string> Out;
+		for (const FString& S : A) Out.push_back(ToStd(S));
+		return Out;
+	}
+}
+
+void UAshveilGameSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	Rng = std::make_shared<SeededRng>(static_cast<uint32_t>(FDateTime::UtcNow().GetTicks() & 0x7fffffff));
+	FString Error;
+	if (!ReloadData(Error)) UE_LOG(LogAshveil, Error, TEXT("Game data failed to load: %s"), *Error);
+	else NewGame();
+}
+
+void UAshveilGameSubsystem::Deinitialize()
+{
+	ActiveBattle = nullptr;
+	Script.reset();
+	State.reset();
+	Data.reset();
+	Super::Deinitialize();
+}
+
+bool UAshveilGameSubsystem::ReloadData(FString& OutError)
+{
+	try
+	{
+		auto Loaded = std::make_shared<GameData>(UnrealReader(GameDataDir()));
+		Script.reset();  // a running script points into the old data
+		Data = Loaded;
+		if (State) State->bind(*Data);
+		return true;
+	}
+	catch (const std::exception& E)
+	{
+		OutError = ToF(E.what());
+		return false;
+	}
+}
+
+FString UAshveilGameSubsystem::GetMapJson(const FString& MapId) const
+{
+	if (!Data || !Data->maps.has(ToStd(MapId))) return FString();
+	return ToF(Data->getMap(ToStd(MapId)).dump(2));
+}
+
+FString UAshveilGameSubsystem::GetStartMap() const
+{
+	return Data ? ToF(idOf(Data->world.at("startMap"))) : FString();
+}
+
+// ---------------------------------------------------------------------- state
+void UAshveilGameSubsystem::NewGame(int32 Seed)
+{
+	if (!Data) return;
+	State = std::make_shared<GameState>(GameState::fresh(*Data, Seed));
+	State->bind(*Data);
+	Script.reset();
+	Meter = std::make_shared<EncounterMeter>();
+	Triggers = std::make_shared<TriggerTracker>();
+}
+
+bool UAshveilGameSubsystem::GetSwitch(const FString& Key) const { return State && State->getSwitch(ToStd(Key)); }
+void UAshveilGameSubsystem::SetSwitch(const FString& Key, bool bValue) { if (State) State->setSwitch(ToStd(Key), bValue); }
+int64 UAshveilGameSubsystem::GetVariable(const FString& Key) const { return State ? State->getVar(ToStd(Key)) : 0; }
+void UAshveilGameSubsystem::AddVariable(const FString& Key, int64 Amount) { if (State) State->addVar(ToStd(Key), Amount); }
+int64 UAshveilGameSubsystem::GetReputation(const FString& Faction) const { return State ? State->getRep(ToStd(Faction)) : 0; }
+int32 UAshveilGameSubsystem::GetChapter() const { return State ? State->d.chapter : 0; }
+int32 UAshveilGameSubsystem::GetLevelCap() const { return State && Data ? State->levelCap(*Data) : 100; }
+int64 UAshveilGameSubsystem::GetMoney() const { return State ? State->d.money : 0; }
+
+FString UAshveilGameSubsystem::GetReputationTier(const FString& Faction) const
+{
+	const json* Tier = State ? State->repTier(ToStd(Faction)) : nullptr;
+	return Tier ? ToF(str(get(*Tier, "id"))) : FString();
+}
+
+int64 UAshveilGameSubsystem::GetItemCount(const FString& ItemId) const
+{
+	if (!State) return 0;
+	const long long* N = State->d.bag.ptr(ToStd(ItemId));
+	return N ? *N : 0;
+}
+
+bool UAshveilGameSubsystem::CheckCondition(const FString& ConditionJson) const
+{
+	if (!State) return false;
+	try { return State->checkCondition(json::parse(ToStd(ConditionJson))); }
+	catch (const std::exception& E)
+	{
+		UE_LOG(LogAshveil, Warning, TEXT("Bad condition %s: %s"), *ConditionJson, *ToF(E.what()));
+		return false;
+	}
+}
+
+FAshveilCreatureView UAshveilGameSubsystem::MakeView(const Creature& C) const
+{
+	FAshveilCreatureView V;
+	V.Uid = ToF(C.uid);
+	V.SpeciesId = ToF(C.speciesId);
+	V.Name = ToF(displayName(*Data, C));
+	V.Level = C.level;
+	V.HP = C.hp;
+	V.MaxHP = maxHp(*Data, C);
+	V.Status = C.status ? ToF(*C.status) : FString();
+	for (const std::string& T : Data->getSpecies(C.speciesId).types) V.Types.Add(ToF(T));
+	V.Ability = ToF(C.ability);
+	V.Item = C.item ? ToF(*C.item) : FString();
+	V.Gender = ToF(C.gender);
+	for (const MoveSlot& M : C.moves)
+	{
+		FAshveilMoveView MV;
+		MV.Id = ToF(M.id);
+		MV.PP = M.pp;
+		MV.MaxPP = M.maxPp;
+		if (Data->moves.has(M.id))
+		{
+			const MoveDef& Def = Data->getMove(M.id);
+			MV.Name = ToF(Def.name);
+			MV.Type = ToF(Def.type);
+			MV.Category = ToF(Def.category);
+			MV.Power = static_cast<int32>(Def.power);
+		}
+		V.Moves.Add(MV);
+	}
+	return V;
+}
+
+TArray<FAshveilCreatureView> UAshveilGameSubsystem::GetParty() const
+{
+	TArray<FAshveilCreatureView> Out;
+	if (State) for (const Creature& C : State->d.party) Out.Add(MakeView(C));
+	return Out;
+}
+
+TArray<FAshveilCreatureView> UAshveilGameSubsystem::GetBox() const
+{
+	TArray<FAshveilCreatureView> Out;
+	if (State) for (const Creature& C : State->d.box) Out.Add(MakeView(C));
+	return Out;
+}
+
+void UAshveilGameSubsystem::HealParty()
+{
+	if (!State) return;
+	for (Creature& C : State->d.party) healCreature(*Data, C);
+	State->d.respawn = Respawn{State->d.position.map, State->d.position.x, State->d.position.y};
+}
+
+void UAshveilGameSubsystem::SetPlayerPosition(const FString& Map, FVector2D Tile, float HeadingRadians)
+{
+	if (!State) return;
+	State->d.position.map = ToStd(Map);
+	State->d.position.x = Tile.X;
+	State->d.position.y = Tile.Y;
+	State->d.position.heading = HeadingRadians;
+}
+
+FString UAshveilGameSubsystem::GetPlayerMap() const { return State ? ToF(State->d.position.map) : FString(); }
+FVector2D UAshveilGameSubsystem::GetPlayerTile() const { return State ? FVector2D(State->d.position.x, State->d.position.y) : FVector2D::ZeroVector; }
+
+// Data maps are 2D with y pointing down the screen. Unreal is X forward, Y right, Z up:
+// data x -> Unreal Y (right), data y -> Unreal X (towards the camera is -X).
+FVector UAshveilGameSubsystem::TileToWorld(FVector2D Tile, float Z) { return FVector(-Tile.Y * AshveilTileSize, Tile.X * AshveilTileSize, Z); }
+FVector2D UAshveilGameSubsystem::WorldToTile(FVector World) { return FVector2D(World.Y / AshveilTileSize, -World.X / AshveilTileSize); }
+
+// ---------------------------------------------------------------------- saves
+bool UAshveilGameSubsystem::SaveGame(const FString& Slot, FString& OutError)
+{
+	if (!State) { OutError = TEXT("No game in progress"); return false; }
+	const FString Text = ToF(serializeSave(*State));
+	if (!FFileHelper::SaveStringToFile(Text, *SavePath(Slot), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	{
+		OutError = TEXT("Could not write ") + SavePath(Slot);
+		return false;
+	}
+	return true;
+}
+
+bool UAshveilGameSubsystem::LoadGame(const FString& Slot, FString& OutError)
+{
+	if (!Data) { OutError = TEXT("Game data is not loaded"); return false; }
+	FString Text;
+	if (!FFileHelper::LoadFileToString(Text, *SavePath(Slot))) { OutError = TEXT("No save in slot ") + Slot; return false; }
+	try
+	{
+		State = std::make_shared<GameState>(deserializeSave(ToStd(Text)));
+		State->bind(*Data);
+		Script.reset();
+		Meter = std::make_shared<EncounterMeter>();
+		Triggers = std::make_shared<TriggerTracker>();
+		return true;
+	}
+	catch (const std::exception& E)
+	{
+		OutError = ToF(E.what());
+		return false;
+	}
+}
+
+bool UAshveilGameSubsystem::DoesSaveExist(const FString& Slot) const
+{
+	return FPlatformFileManager::Get().GetPlatformFile().FileExists(*SavePath(Slot));
+}
+
+// ---------------------------------------------------------------------- scripts
+FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
+{
+	FAshveilScriptRequest R;
+	R.Status = static_cast<ScriptRunner::Status>(Status) == ScriptRunner::Status::Waiting ? EAshveilScriptStatus::Waiting
+		: static_cast<ScriptRunner::Status>(Status) == ScriptRunner::Status::Aborted ? EAshveilScriptStatus::Aborted
+		: EAshveilScriptStatus::Done;
+	if (R.Status != EAshveilScriptStatus::Waiting || !Script) return R;
+	const ScriptRequest& Q = Script->request();
+	switch (Q.kind)
+	{
+	case ScriptRequest::Say: R.Kind = EAshveilRequestKind::Say; break;
+	case ScriptRequest::Choice: R.Kind = EAshveilRequestKind::Choice; break;
+	case ScriptRequest::Battle: R.Kind = EAshveilRequestKind::Battle; break;
+	case ScriptRequest::BossBattle: R.Kind = EAshveilRequestKind::BossBattle; break;
+	case ScriptRequest::Warp: R.Kind = EAshveilRequestKind::Warp; break;
+	}
+	R.Text = ToF(Q.text);
+	R.Speaker = Q.speaker ? ToF(*Q.speaker) : FString();
+	for (const std::string& O : Q.options) R.Options.Add(ToF(O));
+	R.TrainerId = ToF(Q.trainerId);
+	R.BossId = ToF(Q.bossId);
+	R.Map = ToF(Q.map);
+	R.Tile = FVector2D(Q.x, Q.y);
+	return R;
+}
+
+FAshveilScriptRequest UAshveilGameSubsystem::StartNpcScript(const FString& MapId, const FString& NpcId)
+{
+	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return FAshveilScriptRequest();
+	const json* Npc = FindById(get(Data->getMap(ToStd(MapId)), "npcs"), ToStd(NpcId));
+	if (!Npc || !get(*Npc, "script")) return FAshveilScriptRequest();
+	Script = std::make_shared<ScriptRunner>((*Npc)["script"], *State, *Data);
+	return ToRequest(static_cast<int>(Script->start()));
+}
+
+FAshveilScriptRequest UAshveilGameSubsystem::StartTriggerScript(const FString& MapId, const FString& TriggerId)
+{
+	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return FAshveilScriptRequest();
+	const json* Trig = FindById(get(Data->getMap(ToStd(MapId)), "triggers"), ToStd(TriggerId));
+	if (!Trig || !get(*Trig, "script")) return FAshveilScriptRequest();
+	Script = std::make_shared<ScriptRunner>((*Trig)["script"], *State, *Data);
+	return ToRequest(static_cast<int>(Script->start()));
+}
+
+FAshveilScriptRequest UAshveilGameSubsystem::ResumeScript(int32 Input)
+{
+	if (!Script) return FAshveilScriptRequest();
+	FAshveilScriptRequest R = ToRequest(static_cast<int>(Script->resume(Input)));
+	if (R.Status != EAshveilScriptStatus::Waiting) Script.reset();
+	return R;
+}
+
+bool UAshveilGameSubsystem::IsScriptRunning() const { return Script && Script->waiting(); }
+
+// ---------------------------------------------------------------------- overworld rules
+bool UAshveilGameSubsystem::AddWalkDistance(const FString& MapId, float DistanceInTiles, bool bOnGrass, UAshveilBattleSession*& OutBattle)
+{
+	OutBattle = nullptr;
+	if (!Data || !State || !Meter || !Data->maps.has(ToStd(MapId))) return false;
+	std::optional<Creature> Wild = Meter->addDistance(*Data, *State, ToStd(MapId), DistanceInTiles, bOnGrass, *Rng);
+	if (!Wild) return false;
+	State->d.position.map = ToStd(MapId);
+	auto Impl = std::make_shared<FAshveilBattleImpl>();
+	Impl->bWild = true;
+	Impl->Foes.push_back(std::move(*Wild));
+	OutBattle = BeginBattle(Impl);
+	return OutBattle != nullptr;
+}
+
+bool UAshveilGameSubsystem::UpdateTriggers(const FString& MapId, const TArray<FString>& InsideTriggerIds, bool bRunning, FString& OutTriggerId)
+{
+	if (!Data || !State || !Triggers || !Data->maps.has(ToStd(MapId))) return false;
+	const json* Fired = Triggers->update(*State, Data->getMap(ToStd(MapId)), ToStdList(InsideTriggerIds), bRunning);
+	if (!Fired) return false;
+	OutTriggerId = ToF(str(get(*Fired, "id")));
+	return true;
+}
+
+void UAshveilGameSubsystem::ArriveInMap(const FString& MapId, const TArray<FString>& InsideTriggerIds)
+{
+	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return;
+	if (Triggers) Triggers->arrive(ToStdList(InsideTriggerIds));
+	if (Meter) Meter->reset();
+	initPuzzles(*State, Data->getMap(ToStd(MapId)));
+}
+
+bool UAshveilGameSubsystem::IsWarpAllowed(const FString& MapId, int32 WarpIndex) const
+{
+	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return false;
+	const json* Warps = get(Data->getMap(ToStd(MapId)), "warps");
+	if (!Warps || WarpIndex < 0 || WarpIndex >= static_cast<int32>(Warps->size())) return false;
+	return warpAllowed(*State, (*Warps)[static_cast<size_t>(WarpIndex)]);
+}
+
+TArray<FString> UAshveilGameSubsystem::GetVisibleNpcIds(const FString& MapId) const
+{
+	TArray<FString> Out;
+	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return Out;
+	for (const json* N : visibleNpcs(*State, Data->getMap(ToStd(MapId)))) Out.Add(ToF(str(get(*N, "id"))));
+	return Out;
+}
+
+FString UAshveilGameSubsystem::GetPuzzleState(const FString& Key) const
+{
+	if (!State) return FString();
+	std::optional<std::string> S = State->getPuzzle(ToStd(Key));
+	return S ? ToF(*S) : FString();
+}
+
+void UAshveilGameSubsystem::SetPuzzleState(const FString& Key, const FString& NewState)
+{
+	if (State) State->setPuzzle(ToStd(Key), ToStd(NewState));
+}
+
+static FAshveilFastTravelTarget ToTarget(const FastTravelTarget& T)
+{
+	FAshveilFastTravelTarget O;
+	O.Node = ToF(T.node);
+	O.Map = ToF(T.map);
+	O.Tile = FVector2D(T.x, T.y);
+	O.Name = ToF(T.name);
+	return O;
+}
+
+FAshveilWaystoneResult UAshveilGameSubsystem::UseWaystone(const FString& Node)
+{
+	FAshveilWaystoneResult R;
+	if (!Data || !State) return R;
+	WaystoneResult W = useWaystone(*Data, *State, ToStd(Node));
+	R.Kind = W.kind == WaystoneResult::Blocked ? EAshveilWaystoneKind::Blocked : W.kind == WaystoneResult::NoCarrier ? EAshveilWaystoneKind::NoCarrier : EAshveilWaystoneKind::Ready;
+	R.Node = ToF(W.node);
+	R.Text = ToF(W.text);
+	R.bNewlyAttuned = W.newlyAttuned;
+	for (const FastTravelTarget& T : W.targets) R.Targets.Add(ToTarget(T));
+	return R;
+}
+
+TArray<FAshveilFastTravelTarget> UAshveilGameSubsystem::GetFastTravelTargets() const
+{
+	TArray<FAshveilFastTravelTarget> Out;
+	if (Data && State) for (const FastTravelTarget& T : fastTravelTargets(*Data, *State)) Out.Add(ToTarget(T));
+	return Out;
+}
+
+// ---------------------------------------------------------------------- battles
+UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshveilBattleImpl> Impl)
+{
+	if (!Data || !State) return nullptr;
+	if (!std::any_of(State->d.party.begin(), State->d.party.end(), [](const Creature& C) { return C.hp > 0; }))
+	{
+		UE_LOG(LogAshveil, Warning, TEXT("Battle not started: the party can't fight"));
+		return nullptr;
+	}
+	std::vector<Creature*> Mine, Theirs;
+	for (Creature& C : State->d.party) Mine.push_back(&C);
+	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
+	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
+
+	BattleOptions O;
+	O.rng = Rng.get();
+	O.levelCap = State->levelCap(*Data);
+	O.wild = Impl->bWild;
+	O.startTerrain = MapTerrain(*Data, ToF(State->d.position.map));
+	if (Impl->Trainer)
+	{
+		O.foeTrainer = Impl->Trainer;
+		O.format = str(get(*Impl->Trainer, "format"), "singles");
+		Impl->AiTier = static_cast<int>(num(get(*Impl->Trainer, "aiTier"), 1));
+	}
+	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);
+	Battle& B = *Impl->Battle;
+	if (Impl->Trainer)
+	{
+		const std::string Class = str(get(*Impl->Trainer, "class"));
+		B.msg((Class.empty() ? "" : Class + " ") + str(get(*Impl->Trainer, "name")) + " wants to battle!");
+	}
+	else B.msg("A wild " + displayName(*Data, Impl->Foes[0]) + " appeared!");
+	B.start();
+
+	UAshveilBattleSession* S = NewObject<UAshveilBattleSession>(this);
+	S->Impl = Impl;
+	S->Owner = this;
+	ActiveBattle = S;
+	return S;
+}
+
+UAshveilBattleSession* UAshveilGameSubsystem::StartTrainerBattle(const FString& TrainerId, const FString& MapId)
+{
+	if (!Data || !Data->trainers.has(ToStd(TrainerId))) return nullptr;
+	auto Impl = std::make_shared<FAshveilBattleImpl>();
+	Impl->Trainer = &Data->getTrainer(ToStd(TrainerId));
+	for (const json& Mon : (*Impl->Trainer)["party"]) Impl->Foes.push_back(creatureFromTrainerMon(*Data, Mon, *Rng));
+	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
+	return BeginBattle(Impl);
+}
+
+UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& BossId, const FString& MapId)
+{
+	if (!Data || !Data->bosses.has(ToStd(BossId))) return nullptr;
+	const json& Def = Data->getBoss(ToStd(BossId));
+	const json* Mon = get(Def, "mon");
+	if (!Mon) { UE_LOG(LogAshveil, Error, TEXT("Boss %s has no creature defined"), *BossId); return nullptr; }
+	if (!Data || !State) return nullptr;
+	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
+
+	auto Impl = std::make_shared<FAshveilBattleImpl>();
+	Impl->bWild = true;
+	Impl->Foes.push_back(creatureFromTrainerMon(*Data, *Mon, *Rng));
+	// Boss battles need the boss definition in the options, so they are built here rather than in BeginBattle.
+	std::vector<Creature*> Mine, Theirs;
+	for (Creature& C : State->d.party) Mine.push_back(&C);
+	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
+	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
+	if (!std::any_of(State->d.party.begin(), State->d.party.end(), [](const Creature& C) { return C.hp > 0; })) return nullptr;
+	BattleOptions O;
+	O.rng = Rng.get();
+	O.wild = true;
+	O.levelCap = State->levelCap(*Data);
+	O.foeBosses = {&Def};
+	O.startTerrain = MapTerrain(*Data, MapId);
+	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);
+	std::string Intro = str(get(Def, "entryText"), "{name} appeared!");
+	const std::string Name = displayName(*Data, Impl->Foes[0]);
+	for (const char* Tok : {"{name}", "{1}"})
+		for (size_t P; (P = Intro.find(Tok)) != std::string::npos;) Intro.replace(P, std::strlen(Tok), Name);
+	Impl->Battle->msg(Intro);
+	Impl->Battle->start();
+
+	UAshveilBattleSession* S = NewObject<UAshveilBattleSession>(this);
+	S->Impl = Impl;
+	S->Owner = this;
+	ActiveBattle = S;
+	return S;
+}
+
+UAshveilBattleSession* UAshveilGameSubsystem::StartWildBattle(const FString& SpeciesId, int32 Level, const FString& MapId)
+{
+	if (!Data || !Data->species.has(ToStd(SpeciesId))) return nullptr;
+	auto Impl = std::make_shared<FAshveilBattleImpl>();
+	Impl->bWild = true;
+	CreateOptions O;
+	O.speciesId = ToStd(SpeciesId);
+	O.level = FMath::Clamp(Level, 1, 100);
+	Impl->Foes.push_back(createCreature(*Data, O, *Rng));
+	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
+	return BeginBattle(Impl);
+}
+
+FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession* Session)
+{
+	FAshveilBattleOutcome Out;
+	if (!Session || !Session->Impl || !Session->Impl->Battle || Session->bFinished || !State) return Out;
+	Session->bFinished = true;
+	FAshveilBattleImpl& I = *Session->Impl;
+	Battle& B = *I.Battle;
+	const bool bPlayerLost = B.winner && *B.winner == 1;
+	Out.bWon = !bPlayerLost && ((B.winner && *B.winner == 0) || B.fled || B.captured);
+
+	if (B.captured)
+	{
+		Creature Caught = *B.captured;
+		State->addCreature(std::move(Caught));
+		Out.bCaught = true;
+	}
+	if (B.winner && *B.winner == 0 && I.Trainer)
+	{
+		const long long Reward = static_cast<long long>(num(get(*I.Trainer, "reward"), 0));
+		State->d.money += Reward;
+		Out.MoneyGained = static_cast<int32>(Reward);
+	}
+	if (bPlayerLost)
+	{
+		State->d.money /= 2;
+		for (Creature& C : State->d.party) healCreature(*Data, C);
+		Out.bWhitedOut = true;
+		if (State->d.respawn)
+		{
+			Out.RespawnMap = ToF(State->d.respawn->map);
+			Out.RespawnTile = FVector2D(FMath::FloorToDouble(State->d.respawn->x) + 0.5, FMath::FloorToDouble(State->d.respawn->y) + 0.5);
+		}
+		else
+		{
+			Out.RespawnMap = ToF(idOf(Data->world.at("startMap")));
+			Out.RespawnTile = FVector2D(num(get(Data->world, "startX"), 0) + 0.5, num(get(Data->world, "startY"), 0) + 0.5);
+		}
+		State->d.position.map = ToStd(Out.RespawnMap);
+		State->d.position.x = Out.RespawnTile.X;
+		State->d.position.y = Out.RespawnTile.Y;
+	}
+	// level-up evolutions for anyone who levelled during the battle and is still standing
+	for (Creature& C : State->d.party)
+	{
+		auto It = I.LevelsBefore.find(C.uid);
+		if (C.hp <= 0 || It == I.LevelsBefore.end() || C.level <= It->second) continue;
+		EvoTrigger T;
+		T.kind = EvoTrigger::LevelUp;
+		T.switches = State->d.switches;
+		if (std::optional<EvoResult> R = tryEvolve(*Data, C, T))
+		{
+			FAshveilEvolution E;
+			E.Uid = ToF(C.uid);
+			E.FromSpecies = ToF(R->from);
+			E.ToSpecies = ToF(R->to);
+			for (const Id& M : R->learned) E.LearnedMoves.Add(ToF(M));
+			Out.Evolutions.Add(E);
+		}
+	}
+	if (ActiveBattle == Session) ActiveBattle = nullptr;
+	return Out;
+}

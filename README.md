@@ -23,6 +23,15 @@ Overworld movement is analog and free, in any direction. A part-tilted stick wal
 
 Battle mechanics were checked against the main series games and Showdown; what was fixed and what is still missing is listed in `docs/battle-mechanics-audit.md`.
 
+## Unreal and the C++ core
+
+The rules also exist as engine-independent C++20 in `cpp/` (battle, AI, creatures, scripts, saves,
+evolution, encounters, waystones). `npm run conformance:export` records seeded results from the
+TypeScript engine and `npm run cpp:test` checks the C++ reproduces them exactly. The Unreal project
+is `unreal/Ashveil/`; `npm run unreal:sync` copies the core and the data into it. Start with
+`docs/UNREAL_HANDOFF.md`. `docs/CLAUDE_HANDOFF_PROMPT.md` is a ready-made first prompt for an AI
+assistant, and `CLAUDE.md` holds the rules it reads automatically.
+
 ## Layout
 
 ```

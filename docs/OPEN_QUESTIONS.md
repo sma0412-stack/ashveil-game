@@ -1,0 +1,19 @@
+# Open design questions
+
+Decisions the project owner hadn't made at handoff. Nothing here blocks the code; each item says
+what the game does right now.
+
+1. **Torque Screw hit count.** Currently 4 to 8 hits with accuracy decay from hit 4. The alternative
+   discussed was 6 to 10. Data only: `data/ashveil_moves.json`, then the converter.
+2. **Cluster base forms.** Should the base Cluster forms lose their physical stats? Not changed yet.
+3. **Running from bosses.** Currently you can't run from a wild boss. Confirm that's intended.
+4. **Early-game balance.** In simulated solo fights at the intended levels, the Slaking starter line
+   wins 0% against the trainer Nessa and the Verdant Keeper, the Exploud line about 4% against the
+   Keeper, Chandelure about 58% against the first Driller. The starters beat Corwin and the first
+   boss 100% of the time. Either the early trainers are too strong for a lone starter, or the
+   player is expected to have caught a team by then. Needs a playtest decision.
+5. **Credits wording.** Whether to name Pokemon Rejuvenation in the README as an inspiration.
+6. **Official franchise data (legal).** `data/species.json`, `moves.json` and friends contain data
+   fetched from community sources about an existing commercial franchise. The engine never
+   hardcodes it, but shipping it publicly is a legal question for the owner (and ideally a lawyer)
+   before any release. Not legal advice.

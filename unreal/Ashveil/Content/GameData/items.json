@@ -1,0 +1,531 @@
+[
+  {
+    "id": "potion",
+    "name": "Potion",
+    "category": "healing",
+    "heal": {
+      "hp": 20
+    }
+  },
+  {
+    "id": "super-potion",
+    "name": "Super Potion",
+    "category": "healing",
+    "heal": {
+      "hp": 60
+    }
+  },
+  {
+    "id": "capture-orb",
+    "name": "Capture Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1
+    }
+  },
+  {
+    "id": "keen-orb",
+    "name": "Keen Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1.5
+    }
+  },
+  {
+    "id": "cofagrigite-e",
+    "name": "Cofagrigite E",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "563-enraged",
+      "megaForm": "563-enraged-mega"
+    }
+  },
+  {
+    "id": "cofagrigite-s",
+    "name": "Cofagrigite S",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "563-sorrowful",
+      "megaForm": "563-sorrowful-mega"
+    }
+  },
+  {
+    "id": "gengarite-ashveil",
+    "name": "Gengarite Ashveil",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "94-ashveil",
+      "megaForm": "94-ashveil-mega"
+    }
+  },
+  {
+    "id": "thunder-stone",
+    "name": "Thunder Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "shiny-stone",
+    "name": "Shiny Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "linking-cord",
+    "name": "Linking Cord",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "water-stone",
+    "name": "Water Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "porygonzite",
+    "name": "Porygonzite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "474",
+      "megaForm": "474-mega"
+    }
+  },
+  {
+    "id": "moon-stone",
+    "name": "Moon Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "fire-stone",
+    "name": "Fire Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "leaf-stone",
+    "name": "Leaf Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "sun-stone",
+    "name": "Sun Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "galarica-wreath",
+    "name": "Galarica Wreath",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "metal-coat",
+    "name": "Metal Coat",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "protector",
+    "name": "Protector",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "black-augurite",
+    "name": "Black Augurite",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "electirizer",
+    "name": "Electirizer",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "magmarizer",
+    "name": "Magmarizer",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "ice-stone",
+    "name": "Ice Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "up-grade",
+    "name": "Up Grade",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dusk-stone",
+    "name": "Dusk Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "razor-claw",
+    "name": "Razor Claw",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "peat-block",
+    "name": "Peat Block",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dubious-disc",
+    "name": "Dubious Disc",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "dawn-stone",
+    "name": "Dawn Stone",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "reaper-cloth",
+    "name": "Reaper Cloth",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "tart-apple",
+    "name": "Tart Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "sweet-apple",
+    "name": "Sweet Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "syrupy-apple",
+    "name": "Syrupy Apple",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "cracked-pot",
+    "name": "Cracked Pot",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "metal-alloy",
+    "name": "Metal Alloy",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "scroll-of-darkness",
+    "name": "Scroll Of Darkness",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "auspicious-armor",
+    "name": "Auspicious Armor",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "malicious-armor",
+    "name": "Malicious Armor",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "unremarkable-teacup",
+    "name": "Unremarkable Teacup",
+    "category": "evolution",
+    "stub": true
+  },
+  {
+    "id": "salamencite",
+    "name": "Salamencite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "373",
+      "megaForm": "373-mega"
+    }
+  },
+  {
+    "id": "galladite",
+    "name": "Galladite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "475",
+      "megaForm": "475-mega"
+    }
+  },
+  {
+    "id": "beedrillite",
+    "name": "Beedrillite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "15",
+      "megaForm": "15-mega"
+    }
+  },
+  {
+    "id": "diancite",
+    "name": "Diancite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "719",
+      "megaForm": "719-mega"
+    }
+  },
+  {
+    "id": "abomasite",
+    "name": "Abomasite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "460",
+      "megaForm": "460-mega"
+    }
+  },
+  {
+    "id": "weakness-policy",
+    "name": "Weakness Policy",
+    "category": "held",
+    "description": "Held: When the holder is hit by a super effective move, its Attack and Special Attack raise by two stages.",
+    "held": {
+      "superEffectiveStats": {
+        "atk": 2,
+        "spa": 2
+      }
+    }
+  },
+  {
+    "id": "leftovers",
+    "name": "Leftovers",
+    "category": "held",
+    "description": "Held: Restores 1/16 (6.25%) holder’s max HP at the end of each turn.",
+    "held": {
+      "endOfTurnHealPercent": 0.0625
+    }
+  },
+  {
+    "id": "big-root",
+    "name": "Big Root",
+    "category": "held",
+    "description": "Held: Increases HP recovered from draining moves, Ingrain, and Aqua Ring by 3/10 (30%).",
+    "held": {
+      "drainMultiplier": 1.3
+    }
+  },
+  {
+    "id": "eviolite",
+    "name": "Eviolite",
+    "category": "held",
+    "description": "Held: Holder has 1.5× Defense and Special Defense, as long as it’s not fully evolved.",
+    "held": {
+      "statMultipliers": {
+        "def": 1.5,
+        "spd": 1.5
+      },
+      "onlyIfCanEvolve": true
+    }
+  },
+  {
+    "id": "custap-berry",
+    "name": "Custap Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP when using a move to go first.",
+    "held": {
+      "pinchPriority": {
+        "belowPercent": 0.25
+      }
+    }
+  },
+  {
+    "id": "life-orb",
+    "name": "Life Orb",
+    "category": "held",
+    "description": "Held: Holder’s moves inflict 30% extra damage, but cost 10% max HP.",
+    "held": {
+      "damageMultiplier": 1.3,
+      "recoilPercent": 0.1
+    }
+  },
+  {
+    "id": "heavy-duty-boots",
+    "name": "Heavy-Duty Boots",
+    "category": "held",
+    "description": "Held: The holder takes no damage from entry hazards.",
+    "held": {
+      "hazardImmune": true
+    }
+  },
+  {
+    "id": "black-sludge",
+    "name": "Black Sludge",
+    "category": "held",
+    "description": "Held: Poison-type holder recovers 1/16 (6.25%) max HP each turn. Non-Poison-Types take 1/8 (12.5%) max HP damage.",
+    "held": {
+      "endOfTurnHealPercent": 0.0625,
+      "endOfTurnHealTypes": [
+        "Poison"
+      ],
+      "endOfTurnDamagePercent": 0.125
+    }
+  },
+  {
+    "id": "rocky-helmet",
+    "name": "Rocky Helmet",
+    "category": "held",
+    "description": "Held: When the holder is hit by a contact move, the attacking Pokémon takes 1/6 its max HP in damage.",
+    "held": {
+      "contactDamagePercent": 0.16666666666666666
+    }
+  },
+  {
+    "id": "choice-scarf",
+    "name": "Choice Scarf",
+    "category": "held",
+    "description": "Held: Increases Speed by 50%, but restricts the holder to only one move.",
+    "held": {
+      "statMultipliers": {
+        "spe": 1.5
+      },
+      "lockMove": true
+    }
+  },
+  {
+    "id": "sitrus-berry",
+    "name": "Sitrus Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/2 max HP to recover 1/4 max HP.",
+    "held": {
+      "pinchHeal": {
+        "belowPercent": 0.5,
+        "healPercent": 0.25
+      }
+    }
+  },
+  {
+    "id": "black-glasses",
+    "name": "Black Glasses",
+    "category": "held",
+    "description": "Held: Dark-Type moves from holder do 20% more damage.",
+    "held": {
+      "typeBoost": {
+        "type": "Dark",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "focus-sash",
+    "name": "Focus Sash",
+    "category": "held",
+    "description": "Held: Holder survives any single-hit attack at 1 HP if at max HP, then the item is consumed.",
+    "held": {
+      "surviveAtFullHp": true
+    }
+  },
+  {
+    "id": "wide-lens",
+    "name": "Wide Lens",
+    "category": "held",
+    "description": "Held: Provides a 1/10 (10%) boost in accuracy to the holder.",
+    "held": {
+      "accuracyMultiplier": 1.1
+    }
+  },
+  {
+    "id": "air-balloon",
+    "name": "Air Balloon",
+    "category": "held",
+    "description": "Held: Grants immunity to Ground-type moves, Spikes, and Toxic Spikes. Consumed when the holder takes damage from a move.",
+    "held": {
+      "airborneUntilHit": true
+    }
+  },
+  {
+    "id": "choice-band",
+    "name": "Choice Band",
+    "category": "held",
+    "description": "Held: Increases Attack by 50%, but restricts the holder to only one move.",
+    "held": {
+      "statMultipliers": {
+        "atk": 1.5
+      },
+      "lockMove": true
+    }
+  },
+  {
+    "id": "kings-rock",
+    "name": "King’s Rock",
+    "category": "held",
+    "description": "Held: Damaging moves gain a 10% chance to make their target flinch. Traded on a Poliwhirl: Holder evolves into Politoed. Traded on a Slowpoke: Holder evolves into Slowking.",
+    "held": {
+      "flinchChance": 10
+    }
+  },
+  {
+    "id": "psychium-z",
+    "name": "Psychium Z",
+    "category": "zCrystal",
+    "description": "Lets the holder turn one Psychic-type damaging move into a stronger Z-move once per battle.",
+    "zCrystal": {
+      "type": "Psychic",
+      "powerTable": [
+        [
+          55,
+          100
+        ],
+        [
+          65,
+          120
+        ],
+        [
+          75,
+          140
+        ],
+        [
+          85,
+          160
+        ],
+        [
+          95,
+          175
+        ],
+        [
+          100,
+          180
+        ],
+        [
+          110,
+          185
+        ],
+        [
+          125,
+          190
+        ],
+        [
+          130,
+          195
+        ],
+        [
+          999,
+          200
+        ]
+      ]
+    }
+  }
+]

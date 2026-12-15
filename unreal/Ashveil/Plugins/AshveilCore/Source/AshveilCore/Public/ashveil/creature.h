@@ -1,0 +1,78 @@
+// A creature as it exists outside battle (party, box, save file). Plain data so it serialises.
+#pragma once
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "ashveil/data.h"
+#include "ashveil/rng.h"
+
+namespace ashveil {
+
+struct MoveSlot { Id id; int pp = 0; int maxPp = 0; };
+
+struct Creature {
+  std::string uid;
+  Id speciesId;
+  std::optional<std::string> nickname;
+  int level = 1;
+  long long exp = 0;
+  std::string gender = "N";  // M, F or N
+  Id nature;
+  Id ability;
+  std::optional<Id> item;
+  Stats evs;
+  Stats ivs;
+  std::vector<MoveSlot> moves;
+  int hp = 0;
+  std::optional<std::string> status;  // brn par psn tox slp frz
+  std::optional<int> sleepTurns;      // turns left asleep; kept so sleep carries between battles
+  std::optional<bool> shiny;
+  std::optional<OrderedMap<std::string>> moveTypes;  // move id -> type override
+  std::optional<int> friendship;      // 0-255; read through friendshipOf()
+};
+
+constexpr int BASE_FRIENDSHIP = 70;
+constexpr int FRIENDSHIP_PER_LEVEL = 5;
+inline int friendshipOf(const Creature& c) { return c.friendship.value_or(BASE_FRIENDSHIP); }
+inline long long expForLevel(int level) { return static_cast<long long>(level) * level * level; }  // medium-fast curve
+
+/** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats. */
+Stats calcStats(const GameData& d, const Creature& c, const Id& speciesId);
+inline Stats calcStats(const GameData& d, const Creature& c) { return calcStats(d, c, c.speciesId); }
+inline int maxHp(const GameData& d, const Creature& c) { return calcStats(d, c).v[HP]; }
+
+/** Latest four moves learnable at or below `level`. */
+std::vector<Id> defaultMoves(const GameData& d, const Id& speciesId, int level);
+
+struct CreateOptions {
+  Id speciesId;
+  int level = 1;
+  std::optional<std::vector<Id>> moves;
+  std::optional<Id> ability;
+  std::optional<Id> nature;
+  std::optional<Id> item;
+  std::optional<std::string> gender;
+  json evs;  // partial stats object, or null
+  json ivs;
+  std::optional<std::string> nickname;
+};
+Creature createCreature(const GameData& d, const CreateOptions& o, Rng& rng);
+/** Builds a creature from a trainers.json / bosses.json party entry. */
+Creature creatureFromTrainerMon(const GameData& d, const json& mon, Rng& rng);
+
+std::string displayName(const GameData& d, const Creature& c);
+void healCreature(const GameData& d, Creature& c);
+
+struct ExpResult { int levelsGained = 0; std::vector<Id> learned; };
+/** Gives experience, stopping at the level cap. Learns level-up moves (a full moveset replaces slot 0). */
+ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap);
+
+/** JSON in the same shape the TypeScript engine saves (uid included when non-empty). */
+json creatureToJson(const Creature& c);
+Creature creatureFromJson(const json& j);
+
+std::string newUid();
+
+}  // namespace ashveil

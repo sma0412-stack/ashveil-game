@@ -1,0 +1,1378 @@
+#include "ashveil/battle.h"
+
+#include <algorithm>
+#include <limits>
+
+namespace ashveil {
+
+const char* const BOOST_NAMES[7] = {"atk", "def", "spa", "spd", "spe", "acc", "eva"};
+int boostIndex(const std::string& n) {
+  for (int i = 0; i < 7; ++i) if (n == BOOST_NAMES[i]) return i;
+  return -1;
+}
+
+namespace {
+const double INF = std::numeric_limits<double>::infinity();
+/** Alternate names accepted for engine volatiles. */
+std::string alias(const std::string& v) { return v == "attract" ? "infatuation" : v; }
+/** Volatiles a boss clears with `clearVolatiles: true`. */
+const std::vector<std::string> NEGATIVE_VOLATILES = {"infatuation", "torment", "trapped"};
+bool inList(const char* const* list, size_t n, const std::string& s) {
+  for (size_t i = 0; i < n; ++i) if (s == list[i]) return true;
+  return false;
+}
+std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
+  size_t p = 0;
+  while ((p = s.find(from, p)) != std::string::npos) { s.replace(p, from.size(), to); p += to.size(); }
+  return s;
+}
+std::string join(const std::vector<std::string>& v, const std::string& sep) {
+  std::string out;
+  for (size_t i = 0; i < v.size(); ++i) { if (i) out += sep; out += v[i]; }
+  return out;
+}
+std::optional<int> optInt(const json* v) { if (v && v->is_number()) return static_cast<int>(v->get<double>()); return std::nullopt; }
+}  // namespace
+
+double modify(double value, double mult) {
+  double m = jsRound(mult * 4096);
+  return jsTrunc((jsTrunc(value * m) + 2048 - 1) / 4096);
+}
+
+// ======================================================================= BattleCreature
+BattleCreature::BattleCreature(const GameData& d, Creature* r, int s, int pi)
+    : ref(r), side(s), partyIndex(pi), data_(&d) {
+  formId = ref->speciesId;
+  ability = ref->ability;
+  item = ref->item;
+  stats = calcStats(d, *ref, formId);
+}
+
+void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, std::min(static_cast<double>(stats[HP]), jsFloor(v)))); }
+
+const std::vector<std::string>& BattleCreature::types() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
+
+std::string BattleCreature::name() const { return (side == 1 ? "Foe " : "") + displayName(*data_, *ref); }
+
+void BattleCreature::changeForm(const Id& f, bool adoptAbility) {
+  double ratio = static_cast<double>(hp()) / maxHp();
+  formId = f;
+  stats = calcStats(*data_, *ref, f);
+  ref->hp = static_cast<int>(std::max(1.0, jsRound(stats[HP] * ratio)));
+  if (adoptAbility) {
+    const auto& ab = data_->getSpecies(f).abilities;
+    if (!ab.empty()) ability = ab[0];
+  }
+}
+
+void BattleCreature::resetOnSwitchOut() {
+  boosts.fill(0);
+  volatiles.clear();
+  contactStacks = 0;
+  toxicCounter = 0;
+  lastMoveId.reset();
+  lockedMove.reset();
+  isActive = false;
+  if (!megaEvolved && formId != ref->speciesId) {
+    formId = ref->speciesId;
+    double ratio = static_cast<double>(hp()) / maxHp();
+    stats = calcStats(*data_, *ref, formId);
+    ref->hp = static_cast<int>(jsRound(stats[HP] * ratio));
+    ability = ref->ability;
+    thresholdFired = false;
+  }
+}
+
+// ======================================================================= Battle setup
+Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Creature*> party1, BattleOptions o)
+    : data(d), opts(std::move(o)), rng(*opts.rng), format(opts.format), levelCap(opts.levelCap.value_or(100)) {
+  fallback_.id = "__fallback"; fallback_.name = "Frantic Swipe"; fallback_.type = "???"; fallback_.category = "physical";
+  fallback_.power = 50; fallback_.pp = 1; fallback_.target = "normal"; fallback_.flags = {"contact"};
+  fallback_.onHitEffects = json::array({{{"type", "recoil"}, {"percentOfMaxHp", 0.25}}});
+  std::vector<Creature*>* parties[2] = {&party0, &party1};
+  for (int id = 0; id < 2; ++id) {
+    sides[id].id = id;
+    for (size_t i = 0; i < parties[id]->size(); ++i)
+      sides[id].party.push_back(std::make_unique<BattleCreature>(d, (*parties[id])[i], id, static_cast<int>(i)));
+  }
+  sides[1].trainer = opts.foeTrainer;
+  for (size_t i = 0; i < sides[1].party.size(); ++i) {
+    BattleCreature& c = *sides[1].party[i];
+    const json* def = i < opts.foeBosses.size() ? opts.foeBosses[i] : nullptr;
+    if (!def && opts.foeTrainer) {
+      const json* party = get(opts.foeTrainer, "party");
+      if (party && i < party->size()) def = d.bossFor(&(*party)[i]);
+    }
+    if (!def) continue;
+    c.boss = def;
+    c.shields = c.shieldMax = static_cast<int>(num(get(def, "shields"), 0));
+    if (truthy(get(def, "name")) && !c.ref->nickname) c.ref->nickname = str(get(def, "name"));
+  }
+  if (opts.startTerrain) terrain = newTerrainState(*opts.startTerrain, -1);
+  if (opts.startWeather) weather = Weather{*opts.startWeather, -1};
+}
+
+Battle::Terrain Battle::newTerrainState(const Id& id, int turns) const {
+  const json* def = data.terrains.find(id);
+  const json* phases = get(def, "phases");
+  if (phases && phases->is_array() && !phases->empty())
+    return Terrain{id, turns, 0, static_cast<int>(num(get((*phases)[0], "turns"), 0))};
+  return Terrain{id, turns, std::nullopt, std::nullopt};
+}
+
+void Battle::start() {
+  for (auto& side : sides) {
+    std::vector<BattleCreature*> healthy;
+    for (auto& c : side.party) if (!c->fainted()) healthy.push_back(c.get());
+    side.active.assign(slotsPerSide(), nullptr);
+    for (int s = 0; s < slotsPerSide(); ++s) side.active[s] = s < static_cast<int>(healthy.size()) ? healthy[s] : nullptr;
+  }
+  auto entrants = allActive();
+  std::stable_sort(entrants.begin(), entrants.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
+  for (auto* c : entrants) { c->isActive = true; msg(c->name() + " entered the battle."); }
+  for (auto* c : entrants) onEntry(*c);
+}
+
+std::vector<BattleCreature*> Battle::allActive() const {
+  std::vector<BattleCreature*> out;
+  for (const auto& s : sides) for (auto* c : s.active) if (c && !c->fainted()) out.push_back(c);
+  return out;
+}
+
+BattleCreature* Battle::allyOf(const BattleCreature& c) {
+  for (auto* a : ownSide(c).active) if (a && a != &c && !a->fainted()) return a;
+  return nullptr;
+}
+
+// ======================================================================= stats
+double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const {
+  int stage = c.boosts[key - 1];
+  if (ignore == IgnoreBoost::Positive && stage > 0) stage = 0;
+  if (ignore == IgnoreBoost::Negative && stage < 0) stage = 0;
+  double v = jsFloor(c.stats[key] * stageMult(stage));
+  for (const json* sm : fieldMods().statModifiers) {
+    bool match = false;
+    if (auto ts = get(sm, "types")) for (auto& t : *ts) if (c.hasType(t.get<std::string>())) { match = true; break; }
+    if (match) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
+  }
+  const json* held = heldOf(c);
+  if (!truthy(get(held, "onlyIfCanEvolve")) || !c.species().evolutions.empty()) v *= num(get(get(held, "statMultipliers"), STAT_NAMES[key]), 1);
+  return jsFloor(v);
+}
+
+double Battle::speed(const BattleCreature& c) const {
+  double v = stat(c, SPE);
+  if (c.hasStatus("par")) v *= 0.5;
+  for (const auto& [id, t] : sides[c.side].conditions) v *= num(get(data.sideConditions.find(id), "speedMultiplier"), 1);
+  return jsFloor(v);
+}
+
+bool Battle::isGrounded(const BattleCreature& c) const {
+  for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
+  if (truthy(get(heldOf(c), "airborneUntilHit"))) return false;
+  const json* air = get(data.typechart, "airborneTypes");
+  for (const auto& t : c.types()) if (jsonHas(air, t)) return false;
+  return true;
+}
+
+bool Battle::trickRoom() const {
+  for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "reverseSpeedOrder"))) return true;
+  return false;
+}
+
+double Battle::effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user) const {
+  const json* row = get(get(data.typechart, "chart"), moveType);
+  // an item that makes the holder airborne gives the same immunity airborne types have
+  if (truthy(get(heldOf(target), "airborneUntilHit")) && !isGrounded(target)) {
+    if (auto air = get(data.typechart, "airborneTypes"))
+      for (auto& a : *air) { const json* e = get(row, a.get<std::string>()); if (e && e->is_number() && e->get<double>() == 0) return 0; }
+  }
+  double m = 1;
+  for (const auto& t : target.types()) {
+    double e = num(get(row, t), 1);
+    if (e == 0) {
+      for (const auto& [id, turns] : pseudo)
+        if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
+      if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
+    }
+    m *= e;
+  }
+  return m;
+}
+
+// ======================================================================= damage
+DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const {
+  double eff = ctx.ignoreTypeChart ? 1 : effectiveness(ctx.moveType, target, &user);
+  if (eff == 0 || ctx.power <= 0) return {0, eff};
+  bool phys = move.category == "physical";
+  int atkKey = phys ? ATK : SPA, defKey = phys ? DEF : SPD;
+  double A = stat(user, atkKey, ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
+  double D = stat(target, defKey, ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
+  const json* held = heldOf(user);
+  double power = ctx.power;
+  const json* tb = get(held, "typeBoost");
+  if (tb && str(get(tb, "type")) == ctx.moveType) power = std::max(1.0, modify(power, num(get(tb, "multiplier"), 1)));
+  double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
+
+  if (ctx.spread) dmg = modify(dmg, 0.75);
+  if (weather) dmg = modify(dmg, num(get(get(data.weather.find(weather->id), "typeMultipliers"), ctx.moveType), 1));
+  if (terrain) for (const json* tm : fieldMods().typeMultipliers) dmg = modify(dmg, num(get(tm, ctx.moveType), 1));
+  if (ctx.crit) dmg = jsTrunc(dmg * 1.5);
+  dmg = jsTrunc((dmg * (85 + ctx.roll)) / 100);
+
+  if (user.hasType(ctx.moveType)) {
+    double singlesStab = num(get(get(user.hooks(), "onModifyDamage"), "singlesStabMultiplier"), 0);
+    dmg = modify(dmg, format == "singles" && singlesStab != 0 ? singlesStab : 1.5);
+  }
+  dmg = eff >= 1 ? dmg * eff : jsTrunc(dmg * eff);
+  if (phys && user.hasStatus("brn") && !move.hasFlag("ignoresBurn")) dmg = modify(dmg, 0.5);
+
+  double fin = 1;
+  if (truthy(get(held, "damageMultiplier"))) fin *= num(get(held, "damageMultiplier"), 1);
+  const json* dm = get(get(user.hooks(), "onModifyDamage"), "damageMultiplier");
+  if (truthy(dm)) fin *= dm->get<double>();
+  if (!ctx.crit) {
+    for (const auto& [id, t] : sides[target.side].conditions) {
+      const json* red = get(data.sideConditions.find(id), "damageReduction");
+      if (red && str(get(red, "category")) == move.category) {
+        double mult = num(get(red, "multiplier"), 1);
+        // screens are weaker when they cover two targets
+        fin *= format == "doubles" && mult == 0.5 ? 2732.0 / 4096 : mult;
+      }
+    }
+  }
+  if (fin != 1) dmg = modify(dmg, fin);
+  return {std::max(1.0, dmg), eff};
+}
+
+ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& move) const {
+  std::string type = move.type;
+  if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
+  double powerMult = 1;
+  bool ignoreTypeChart = false;
+  const json* mt = get(user.hooks(), "onModifyMoveType");
+  if (mt) {
+    const json* from = get(mt, "fromTypes");
+    if (!from || jsonHas(from, type)) {
+      type = str(get(mt, "toType"));
+      powerMult *= num(get(mt, "powerMultiplier"), 1);
+      ignoreTypeChart = truthy(get(mt, "ignoreTypeChart"));
+    }
+  }
+  for (const json* tr : fieldMods().moveTransforms) {
+    const json* mid = get(tr, "moveId");
+    bool hit = (truthy(mid) && idOf(*mid) == move.id) || (!truthy(mid) && get(tr, "fromType") && str(get(tr, "fromType")) == type);
+    if (hit) {
+      type = str(get(tr, "toType"));
+      powerMult *= num(get(tr, "powerMultiplier"), 1);
+    }
+  }
+  return {type, powerMult, ignoreTypeChart};
+}
+
+std::string Battle::itemName(const std::optional<Id>& id) const {
+  if (!id) return "";
+  const json* it = data.items.find(*id);
+  return it ? str(get(it, "name"), "undefined") : "undefined";
+}
+
+double Battle::applyDamage(BattleCreature& target, double amount) {
+  if (amount <= 0 || target.fainted()) return 0;
+  double amt = std::min(jsFloor(amount), static_cast<double>(target.hp()));
+  const json* held = target.item ? data.items.find(*target.item) : nullptr;
+  if (amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(get(held, "held"), "surviveAtFullHp"))) {
+    amt = target.hp() - 1;
+    target.item.reset();
+    msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
+  }
+  if (target.shields > 0) {
+    const json* eff = breakEffect(target);
+    double floorHp = jsRound(target.maxHp() * frac(get(eff, "threshold")));
+    if (target.hp() - amt <= floorHp) {
+      double removed = std::max(0.0, target.hp() - floorHp);
+      breakShield(target, eff);
+      return removed;
+    }
+  }
+  int before = target.hp();
+  target.setHp(target.hp() - amt);
+  double dealt = before - target.hp();
+  if (target.fainted()) onFaint(target);
+  else { checkThreshold(target); checkPinchHeal(target); }
+  return dealt;
+}
+
+void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff) {
+  const json* th = heldOf(target);
+  std::string tName = itemName(target.item);
+  if (truthy(get(th, "airborneUntilHit")) && !target.fainted()) { target.item.reset(); msg(target.name() + "'s " + tName + " popped!"); }
+  else if (get(th, "superEffectiveStats") && eff > 1 && !target.fainted()) {
+    target.item.reset();
+    msg(target.name() + "'s " + tName + " activated!");
+    boost(target, *get(th, "superEffectiveStats"));
+  }
+  if (truthy(get(th, "contactDamagePercent")) && move.hasFlag("contact") && !user.fainted()) {
+    msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
+    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * num(get(th, "contactDamagePercent"), 0))));
+  }
+  const json* uh = heldOf(user);
+  bool flinchesAlready = false;
+  for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && str(get(e, "volatile")) == "flinch") flinchesAlready = true;
+  if (truthy(get(uh, "flinchChance")) && !flinchesAlready && !target.fainted() && chance(rng, num(get(uh, "flinchChance"), 0) / 100))
+    target.volatiles.set("flinch", 1);
+}
+
+void Battle::checkPinchHeal(BattleCreature& c) {
+  const json* h = get(heldOf(c), "pinchHeal");
+  if (!h || c.fainted() || c.hp() > c.maxHp() * frac(get(h, "belowPercent"))) return;
+  std::string name = itemName(c.item);
+  c.item.reset();
+  heal(c, c.maxHp() * frac(get(h, "healPercent")));
+  msg(c.name() + " restored HP using its " + name + "!");
+}
+
+// ======================================================================= bosses
+const json* Battle::breakEffect(const BattleCreature& c) const {
+  const json* ob = get(c.boss, "onBreak");
+  const json* e = get(ob, std::to_string(c.shields));
+  return e ? e : get(ob, "*");
+}
+
+void Battle::breakShield(BattleCreature& c, const json* eff) {
+  c.setHp(c.maxHp());
+  c.shields--;
+  msg(c.name() + "'s shield shattered! (" + std::to_string(c.shields) + " left)");
+  if (eff) applyBossEffect(c, *eff);
+  if (!c.fainted()) checkThreshold(c);
+}
+
+bool Battle::bossImmune(BattleCreature& target, const MoveDef& move) {
+  if (!jsonHas(get(get(target.boss, "immunities"), "moves"), move.id)) return false;
+  msg(target.name() + " resisted the attack!");
+  return true;
+}
+
+void Battle::bossSideChange(Side& side, const json& ch) {
+  Id id = idOf(ch.at("id"));
+  const std::string whose = side.id == 0 ? "your" : "the opposing";
+  if (const json* hz = data.hazards.find(id)) {
+    int cur = side.hazards.ptr(id) ? *side.hazards.ptr(id) : 0;
+    side.hazards.set(id, std::min(static_cast<int>(num(get(hz, "maxLayers"), 1)), cur + static_cast<int>(num(get(ch, "layers"), 1))));
+    msg(str(get(hz, "name")) + " surrounded " + whose + " side!");
+    return;
+  }
+  const json* sc = data.sideConditions.find(id);
+  if (!sc) return;
+  side.conditions.set(id, static_cast<int>(num(get(ch, "turns"), num(get(sc, "defaultTurns"), 0))));
+  msg(str(get(sc, "name")) + " took hold on " + whose + " side!");
+  if (num(get(sc, "speedMultiplier"), 1) > 1) {
+    for (auto* a : side.active)
+      if (a && !a->fainted()) if (auto tw = get(a->hooks(), "onAllyTailwind")) boost(*a, *get(tw, "stats"));
+  }
+}
+
+void Battle::applyBossEffect(BattleCreature& c, const json& e) {
+  auto foes = [&] { std::vector<BattleCreature*> v; for (auto* f : foeSide(c).active) if (f && !f->fainted()) v.push_back(f); return v; };
+  auto own = [&] { std::vector<BattleCreature*> v; for (auto* f : ownSide(c).active) if (f && !f->fainted()) v.push_back(f); return v; };
+  if (auto m = get(e, "message")) {
+    if (truthy(m)) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", c.name()), "{1}", c.name()));
+  }
+  if (auto t = get(e, "terrain")) if (truthy(t)) setTerrain(idOf(*t), optInt(get(e, "terrainTurns")));
+  if (auto bv = get(e, "bossVolatiles"))
+    for (auto& v : *bv) { std::string name = str(get(v, "volatile")); c.volatiles.erase(name); addVolatile(c, c, name, optInt(get(v, "turns"))); }
+  if (auto fv = get(e, "foeVolatiles"))
+    for (auto& v : *fv) for (auto* f : foes()) addVolatile(c, *f, str(get(v, "volatile")), optInt(get(v, "turns")));
+  if (auto fm = get(e, "form")) if (truthy(fm)) {
+    auto id = c.resolveForm(idOf(*fm));
+    if (id && *id != c.formId) {
+      c.changeForm(*id, true);
+      msg(c.name() + " transformed into " + c.species().name + "!");
+    }
+  }
+  if (auto ab = get(e, "ability")) if (truthy(ab)) {
+    c.ability = idOf(*ab);
+    const json* def = data.abilities.find(c.ability);
+    msg(c.name() + " gained " + (def && get(def, "name") ? str(get(def, "name")) : c.ability) + "!");
+    runSwitchInAbility(c);
+  }
+  if (auto w = get(e, "weather")) if (truthy(w)) setWeather(idOf(*w), optInt(get(e, "weatherTurns")));
+  if (truthy(get(e, "cureStatus")) && c.status()) { c.setStatus(std::nullopt); msg(c.name() + " recovered from its status!"); }
+  if (const json* cv = get(e, "clearVolatiles"); truthy(cv)) {
+    std::vector<std::string> list = cv->is_boolean() ? NEGATIVE_VOLATILES : strList(cv);
+    bool any = false;
+    for (const auto& v : list) any = c.volatiles.erase(alias(v)) || any;
+    if (any) msg(c.name() + " cleared itself of negative effects!");
+  }
+  if (truthy(get(e, "clearStatDrops"))) {
+    for (auto& b : c.boosts) if (b < 0) b = 0;
+    msg(c.name() + " cleared itself of stat drops!");
+  }
+  if (truthy(get(e, "resetStats"))) { c.boosts.fill(0); msg(c.name() + " cleared itself of stat changes!"); }
+  if (auto s = get(e, "foeStatus")) if (truthy(s)) for (auto* f : foes()) inflictStatus(*f, s->get<std::string>());
+  if (auto s = get(e, "bossSideStatus")) if (truthy(s)) for (auto* f : own()) inflictStatus(*f, s->get<std::string>());
+  if (auto fs = get(e, "foeSide")) for (auto& ch : *fs) bossSideChange(foeSide(c), ch);
+  if (auto bs = get(e, "bossSide")) for (auto& ch : *bs) bossSideChange(ownSide(c), ch);
+  if (auto p = get(e, "pseudo")) if (truthy(p)) setPseudo(idOf(*p), optInt(get(e, "pseudoTurns")), false);
+  if (auto ty = get(e, "types")) {
+    c.typeOverride = strList(ty);
+    msg(c.name() + " became " + join(*c.typeOverride, "/") + " type!");
+  }
+  if (auto mv = get(e, "moves")) {
+    if (!c.originalMoves) c.originalMoves = c.ref->moves;
+    c.ref->moves.clear();
+    for (const auto& id : strList(mv)) { int pp = data.getMove(id).pp; c.ref->moves.push_back({id, pp, pp}); }
+    msg(c.name() + " changed its moves!");
+  }
+  if (e.is_object() && e.contains("item")) {
+    const json& it = e["item"];
+    if (it.is_null()) c.item.reset(); else c.item = idOf(it);
+    if (truthy(&it)) {
+      const json* def = data.items.find(*c.item);
+      msg(c.name() + " is now holding " + (def && get(def, "name") ? str(get(def, "name")) : *c.item) + "!");
+    }
+  }
+  if (auto s = get(e, "bossStats")) boost(c, *s);
+  if (auto s = get(e, "foeStats")) for (auto* f : foes()) boost(*f, *s);
+}
+
+void Battle::heal(BattleCreature& c, double amount) {
+  if (c.fainted()) return;
+  c.setHp(c.hp() + std::max(1.0, jsFloor(amount)));
+  checkThreshold(c);
+}
+
+void Battle::checkThreshold(BattleCreature& c) {
+  const json* th = get(c.hooks(), "onHpThreshold");
+  if (!th || c.fainted() || c.megaEvolved) return;
+  const json* abDef = data.abilities.find(c.ability);
+  std::string abName = abDef && get(abDef, "name") ? str(get(abDef, "name")) : c.ability;
+  double threshold = num(get(th, "threshold"), 0);
+  const json* above = get(th, "aboveForm");
+  const json* below = get(th, "belowForm");
+  if (truthy(above) || truthy(below)) {
+    // two-way: the form always tracks which side of the threshold HP is on
+    bool isBelow = c.hp() <= jsFloor(c.maxHp() * threshold);
+    const json* key = isBelow ? below : above;
+    auto id = truthy(key) ? c.resolveForm(idOf(*key)) : std::nullopt;
+    if (id && *id != c.formId) {
+      c.changeForm(*id, false);
+      msg("[" + abName + "] " + c.name() + " changed into " + c.species().name + "!");
+    }
+    return;
+  }
+  const json* once = get(th, "once");
+  bool onceOnly = !(once && once->is_boolean() && !once->get<bool>());
+  if (onceOnly && c.thresholdFired) return;
+  if (c.hp() <= jsFloor(c.maxHp() * threshold)) {
+    c.thresholdFired = true;
+    const json* fc = get(th, "formChange");
+    auto target = truthy(fc) ? c.resolveForm(idOf(*fc)) : std::nullopt;
+    if (target && *target != c.formId) {
+      c.changeForm(*target, false);
+      msg("[" + abName + "] " + c.name() + " transformed into " + c.species().name + "!");
+    }
+    if (auto s = get(th, "stats")) boost(c, *s);
+  }
+}
+
+void Battle::boost(BattleCreature& c, const json& stats) {
+  if (!stats.is_object()) return;
+  for (const auto& [k, val] : stats.items()) {
+    int i = boostIndex(k);
+    if (i < 0 || !val.is_number()) continue;
+    int v = static_cast<int>(val.get<double>());
+    int before = c.boosts[i];
+    c.boosts[i] = std::max(-6, std::min(6, before + v));
+    if (c.boosts[i] != before) {
+      std::string how = std::abs(v) > 2 ? " drastically" : std::abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : "";
+      msg(c.name() + "'s " + k + " " + (v > 0 ? "rose" : "fell") + how + "!");
+    } else if (v != 0) {
+      msg(c.name() + "'s " + k + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
+    }
+  }
+}
+
+void Battle::onFaint(BattleCreature& c) {
+  msg(c.name() + " fainted!");
+  c.setStatus(std::nullopt);
+  if (c.side == 1) awardExp(c);
+}
+
+void Battle::awardExp(BattleCreature& defeated) {
+  double base = defeated.baseExp();
+  long long amount = static_cast<long long>(jsFloor((base * defeated.ref->level) / 7 * (opts.wild ? 1 : 1.5)));
+  for (auto* c : sides[0].active) {
+    if (!c || c->fainted()) continue;
+    ExpResult r = gainExp(data, *c->ref, amount, levelCap);
+    if (r.levelsGained > 0) {
+      c->stats = calcStats(data, *c->ref, c->formId);
+      msg(c->name() + " grew to level " + std::to_string(c->ref->level) + "!");
+    }
+    for (const auto& m : r.learned) msg(c->name() + " learned " + data.getMove(m).name + "!");
+  }
+}
+
+// ======================================================================= entry / switching
+void Battle::onEntry(BattleCreature& c) {
+  c.isActive = true;
+  Side& side = ownSide(c);
+  if (!truthy(get(heldOf(c), "hazardImmune"))) {
+    for (const auto& [hz, layers] : side.hazards.snapshot()) {
+      const json* def = data.hazards.find(hz);
+      if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c))) continue;
+      double pct = 0;
+      if (str(get(def, "kind")) == "typeScaled") pct = num(get(def, "basePercent"), 0) * effectiveness(str(get(def, "type")), c);
+      else if (auto lp = get(def, "layerPercents")) {
+        int idx = std::min(layers, static_cast<int>(lp->size())) - 1;
+        pct = idx >= 0 && idx < static_cast<int>(lp->size()) ? (*lp)[idx].get<double>() : 0;
+      }
+      double dmg = jsFloor(c.maxHp() * pct);
+      if (dmg > 0) { msg(c.name() + " was hurt by " + str(get(def, "name")) + "!"); applyDamage(c, dmg); }
+      if (c.fainted()) return;
+    }
+  }
+  checkThreshold(c);  // two-way HP forms settle on entry
+  runSwitchInAbility(c);
+  if (const json* oe = get(c.boss, "onEntry"); oe && !c.bossEntryDone) {
+    c.bossEntryDone = true;
+    applyBossEffect(c, *oe);
+  }
+}
+
+void Battle::runSwitchInAbility(BattleCreature& c) {
+  const json* si = get(c.hooks(), "onSwitchIn");
+  if (!si) return;
+  auto turns = optInt(get(si, "turns"));
+  if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns);
+  if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns);
+  if (truthy(get(si, "setPseudo"))) {
+    const json* ar = get(si, "allowRefresh");
+    setPseudo(idOf(*get(si, "setPseudo")), turns, false, ar ? ar->get<bool>() : true);
+  }
+  if (auto fs = get(si, "foeStats")) for (auto* f : foeSide(c).active) if (f && !f->fainted()) boost(*f, *fs);
+}
+
+void Battle::doSwitch(Side& side, int slot, int partyIndex) {
+  if (partyIndex < 0 || partyIndex >= static_cast<int>(side.party.size())) return;
+  BattleCreature* incoming = side.party[partyIndex].get();
+  if (incoming->fainted() || incoming->isActive) return;
+  BattleCreature* out = side.active[slot];
+  if (out) { out->resetOnSwitchOut(); msg(out->name() + " was withdrawn."); }
+  side.active[slot] = incoming;
+  msg(incoming->name() + " was sent out!");
+  onEntry(*incoming);
+}
+
+void Battle::setWeather(const Id& id, std::optional<int> turns) {
+  const json* def = data.weather.find(id);
+  if (!def) return;
+  weather = Weather{id, turns ? *turns : static_cast<int>(num(get(def, "defaultTurns"), 0))};
+  msg(str(get(def, "name")) + " began.");
+}
+
+void Battle::setTerrain(const Id& id, std::optional<int> turns) {
+  const json* def = data.terrains.find(id);
+  if (!def) return;
+  int dt = static_cast<int>(num(get(def, "defaultTurns"), 0));
+  terrain = newTerrainState(id, turns ? *turns : (dt ? dt : -1));
+  msg(str(get(def, "name")) + " spread across the battlefield.");
+  if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
+}
+
+const json* Battle::currentPhase() const {
+  if (!terrain) return nullptr;
+  const json* phases = get(data.terrains.find(terrain->id), "phases");
+  int i = terrain->phase.value_or(-1);
+  if (!phases || i < 0 || i >= static_cast<int>(phases->size())) return nullptr;
+  return &(*phases)[i];
+}
+
+Battle::FieldMods Battle::fieldMods() const {
+  FieldMods m;
+  const json* def = terrain ? data.terrains.find(terrain->id) : nullptr;
+  std::vector<const json*> parts;
+  if (def) parts.push_back(def);
+  if (const json* ph = currentPhase()) parts.push_back(ph);
+  for (const json* p : parts) {
+    m.typeMultipliers.push_back(get(p, "typeMultipliers"));
+    if (auto sm = get(p, "statModifiers")) for (auto& x : *sm) m.statModifiers.push_back(&x);
+    if (auto mt = get(p, "moveTransforms")) for (auto& x : *mt) m.moveTransforms.push_back(&x);
+    if (auto et = get(p, "endOfTurn")) for (auto& x : *et) m.endOfTurn.push_back(&x);
+    m.accuracyMultiplier *= num(get(p, "accuracyMultiplier"), 1);
+  }
+  return m;
+}
+
+void Battle::applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order) {
+  auto has = [](const BattleCreature& c, const json* ts) {
+    if (!ts) return false;
+    for (auto& t : *ts) if (c.hasType(t.get<std::string>())) return true;
+    return false;
+  };
+  const json* only = get(rule, "onlyTypes");
+  bool grounded = truthy(get(rule, "groundedOnly"));
+  std::vector<BattleCreature*> covered;
+  for (auto* c : order) if (!c->fainted() && (!only || has(*c, only)) && (!grounded || isGrounded(*c))) covered.push_back(c);
+  const json* message = get(rule, "message");
+  if (truthy(message)) msg(message->get<std::string>());
+  for (auto* c : covered) {
+    if (c->fainted()) continue;
+    bool exempt = has(*c, get(rule, "exemptTypes"));
+    if (truthy(get(rule, "damagePercent")) && !exempt) {
+      if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(rule, "damagePercent"), 0))));
+      if (c->fainted()) continue;
+    }
+    const json* healTypes = get(rule, "healTypes");
+    if (truthy(get(rule, "healPercent")) && (!healTypes || has(*c, healTypes)) && c->hp() < c->maxHp()) {
+      heal(*c, c->maxHp() * num(get(rule, "healPercent"), 0));
+      msg(c->name() + " was restored by the " + fieldName + ".");
+    }
+    if (auto b = get(rule, "boosts")) if (!exempt) boost(*c, *b);
+    const json* st = get(rule, "status");
+    if (truthy(st) && !exempt && !c->status() && chance(rng, num(get(rule, "statusChance"), 100) / 100)) inflictStatus(*c, st->get<std::string>());
+  }
+}
+
+void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool allowRefresh) {
+  const json* def = data.pseudo.find(id);
+  if (!def) return;
+  std::string name = str(get(def, "name"));
+  if (toggle && pseudo.has(id)) { pseudo.erase(id); msg(name + " ended."); return; }
+  if (!allowRefresh && pseudo.has(id)) { msg(name + " is already in effect."); return; }
+  pseudo.set(id, turns ? *turns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
+  msg(name + " took effect.");
+}
+
+// ======================================================================= actions
+std::vector<int> Battle::validMoves(const BattleCreature& c) const {
+  std::vector<int> out;
+  for (size_t i = 0; i < c.ref->moves.size(); ++i) if (canUseMove(c, static_cast<int>(i)).ok) out.push_back(static_cast<int>(i));
+  return out;
+}
+
+Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
+  if (i < 0 || i >= static_cast<int>(c.ref->moves.size())) return {false, "no move"};
+  const MoveSlot& slot = c.ref->moves[i];
+  if (slot.pp <= 0) return {false, "no PP"};
+  const MoveDef& mv = data.getMove(slot.id);
+  if (c.volatiles.has("taunt") && mv.category == "status") return {false, "taunted"};
+  if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) return {false, "tormented"};
+  if (c.lockedMove && *c.lockedMove != mv.id && truthy(get(heldOf(c), "lockMove"))) {
+    bool lockedUsable = std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.lockedMove && m.pp > 0; });
+    if (lockedUsable) return {false, "locked in by its item"};
+  }
+  for (const auto& [id, t] : pseudo) {
+    if (auto df = get(data.pseudo.find(id), "disabledFlags"))
+      for (auto& f : *df) if (mv.hasFlag(f.get<std::string>())) return {false, "disabled by field"};
+  }
+  return {true, ""};
+}
+
+std::optional<Id> Battle::canMega(const BattleCreature& c) const {
+  if (c.megaEvolved || sides[c.side].megaUsed || !c.item) return std::nullopt;
+  const json* ms = get(data.items.find(*c.item), "megaStone");
+  if (!ms) return std::nullopt;
+  // a creature in a stance/threshold form can still mega evolve from its base species
+  Id base = idOf(ms->at("baseForm"));
+  if (base == c.formId || base == c.ref->speciesId) return idOf(ms->at("megaForm"));
+  return std::nullopt;
+}
+
+bool Battle::megaEvolve(BattleCreature& c) {
+  auto form = canMega(c);
+  if (!form) return false;
+  c.changeForm(*form, true);
+  c.megaEvolved = true;
+  ownSide(c).megaUsed = true;
+  msg(c.name() + " mega evolved into " + c.species().name + "!");
+  return true;
+}
+
+bool Battle::canZ(const BattleCreature& c, const MoveDef& move) const {
+  if (sides[c.side].zUsed || !c.item || move.category == "status") return false;
+  const json* z = get(data.items.find(*c.item), "zCrystal");
+  return z && str(get(z, "type")) == move.type;
+}
+
+const MoveDef& Battle::fallbackMove() const {
+  const MoveDef* m = data.moves.find("__fallback");
+  return m ? *m : fallback_;
+}
+
+const MoveDef& Battle::moveFor(const BattleCreature& c, const Action& a) const {
+  if (!canUseMove(c, a.moveIndex).ok && validMoves(c).empty()) return fallbackMove();
+  if (a.moveIndex < 0 || a.moveIndex >= static_cast<int>(c.ref->moves.size())) return fallbackMove();
+  return data.getMove(c.ref->moves[a.moveIndex].id);
+}
+
+void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1) {
+  if (ended) return;
+  turn++;
+  msg("--- Turn " + std::to_string(turn) + " ---");
+  struct Q { Action a; BattleCreature* c; int side; double prio; double spe; double tie; };
+  std::vector<Q> queue;
+  const std::vector<Action>* all[2] = {&actions0, &actions1};
+
+  // Mega evolution happens before anything else, so speed order uses the new form.
+  for (int sid = 0; sid < 2; ++sid)
+    for (const auto& a : *all[sid]) {
+      if (a.slot < 0 || a.slot >= static_cast<int>(sides[sid].active.size())) continue;
+      BattleCreature* c = sides[sid].active[a.slot];
+      if (a.kind == Action::Move && a.mega && c && !c->fainted()) megaEvolve(*c);
+    }
+  for (int sid = 0; sid < 2; ++sid)
+    for (const auto& a : *all[sid]) {
+      if (a.slot < 0 || a.slot >= static_cast<int>(sides[sid].active.size())) continue;
+      BattleCreature* c = sides[sid].active[a.slot];
+      if (!c || c->fainted()) continue;
+      double prio = 0;
+      if (a.kind == Action::Switch || a.kind == Action::Run) prio = 7;
+      else if (a.kind == Action::Item || a.kind == Action::Capture) prio = 6;
+      else prio = moveFor(*c, a).priority;
+      double spe = speed(*c);
+      const json* pp = get(heldOf(*c), "pinchPriority");
+      if (a.kind == Action::Move && pp && c->hp() <= c->maxHp() * frac(get(pp, "belowPercent"))) {
+        spe = trickRoom() ? -INF : INF;
+        msg(c->name() + "'s " + itemName(c->item) + " let it move first!");
+        c->item.reset();
+      }
+      queue.push_back({a, c, sid, prio, spe, rng.next()});
+    }
+  bool tr = trickRoom();
+  // the reference sorts with `a || b || c` on differences, where 0 and NaN fall through
+  auto cmp = [tr](const Q& x, const Q& y) {
+    double d = y.prio - x.prio;
+    if (d != 0 && !std::isnan(d)) return d;
+    d = tr && x.prio < 6 ? x.spe - y.spe : y.spe - x.spe;
+    if (d != 0 && !std::isnan(d)) return d;
+    return x.tie - y.tie;
+  };
+  std::stable_sort(queue.begin(), queue.end(), [&](const Q& x, const Q& y) { return cmp(x, y) < 0; });
+
+  for (auto& q : queue) {
+    if (ended) break;
+    Side& side = sides[q.side];
+    if (q.c->fainted() || side.active[q.a.slot] != q.c) continue;
+    switch (q.a.kind) {
+      case Action::Switch: doSwitch(side, q.a.slot, q.a.partyIndex); break;
+      case Action::Item: useItem(side, q.a.itemId, q.a.partyIndex); break;
+      case Action::Capture: tryCapture(*q.c, q.a.itemId); break;
+      case Action::Run: tryRun(*q.c); break;
+      case Action::Move: useMove(*q.c, q.a); break;
+    }
+    checkEnd();
+  }
+  if (!ended) endOfTurn();
+  checkEnd();
+  if (!ended) autoReplace(1);
+}
+
+BattleCreature* Battle::redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target) {
+  if (format != "doubles" || target->side == user.side || move.hasFlag("snipe")) return target;
+  std::vector<BattleCreature*> foes;
+  for (auto* c : foeSide(user).active) if (c && !c->fainted()) foes.push_back(c);
+  BattleCreature* to = nullptr;
+  for (auto* f : foes) if (f->volatiles.has("redirect")) { to = f; break; }
+  if (!to) for (auto* f : foes) {
+    const json* r = get(f->hooks(), "onRedirect");
+    if (r && (!get(r, "types") || jsonHas(get(r, "types"), moveType))) { to = f; break; }
+  }
+  if (to && to != target) { msg(to->name() + " drew in the attack!"); return to; }
+  return target;
+}
+
+std::vector<BattleCreature*> Battle::resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType) {
+  auto single = [&](BattleCreature* t) -> std::vector<BattleCreature*> { if (!t) return {}; return {redirect(user, move, moveType, t)}; };
+  std::vector<BattleCreature*> foes;
+  for (auto* c : foeSide(user).active) if (c && !c->fainted()) foes.push_back(c);
+  BattleCreature* ally = allyOf(user);
+  const std::string& t = move.target;
+  if (t == "self") return {&user};
+  if (t == "ally") return ally ? std::vector<BattleCreature*>{ally} : std::vector<BattleCreature*>{};
+  if (t == "allAdjacentFoes") return foes;
+  if (t == "allAdjacent") { auto v = foes; if (ally) v.push_back(ally); return v; }
+  if (t == "allySide" || t == "foeSide" || t == "field") return {};
+  if (chosen && chosen->side >= 0 && chosen->side < 2) {
+    auto& act = sides[chosen->side].active;
+    BattleCreature* tc = chosen->slot >= 0 && chosen->slot < static_cast<int>(act.size()) ? act[chosen->slot] : nullptr;
+    if (tc && !tc->fainted() && tc != &user) return single(tc);
+    if (chosen->side == user.side) return ally ? std::vector<BattleCreature*>{ally} : single(foes.empty() ? nullptr : foes[0]);
+  }
+  return single(foes.empty() ? nullptr : foes[0]);
+}
+
+namespace {
+/** Pre-move checks for status conditions and volatiles. Same order as the games. */
+bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
+  if (c.hasStatus("slp")) {
+    if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); return false; }
+    c.setStatus(std::nullopt); b.msg(c.name() + " woke up!");
+  }
+  if (c.hasStatus("frz")) {
+    if (move.hasFlag("defrost") || chance(b.rng, 0.2)) { c.setStatus(std::nullopt); b.msg(c.name() + " thawed out!"); }
+    else { b.msg(c.name() + " is frozen solid!"); return false; }
+  }
+  if (c.volatiles.has("flinch")) { b.msg(c.name() + " flinched and couldn't move!"); return false; }
+  if (c.volatiles.has("taunt") && move.category == "status") { b.msg(c.name() + " can't use " + move.name + " after the taunt!"); return false; }
+  if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == move.id) { b.msg(c.name() + " can't use the same move twice in a row due to the torment!"); return false; }
+  if (c.volatiles.has("infatuation") && chance(b.rng, 0.5)) { b.msg(c.name() + " is immobilized by love!"); return false; }
+  if (c.hasStatus("par") && chance(b.rng, 0.25)) { b.msg(c.name() + " is paralyzed! It can't move!"); return false; }
+  return true;
+}
+}  // namespace
+
+void Battle::useMove(BattleCreature& user, const Action& a) {
+  const MoveDef& move = moveFor(user, a);
+  if (!canAct(*this, user, move)) return;
+
+  // onBeforeMove: stance changes and automatic mega evolution
+  const json* bm = get(user.hooks(), "onBeforeMove");
+  if (truthy(get(bm, "autoMega"))) megaEvolve(user);
+  if (const json* st = get(bm, "stance")) {
+    const json* df = get(st, "defensiveFlag");
+    bool goDefensive = move.category == "status" && (!truthy(df) || move.hasFlag(df->get<std::string>()));
+    const json* wantKey = move.category != "status" ? get(st, "offensiveForm") : goDefensive ? get(st, "defensiveForm") : nullptr;
+    auto want = truthy(wantKey) ? user.resolveForm(idOf(*wantKey)) : std::nullopt;
+    if (!user.megaEvolved && want && *want != user.formId) {
+      user.changeForm(*want, false);
+      msg(user.name() + " changed to " + user.species().name + "!");
+    }
+  }
+
+  bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
+  if (move.id != fallbackMove().id && hasSlot) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
+  user.lastMoveId = move.id;
+  if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = move.id;
+
+  // Z-crystal: single-use power-up, consumes the crystal
+  std::optional<double> zPower;
+  if (a.z && canZ(user, move)) {
+    const json* z = get(data.items.find(*user.item), "zCrystal");
+    const json& table = (*z)["powerTable"];
+    for (auto& row : table) if (move.power <= row[0].get<double>()) { zPower = row[1].get<double>(); break; }
+    if (!zPower) zPower = table.back()[1].get<double>();
+    ownSide(user).zUsed = true;
+    msg(user.name() + " unleashed its full power with the " + str(get(data.getItem(*user.item), "name")) + "!");
+    user.item.reset();
+    user.ref->item.reset();
+  }
+  msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+
+  ResolvedType rt = resolveMoveType(user, move);
+  const std::string type = rt.type;
+  auto targets = resolveTargets(user, move, a.target, type);
+  if (move.category == "status") { applyStatusMove(user, move, targets, type); return; }
+  if (targets.empty()) { msg("But there was no target..."); return; }
+
+  bool spread = format == "doubles" && targets.size() > 1;
+  double totalDealt = 0;
+  std::vector<int> onceDone;
+  double basePowerOf = zPower ? *zPower : move.power;
+
+  auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
+    if (bossImmune(target, move) || abilityImmune(target, move, type) || flagImmune(target, move)) return;
+    // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
+    const std::optional<MultiHitDef> mh = (zPower && *zPower != 0) ? std::nullopt : move.multiHit;
+    if (!(mh && mh->perHitAccuracy) && !isSplash && !accuracyCheck(user, target, move.accuracy)) {
+      msg(user.name() + "'s attack missed " + target.name() + "!");
+      return;
+    }
+    // onTryHit: elemental absorb + reflect
+    const json* th = get(target.hooks(), "onTryHit");
+    if (th && str(get(th, "absorbType")) == type) {
+      double preview = computeDamage(user, target, move, {type, jsFloor(basePowerOf * rt.powerMult * powerScale), spread, false, 15, rt.ignoreTypeChart}).damage;
+      const json* abDef = data.abilities.find(target.ability);
+      msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] " + target.name() + " absorbed the attack!");
+      if (truthy(get(th, "healPercent"))) heal(target, target.maxHp() * frac(get(th, "healPercent")));
+      if (auto s = get(th, "stats")) boost(target, *s);
+      if (truthy(get(th, "reflectPercent"))) {
+        double refl = jsFloor(preview * frac(get(th, "reflectPercent")));
+        if (refl > 0) { msg(user.name() + " was hit by the reflected energy!"); applyDamage(user, refl); }
+      }
+      return;
+    }
+    Hits hits = rollHits(mh);
+    int landed = 0;
+    for (int i = 0; i < hits.count; ++i) {
+      if (target.fainted() || user.fainted()) break;
+      if (hits.perHit && i > 0) {
+        int hitNo = i + 1;
+        if (hitNo > mh->min.value_or(1)) {  // hits 2..min land automatically once the first one connects
+          int decaySteps = std::max(0, hitNo - mh->accuracyDecayStartHit.value_or(2) + 1);
+          const auto& steps = mh->accuracyDecaySteps;
+          double penalty = !steps.empty()
+              ? (decaySteps > 0 ? steps[std::min(decaySteps, static_cast<int>(steps.size())) - 1] : 0)
+              : mh->accuracyDecayPerHit.value_or(0) * decaySteps;
+          std::optional<double> acc;
+          if (move.accuracy) acc = std::max(0.0, *move.accuracy - penalty);
+          if (!accuracyCheck(user, target, acc)) break;
+        }
+      } else if (hits.perHit && i == 0 && !isSplash && !accuracyCheck(user, target, move.accuracy)) {
+        msg(user.name() + "'s attack missed " + target.name() + "!");
+        break;
+      }
+      double basePower = basePowerOf + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
+      double power = jsFloor(basePower * rt.powerMult * powerScale);
+      bool crit = rollCrit(move.critRate);
+      int roll = randInt(rng, 0, 15);
+      DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
+      if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
+      if (crit) msg("A critical hit!");
+      if (i == 0 && r.eff > 1) msg("It's super effective!");
+      if (i == 0 && r.eff < 1) msg("It's not very effective...");
+      double dealt = applyDamage(target, r.damage);
+      if (target.hasStatus("frz") && type == "Fire" && !target.fainted()) { target.setStatus(std::nullopt); msg(target.name() + " thawed out!"); }
+      totalDealt += dealt;
+      landed++;
+      afterDamagingHit(user, target, move);
+      afterHitItems(user, target, move, r.eff);
+    }
+    if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
+    if (landed > 0 && !isSplash) applyEffects(user, move, {&target}, onceDone, totalDealt);
+  };
+
+  for (auto* t : targets) hitTarget(*t, 1, false);
+
+  // Doubles splash: single-target hits also strike the target's ally at reduced power
+  const json* splash = get(get(user.hooks(), "onModifyDamage"), "doublesSplash");
+  if (splash && format == "doubles" && (move.target == "normal" || move.target == "any") && !targets.empty()) {
+    BattleCreature* first = targets[0];
+    BattleCreature* partner = nullptr;
+    for (auto* x : ownSide(*first).active) if (x && x != first && !x->fainted() && x != &user) { partner = x; break; }
+    if (partner) { msg("The blast splashed onto " + partner->name() + "!"); hitTarget(*partner, num(get(splash, "powerMultiplier"), 1), true); }
+  }
+
+  // Held item recoil (life-orb style)
+  const json* held = heldOf(user);
+  if (truthy(get(held, "recoilPercent")) && totalDealt > 0 && !user.fainted())
+    applyDamage(user, jsFloor(user.maxHp() * num(get(held, "recoilPercent"), 0)));
+}
+
+Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh) {
+  if (!mh) return {1, false};
+  if (mh->perHitAccuracy) return {mh->max ? *mh->max : mh->hits ? *mh->hits : 1, true};
+  if (mh->hits && *mh->hits) return {*mh->hits, false};
+  int lo = mh->min.value_or(2), hi = mh->max.value_or(5);
+  if (lo == 2 && hi == 5) {  // 2 and 3 hits 35% each, 4 and 5 hits 15% each
+    double r = rng.next();
+    return {r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5, false};
+  }
+  return {randInt(rng, lo, hi), false};
+}
+
+bool Battle::rollCrit(int stage) {
+  double p = stage <= 0 ? 1.0 / 24 : stage == 1 ? 1.0 / 8 : stage == 2 ? 1.0 / 2 : 1;
+  return chance(rng, p);
+}
+
+bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy) {
+  if (!accuracy) return true;
+  double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - target.boosts[B_EVA])));
+  acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
+  for (const auto& [id, t] : pseudo) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
+  acc *= fieldMods().accuracyMultiplier;
+  return rng.next() * 100 < jsFloor(acc);
+}
+
+void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
+  const json* dh = get(target.hooks(), "onDamagingHit");
+  if (!dh) return;
+  if (auto s = get(dh, "stats")) if (!target.fainted()) boost(target, *s);
+  const json* cs = get(dh, "contactStacks");
+  if (cs && move.hasFlag("contact") && !user.fainted()) {
+    target.contactStacks = std::min(static_cast<int>(num(get(cs, "max"), 0)), target.contactStacks + 1);
+    const json* steps = get(cs, "recoilSteps");
+    double pct = steps && steps->is_array() && !steps->empty()
+        ? frac(&(*steps)[std::min(target.contactStacks, static_cast<int>(steps->size())) - 1])
+        : frac(get(cs, "recoilPercentPerStack")) * target.contactStacks;
+    double dmg = jsFloor(user.maxHp() * pct);
+    msg(user.name() + " was hurt by " + target.name() + "'s barbs (x" + std::to_string(target.contactStacks) + ")!");
+    applyDamage(user, dmg);
+  }
+}
+
+bool Battle::abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType) {
+  const json* im = get(target.hooks(), "onImmunity");
+  if (!im) return false;
+  bool blocked = false;
+  if (auto fl = get(im, "flags")) for (auto& f : *fl) if (move.hasFlag(f.get<std::string>())) blocked = true;
+  if (jsonHas(get(im, "types"), moveType)) blocked = true;
+  if (!blocked) return false;
+  const json* abDef = data.abilities.find(target.ability);
+  msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] It doesn't affect " + target.name() + "...");
+  if (auto s = get(im, "stats")) boost(target, *s);
+  return true;
+}
+
+bool Battle::flagImmune(BattleCreature& target, const MoveDef& move) {
+  const json* fi = get(data.typechart, "flagImmunities");
+  if (!fi) return false;
+  bool hit = false;
+  for (const auto& f : move.flags) {
+    if (const json* ts = get(fi, f)) for (auto& t : *ts) if (target.hasType(t.get<std::string>())) hit = true;
+    if (hit) break;
+  }
+  if (!hit) return false;
+  msg("It doesn't affect " + target.name() + "...");
+  return true;
+}
+
+bool Battle::statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType) {
+  if (!move.hasFlag("checkImmunity") || effectiveness(moveType, target, &user) != 0) return false;
+  msg("It doesn't affect " + target.name() + "...");
+  return true;
+}
+
+void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType) {
+  static const char* const NEEDS[] = {"normal", "any", "allAdjacentFoes", "allAdjacent", "ally"};
+  bool needsTarget = inList(NEEDS, 5, move.target);
+  if (needsTarget && targets.empty()) { msg("But it failed!"); return; }
+  if (needsTarget) {
+    std::vector<BattleCreature*> kept;
+    for (auto* t : targets)
+      if (t == &user || (!bossImmune(*t, move) && !abilityImmune(*t, move, moveType) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
+        kept.push_back(t);
+    targets = kept;
+  }
+  if (needsTarget && targets.empty()) return;
+  std::vector<BattleCreature*> hit;
+  if (needsTarget) { for (auto* t : targets) if (t == &user || accuracyCheck(user, *t, move.accuracy)) hit.push_back(t); }
+  else hit = targets;
+  if (needsTarget && hit.empty()) { msg(user.name() + "'s move missed!"); return; }
+  std::vector<int> once;
+  applyEffects(user, move, hit, once, 0);
+}
+
+void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt) {
+  int i = -1;
+  for (const auto& e : move.onHitEffects) {
+    ++i;
+    auto done = [&] { return std::find(once.begin(), once.end(), i) != once.end(); };
+    auto mark = [&] { once.push_back(i); };
+    // `chance` missing = always; present = a percent roll
+    auto roll = [&]() {
+      if (!e.contains("chance")) return true;
+      return chance(rng, num(get(e, "chance"), 0) / 100);
+    };
+    std::string type = str(get(e, "type"));
+    if (type == "stat") {
+      const json& stats = e["stats"];
+      if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
+      else for (auto* t : targets) if (!t->fainted() && roll()) boost(*t, stats);
+    } else if (type == "status") {
+      std::string s = str(get(e, "status"));
+      for (auto* t : targets) {
+        if (t->fainted() || !roll()) continue;
+        // only a status move announces failure; a damaging move's added effect fails silently
+        if (move.category == "status") { if (t->status()) msg("But it failed!"); else inflictStatus(*t, s, &user); }
+        else if (!t->status() && !statusImmune(*t, s, &user)) inflictStatus(*t, s, &user);
+      }
+    } else if (type == "volatile") {
+      for (auto* t : targets) {
+        if (t->fainted() || !effectConditionMet(get(e, "condition"), user, *t)) continue;
+        if (roll()) addVolatile(user, *t, str(get(e, "volatile")), optInt(get(e, "turns")));
+      }
+    } else if (type == "setHazard") {
+      if (done()) continue;
+      mark();
+      Side& side = foeSide(user);
+      Id hz = idOf(e.at("hazard"));
+      const json& def = data.hazards.find(hz) ? *data.hazards.find(hz) : throw std::runtime_error("Unknown hazard " + hz);
+      int max = static_cast<int>(num(get(def, "maxLayers"), 1));
+      int cur = side.hazards.ptr(hz) ? *side.hazards.ptr(hz) : 0;
+      if (cur >= max) { msg(str(get(def, "name")) + " can't be stacked any higher."); continue; }
+      side.hazards.set(hz, std::min(max, cur + static_cast<int>(num(get(e, "layers"), 1))));
+      msg(str(get(def, "name")) + " scattered around the opposing side!");
+    } else if (type == "setWeather") {
+      if (!done()) { mark(); setWeather(idOf(e.at("weather")), optInt(get(e, "turns"))); }
+    } else if (type == "setTerrain") {
+      if (!done()) { mark(); setTerrain(idOf(e.at("terrain")), optInt(get(e, "turns"))); }
+    } else if (type == "setPseudo") {
+      if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns"))); }
+    } else if (type == "setSideCondition") {
+      if (done()) continue;
+      mark();
+      Id cid = idOf(e.at("condition"));
+      const json* def = data.sideConditions.find(cid);
+      if (!def) throw std::runtime_error("Unknown side condition " + cid);
+      Side& side = ownSide(user);
+      if (side.conditions.has(cid)) { msg("But it failed!"); continue; }
+      side.conditions.set(cid, static_cast<int>(num(get(e, "turns"), num(get(def, "defaultTurns"), 0))));
+      msg(str(get(def, "name")) + " blew in behind " + user.name() + "'s team!");
+      if (num(get(def, "speedMultiplier"), 1) > 1)
+        for (auto* c : side.active) if (c && !c->fainted()) if (auto tw = get(c->hooks(), "onAllyTailwind")) boost(*c, *get(tw, "stats"));
+    } else if (type == "heal") {
+      if (done()) continue;
+      mark();
+      if (move.category == "status" && user.hp() >= user.maxHp()) { msg(user.name() + "'s HP is full!"); continue; }
+      heal(user, user.maxHp() * num(get(e, "percent"), 0));
+    } else if (type == "recoil") {
+      if (done()) continue;
+      bool ofMax = truthy(get(e, "percentOfMaxHp"));
+      double amt = ofMax ? jsRound(user.maxHp() * num(get(e, "percentOfMaxHp"), 0))
+                 : damageDealt > 0 ? jsRound(damageDealt * num(get(e, "percentOfDamage"), 0)) : 0;
+      if (amt <= 0 && !ofMax) continue;
+      mark();
+      msg(user.name() + " was damaged by recoil!");
+      applyDamage(user, std::max(1.0, amt));
+    } else if (type == "drain") {
+      if (!done() && damageDealt > 0) {
+        mark();
+        heal(user, jsRound(damageDealt * num(get(e, "percentOfDamage"), 0) * num(get(heldOf(user), "drainMultiplier"), 1)));
+      }
+    }
+  }
+}
+
+bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
+  if (source && truthy(get(source->hooks(), "ignoreStatusImmunity"))) return false;
+  const json* im = get(data.typechart, "statusImmunities");
+  const json* list = get(im, s);
+  if (!list && s == "tox") list = get(im, "psn");
+  if (!list) return false;
+  for (auto& ty : *list) if (t.hasType(ty.get<std::string>())) return true;
+  return false;
+}
+
+void Battle::inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source) {
+  if (t.status() || t.fainted()) return;
+  if (statusImmune(t, s, source)) { if (source) msg("It doesn't affect " + t.name() + "..."); return; }
+  t.setStatus(s);
+  if (s == "slp") t.setSleepTurns(randInt(rng, 1, 3));
+  if (s == "tox") t.toxicCounter = 0;
+  std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : "undefined";
+  msg(t.name() + " is " + word + "!");
+}
+
+bool Battle::effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const {
+  const std::string &g1 = user.ref->gender, &g2 = t.ref->gender;
+  if (!cond) return true;
+  std::string c = cond->get<std::string>();
+  if (c == "oppositeGender") return g1 != "N" && g2 != "N" && g1 != g2;
+  if (c == "sameGender") return g1 != "N" && g1 == g2;
+  if (c == "targetFemale") return g2 == "F";
+  if (c == "targetMale") return g2 == "M";
+  return false;
+}
+
+void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns) {
+  v = alias(v);
+  if (t.volatiles.has(v)) { msg("But it failed!"); return; }
+  if (v == "infatuation") {
+    const std::string &g1 = user.ref->gender, &g2 = t.ref->gender;
+    if (g1 == "N" || g2 == "N" || g1 == g2) { msg("But it failed!"); return; }
+  }
+  t.volatiles.set(v, turns.value_or(-1));
+  std::string text;
+  if (v == "taunt") text = "fell for the taunt";
+  else if (v == "torment") text = "was subjected to torment";
+  else if (v == "infatuation") text = "fell in love";
+  else if (v == "flinch") text = "flinched";
+  else if (v == "redirect") text = "became the center of attention";
+  else text = "is affected by " + v;
+  if (v != "flinch") msg(t.name() + " " + text + "!");
+}
+
+// ======================================================================= items / capture / run
+void Battle::useItem(Side& side, const Id& itemId, int partyIndex) {
+  const json& item = data.getItem(itemId);
+  if (partyIndex < 0 || partyIndex >= static_cast<int>(side.party.size())) return;
+  BattleCreature& c = *side.party[partyIndex];
+  const json* h = get(item, "heal");
+  if (!h) return;
+  if (c.fainted()) { msg("It won't have any effect."); return; }
+  if (truthy(get(h, "hp"))) heal(c, num(get(h, "hp"), 0));
+  if (truthy(get(h, "percent"))) heal(c, c.maxHp() * num(get(h, "percent"), 0));
+  if (truthy(get(h, "cureStatus"))) c.setStatus(std::nullopt);
+  msg("Used " + str(get(item, "name")) + " on " + c.name() + ".");
+}
+
+double Battle::captureChance(const BattleCreature& target, double ballRate) const {
+  double cr = target.species().catchRate.value_or(45);
+  double statusBonus = target.hasStatus("slp") || target.hasStatus("frz") ? 2.5 : target.status() ? 1.5 : 1;
+  double a = ((3.0 * target.maxHp() - 2.0 * target.hp()) * cr * ballRate * statusBonus) / (3.0 * target.maxHp());
+  return std::min(1.0, a / 255);
+}
+
+void Battle::tryCapture(BattleCreature&, const Id& itemId) {
+  if (!opts.wild) { msg("You can't capture another trainer's creature!"); return; }
+  BattleCreature* target = nullptr;
+  for (auto* c : sides[1].active) if (c && !c->fainted()) { target = c; break; }
+  double rate = num(get(get(data.getItem(itemId), "capture"), "rate"), 1);
+  if (!target) return;
+  if (target->boss && !truthy(get(target->boss, "capturable"))) { msg("It can't be caught!"); return; }
+  if (target->shields > 0) { msg(target->name() + " is shielded and can't be caught yet!"); return; }
+  if (rng.next() < captureChance(*target, rate)) {
+    std::string n = target->name();
+    if (auto p = n.find("Foe "); p != std::string::npos) n.erase(p, 4);
+    msg("Caught! " + n + " joined you.");
+    target->resetOnSwitchOut();
+    if (target->boss) releaseBoss(*target);
+    captured = target->ref;
+    ended = true;
+    winner = 0;
+  } else msg("Oh no! It broke free!");
+}
+
+void Battle::releaseBoss(BattleCreature& c) {
+  if (c.originalMoves) c.ref->moves = *c.originalMoves;
+  c.ref->item.reset();
+  c.ref->evs = Stats{};
+  c.ref->hp = std::min(c.ref->hp, calcStats(data, *c.ref).v[HP]);
+}
+
+bool Battle::isBossBattle() const {
+  for (const auto& c : sides[1].party) if (c->boss) return true;
+  return false;
+}
+
+void Battle::tryRun(BattleCreature& c) {
+  if (!opts.wild) { msg("There's no running from a trainer battle!"); return; }
+  if (isBossBattle()) { msg("You can't run from this fight!"); return; }
+  BattleCreature* foe = nullptr;
+  for (auto* x : sides[1].active) if (x && !x->fainted()) { foe = x; break; }
+  if (!foe || speed(c) >= speed(*foe) || chance(rng, 0.5)) { msg("Got away safely!"); fled = true; ended = true; }
+  else msg("Couldn't get away!");
+}
+
+// ======================================================================= end of turn
+void Battle::endOfTurn() {
+  auto order = allActive();
+  std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
+  const json* w = weather ? data.weather.find(weather->id) : nullptr;
+  if (truthy(get(w, "endOfTurnDamagePercent"))) {
+    for (auto* c : order) {
+      bool immune = false;
+      if (auto it = get(w, "immuneTypes")) for (auto& t : *it) if (c->hasType(t.get<std::string>())) immune = true;
+      if (c->fainted() || immune) continue;
+      msg(c->name() + " is buffeted by the " + str(get(w, "name")) + "!");
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(w, "endOfTurnDamagePercent"), 0))));
+    }
+  }
+  const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
+  if (terr) {
+    std::string tname = str(get(terr, "name"));
+    for (const json* rule : fieldMods().endOfTurn) applyFieldRule(*rule, tname, order);
+    const json* ph = currentPhase();
+    std::string phaseId = ph ? str(get(ph, "id")) : "";
+    if (auto evs = get(terr, "events")) {
+      for (auto& ev : *evs) {
+        int every = static_cast<int>(num(get(ev, "every"), 0));
+        int first = static_cast<int>(num(get(ev, "firstTurn"), every));
+        const json* evPhase = get(ev, "phase");
+        if (every > 0 && turn >= first && (turn - first) % every == 0 && (!truthy(evPhase) || (ph && evPhase->get<std::string>() == phaseId)))
+          applyFieldRule(ev, tname, order);
+      }
+    }
+  }
+  for (auto* c : order) {
+    if (c->fainted()) continue;
+    const json* hh = heldOf(*c);
+    const json* healTypes = get(hh, "endOfTurnHealTypes");
+    bool healsThis = !healTypes;
+    if (healTypes) for (auto& t : *healTypes) if (c->hasType(t.get<std::string>())) healsThis = true;
+    std::string iname = itemName(c->item);
+    if (truthy(get(hh, "endOfTurnHealPercent")) && healsThis && c->hp() < c->maxHp()) {
+      heal(*c, c->maxHp() * num(get(hh, "endOfTurnHealPercent"), 0));
+      msg(c->name() + " restored a little HP using its " + iname + ".");
+    } else if (truthy(get(hh, "endOfTurnDamagePercent")) && !healsThis) {
+      msg(c->name() + " is hurt by its " + iname + "!");
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(hh, "endOfTurnDamagePercent"), 0))));
+    }
+    if (c->hasStatus("brn")) { msg(c->name() + " is hurt by its burn!"); applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 16.0))); }
+    if (c->hasStatus("psn") && !c->fainted()) { msg(c->name() + " is hurt by poison!"); applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 8.0))); }
+    if (c->hasStatus("tox") && !c->fainted()) {
+      c->toxicCounter = std::min(15, c->toxicCounter + 1);
+      msg(c->name() + " is hurt by poison!");
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 16.0)) * c->toxicCounter);
+    }
+    c->volatiles.erase("flinch");
+    for (const auto& [v, t] : c->volatiles.snapshot()) {
+      if (t < 0) continue;
+      if (t <= 1) { c->volatiles.erase(v); msg(c->name() + "'s " + v + " wore off."); }
+      else c->volatiles.set(v, t - 1);
+    }
+  }
+  auto tick = [&](OrderedMap<int>& m, const Table<json>& defs) {
+    for (const auto& [id, t] : m.snapshot()) {
+      if (t < 0) continue;
+      if (t <= 1) {
+        m.erase(id);
+        const json* def = defs.find(id);
+        msg((def && get(def, "name") ? str(get(def, "name")) : id) + " ended.");
+      } else m.set(id, t - 1);
+    }
+  };
+  tick(pseudo, data.pseudo);
+  for (auto& s : sides) tick(s.conditions, data.sideConditions);
+  if (weather && weather->turns > 0) {
+    if (--weather->turns == 0) { msg((w && get(w, "name") ? str(get(w, "name")) : std::string("The weather")) + " subsided."); weather.reset(); }
+  }
+  if (terrain && terrain->turns > 0) {
+    if (--terrain->turns == 0) { msg((terr && get(terr, "name") ? str(get(terr, "name")) : std::string("The field")) + " faded."); terrain.reset(); }
+  }
+  const json* phases = get(terr, "phases");
+  if (terrain && phases && !phases->empty() && terrain->phaseLeft) {
+    terrain->phaseLeft = *terrain->phaseLeft - 1;
+    if (*terrain->phaseLeft <= 0) {
+      terrain->phase = (terrain->phase.value_or(0) + 1) % static_cast<int>(phases->size());
+      const json& ph = (*phases)[*terrain->phase];
+      terrain->phaseLeft = static_cast<int>(num(get(ph, "turns"), 0));
+      msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
+    }
+  }
+}
+
+void Battle::checkEnd() {
+  if (ended) return;
+  auto allOut = [&](int s) { for (auto& c : sides[s].party) if (!c->fainted()) return false; return true; };
+  auto anyOut = [&](int s) { for (auto& c : sides[s].party) if (c->fainted()) return true; return false; };
+  bool out0 = allOut(0), out1 = allOut(1);
+  if (out0 || out1) {
+    ended = true;
+    winner = out1 && !out0 ? 0 : out0 && !out1 ? 1 : (anyOut(1) ? 0 : 1);
+    msg(*winner == 0 ? "You won the battle!" : "You were defeated...");
+  }
+}
+
+std::vector<int> Battle::pendingReplacements(int side) const {
+  const Side& s = sides[side];
+  auto isActive = [&](const BattleCreature* c) { return std::find(s.active.begin(), s.active.end(), c) != s.active.end(); };
+  size_t bench = 0;
+  for (auto& c : s.party) if (!c->fainted() && !isActive(c.get())) bench++;
+  std::vector<int> slots;
+  for (size_t i = 0; i < s.active.size(); ++i) if ((!s.active[i] || s.active[i]->fainted()) && slots.size() < bench) slots.push_back(static_cast<int>(i));
+  return slots;
+}
+
+std::vector<int> Battle::benchFor(int side) const {
+  const Side& s = sides[side];
+  std::vector<int> out;
+  for (size_t i = 0; i < s.party.size(); ++i) {
+    const BattleCreature* c = s.party[i].get();
+    if (!c->fainted() && std::find(s.active.begin(), s.active.end(), c) == s.active.end()) out.push_back(static_cast<int>(i));
+  }
+  return out;
+}
+
+void Battle::replace(int side, int slot, int partyIndex) {
+  Side& s = sides[side];
+  if (partyIndex < 0 || partyIndex >= static_cast<int>(s.party.size())) throw std::runtime_error("Invalid replacement");
+  BattleCreature* c = s.party[partyIndex].get();
+  if (c->fainted() || std::find(s.active.begin(), s.active.end(), c) != s.active.end()) throw std::runtime_error("Invalid replacement");
+  if (BattleCreature* old = s.active[slot]) old->resetOnSwitchOut();
+  s.active[slot] = c;
+  msg(c->name() + " was sent out!");
+  onEntry(*c);
+  checkEnd();
+}
+
+void Battle::autoReplace(int side) {
+  for (int slot : pendingReplacements(side)) {
+    auto bench = benchFor(side);
+    if (!bench.empty()) replace(side, slot, bench[0]);
+  }
+}
+
+}  // namespace ashveil

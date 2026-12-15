@@ -1,0 +1,2111 @@
+{
+  "startMap": "underlevels",
+  "startX": 5,
+  "startY": 3,
+  "newGame": {
+    "party": [],
+    "items": {
+      "potion": 2
+    },
+    "money": 300
+  },
+  "maps": [
+    {
+      "id": "underlevels",
+      "name": "The Underlevels",
+      "tiles": [
+        "##############################",
+        "#HHH....HHH....HHH......##LL##",
+        "#HHH....HHH....HHH......##..##",
+        "#...........................##",
+        "#............................#",
+        "#...~~~~.........xxx.........#",
+        "#...~~~~........xxxxx........#",
+        "#...~~~~.........xxx.........#",
+        "#............................#",
+        "######..##############..######",
+        "#,,,,,,,,,,,,#......,,,,,,,,,#",
+        "#,,,,,,,,,,,,#......,,,,,,,,,#",
+        "#,,,###,,,,,,#......,,,###,,,#",
+        "#,,,###,,,,,,........,,###,,,#",
+        "#,,,,,,,,,,,,#......,,,,,,,,,#",
+        "#,,,,,,,,,,,,#......,,,,,,..,#",
+        "#,,,,,,,,,,,,#......,,,,,,..,#",
+        "##############################"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#2b2529"
+        },
+        ".": {
+          "color": "#7d7268"
+        },
+        ",": {
+          "grass": true,
+          "color": "#4e443c"
+        },
+        "H": {
+          "solid": true,
+          "color": "#6b4f3a"
+        },
+        "~": {
+          "solid": true,
+          "color": "#3a5a50"
+        },
+        "x": {
+          "solid": true,
+          "color": "#1a1614"
+        },
+        "L": {
+          "color": "#b8a25a"
+        }
+      },
+      "warps": [
+        {
+          "x": 26,
+          "y": 1,
+          "w": 2,
+          "toMap": "hearthfall",
+          "toX": 1,
+          "toY": 2,
+          "requires": {
+            "switch": "ch1-named-pilgrim"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "id": "lift-closed",
+          "x": 26,
+          "y": 2,
+          "w": 2,
+          "on": "enter",
+          "requires": {
+            "switch": "ch1-named-pilgrim",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The lift operator waves you off. \"Nobody from down here rides up without business above.\""
+            }
+          ]
+        },
+        {
+          "id": "first-tremor",
+          "x": 6,
+          "y": 9,
+          "w": 2,
+          "on": "enter",
+          "once": true,
+          "requires": {
+            "switch": "has-starter"
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The tunnel floor lurches. Dust sifts down from the ceiling, then everything is still again."
+            },
+            {
+              "cmd": "say",
+              "text": "Another tremor. They've been coming more often lately."
+            }
+          ]
+        },
+        {
+          "id": "too-dangerous",
+          "x": 22,
+          "y": 9,
+          "w": 2,
+          "on": "enter",
+          "requires": {
+            "switch": "has-starter",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Something in the dark tunnels growls. Better not go in there without a creature of your own."
+            },
+            {
+              "cmd": "warp",
+              "map": "underlevels",
+              "x": 22,
+              "y": 8
+            }
+          ]
+        },
+        {
+          "id": "too-dangerous-west",
+          "x": 6,
+          "y": 9,
+          "w": 2,
+          "on": "enter",
+          "requires": {
+            "switch": "has-starter",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "You hear things skittering in the tunnels. Not without a creature of your own."
+            },
+            {
+              "cmd": "warp",
+              "map": "underlevels",
+              "x": 6,
+              "y": 8
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "nest-box",
+          "name": "Nest box",
+          "x": 4,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Three creatures have been sheltering in the nest box behind your shack since the last collapse."
+            },
+            {
+              "cmd": "say",
+              "text": "They follow you around anyway. One of them could come along properly."
+            },
+            {
+              "cmd": "choice",
+              "text": "Which of the three will come with you?",
+              "options": [
+                {
+                  "label": "The oozing candle (Ashveil Litwick)",
+                  "then": [
+                    {
+                      "cmd": "giveCreature",
+                      "speciesId": "607-ashveil",
+                      "level": 5,
+                      "moves": [
+                        "acid",
+                        "smokescreen",
+                        "astonish"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "The shrieking imp (Ashveil Whismur)",
+                  "then": [
+                    {
+                      "cmd": "giveCreature",
+                      "speciesId": "293-ashveil",
+                      "level": 5,
+                      "moves": [
+                        "pound",
+                        "growl",
+                        "astonish"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "The burrowing brawler (Ashveil Slakoth)",
+                  "then": [
+                    {
+                      "cmd": "giveCreature",
+                      "speciesId": "287-ashveil",
+                      "level": 5,
+                      "moves": [
+                        "rock-smash",
+                        "leer",
+                        "scratch"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "has-starter",
+              "value": true
+            },
+            {
+              "cmd": "say",
+              "text": "It hops out of the box and sticks close to your heels."
+            }
+          ],
+          "visibleIf": {
+            "switch": "has-starter",
+            "is": false
+          }
+        },
+        {
+          "id": "corwin",
+          "name": "Corwin Dahl",
+          "x": 9,
+          "y": 4,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "has-starter",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Still no partner? The nest box behind your place. Go on, they already like you.",
+                  "speaker": "Corwin Dahl"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "switch": "ch1-beat-corwin",
+                    "is": false
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "Finally picked one! Come on, a quick spar. Mine's been itching for it.",
+                      "speaker": "Corwin Dahl"
+                    },
+                    {
+                      "cmd": "battle",
+                      "trainer": "corwin-ch1",
+                      "winSwitch": "ch1-beat-corwin"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Fine, fine, you win. Did you feel that tremor earlier? Something's spooking the tunnel creatures.",
+                      "speaker": "Corwin Dahl"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "One came out of the east tunnel looking... wrong. Twisted. Watch yourself in there.",
+                      "speaker": "Corwin Dahl"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "if",
+                      "cond": {
+                        "switch": "ch1-named-pilgrim",
+                        "is": false
+                      },
+                      "then": [
+                        {
+                          "cmd": "say",
+                          "text": "The thing in the east tunnel is still out there. Nobody wants to go near it.",
+                          "speaker": "Corwin Dahl"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "cmd": "say",
+                          "text": "A Pilgrim. You. Huh. Don't forget the rest of us down here when you're up top.",
+                          "speaker": "Corwin Dahl"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "odile",
+          "name": "Neighbour Odile",
+          "x": 16,
+          "y": 3,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-heirloom-done"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "I keep it on the shelf now, where the floor's solid. Thank you again.",
+                  "speaker": "Odile"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "switch": "sq-heirloom-found"
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "My mother's lantern clasp! You found it in all that rubble?",
+                      "speaker": "Odile"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Please, take these. It's not much, but it's what I have.",
+                      "speaker": "Odile"
+                    },
+                    {
+                      "cmd": "giveItem",
+                      "item": "super-potion",
+                      "qty": 2
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-heirloom-done",
+                      "value": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "say",
+                      "text": "The floor of my back room fell in during the last tremor. My mother's lantern clasp went down with it.",
+                      "speaker": "Odile"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "If you see something glinting by the collapse, would you bring it to me?",
+                      "speaker": "Odile"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-heirloom-started",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heirloom",
+          "name": "Something glinting",
+          "x": 21,
+          "y": 6,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Wedged between two broken floor slabs: a small brass lantern clasp. This must be Odile's."
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "sq-heirloom-found",
+              "value": true
+            }
+          ],
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "sq-heirloom-started"
+              },
+              {
+                "switch": "sq-heirloom-found",
+                "is": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "volunteer",
+          "name": "Clinic volunteer",
+          "x": 12,
+          "y": 3,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "You look worn out. Let me see to your creatures."
+            },
+            {
+              "cmd": "heal"
+            },
+            {
+              "cmd": "say",
+              "text": "All better. Mind the tunnels."
+            }
+          ]
+        },
+        {
+          "id": "tunnel-kid",
+          "name": "Tunnel kid",
+          "x": 9,
+          "y": 8,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The burrowers in the tunnels dig the same routes the old builders used. That's what my gran says."
+            },
+            {
+              "cmd": "say",
+              "text": "She says the carved waystones only answer to their line. Catch one and they'll pull you through!"
+            }
+          ]
+        },
+        {
+          "id": "distorted",
+          "name": "Distorted creature",
+          "x": 27,
+          "y": 15,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A gaunt creature crouches in the dark. Its outline flickers, as if the air around it is the wrong shape."
+            },
+            {
+              "cmd": "bossBattle",
+              "boss": "distorted-tunnel-creature",
+              "winSwitch": "ch1-distorted-faced"
+            },
+            {
+              "cmd": "say",
+              "text": "The creature shudders, the flicker fades, and it bolts deeper into the tunnels."
+            },
+            {
+              "cmd": "say",
+              "text": "Footsteps behind you. Someone has been watching."
+            }
+          ],
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "has-starter"
+              },
+              {
+                "switch": "ch1-distorted-faced",
+                "is": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "iolanthe",
+          "name": "Old Keeper Iolanthe",
+          "x": 25,
+          "y": 14,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "ch1-named-pilgrim",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "You walked toward that thing when everyone else walked away. I saw it.",
+                  "speaker": "Old Keeper Iolanthe"
+                },
+                {
+                  "cmd": "say",
+                  "text": "What you faced has a name up above, though few say it aloud. The mountain is losing its balance.",
+                  "speaker": "Old Keeper Iolanthe"
+                },
+                {
+                  "cmd": "say",
+                  "text": "The Confluences need someone who belongs to neither the Concord nor the Choir to go and see for themselves.",
+                  "speaker": "Old Keeper Iolanthe"
+                },
+                {
+                  "cmd": "say",
+                  "text": "I am naming you a Pilgrim. I'm sorry it comes with so little choice.",
+                  "speaker": "Old Keeper Iolanthe"
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "ch1-named-pilgrim",
+                  "value": true
+                },
+                {
+                  "cmd": "setChapter",
+                  "chapter": 2
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "capture-orb",
+                  "qty": 5
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "potion",
+                  "qty": 3
+                },
+                {
+                  "cmd": "say",
+                  "text": "Take the lift up to Hearthfall. Both factions will want to meet the new Pilgrim.",
+                  "speaker": "Old Keeper Iolanthe"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Chapter 2: Hearthfall Awakening"
+                }
+              ]
+            }
+          ],
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "ch1-distorted-faced"
+              },
+              {
+                "switch": "ch1-named-pilgrim",
+                "is": false
+              }
+            ]
+          }
+        }
+      ],
+      "encounters": {
+        "rate": 0.12,
+        "table": [
+          {
+            "speciesId": "50",
+            "minLevel": 3,
+            "maxLevel": 5,
+            "weight": 30
+          },
+          {
+            "speciesId": "19",
+            "minLevel": 3,
+            "maxLevel": 5,
+            "weight": 35
+          },
+          {
+            "speciesId": "74",
+            "minLevel": 4,
+            "maxLevel": 6,
+            "weight": 20
+          },
+          {
+            "speciesId": "529",
+            "minLevel": 4,
+            "maxLevel": 6,
+            "weight": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "hearthfall",
+      "name": "Hearthfall",
+      "tiles": [
+        "##############################",
+        "#LL#.....HHHH......HHHH......#",
+        "#..#.....HHHH......HHHH......#",
+        "#............................#",
+        "#............................#",
+        "#...HHH..............HHH.....#",
+        "#...HHH....~~~~~~....HHH.....#",
+        "#..........~~~~~~............#",
+        "#..........~~~~~~............#",
+        "#............................#",
+        "#............................#",
+        "#...HHHH............HHHH.....#",
+        "#...HHHH............HHHH.....#",
+        "#............................#",
+        "#............................#",
+        "#..........................EE#",
+        "#..........................EE#",
+        "##############################"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#4a3f3a"
+        },
+        ".": {
+          "color": "#b39a7c"
+        },
+        "H": {
+          "solid": true,
+          "color": "#7a5640"
+        },
+        "~": {
+          "solid": true,
+          "color": "#4f7f8f"
+        },
+        "L": {
+          "color": "#b8a25a"
+        },
+        "E": {
+          "color": "#d7c49a"
+        }
+      },
+      "warps": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 2,
+          "toMap": "underlevels",
+          "toX": 26,
+          "toY": 2
+        },
+        {
+          "x": 27,
+          "y": 15,
+          "w": 2,
+          "h": 2,
+          "toMap": "wellspring-outer",
+          "toX": 2,
+          "toY": 10,
+          "requires": {
+            "switch": "ch2-met-nessa"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "id": "road-closed",
+          "x": 26,
+          "y": 15,
+          "h": 2,
+          "on": "enter",
+          "requires": {
+            "switch": "ch2-met-nessa",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A Concord guard steps into the road. \"Pilgrim or not, you'll want to meet the Keeper's daughter first. She's been asking about you.\""
+            },
+            {
+              "cmd": "warp",
+              "map": "hearthfall",
+              "x": 25,
+              "y": 15
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "concord-rep",
+          "name": "Concord representative",
+          "x": 11,
+          "y": 3,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "So you're the Underlevels Pilgrim. The Drillwrights Concord keeps every lift and lamp in this mountain running.",
+              "speaker": "Concord representative"
+            },
+            {
+              "cmd": "say",
+              "text": "All we ask is that a Pilgrim reports what they see fairly. Can we count on that?",
+              "speaker": "Concord representative"
+            },
+            {
+              "cmd": "choice",
+              "text": "How do you answer?",
+              "options": [
+                {
+                  "label": "\"The lights matter. I'll be fair.\"",
+                  "then": [
+                    {
+                      "cmd": "addRep",
+                      "faction": "concord",
+                      "value": 5
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Good. Practical people get along.",
+                      "speaker": "Concord representative"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"I'll judge that for myself.\"",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "Hm. Fair enough, I suppose.",
+                      "speaker": "Concord representative"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "talked-concord",
+              "value": true
+            },
+            {
+              "cmd": "if",
+              "cond": {
+                "all": [
+                  {
+                    "switch": "talked-concord"
+                  },
+                  {
+                    "switch": "talked-choir"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "switch": "ch2-met-factions",
+                    "is": false
+                  },
+                  "then": [
+                    {
+                      "cmd": "setSwitch",
+                      "key": "ch2-met-factions",
+                      "value": true
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Across the square, a young woman in Keeper's colours has been watching you talk to both of them."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choir-rep",
+          "name": "Choir representative",
+          "x": 20,
+          "y": 3,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The Verdant Choir speaks for the Confluences the Concord would rather forget.",
+              "speaker": "Choir representative"
+            },
+            {
+              "cmd": "say",
+              "text": "You've felt the tremors down below. You know something is wrong. Will you say so when you see it?",
+              "speaker": "Choir representative"
+            },
+            {
+              "cmd": "choice",
+              "text": "How do you answer?",
+              "options": [
+                {
+                  "label": "\"If it's true, I'll say it.\"",
+                  "then": [
+                    {
+                      "cmd": "addRep",
+                      "faction": "choir",
+                      "value": 5
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "That's all we ask.",
+                      "speaker": "Choir representative"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"I don't take sides.\"",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "Not yet, maybe.",
+                      "speaker": "Choir representative"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "talked-choir",
+              "value": true
+            },
+            {
+              "cmd": "if",
+              "cond": {
+                "all": [
+                  {
+                    "switch": "talked-concord"
+                  },
+                  {
+                    "switch": "talked-choir"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "switch": "ch2-met-factions",
+                    "is": false
+                  },
+                  "then": [
+                    {
+                      "cmd": "setSwitch",
+                      "key": "ch2-met-factions",
+                      "value": true
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Across the square, a young woman in Keeper's colours has been watching you talk to both of them."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nessa",
+          "name": "Nessa Thorne",
+          "x": 14,
+          "y": 10,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "ch2-met-nessa",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "So the Pilgrim title went to someone from the Underlevels. My mother kept a Confluence for thirty years.",
+                  "speaker": "Nessa Thorne"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Show me you can actually battle, and maybe I'll stop thinking it's a joke.",
+                  "speaker": "Nessa Thorne"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "nessa-ch2",
+                  "winSwitch": "ch2-met-nessa"
+                },
+                {
+                  "cmd": "say",
+                  "text": "...Fine. You're not hopeless. The Wellspring terminal is east. Don't embarrass the title.",
+                  "speaker": "Nessa Thorne"
+                },
+                {
+                  "cmd": "say",
+                  "text": "(Hearthfall's east road is open.)"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Still here? The terminal is east.",
+                  "speaker": "Nessa Thorne"
+                }
+              ]
+            }
+          ],
+          "visibleIf": {
+            "switch": "ch2-met-factions"
+          }
+        },
+        {
+          "id": "healer",
+          "name": "Hearthfall clinic",
+          "x": 7,
+          "y": 8,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Let me patch your creatures up."
+            },
+            {
+              "cmd": "heal"
+            },
+            {
+              "cmd": "say",
+              "text": "They're ready to go."
+            }
+          ]
+        },
+        {
+          "id": "quartermaster",
+          "name": "Pilgrim quartermaster",
+          "x": 25,
+          "y": 8,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "got-pilgrim-kit",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Iolanthe sent word ahead. Every Pilgrim gets a kit.",
+                  "speaker": "Quartermaster"
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "capture-orb",
+                  "qty": 5
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "keen-orb",
+                  "qty": 2
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "potion",
+                  "qty": 3
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "got-pilgrim-kit",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Mind you use it well.",
+                  "speaker": "Quartermaster"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "messenger",
+          "name": "Hearthfall messenger",
+          "x": 9,
+          "y": 14,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-done"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Routes are straight now. I owe you one.",
+                  "speaker": "Messenger"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "all": [
+                      {
+                        "switch": "sq-msg-depot"
+                      },
+                      {
+                        "switch": "sq-msg-stall"
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "So the depot wants its crates first and the stall wants its letters first, and they're both on my one round.",
+                      "speaker": "Messenger"
+                    },
+                    {
+                      "cmd": "choice",
+                      "text": "What do you suggest?",
+                      "options": [
+                        {
+                          "label": "Depot first, it feeds the lifts",
+                          "then": [
+                            {
+                              "cmd": "addRep",
+                              "faction": "concord",
+                              "value": 3
+                            },
+                            {
+                              "cmd": "say",
+                              "text": "Depot first it is. The stall won't love it.",
+                              "speaker": "Messenger"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Stall first, the letters are urgent",
+                          "then": [
+                            {
+                              "cmd": "addRep",
+                              "faction": "choir",
+                              "value": 3
+                            },
+                            {
+                              "cmd": "say",
+                              "text": "Stall first, then. The depot clerk will grumble.",
+                              "speaker": "Messenger"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Split the round in two",
+                          "then": [
+                            {
+                              "cmd": "say",
+                              "text": "Two trips. More walking, but nobody waits too long. Fair.",
+                              "speaker": "Messenger"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "giveItem",
+                      "item": "super-potion"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-messenger-done",
+                      "value": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "say",
+                      "text": "The Concord depot and the Choir stall both say their delivery comes first. I can't do both at once!",
+                      "speaker": "Messenger"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Could you ask each of them what they actually need?",
+                      "speaker": "Messenger"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-messenger-started",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "depot-clerk",
+          "name": "Concord depot clerk",
+          "x": 6,
+          "y": 14,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-started"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "The crates are lift parts. If they're late, a whole lift section stays shut.",
+                  "speaker": "Depot clerk"
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "sq-msg-depot",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Depot business only, sorry.",
+                  "speaker": "Depot clerk"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stall-keeper",
+          "name": "Choir stall keeper",
+          "x": 22,
+          "y": 14,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-started"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Those letters are families asking about people hurt in the tremors. They shouldn't wait.",
+                  "speaker": "Stall keeper"
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "sq-msg-stall",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Seeds, mostly. And news, if you want it.",
+                  "speaker": "Stall keeper"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wellspring-outer",
+      "name": "Wellspring Outer Terminal",
+      "tiles": [
+        "##############################",
+        "#,,,,,,,,,#........#,,,,,,VV,#",
+        "#,,,,,,,,,#........#,,,,,,..,#",
+        "#,,,,,,,,,#...TT...#,,,,,,,,,#",
+        "#,,,,,,,,,#........#,,,,,,,,,#",
+        "#,,,,,,,,,####....##,,,,,,,,,#",
+        "#,,,,,,,,,,,,,....,,,,,,,,,,,#",
+        "#,,,,,,,,,,,,,....,,,,,,,,,,,#",
+        "#,,,,,,,,,,,,,....,,,,,,,,,,,#",
+        "#,,,,,,,,,,,,,....,,,,,,,,,,,#",
+        "#............................#",
+        "#EE..........................#",
+        "##############################"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#2f2a33"
+        },
+        ".": {
+          "color": "#6f6a72"
+        },
+        ",": {
+          "grass": true,
+          "color": "#4a4552"
+        },
+        "T": {
+          "solid": true,
+          "color": "#a08a50"
+        },
+        "V": {
+          "color": "#5f8a4f"
+        },
+        "E": {
+          "color": "#b39a7c"
+        }
+      },
+      "warps": [
+        {
+          "x": 1,
+          "y": 11,
+          "w": 2,
+          "toMap": "hearthfall",
+          "toX": 25,
+          "toY": 15
+        },
+        {
+          "x": 26,
+          "y": 1,
+          "w": 2,
+          "toMap": "verdant-hollow",
+          "toX": 3,
+          "toY": 17,
+          "requires": {
+            "switch": "ch2-reached-terminal"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "id": "checkpoint",
+          "x": 14,
+          "y": 6,
+          "w": 4,
+          "on": "enter",
+          "requires": {
+            "switch": "beat-drillers",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Two Concord drillers block the corridor. \"Terminal's restricted. Pilgrim papers don't stop a creature battle, though.\""
+            },
+            {
+              "cmd": "battle",
+              "trainer": "concord-driller-1"
+            },
+            {
+              "cmd": "battle",
+              "trainer": "concord-driller-2"
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "beat-drillers",
+              "value": true
+            },
+            {
+              "cmd": "say",
+              "text": "\"Go on through. Don't touch anything.\""
+            }
+          ]
+        },
+        {
+          "id": "terminal",
+          "x": 11,
+          "y": 1,
+          "w": 8,
+          "h": 4,
+          "on": "enter",
+          "once": true,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The outer terminal of the Wellspring. Lift cables vanish down into the dark, older than anything in Hearthfall."
+            },
+            {
+              "cmd": "say",
+              "text": "Every route between the Confluences passes through here. Somewhere far below is the Root Heart."
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "ch2-reached-terminal",
+              "value": true
+            },
+            {
+              "cmd": "setChapter",
+              "chapter": 3
+            },
+            {
+              "cmd": "say",
+              "text": "Chapter 3: The Hollow Bloom. The northeast tunnel leads to Verdant Hollow."
+            }
+          ]
+        },
+        {
+          "id": "verdant-closed",
+          "x": 26,
+          "y": 2,
+          "w": 2,
+          "on": "enter",
+          "requires": {
+            "switch": "ch2-reached-terminal",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A tunnel heavy with the smell of moss. You should check in at the terminal first."
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "driller-1",
+          "name": "Concord driller",
+          "x": 15,
+          "y": 7,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Keep moving, Pilgrim.",
+              "speaker": "Driller"
+            }
+          ],
+          "visibleIf": {
+            "switch": "beat-drillers",
+            "is": false
+          }
+        },
+        {
+          "id": "driller-2",
+          "name": "Concord driller",
+          "x": 16,
+          "y": 8,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Nothing to see.",
+              "speaker": "Driller"
+            }
+          ],
+          "visibleIf": {
+            "switch": "beat-drillers",
+            "is": false
+          }
+        },
+        {
+          "id": "terminal-clerk",
+          "name": "Terminal clerk",
+          "x": 12,
+          "y": 4,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Pilgrim clearance. Fine. The lower terminals are sealed, by the way. Concord orders.",
+              "speaker": "Terminal clerk"
+            }
+          ]
+        }
+      ],
+      "encounters": {
+        "rate": 0.12,
+        "table": [
+          {
+            "speciesId": "50",
+            "minLevel": 7,
+            "maxLevel": 9,
+            "weight": 25
+          },
+          {
+            "speciesId": "19",
+            "minLevel": 7,
+            "maxLevel": 9,
+            "weight": 15
+          },
+          {
+            "speciesId": "74",
+            "minLevel": 7,
+            "maxLevel": 10,
+            "weight": 20
+          },
+          {
+            "speciesId": "529",
+            "minLevel": 8,
+            "maxLevel": 10,
+            "weight": 20
+          },
+          {
+            "speciesId": "66",
+            "minLevel": 8,
+            "maxLevel": 10,
+            "weight": 10
+          },
+          {
+            "speciesId": "27",
+            "minLevel": 8,
+            "maxLevel": 10,
+            "weight": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "verdant-hollow",
+      "name": "Verdant Hollow",
+      "tiles": [
+        "####################GG##########",
+        "#,TT,,,,,,,,,,,##........#,,,,,#",
+        "#,TT,,,,,,,,,,,##........#,,,,,#",
+        "#,,,,,,,,,,,,,,##vvvv.vvv#,,,TT#",
+        "#,,,,,TT,,,,,,,##........#,,,TT#",
+        "#,,,,,TT,,,,,,,##........#,,,,,#",
+        "#,,,,,,,,,,,,,,##........#,,,,,#",
+        "#,,,,,,,,,,,,,,##v.vvvvvv#,,,,,#",
+        "#,,,,,,,,,,,,,,##........#TT,,,#",
+        "#,,,,,,,,,TT,,,##........#,,,,,#",
+        "#,,,,,,,,,TT,,,##........#,,,,,#",
+        "#,,,,,,,,,,,,,,##vvvvvv.v#,,,,,#",
+        "#,,,,,,,,,,,,,,##........#,,,,,#",
+        "#,W,,,,,,,,,,,,##........#.....#",
+        "#,,,,,,,,,,,,,,#####..###......#",
+        "#..............#...............#",
+        "#.........................######",
+        "#..............#..........######",
+        "#..............#..........######",
+        "################################"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#24331f"
+        },
+        ".": {
+          "color": "#6f8f4f"
+        },
+        ",": {
+          "grass": true,
+          "color": "#3f6a32"
+        },
+        "T": {
+          "solid": true,
+          "color": "#c9b46a"
+        },
+        "v": {
+          "solid": true,
+          "color": "#2f5a2a"
+        },
+        "G": {
+          "color": "#a7c77f"
+        },
+        "W": {
+          "solid": true,
+          "color": "#8a8a8a"
+        }
+      },
+      "fastTravelNode": {
+        "id": "waystone-verdant-hollow",
+        "x": 2,
+        "y": 13,
+        "requiresInteract": true
+      },
+      "puzzles": {
+        "vines-1": {
+          "initial": "closed"
+        },
+        "vines-2": {
+          "initial": "closed"
+        },
+        "vines-3": {
+          "initial": "closed"
+        }
+      },
+      "warps": [
+        {
+          "x": 1,
+          "y": 18,
+          "w": 2,
+          "toMap": "wellspring-outer",
+          "toX": 26,
+          "toY": 2
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "w": 2,
+          "toMap": "verdant-confluence",
+          "toX": 9,
+          "toY": 11
+        }
+      ],
+      "triggers": [
+        {
+          "id": "arrival",
+          "x": 1,
+          "y": 15,
+          "w": 6,
+          "h": 4,
+          "on": "enter",
+          "once": true,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Verdant Hollow. Moss swallows your footsteps, and giant fungi glow along the walls."
+            },
+            {
+              "cmd": "say",
+              "text": "Some of the stalks lean at odd angles, as if the ground shifted under them not long ago."
+            }
+          ]
+        },
+        {
+          "id": "maze-rush",
+          "x": 17,
+          "y": 1,
+          "w": 8,
+          "h": 13,
+          "on": "run",
+          "requires": {
+            "switch": "ch3-trial-done",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "You rush in and the blooms snap shut. The vines twist closed with a creak."
+            },
+            {
+              "cmd": "puzzle",
+              "key": "vines-1",
+              "state": "closed"
+            },
+            {
+              "cmd": "puzzle",
+              "key": "vines-2",
+              "state": "closed"
+            },
+            {
+              "cmd": "puzzle",
+              "key": "vines-3",
+              "state": "closed"
+            },
+            {
+              "cmd": "warp",
+              "map": "verdant-hollow",
+              "x": 20,
+              "y": 15
+            },
+            {
+              "cmd": "say",
+              "text": "(The trial asks for patience. Walk, don't run.)"
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "vine-gate-1",
+          "name": "Vine gate",
+          "x": 23,
+          "y": 11,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A wall of vines, woven tight. A bloom nearby seems to be watching you."
+            }
+          ],
+          "visibleIf": {
+            "puzzle": "vines-1",
+            "state": "closed"
+          }
+        },
+        {
+          "id": "vine-gate-2",
+          "name": "Vine gate",
+          "x": 18,
+          "y": 7,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A wall of vines, woven tight. A bloom nearby seems to be watching you."
+            }
+          ],
+          "visibleIf": {
+            "puzzle": "vines-2",
+            "state": "closed"
+          }
+        },
+        {
+          "id": "vine-gate-3",
+          "name": "Vine gate",
+          "x": 21,
+          "y": 3,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A wall of vines, woven tight. A bloom nearby seems to be watching you."
+            }
+          ],
+          "visibleIf": {
+            "puzzle": "vines-3",
+            "state": "closed"
+          }
+        },
+        {
+          "id": "bloom-1",
+          "name": "Light-sensitive bloom",
+          "x": 18,
+          "y": 12,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "puzzle": "vines-1",
+                "state": "closed"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "You crouch and wait. Slowly, the bloom's petals open toward you."
+                },
+                {
+                  "cmd": "puzzle",
+                  "key": "vines-1",
+                  "state": "open"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Somewhere nearby, vines rustle and draw apart."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "The bloom sways gently."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bloom-2",
+          "name": "Light-sensitive bloom",
+          "x": 23,
+          "y": 9,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "puzzle": "vines-2",
+                "state": "closed"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "You crouch and wait. Slowly, the bloom's petals open toward you."
+                },
+                {
+                  "cmd": "puzzle",
+                  "key": "vines-2",
+                  "state": "open"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Somewhere nearby, vines rustle and draw apart."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "The bloom sways gently."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bloom-3",
+          "name": "Light-sensitive bloom",
+          "x": 23,
+          "y": 5,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "puzzle": "vines-3",
+                "state": "closed"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "You crouch and wait. Slowly, the bloom's petals open toward you."
+                },
+                {
+                  "cmd": "puzzle",
+                  "key": "vines-3",
+                  "state": "open"
+                },
+                {
+                  "cmd": "say",
+                  "text": "Somewhere nearby, vines rustle and draw apart."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "The bloom sways gently."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "maze-acolyte",
+          "name": "Hollow acolyte",
+          "x": 19,
+          "y": 15,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The path to the Confluence runs through the blooms. Force your way and they close up. Be patient with them.",
+              "speaker": "Acolyte"
+            }
+          ]
+        },
+        {
+          "id": "worried-acolyte",
+          "name": "Worried acolyte",
+          "x": 13,
+          "y": 16,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-bloom-done"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "It's thriving. Thank you for being gentle with it.",
+                  "speaker": "Acolyte"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "switch": "sq-bloom-found"
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "You found it! And it came to you? It never trusts anyone that fast.",
+                      "speaker": "Acolyte"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "It's chosen you, I think. Please look after it.",
+                      "speaker": "Acolyte"
+                    },
+                    {
+                      "cmd": "giveCreature",
+                      "speciesId": "755",
+                      "level": 12
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-bloom-done",
+                      "value": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "say",
+                      "text": "One of our light-sensitive creatures fled during the tremors. It can't bear bright light or loud steps.",
+                      "speaker": "Acolyte"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "It likes dark corners. The east grove, maybe? Please, approach it slowly if you find it.",
+                      "speaker": "Acolyte"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-bloom-started",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lost-bloom",
+          "name": "Glowing creature",
+          "x": 29,
+          "y": 10,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A small, softly glowing creature trembles in the shadows. You kneel and wait until it stops shaking."
+            },
+            {
+              "cmd": "say",
+              "text": "It edges closer and lets you carry it back."
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "sq-bloom-found",
+              "value": true
+            }
+          ],
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "sq-bloom-started"
+              },
+              {
+                "switch": "sq-bloom-found",
+                "is": false
+              }
+            ]
+          }
+        }
+      ],
+      "encounters": {
+        "rate": 0.12,
+        "table": [
+          {
+            "speciesId": "46",
+            "minLevel": 11,
+            "maxLevel": 13,
+            "weight": 25
+          },
+          {
+            "speciesId": "43",
+            "minLevel": 11,
+            "maxLevel": 13,
+            "weight": 20
+          },
+          {
+            "speciesId": "285",
+            "minLevel": 11,
+            "maxLevel": 14,
+            "weight": 15
+          },
+          {
+            "speciesId": "590",
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 15
+          },
+          {
+            "speciesId": "540",
+            "minLevel": 11,
+            "maxLevel": 13,
+            "weight": 15
+          },
+          {
+            "speciesId": "755",
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "verdant-confluence",
+      "name": "Verdant Hollow Confluence",
+      "tiles": [
+        "####################",
+        "#TT..............TT#",
+        "#TT..............TT#",
+        "#..................#",
+        "#...mmm......mmm...#",
+        "#..................#",
+        "#..................#",
+        "#......mmmmmm......#",
+        "#..................#",
+        "#..................#",
+        "#T................T#",
+        "#T................T#",
+        "#........EE........#",
+        "####################"
+      ],
+      "legend": {
+        "#": {
+          "solid": true,
+          "color": "#24331f"
+        },
+        ".": {
+          "color": "#7f9f5f"
+        },
+        "T": {
+          "solid": true,
+          "color": "#c9b46a"
+        },
+        "m": {
+          "color": "#5f8a45"
+        },
+        "E": {
+          "color": "#a7c77f"
+        }
+      },
+      "battleTerrain": "confluence-verdant-hollow",
+      "warps": [
+        {
+          "x": 9,
+          "y": 12,
+          "w": 2,
+          "toMap": "verdant-hollow",
+          "toX": 20,
+          "toY": 1
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trial-passed",
+          "x": 1,
+          "y": 9,
+          "w": 18,
+          "h": 1,
+          "on": "enter",
+          "once": true,
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "ch3-trial-done",
+              "value": true
+            },
+            {
+              "cmd": "say",
+              "text": "You made it through the blooms. The hall's air is thick and warm, and the moss underfoot hums faintly."
+            },
+            {
+              "cmd": "say",
+              "text": "(Battles in this hall take place on the Overgrown Hollow field.)"
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "acolyte-1",
+          "name": "Gardener acolyte",
+          "x": 5,
+          "y": 7,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-acolyte-1",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "The Keeper tends; we prune. Let's see how you grow.",
+                  "speaker": "Acolyte"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "verdant-acolyte-1",
+                  "winSwitch": "beat-acolyte-1"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Patient and strong. The Keeper will like you.",
+                  "speaker": "Acolyte"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "acolyte-2",
+          "name": "Gardener acolyte",
+          "x": 14,
+          "y": 7,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-acolyte-2",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Every tremor tears more roots. I fight so I don't have to think about it.",
+                  "speaker": "Acolyte"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "verdant-acolyte-2",
+                  "winSwitch": "beat-acolyte-2"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "text": "Go on. The Keeper's waiting.",
+                  "speaker": "Acolyte"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keeper",
+          "name": "Keeper of Verdant Hollow",
+          "x": 9,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "mark-verdant-hollow"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "text": "Carry the mark carefully, Pilgrim. And tell them above what the tremors are doing to us.",
+                  "speaker": "Keeper of Verdant Hollow"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "all": [
+                      {
+                        "switch": "beat-acolyte-1"
+                      },
+                      {
+                        "switch": "beat-acolyte-2"
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "text": "You came through the blooms without forcing them. Most visitors don't.",
+                      "speaker": "Keeper of Verdant Hollow"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Every tremor from below shakes roots loose that took a century to grow. Remember that while we battle.",
+                      "speaker": "Keeper of Verdant Hollow"
+                    },
+                    {
+                      "cmd": "battle",
+                      "trainer": "verdant-keeper",
+                      "winSwitch": "beat-verdant-keeper"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Then the mark is yours. Not as a trophy. As a promise to look closely.",
+                      "speaker": "Keeper of Verdant Hollow"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "mark-verdant-hollow",
+                      "value": true
+                    },
+                    {
+                      "cmd": "setChapter",
+                      "chapter": 4
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "You earned the Verdant Hollow mark!"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Chapter 4: Currents Beneath. (This is the end of the current build.)"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "say",
+                      "text": "My acolytes will test you first. Patience in battle, too.",
+                      "speaker": "Keeper of Verdant Hollow"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hall-healer",
+          "name": "Gardener",
+          "x": 3,
+          "y": 6,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Rest a moment."
+            },
+            {
+              "cmd": "heal"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Chapter 1: Ashes and Undercaves",
+      "levelCap": 10,
+      "location": "The Underlevels",
+      "sideQuest": "Track down a neighbour's heirloom lost when their floor partly collapsed in a tremor.",
+      "milestones": [
+        {
+          "id": "meet-iolanthe",
+          "description": "Old Keeper Iolanthe names you a Pilgrim",
+          "switch": "ch1-named-pilgrim"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Chapter 2: Hearthfall Awakening",
+      "levelCap": 12,
+      "location": "Hearthfall",
+      "sideQuest": "Help a Hearthfall messenger untangle conflicting delivery routes between a Concord depot and a Choir sympathiser's stall.",
+      "unlockSwitch": "ch1-named-pilgrim",
+      "milestones": [
+        {
+          "id": "meet-factions",
+          "description": "Meet the Concord and Choir representatives",
+          "switch": "ch2-met-factions"
+        },
+        {
+          "id": "meet-nessa",
+          "description": "Meet Nessa Thorne",
+          "switch": "ch2-met-nessa"
+        },
+        {
+          "id": "reach-wellspring",
+          "description": "Reach the Wellspring outer terminal",
+          "switch": "ch2-reached-terminal"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Chapter 3: The Hollow Bloom",
+      "levelCap": 16,
+      "location": "Confluence I: Verdant Hollow",
+      "confluenceField": "confluence-verdant-hollow",
+      "sideQuest": "Find the light-sensitive Grass-type an acolyte lost track of during the tremors.",
+      "unlockSwitch": "ch2-reached-terminal",
+      "milestones": [
+        {
+          "id": "verdant-trial",
+          "description": "Pass the vine-maze trial",
+          "switch": "ch3-trial-done"
+        },
+        {
+          "id": "verdant-mark",
+          "description": "Earn the Verdant Hollow mark",
+          "switch": "mark-verdant-hollow"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Chapter 4: Currents Beneath",
+      "levelCap": 22,
+      "location": "Confluence VII: Luminae Grotto",
+      "confluenceField": "confluence-luminae-grotto",
+      "sideQuest": "Recalibrate three sunken beacon-lights for a local fishing crew.",
+      "unlockSwitch": "mark-verdant-hollow",
+      "milestones": [
+        {
+          "id": "luminae-mark",
+          "description": "Earn the Luminae Grotto mark",
+          "switch": "mark-luminae-grotto"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Chapter 5: Cinderforge Oaths",
+      "levelCap": 28,
+      "location": "Confluence III: Emberwrought Forge",
+      "confluenceField": "confluence-emberwrought-forge",
+      "sideQuest": "Collect ore samples for an overworked forge-apprentice documenting unsafe conditions.",
+      "unlockSwitch": "mark-luminae-grotto",
+      "milestones": [
+        {
+          "id": "forge-mark",
+          "description": "Earn the Emberwrought Forge mark",
+          "switch": "mark-emberwrought-forge"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Chapter 6: Dust and Discipline",
+      "levelCap": 34,
+      "location": "Confluence II: Gauntlet Hollow",
+      "confluenceField": "confluence-gauntlet-hollow",
+      "sideQuest": "Spar with retired Bastion-trained fighters, unlocking a flashback into Corwin's home life.",
+      "unlockSwitch": "mark-emberwrought-forge",
+      "milestones": [
+        {
+          "id": "corwin-1",
+          "description": "Battle Corwin Dahl",
+          "switch": "ch6-beat-corwin"
+        },
+        {
+          "id": "gauntlet-mark",
+          "description": "Earn the Gauntlet Hollow mark",
+          "switch": "mark-gauntlet-hollow"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Chapter 7: The Weight of Ash",
+      "levelCap": 36,
+      "location": "A settlement between Confluences",
+      "sideQuest": "Assist with evacuee registration and reunite separated families.",
+      "unlockSwitch": "mark-gauntlet-hollow",
+      "milestones": [
+        {
+          "id": "evacuation",
+          "description": "Help with the evacuation after the Hollowing event",
+          "switch": "ch7-evacuation-done"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Chapter 8: Frostbound Vigil",
+      "levelCap": 42,
+      "location": "Confluence XI: Rime Cathedral",
+      "confluenceField": "confluence-rime-cathedral",
+      "sideQuest": "Retrieve a sealed vault key from a frozen antechamber guarded by territorial Ice-types.",
+      "unlockSwitch": "ch7-evacuation-done",
+      "milestones": [
+        {
+          "id": "rime-mark",
+          "description": "Earn the Rime Cathedral mark",
+          "switch": "mark-rime-cathedral"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Chapter 9: The Sorrow of Kagerou",
+      "levelCap": 48,
+      "location": "Confluence IX: Kagerou Shrine",
+      "confluenceField": "confluence-kagerou-shrine",
+      "sideQuest": "Help properly mark one of the shrine's forgotten households.",
+      "unlockSwitch": "mark-rime-cathedral",
+      "milestones": [
+        {
+          "id": "kagerou-mark",
+          "description": "Earn the Kagerou Shrine mark",
+          "switch": "mark-kagerou-shrine"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Chapter 10: What the Deep Forgets",
+      "levelCap": 54,
+      "location": "Confluence VIII: Ashfen Mire",
+      "confluenceField": "confluence-ashfen-mire",
+      "sideQuest": "Gather contaminated water samples for a whistleblowing Concord worker.",
+      "unlockSwitch": "mark-kagerou-shrine",
+      "milestones": [
+        {
+          "id": "nessa-choice",
+          "description": "Answer Nessa Thorne's challenge to pick a side",
+          "switch": "ch10-nessa-choice"
+        },
+        {
+          "id": "ashfen-mark",
+          "description": "Earn the Ashfen Mire mark",
+          "switch": "mark-ashfen-mire"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Chapter 11: Cogs of the First Pilgrims",
+      "levelCap": 60,
+      "location": "Confluence VI: Ironclad Reliquary",
+      "confluenceField": "confluence-ironclad-reliquary",
+      "sideQuest": "Decode an optional inscription puzzle tucked away from the main trial.",
+      "unlockSwitch": "mark-ashfen-mire",
+      "milestones": [
+        {
+          "id": "ironclad-mark",
+          "description": "Earn the Ironclad Reliquary mark",
+          "switch": "mark-ironclad-reliquary"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Chapter 12: Starwell Observatory",
+      "levelCap": 65,
+      "location": "Confluence IV: Starwell Observatory",
+      "confluenceField": "confluence-starwell-observatory",
+      "unlockSwitch": "mark-ironclad-reliquary",
+      "milestones": [
+        {
+          "id": "starwell-mark",
+          "description": "Earn the Starwell Observatory mark",
+          "switch": "mark-starwell-observatory"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Chapter 13: Skybridge Aerie",
+      "levelCap": 70,
+      "location": "Confluence V: Skybridge Aerie",
+      "confluenceField": "confluence-skybridge-aerie",
+      "unlockSwitch": "mark-starwell-observatory",
+      "milestones": [
+        {
+          "id": "skybridge-mark",
+          "description": "Earn the Skybridge Aerie mark",
+          "switch": "mark-skybridge-aerie"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Chapter 14: Wasteland Bastion",
+      "levelCap": 75,
+      "location": "Confluence XII: Wasteland Bastion",
+      "confluenceField": "confluence-wasteland-bastion",
+      "unlockSwitch": "mark-skybridge-aerie",
+      "milestones": [
+        {
+          "id": "corwin-2",
+          "description": "Confront Corwin Dahl",
+          "switch": "ch14-beat-corwin"
+        },
+        {
+          "id": "bastion-mark",
+          "description": "Earn the Wasteland Bastion mark",
+          "switch": "mark-wasteland-bastion"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Chapter 15: Rootwyrm Sanctum",
+      "levelCap": 80,
+      "location": "Confluence X: Rootwyrm Sanctum",
+      "confluenceField": "confluence-rootwyrm-sanctum",
+      "unlockSwitch": "mark-wasteland-bastion",
+      "milestones": [
+        {
+          "id": "calm-yggrath",
+          "description": "Calm Yggrath with Old Keeper Iolanthe",
+          "switch": "ch15-calmed-yggrath"
+        },
+        {
+          "id": "rootwyrm-mark",
+          "description": "Earn the Rootwyrm Sanctum mark",
+          "switch": "mark-rootwyrm-sanctum"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Chapter 16: The Circle of Wardens",
+      "levelCap": null,
+      "location": "Wellspring upper terminal",
+      "unlockSwitch": "mark-rootwyrm-sanctum",
+      "milestones": [
+        {
+          "id": "wardens",
+          "description": "Defeat the Circle of Wardens",
+          "switch": "ch16-beat-wardens"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Epilogue",
+      "levelCap": null,
+      "location": "Ashveil",
+      "unlockSwitch": "ch16-beat-wardens",
+      "milestones": []
+    }
+  ],
+  "factions": [
+    {
+      "id": "concord",
+      "name": "Drillwrights Concord",
+      "leader": "Ferrow Castellane",
+      "min": -100,
+      "max": 100,
+      "tiers": [
+        {
+          "id": "hostile",
+          "name": "Hostile",
+          "min": -100
+        },
+        {
+          "id": "distrusted",
+          "name": "Distrusted",
+          "min": -50
+        },
+        {
+          "id": "neutral",
+          "name": "Neutral",
+          "min": -15
+        },
+        {
+          "id": "trusted",
+          "name": "Trusted",
+          "min": 15
+        },
+        {
+          "id": "allied",
+          "name": "Allied",
+          "min": 50
+        }
+      ],
+      "opposes": {
+        "faction": "choir",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "choir",
+      "name": "Verdant Choir",
+      "leader": "Sable Wren",
+      "min": -100,
+      "max": 100,
+      "tiers": [
+        {
+          "id": "hostile",
+          "name": "Hostile",
+          "min": -100
+        },
+        {
+          "id": "distrusted",
+          "name": "Distrusted",
+          "min": -50
+        },
+        {
+          "id": "neutral",
+          "name": "Neutral",
+          "min": -15
+        },
+        {
+          "id": "trusted",
+          "name": "Trusted",
+          "min": 15
+        },
+        {
+          "id": "allied",
+          "name": "Allied",
+          "min": 50
+        }
+      ],
+      "opposes": {
+        "faction": "concord",
+        "ratio": 0.5
+      }
+    }
+  ],
+  "waystones": {
+    "lineSpecies": [
+      "50",
+      "51"
+    ],
+    "nodes": [
+      {
+        "id": "waystone-wellspring-upper",
+        "name": "Wellspring Upper Terminal",
+        "location": "Wellspring upper terminal"
+      },
+      {
+        "id": "waystone-verdant-hollow",
+        "name": "Verdant Hollow",
+        "location": "Entrance of Verdant Hollow"
+      },
+      {
+        "id": "waystone-gauntlet-hollow",
+        "name": "Gauntlet Hollow",
+        "location": "Entrance of Gauntlet Hollow"
+      },
+      {
+        "id": "waystone-emberwrought-forge",
+        "name": "Emberwrought Forge",
+        "location": "Entrance of Emberwrought Forge"
+      },
+      {
+        "id": "waystone-starwell-observatory",
+        "name": "Starwell Observatory",
+        "location": "Entrance of Starwell Observatory"
+      },
+      {
+        "id": "waystone-skybridge-aerie",
+        "name": "Skybridge Aerie",
+        "location": "Entrance of Skybridge Aerie"
+      },
+      {
+        "id": "waystone-ironclad-reliquary",
+        "name": "Ironclad Reliquary",
+        "location": "Entrance of Ironclad Reliquary"
+      },
+      {
+        "id": "waystone-luminae-grotto",
+        "name": "Luminae Grotto",
+        "location": "Entrance of Luminae Grotto"
+      },
+      {
+        "id": "waystone-ashfen-mire",
+        "name": "Ashfen Mire",
+        "location": "Entrance of Ashfen Mire"
+      },
+      {
+        "id": "waystone-kagerou-shrine",
+        "name": "Kagerou Shrine",
+        "location": "Entrance of Kagerou Shrine"
+      },
+      {
+        "id": "waystone-rootwyrm-sanctum",
+        "name": "Rootwyrm Sanctum",
+        "location": "Entrance of Rootwyrm Sanctum"
+      },
+      {
+        "id": "waystone-rime-cathedral",
+        "name": "Rime Cathedral",
+        "location": "Entrance of Rime Cathedral"
+      },
+      {
+        "id": "waystone-wasteland-bastion",
+        "name": "Wasteland Bastion",
+        "location": "Entrance of Wasteland Bastion",
+        "blockedIf": {
+          "switch": "bastion-tunnel-collapsed"
+        },
+        "blockedText": "Concord blasting has collapsed the burrow behind this waystone."
+      }
+    ]
+  }
+}

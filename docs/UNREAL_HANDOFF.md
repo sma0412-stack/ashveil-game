@@ -1,0 +1,172 @@
+# Ashveil handoff guide
+
+This is for the developer taking the project over in Unreal. It covers getting the project, the first
+build, how the code is split, how to use it from Blueprints, how Blender fits in, and what is left.
+`CLAUDE.md` in the repository root is the short version for an AI assistant.
+
+## 1. Getting the project
+
+The repository is on GitHub (`sma0412-stack/ashveil-game`). The owner adds you as a collaborator
+(repository Settings, Collaborators, Add people); you accept the email invite.
+
+On Windows:
+
+1. Install Git for Windows and Git LFS (Git for Windows usually includes LFS). Then run once:
+   ```bash
+   git lfs install
+   ```
+2. Clone, either with GitHub Desktop (File, Clone repository) or:
+   ```bash
+   git clone https://github.com/sma0412-stack/ashveil-game.git
+   ```
+3. If the work is still on the branch `claude/boss-shields-torque-forms` rather than `main`, switch to it:
+   ```bash
+   git checkout claude/boss-shields-torque-forms
+   ```
+4. Install Node.js 22 (LTS) if you want the browser prototype, the tests and the sync script. Then
+   `npm install` in the repository folder.
+
+A ZIP download from GitHub also works, but you lose the history and can't push back, so prefer a clone.
+
+## 2. First build in Unreal
+
+What you need: Unreal Engine 5.x from the Epic Games Launcher, and Visual Studio 2022 with the
+"Game development with C++" workload (it brings the Windows SDK and the Unreal integration). Rider
+works too.
+
+1. Go to `unreal/Ashveil/`.
+2. If your engine isn't 5.5, right-click `Ashveil.uproject` and choose "Switch Unreal Engine
+   version", pick yours.
+3. Right-click `Ashveil.uproject` and choose "Generate Visual Studio project files".
+4. Open `Ashveil.sln`, set the configuration to "Development Editor", build the `Ashveil` project.
+5. Double-click `Ashveil.uproject` to open the editor. Make an empty level, press Play: you should
+   be an invisible capsule that walks with WASD or the left stick and runs with Shift or gamepad B.
+   The Output Log should not show "Game data failed to load".
+
+### Honest status of the Unreal code
+
+The plain C++ core (`cpp/`, copied into `Plugins/AshveilCore`) is tested: it compiles with gcc and
+clang in C++20 with strict warnings, and reproduces 300 recorded battles, 80 creature rolls and 528
+world-logic cases from the TypeScript engine exactly.
+
+The Unreal-facing code (`Source/Ashveil/*`, the `.Build.cs` and `.Target.cs` files, the `.uplugin`)
+has NOT been compiled by Unreal yet. It was written against the UE 5.x API from memory. Expect a few
+small fixes on the first build. The most likely ones:
+
+| Symptom | Fix |
+| --- | --- |
+| Errors inside `nlohmann/json.hpp` such as C4668 "is not defined as a preprocessor macro" | In `AshveilCore.Build.cs` add `bEnableUndefinedIdentifierWarnings = false;` (on newer engines the setting may be `CppCompileWarningSettings.UndefinedIdentifierWarningLevel = WarningLevel.Off;`) |
+| "declaration hides class member" / shadowing errors in the core | In `AshveilCore.Build.cs` add `ShadowVariableWarningLevel = WarningLevel.Warning;` (or `CppCompileWarningSettings.ShadowVariableWarningLevel`) |
+| Warnings about `int` to `size_t` conversions treated as errors | Same place: lower that warning level, or add casts in `cpp/src` and re-sync |
+| Crash or error creating Input Actions in `AAshveilCharacter`'s constructor | Move the body of `BuildInput()` into `BeginPlay()` and use `NewObject<...>(this)` instead of `CreateDefaultSubobject`. Better long term: make real Input Action assets in the editor |
+| `FString(int32, const TCHAR*)` constructor missing in `AshveilCoreBridge.h` | Use `FString(UTF8_TO_TCHAR(S.c_str()))` instead |
+
+If you fix something in the core, fix it in `cpp/` (not the copy), run `npm run cpp:test`, then
+`npm run unreal:sync`.
+
+## 3. How the code is split
+
+```
+cpp/                         plain C++ rules, no Unreal (source of the copy below)
+unreal/Ashveil/
+  Ashveil.uproject
+  Config/                    default game mode = AAshveilGameMode, Enhanced Input on,
+                             Content/GameData staged as loose files in packaged builds
+  Content/GameData/*.json    copy of data/ that the game reads at runtime
+  Plugins/AshveilCore/       copy of cpp/ built as an Unreal module (no PCH, no unity build)
+  Source/Ashveil/
+    AshveilGameSubsystem     the game's state and rules, reachable from any Blueprint
+    AshveilBattleSession     one battle in progress
+    AshveilCharacter         player pawn with the prototype's movement and camera
+    AshveilTypes             Blueprint structs (creature view, script request, ...)
+```
+
+The idea: Unreal owns everything you see, hear and touch (levels, collision, characters, UI,
+cameras, effects). The core owns what the rules say happens (damage, AI choices, script branches,
+encounters, evolution, saves). Unreal asks the subsystem, shows the result, and reports back.
+
+## 4. Using it from Blueprints
+
+Get it anywhere with Get Game Instance, then Get Subsystem (class AshveilGameSubsystem).
+
+**Talking to an NPC.** On interact: `StartNpcScript(MapId, NpcId)` returns a request. Loop:
+
+- `Say`: show `Text` (and `Speaker`) in your dialogue box, then `ResumeScript(0)`.
+- `Choice`: show `Options`, then `ResumeScript(chosenIndex)`.
+- `Battle` / `BossBattle`: `StartTrainerBattle(TrainerId)` or `StartBossBattle(BossId)`, run the
+  battle (below), then `ResumeScript(Outcome.bWon ? 1 : 0)`. A loss aborts the script.
+- `Warp`: open level `Map`, place the player at `TileToWorld(Tile)`, then `ResumeScript(0)`.
+- Status `Done` or `Aborted`: close the dialogue.
+
+**Trigger zones.** Put a box volume per entry in the map's `"triggers"` list, tagged with its id.
+When the player moves, collect the ids they overlap and call `UpdateTriggers`. If it returns true,
+run `StartTriggerScript` with the returned id. After loading a level call `ArriveInMap`.
+
+**Encounters.** Each tick the player moves, call `AddWalkDistance(MapId, distanceInTiles, onGrass)`.
+It returns true with a battle session when an encounter starts.
+
+**A battle.** Loop: show `GetNewLog()` lines one by one. If `IsOver()`, call `FinishBattle` and
+handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`) and `Evolutions`. If
+`GetPendingReplacements()` isn't empty, let the player pick from `GetBench()` and
+`ReplaceFainted`. Otherwise for each player slot pick `ChooseMove` / `ChooseSwitch` / `ChooseItem`
+/ `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside `CommitTurn`.
+
+**Saves.** Call `SetPlayerPosition` first, then `SaveGame("slot1")`. Files go to
+`Saved/SaveGames/slot1.json` in the same format as the browser prototype, so a browser save can be
+loaded in Unreal.
+
+**Waystones / fast travel.** `UseWaystone(NodeId)` attunes it and returns `Ready` with `Targets`,
+`NoCarrier` (no creature from the waystone line in the party) or `Blocked` with `Text`.
+
+## 5. Building the maps
+
+The prototype's maps live in `data/world.json` (tile grids with NPCs, warps, triggers, encounter
+tables, fast-travel nodes, puzzles). Use them as layout blueprints: `GetMapJson(MapId)` returns one
+map's JSON. 1 tile = 100 units. Data x goes to Unreal +Y, data y goes to Unreal -X (so the camera,
+which looks along +X, shows the map the same way round as the prototype).
+
+Keep NPC, trigger and warp ids identical to the data; the scripts and saved switches refer to them.
+
+## 6. Movement and camera
+
+`AAshveilCharacter` reproduces the prototype: walk 4.5 tiles/s, run 7.5, reaches full speed in
+0.06 s and stops in 0.05 s, analog stick speed, radial dead zone 0.2, faces the direction of travel,
+fixed tilted camera (pitch -38, FOV 30, arm 1400) with lag speed 6 and a 0.25 s look-ahead. All of it
+is editable on the Blueprint child of the character. For the HD-2D look, add a post-process volume
+with depth of field (tilt-shift style blur), bloom, and use sprite characters (Paper2D flipbooks or
+textured planes facing the camera) on 3D sets.
+
+## 7. Blender and other tools
+
+Nothing special is needed: Unreal imports files from Blender like from any other tool.
+
+- **FBX** is the usual route for meshes, skeletal meshes and animations (Blender: File, Export, FBX;
+  in Unreal drag the file into the Content Browser). Model in metres; check scale and facing on
+  the first import and keep those export settings.
+- **glTF/GLB** also imports in Unreal 5.
+- **Send to Unreal**: Epic publishes a Blender add-on that pushes assets straight into an open Unreal
+  editor. I believe it's distributed through Epic's GitHub (EpicGames/BlenderTools), which needs your
+  GitHub account linked to an Epic account. Check the current instructions before relying on it.
+- Keep the `.blend` source files in the repository too (for example `art/`), they go through LFS.
+- Textures from Photoshop, Krita, Aseprite and so on import as PNG/TGA/PSD.
+
+## 8. What's done and what isn't
+
+Done: the battle engine (formulas, fields, bosses with shields, AI tiers, Megas and forms, doubles),
+creatures, evolution, story scripts, factions and reputation, chapters and level caps, waystone fast
+travel, encounters, saves. Chapters 1 to 3 are playable in the browser prototype.
+
+Not done (see `docs/battle-mechanics-audit.md` for the exact list, it is kept up to date):
+many abilities have no effect yet, a large share of status moves do nothing, fixed-damage moves,
+several move-specific behaviours, and only the held items in the data. Unreal: no levels, art, UI,
+audio or battle scene yet.
+
+Open design questions from the project owner are listed in `docs/OPEN_QUESTIONS.md`.
+
+## 9. Keeping the rules in step
+
+Rules exist twice: TypeScript (`src/`, quick to test, runs in a browser) and C++ (`cpp/`, what Unreal
+runs). The conformance tests prove they agree. Recommended while the rules are still changing: change
+TS first with a test, port to C++, `npm run conformance:export`, `npm run cpp:test`,
+`npm run unreal:sync`. If you later decide to drop the TypeScript, delete the conformance tests and
+write C++ unit tests instead; until then, don't change only one side.

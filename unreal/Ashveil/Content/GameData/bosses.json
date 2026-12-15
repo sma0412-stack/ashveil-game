@@ -1,0 +1,23 @@
+{
+  "bosses": [
+    {
+      "id": "distorted-tunnel-creature",
+      "name": "Distorted Rattata",
+      "shields": 1,
+      "capturable": false,
+      "entryText": "A distorted Rattata lurches out of the dark! Its outline won't hold still.",
+      "mon": {
+        "speciesId": "19",
+        "level": 4
+      },
+      "onEntry": {
+        "message": "{name}'s glare is wrong somehow. It looks right through you."
+      },
+      "onBreak": {
+        "*": {
+          "message": "The distortion around {name} flares, then gutters!"
+        }
+      }
+    }
+  ]
+}
