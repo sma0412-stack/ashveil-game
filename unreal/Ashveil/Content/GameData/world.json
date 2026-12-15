@@ -568,6 +568,55 @@
               }
             ]
           }
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 20,
+          "y": 4,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
+            }
+          ]
         }
       ],
       "encounters": {
@@ -1173,6 +1222,55 @@
               ]
             }
           ]
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 16,
+          "y": 13,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
+            }
+          ]
         }
       ]
     },
@@ -1398,6 +1496,55 @@
               "cmd": "say",
               "text": "Pilgrim clearance. Fine. The lower terminals are sealed, by the way. Concord orders.",
               "speaker": "Terminal clerk"
+            }
+          ]
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 17,
+          "y": 2,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
             }
           ]
         }
@@ -1882,6 +2029,55 @@
               }
             ]
           }
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 5,
+          "y": 16,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
+            }
+          ]
         }
       ],
       "encounters": {
@@ -2169,6 +2365,55 @@
             },
             {
               "cmd": "heal"
+            }
+          ]
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 15,
+          "y": 9,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
             }
           ]
         }

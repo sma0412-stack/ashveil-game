@@ -526,7 +526,10 @@ export interface ItemDef {
   category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
   levelUp?: number;
-  heal?: { hp?: number; percent?: number; cureStatus?: boolean };
+  /** `revive`: only works on a fainted creature, bringing it back with `percent` of its max HP. */
+  heal?: { hp?: number; percent?: number; cureStatus?: boolean; revive?: boolean };
+  /** Shop price in money. Selling gives half. Missing or 0: cannot be bought or sold. */
+  price?: number;
   capture?: { rate: number };
   held?: {
     /** Raises the holder's critical-hit stage (Scope Lens, Razor Claw). */
@@ -967,9 +970,16 @@ export interface WaystoneConfig {
   lineSpecies: Id[];
   nodes: WaystoneDef[];
 }
+export interface ShopDef {
+  name: string;
+  /** Stock unlocks tier by tier; a tier without unlockIf is always open. */
+  tiers: { unlockIf?: Condition; items: Id[] }[];
+}
 export interface ProgressionFile {
   /** Party members that sat out a battle still get half its exp (default true). */
   expShare?: boolean;
+  /** Shops by id, opened by the script command { "cmd": "shop", "shop": id }. */
+  shops?: Record<Id, ShopDef>;
   chapters: ChapterDef[];
   factions?: FactionDef[];
   waystones?: WaystoneConfig;
@@ -1000,7 +1010,9 @@ export type ScriptCmd =
   | { cmd: "bossBattle"; boss: Id; winSwitch?: string }
   | { cmd: "if"; cond: Condition; then: ScriptCmd[]; else?: ScriptCmd[] }
   | { cmd: "warp"; map: Id; x: number; y: number }
-  | { cmd: "puzzle"; key: string; state: string };
+  | { cmd: "puzzle"; key: string; state: string }
+  /** Opens a shop from progression.json; the script carries on when it closes. */
+  | { cmd: "shop"; shop: Id };
 
 export type Condition =
   | { switch: string; is?: boolean }
@@ -1023,7 +1035,7 @@ export interface NpcDef {
    * How it is drawn in the overworld. Default "person". "creature" uses spriteId's sprite when it
    * has one; the others are objects that run a script when used.
    */
-  look?: "person" | "creature" | "box" | "sparkle" | "vines" | "flower";
+  look?: "person" | "trader" | "creature" | "box" | "sparkle" | "vines" | "flower";
   /** NPC hidden unless condition passes. */
   visibleIf?: Condition;
   script: ScriptCmd[];

@@ -53,6 +53,46 @@ bool GameState::removeItem(const Id& id, long long qty) {
   return true;
 }
 
+static long long priceOf(const GameData& data, const Id& id) {
+  const json* it = data.items.find(id);
+  return it ? static_cast<long long>(num(get(*it, "price"), 0)) : 0;
+}
+std::vector<Id> GameState::shopStock(const GameData& data, const Id& shopId) const {
+  std::vector<Id> out;
+  const json* shops = get(data.progression, "shops");
+  const json* shop = shops ? get(shops, shopId) : nullptr;
+  const json* tiers = shop ? get(*shop, "tiers") : nullptr;
+  if (!tiers) return out;
+  for (const json& t : *tiers) {
+    if (const json* cond = get(t, "unlockIf")) if (!checkCondition(*cond)) continue;
+    if (const json* items = get(t, "items"))
+      for (const json& i : *items) { Id id = idOf(i); if (!contains(out, id) && priceOf(data, id) > 0) out.push_back(id); }
+  }
+  return out;
+}
+std::string GameState::buy(const GameData& data, const Id& id, long long qty) {
+  long long price = priceOf(data, id);
+  if (price <= 0 || qty <= 0) return "That isn't for sale.";
+  if (d.money < price * qty) return "You don't have enough money.";
+  d.money -= price * qty;
+  addItem(id, qty);
+  return "";
+}
+long long GameState::sellPrice(const GameData& data, const Id& id) {
+  const json* it = data.items.find(id);
+  if (!it || str(get(*it, "category")) == "key") return 0;
+  return static_cast<long long>(jsFloor(num(get(*it, "price"), 0) / 2));
+}
+std::string GameState::sell(const GameData& data, const Id& id, long long qty) {
+  long long each = sellPrice(data, id);
+  if (each <= 0) return "The trader won't buy that.";
+  auto have = d.bag.ptr(id);
+  if (qty <= 0 || !have || *have < qty) return "You don't have that many.";
+  removeItem(id, qty);
+  d.money += each * qty;
+  return "";
+}
+
 int GameState::levelCap(const GameData& data) const {
   if (auto chs = get(data.progression, "chapters"))
     for (auto& c : *chs)
@@ -120,6 +160,8 @@ json GameState::toJson() const {
   j["playTimeSec"] = d.playTimeSec;
   j["rngSeed"] = d.rngSeed;
   if (d.respawn) j["respawn"] = {{"map", d.respawn->map}, {"x", d.respawn->x}, {"y", d.respawn->y}};
+  if (d.playerName) j["playerName"] = *d.playerName;
+  if (d.trainerId) j["trainerId"] = *d.trainerId;
   return j;
 }
 
@@ -147,6 +189,8 @@ GameState GameState::fromJson(const json& j) {
   if (auto r = get(j, "respawn")) d.respawn = Respawn{idOf(r->at("map")), num(get(r, "x"), 0), num(get(r, "y"), 0)};
   d.playTimeSec = num(get(j, "playTimeSec"), 0);
   d.rngSeed = static_cast<long long>(num(get(j, "rngSeed"), 12345));
+  if (auto n = get(j, "playerName")) d.playerName = n->get<std::string>();
+  if (auto t = get(j, "trainerId")) d.trainerId = static_cast<long long>(t->get<double>());
   return s;
 }
 

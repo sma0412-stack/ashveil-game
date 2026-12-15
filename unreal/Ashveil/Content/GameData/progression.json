@@ -465,5 +465,73 @@
       "effect": "healAlly",
       "percent": 0.2
     }
-  ]
+  ],
+  "shops": {
+    "wandering-trader": {
+      "name": "Wandering trader",
+      "tiers": [
+        {
+          "items": [
+            "potion",
+            "capture-orb",
+            "full-heal"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "mark-verdant-hollow"
+          },
+          "items": [
+            "super-potion",
+            "keen-orb",
+            "revive"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "mark-luminae-grotto"
+          },
+          "items": [
+            "hyper-potion",
+            "vein-orb",
+            "fire-stone",
+            "water-stone",
+            "thunder-stone",
+            "leaf-stone",
+            "moon-stone"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "mark-emberwrought-forge"
+          },
+          "items": [
+            "max-potion",
+            "ember-drop",
+            "sun-stone",
+            "ice-stone"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "mark-rime-cathedral"
+          },
+          "items": [
+            "full-restore",
+            "dusk-stone",
+            "dawn-stone",
+            "shiny-stone"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "mark-ironclad-reliquary"
+          },
+          "items": [
+            "max-revive"
+          ]
+        }
+      ]
+    }
+  }
 }

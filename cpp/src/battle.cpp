@@ -1947,6 +1947,14 @@ void Battle::useItem(Side& side, const Id& itemId, int partyIndex) {
   BattleCreature& c = *side.party[partyIndex];
   const json* h = get(item, "heal");
   if (!h) return;
+  if (truthy(get(h, "revive"))) {
+    // only a fainted creature that is not holding a place on the field
+    if (!c.fainted() || std::find(side.active.begin(), side.active.end(), &c) != side.active.end()) { msg("It won't have any effect."); return; }
+    c.setHp(std::max(1.0, jsFloor(c.maxHp() * num(get(h, "percent"), 0.5))));
+    c.setStatus(std::nullopt);
+    msg(c.name() + " was revived!");
+    return;
+  }
   if (c.fainted()) { msg("It won't have any effect."); return; }
   if (truthy(get(h, "hp"))) heal(c, num(get(h, "hp"), 0));
   if (truthy(get(h, "percent"))) heal(c, c.maxHp() * num(get(h, "percent"), 0));

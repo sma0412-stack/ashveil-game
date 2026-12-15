@@ -10,7 +10,8 @@ export type ScriptRequest =
   | { kind: "choice"; text: string; options: string[] }
   | { kind: "battle"; trainerId: Id }
   | { kind: "bossBattle"; bossId: Id }
-  | { kind: "warp"; map: Id; x: number; y: number };
+  | { kind: "warp"; map: Id; x: number; y: number }
+  | { kind: "shop"; shopId: Id };
 
 /**
  * Runs NPC event scripts as a generator so the UI (or a test) can drive it step by step:
@@ -49,6 +50,7 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       }
       case "puzzle": state.setPuzzle(c.key, c.state); break;
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
+      case "shop": yield { kind: "shop", shopId: c.shop }; break;
       case "battle": {
         const won: boolean = yield { kind: "battle", trainerId: c.trainer };
         if (!won) return "aborted";

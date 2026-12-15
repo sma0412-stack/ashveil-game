@@ -166,6 +166,8 @@ json creatureToJson(const Creature& c) {
   if (c.moveTypes) { json o = json::object(); for (auto& [k, v] : *c.moveTypes) o[k] = v; j["moveTypes"] = o; }
   if (c.shiny) j["shiny"] = *c.shiny;
   if (c.sleepTurns) j["sleepTurns"] = *c.sleepTurns;
+  if (c.ot) j["ot"] = {{"name", c.ot->name}, {"id", c.ot->id}};
+  if (c.met) j["met"] = {{"map", c.met->map}, {"level", c.met->level}};
   return j;
 }
 
@@ -190,6 +192,8 @@ Creature creatureFromJson(const json& j) {
   if (auto s = get(j, "shiny")) c.shiny = s->get<bool>();
   if (auto f = get(j, "friendship")) c.friendship = f->get<int>();
   if (auto mt = get(j, "moveTypes")) { OrderedMap<std::string> m; for (auto& [k, v] : mt->items()) m.set(k, v.get<std::string>()); c.moveTypes = m; }
+  if (auto o = get(j, "ot")) c.ot = Creature::Trainer{str(get(o, "name")), static_cast<long long>(num(get(o, "id"), 0))};
+  if (auto m = get(j, "met")) c.met = Creature::Met{idOf(m->at("map")), static_cast<int>(num(get(m, "level"), 1))};
   return c;
 }
 

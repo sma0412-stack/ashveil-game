@@ -31,6 +31,7 @@ json requestToJson(const ScriptRequest& r) {
     case ScriptRequest::Battle: j = {{"kind", "battle"}, {"trainerId", r.trainerId}}; break;
     case ScriptRequest::BossBattle: j = {{"kind", "bossBattle"}, {"bossId", r.bossId}}; break;
     case ScriptRequest::Warp: j = {{"kind", "warp"}, {"map", r.map}, {"x", r.x}, {"y", r.y}}; break;
+    case ScriptRequest::Shop: j = {{"kind", "shop"}, {"shopId", r.shopId}}; break;
   }
   return j;
 }
@@ -117,6 +118,13 @@ int main(int argc, char** argv) {
       else if (o == "addVar") s.addVar(op["key"], op["value"].get<long long>());
       else if (o == "setChapter") { bool r = s.setChapter(d, op["chapter"].get<int>()); if (r != op["result"].get<bool>()) { fail("setChapter result", r, plain(op)); good = false; } }
       else if (o == "removeItem") { bool r = s.removeItem(op["item"].get<std::string>(), op["qty"].get<long long>()); if (r != op["result"].get<bool>()) { fail("removeItem result", r, plain(op)); good = false; } }
+      else if (o == "buy" || o == "sell") {
+        nlohmann::json stock = s.shopStock(d, op["shop"].get<std::string>());
+        if (stock != plain(op["stock"])) { fail("shopStock", stock, plain(op["stock"])); good = false; }
+        std::string r = o == "buy" ? s.buy(d, op["item"].get<std::string>(), op["qty"].get<long long>()) : s.sell(d, op["item"].get<std::string>(), op["qty"].get<long long>());
+        nlohmann::json got = r.empty() ? nlohmann::json(nullptr) : nlohmann::json(r);
+        if (got != plain(op["result"])) { fail(o + " result", got, plain(op["result"])); good = false; }
+      }
     }
     for (const auto& ch : c["checks"])
       if (s.checkCondition(ch["cond"]) != ch["result"].get<bool>()) { fail("check", !ch["result"].get<bool>(), plain(ch)); good = false; }

@@ -308,6 +308,7 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	case ScriptRequest::Battle: R.Kind = EAshveilRequestKind::Battle; break;
 	case ScriptRequest::BossBattle: R.Kind = EAshveilRequestKind::BossBattle; break;
 	case ScriptRequest::Warp: R.Kind = EAshveilRequestKind::Warp; break;
+	case ScriptRequest::Shop: R.Kind = EAshveilRequestKind::Shop; break;
 	}
 	R.Text = ToF(Q.text);
 	R.Speaker = Q.speaker ? ToF(*Q.speaker) : FString();
@@ -315,6 +316,7 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	R.TrainerId = ToF(Q.trainerId);
 	R.BossId = ToF(Q.bossId);
 	R.Map = ToF(Q.map);
+	R.ShopId = ToF(Q.shopId);
 	R.Tile = FVector2D(Q.x, Q.y);
 	return R;
 }

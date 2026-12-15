@@ -31,5 +31,29 @@
       "levelCap": 25,
       "milestones": []
     }
-  ]
+  ],
+  "shops": {
+    "test-shop": {
+      "name": "Test shop",
+      "tiers": [
+        {
+          "items": [
+            "potion",
+            "capture-orb",
+            "bright-charm"
+          ]
+        },
+        {
+          "unlockIf": {
+            "switch": "badge-1"
+          },
+          "items": [
+            "super-potion",
+            "rekindle-ash",
+            "potion"
+          ]
+        }
+      ]
+    }
+  }
 }

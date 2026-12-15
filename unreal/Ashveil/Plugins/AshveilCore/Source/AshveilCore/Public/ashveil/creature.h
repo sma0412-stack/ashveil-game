@@ -31,6 +31,10 @@ struct Creature {
   std::optional<bool> shiny;
   std::optional<OrderedMap<std::string>> moveTypes;  // move id -> type override
   std::optional<int> friendship;      // 0-255; read through friendshipOf()
+  struct Trainer { std::string name; long long id = 0; };
+  struct Met { Id map; int level = 1; };
+  std::optional<Trainer> ot;          // original trainer; missing means the player's own
+  std::optional<Met> met;             // where and at what level it joined (summary screen)
 };
 
 constexpr int BASE_FRIENDSHIP = 70;

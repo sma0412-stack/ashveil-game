@@ -535,6 +535,25 @@ export function drawPerson(c: CanvasRenderingContext2D, x: number, fy: number, d
   if (side) arm(x - 1.5 + sgn * step * 2, 0);
 }
 
+/**
+ * A trader's towering pack: a wooden frame stacked with bundles and a lantern on a pole. Drawn
+ * behind the body (or in front when they face away).
+ */
+export function drawTraderPack(c: CanvasRenderingContext2D, x: number, fy: number, dir: number, t: number) {
+  const top = fy - 44, side = dir === 1 || dir === 2, sgn = dir === 1 ? 1 : -1;
+  const px = side ? x + sgn * 7 : x;
+  c.strokeStyle = "rgba(24,18,26,0.9)"; c.lineWidth = 1;
+  c.fillStyle = "#6a4a2a"; c.fillRect(px - 9, top + 8, 18, 24); c.strokeRect(px - 9, top + 8, 18, 24);
+  c.fillStyle = "#8a3a2a"; rr(c, px - 10, top + 2, 20, 9, 3); c.fill(); c.stroke();
+  c.fillStyle = "#3a6a6a"; rr(c, px - 7, top - 5, 14, 8, 3); c.fill(); c.stroke();
+  c.fillStyle = "#c8a050"; c.fillRect(px - 9, top + 18, 18, 2);
+  // lantern on a pole
+  const lx = px + (side ? sgn * 3 : 11), sway = Math.sin(t * 2) * 1.2;
+  c.fillStyle = "#4a3420"; c.fillRect(lx - 0.6, top - 10, 1.2, 14);
+  ellipse(c, lx + sway, top - 8, 7, 7, `rgba(255,200,110,${0.22 + 0.08 * Math.sin(t * 5)})`);
+  c.fillStyle = "#ffd27a"; c.fillRect(lx - 2 + sway, top - 11, 4, 5);
+}
+
 /** Grass blades in front of the feet of whoever stands in tall grass. */
 export function drawGrassOver(c: CanvasRenderingContext2D, x: number, fy: number, base: string, t: number) {
   for (let k = -2; k <= 2; k++) tuft(c, x + k * 4.2 + Math.sin(t * 3 + k) * 0.4, fy + 2, base, 7 + (k & 1) * 2);

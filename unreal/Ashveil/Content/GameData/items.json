@@ -5,7 +5,9 @@
     "category": "healing",
     "heal": {
       "hp": 20
-    }
+    },
+    "price": 200,
+    "description": "Restores 20 HP."
   },
   {
     "id": "super-potion",
@@ -13,7 +15,9 @@
     "category": "healing",
     "heal": {
       "hp": 60
-    }
+    },
+    "price": 700,
+    "description": "Restores 60 HP."
   },
   {
     "id": "capture-orb",
@@ -21,7 +25,9 @@
     "category": "capture",
     "capture": {
       "rate": 1
-    }
+    },
+    "price": 200,
+    "description": "A plain orb for catching wild creatures."
   },
   {
     "id": "keen-orb",
@@ -29,7 +35,9 @@
     "category": "capture",
     "capture": {
       "rate": 1.5
-    }
+    },
+    "price": 600,
+    "description": "A finer orb that catches creatures more easily."
   },
   {
     "id": "cofagrigite-e",
@@ -62,13 +70,15 @@
     "id": "thunder-stone",
     "name": "Thunder Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "shiny-stone",
     "name": "Shiny Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "linking-cord",
@@ -80,7 +90,8 @@
     "id": "water-stone",
     "name": "Water Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "porygonzite",
@@ -95,25 +106,29 @@
     "id": "moon-stone",
     "name": "Moon Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "fire-stone",
     "name": "Fire Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "leaf-stone",
     "name": "Leaf Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "sun-stone",
     "name": "Sun Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "galarica-wreath",
@@ -161,7 +176,8 @@
     "id": "ice-stone",
     "name": "Ice Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "up-grade",
@@ -173,7 +189,8 @@
     "id": "dusk-stone",
     "name": "Dusk Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "razor-claw",
@@ -200,7 +217,8 @@
     "id": "dawn-stone",
     "name": "Dawn Stone",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "price": 3000
   },
   {
     "id": "reaper-cloth",
@@ -1320,6 +1338,80 @@
     "name": "Ember Drop",
     "description": "A bead of warmth condensed from the mountain's heart. Raises a creature's level by one, up to the current level cap.",
     "category": "medicine",
-    "levelUp": 1
+    "levelUp": 1,
+    "price": 5000
+  },
+  {
+    "id": "hyper-potion",
+    "name": "Hyper Potion",
+    "description": "Restores 120 HP.",
+    "category": "healing",
+    "heal": {
+      "hp": 120
+    },
+    "price": 1500
+  },
+  {
+    "id": "max-potion",
+    "name": "Max Potion",
+    "description": "Fully restores HP.",
+    "category": "healing",
+    "heal": {
+      "percent": 1
+    },
+    "price": 2500
+  },
+  {
+    "id": "full-heal",
+    "name": "Full Heal",
+    "description": "Cures any status condition.",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true
+    },
+    "price": 400
+  },
+  {
+    "id": "full-restore",
+    "name": "Full Restore",
+    "description": "Fully restores HP and cures any status condition.",
+    "category": "healing",
+    "heal": {
+      "percent": 1,
+      "cureStatus": true
+    },
+    "price": 3000
+  },
+  {
+    "id": "revive",
+    "name": "Revive",
+    "description": "Revives a fainted creature with half its max HP.",
+    "category": "healing",
+    "heal": {
+      "revive": true,
+      "percent": 0.5
+    },
+    "price": 2000
+  },
+  {
+    "id": "max-revive",
+    "name": "Max Revive",
+    "description": "Revives a fainted creature with all its HP.",
+    "category": "healing",
+    "heal": {
+      "revive": true,
+      "percent": 1
+    },
+    "price": 4000
+  },
+  {
+    "id": "vein-orb",
+    "name": "Vein Orb",
+    "description": "An orb cut from a deep crystal vein. Catches creatures more easily than a Keen Orb.",
+    "category": "capture",
+    "capture": {
+      "rate": 2
+    },
+    "price": 800
   }
 ]

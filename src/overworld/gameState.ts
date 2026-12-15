@@ -124,6 +124,39 @@ export class GameState {
     return null;
   }
 
+  /** What a shop sells right now: every tier whose unlock condition holds, in order, without repeats. */
+  shopStock(data: GameData, shopId: Id): Id[] {
+    const shop = data.progression.shops?.[shopId];
+    const out: Id[] = [];
+    for (const t of shop?.tiers ?? []) {
+      if (t.unlockIf && !this.check(t.unlockIf)) continue;
+      for (const id of t.items) if (!out.includes(id) && (data.items.get(id)?.price ?? 0) > 0) out.push(id);
+    }
+    return out;
+  }
+  /** Buys `qty` of an item. Returns the refusal, or null when done. */
+  buy(data: GameData, id: Id, qty: number): string | null {
+    const price = data.items.get(id)?.price ?? 0;
+    if (price <= 0 || qty <= 0) return "That isn't for sale.";
+    if (this.d.money < price * qty) return "You don't have enough money.";
+    this.d.money -= price * qty;
+    this.addItem(id, qty);
+    return null;
+  }
+  /** What the shop pays for one: half the price, rounded down. 0 means it won't buy it. */
+  static sellPrice(data: GameData, id: Id): number {
+    const it = data.items.get(id);
+    return it && it.category !== "key" ? Math.floor((it.price ?? 0) / 2) : 0;
+  }
+  sell(data: GameData, id: Id, qty: number): string | null {
+    const each = GameState.sellPrice(data, id);
+    if (each <= 0) return "The trader won't buy that.";
+    if ((this.d.bag[id] ?? 0) < qty || qty <= 0) return "You don't have that many.";
+    this.removeItem(id, qty);
+    this.d.money += each * qty;
+    return null;
+  }
+
   /** Current chapter's level cap from progression.json. */
   levelCap(data: GameData): number {
     const ch = data.progression.chapters.find((c) => c.id === this.d.chapter);

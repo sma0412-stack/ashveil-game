@@ -56,7 +56,8 @@ enum class EAshveilRequestKind : uint8
 	Choice,
 	Battle,
 	BossBattle,
-	Warp
+	Warp,
+	Shop
 };
 
 /** What a running story script wants the game to do next. Answer it with ResumeScript. */
@@ -72,6 +73,8 @@ struct FAshveilScriptRequest
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString TrainerId;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString BossId;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Map;
+	/** Shop: the shop id in progression.json. Show the shop, then ResumeScript(0). */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString ShopId;
 	/** Tile coordinates from the data (1 tile = AshveilTileSize Unreal units). */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D Tile = FVector2D::ZeroVector;
 };

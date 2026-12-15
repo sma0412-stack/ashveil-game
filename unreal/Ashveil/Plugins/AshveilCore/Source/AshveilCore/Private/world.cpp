@@ -73,7 +73,13 @@ ScriptRunner::Status ScriptRunner::run() {
       for (auto& p : state_.d.party) healCreature(data_, p);
       state_.d.respawn = Respawn{state_.d.position.map, state_.d.position.x, state_.d.position.y};
     } else if (cmd == "puzzle") state_.setPuzzle(str(get(c, "key")), str(get(c, "state")));
-    else if (cmd == "warp") {
+    else if (cmd == "shop") {
+      request_ = ScriptRequest{};
+      request_.kind = ScriptRequest::Shop;
+      request_.shopId = idOf(c.at("shop"));
+      pending_ = &c;
+      return status_ = Status::Waiting;
+    } else if (cmd == "warp") {
       request_ = ScriptRequest{};
       request_.kind = ScriptRequest::Warp;
       request_.map = idOf(c.at("map"));

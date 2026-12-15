@@ -91,7 +91,17 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
       const r = R.next();
       if (r < 0.4 && f.length) { const op = { op: "addRep", faction: pick(f).id, value: int(-60, 60) }; state.addRep(op.faction, op.value); ops.push(op); }
       else if (r < 0.6) { const op = { op: "setChapter", chapter: int(0, 18) }; ops.push({ ...op, result: state.setChapter(data, op.chapter) }); }
-      else if (r < 0.8) { const op = { op: "removeItem", item: pick([...data.items.keys()]), qty: int(1, 2) }; ops.push({ ...op, result: state.removeItem(op.item, op.qty) }); }
+      else if (r < 0.7) { const op = { op: "removeItem", item: pick([...data.items.keys()]), qty: int(1, 2) }; ops.push({ ...op, result: state.removeItem(op.item, op.qty) }); }
+      else if (r < 0.8) {
+        // shops: what is in stock, then a purchase or a sale (either may be refused)
+        const shops = Object.keys(data.progression.shops ?? {});
+        if (shops.length) {
+          const shop = pick(shops), stock = state.shopStock(data, shop);
+          const item = maybe(0.7) && stock.length ? pick(stock) : pick([...data.items.keys()]), qty = int(1, 4);
+          if (maybe(0.5)) ops.push({ op: "buy", shop, stock, item, qty, result: state.buy(data, item, qty) });
+          else ops.push({ op: "sell", shop, stock, item, qty, result: state.sell(data, item, qty) });
+        }
+      }
       else { const op = { op: "addVar", key: pick(["a", "b", "steps"]), value: int(-5, 5) }; state.addVar(op.key, op.value); ops.push(op); }
     }
     const checks: unknown[] = [];

@@ -38,6 +38,8 @@ struct GameStateData {
   std::optional<Respawn> respawn;
   double playTimeSec = 0;
   long long rngSeed = 12345;
+  std::optional<std::string> playerName;  // summary screen; optional so older saves load
+  std::optional<long long> trainerId;
 };
 
 class GameState {
@@ -66,10 +68,19 @@ class GameState {
   bool hasFastTravel(const std::string& node) const { return contains(d.fastTravel, node); }
   void addItem(const Id& id, long long qty = 1) { auto p = d.bag.ptr(id); d.bag.set(id, (p ? *p : 0) + qty); }
   bool removeItem(const Id& id, long long qty = 1);
+  /** What a shop sells now: each tier whose unlockIf holds, in order, without repeats (progression.json shops). */
+  std::vector<Id> shopStock(const GameData& data, const Id& shopId) const;
+  /** Buys or sells `qty`; returns the refusal, or "" when done. Selling pays half the price, rounded down. */
+  std::string buy(const GameData& data, const Id& id, long long qty);
+  std::string sell(const GameData& data, const Id& id, long long qty);
+  static long long sellPrice(const GameData& data, const Id& id);
   std::optional<std::string> getPuzzle(const std::string& k) const { auto p = d.puzzles.ptr(k); return p ? std::optional<std::string>(*p) : std::nullopt; }
   void setPuzzle(const std::string& k, const std::string& s) { d.puzzles.set(k, s); }
   /** Adds to the party (max 6) or the box. */
-  void addCreature(Creature c) { (d.party.size() < 6 ? d.party : d.box).push_back(std::move(c)); }
+  void addCreature(Creature c) {
+    if (!c.met) c.met = Creature::Met{d.position.map, c.level};  // where and at what level it joined
+    (d.party.size() < 6 ? d.party : d.box).push_back(std::move(c));
+  }
   /** Party to box. Returns the refusal message, or "" when done. */
   std::string deposit(int partyIndex) {
     if (partyIndex < 0 || partyIndex >= static_cast<int>(d.party.size())) return "There's nothing there.";

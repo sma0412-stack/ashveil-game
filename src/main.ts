@@ -9,8 +9,9 @@ import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache } from "./render/sprites";
 import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL } from "./ui/gfx";
-import { OverworldRenderer, themeOf, drawPerson, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
+import { OverworldRenderer, themeOf, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
+import { ShopScreen } from "./ui/shop";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import type { BossDef, Id, TrainerDef } from "./core/types";
@@ -227,6 +228,7 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
     return;
   }
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
+  if (req.kind === "shop") { mode = { kind: "screen", screen: new ShopScreen(data, state, req.shopId, () => startScript(gen)) }; return; }
   mode = { kind: "dialog", gen, req, cursor: 0, t0: performance.now() / 1000 };
 }
 function dialogKey(m: DialogMode, k: string) {
@@ -473,7 +475,8 @@ function openBag() {
             else say("It had no effect.");
           } else if (it.heal) {
             if (!itemWouldWork(it, c)) { say("It won't have any effect."); return; }
-            c.hp = Math.min(maxHpOf(c), c.hp + (it.heal.hp ?? 0) + Math.floor(maxHpOf(c) * (it.heal.percent ?? 0)));
+            if (it.heal.revive) c.hp = Math.max(1, Math.floor(maxHpOf(c) * (it.heal.percent ?? 0.5)));
+            else c.hp = Math.min(maxHpOf(c), c.hp + (it.heal.hp ?? 0) + Math.floor(maxHpOf(c) * (it.heal.percent ?? 0)));
             if (it.heal.cureStatus) c.status = null;
             state.removeItem(id);
             say(`Used ${it.name}.`);
@@ -721,7 +724,8 @@ function battleInput(m: BattleMode, k: string) {
       const it = data.getItem(m.pendingItem!), target = party[m.cursor];
       const queuedOn = m.actions.some((a) => a.kind === "item" && a.partyIndex === m.cursor);
       // an item that would do nothing is not used up and does not cost the turn
-      if (queuedOn || !itemWouldWork(it, target.ref)) { say("It won't have any effect."); return; }
+      const onField = b.sides[0].active.includes(target);
+      if (queuedOn || !itemWouldWork(it, target.ref) || (it.heal?.revive && onField)) { say("It won't have any effect."); return; }
       state.removeItem(m.pendingItem!);
       m.actions.push({ kind: "item", slot: m.slot, itemId: m.pendingItem!, partyIndex: m.cursor });
       nextSlot(m);
@@ -748,6 +752,7 @@ function battleInput(m: BattleMode, k: string) {
 /** Whether a healing item would change anything for this creature (fainted creatures need a revive). */
 function itemWouldWork(it: ReturnType<GameData["getItem"]>, c: Creature): boolean {
   if (!it.heal) return false;
+  if (it.heal.revive) return c.hp <= 0;
   if (c.hp <= 0) return false;
   const hpGain = (it.heal.hp ?? 0) > 0 || (it.heal.percent ?? 0) > 0;
   return (hpGain && c.hp < maxHpOf(c)) || (!!it.heal.cureStatus && !!c.status);
@@ -808,11 +813,13 @@ function drawOverworld() {
     const cx = (n.x + 0.5) * T - camX, fy = (n.y + 0.5) * T - camY + 10;
     const look = n.look ?? "person";
     figures.push({ y: n.y + 0.5, draw: (c) => {
-      if (look === "person") {
+      if (look === "person" || look === "trader") {
         // people turn to face you when you come close
         const dx = pos.x - (n.x + 0.5), dy = pos.y - (n.y + 0.5);
         const facing = Math.hypot(dx, dy) < 2.5 ? dir4(Math.atan2(dy, dx)) : 0;
+        if (look === "trader" && facing !== 3) drawTraderPack(c, cx, fy, facing, now);
         drawPerson(c, cx, fy, facing, 0, false, n.spriteId ? outfitFor(n.spriteId) : outfitFor(n.id));
+        if (look === "trader" && facing === 3) drawTraderPack(c, cx, fy, facing, now);
       } else drawObjectNpc(c, look, cx, fy, map.legend["v"]?.color ?? "#5a4a7a", now, sprites, n.spriteId);
       if (talk === n) drawTalkMark(c, cx, fy - (look === "person" ? 40 : 30), now);
     } });

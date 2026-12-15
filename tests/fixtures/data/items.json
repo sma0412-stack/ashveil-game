@@ -5,7 +5,8 @@
     "category": "healing",
     "heal": {
       "hp": 20
-    }
+    },
+    "price": 200
   },
   {
     "id": "super-potion",
@@ -13,7 +14,8 @@
     "category": "healing",
     "heal": {
       "hp": 60
-    }
+    },
+    "price": 700
   },
   {
     "id": "capture-orb",
@@ -21,7 +23,8 @@
     "category": "capture",
     "capture": {
       "rate": 1
-    }
+    },
+    "price": 200
   },
   {
     "id": "keen-orb",
@@ -125,5 +128,15 @@
         ]
       ]
     }
+  },
+  {
+    "id": "rekindle-ash",
+    "name": "Rekindle Ash",
+    "category": "healing",
+    "heal": {
+      "revive": true,
+      "percent": 0.5
+    },
+    "price": 2000
   }
 ]

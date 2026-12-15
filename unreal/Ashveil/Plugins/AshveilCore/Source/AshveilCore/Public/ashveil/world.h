@@ -17,7 +17,7 @@ namespace ashveil {
 // ======================================================================= scripts
 /** What a script needs from the game's UI. The runner pauses on each of these. */
 struct ScriptRequest {
-  enum Kind { Say, Choice, Battle, BossBattle, Warp } kind = Say;
+  enum Kind { Say, Choice, Battle, BossBattle, Warp, Shop } kind = Say;
   std::string text;
   std::optional<std::string> speaker;
   std::vector<std::string> options;  // Choice
@@ -25,6 +25,7 @@ struct ScriptRequest {
   Id bossId;                          // BossBattle
   Id map;                             // Warp
   double x = 0, y = 0;                // Warp (tile coordinates in the data)
+  Id shopId;                          // Shop (progression.json shops); resume with 0 when it closes
 };
 
 /**

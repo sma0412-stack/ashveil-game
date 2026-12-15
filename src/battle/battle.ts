@@ -2126,6 +2126,14 @@ export class Battle {
     const item = this.data.getItem(itemId);
     const c = side.party[partyIndex];
     if (!c || !item.heal) return;
+    if (item.heal.revive) {
+      // only a fainted creature that is not holding a place on the field
+      if (!c.fainted || side.active.includes(c)) { this.msg("It won't have any effect."); return; }
+      c.hp = Math.max(1, Math.floor(c.maxHp * (item.heal.percent ?? 0.5)));
+      c.status = null;
+      this.msg(`${c.name} was revived!`);
+      return;
+    }
     if (c.fainted) { this.msg("It won't have any effect."); return; }
     if (item.heal.hp) this.heal(c, item.heal.hp);
     if (item.heal.percent) this.heal(c, c.maxHp * item.heal.percent);
