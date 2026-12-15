@@ -154,6 +154,8 @@ class Battle {
   bool ended = false;
   Creature* captured = nullptr;
   bool fled = false;
+  /** Escape attempts so far this battle (each failure makes the next more likely). */
+  int runAttempts = 0;
 
   int slotsPerSide() const { return format == "doubles" ? 2 : 1; }
   void msg(std::string s) { log.push_back(std::move(s)); }

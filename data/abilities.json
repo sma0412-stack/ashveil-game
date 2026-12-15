@@ -1778,8 +1778,9 @@
     "id": "run-away",
     "name": "Run Away",
     "description": "Ensures success fleeing from wild battles.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "alwaysEscape": true
+    }
   },
   {
     "id": "sand-force",

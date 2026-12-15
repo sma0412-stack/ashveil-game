@@ -168,6 +168,8 @@ export class Battle {
   ended = false;
   captured: Creature | null = null;
   fled = false;
+  /** Escape attempts so far this battle (each failure makes the next more likely). */
+  runAttempts = 0;
   rng: Rng;
   format: Format;
   levelCap: number;
@@ -1349,7 +1351,10 @@ export class Battle {
     if (!this.opts.wild) { this.msg("There's no running from a trainer battle!"); return; }
     if (this.isBossBattle) { this.msg("You can't run from this fight!"); return; }
     const foe = this.sides[1].active.find((x) => x && !x.fainted);
-    if (!foe || this.speed(c) >= this.speed(foe) || chance(this.rng, 0.5)) {
+    // the games' escape formula: faster always escapes; otherwise odds grow with each failed attempt
+    this.runAttempts++;
+    const odds = foe ? Math.floor((this.speed(c) * 128) / Math.max(1, this.speed(foe))) + 30 * (this.runAttempts - 1) : 256;
+    if (!foe || c.hooks.alwaysEscape || this.heldOf(c)?.alwaysEscape || this.speed(c) >= this.speed(foe) || odds > 255 || randInt(this.rng, 0, 255) < odds) {
       this.msg("Got away safely!"); this.fled = true; this.ended = true;
     } else this.msg("Couldn't get away!");
   }

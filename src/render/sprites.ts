@@ -1,7 +1,8 @@
 import type { Id } from "../core/types";
 
 /**
- * Loads ./assets/sprites/{id}.png on demand. Missing files are remembered and drawn
+ * Loads ./assets/sprites/{id}.png on demand. A female creature uses {id}-female.png when that file
+ * exists (gender differences), else {id}.png. Missing files are remembered and drawn
  * as a generated placeholder (colour derived from the id), so the game never breaks on art gaps.
  */
 export class SpriteCache {
@@ -16,7 +17,13 @@ export class SpriteCache {
     img.src = `${this.base}/${encodeURIComponent(id)}.png`;
   }
 
-  draw(ctx: CanvasRenderingContext2D, id: Id, x: number, y: number, size: number, flip = false) {
+  draw(ctx: CanvasRenderingContext2D, id: Id, x: number, y: number, size: number, flip = false, gender?: string) {
+    if (gender === "F") {
+      const fid = `${id}-female`;
+      const f = this.images.get(fid);
+      if (f === undefined) this.load(fid);
+      if (f !== "missing") { if (f instanceof HTMLImageElement) id = fid; else return; } // wait for it to load or fail
+    }
     const e = this.images.get(id);
     if (e === undefined) this.load(id);
     if (e instanceof HTMLImageElement) {

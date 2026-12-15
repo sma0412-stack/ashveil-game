@@ -34,8 +34,16 @@ type BattleMode = {
 };
 type Mode = { kind: "title"; cursor: number } | { kind: "overworld" } | DialogMode | MenuMode | BattleMode;
 let mode: Mode = { kind: "title", cursor: 0 };
+// Short notices queue up so one never hides another (money, catch, evolution after a battle).
 let toast: { text: string; until: number } | null = null;
-const say = (text: string) => (toast = { text, until: performance.now() + 2200 });
+const toastQueue: string[] = [];
+const say = (text: string) => { toastQueue.push(text); };
+function tickToast(now: number) {
+  if (toast && now < toast.until) return;
+  toast = null;
+  const next = toastQueue.shift();
+  if (next) toast = { text: next, until: now + 1600 + 25 * next.length };
+}
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -84,6 +92,9 @@ const AXIS: Record<string, [number, number]> = {
 };
 const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
+
+// Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
+(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; } };
 
 window.addEventListener("keydown", (e) => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
@@ -216,13 +227,12 @@ function touchWaystone(node: string) {
 function openPauseMenu() {
   mode = {
     kind: "menu", title: "Menu", cursor: 0, items: [
-      { label: "Party", run: () => {
-        mode = { kind: "menu", title: "Party", cursor: 0, back: openPauseMenu, items: state.d.party.map((c) => ({
-          label: `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}${c.item ? " @" + data.getItem(c.item).name : ""}`, run: () => {} })) };
-      } },
+      { label: "Party", run: () => openPartyMenu() },
       { label: "Bag", run: openBag },
-      { label: "Save", run: async () => { await store.write("slot1", serializeSave(state)); say("Game saved."); mode = { kind: "overworld" }; } },
-      { label: "Load", run: () => void continueGame() },
+      { label: "Save", run: () => confirm("Save the game? This overwrites your save.", async () => {
+        await store.write("slot1", serializeSave(state)); say("Game saved."); mode = { kind: "overworld" };
+      }) },
+      { label: "Load", run: () => confirm("Load your save? Unsaved progress will be lost.", () => void continueGame()) },
       { label: "Fast travel", run: () => {
         const targets = ow.fastTravelTargets().filter((t) => !ow.waystoneDef(t.node));
         if (!targets.length) { say(data.progression.waystones ? "Travel by touching an attuned waystone." : "No fast travel points unlocked."); return; }
@@ -250,6 +260,24 @@ function openPauseMenu() {
 }
 const maxHpOf = (c: Creature) => calcStats(data, c).hp;
 
+function confirm(question: string, yes: () => void, back: () => void = openPauseMenu) {
+  mode = { kind: "menu", title: question, cursor: 1, back, items: [{ label: "Yes", run: yes }, { label: "No", run: back }] };
+}
+
+/** Party list: pick one creature, then another, to swap their places (the first one leads in battle). */
+function openPartyMenu(picked: number | null = null, cursor = 0) {
+  const label = (c: Creature, i: number) =>
+    `${i === picked ? "> " : ""}${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}${c.status ? " " + c.status.toUpperCase() : ""}${c.item ? " @" + data.getItem(c.item).name : ""}`;
+  mode = {
+    kind: "menu", title: picked === null ? "Party (choose one to move)" : "Swap with which?", cursor, back: picked === null ? openPauseMenu : () => openPartyMenu(),
+    items: state.d.party.map((c, i) => ({ label: label(c, i), run: () => {
+      if (picked === null) { openPartyMenu(i, i); return; }
+      if (picked !== i) [state.d.party[picked], state.d.party[i]] = [state.d.party[i], state.d.party[picked]];
+      openPartyMenu(null, i);
+    } })),
+  };
+}
+
 function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
   const before = displayName(data, c);
   const r = tryEvolve(data, c, trigger);
@@ -273,7 +301,7 @@ function openBag() {
             if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
             else say("It had no effect.");
           } else if (it.heal) {
-            if (c.hp <= 0 || (c.hp >= maxHpOf(c) && !(it.heal.cureStatus && c.status))) { say("It had no effect."); return; }
+            if (!itemWouldWork(it, c)) { say("It won't have any effect."); return; }
             c.hp = Math.min(maxHpOf(c), c.hp + (it.heal.hp ?? 0) + Math.floor(maxHpOf(c) * (it.heal.percent ?? 0)));
             if (it.heal.cureStatus) c.status = null;
             state.removeItem(id);
@@ -375,6 +403,8 @@ function battleKey(m: BattleMode, k: string) {
       if (m.cursor === 0) { m.phase = "moves"; m.cursor = 0; }
       else if (m.cursor === 1) { m.phase = "bag"; m.cursor = 0; }
       else if (m.cursor === 2) { m.phase = "party"; m.cursor = firstSwitchable(m); }
+      else if (!m.wild) say("There's no running from a trainer battle!");
+      else if (b.isBossBattle) say("You can't run from this fight!");
       else { m.actions.push({ kind: "run", slot: m.slot }); nextSlot(m); }
       break;
     }
@@ -421,6 +451,10 @@ function battleKey(m: BattleMode, k: string) {
       m.cursor = moveCursor(k, party.length, m.cursor);
       if (isBack(k)) { m.phase = "bag"; m.cursor = 0; return; }
       if (!isOk(k)) return;
+      const it = data.getItem(m.pendingItem!), target = party[m.cursor];
+      const queuedOn = m.actions.some((a) => a.kind === "item" && a.partyIndex === m.cursor);
+      // an item that would do nothing is not used up and does not cost the turn
+      if (queuedOn || !itemWouldWork(it, target.ref)) { say("It won't have any effect."); return; }
       state.removeItem(m.pendingItem!);
       m.actions.push({ kind: "item", slot: m.slot, itemId: m.pendingItem!, partyIndex: m.cursor });
       nextSlot(m);
@@ -442,6 +476,13 @@ function battleKey(m: BattleMode, k: string) {
       break;
     }
   }
+}
+/** Whether a healing item would change anything for this creature (fainted creatures need a revive). */
+function itemWouldWork(it: ReturnType<GameData["getItem"]>, c: Creature): boolean {
+  if (!it.heal) return false;
+  if (c.hp <= 0) return false;
+  const hpGain = (it.heal.hp ?? 0) > 0 || (it.heal.percent ?? 0) > 0;
+  return (hpGain && c.hp < maxHpOf(c)) || (!!it.heal.cureStatus && !!c.status);
 }
 function bagItems(m: BattleMode): Id[] {
   return Object.keys(state.d.bag).filter((id) => {
@@ -562,8 +603,8 @@ function drawBattle(m: BattleMode) {
   ctx.fillStyle = "#cfe6f5"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#a8d08d"; ctx.fillRect(0, 150, W, 70);
   const foes = b.sides[1].active, mine = b.sides[0].active;
-  foes.forEach((c, i) => { if (!c || c.fainted) return; const x = 300 + i * 90 - (foes.length - 1) * 30; sprites.draw(ctx, c.formId, x, 60, 72, true); drawHpBar(c, 8 + i * 150, 8 + i * 0, 145); });
-  mine.forEach((c, i) => { if (!c || c.fainted) return; const x = 40 + i * 90; sprites.draw(ctx, c.formId, x, 140, 80); drawHpBar(c, 330, 178 - (mine.length - 1) * 44 + i * 44, 145); });
+  foes.forEach((c, i) => { if (!c || c.fainted) return; const x = 300 + i * 90 - (foes.length - 1) * 30; sprites.draw(ctx, c.formId, x, 60, 72, true, c.ref.gender); drawHpBar(c, 8 + i * 150, 8 + i * 0, 145); });
+  mine.forEach((c, i) => { if (!c || c.fainted) return; const x = 40 + i * 90; sprites.draw(ctx, c.formId, x, 140, 80, false, c.ref.gender); drawHpBar(c, 330, 178 - (mine.length - 1) * 44 + i * 44, 145); });
   const fx: string[] = [];
   if (b.weather) fx.push(data.weather.get(b.weather.id)?.name ?? b.weather.id);
   if (b.terrain) { const ph = b.currentPhase(); fx.push((data.terrains.get(b.terrain.id)?.name ?? b.terrain.id) + (ph ? ` (${ph.name})` : "")); }
@@ -636,7 +677,12 @@ function loop(now: number) {
     case "menu": drawMenu(mode); break;
     case "battle": drawBattle(mode); break;
   }
-  if (toast && now < toast.until) { panel(10, 24, W - 20, 26); text(toast.text, W / 2, 42, "#111", 12, "center"); }
+  tickToast(now);
+  if (toast) {
+    const lines = wrap(toast.text, 62);
+    panel(10, 24, W - 20, 10 + lines.length * 16);
+    lines.forEach((l, i) => text(l, W / 2, 42 + i * 16, "#111", 12, "center"));
+  }
   requestAnimationFrame(loop);
 }
 

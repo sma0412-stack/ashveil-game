@@ -134,6 +134,8 @@ export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 
 // ---------- abilities.json ----------
 export interface AbilityHooks {
+  /** Always escapes from wild battles (Run Away). */
+  alwaysEscape?: boolean;
   /** The holder's moves of a listed type hit the listed defending types normally instead of not at all (Scrappy). */
   onModifyEffectiveness?: { negateImmunities: Record<string, string[]> };
   /** The holder can inflict statuses on types normally immune to them (Corrosion). */
@@ -312,6 +314,8 @@ export interface ItemDef {
   heal?: { hp?: number; percent?: number; cureStatus?: boolean };
   capture?: { rate: number };
   held?: {
+    /** Always escapes from wild battles (Smoke Ball). */
+    alwaysEscape?: boolean;
     damageMultiplier?: number;
     recoilPercent?: number; // of max HP, after dealing damage
     endOfTurnHealPercent?: number;

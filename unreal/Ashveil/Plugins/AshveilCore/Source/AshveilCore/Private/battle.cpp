@@ -1350,7 +1350,12 @@ void Battle::tryRun(BattleCreature& c) {
   if (isBossBattle()) { msg("You can't run from this fight!"); return; }
   BattleCreature* foe = nullptr;
   for (auto* x : sides[1].active) if (x && !x->fainted()) { foe = x; break; }
-  if (!foe || speed(c) >= speed(*foe) || chance(rng, 0.5)) { msg("Got away safely!"); fled = true; ended = true; }
+  // the games' escape formula: faster always escapes; otherwise odds grow with each failed attempt
+  ++runAttempts;
+  double odds = foe ? jsFloor((speed(c) * 128) / std::max(1.0, static_cast<double>(speed(*foe)))) + 30.0 * (runAttempts - 1) : 256;
+  if (!foe || truthy(get(c.hooks(), "alwaysEscape")) || truthy(get(heldOf(c), "alwaysEscape")) || speed(c) >= speed(*foe) || odds > 255 || randInt(rng, 0, 255) < odds) {
+    msg("Got away safely!"); fled = true; ended = true;
+  }
   else msg("Couldn't get away!");
 }
 
