@@ -1,6 +1,7 @@
 import type { MapDef, NpcDef, TileDef } from "../core/types";
 import type { SpriteCache } from "./sprites";
 import { makeField, maskOf, applyMask, ringOf } from "./organic";
+import { Lighting, mapLights, mapShafts, CRYSTAL_HUES, type Light } from "./lighting";
 
 /**
  * Overworld art for the 2D prototype, in a three-quarter view: the ground of each map is drawn
@@ -59,7 +60,7 @@ function ellipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, 
 
 // ---------------------------------------------------------------- map cache
 interface Thing { /** sort key: the y (in tiles) where it touches the ground */ y: number; draw: (c: CanvasRenderingContext2D, ox: number, oy: number, t: number) => void }
-interface MapArt { id: string; ground: HTMLCanvasElement; things: Thing[]; water: [number, number][]; exits: [number, number][] }
+interface MapArt { id: string; ground: HTMLCanvasElement; things: Thing[]; water: [number, number][]; exits: [number, number][]; lights: Light[]; shafts: ReturnType<typeof mapShafts> }
 
 function tileAt(m: MapDef, x: number, y: number): TileDef | undefined {
   const ch = m.tiles[y]?.[x];
@@ -147,7 +148,82 @@ function buildArt(m: MapDef): MapArt {
   }
   if (walls.length) softWallLayer(c, m, theme, walls, seed + 2);
   if (theme === "sanctuary") drawMosaic(c, m);
-  return { id: m.id, ground: cv, things: buildThings(m, theme), water, exits };
+  const decor = buildDecor(m, theme);
+  return { id: m.id, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
+}
+
+/**
+ * Glowing growths at the foot of natural walls: crystal clusters in the caves, luminous fungi in the
+ * forests and shrines. Placed by a seeded hash on wall tiles that face open ground, so each map
+ * always grows the same ones; each is also a light.
+ */
+function buildDecor(m: MapDef, theme: Theme): { things: Thing[]; lights: Light[] } {
+  const things: Thing[] = [], lights: Light[] = [];
+  if (theme !== "cave" && theme !== "forest" && theme !== "shrine") return { things, lights };
+  const w = m.tiles[0].length, h = m.tiles.length, seed = strHash(m.id);
+  const hue = CRYSTAL_HUES[seed % CRYSTAL_HUES.length];
+  const chance = theme === "cave" ? 0.16 : 0.13;
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) {
+    if (!isWall(tileAt(m, x, y))) continue;
+    const below = tileAt(m, x, y + 1);
+    if (!below || below.solid || below.exit || isWall(below)) continue;
+    if (rnd(x, y, seed % 997) > chance) continue;
+    const cx = (x + 0.3 + rnd(x, y, 3) * 0.4) * T, gy = (y + 1) * T - 3;
+    const k = rnd(x, y, 9);
+    if (theme === "cave") {
+      const col: [number, number, number] = k < 0.75 ? hue : CRYSTAL_HUES[(seed + 1) % CRYSTAL_HUES.length];
+      things.push({ y: y + 0.99, draw: (c, ox, oy, tm) => drawCrystals(c, cx - ox, gy - oy, col, x, y, tm) });
+      lights.push({ x: cx, y: gy - 8, r: 70, rgb: col, glow: 0.28, kind: "pulse", seed: x * 7 + y });
+    } else {
+      const col: [number, number, number] = theme === "shrine" ? [150, 255, 210] : k < 0.5 ? [120, 240, 220] : [200, 255, 140];
+      things.push({ y: y + 0.99, draw: (c, ox, oy, tm) => drawFungi(c, cx - ox, gy - oy, col, x, y, tm) });
+      lights.push({ x: cx, y: gy - 6, r: 55, rgb: col, glow: 0.24, kind: "pulse", seed: x * 7 + y });
+    }
+  }
+  return { things, lights };
+}
+
+/** Three to five shards leaning out of the rock, lit from inside, with a breathing glow at the base. */
+function drawCrystals(c: CanvasRenderingContext2D, x: number, gy: number, rgb: [number, number, number], tx: number, ty: number, tm: number) {
+  const col = `rgb(${rgb.join(",")})`, p = 0.5 + 0.5 * Math.sin(tm * 1.6 + tx * 7 + ty);
+  ellipse(c, x, gy, 13, 4, `rgba(${rgb.join(",")},${0.18 + 0.12 * p})`);
+  const n = 3 + Math.floor(rnd(tx, ty, 21) * 3);
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.42 + (rnd(tx, ty, 30 + i) - 0.5) * 0.3;
+    const len = (i === Math.floor(n / 2) ? 22 : 11 + rnd(tx, ty, 40 + i) * 9), wd = 3.2 + rnd(tx, ty, 50 + i) * 2;
+    const bx = x + (i - (n - 1) / 2) * 4, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+    const tipX = bx + ux * len, tipY = gy + uy * len;
+    // two faces: lit and shadowed, then a bright edge
+    c.fillStyle = shade(col, 0.15 + 0.15 * p);
+    c.beginPath(); c.moveTo(bx - nx * wd, gy - ny * wd); c.lineTo(bx + ux * len * 0.8 - nx * wd * 0.7, gy + uy * len * 0.8 - ny * wd * 0.7); c.lineTo(tipX, tipY); c.lineTo(bx, gy); c.closePath(); c.fill();
+    c.fillStyle = shade(col, -0.35);
+    c.beginPath(); c.moveTo(bx + nx * wd, gy + ny * wd); c.lineTo(bx + ux * len * 0.8 + nx * wd * 0.7, gy + uy * len * 0.8 + ny * wd * 0.7); c.lineTo(tipX, tipY); c.lineTo(bx, gy); c.closePath(); c.fill();
+    c.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * p})`; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(bx, gy); c.lineTo(tipX, tipY); c.stroke();
+  }
+  // a glint that travels up the tallest shard now and then
+  const g = (tm * 0.35 + rnd(tx, ty, 60)) % 1;
+  if (g < 0.25) { c.fillStyle = `rgba(255,255,255,${Math.sin((g / 0.25) * Math.PI)})`; c.fillRect(x - 0.5, gy - 4 - g * 64, 1.5, 3); }
+}
+
+/** A clutch of luminous mushrooms: pale stems, glowing caps with brighter spots, spores drifting up. */
+function drawFungi(c: CanvasRenderingContext2D, x: number, gy: number, rgb: [number, number, number], tx: number, ty: number, tm: number) {
+  const p = 0.5 + 0.5 * Math.sin(tm * 1.3 + tx * 5 + ty * 3);
+  ellipse(c, x, gy, 12, 3.5, `rgba(${rgb.join(",")},${0.14 + 0.1 * p})`);
+  const n = 2 + Math.floor(rnd(tx, ty, 71) * 3);
+  for (let i = 0; i < n; i++) {
+    const bx = x + (i - (n - 1) / 2) * 6 + (rnd(tx, ty, 80 + i) - 0.5) * 3, hgt = 6 + rnd(tx, ty, 90 + i) * 9, r = 3.5 + rnd(tx, ty, 100 + i) * 3;
+    c.fillStyle = "#e8e0c8"; c.fillRect(bx - 1, gy - hgt, 2, hgt);
+    const cap = `rgb(${rgb.join(",")})`;
+    c.fillStyle = shade(cap, -0.3); c.beginPath(); c.ellipse(bx, gy - hgt + 0.8, r, r * 0.55, 0, Math.PI, 0); c.fill();
+    c.fillStyle = shade(cap, 0.1 + 0.25 * p); c.beginPath(); c.ellipse(bx, gy - hgt, r, r * 0.55, 0, Math.PI, 0); c.fill();
+    c.fillStyle = `rgba(255,255,240,${0.6 + 0.4 * p})`; c.fillRect(bx - r * 0.4, gy - hgt - r * 0.3, 1.2, 1.2); c.fillRect(bx + r * 0.2, gy - hgt - r * 0.15, 1, 1);
+  }
+  for (let k = 0; k < 3; k++) {
+    const u = (tm * 0.12 + rnd(tx, ty, 120 + k)) % 1;
+    c.fillStyle = `rgba(${rgb.join(",")},${0.7 * Math.sin(u * Math.PI)})`;
+    c.fillRect(x + (rnd(tx, ty, 130 + k) - 0.5) * 16 + Math.sin(tm + k) * 3, gy - 10 - u * 30, 1.2, 1.2);
+  }
 }
 
 /** A transparent canvas the size of the map at twice the logical resolution, drawing in logical pixels. */
@@ -889,6 +965,9 @@ export class OverworldRenderer {
   private arts = new Map<string, MapArt>();
   private motes: Mote[] = [];
   private small: HTMLCanvasElement | null = null;
+  private lighting = new Lighting();
+  /** The map and camera of the last drawWorld, for the lighting pass that follows it. */
+  private view: { a: MapArt; camX: number; camY: number } | null = null;
   constructor(private sprites: SpriteCache) {}
 
   art(m: MapDef): MapArt {
@@ -900,6 +979,7 @@ export class OverworldRenderer {
   /** Ground, then standing things and figures sorted by where they meet the ground, then water and exits animation. */
   drawWorld(c: CanvasRenderingContext2D, m: MapDef, camX: number, camY: number, vw: number, vh: number, t: number, figures: FigureDraw[]) {
     const a = this.art(m);
+    this.view = { a, camX, camY };
     c.imageSmoothingEnabled = false;
     c.fillStyle = "#0b0a10"; c.fillRect(0, 0, vw, vh);
     c.drawImage(a.ground, -camX, -camY, a.ground.width / 2, a.ground.height / 2);
@@ -981,14 +1061,8 @@ export class OverworldRenderer {
    * (px, py) is the player on screen.
    */
   drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number) {
-    if (theme === "cave") {
-      const g = c.createRadialGradient(px, py - 8, 30, px, py - 8, 230);
-      g.addColorStop(0, "rgba(8,6,16,0)"); g.addColorStop(0.55, "rgba(8,6,16,0.28)"); g.addColorStop(1, "rgba(8,6,16,0.62)");
-      c.fillStyle = g; c.fillRect(0, 0, vw, vh);
-      const w = c.createRadialGradient(px, py - 8, 0, px, py - 8, 90);
-      w.addColorStop(0, "rgba(255,190,110,0.10)"); w.addColorStop(1, "rgba(255,190,110,0)");
-      c.fillStyle = w; c.fillRect(0, 0, vw, vh);
-    } else if (theme === "town") {
+    if (this.view) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
+    if (theme === "town") {
       const g = c.createLinearGradient(0, 0, vw, vh);
       g.addColorStop(0, "rgba(255,214,150,0.16)"); g.addColorStop(0.6, "rgba(255,214,150,0)"); g.addColorStop(1, "rgba(60,40,90,0.12)");
       c.fillStyle = g; c.fillRect(0, 0, vw, vh);

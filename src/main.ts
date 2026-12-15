@@ -1,3 +1,4 @@
+import { drawVista } from "./render/vista";
 import { fetchReader, loadGameData, type GameData } from "./core/data";
 import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
 import { SeededRng } from "./core/rng";
@@ -1110,20 +1111,12 @@ function drawMenu(m: MenuMode) {
   if (first + rows < m.items.length) text("▼", x + pw - 20, 12 + h - 8, "#a33", 10);
 }
 
-// The title screen pans slowly over the first town, drawn by the overworld renderer.
+// The title screen shows the mountain of Ashveil at night (src/render/vista.ts).
 function drawTitle(m: { cursor: number }) {
-  const t = performance.now() / 1000;
-  const map = data.world.maps.find((mp) => themeOf(mp) === "town") ?? data.getMap(String(data.world.startMap));
-  const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
-  const camX = Math.max(0, (mw - W) / 2 + Math.sin(t * 0.05) * Math.max(0, (mw - W) / 2)), camY = Math.max(0, (mh - H) / 2);
-  wctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  owRender.drawWorld(wctx, map, Math.round(camX * 2) / 2, camY, W, H, t, []);
-  owRender.drawAtmosphere(wctx, themeOf(map), W, H, W / 2, H / 2, t, frameDt);
-  ctx.drawImage(worldCanvas, 0, 0, W, H);
-  owRender.tiltShift(ctx, worldCanvas, W, H, 120, 110);
-  ctx.fillStyle = "rgba(10,14,24,0.45)"; ctx.fillRect(0, 0, W, H);
-  outlined("ASHVEIL", W / 2, 104, "#ffe3a0", 40, "center");
-  outlined("playtest build", W / 2, 128, "#c9d4e4", 12, "center", "normal");
+  drawVista(ctx, W, H, performance.now() / 1000);
+  ctx.fillStyle = "rgba(10,14,24,0.25)"; ctx.fillRect(0, 0, W, H);
+  outlined("ASHVEIL", W / 2, 64, "#ffe3a0", 40, "center");
+  outlined("playtest build", W / 2, 84, "#c9d4e4", 12, "center", "normal");
   darkPanel(W / 2 - 80, 168, 160, 68);
   ["New Game", "Continue"].forEach((s, i) => {
     const y = 196 + i * 24;
