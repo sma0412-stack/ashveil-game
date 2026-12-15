@@ -150,6 +150,8 @@ export interface MoveDef {
     category?: "physical" | "special" };
   /** Hits the target's position at the end of a later turn instead of now (Future Sight). turns counts the turn it is used. */
   delayed?: { turns: number; message: string };
+  /** Removes the target's protection (Protect, Detect, King's Shield...) before hitting; the move itself ignores protection anyway by lacking the "protect" flag (Feint, Shadow Force). */
+  breaksProtect?: { message?: string };
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
   typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; groundedOnly?: boolean; powerMultiplier?: number };
   /**

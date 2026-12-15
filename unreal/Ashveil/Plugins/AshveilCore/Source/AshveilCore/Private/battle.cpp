@@ -390,7 +390,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     amt = target.hp() - 1;
     msg(target.name() + " endured the hit!");
   }
-  const json* held = target.item ? data.items.find(*target.item) : nullptr;
+  const json* held = target.item && heldOf(target) ? data.items.find(*target.item) : nullptr;
   if (amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(get(held, "held"), "surviveAtFullHp"))) {
     amt = target.hp() - 1;
     target.item.reset();
@@ -2495,6 +2495,15 @@ void Battle::volatileResiduals(BattleCreature& c) {
 }
 
 bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
+  if (!move.breaksProtect.is_null() && &target != &user) {
+    bool broke = false;
+    for (const auto& [v, n] : target.volatiles.snapshot()) if (get(data.volatiles.find(v), "protect")) { target.volatiles.erase(v); target.volatileSource.erase(v); broke = true; }
+    if (broke) {
+      const json* m = get(&move.breaksProtect, "message");
+      msg(replaceAll(m ? m->get<std::string>() : std::string("It broke through {name}'s protection!"), "{name}", target.name()));
+    }
+    return false;
+  }
   if (&target == &user || !move.hasFlag("protect")) return false;
   if (truthy(get(user.hooks(), "contactIgnoresProtect")) && move.hasFlag("contact")) return false;
   for (const auto& [v, n] : target.volatiles.snapshot()) {

@@ -105,3 +105,26 @@ describe("delayed attacks", () => {
     expect(b.futureAttacks).toHaveLength(0);
   });
 });
+
+describe("protection-breaking moves", () => {
+  it("removes the target's protection and hits, so later moves land too", async () => {
+    const data = await setup();
+    data.moves.set("trick-jab", { id: "trick-jab", name: "trick-jab", type: "Normal", category: "physical", power: 30, accuracy: null, pp: 10, priority: 2, target: "normal",
+      critRate: 0, multiHit: null, onHitEffects: [], flags: [], breaksProtect: { message: "{name} was tricked!" } } as never);
+    data.moves.set("guarded-bash", { id: "guarded-bash", name: "guarded-bash", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal",
+      critRate: 0, multiHit: null, onHitEffects: [], flags: ["protect"] } as never);
+    data.volatiles.set("guard", { id: "guard", name: "guard", duration: 1, protect: {} } as never);
+    const b = battle(data, [mon(data, "3", 50, { moves: ["guarded-bash", "trick-jab"] })], [mon(data, "1", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    foe.volatiles.set("guard", 1);
+    b.useMove(me, use(0));
+    expect(foe.hp).toBe(foe.maxHp);
+    b.useMove(me, use(1));
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    expect(foe.volatiles.has("guard")).toBe(false);
+    expect(b.log.some((l) => l.includes("was tricked!"))).toBe(true);
+    const hp = foe.hp;
+    b.useMove(me, use(0));
+    expect(foe.hp).toBeLessThan(hp);
+  });
+});

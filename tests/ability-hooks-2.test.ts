@@ -54,6 +54,14 @@ describe("ability hooks, second batch", () => {
     const data = await setup({ butterfingers: { klutz: true } });
     const b = battle(data, [mon(data, "3", 50, { ability: "butterfingers", item: "leftovers" })], [mon(data, "1", 50)]);
     expect(b.heldOf(active(b, 0))).toBeUndefined();
+    // end-of-turn healing items do nothing either
+    const me = active(b, 0);
+    me.item = "regen-moss"; me.hp = 50;
+    b.endOfTurn();
+    expect(me.hp).toBe(50);
+    me.ability = "plain-ability";
+    b.endOfTurn();
+    expect(me.hp).toBeGreaterThan(50);
   });
   it("weight multiplier, no recoil, sticky item, can't be forced out", async () => {
     const data = await setup({ heavy: { weightMultiplier: 2 }, hardhead: { noRecoil: true }, glue: { stickyHold: true }, roots: { anchored: true } });

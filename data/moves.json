@@ -4889,7 +4889,10 @@
       "mirror",
       "noassist"
     ],
-    "description": "Hits through Protect and Detect."
+    "description": "Hits through Protect and Detect.",
+    "breaksProtect": {
+      "message": "{name} fell for the feint!"
+    }
   },
   {
     "id": "feint-attack",
@@ -7433,7 +7436,8 @@
       "bypasssub",
       "mirror"
     ],
-    "description": "Ignores and destroys protection effects."
+    "description": "Ignores and destroys protection effects.",
+    "breaksProtect": {}
   },
   {
     "id": "hypnosis",
@@ -10595,7 +10599,8 @@
     "charge": {
       "message": "{name} vanished instantly!",
       "invulnerable": "vanished"
-    }
+    },
+    "breaksProtect": {}
   },
   {
     "id": "photon-geyser",
@@ -13059,7 +13064,8 @@
     "charge": {
       "message": "{name} vanished instantly!",
       "invulnerable": "vanished"
-    }
+    },
+    "breaksProtect": {}
   },
   {
     "id": "shadow-punch",
@@ -17791,7 +17797,8 @@
       "mirror",
       "nosketch"
     ],
-    "description": "Ignores and destroys protection effects."
+    "description": "Ignores and destroys protection effects.",
+    "breaksProtect": {}
   },
   {
     "id": "ominous-wind",

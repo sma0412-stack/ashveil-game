@@ -460,7 +460,7 @@ export class Battle {
     const tHooks = this.defHooks(user, target);
     const A = this.stat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
     const D = this.stat(target, defKey, user.hooks.unaware ? "all" : ctx.crit ? "positive" : "none");
-    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
+    const held = this.heldOf(user);
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
     if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
@@ -616,7 +616,7 @@ export class Battle {
       amt = target.hp - 1;
       this.msg(`${target.name} endured the hit!`);
     }
-    const held = target.item ? this.data.items.get(target.item) : undefined;
+    const held = this.heldOf(target) ? this.data.items.get(target.item!) : undefined;
     if (amt >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
       amt = target.hp - 1;
       target.item = null;
@@ -1530,7 +1530,7 @@ export class Battle {
     }
 
     // Held item recoil (life-orb style)
-    const held = user.item ? this.data.items.get(user.item)?.held : undefined;
+    const held = this.heldOf(user);
     if (held?.recoilPercent && totalDealt > 0 && !user.fainted) {
       this.applyDamage(user, Math.floor(user.maxHp * held.recoilPercent), { indirect: true });
     }
@@ -1626,6 +1626,12 @@ export class Battle {
 
   /** The target is behind Protect (or similar) and this move is stopped by it. */
   protectedFrom(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
+    if (move.breaksProtect && target !== user) {
+      let broke = false;
+      for (const [v] of [...target.volatiles]) if (this.data.volatiles.get(v)?.protect) { target.volatiles.delete(v); target.volatileSource.delete(v); broke = true; }
+      if (broke) this.msg((move.breaksProtect.message ?? "It broke through {name}'s protection!").replaceAll("{name}", target.name));
+      return false;
+    }
     if (target === user || !move.flags.includes("protect")) return false;
     if (user.hooks.contactIgnoresProtect && move.flags.includes("contact")) return false;
     for (const [v] of target.volatiles) {
@@ -2209,7 +2215,7 @@ export class Battle {
     }
     for (const c of order) {
       if (c.fainted) continue;
-      const held = c.item ? this.data.items.get(c.item) : undefined;
+      const held = this.heldOf(c) ? this.data.items.get(c.item!) : undefined;
       const hh = held?.held;
       const healsThis = !hh?.endOfTurnHealTypes || hh.endOfTurnHealTypes.some((t) => c.types.includes(t));
       if (hh?.endOfTurnHealPercent && healsThis && c.hp < c.maxHp) {

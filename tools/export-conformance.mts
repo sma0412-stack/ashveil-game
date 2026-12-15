@@ -83,6 +83,11 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
     const m = pick(featurePool);
     if (!moves.includes(m)) { if (moves.length >= 4) moves[int(0, 3)] = m; else moves.push(m); }
   }
+  // protection and protection-breaking moves, so the two meet often enough to test Feint-style breaking
+  if (protectPool.length && maybe(0.12)) {
+    const m = pick(maybe(0.5) ? protectPool : breakPool);
+    if (!moves.includes(m)) { if (moves.length >= 4) moves[int(0, 3)] = m; else moves.push(m); }
+  }
   const c = createCreature(data, {
     speciesId, level, rng, moves: moves.length ? moves : undefined,
     ability: maybe(0.15) && featureAbilities.length ? pick(featureAbilities) : maybe(0.35) && abilityPool.length ? pick(abilityPool) : maybe(0.3) ? pick(sp.abilities) : undefined,
@@ -106,6 +111,8 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
 
 const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
 let featurePool: string[] = [];
+let protectPool: string[] = [];
+let breakPool: string[] = [];
 // abilities using hooks that rarely come up by chance, picked by hook key so the C++ port is exercised on them
 const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat", "earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "blocksFoeBerries", "regrowBerry", "reuseBerry"];
 let featureAbilities: string[] = [];
@@ -115,8 +122,10 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch"]);
   featurePool = [...data.moves.values()].filter((m) => m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
-    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField
+    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.breaksProtect
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)))).map((m) => m.id);
+  protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
+  breakPool = [...data.moves.values()].filter((m) => m.breaksProtect).map((m) => m.id);
   const abilityPool = [...data.abilities.values()].filter((a) => Object.keys(a.hooks ?? {}).length).map((a) => a.id);
   featureAbilities = [...data.abilities.values()].filter((a) => RARE_HOOKS.some((k) => k in (a.hooks ?? {})) || ["download", "trace", "clearScreens", "allyHealPercent", "frisk"].some((k) => k in (a.hooks?.onSwitchIn ?? {})) || ["onlySuperEffective", "allyMoves"].some((k) => k in (a.hooks?.onImmunity ?? {}))
     || ["giveAbility", "swapAbility", "bothVolatile", "stealItem"].some((k) => k in (a.hooks?.onContact ?? {})) || "attackerVolatile" in (a.hooks?.onDamagingHit ?? {})).map((a) => a.id);

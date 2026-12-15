@@ -98,8 +98,8 @@
   "bounce": { "charge": { "message": "{name} sprang up!", "invulnerable": "air" } },
   "dig": { "charge": { "message": "{name} burrowed its way under the ground!", "invulnerable": "ground" } },
   "dive": { "charge": { "message": "{name} hid underwater!", "invulnerable": "water" } },
-  "phantom-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" } },
-  "shadow-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" } },
+  "phantom-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" }, "breaksProtect": {} },
+  "shadow-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" }, "breaksProtect": {} },
   "skull-bash": { "charge": { "message": "{name} tucked in its head!", "selfStats": { "def": 1 } } },
   "sky-attack": { "charge": { "message": "{name} became cloaked in a harsh light!" } },
   "solar-beam": { "charge": { "message": "{name} absorbed light!", "skipInWeather": ["sun"] }, "powerBoost": [{ "when": "weather", "weathers": ["rain", "sandstorm", "snow", "hail"], "multiplier": 0.5 }] },
@@ -127,5 +127,8 @@
   "retaliate": { "powerBoost": [{ "when": "allyFaintedLastTurn", "multiplier": 2 }] },
   "smack-down": { "hitsInvulnerable": ["air"], "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] },
   "future-sight": { "delayed": { "turns": 3, "message": "{name} foresaw an attack!" } },
-  "doom-desire": { "delayed": { "turns": 3, "message": "{name} chose Doom Desire as its destiny!" } }
+  "doom-desire": { "delayed": { "turns": 3, "message": "{name} chose Doom Desire as its destiny!" } },
+  "feint": { "breaksProtect": { "message": "{name} fell for the feint!" } },
+  "hyperspace-hole": { "breaksProtect": {} },
+  "hyperspace-fury": { "breaksProtect": {} }
 }
