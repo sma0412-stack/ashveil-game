@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldModifiers, FieldPhase, FieldRule,
+import type { FieldModifiers, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, gainExp } from "../core/creature";
@@ -220,8 +220,9 @@ export class Battle {
   accStageMult(stage: number) { return stage >= 0 ? (3 + stage) / 3 : 3 / (3 - stage); }
 
   /** Effective stat including boosts, field stat modifiers, items and status. */
-  stat(c: BattleCreature, key: Exclude<StatKey, "hp">, ignoreBoost: "none" | "positive" | "negative" = "none"): number {
+  stat(c: BattleCreature, key: Exclude<StatKey, "hp">, ignoreBoost: "none" | "positive" | "negative" | "all" = "none"): number {
     let stage = c.boosts[key];
+    if (ignoreBoost === "all") stage = 0;
     if (ignoreBoost === "positive" && stage > 0) stage = 0;
     if (ignoreBoost === "negative" && stage < 0) stage = 0;
     let v = Math.floor(c.stats[key] * this.stageMult(stage));
@@ -230,6 +231,9 @@ export class Battle {
     }
     const held = c.item ? this.data.items.get(c.item)?.held : undefined;
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
+    for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
+    const w = this.weather && this.data.weather.get(this.weather.id);
+    for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     return Math.floor(v);
   }
 
@@ -270,6 +274,81 @@ export class Battle {
     return m;
   }
 
+  // ------------------------------------------------------------------ generic ability hooks
+  abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; }
+  /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
+  defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
+    return user && user !== target && user.hooks.moldBreaker ? {} : target.hooks;
+  }
+  condOk(c: BattleCreature, k: HookCondition): boolean {
+    if (k.weather && !(this.weather && k.weather.includes(this.weather.id))) return false;
+    if (k.statused !== undefined && !!c.status !== k.statused) return false;
+    if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
+    if (k.fullHp && c.hp < c.maxHp) return false;
+    return true;
+  }
+  hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
+  hasSecondary(move: MoveDef) {
+    return move.category !== "status" && (move.onHitEffects ?? []).some((e) => (e as { chance?: number }).chance !== undefined);
+  }
+  moveMatches(f: MoveFilter, move: MoveDef, type: string, hit?: { eff: number; crit: boolean }): boolean {
+    if (f.types && !f.types.includes(type)) return false;
+    if (f.flags && !f.flags.some((x) => move.flags.includes(x))) return false;
+    if (f.category && f.category !== move.category) return false;
+    if (f.maxPower !== undefined && move.power > f.maxPower) return false;
+    if (f.recoil && !this.hasRecoil(move)) return false;
+    if (f.secondary && !this.hasSecondary(move)) return false;
+    if (f.healing && !move.flags.includes("heal")) return false;
+    if (f.contact && !move.flags.includes("contact")) return false;
+    if (f.superEffective && !(hit && hit.eff > 1)) return false;
+    if (f.notVeryEffective && !(hit && hit.eff > 0 && hit.eff < 1)) return false;
+    if (f.crit && !hit?.crit) return false;
+    return true;
+  }
+  priorityBonus(c: BattleCreature, move: MoveDef): number {
+    let bonus = 0;
+    const list = c.hooks.priority;
+    if (!list) return 0;
+    const type = this.resolveMoveType(c, move).type;
+    for (const p of list) if (this.condOk(c, p) && this.moveMatches(p, move, type)) bonus += p.amount;
+    return bonus;
+  }
+  /** A priority-boosted move against a foe of a type that blocks it (Prankster against Dark). */
+  priorityBlocked(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string): boolean {
+    if (target.side === user.side) return false;
+    for (const p of user.hooks.priority ?? []) {
+      if (!p.blockedByTypes || !this.condOk(user, p) || !this.moveMatches(p, move, type)) continue;
+      if (p.blockedByTypes.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return true; }
+    }
+    return false;
+  }
+  /** Abilities that react to being hit by a contact move (Static, Rough Skin, Gooey...). */
+  contactAbility(user: BattleCreature, target: BattleCreature, move: MoveDef) {
+    const oc = target.hooks.onContact;
+    if (!oc || !move.flags.includes("contact") || user.fainted) return;
+    if (oc.damagePercent) {
+      this.msg(`${user.name} was hurt by ${target.name}'s ${this.abilityName(target)}!`);
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * frac(oc.damagePercent))), { indirect: true });
+      if (user.fainted) return;
+    }
+    if (!oc.statuses?.length && !oc.attackerStats && !oc.volatile) return;
+    if (oc.chance !== undefined && !chance(this.rng, oc.chance / 100)) return;
+    if (oc.statuses?.length && !user.status) {
+      const s = oc.statuses.length === 1 ? oc.statuses[0] : oc.statuses[randInt(this.rng, 0, oc.statuses.length - 1)];
+      if (!this.statusImmune(user, s, target)) this.inflictStatus(user, s, target);
+    }
+    if (oc.attackerStats) this.boost(user, oc.attackerStats, target);
+    if (oc.volatile && !user.volatiles.has(oc.volatile)
+        && (oc.volatile !== "infatuation" || this.effectConditionMet("oppositeGender", target, user))) this.addVolatile(target, user, oc.volatile);
+  }
+  /** Regenerator, Natural Cure: when leaving the field by switching. */
+  switchOutAbility(c: BattleCreature) {
+    const so = c.hooks.onSwitchOut;
+    if (!so || c.fainted) return;
+    if (so.healPercent && c.hp < c.maxHp) c.hp = c.hp + Math.floor(c.maxHp * frac(so.healPercent));
+    if (so.cureStatus && c.status) c.status = null;
+  }
+
   // ------------------------------------------------------------------ damage
   /** Core damage formula. Pure with respect to battle state (no RNG); all randomness is in ctx. */
   computeDamage(user: BattleCreature, target: BattleCreature, move: MoveDef, ctx: DamageContext): { damage: number; eff: number } {
@@ -278,12 +357,16 @@ export class Battle {
     const phys = move.category === "physical";
     const atkKey = phys ? "atk" : "spa";
     const defKey = phys ? "def" : "spd";
-    const A = this.stat(user, atkKey, ctx.crit ? "negative" : "none");
-    const D = this.stat(target, defKey, ctx.crit ? "positive" : "none");
+    const tHooks = this.defHooks(user, target);
+    const A = this.stat(user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
+    const D = this.stat(target, defKey, user.hooks.unaware ? "all" : ctx.crit ? "positive" : "none");
     const held = user.item ? this.data.items.get(user.item)?.held : undefined;
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
     if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
+    for (const bp of user.hooks.basePower ?? []) {
+      if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
+    }
     let dmg = tr(tr(tr(tr((2 * user.ref.level) / 5 + 2) * power * A) / D) / 50) + 2;
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
@@ -295,14 +378,17 @@ export class Battle {
 
     if (user.types.includes(ctx.moveType)) {
       const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
-      dmg = modify(dmg, this.format === "singles" && singlesStab ? singlesStab : 1.5);
+      dmg = modify(dmg, user.hooks.stabMultiplier ?? (this.format === "singles" && singlesStab ? singlesStab : 1.5));
     }
     dmg = eff >= 1 ? dmg * eff : tr(dmg * eff);
-    if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn")) dmg = modify(dmg, 0.5);
+    if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn") && !user.hooks.ignoreBurnDrop) dmg = modify(dmg, 0.5);
 
     let final = 1;
     if (held?.damageMultiplier) final *= held.damageMultiplier;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
+    const hit = { eff, crit: ctx.crit };
+    for (const d of user.hooks.damageDealt ?? []) if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
+    for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
     if (!ctx.crit) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
@@ -338,9 +424,14 @@ export class Battle {
    * Applies damage. Returns HP actually removed. Overflow past current HP is always discarded.
    * Order: survive-at-full-HP items first, then boss shields, then normal HP loss.
    */
-  applyDamage(target: BattleCreature, amount: number): number {
+  applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature } = {}): number {
     if (amount <= 0 || target.fainted) return 0;
+    if (opts.indirect && target.hooks.magicGuard) return 0;
     let amt = Math.min(Math.floor(amount), target.hp);
+    if (opts.source && !opts.indirect && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
+      amt = target.hp - 1;
+      this.msg(`[${this.abilityName(target)}] ${target.name} endured the hit!`);
+    }
     const held = target.item ? this.data.items.get(target.item) : undefined;
     if (amt >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
       amt = target.hp - 1;
@@ -359,8 +450,11 @@ export class Battle {
     const before = target.hp;
     target.hp = target.hp - amt;
     const dealt = before - target.hp;
-    if (target.fainted) this.onFaint(target);
-    else { this.checkThreshold(target); this.checkPinchHeal(target); }
+    if (target.fainted) {
+      this.onFaint(target);
+      const src = opts.source;
+      if (src && src !== target && !src.fainted && src.hooks.onKO) this.boost(src, src.hooks.onKO.stats);
+    } else { this.checkThreshold(target); this.checkPinchHeal(target); }
     return dealt;
   }
 
@@ -378,11 +472,11 @@ export class Battle {
     }
     if (th?.contactDamagePercent && move.flags.includes("contact") && !user.fainted) {
       this.msg(`${user.name} was hurt by ${target.name}'s ${tName}!`);
-      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * th.contactDamagePercent)));
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * th.contactDamagePercent)), { indirect: true });
     }
     const uh = this.heldOf(user);
     const flinchesAlready = (move.onHitEffects ?? []).some((e) => e.type === "volatile" && e.volatile === "flinch");
-    if (uh?.flinchChance && !flinchesAlready && !target.fainted && chance(this.rng, uh.flinchChance / 100)) {
+    if (uh?.flinchChance && !flinchesAlready && !target.fainted && !target.hooks.volatileImmunities?.includes("flinch") && chance(this.rng, uh.flinchChance / 100)) {
       target.volatiles.set("flinch", 1);
     }
   }
@@ -486,7 +580,7 @@ export class Battle {
       if (e.item) this.msg(`${c.name} is now holding ${this.data.items.get(e.item)?.name ?? e.item}!`);
     }
     if (e.bossStats) this.boost(c, e.bossStats);
-    if (e.foeStats) for (const f of foes()) this.boost(f, e.foeStats);
+    if (e.foeStats) for (const f of foes()) this.boost(f, e.foeStats, c);
   }
 
   heal(c: BattleCreature, amount: number) {
@@ -522,13 +616,22 @@ export class Battle {
     }
   }
 
-  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>) {
-    for (const [k, v] of Object.entries(stats) as [BoostKey, number][]) {
+  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature) {
+    const mult = c.hooks.statChangeMultiplier ?? 1;
+    let droppedByFoe = false;
+    for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
+      const v = v0 * mult;
+      if (v < 0 && source && source !== c) {
+        const p = this.defHooks(source, c).preventStatDrops;
+        if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${k} was not lowered!`); continue; }
+      }
       const before = c.boosts[k];
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
       if (c.boosts[k] !== before) this.msg(`${c.name}'s ${k} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${k} won't go any ${v > 0 ? "higher" : "lower"}!`);
+      if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
     }
+    if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
   }
 
   onFaint(c: BattleCreature) {
@@ -562,7 +665,7 @@ export class Battle {
       if (def.kind === "typeScaled") pct = (def.basePercent ?? 0) * this.effectiveness(def.type ?? "", c);
       else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
       const dmg = Math.floor(c.maxHp * pct);
-      if (dmg > 0) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg); }
+      if (dmg > 0 && !c.hooks.magicGuard) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg, { indirect: true }); }
       if (c.fainted) return;
     }
     this.checkThreshold(c); // two-way HP forms settle on entry
@@ -580,14 +683,15 @@ export class Battle {
     if (si.setWeather) this.setWeather(si.setWeather, turns);
     if (si.setTerrain) this.setTerrain(si.setTerrain, turns);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
-    if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats);
+    if (si.foeStats) for (const f of this.foeSide(c).active) if (f && !f.fainted) this.boost(f, si.foeStats, c);
+    if (si.selfStats) this.boost(c, si.selfStats);
   }
 
   doSwitch(side: Side, slot: number, partyIndex: number) {
     const incoming = side.party[partyIndex];
     if (!incoming || incoming.fainted || incoming.isActive) return;
     const out = side.active[slot];
-    if (out) { out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
+    if (out) { this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
     side.active[slot] = incoming;
     this.msg(`${incoming.name} was sent out!`);
     this.onEntry(incoming);
@@ -644,7 +748,7 @@ export class Battle {
       const exempt = has(c, rule.exemptTypes);
       if (rule.damagePercent && !exempt) {
         if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)));
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)), { indirect: true });
         if (c.fainted) continue;
       }
       if (rule.healPercent && (!rule.healTypes || has(c, rule.healTypes)) && c.hp < c.maxHp) {
@@ -735,7 +839,7 @@ export class Battle {
         let prio = 0;
         if (a.kind === "switch" || a.kind === "run") prio = 7;
         else if (a.kind === "item" || a.kind === "capture") prio = 6;
-        else prio = this.moveFor(c, a).priority;
+        else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv); }
         let spe = this.speed(c);
         const pp = this.heldOf(c)?.pinchPriority;
         if (a.kind === "move" && pp && c.hp <= c.maxHp * frac(pp.belowPercent)) {
@@ -872,14 +976,14 @@ export class Battle {
     const onceDone = new Set<string>();
 
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
-      if (this.bossImmune(target, move) || this.abilityImmune(target, move, type) || this.flagImmune(target, move)) return;
+      if (this.bossImmune(target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
-      if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
+      if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
         this.msg(`${user.name}'s attack missed ${target.name}!`); return;
       }
       // onTryHit: elemental absorb + reflect
-      const th = target.hooks.onTryHit;
+      const th = this.defHooks(user, target).onTryHit;
       if (th && th.absorbType === type) {
         const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? move.power) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
         const abName = this.data.abilities.get(target.ability)?.name;
@@ -888,11 +992,11 @@ export class Battle {
         if (th.stats) this.boost(target, th.stats);
         if (th.reflectPercent) {
           const refl = Math.floor(preview * frac(th.reflectPercent));
-          if (refl > 0) { this.msg(`${user.name} was hit by the reflected energy!`); this.applyDamage(user, refl); }
+          if (refl > 0) { this.msg(`${user.name} was hit by the reflected energy!`); this.applyDamage(user, refl, { indirect: true }); }
         }
         return;
       }
-      const hits = this.rollHits(mh);
+      const hits = this.rollHits(mh, user);
       let landed = 0;
       for (let i = 0; i < hits.count; i++) {
         if (target.fainted || user.fainted) break;
@@ -905,21 +1009,21 @@ export class Battle {
               ? (decaySteps > 0 ? steps[Math.min(decaySteps, steps.length) - 1] : 0)
               : (mh!.accuracyDecayPerHit ?? 0) * decaySteps;
             const acc = move.accuracy === null ? null : Math.max(0, move.accuracy - penalty);
-            if (!this.accuracyCheck(user, target, acc)) break;
+            if (!this.accuracyCheck(user, target, acc, move)) break;
           }
-        } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy)) {
+        } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
           this.msg(`${user.name}'s attack missed ${target.name}!`); break;
         }
         const basePower = (zPower ?? move.power) + (mh?.powerRampPerHit ?? 0) * i;
         const power = Math.floor(basePower * powerMult * powerScale);
-        const crit = this.rollCrit(move.critRate);
+        const crit = this.rollCrit(move.critRate, user, target);
         const roll = randInt(this.rng, 0, 15);
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (crit) this.msg("A critical hit!");
         if (i === 0 && eff > 1) this.msg("It's super effective!");
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
-        const dealt = this.applyDamage(target, damage);
+        const dealt = this.applyDamage(target, damage, { source: user });
         if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
         landed++;
@@ -942,15 +1046,16 @@ export class Battle {
     // Held item recoil (life-orb style)
     const held = user.item ? this.data.items.get(user.item)?.held : undefined;
     if (held?.recoilPercent && totalDealt > 0 && !user.fainted) {
-      this.applyDamage(user, Math.floor(user.maxHp * held.recoilPercent));
+      this.applyDamage(user, Math.floor(user.maxHp * held.recoilPercent), { indirect: true });
     }
   }
 
-  rollHits(mh: MoveDef["multiHit"] | null | undefined): { count: number; perHit: boolean } {
+  rollHits(mh: MoveDef["multiHit"] | null | undefined, user?: BattleCreature): { count: number; perHit: boolean } {
     if (!mh) return { count: 1, perHit: false };
     if (mh.perHitAccuracy) return { count: mh.max ?? mh.hits ?? 1, perHit: true };
     if (mh.hits) return { count: mh.hits, perHit: false };
     const lo = mh.min ?? 2, hi = mh.max ?? 5;
+    if (user?.hooks.multiHitMax) return { count: hi, perHit: false };
     if (lo === 2 && hi === 5) { // 2 and 3 hits 35% each, 4 and 5 hits 15% each
       const r = this.rng.next();
       return { count: r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5, perHit: false };
@@ -958,21 +1063,27 @@ export class Battle {
     return { count: randInt(this.rng, lo, hi), perHit: false };
   }
 
-  rollCrit(stage: number): boolean {
+  rollCrit(baseStage: number, user?: BattleCreature, target?: BattleCreature): boolean {
+    if (target && this.defHooks(user, target).critImmune) return false;
+    const stage = baseStage + (user?.hooks.critStage ?? 0);
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
   }
 
-  accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null): boolean {
+  accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null, move?: MoveDef): boolean {
     if (accuracy === null) return true;
+    if (user.hooks.noGuard || target.hooks.noGuard) return true;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - target.boosts.eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     acc *= this.fieldMods().accuracyMultiplier;
+    if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) acc *= a.multiplier;
+    for (const e of this.defHooks(user, target).evasion ?? []) if (this.condOk(target, e)) acc *= e.multiplier;
     return this.rng.next() * 100 < Math.floor(acc);
   }
 
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef) {
+    this.contactAbility(user, target, move);
     const dh = target.hooks.onDamagingHit;
     if (!dh) return;
     if (dh.stats && !target.fainted) this.boost(target, dh.stats);
@@ -984,13 +1095,13 @@ export class Battle {
         : frac(cs.recoilPercentPerStack) * target.contactStacks;
       const dmg = Math.floor(user.maxHp * pct);
       this.msg(`${user.name} was hurt by ${target.name}'s barbs (x${target.contactStacks})!`);
-      this.applyDamage(user, dmg);
+      this.applyDamage(user, dmg, { indirect: true });
     }
   }
 
   /** Ability-based immunity by move flag or type. Logs, applies any boost, and returns true if blocked. */
-  abilityImmune(target: BattleCreature, move: MoveDef, moveType: string): boolean {
-    const im = target.hooks.onImmunity;
+  abilityImmune(target: BattleCreature, move: MoveDef, moveType: string, user?: BattleCreature): boolean {
+    const im = this.defHooks(user, target).onImmunity;
     if (!im) return false;
     const blocked = (im.flags ?? []).some((f) => move.flags.includes(f)) || (im.types ?? []).includes(moveType);
     if (!blocked) return false;
@@ -1016,9 +1127,9 @@ export class Battle {
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
-    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.abilityImmune(t, move, moveType) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.priorityBlocked(user, t, move, moveType) && !this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
     if (needsTarget && targets.length === 0) return;
-    const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy)) : targets;
+    const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move)) : targets;
     if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
     this.applyEffects(user, move, hit, new Set(), 0);
   }
@@ -1026,15 +1137,19 @@ export class Battle {
   applyEffects(user: BattleCreature, move: MoveDef, targets: BattleCreature[], once: Set<string>, damageDealt: number) {
     for (const [i, e] of (move.onHitEffects ?? []).entries()) {
       const key = `${i}`;
-      const roll = (p?: number) => p === undefined || chance(this.rng, p / 100);
+      const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
+      if (secondary && user.hooks.suppressSecondaries) continue;
+      const chanceMult = secondary ? user.hooks.secondaryChanceMultiplier ?? 1 : 1;
+      const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
+      const shielded = (t: BattleCreature) => secondary && t !== user && !!this.defHooks(user, t).blockSecondaries;
       switch (e.type) {
         case "stat":
           if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
-          else for (const t of targets) if (!t.fainted && roll(e.chance)) this.boost(t, e.stats);
+          else for (const t of targets) if (!t.fainted && !shielded(t) && roll(e.chance)) this.boost(t, e.stats, user);
           break;
         case "status":
           for (const t of targets) {
-            if (t.fainted || !roll(e.chance)) continue;
+            if (t.fainted || shielded(t) || !roll(e.chance)) continue;
             // only a status move announces failure; a damaging move's added effect fails silently
             if (move.category === "status") { if (t.status) this.msg("But it failed!"); else this.inflictStatus(t, e.status, user); }
             else if (!t.status && !this.statusImmune(t, e.status, user)) this.inflictStatus(t, e.status, user);
@@ -1042,7 +1157,7 @@ export class Battle {
           break;
         case "volatile":
           for (const t of targets) {
-            if (t.fainted || !this.effectConditionMet(e.condition, user, t)) continue;
+            if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
           }
           break;
@@ -1080,7 +1195,9 @@ export class Battle {
           if (once.has(key)) break;
           const amt = e.percentOfMaxHp ? Math.round(user.maxHp * e.percentOfMaxHp) : damageDealt > 0 ? Math.round(damageDealt * (e.percentOfDamage ?? 0)) : 0;
           if (amt <= 0 && !e.percentOfMaxHp) break;
-          once.add(key); this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, amt));
+          once.add(key);
+          if (user.hooks.magicGuard && !e.percentOfMaxHp) break;
+          this.msg(`${user.name} was damaged by recoil!`); this.applyDamage(user, Math.max(1, amt), { indirect: !e.percentOfMaxHp });
           break;
         }
         case "drain": if (!once.has(key) && damageDealt > 0) { once.add(key); this.heal(user, Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1))); } break;
@@ -1090,6 +1207,8 @@ export class Battle {
 
   /** True if `t`'s types make it immune to `s` (typechart statusImmunities), unless the source ignores that. */
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
+    const ab = this.defHooks(source, t).statusImmunities;
+    if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
     if (source?.hooks.ignoreStatusImmunity) return false;
     const im = this.data.typechart.statusImmunities;
     const list = im?.[s] ?? (s === "tox" ? im?.psn : undefined);
@@ -1120,6 +1239,10 @@ export class Battle {
 
   addVolatile(user: BattleCreature, t: BattleCreature, v: string, turns?: number) {
     v = VOLATILE_ALIASES[v] ?? v;
+    if (this.defHooks(user, t).volatileImmunities?.includes(v)) {
+      if (v !== "flinch") this.msg(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
+      return;
+    }
     if (t.volatiles.has(v)) { this.msg("But it failed!"); return; }
     if (v === "infatuation") {
       const g1 = user.ref.gender, g2 = t.ref.gender;
@@ -1189,9 +1312,9 @@ export class Battle {
     const w = this.weather && this.data.weather.get(this.weather.id);
     if (w?.endOfTurnDamagePercent) {
       for (const c of order) {
-        if (c.fainted || w.immuneTypes?.some((t) => c.types.includes(t))) continue;
+        if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t))) continue;
         this.msg(`${c.name} is buffeted by the ${w.name}!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)));
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)), { indirect: true });
       }
     }
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
@@ -1213,16 +1336,27 @@ export class Battle {
       if (hh?.endOfTurnHealPercent && healsThis && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * hh.endOfTurnHealPercent);
         this.msg(`${c.name} restored a little HP using its ${held!.name}.`);
-      } else if (hh?.endOfTurnDamagePercent && !healsThis) {
+      } else if (hh?.endOfTurnDamagePercent && !healsThis && !c.hooks.magicGuard) {
         this.msg(`${c.name} is hurt by its ${held!.name}!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * hh.endOfTurnDamagePercent)));
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * hh.endOfTurnDamagePercent)), { indirect: true });
       }
-      if (c.status === "brn") { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16))); }
-      if (c.status === "psn" && !c.fainted) { this.msg(`${c.name} is hurt by poison!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 8))); }
-      if (c.status === "tox" && !c.fainted) {
-        c.toxicCounter = Math.min(15, c.toxicCounter + 1);
-        this.msg(`${c.name} is hurt by poison!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter);
+      const guarded = !!c.hooks.magicGuard;
+      if (c.status === "brn" && !guarded) { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)), { indirect: true }); }
+      if ((c.status === "psn" || c.status === "tox") && c.hooks.poisonHeal && !c.fainted) {
+        if (c.hp < c.maxHp) { this.heal(c, Math.max(1, Math.floor(c.maxHp / 8))); this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`); }
+      } else {
+        if (c.status === "psn" && !c.fainted && !guarded) { this.msg(`${c.name} is hurt by poison!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 8)), { indirect: true }); }
+        if (c.status === "tox" && !c.fainted && !guarded) {
+          c.toxicCounter = Math.min(15, c.toxicCounter + 1);
+          this.msg(`${c.name} is hurt by poison!`);
+          this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
+        }
+      }
+      for (const r of c.hooks.onResidual ?? []) {
+        if (c.fainted || !this.condOk(c, r)) continue;
+        if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`); }
+        if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`); }
+        if (r.stats) this.boost(c, r.stats);
       }
       c.volatiles.delete("flinch");
       for (const [v, t] of [...c.volatiles]) {

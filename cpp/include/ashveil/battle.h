@@ -130,6 +130,9 @@ struct ResolvedType { std::string type; double powerMult; bool ignoreTypeChart; 
 /** Applies a multiplier as the games do: a 4096-based fraction, exact halves rounding down. */
 double modify(double value, double mult);
 
+/** Indirect damage (status, weather, recoil...) is blocked by Magic Guard; `source` is the attacker for direct hits. */
+struct DamageOpts { bool indirect = false; BattleCreature* source = nullptr; };
+
 class Battle {
  public:
   Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Creature*> party1, BattleOptions opts);
@@ -166,7 +169,7 @@ class Battle {
   // stats
   static double stageMult(int stage) { return stage >= 0 ? (2.0 + stage) / 2 : 2.0 / (2 - stage); }
   static double accStageMult(int stage) { return stage >= 0 ? (3.0 + stage) / 3 : 3.0 / (3 - stage); }
-  enum class IgnoreBoost { None, Positive, Negative };
+  enum class IgnoreBoost { None, Positive, Negative, All };
   double stat(const BattleCreature& c, int key, IgnoreBoost ignore = IgnoreBoost::None) const;
   double speed(const BattleCreature& c) const;
   bool isGrounded(const BattleCreature& c) const;
@@ -176,7 +179,7 @@ class Battle {
   // damage
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;
   ResolvedType resolveMoveType(const BattleCreature& user, const MoveDef& move) const;
-  double applyDamage(BattleCreature& target, double amount);
+  double applyDamage(BattleCreature& target, double amount, DamageOpts opts = {});
   const json* heldOf(const BattleCreature& c) const { return c.item ? data.heldOf(*c.item) : nullptr; }
   std::string itemName(const std::optional<Id>& id) const;
   void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
@@ -191,7 +194,7 @@ class Battle {
   void heal(BattleCreature& c, double amount);
   void checkThreshold(BattleCreature& c);
   /** Applies stat stages from a JSON object ({"atk": 1, ...}) in its key order. */
-  void boost(BattleCreature& c, const json& stats);
+  void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr);
   void onFaint(BattleCreature& c);
   void awardExp(BattleCreature& defeated);
 
@@ -226,11 +229,25 @@ class Battle {
   std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
   void useMove(BattleCreature& user, const Action& a);
   struct Hits { int count; bool perHit; };
-  Hits rollHits(const std::optional<MultiHitDef>& mh);
-  bool rollCrit(int stage);
-  bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy);
+  Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);
+  bool rollCrit(int baseStage, const BattleCreature* user = nullptr, const BattleCreature* target = nullptr);
+  bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move = nullptr);
   void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move);
-  bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType);
+  bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user = nullptr);
+
+  // generic ability hooks (data/ability_hooks.json)
+  std::string abilityName(const BattleCreature& c) const;
+  /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
+  const json& defHooks(const BattleCreature* user, const BattleCreature& target) const;
+  bool condOk(const BattleCreature& c, const json& k) const;
+  bool hasRecoil(const MoveDef& move) const;
+  bool hasSecondary(const MoveDef& move) const;
+  struct HitInfo { double eff; bool crit; };
+  bool moveMatches(const json& f, const MoveDef& move, const std::string& type, const HitInfo* hit = nullptr) const;
+  int priorityBonus(const BattleCreature& c, const MoveDef& move) const;
+  bool priorityBlocked(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& type);
+  void contactAbility(BattleCreature& user, BattleCreature& target, const MoveDef& move);
+  void switchOutAbility(BattleCreature& c);
   bool flagImmune(BattleCreature& target, const MoveDef& move);
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
   void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);

@@ -1,0 +1,10 @@
+{
+  "_comment": "Standard weather, screens and rooms. Upserted into fields.json by `npx tsx tools/apply-battle-data.mts`.",
+  "weather": [
+    { "id": "rain", "name": "Rain", "defaultTurns": 5, "typeMultipliers": { "Water": 1.5, "Fire": 0.5 } },
+    { "id": "sun", "name": "Harsh sunlight", "defaultTurns": 5, "typeMultipliers": { "Fire": 1.5, "Water": 0.5 } },
+    { "id": "sandstorm", "name": "Sandstorm", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625,
+      "immuneTypes": ["Rock", "Ground", "Steel"], "statModifiers": [{ "types": ["Rock"], "stats": { "spd": 1.5 } }] },
+    { "id": "snow", "name": "Snow", "defaultTurns": 5, "typeMultipliers": {}, "statModifiers": [{ "types": ["Ice"], "stats": { "def": 1.5 } }] }
+  ]
+}

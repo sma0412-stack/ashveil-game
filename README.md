@@ -74,6 +74,28 @@ Each ability has a `hooks` object, and the engine interprets these keys:
 | `onHpThreshold` | `threshold`, `formChange`, `aboveForm`, `belowForm`, `stats`, `once` | One-way (`formChange`) or two-way (`aboveForm`/`belowForm`) form switching at an HP fraction |
 | `onBeforeMove` | `stance {offensiveForm, defensiveForm, defensiveFlag}`, `autoMega` | Stance swap before acting; automatic mega evolution |
 
+Standard abilities use a second set of generic hooks, written in `data/ability_hooks.json` and merged into `abilities.json` by `npx tsx tools/apply-battle-data.mts` (re-run it after a fetch). Most take a list of entries; an entry applies when all its conditions hold. Conditions: `weather` (list of weather ids), `statused`, `hpAtMost` (fraction), `fullHp`. Move filters: `types`, `flags` (any of), `category`, `maxPower`, `recoil`, `secondary`, `healing`, and for damage hooks `superEffective`, `notVeryEffective`, `crit`, `contact`.
+
+| Hook | What it does |
+|---|---|
+| `statMultipliers` | Multiplies the holder's stats (Huge Power, Swift Swim, Guts) |
+| `basePower` | Multiplies the base power of matching moves (Technician, Iron Fist, Blaze) |
+| `damageDealt` / `damageTaken` | Final multiplier on damage dealt / taken by matching hits (Tinted Lens, Sniper / Multiscale, Filter, Thick Fat) |
+| `stabMultiplier`, `ignoreBurnDrop` | Replaces the 1.5x same-type bonus; a burn doesn't halve physical damage |
+| `unaware`, `moldBreaker` | Ignore the other side's stat stages; ignore the target's defensive hooks |
+| `onSwitchOut` | `healPercent`, `cureStatus` when withdrawn (Regenerator, Natural Cure) |
+| `onResidual` | End of turn: `stats`, `healPercent`, `cureStatusChance` (Speed Boost, Rain Dish, Shed Skin) |
+| `onContact` | Hit by contact: `statuses` + `chance`, `damagePercent`, `attackerStats`, `volatile` (Static, Rough Skin, Gooey) |
+| `onKO`, `onStatDropped` | Boost after a knockout (Moxie) / after a foe lowers a stat (Defiant) |
+| `statusImmunities`, `volatileImmunities`, `preventStatDrops` | Can't get these statuses / volatiles; foes can't lower these stats (`true` = all) |
+| `statChangeMultiplier` | Multiplies received stat changes (Simple 2, Contrary -1) |
+| `priority` | Adds priority to matching moves; `blockedByTypes` makes foes of those types immune (Prankster) |
+| `accuracy`, `evasion`, `noGuard` | Accuracy multipliers for the holder's moves / moves aimed at it; everything hits |
+| `secondaryChanceMultiplier`, `suppressSecondaries`, `blockSecondaries` | Serene Grace, Sheer Force, Shield Dust |
+| `multiHitMax`, `critStage`, `critImmune` | Skill Link, Super Luck, Battle Armor |
+| `sturdy`, `magicGuard`, `poisonHeal` | Survive a hit from full HP; no indirect damage; poison heals |
+| `onSwitchIn.selfStats` | Boosts the holder on entry (Intrepid Sword) |
+
 I added `onTryHit` to your list because absorption has to happen before damage is calculated, which `onDamagingHit` is too late for. Percentages written as whole numbers (`healPercent: 25`) are read as 25% by both the engine and the converter.
 
 **Form keys.** Abilities shared by several species can name forms by key instead of id. A key resolves against the holder's root species: an exact species id first, then `"base"` (the root itself), then `{root}-{key}`, then the root species if its name contains `({key})`. That last rule is how `"coffin"` maps to a base entry named "... (Coffin)".

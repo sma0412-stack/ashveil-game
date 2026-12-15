@@ -146,6 +146,8 @@ export interface AbilityHooks {
     /** false: does nothing if the condition is already active (default true: resets the timer). */
     allowRefresh?: boolean;
     foeStats?: Partial<Record<BoostKey, number>>;
+    /** Boosts the holder on entry (Intrepid Sword). */
+    selfStats?: Partial<Record<BoostKey, number>>;
   };
   /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked. */
   onImmunity?: { flags?: string[]; types?: string[]; stats?: Partial<Record<BoostKey, number>> };
@@ -200,6 +202,98 @@ export interface AbilityHooks {
     /** Mega-evolve automatically before the first move if holding the matching stone. */
     autoMega?: boolean;
   };
+
+  // ---- generic hooks (data/ability_hooks.json). Each list entry applies when all its conditions hold.
+  /** Multiplies the holder's stats (Huge Power, Swift Swim, Guts...). */
+  statMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** Multiplies the base power of the holder's moves that match (Technician, Iron Fist, Blaze...). */
+  basePower?: (HookCondition & MoveFilter & { multiplier: number })[];
+  /** Final multiplier on damage the holder deals (Tinted Lens, Sniper...). */
+  damageDealt?: (HookCondition & MoveFilter & { multiplier: number })[];
+  /** Final multiplier on damage the holder takes (Multiscale, Filter, Thick Fat...). */
+  damageTaken?: (HookCondition & MoveFilter & { multiplier: number })[];
+  /** Replaces the 1.5x same-type bonus (Adaptability: 2). */
+  stabMultiplier?: number;
+  /** A burn doesn't halve the holder's physical damage (Guts). */
+  ignoreBurnDrop?: boolean;
+  /** Ignores the other side's stat stages when attacking or being attacked (Unaware). */
+  unaware?: boolean;
+  /** The holder's moves ignore the target's defensive ability hooks (Mold Breaker). */
+  moldBreaker?: boolean;
+  /** When the holder switches out (not when it faints). */
+  onSwitchOut?: { healPercent?: number; cureStatus?: boolean };
+  /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
+  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number })[];
+  /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
+  onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string };
+  /** When the holder's move knocks out a target (Moxie). */
+  onKO?: { stats: Partial<Record<BoostKey, number>> };
+  /** Major statuses the holder can't get (Limber, Insomnia...). "psn" also covers "tox". */
+  statusImmunities?: MajorStatus[];
+  /** Volatiles the holder can't get (Inner Focus: flinch, Oblivious: infatuation, taunt). */
+  volatileImmunities?: string[];
+  /** Other creatures can't lower these stats (true = all) (Clear Body, Hyper Cutter...). */
+  preventStatDrops?: true | BoostKey[];
+  /** Boost when another creature lowers one of the holder's stats (Defiant, Competitive). */
+  onStatDropped?: { stats: Partial<Record<BoostKey, number>> };
+  /** Multiplies every stat change the holder receives (Simple: 2, Contrary: -1). */
+  statChangeMultiplier?: number;
+  /** Priority bonus for matching moves (Prankster, Gale Wings, Triage). `blockedByTypes`: foes of these types are immune to boosted moves. */
+  priority?: (HookCondition & MoveFilter & { amount: number; blockedByTypes?: string[] })[];
+  /** Multiplies the holder's accuracy for matching moves (Compound Eyes, Hustle). */
+  accuracy?: (MoveFilter & { multiplier: number })[];
+  /** Multiplies the accuracy of moves aimed at the holder (Sand Veil). */
+  evasion?: (HookCondition & { multiplier: number })[];
+  /** Every move used by or against the holder hits (No Guard). */
+  noGuard?: boolean;
+  /** Multiplies the chance of the holder's added effects (Serene Grace: 2). */
+  secondaryChanceMultiplier?: number;
+  /** The holder's moves lose their added effects (Sheer Force; pair with a basePower entry with `secondary: true`). */
+  suppressSecondaries?: boolean;
+  /** Added effects of other creatures' moves don't affect the holder (Shield Dust). */
+  blockSecondaries?: boolean;
+  /** Variable multi-hit moves always hit the maximum number of times (Skill Link). */
+  multiHitMax?: boolean;
+  /** Added to the holder's critical-hit stage (Super Luck). */
+  critStage?: number;
+  /** The holder can't be hit critically (Battle Armor). */
+  critImmune?: boolean;
+  /** At full HP, survives any single hit with 1 HP (Sturdy). */
+  sturdy?: boolean;
+  /** The holder only takes damage from attacks (Magic Guard). */
+  magicGuard?: boolean;
+  /** Poison heals 1/8 of max HP each turn instead of hurting (Poison Heal). */
+  poisonHeal?: boolean;
+}
+/** Conditions for generic ability hooks; every condition given must hold. */
+export interface HookCondition {
+  /** The active weather is one of these. */
+  weather?: Id[];
+  /** The holder has (true) or doesn't have (false) a major status. */
+  statused?: boolean;
+  /** The holder's HP is at most this fraction of max HP. */
+  hpAtMost?: number;
+  /** The holder is at full HP. */
+  fullHp?: boolean;
+}
+/** Matches a move (and for damage hooks, the hit). Every field given must match. */
+export interface MoveFilter {
+  types?: string[];
+  flags?: string[];
+  category?: MoveCategory;
+  /** Base power at most this (Technician). */
+  maxPower?: number;
+  /** The move has recoil (Reckless). */
+  recoil?: boolean;
+  /** The move has an added effect with a chance (Sheer Force). */
+  secondary?: boolean;
+  /** Healing moves (flag "heal"). */
+  healing?: boolean;
+  /** Damage hooks only: the hit is super effective / not very effective / critical / makes contact. */
+  superEffective?: boolean;
+  notVeryEffective?: boolean;
+  crit?: boolean;
+  contact?: boolean;
 }
 export interface AbilityDef {
   id: Id;
@@ -263,6 +357,8 @@ export interface WeatherDef {
   endOfTurnDamagePercent?: number;
   immuneTypes?: string[];
   defaultTurns: number;
+  /** Stat multipliers for creatures of the listed types while the weather lasts (sand: Rock Sp. Def). */
+  statModifiers?: { types: string[]; stats: Partial<Record<Exclude<StatKey, "hp">, number>> }[];
 }
 /**
  * One field effect applied to every active creature that passes its filters

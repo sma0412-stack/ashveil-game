@@ -3,8 +3,9 @@
     "id": "adaptability",
     "name": "Adaptability",
     "description": "Increases the same-type attack bonus from 1.5× to 2×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "stabMultiplier": 2
+    }
   },
   {
     "id": "aftermath",
@@ -101,8 +102,9 @@
     "id": "battle-armor",
     "name": "Battle Armor",
     "description": "Protects against critical hits.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "critImmune": true
+    }
   },
   {
     "id": "beads-of-ruin",
@@ -129,22 +131,39 @@
     "id": "big-pecks",
     "name": "Big Pecks",
     "description": "Protects against Defense drops.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": [
+        "def"
+      ]
+    }
   },
   {
     "id": "blaze",
     "name": "Blaze",
     "description": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "hpAtMost": 0.33334,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "bulletproof",
     "name": "Bulletproof",
     "description": "Protects against bullet, ball, and bomb-based moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "flags": [
+          "bullet"
+        ]
+      }
+    }
   },
   {
     "id": "cheek-pouch",
@@ -157,22 +176,38 @@
     "id": "chilling-neigh",
     "name": "Chilling Neigh",
     "description": "Boosts Attack after knocking out a Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onKO": {
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "chlorophyll",
     "name": "Chlorophyll",
     "description": "Doubles Speed during strong sunlight.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "clear-body",
     "name": "Clear Body",
     "description": "Prevents stats from being lowered by other Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": true
+    }
   },
   {
     "id": "cloud-nine",
@@ -206,22 +241,33 @@
     "id": "competitive",
     "name": "Competitive",
     "description": "Raises Special Attack by two stages upon having any stat lowered.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onStatDropped": {
+        "stats": {
+          "spa": 2
+        }
+      }
+    }
   },
   {
     "id": "compound-eyes",
     "name": "Compound Eyes",
     "description": "Increases moves' accuracy to 1.3×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "accuracy": [
+        {
+          "multiplier": 1.3
+        }
+      ]
+    }
   },
   {
     "id": "contrary",
     "name": "Contrary",
     "description": "Inverts stat changes.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statChangeMultiplier": -1
+    }
   },
   {
     "id": "corrosion",
@@ -263,8 +309,12 @@
     "id": "cute-charm",
     "name": "Cute Charm",
     "description": "Has a 30% chance of infatuating attacking Pokémon on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "volatile": "infatuation",
+        "chance": 30
+      }
+    }
   },
   {
     "id": "damp",
@@ -291,8 +341,13 @@
     "id": "dauntless-shield",
     "name": "Dauntless Shield",
     "description": "Boosts Defense in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "selfStats": {
+          "def": 1
+        }
+      }
+    }
   },
   {
     "id": "dazzling",
@@ -305,15 +360,29 @@
     "id": "defeatist",
     "name": "Defeatist",
     "description": "Halves Attack and Special Attack at 50% max HP or less.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "hpAtMost": 0.5,
+          "stats": {
+            "atk": 0.5,
+            "spa": 0.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "defiant",
     "name": "Defiant",
     "description": "Raises Attack two stages upon having any stat lowered.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onStatDropped": {
+        "stats": {
+          "atk": 2
+        }
+      }
+    }
   },
   {
     "id": "disguise",
@@ -333,29 +402,63 @@
     "id": "dragons-maw",
     "name": "Dragon’s Maw",
     "description": "Powers up Dragon-type moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Dragon"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "drizzle",
     "name": "Drizzle",
     "description": "Summons rain that lasts indefinitely upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "rain"
+      }
+    }
   },
   {
     "id": "drought",
     "name": "Drought",
     "description": "Summons strong sunlight that lasts indefinitely upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "sun"
+      }
+    }
   },
   {
     "id": "dry-skin",
     "name": "Dry Skin",
     "description": "Causes 1/8 max HP in damage each turn during strong sunlight, but heals for 1/8 max HP during rain.  Increases damage from Fire moves to 1.25×, but absorbs Water moves, healing for 1/4 max HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Water",
+        "healPercent": 25
+      },
+      "damageTaken": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.25
+        }
+      ],
+      "onResidual": [
+        {
+          "weather": [
+            "rain"
+          ],
+          "healPercent": 0.125
+        }
+      ]
+    }
   },
   {
     "id": "early-bird",
@@ -368,15 +471,27 @@
     "id": "earth-eater",
     "name": "Earth Eater",
     "description": "Restores HP when hit by a Ground-type move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Ground",
+        "healPercent": 25
+      }
+    }
   },
   {
     "id": "effect-spore",
     "name": "Effect Spore",
     "description": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "statuses": [
+          "psn",
+          "par",
+          "slp"
+        ],
+        "chance": 30
+      }
+    }
   },
   {
     "id": "electric-surge",
@@ -410,15 +525,27 @@
     "id": "filter",
     "name": "Filter",
     "description": "Decreases damage taken from super-effective moves by 1/4.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "superEffective": true,
+          "multiplier": 0.75
+        }
+      ]
+    }
   },
   {
     "id": "flame-body",
     "name": "Flame Body",
     "description": "Has a 30% chance of burning attacking Pokémon on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "statuses": [
+          "brn"
+        ],
+        "chance": 30
+      }
+    }
   },
   {
     "id": "flare-boost",
@@ -431,8 +558,11 @@
     "id": "flash-fire",
     "name": "Flash Fire",
     "description": "Protects against Fire moves.  Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Fire"
+      }
+    }
   },
   {
     "id": "flower-gift",
@@ -452,8 +582,20 @@
     "id": "fluffy",
     "name": "Fluffy",
     "description": "Damage from contact moves is halved.  Damage from Fire moves is doubled.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "contact": true,
+          "multiplier": 0.5
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 2
+        }
+      ]
+    }
   },
   {
     "id": "forecast",
@@ -487,22 +629,39 @@
     "id": "full-metal-body",
     "name": "Full Metal Body",
     "description": "Other Pokémon cannot lower this Pokémon's stats.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": true
+    }
   },
   {
     "id": "fur-coat",
     "name": "Fur Coat",
     "description": "Halves damage from physical attacks.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "stats": {
+            "def": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "gale-wings",
     "name": "Gale Wings",
     "description": "Raises Flying moves' priority by one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "priority": [
+        {
+          "types": [
+            "Flying"
+          ],
+          "fullHp": true,
+          "amount": 1
+        }
+      ]
+    }
   },
   {
     "id": "gluttony",
@@ -522,8 +681,13 @@
     "id": "gooey",
     "name": "Gooey",
     "description": "Lowers attacking Pokémon's Speed by one stage on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "attackerStats": {
+          "spe": -1
+        }
+      }
+    }
   },
   {
     "id": "grass-pelt",
@@ -543,8 +707,13 @@
     "id": "grim-neigh",
     "name": "Grim Neigh",
     "description": "Boosts Special Attack after knocking out a Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onKO": {
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
   },
   {
     "id": "guard-dog",
@@ -564,8 +733,17 @@
     "id": "guts",
     "name": "Guts",
     "description": "Increases Attack to 1.5× with a major status ailment.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "statused": true,
+          "stats": {
+            "atk": 1.5
+          }
+        }
+      ],
+      "ignoreBurnDrop": true
+    }
   },
   {
     "id": "hadron-engine",
@@ -592,8 +770,16 @@
     "id": "heatproof",
     "name": "Heatproof",
     "description": "Halves damage from Fire moves and burns.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "heavy-metal",
@@ -620,8 +806,15 @@
     "id": "huge-power",
     "name": "Huge Power",
     "description": "Doubles Attack in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "stats": {
+            "atk": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "hunger-switch",
@@ -634,29 +827,61 @@
     "id": "hustle",
     "name": "Hustle",
     "description": "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "stats": {
+            "atk": 1.5
+          }
+        }
+      ],
+      "accuracy": [
+        {
+          "category": "physical",
+          "multiplier": 0.8
+        }
+      ]
+    }
   },
   {
     "id": "hydration",
     "name": "Hydration",
     "description": "Cures any major status ailment after each turn during rain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onResidual": [
+        {
+          "weather": [
+            "rain"
+          ],
+          "cureStatusChance": 100
+        }
+      ]
+    }
   },
   {
     "id": "hyper-cutter",
     "name": "Hyper Cutter",
     "description": "Prevents Attack from being lowered by other Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": [
+        "atk"
+      ]
+    }
   },
   {
     "id": "ice-body",
     "name": "Ice Body",
     "description": "Heals for 1/16 max HP after each turn during hail.  Protects against hail damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onResidual": [
+        {
+          "weather": [
+            "snow"
+          ],
+          "healPercent": 0.0625
+        }
+      ]
+    }
   },
   {
     "id": "ice-face",
@@ -669,8 +894,14 @@
     "id": "ice-scales",
     "name": "Ice Scales",
     "description": "Halves damage from Special moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "category": "special",
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "illuminate",
@@ -690,8 +921,11 @@
     "id": "immunity",
     "name": "Immunity",
     "description": "Prevents poison.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "psn"
+      ]
+    }
   },
   {
     "id": "imposter",
@@ -718,43 +952,70 @@
     "id": "inner-focus",
     "name": "Inner Focus",
     "description": "Prevents flinching.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "volatileImmunities": [
+        "flinch"
+      ]
+    }
   },
   {
     "id": "insomnia",
     "name": "Insomnia",
     "description": "Prevents sleep.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "slp"
+      ]
+    }
   },
   {
     "id": "intimidate",
     "name": "Intimidate",
     "description": "Lowers opponents' Attack one stage upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "foeStats": {
+          "atk": -1
+        }
+      }
+    }
   },
   {
     "id": "intrepid-sword",
     "name": "Intrepid Sword",
     "description": "Boosts Attack in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "selfStats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "iron-barbs",
     "name": "Iron Barbs",
     "description": "Damages attacking Pokémon for 1/8 their max HP on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "damagePercent": 0.125
+      }
+    }
   },
   {
     "id": "iron-fist",
     "name": "Iron Fist",
     "description": "Strengthens punch-based moves to 1.2× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "punch"
+          ],
+          "multiplier": 1.2
+        }
+      ]
+    }
   },
   {
     "id": "justified",
@@ -767,8 +1028,11 @@
     "id": "keen-eye",
     "name": "Keen Eye",
     "description": "Prevents accuracy from being lowered.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": [
+        "acc"
+      ]
+    }
   },
   {
     "id": "klutz",
@@ -788,8 +1052,13 @@
     "id": "levitate",
     "name": "Levitate",
     "description": "Evades Ground moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "types": [
+          "Ground"
+        ]
+      }
+    }
   },
   {
     "id": "libero",
@@ -809,15 +1078,29 @@
     "id": "lightning-rod",
     "name": "Lightning Rod",
     "description": "Redirects single-target Electric moves to this Pokémon where possible.  Absorbs Electric moves, raising Special Attack one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Electric",
+        "stats": {
+          "spa": 1
+        }
+      },
+      "onRedirect": {
+        "types": [
+          "Electric"
+        ]
+      }
+    }
   },
   {
     "id": "limber",
     "name": "Limber",
     "description": "Prevents paralysis.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "par"
+      ]
+    }
   },
   {
     "id": "lingering-aroma",
@@ -858,8 +1141,9 @@
     "id": "magic-guard",
     "name": "Magic Guard",
     "description": "Protects against damage not directly caused by a move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "magicGuard": true
+    }
   },
   {
     "id": "magician",
@@ -872,8 +1156,11 @@
     "id": "magma-armor",
     "name": "Magma Armor",
     "description": "Prevents freezing.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "frz"
+      ]
+    }
   },
   {
     "id": "magnet-pull",
@@ -886,15 +1173,31 @@
     "id": "marvel-scale",
     "name": "Marvel Scale",
     "description": "Increases Defense to 1.5× with a major status ailment.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "statused": true,
+          "stats": {
+            "def": 1.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "mega-launcher",
     "name": "Mega Launcher",
     "description": "Strengthens aura and pulse moves to 1.5× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "pulse"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "merciless",
@@ -928,8 +1231,9 @@
     "id": "mold-breaker",
     "name": "Mold Breaker",
     "description": "Bypasses targets' abilities if they could hinder or prevent a move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "moldBreaker": true
+    }
   },
   {
     "id": "moody",
@@ -942,22 +1246,39 @@
     "id": "motor-drive",
     "name": "Motor Drive",
     "description": "Absorbs Electric moves, raising Speed one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Electric",
+        "stats": {
+          "spe": 1
+        }
+      }
+    }
   },
   {
     "id": "moxie",
     "name": "Moxie",
     "description": "Raises Attack one stage upon KOing a Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onKO": {
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "multiscale",
     "name": "Multiscale",
     "description": "Halves damage taken from full HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "fullHp": true,
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "multitype",
@@ -984,8 +1305,11 @@
     "id": "natural-cure",
     "name": "Natural Cure",
     "description": "Cures any major status ailment upon switching out.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchOut": {
+        "cureStatus": true
+      }
+    }
   },
   {
     "id": "neutralizing-gas",
@@ -998,22 +1322,31 @@
     "id": "no-guard",
     "name": "No Guard",
     "description": "Ensures all moves used by and against the Pokémon hit.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "noGuard": true
+    }
   },
   {
     "id": "normalize",
     "name": "Normalize",
     "description": "Makes the Pokémon's moves all act Normal-type.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onModifyMoveType": {
+        "toType": "Normal",
+        "powerMultiplier": 1.2
+      }
+    }
   },
   {
     "id": "oblivious",
     "name": "Oblivious",
     "description": "Prevents infatuation and protects against Captivate.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "volatileImmunities": [
+        "infatuation",
+        "taunt"
+      ]
+    }
   },
   {
     "id": "opportunist",
@@ -1033,22 +1366,39 @@
     "id": "overcoat",
     "name": "Overcoat",
     "description": "Protects against damage from weather.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "flags": [
+          "powder"
+        ]
+      }
+    }
   },
   {
     "id": "overgrow",
     "name": "Overgrow",
     "description": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Grass"
+          ],
+          "hpAtMost": 0.33334,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "own-tempo",
     "name": "Own Tempo",
     "description": "Prevents confusion.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "volatileImmunities": [
+        "confusion"
+      ]
+    }
   },
   {
     "id": "parental-bond",
@@ -1103,15 +1453,22 @@
     "id": "poison-heal",
     "name": "Poison Heal",
     "description": "Heals for 1/8 max HP after each turn when poisoned in place of damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "poisonHeal": true
+    }
   },
   {
     "id": "poison-point",
     "name": "Poison Point",
     "description": "Has a 30% chance of poisoning attacking Pokémon on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "statuses": [
+          "psn"
+        ],
+        "chance": 30
+      }
+    }
   },
   {
     "id": "poison-puppeteer",
@@ -1138,8 +1495,17 @@
     "id": "prankster",
     "name": "Prankster",
     "description": "Raises non-damaging moves' priority by one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "priority": [
+        {
+          "category": "status",
+          "amount": 1,
+          "blockedByTypes": [
+            "Dark"
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "pressure",
@@ -1152,8 +1518,14 @@
     "id": "prism-armor",
     "name": "Prism Armor",
     "description": "Reduces super-effective damage to 0.75×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "superEffective": true,
+          "multiplier": 0.75
+        }
+      ]
+    }
   },
   {
     "id": "propeller-tail",
@@ -1187,22 +1559,60 @@
     "id": "punk-rock",
     "name": "Punk Rock",
     "description": "Boosts sound-based moves and halves damage from the same moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 1.3
+        }
+      ],
+      "damageTaken": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "pure-power",
     "name": "Pure Power",
     "description": "Doubles Attack in battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "stats": {
+            "atk": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "purifying-salt",
     "name": "Purifying Salt",
     "description": "Protects from status conditions and halves damage from Ghost-type moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "types": [
+            "Ghost"
+          ],
+          "multiplier": 0.5
+        }
+      ],
+      "statusImmunities": [
+        "brn",
+        "par",
+        "psn",
+        "slp",
+        "frz"
+      ]
+    }
   },
   {
     "id": "quark-drive",
@@ -1222,15 +1632,31 @@
     "id": "quick-feet",
     "name": "Quick Feet",
     "description": "Increases Speed to 1.5× with a major status ailment.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "statused": true,
+          "stats": {
+            "spe": 1.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "rain-dish",
     "name": "Rain Dish",
     "description": "Heals for 1/16 max HP after each turn during rain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onResidual": [
+        {
+          "weather": [
+            "rain"
+          ],
+          "healPercent": 0.0625
+        }
+      ]
+    }
   },
   {
     "id": "rattled",
@@ -1250,22 +1676,38 @@
     "id": "reckless",
     "name": "Reckless",
     "description": "Strengthens recoil moves to 1.2× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "recoil": true,
+          "multiplier": 1.2
+        }
+      ]
+    }
   },
   {
     "id": "refrigerate",
     "name": "Refrigerate",
     "description": "Turns the bearer's Normal moves into Ice moves and strengthens them to 1.3× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onModifyMoveType": {
+        "fromTypes": [
+          "Normal"
+        ],
+        "toType": "Ice",
+        "powerMultiplier": 1.2
+      }
+    }
   },
   {
     "id": "regenerator",
     "name": "Regenerator",
     "description": "Heals for 1/3 max HP upon switching out.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchOut": {
+        "healPercent": 0.33334
+      }
+    }
   },
   {
     "id": "ripen",
@@ -1299,15 +1741,26 @@
     "id": "rocky-payload",
     "name": "Rocky Payload",
     "description": "Powers up Rock-type moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "rough-skin",
     "name": "Rough Skin",
     "description": "Damages attacking Pokémon for 1/8 their max HP on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "damagePercent": 0.125
+      }
+    }
   },
   {
     "id": "run-away",
@@ -1320,15 +1773,38 @@
     "id": "sand-force",
     "name": "Sand Force",
     "description": "Strengthens Rock, Ground, and Steel moves to 1.3× their power during a sandstorm.  Protects against sandstorm damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "weather": [
+            "sandstorm"
+          ],
+          "types": [
+            "Rock",
+            "Ground",
+            "Steel"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
   },
   {
     "id": "sand-rush",
     "name": "Sand Rush",
     "description": "Doubles Speed during a sandstorm.  Protects against sandstorm damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "weather": [
+            "sandstorm"
+          ],
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "sand-spit",
@@ -1341,22 +1817,39 @@
     "id": "sand-stream",
     "name": "Sand Stream",
     "description": "Summons a sandstorm that lasts indefinitely upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "sandstorm"
+      }
+    }
   },
   {
     "id": "sand-veil",
     "name": "Sand Veil",
     "description": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "evasion": [
+        {
+          "weather": [
+            "sandstorm"
+          ],
+          "multiplier": 0.8
+        }
+      ]
+    }
   },
   {
     "id": "sap-sipper",
     "name": "Sap Sipper",
     "description": "Absorbs Grass moves, raising Attack one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Grass",
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
   },
   {
     "id": "schooling",
@@ -1400,15 +1893,22 @@
     "id": "serene-grace",
     "name": "Serene Grace",
     "description": "Doubles the chance of moves' extra effects occurring.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "secondaryChanceMultiplier": 2
+    }
   },
   {
     "id": "shadow-shield",
     "name": "Shadow Shield",
     "description": "When this Pokémon has full HP, regular damage from moves is halved.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "fullHp": true,
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "shadow-tag",
@@ -1421,36 +1921,58 @@
     "id": "sharpness",
     "name": "Sharpness",
     "description": "Powers up slicing moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "slicing"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "shed-skin",
     "name": "Shed Skin",
     "description": "Has a 33% chance of curing any major status ailment after each turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onResidual": [
+        {
+          "cureStatusChance": 33.3
+        }
+      ]
+    }
   },
   {
     "id": "sheer-force",
     "name": "Sheer Force",
     "description": "Strengthens moves with extra effects to 1.3× their power, but prevents their extra effects.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "secondary": true,
+          "multiplier": 1.3
+        }
+      ],
+      "suppressSecondaries": true
+    }
   },
   {
     "id": "shell-armor",
     "name": "Shell Armor",
     "description": "Protects against critical hits.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "critImmune": true
+    }
   },
   {
     "id": "shield-dust",
     "name": "Shield Dust",
     "description": "Protects against incoming moves' extra effects.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "blockSecondaries": true
+    }
   },
   {
     "id": "shields-down",
@@ -1463,15 +1985,17 @@
     "id": "simple",
     "name": "Simple",
     "description": "Doubles the Pokémon's stat modifiers.  These doubled modifiers are still capped at -6 or 6 stages.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statChangeMultiplier": 2
+    }
   },
   {
     "id": "skill-link",
     "name": "Skill Link",
     "description": "Extends two-to-five-hit moves and Triple Kick to their full length every time.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "multiHitMax": true
+    }
   },
   {
     "id": "slow-start",
@@ -1484,43 +2008,86 @@
     "id": "slush-rush",
     "name": "Slush Rush",
     "description": "During Hail, this Pokémon has double Speed.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "weather": [
+            "snow"
+          ],
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "sniper",
     "name": "Sniper",
     "description": "Strengthens critical hits to inflict 3× damage rather than 2×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageDealt": [
+        {
+          "crit": true,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "snow-cloak",
     "name": "Snow Cloak",
     "description": "Increases evasion to 1.25× during hail.  Protects against hail damage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "evasion": [
+        {
+          "weather": [
+            "snow"
+          ],
+          "multiplier": 0.8
+        }
+      ]
+    }
   },
   {
     "id": "snow-warning",
     "name": "Snow Warning",
     "description": "Summons hail that lasts indefinitely upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "snow"
+      }
+    }
   },
   {
     "id": "solar-power",
     "name": "Solar Power",
     "description": "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "stats": {
+            "spa": 1.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "solid-rock",
     "name": "Solid Rock",
     "description": "Decreases damage taken from super-effective moves by 1/4.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "superEffective": true,
+          "multiplier": 0.75
+        }
+      ]
+    }
   },
   {
     "id": "soul-heart",
@@ -1533,15 +2100,27 @@
     "id": "soundproof",
     "name": "Soundproof",
     "description": "Protects against sound-based moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onImmunity": {
+        "flags": [
+          "sound"
+        ]
+      }
+    }
   },
   {
     "id": "speed-boost",
     "name": "Speed Boost",
     "description": "Raises Speed one stage after each turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onResidual": [
+        {
+          "stats": {
+            "spe": 1
+          }
+        }
+      ]
+    }
   },
   {
     "id": "stakeout",
@@ -1568,8 +2147,13 @@
     "id": "stamina",
     "name": "Stamina",
     "description": "Raises this Pokémon's Defense by one stage when it takes damage from a move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "stats": {
+          "def": 1
+        }
+      }
+    }
   },
   {
     "id": "stance-change",
@@ -1582,8 +2166,14 @@
     "id": "static",
     "name": "Static",
     "description": "Has a 30% chance of paralyzing attacking Pokémon on contact.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onContact": {
+        "statuses": [
+          "par"
+        ],
+        "chance": 30
+      }
+    }
   },
   {
     "id": "steadfast",
@@ -1603,15 +2193,31 @@
     "id": "steelworker",
     "name": "Steelworker",
     "description": "This Pokémon's Steel moves have 1.5× power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Steel"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "steely-spirit",
     "name": "Steely Spirit",
     "description": "Powers up ally Pokémon's Steel-type moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Steel"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "stench",
@@ -1631,22 +2237,42 @@
     "id": "storm-drain",
     "name": "Storm Drain",
     "description": "Redirects single-target Water moves to this Pokémon where possible.  Absorbs Water moves, raising Special Attack one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Water",
+        "stats": {
+          "spa": 1
+        }
+      },
+      "onRedirect": {
+        "types": [
+          "Water"
+        ]
+      }
+    }
   },
   {
     "id": "strong-jaw",
     "name": "Strong Jaw",
     "description": "Strengthens biting moves to 1.5× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "bite"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "sturdy",
     "name": "Sturdy",
     "description": "Prevents being KOed from full HP, leaving 1 HP instead.  Protects against the one-hit KO moves regardless of HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "sturdy": true
+    }
   },
   {
     "id": "suction-cups",
@@ -1659,8 +2285,9 @@
     "id": "super-luck",
     "name": "Super Luck",
     "description": "Raises moves' critical hit rates one stage.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "critStage": 1
+    }
   },
   {
     "id": "supersweet-syrup",
@@ -1680,8 +2307,17 @@
     "id": "swarm",
     "name": "Swarm",
     "description": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Bug"
+          ],
+          "hpAtMost": 0.33334,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "sweet-veil",
@@ -1694,8 +2330,18 @@
     "id": "swift-swim",
     "name": "Swift Swim",
     "description": "Doubles Speed during rain.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "weather": [
+            "rain"
+          ],
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
   },
   {
     "id": "sword-of-ruin",
@@ -1736,8 +2382,14 @@
     "id": "technician",
     "name": "Technician",
     "description": "Strengthens moves of 60 base power or less to 1.5× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "maxPower": 60,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "telepathy",
@@ -1757,8 +2409,9 @@
     "id": "teravolt",
     "name": "Teravolt",
     "description": "Bypasses targets' abilities if they could hinder or prevent moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "moldBreaker": true
+    }
   },
   {
     "id": "thermal-exchange",
@@ -1771,29 +2424,61 @@
     "id": "thick-fat",
     "name": "Thick Fat",
     "description": "Halves damage from Fire and Ice moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageTaken": [
+        {
+          "types": [
+            "Fire",
+            "Ice"
+          ],
+          "multiplier": 0.5
+        }
+      ]
+    }
   },
   {
     "id": "tinted-lens",
     "name": "Tinted Lens",
     "description": "Doubles damage inflicted with not-very-effective moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damageDealt": [
+        {
+          "notVeryEffective": true,
+          "multiplier": 2
+        }
+      ]
+    }
   },
   {
     "id": "torrent",
     "name": "Torrent",
     "description": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Water"
+          ],
+          "hpAtMost": 0.33334,
+          "multiplier": 1.5
+        }
+      ]
+    }
   },
   {
     "id": "tough-claws",
     "name": "Tough Claws",
     "description": "Strengthens moves that make contact to 1.33× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "contact"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
   },
   {
     "id": "toxic-boost",
@@ -1827,15 +2512,29 @@
     "id": "transistor",
     "name": "Transistor",
     "description": "Powers up Electric-type moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
   },
   {
     "id": "triage",
     "name": "Triage",
     "description": "This Pokémon's healing moves have their priority increased by 3.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "priority": [
+        {
+          "healing": true,
+          "amount": 3
+        }
+      ]
+    }
   },
   {
     "id": "truant",
@@ -1848,15 +2547,17 @@
     "id": "turboblaze",
     "name": "Turboblaze",
     "description": "Bypasses targets' abilities if they could hinder or prevent moves.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "moldBreaker": true
+    }
   },
   {
     "id": "unaware",
     "name": "Unaware",
     "description": "Ignores other Pokémon's stat modifiers for damage and accuracy calculation.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "unaware": true
+    }
   },
   {
     "id": "unburden",
@@ -1897,15 +2598,22 @@
     "id": "vital-spirit",
     "name": "Vital Spirit",
     "description": "Prevents sleep.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "slp"
+      ]
+    }
   },
   {
     "id": "volt-absorb",
     "name": "Volt Absorb",
     "description": "Absorbs Electric moves, healing for 1/4 max HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Electric",
+        "healPercent": 25
+      }
+    }
   },
   {
     "id": "wandering-spirit",
@@ -1918,15 +2626,38 @@
     "id": "water-absorb",
     "name": "Water Absorb",
     "description": "Absorbs Water moves, healing for 1/4 max HP.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Water",
+        "healPercent": 25
+      }
+    }
   },
   {
     "id": "water-bubble",
     "name": "Water Bubble",
     "description": "Halves damage from Fire moves, doubles damage of Water moves, and prevents burns.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 2
+        }
+      ],
+      "damageTaken": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 0.5
+        }
+      ],
+      "statusImmunities": [
+        "brn"
+      ]
+    }
   },
   {
     "id": "water-compaction",
@@ -1939,8 +2670,11 @@
     "id": "water-veil",
     "name": "Water Veil",
     "description": "Prevents burns.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusImmunities": [
+        "brn"
+      ]
+    }
   },
   {
     "id": "weak-armor",
@@ -1953,15 +2687,22 @@
     "id": "well-baked-body",
     "name": "Well-Baked Body",
     "description": "Immune to Fire-type moves, and Defense is sharply boosted.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Fire",
+        "stats": {
+          "def": 2
+        }
+      }
+    }
   },
   {
     "id": "white-smoke",
     "name": "White Smoke",
     "description": "Prevents stats from being lowered by other Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "preventStatDrops": true
+    }
   },
   {
     "id": "wimp-out",
@@ -2145,21 +2886,42 @@
     "id": "aerilate",
     "name": "Aerilate",
     "description": "Turns the bearer's Normal moves into Flying moves and strengthens them to 1.3× their power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onModifyMoveType": {
+        "fromTypes": [
+          "Normal"
+        ],
+        "toType": "Flying",
+        "powerMultiplier": 1.2
+      }
+    }
   },
   {
     "id": "galvanize",
     "name": "Galvanize",
     "description": "This Pokémon's Normal moves are Electric and have their power increased to 1.2×.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onModifyMoveType": {
+        "fromTypes": [
+          "Normal"
+        ],
+        "toType": "Electric",
+        "powerMultiplier": 1.2
+      }
+    }
   },
   {
     "id": "gorilla-tactics",
     "name": "Gorilla Tactics",
     "description": "Boosts the Pokémon's Attack stat but only allows the use of the first selected move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statMultipliers": [
+        {
+          "stats": {
+            "atk": 1.5
+          }
+        }
+      ]
+    }
   }
 ]
