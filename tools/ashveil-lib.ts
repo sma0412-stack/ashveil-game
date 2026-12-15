@@ -182,7 +182,7 @@ export function convertSpecies(e: any, r: Report): SpeciesDef[] {
     learnset: (e.learnset ?? []).map((l: any) => ({ level: Number(l.level), move: String(l.move) })),
     evolutions: (e.evolutions ?? []).map((x: any) => convertEvolution(id, x, r)).filter(Boolean) as EvolutionDef[],
     altForms: Array.isArray(e.altForms) ? e.altForms.map(String) : [],
-    baseDexId: e.baseDexId, catchRate: e.catchRate, baseExp: e.baseExp,
+    baseDexId: e.baseDexId, catchRate: e.catchRate, baseExp: e.baseExp, weightKg: e.weightKg,
     baseSpecies: e.baseSpecies != null ? String(e.baseSpecies) : undefined,
     requiredItem: e.requiredItem,
   }) as SpeciesDef;

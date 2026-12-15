@@ -25,8 +25,20 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);
   const hits = mv.multiHit ? (mv.multiHit.hits ?? ((mv.multiHit.min ?? 2) + (mv.multiHit.max ?? 5)) / 2) : 1;
   if (!b.wouldAffect(user, target, mv, type)) return 0;
+  if (mv.fixedDamage) {
+    if (!ignoreTypeChart && b.effectiveness(type, target, user) === 0) return 0;
+    const d = b.fixedDamageFor(user, target, mv);
+    if (d === null || d <= 0) return 0;
+    if (mv.fixedDamage.kind === "ohko") {
+      if (b.defHooks(user, target).sturdy) return 0;
+      return d * Math.max(0, 30 + user.ref.level - target.ref.level) / 100;
+    }
+    // a move that makes the user faint is only worth it as a finisher
+    const worth = mv.fixedDamage.kind === "userHp" && d < target.hp ? d / 2 : d;
+    return worth * ((mv.accuracy ?? 100) / 100);
+  }
   const { damage, eff } = b.computeDamage(user, target, mv, {
-    moveType: type, power: Math.floor(mv.power * powerMult), spread: false, crit: false, roll: 7, ignoreTypeChart,
+    moveType: type, power: Math.floor(b.basePowerFor(user, target, mv) * powerMult), spread: false, crit: false, roll: 7, ignoreTypeChart,
   });
   if (eff === 0) return 0;
   const absorbed = target.hooks.onTryHit?.absorbType === type;

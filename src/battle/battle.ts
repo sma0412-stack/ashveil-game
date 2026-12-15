@@ -1026,6 +1026,29 @@ export class Battle {
 
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
       if (this.bossImmune(target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
+      if (move.fixedDamage && !zPower) {
+        const fd = move.fixedDamage;
+        if ((ignoreTypeChart ? 1 : this.effectiveness(type, target, user)) === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
+        if (fd.kind === "ohko") {
+          if (this.fixedDamageFor(user, target, move) === null) { this.msg(`${target.name} is unaffected!`); return; }
+          if (this.defHooks(user, target).sturdy) { this.msg(`[${this.abilityName(target)}] ${target.name} can't be knocked out in one hit!`); return; }
+          const hit = user.hooks.noGuard || target.hooks.noGuard || this.rng.next() * 100 < 30 + user.ref.level - target.ref.level;
+          if (!hit) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
+        } else if (!isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
+          this.msg(`${user.name}'s attack missed ${target.name}!`); return;
+        }
+        const amount = this.fixedDamageFor(user, target, move);
+        if (amount === null || amount <= 0) { this.msg("But it failed!"); return; }
+        if (fd.kind === "ohko") this.msg("It's a one-hit KO!");
+        const dealt = this.applyDamage(target, amount, { source: user });
+        totalDealt += dealt;
+        this.afterDamagingHit(user, target, move);
+        this.afterHitItems(user, target, move, 1);
+        if (fd.kind === "userHp" && !user.fainted) this.applyDamage(user, user.hp, { indirect: true });
+        if (!isSplash) this.applyEffects(user, move, [target], onceDone, totalDealt);
+        return;
+      }
+      const variable = this.basePowerFor(user, target, move);
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
@@ -1034,7 +1057,7 @@ export class Battle {
       // onTryHit: elemental absorb + reflect
       const th = this.defHooks(user, target).onTryHit;
       if (th && th.absorbType === type) {
-        const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? move.power) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
+        const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? variable) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
         const abName = this.data.abilities.get(target.ability)?.name;
         this.msg(`[${abName}] ${target.name} absorbed the attack!`);
         if (th.healPercent) this.heal(target, target.maxHp * frac(th.healPercent));
@@ -1063,7 +1086,7 @@ export class Battle {
         } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
           this.msg(`${user.name}'s attack missed ${target.name}!`); break;
         }
-        const basePower = (zPower ?? move.power) + (mh?.powerRampPerHit ?? 0) * i;
+        const basePower = (zPower ?? variable) + (mh?.powerRampPerHit ?? 0) * i;
         const power = Math.floor(basePower * powerMult * powerScale);
         const crit = this.rollCrit(move.critRate, user, target);
         const roll = randInt(this.rng, 0, 15);
@@ -1129,6 +1152,57 @@ export class Battle {
     if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) acc *= a.multiplier;
     for (const e of this.defHooks(user, target).evasion ?? []) if (this.condOk(target, e)) acc *= e.multiplier;
     return this.rng.next() * 100 < Math.floor(acc);
+  }
+
+  /** Weight in kg; a custom form without one uses its base dex species. */
+  weightOf(c: BattleCreature): number {
+    const sp = c.species;
+    if (sp.weightKg) return sp.weightKg;
+    const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
+    return base?.weightKg ?? 1;
+  }
+
+  /** Base power for this hit: a variablePower rule if the move has one, else its listed power. */
+  basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
+    const vp = move.variablePower;
+    if (!vp) return move.power;
+    switch (vp.kind) {
+      case "targetWeight": {
+        const w = this.weightOf(target);
+        return w < 10 ? 20 : w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
+      }
+      case "weightRatio": {
+        const r = this.weightOf(user) / this.weightOf(target);
+        return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
+      }
+      case "userHpLow": {
+        const p = Math.floor((48 * user.hp) / user.maxHp);
+        return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
+      }
+      case "targetHpHigh": return Math.max(1, Math.floor(((vp.max ?? 120) * target.hp) / target.maxHp));
+      case "slowerIsStronger": return Math.min(150, Math.floor((25 * this.speed(target)) / Math.max(1, this.speed(user))) + 1);
+      case "fasterIsStronger": {
+        const ts = this.speed(target);
+        const r = ts > 0 ? this.speed(user) / ts : 0;
+        return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40;
+      }
+    }
+    return move.power;
+  }
+
+  /** Damage of a fixedDamage move before it is applied, or null when it would fail (no randomness). */
+  fixedDamageFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number | null {
+    const fd = move.fixedDamage;
+    if (!fd) return null;
+    switch (fd.kind) {
+      case "userLevel": return user.ref.level;
+      case "targetHpFraction": return Math.max(1, Math.floor(target.hp * (fd.value ?? 0.5)));
+      case "amount": return fd.value ?? 0;
+      case "hpDifference": return target.hp > user.hp ? target.hp - user.hp : null;
+      case "userHp": return user.hp;
+      case "ohko": return target.ref.level > user.ref.level || fd.immuneTypes?.some((t) => target.types.includes(t)) ? null : target.hp;
+    }
+    return null;
   }
 
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef) {

@@ -44,6 +44,8 @@ struct SpeciesDef {
   std::optional<Id> baseSpecies;
   std::optional<int> catchRate;
   std::optional<int> baseExp;
+  std::optional<double> weightKg;  // missing on custom forms: the base dex species' weight is used
+  std::optional<int> baseDexId;
   bool stub = false;
   json raw;  // the entry as loaded, for fields the engine does not interpret
 };
@@ -72,6 +74,8 @@ struct MoveDef {
   json onHitEffects = json::array();  // MoveEffect list
   std::vector<std::string> flags;
   bool stub = false;
+  json fixedDamage;    // null, or { kind, value?, immuneTypes? } (see the TypeScript MoveDef)
+  json variablePower;  // null, or { kind, max? }
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 

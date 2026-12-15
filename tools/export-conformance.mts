@@ -78,6 +78,11 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
   const sp = data.getSpecies(speciesId);
   const learn = [...new Set(sp.learnset.map((l) => l.move))];
   const moves = maybe(0.5) ? defaultMoves(data, speciesId, level) : [...new Set(Array.from({ length: int(1, 4) }, () => pick(learn)))];
+  // moves with their own damage rules turn up rarely in learnsets, so mix some in on purpose
+  if (featurePool.length && maybe(0.25)) {
+    const m = pick(featurePool);
+    if (!moves.includes(m)) { if (moves.length >= 4) moves[int(0, 3)] = m; else moves.push(m); }
+  }
   const c = createCreature(data, {
     speciesId, level, rng, moves: moves.length ? moves : undefined,
     ability: maybe(0.35) && abilityPool.length ? pick(abilityPool) : maybe(0.3) ? pick(sp.abilities) : undefined,
@@ -93,9 +98,11 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
 }
 
 const out: { creatures: unknown[]; battles: unknown[] } = { creatures: [], battles: [] };
+let featurePool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
+  featurePool = [...data.moves.values()].filter((m) => m.fixedDamage || m.variablePower).map((m) => m.id);
   const abilityPool = [...data.abilities.values()].filter((a) => Object.keys(a.hooks ?? {}).length).map((a) => a.id);
   const items = [...data.items.values()];
   const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);

@@ -91,7 +91,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 6.9
   },
   {
     "id": "2",
@@ -185,7 +186,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 13.0
   },
   {
     "id": "3",
@@ -281,7 +283,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "weightKg": 100.0
   },
   {
     "id": "4",
@@ -362,7 +365,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 8.5
   },
   {
     "id": "5",
@@ -439,7 +443,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 19.0
   },
   {
     "id": "6",
@@ -527,7 +532,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 240
+    "baseExp": 240,
+    "weightKg": 90.5
   },
   {
     "id": "7",
@@ -616,7 +622,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 9.0
   },
   {
     "id": "8",
@@ -705,7 +712,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 22.5
   },
   {
     "id": "9",
@@ -792,7 +800,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 85.5
   },
   {
     "id": "10",
@@ -837,7 +846,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 39
+    "baseExp": 39,
+    "weightKg": 2.9
   },
   {
     "id": "11",
@@ -878,7 +888,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 9.9
   },
   {
     "id": "12",
@@ -982,7 +993,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 32.0
   },
   {
     "id": "13",
@@ -1028,7 +1040,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 39
+    "baseExp": 39,
+    "weightKg": 3.2
   },
   {
     "id": "14",
@@ -1070,7 +1083,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 10.0
   },
   {
     "id": "15",
@@ -1160,7 +1174,8 @@
       "15-mega"
     ],
     "catchRate": 45,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 29.5
   },
   {
     "id": "16",
@@ -1251,7 +1266,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 1.8
   },
   {
     "id": "17",
@@ -1350,7 +1366,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 122
+    "baseExp": 122,
+    "weightKg": 30.0
   },
   {
     "id": "18",
@@ -1451,7 +1468,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 216
+    "baseExp": 216,
+    "weightKg": 39.5
   },
   {
     "id": "19",
@@ -1537,7 +1555,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 3.5
   },
   {
     "id": "20",
@@ -1637,7 +1656,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 145
+    "baseExp": 145,
+    "weightKg": 18.5
   },
   {
     "id": "21",
@@ -1719,7 +1739,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 2.0
   },
   {
     "id": "22",
@@ -1815,7 +1836,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 155
+    "baseExp": 155,
+    "weightKg": 38.0
   },
   {
     "id": "23",
@@ -1917,7 +1939,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 6.9
   },
   {
     "id": "24",
@@ -2029,7 +2052,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 157
+    "baseExp": 157,
+    "weightKg": 65.0
   },
   {
     "id": "25",
@@ -2142,7 +2166,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 112
+    "baseExp": 112,
+    "weightKg": 6.0
   },
   {
     "id": "26",
@@ -2253,7 +2278,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 218
+    "baseExp": 218,
+    "weightKg": 30.0
   },
   {
     "id": "27",
@@ -2354,7 +2380,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 12.0
   },
   {
     "id": "28",
@@ -2453,7 +2480,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 29.5
   },
   {
     "id": "29",
@@ -2539,7 +2567,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 7.0
   },
   {
     "id": "30",
@@ -2625,7 +2654,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 128
+    "baseExp": 128,
+    "weightKg": 20.0
   },
   {
     "id": "31",
@@ -2714,7 +2744,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 227
+    "baseExp": 227,
+    "weightKg": 60.0
   },
   {
     "id": "32",
@@ -2800,7 +2831,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 9.0
   },
   {
     "id": "33",
@@ -2886,7 +2918,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 128
+    "baseExp": 128,
+    "weightKg": 19.5
   },
   {
     "id": "34",
@@ -2975,7 +3008,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 227
+    "baseExp": 227,
+    "weightKg": 62.0
   },
   {
     "id": "35",
@@ -3093,7 +3127,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 113
+    "baseExp": 113,
+    "weightKg": 7.5
   },
   {
     "id": "36",
@@ -3137,7 +3172,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 217
+    "baseExp": 217,
+    "weightKg": 40.0
   },
   {
     "id": "37",
@@ -3230,7 +3266,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 9.9
   },
   {
     "id": "38",
@@ -3271,7 +3308,8 @@
       "38-alola"
     ],
     "catchRate": 75,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 19.9
   },
   {
     "id": "39",
@@ -3386,7 +3424,8 @@
     ],
     "altForms": [],
     "catchRate": 170,
-    "baseExp": 95
+    "baseExp": 95,
+    "weightKg": 5.5
   },
   {
     "id": "40",
@@ -3499,7 +3538,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 196
+    "baseExp": 196,
+    "weightKg": 12.0
   },
   {
     "id": "41",
@@ -3585,7 +3625,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 7.5
   },
   {
     "id": "42",
@@ -3675,7 +3716,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 55.0
   },
   {
     "id": "43",
@@ -3765,7 +3807,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 5.4
   },
   {
     "id": "44",
@@ -3860,7 +3903,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 138
+    "baseExp": 138,
+    "weightKg": 8.6
   },
   {
     "id": "45",
@@ -3948,7 +3992,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 18.6
   },
   {
     "id": "46",
@@ -4031,7 +4076,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 57
+    "baseExp": 57,
+    "weightKg": 5.4
   },
   {
     "id": "47",
@@ -4124,7 +4170,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 29.5
   },
   {
     "id": "48",
@@ -4211,7 +4258,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 30.0
   },
   {
     "id": "49",
@@ -4300,7 +4348,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 12.5
   },
   {
     "id": "50",
@@ -4386,7 +4435,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 0.8
   },
   {
     "id": "51",
@@ -4478,7 +4528,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 149
+    "baseExp": 149,
+    "weightKg": 33.3
   },
   {
     "id": "52",
@@ -4569,7 +4620,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 4.2
   },
   {
     "id": "53",
@@ -4657,7 +4709,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 32.0
   },
   {
     "id": "54",
@@ -4747,7 +4800,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 19.6
   },
   {
     "id": "55",
@@ -4839,7 +4893,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 76.6
   },
   {
     "id": "56",
@@ -4937,7 +4992,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 28.0
   },
   {
     "id": "57",
@@ -5040,7 +5096,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 32.0
   },
   {
     "id": "58",
@@ -5138,7 +5195,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 19.0
   },
   {
     "id": "59",
@@ -5234,7 +5292,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 194
+    "baseExp": 194,
+    "weightKg": 155.0
   },
   {
     "id": "60",
@@ -5312,7 +5371,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 12.4
   },
   {
     "id": "61",
@@ -5396,7 +5456,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 135
+    "baseExp": 135,
+    "weightKg": 20.0
   },
   {
     "id": "62",
@@ -5441,7 +5502,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 230
+    "baseExp": 230,
+    "weightKg": 54.0
   },
   {
     "id": "63",
@@ -5479,7 +5541,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 19.5
   },
   {
     "id": "64",
@@ -5573,7 +5636,8 @@
     ],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 56.5
   },
   {
     "id": "65",
@@ -5657,7 +5721,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 48.0
   },
   {
     "id": "66",
@@ -5751,7 +5816,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 19.5
   },
   {
     "id": "67",
@@ -5845,7 +5911,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 70.5
   },
   {
     "id": "68",
@@ -5937,7 +6004,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 227
+    "baseExp": 227,
+    "weightKg": 130.0
   },
   {
     "id": "69",
@@ -6027,7 +6095,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 4.0
   },
   {
     "id": "70",
@@ -6117,7 +6186,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 137
+    "baseExp": 137,
+    "weightKg": 6.4
   },
   {
     "id": "71",
@@ -6169,7 +6239,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 15.5
   },
   {
     "id": "72",
@@ -6260,7 +6331,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 45.5
   },
   {
     "id": "73",
@@ -6349,7 +6421,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 55.0
   },
   {
     "id": "74",
@@ -6440,7 +6513,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 20.0
   },
   {
     "id": "75",
@@ -6531,7 +6605,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 137
+    "baseExp": 137,
+    "weightKg": 105.0
   },
   {
     "id": "76",
@@ -6618,7 +6693,8 @@
       "76-alola"
     ],
     "catchRate": 45,
-    "baseExp": 223
+    "baseExp": 223,
+    "weightKg": 300.0
   },
   {
     "id": "77",
@@ -6704,7 +6780,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 82
+    "baseExp": 82,
+    "weightKg": 30.0
   },
   {
     "id": "78",
@@ -6804,7 +6881,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 95.0
   },
   {
     "id": "79",
@@ -6912,7 +6990,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 36.0
   },
   {
     "id": "80",
@@ -7013,7 +7092,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 78.5
   },
   {
     "id": "81",
@@ -7108,7 +7188,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 6.0
   },
   {
     "id": "82",
@@ -7211,7 +7292,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 60.0
   },
   {
     "id": "83",
@@ -7307,7 +7389,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 132
+    "baseExp": 132,
+    "weightKg": 15.0
   },
   {
     "id": "84",
@@ -7394,7 +7477,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 39.2
   },
   {
     "id": "85",
@@ -7479,7 +7563,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 85.2
   },
   {
     "id": "86",
@@ -7581,7 +7666,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 90.0
   },
   {
     "id": "87",
@@ -7678,7 +7764,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 120.0
   },
   {
     "id": "88",
@@ -7776,7 +7863,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 30.0
   },
   {
     "id": "89",
@@ -7868,7 +7956,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 30.0
   },
   {
     "id": "90",
@@ -7958,7 +8047,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 4.0
   },
   {
     "id": "91",
@@ -8059,7 +8149,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 132.5
   },
   {
     "id": "92",
@@ -8149,7 +8240,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 0.1
   },
   {
     "id": "93",
@@ -8243,7 +8335,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 0.1
   },
   {
     "id": "94",
@@ -8339,7 +8432,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 40.5
   },
   {
     "id": "95",
@@ -8446,7 +8540,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 77
+    "baseExp": 77,
+    "weightKg": 210.0
   },
   {
     "id": "96",
@@ -8536,7 +8631,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 32.4
   },
   {
     "id": "97",
@@ -8624,7 +8720,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 75.6
   },
   {
     "id": "98",
@@ -8714,7 +8811,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 6.5
   },
   {
     "id": "99",
@@ -8806,7 +8904,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 60.0
   },
   {
     "id": "100",
@@ -8908,7 +9007,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 10.4
   },
   {
     "id": "101",
@@ -9010,7 +9110,8 @@
       "101-hisui"
     ],
     "catchRate": 60,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 66.6
   },
   {
     "id": "102",
@@ -9096,7 +9197,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 2.5
   },
   {
     "id": "103",
@@ -9196,7 +9298,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 186
+    "baseExp": 186,
+    "weightKg": 120.0
   },
   {
     "id": "104",
@@ -9286,7 +9389,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 6.5
   },
   {
     "id": "105",
@@ -9372,7 +9476,8 @@
       "105-alola"
     ],
     "catchRate": 75,
-    "baseExp": 149
+    "baseExp": 149,
+    "weightKg": 45.0
   },
   {
     "id": "106",
@@ -9472,7 +9577,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 49.8
   },
   {
     "id": "107",
@@ -9576,7 +9682,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 50.2
   },
   {
     "id": "108",
@@ -9659,7 +9766,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 77
+    "baseExp": 77,
+    "weightKg": 65.5
   },
   {
     "id": "109",
@@ -9753,7 +9861,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 1.0
   },
   {
     "id": "110",
@@ -9849,7 +9958,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 9.5
   },
   {
     "id": "111",
@@ -9940,7 +10050,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 69
+    "baseExp": 69,
+    "weightKg": 115.0
   },
   {
     "id": "112",
@@ -10035,7 +10146,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 120.0
   },
   {
     "id": "113",
@@ -10149,7 +10261,8 @@
     ],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 395
+    "baseExp": 395,
+    "weightKg": 34.6
   },
   {
     "id": "114",
@@ -10248,7 +10361,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 87
+    "baseExp": 87,
+    "weightKg": 35.0
   },
   {
     "id": "115",
@@ -10336,7 +10450,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 80.0
   },
   {
     "id": "116",
@@ -10422,7 +10537,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 8.0
   },
   {
     "id": "117",
@@ -10509,7 +10625,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 25.0
   },
   {
     "id": "118",
@@ -10591,7 +10708,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 15.0
   },
   {
     "id": "119",
@@ -10667,7 +10785,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 39.0
   },
   {
     "id": "120",
@@ -10765,7 +10884,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 34.5
   },
   {
     "id": "121",
@@ -10858,7 +10978,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 182
+    "baseExp": 182,
+    "weightKg": 80.0
   },
   {
     "id": "122",
@@ -10977,7 +11098,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 54.5
   },
   {
     "id": "123",
@@ -11069,7 +11191,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 100
+    "baseExp": 100,
+    "weightKg": 56.0
   },
   {
     "id": "124",
@@ -11158,7 +11281,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 40.6
   },
   {
     "id": "125",
@@ -11251,7 +11375,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 30.0
   },
   {
     "id": "126",
@@ -11344,7 +11469,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 44.5
   },
   {
     "id": "127",
@@ -11432,7 +11558,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 55.0
   },
   {
     "id": "128",
@@ -11516,7 +11643,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 88.4
   },
   {
     "id": "129",
@@ -11561,7 +11689,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 40
+    "baseExp": 40,
+    "weightKg": 10.0
   },
   {
     "id": "130",
@@ -11665,7 +11794,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 189
+    "baseExp": 189,
+    "weightKg": 235.0
   },
   {
     "id": "131",
@@ -11754,7 +11884,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 187
+    "baseExp": 187,
+    "weightKg": 220.0
   },
   {
     "id": "132",
@@ -11785,7 +11916,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 35,
-    "baseExp": 101
+    "baseExp": 101,
+    "weightKg": 4.0
   },
   {
     "id": "133",
@@ -11921,7 +12053,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 6.5
   },
   {
     "id": "134",
@@ -12044,7 +12177,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 29.0
   },
   {
     "id": "135",
@@ -12167,7 +12301,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 24.5
   },
   {
     "id": "136",
@@ -12286,7 +12421,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 25.0
   },
   {
     "id": "137",
@@ -12376,7 +12512,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 79
+    "baseExp": 79,
+    "weightKg": 36.5
   },
   {
     "id": "138",
@@ -12467,7 +12604,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 7.5
   },
   {
     "id": "139",
@@ -12560,7 +12698,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 35.0
   },
   {
     "id": "140",
@@ -12651,7 +12790,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 11.5
   },
   {
     "id": "141",
@@ -12752,7 +12892,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 40.5
   },
   {
     "id": "142",
@@ -12837,7 +12978,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 59.0
   },
   {
     "id": "143",
@@ -12973,7 +13115,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 189
+    "baseExp": 189,
+    "weightKg": 460.0
   },
   {
     "id": "144",
@@ -13065,7 +13208,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 55.4
   },
   {
     "id": "145",
@@ -13157,7 +13301,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 52.6
   },
   {
     "id": "146",
@@ -13249,7 +13394,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 60.0
   },
   {
     "id": "147",
@@ -13338,7 +13484,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 3.3
   },
   {
     "id": "148",
@@ -13427,7 +13574,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 16.5
   },
   {
     "id": "149",
@@ -13535,7 +13683,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 210.0
   },
   {
     "id": "150",
@@ -13626,7 +13775,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 122.0
   },
   {
     "id": "151",
@@ -13701,7 +13851,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 4.0
   },
   {
     "id": "152",
@@ -13790,7 +13941,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 6.4
   },
   {
     "id": "153",
@@ -13879,7 +14031,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 15.8
   },
   {
     "id": "154",
@@ -13970,7 +14123,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "weightKg": 100.5
   },
   {
     "id": "155",
@@ -14067,7 +14221,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 7.9
   },
   {
     "id": "156",
@@ -14164,7 +14319,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 19.0
   },
   {
     "id": "157",
@@ -14259,7 +14415,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 240
+    "baseExp": 240,
+    "weightKg": 79.5
   },
   {
     "id": "158",
@@ -14348,7 +14505,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 9.5
   },
   {
     "id": "159",
@@ -14437,7 +14595,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 25.0
   },
   {
     "id": "160",
@@ -14524,7 +14683,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 88.8
   },
   {
     "id": "161",
@@ -14610,7 +14770,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 43
+    "baseExp": 43,
+    "weightKg": 6.0
   },
   {
     "id": "162",
@@ -14698,7 +14859,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 145
+    "baseExp": 145,
+    "weightKg": 32.5
   },
   {
     "id": "163",
@@ -14793,7 +14955,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 21.2
   },
   {
     "id": "164",
@@ -14886,7 +15049,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 40.8
   },
   {
     "id": "165",
@@ -14977,7 +15141,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 10.8
   },
   {
     "id": "166",
@@ -15070,7 +15235,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 137
+    "baseExp": 137,
+    "weightKg": 35.6
   },
   {
     "id": "167",
@@ -15169,7 +15335,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 8.5
   },
   {
     "id": "168",
@@ -15278,7 +15445,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 33.5
   },
   {
     "id": "169",
@@ -15378,7 +15546,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 75.0
   },
   {
     "id": "170",
@@ -15465,7 +15634,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 12.0
   },
   {
     "id": "171",
@@ -15562,7 +15732,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 22.5
   },
   {
     "id": "172",
@@ -15623,7 +15794,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 41
+    "baseExp": 41,
+    "weightKg": 2.0
   },
   {
     "id": "173",
@@ -15689,7 +15861,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 44
+    "baseExp": 44,
+    "weightKg": 3.0
   },
   {
     "id": "174",
@@ -15756,7 +15929,8 @@
     ],
     "altForms": [],
     "catchRate": 170,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 1.0
   },
   {
     "id": "175",
@@ -15850,7 +16024,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 1.5
   },
   {
     "id": "176",
@@ -15953,7 +16128,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 3.2
   },
   {
     "id": "177",
@@ -16036,7 +16212,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 2.0
   },
   {
     "id": "178",
@@ -16125,7 +16302,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 15.0
   },
   {
     "id": "179",
@@ -16218,7 +16396,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 7.8
   },
   {
     "id": "180",
@@ -16311,7 +16490,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 128
+    "baseExp": 128,
+    "weightKg": 13.3
   },
   {
     "id": "181",
@@ -16418,7 +16598,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 230
+    "baseExp": 230,
+    "weightKg": 61.5
   },
   {
     "id": "182",
@@ -16509,7 +16690,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 5.8
   },
   {
     "id": "183",
@@ -16612,7 +16794,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 88
+    "baseExp": 88,
+    "weightKg": 8.5
   },
   {
     "id": "184",
@@ -16709,7 +16892,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 189
+    "baseExp": 189,
+    "weightKg": 28.5
   },
   {
     "id": "185",
@@ -16809,7 +16993,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 65,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 38.0
   },
   {
     "id": "186",
@@ -16857,7 +17042,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 33.9
   },
   {
     "id": "187",
@@ -16964,7 +17150,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 0.5
   },
   {
     "id": "188",
@@ -17071,7 +17258,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 119
+    "baseExp": 119,
+    "weightKg": 1.0
   },
   {
     "id": "189",
@@ -17172,7 +17360,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 207
+    "baseExp": 207,
+    "weightKg": 3.0
   },
   {
     "id": "190",
@@ -17263,7 +17452,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 11.5
   },
   {
     "id": "191",
@@ -17349,7 +17539,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 36
+    "baseExp": 36,
+    "weightKg": 1.8
   },
   {
     "id": "192",
@@ -17445,7 +17636,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 149
+    "baseExp": 149,
+    "weightKg": 8.5
   },
   {
     "id": "193",
@@ -17541,7 +17733,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 78
+    "baseExp": 78,
+    "weightKg": 38.0
   },
   {
     "id": "194",
@@ -17633,7 +17826,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 8.5
   },
   {
     "id": "195",
@@ -17714,7 +17908,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 75.0
   },
   {
     "id": "196",
@@ -17833,7 +18028,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 26.5
   },
   {
     "id": "197",
@@ -17956,7 +18152,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 27.0
   },
   {
     "id": "198",
@@ -18043,7 +18240,8 @@
     ],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 81
+    "baseExp": 81,
+    "weightKg": 2.1
   },
   {
     "id": "199",
@@ -18148,7 +18346,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 70,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 79.5
   },
   {
     "id": "200",
@@ -18229,7 +18428,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 87
+    "baseExp": 87,
+    "weightKg": 1.0
   },
   {
     "id": "201",
@@ -18260,7 +18460,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 118
+    "baseExp": 118,
+    "weightKg": 5.0
   },
   {
     "id": "202",
@@ -18335,7 +18536,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 28.5
   },
   {
     "id": "203",
@@ -18435,7 +18637,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 41.5
   },
   {
     "id": "204",
@@ -18524,7 +18727,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 7.2
   },
   {
     "id": "205",
@@ -18624,7 +18828,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 125.8
   },
   {
     "id": "206",
@@ -18719,7 +18924,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 145
+    "baseExp": 145,
+    "weightKg": 14.0
   },
   {
     "id": "207",
@@ -18811,7 +19017,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 86
+    "baseExp": 86,
+    "weightKg": 64.8
   },
   {
     "id": "208",
@@ -18936,7 +19143,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 400.0
   },
   {
     "id": "209",
@@ -19034,7 +19242,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 7.8
   },
   {
     "id": "210",
@@ -19130,7 +19339,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 48.7
   },
   {
     "id": "211",
@@ -19234,7 +19444,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 88
+    "baseExp": 88,
+    "weightKg": 3.9
   },
   {
     "id": "212",
@@ -19331,7 +19542,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 118.0
   },
   {
     "id": "213",
@@ -19424,7 +19636,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 20.5
   },
   {
     "id": "214",
@@ -19513,7 +19726,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 54.0
   },
   {
     "id": "215",
@@ -19603,7 +19817,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 86
+    "baseExp": 86,
+    "weightKg": 28.0
   },
   {
     "id": "216",
@@ -19697,7 +19912,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 8.8
   },
   {
     "id": "217",
@@ -19800,7 +20016,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 125.8
   },
   {
     "id": "218",
@@ -19894,7 +20111,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 35.0
   },
   {
     "id": "219",
@@ -19987,7 +20205,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 55.0
   },
   {
     "id": "220",
@@ -20070,7 +20289,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 6.5
   },
   {
     "id": "221",
@@ -20166,7 +20386,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 55.8
   },
   {
     "id": "222",
@@ -20253,7 +20474,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 5.0
   },
   {
     "id": "223",
@@ -20339,7 +20561,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 12.0
   },
   {
     "id": "224",
@@ -20439,7 +20662,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 28.5
   },
   {
     "id": "225",
@@ -20476,7 +20700,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 116
+    "baseExp": 116,
+    "weightKg": 16.0
   },
   {
     "id": "226",
@@ -20573,7 +20798,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 220.0
   },
   {
     "id": "227",
@@ -20662,7 +20888,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 50.5
   },
   {
     "id": "228",
@@ -20761,7 +20988,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 10.8
   },
   {
     "id": "229",
@@ -20858,7 +21086,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 35.0
   },
   {
     "id": "230",
@@ -20951,7 +21180,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 152.0
   },
   {
     "id": "231",
@@ -21032,7 +21262,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 33.5
   },
   {
     "id": "232",
@@ -21123,7 +21354,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 120.0
   },
   {
     "id": "233",
@@ -21217,7 +21449,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 32.5
   },
   {
     "id": "234",
@@ -21304,7 +21537,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 71.2
   },
   {
     "id": "235",
@@ -21336,7 +21570,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 88
+    "baseExp": 88,
+    "weightKg": 58.0
   },
   {
     "id": "236",
@@ -21398,7 +21633,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 21.0
   },
   {
     "id": "237",
@@ -21498,7 +21734,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 48.0
   },
   {
     "id": "238",
@@ -21589,7 +21826,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 6.0
   },
   {
     "id": "239",
@@ -21678,7 +21916,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 23.5
   },
   {
     "id": "240",
@@ -21767,7 +22006,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 73
+    "baseExp": 73,
+    "weightKg": 21.4
   },
   {
     "id": "241",
@@ -21847,7 +22087,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 75.5
   },
   {
     "id": "242",
@@ -21955,7 +22196,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 608
+    "baseExp": 608,
+    "weightKg": 46.8
   },
   {
     "id": "243",
@@ -22054,7 +22296,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 178.0
   },
   {
     "id": "244",
@@ -22149,7 +22392,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 198.0
   },
   {
     "id": "245",
@@ -22244,7 +22488,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 187.0
   },
   {
     "id": "246",
@@ -22342,7 +22587,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 72.0
   },
   {
     "id": "247",
@@ -22444,7 +22690,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 152.0
   },
   {
     "id": "248",
@@ -22560,7 +22807,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 202.0
   },
   {
     "id": "249",
@@ -22644,7 +22892,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 216.0
   },
   {
     "id": "250",
@@ -22732,7 +22981,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 199.0
   },
   {
     "id": "251",
@@ -22808,7 +23058,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 5.0
   },
   {
     "id": "252",
@@ -22901,7 +23152,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 5.0
   },
   {
     "id": "253",
@@ -22994,7 +23246,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 21.6
   },
   {
     "id": "254",
@@ -23081,7 +23334,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 52.2
   },
   {
     "id": "255",
@@ -23174,7 +23428,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 2.5
   },
   {
     "id": "256",
@@ -23272,7 +23527,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 19.5
   },
   {
     "id": "257",
@@ -23364,7 +23620,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 52.0
   },
   {
     "id": "258",
@@ -23457,7 +23714,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 7.6
   },
   {
     "id": "259",
@@ -23551,7 +23809,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 28.0
   },
   {
     "id": "260",
@@ -23641,7 +23900,8 @@
       "260-mega"
     ],
     "catchRate": 45,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 81.9
   },
   {
     "id": "261",
@@ -23735,7 +23995,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 13.6
   },
   {
     "id": "262",
@@ -23843,7 +24104,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 37.0
   },
   {
     "id": "263",
@@ -23933,7 +24195,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 17.5
   },
   {
     "id": "264",
@@ -24044,7 +24307,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 32.5
   },
   {
     "id": "265",
@@ -24098,7 +24362,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 3.6
   },
   {
     "id": "266",
@@ -24139,7 +24404,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 10.0
   },
   {
     "id": "267",
@@ -24223,7 +24489,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 28.4
   },
   {
     "id": "268",
@@ -24264,7 +24531,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 11.5
   },
   {
     "id": "269",
@@ -24348,7 +24616,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 31.6
   },
   {
     "id": "270",
@@ -24435,7 +24704,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 44
+    "baseExp": 44,
+    "weightKg": 2.6
   },
   {
     "id": "271",
@@ -24538,7 +24808,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 119
+    "baseExp": 119,
+    "weightKg": 32.5
   },
   {
     "id": "272",
@@ -24579,7 +24850,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 216
+    "baseExp": 216,
+    "weightKg": 55.0
   },
   {
     "id": "273",
@@ -24665,7 +24937,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 44
+    "baseExp": 44,
+    "weightKg": 4.0
   },
   {
     "id": "274",
@@ -24776,7 +25049,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 119
+    "baseExp": 119,
+    "weightKg": 28.0
   },
   {
     "id": "275",
@@ -24825,7 +25099,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 216
+    "baseExp": 216,
+    "weightKg": 59.6
   },
   {
     "id": "276",
@@ -24911,7 +25186,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 2.3
   },
   {
     "id": "277",
@@ -25011,7 +25287,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 19.8
   },
   {
     "id": "278",
@@ -25090,7 +25367,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 9.5
   },
   {
     "id": "279",
@@ -25195,7 +25473,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 28.0
   },
   {
     "id": "280",
@@ -25290,7 +25569,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 40
+    "baseExp": 40,
+    "weightKg": 6.6
   },
   {
     "id": "281",
@@ -25391,7 +25671,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 97
+    "baseExp": 97,
+    "weightKg": 20.2
   },
   {
     "id": "282",
@@ -25504,7 +25785,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 233
+    "baseExp": 233,
+    "weightKg": 48.4
   },
   {
     "id": "283",
@@ -25578,7 +25860,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 1.7
   },
   {
     "id": "284",
@@ -25658,7 +25941,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 3.6
   },
   {
     "id": "285",
@@ -25740,7 +26024,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 4.5
   },
   {
     "id": "286",
@@ -25841,7 +26126,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 39.2
   },
   {
     "id": "287",
@@ -25918,7 +26204,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 24.0
   },
   {
     "id": "288",
@@ -25995,7 +26282,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 46.5
   },
   {
     "id": "289",
@@ -26078,7 +26366,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 252
+    "baseExp": 252,
+    "weightKg": 130.5
   },
   {
     "id": "290",
@@ -26158,7 +26447,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 5.5
   },
   {
     "id": "291",
@@ -26278,7 +26568,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 160
+    "baseExp": 160,
+    "weightKg": 12.0
   },
   {
     "id": "292",
@@ -26374,7 +26665,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 83
+    "baseExp": 83,
+    "weightKg": 1.2
   },
   {
     "id": "293",
@@ -26455,7 +26747,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 48
+    "baseExp": 48,
+    "weightKg": 16.3
   },
   {
     "id": "294",
@@ -26544,7 +26837,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 126
+    "baseExp": 126,
+    "weightKg": 40.5
   },
   {
     "id": "295",
@@ -26651,7 +26945,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 84.0
   },
   {
     "id": "296",
@@ -26753,7 +27048,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 47
+    "baseExp": 47,
+    "weightKg": 86.4
   },
   {
     "id": "297",
@@ -26857,7 +27153,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 253.8
   },
   {
     "id": "298",
@@ -26924,7 +27221,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 38
+    "baseExp": 38,
+    "weightKg": 2.0
   },
   {
     "id": "299",
@@ -27022,7 +27320,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 75
+    "baseExp": 75,
+    "weightKg": 97.0
   },
   {
     "id": "300",
@@ -27132,7 +27431,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 11.0
   },
   {
     "id": "301",
@@ -27176,7 +27476,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 32.6
   },
   {
     "id": "302",
@@ -27273,7 +27574,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 133
+    "baseExp": 133,
+    "weightKg": 11.0
   },
   {
     "id": "303",
@@ -27366,7 +27668,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 133
+    "baseExp": 133,
+    "weightKg": 11.5
   },
   {
     "id": "304",
@@ -27469,7 +27772,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 60.0
   },
   {
     "id": "305",
@@ -27572,7 +27876,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 120.0
   },
   {
     "id": "306",
@@ -27669,7 +27974,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 360.0
   },
   {
     "id": "307",
@@ -27767,7 +28073,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 11.2
   },
   {
     "id": "308",
@@ -27871,7 +28178,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 31.5
   },
   {
     "id": "309",
@@ -27957,7 +28265,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 15.2
   },
   {
     "id": "310",
@@ -28045,7 +28354,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 40.2
   },
   {
     "id": "311",
@@ -28148,7 +28458,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 4.2
   },
   {
     "id": "312",
@@ -28251,7 +28562,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 4.2
   },
   {
     "id": "313",
@@ -28335,7 +28647,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 17.7
   },
   {
     "id": "314",
@@ -28423,7 +28736,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 17.7
   },
   {
     "id": "315",
@@ -28530,7 +28844,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 2.0
   },
   {
     "id": "316",
@@ -28628,7 +28943,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 10.3
   },
   {
     "id": "317",
@@ -28720,7 +29036,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 80.0
   },
   {
     "id": "318",
@@ -28806,7 +29123,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 20.8
   },
   {
     "id": "319",
@@ -28898,7 +29216,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 88.8
   },
   {
     "id": "320",
@@ -28996,7 +29315,8 @@
     ],
     "altForms": [],
     "catchRate": 125,
-    "baseExp": 80
+    "baseExp": 80,
+    "weightKg": 130.0
   },
   {
     "id": "321",
@@ -29096,7 +29416,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 398.0
   },
   {
     "id": "322",
@@ -29187,7 +29508,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 24.0
   },
   {
     "id": "323",
@@ -29280,7 +29602,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 220.0
   },
   {
     "id": "324",
@@ -29380,7 +29703,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 80.4
   },
   {
     "id": "325",
@@ -29466,7 +29790,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 30.6
   },
   {
     "id": "326",
@@ -29554,7 +29879,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 71.5
   },
   {
     "id": "327",
@@ -29634,7 +29960,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 126
+    "baseExp": 126,
+    "weightKg": 5.0
   },
   {
     "id": "328",
@@ -29720,7 +30047,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 15.0
   },
   {
     "id": "329",
@@ -29814,7 +30142,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 119
+    "baseExp": 119,
+    "weightKg": 15.3
   },
   {
     "id": "330",
@@ -29906,7 +30235,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 234
+    "baseExp": 234,
+    "weightKg": 82.0
   },
   {
     "id": "331",
@@ -30007,7 +30337,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 51.3
   },
   {
     "id": "332",
@@ -30107,7 +30438,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 77.4
   },
   {
     "id": "333",
@@ -30193,7 +30525,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 1.2
   },
   {
     "id": "334",
@@ -30285,7 +30618,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 20.6
   },
   {
     "id": "335",
@@ -30376,7 +30710,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 160
+    "baseExp": 160,
+    "weightKg": 40.3
   },
   {
     "id": "336",
@@ -30471,7 +30806,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 160
+    "baseExp": 160,
+    "weightKg": 52.5
   },
   {
     "id": "337",
@@ -30563,7 +30899,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 168.0
   },
   {
     "id": "338",
@@ -30655,7 +30992,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 154.0
   },
   {
     "id": "339",
@@ -30734,7 +31072,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 1.9
   },
   {
     "id": "340",
@@ -30823,7 +31162,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 164
+    "baseExp": 164,
+    "weightKg": 23.6
   },
   {
     "id": "341",
@@ -30917,7 +31257,8 @@
     ],
     "altForms": [],
     "catchRate": 205,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 11.5
   },
   {
     "id": "342",
@@ -31010,7 +31351,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 155,
-    "baseExp": 164
+    "baseExp": 164,
+    "weightKg": 32.8
   },
   {
     "id": "343",
@@ -31112,7 +31454,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 21.5
   },
   {
     "id": "344",
@@ -31220,7 +31563,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 108.0
   },
   {
     "id": "345",
@@ -31314,7 +31658,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 23.8
   },
   {
     "id": "346",
@@ -31406,7 +31751,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 60.4
   },
   {
     "id": "347",
@@ -31492,7 +31838,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 12.5
   },
   {
     "id": "348",
@@ -31572,7 +31919,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 68.2
   },
   {
     "id": "349",
@@ -31619,7 +31967,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 40
+    "baseExp": 40,
+    "weightKg": 7.4
   },
   {
     "id": "350",
@@ -31723,7 +32072,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 189
+    "baseExp": 189,
+    "weightKg": 162.0
   },
   {
     "id": "351",
@@ -31802,7 +32152,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 0.8
   },
   {
     "id": "352",
@@ -31905,7 +32256,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 22.0
   },
   {
     "id": "353",
@@ -31991,7 +32343,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 2.3
   },
   {
     "id": "354",
@@ -32071,7 +32424,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 12.5
   },
   {
     "id": "355",
@@ -32156,7 +32510,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 15.0
   },
   {
     "id": "356",
@@ -32265,7 +32620,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 30.6
   },
   {
     "id": "357",
@@ -32354,7 +32710,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 100.0
   },
   {
     "id": "358",
@@ -32437,7 +32794,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 1.0
   },
   {
     "id": "359",
@@ -32517,7 +32875,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 47.0
   },
   {
     "id": "360",
@@ -32582,7 +32941,8 @@
     ],
     "altForms": [],
     "catchRate": 125,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 14.0
   },
   {
     "id": "361",
@@ -32682,7 +33042,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 16.8
   },
   {
     "id": "362",
@@ -32778,7 +33139,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 256.5
   },
   {
     "id": "363",
@@ -32873,7 +33235,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 39.5
   },
   {
     "id": "364",
@@ -32976,7 +33339,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 87.6
   },
   {
     "id": "365",
@@ -33077,7 +33441,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 150.6
   },
   {
     "id": "366",
@@ -33137,7 +33502,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 69
+    "baseExp": 69,
+    "weightKg": 52.5
   },
   {
     "id": "367",
@@ -33224,7 +33590,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 27.0
   },
   {
     "id": "368",
@@ -33311,7 +33678,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 22.6
   },
   {
     "id": "369",
@@ -33392,7 +33760,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 23.4
   },
   {
     "id": "370",
@@ -33483,7 +33852,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 116
+    "baseExp": 116,
+    "weightKg": 8.7
   },
   {
     "id": "371",
@@ -33568,7 +33938,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 42.1
   },
   {
     "id": "372",
@@ -33657,7 +34028,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 110.5
   },
   {
     "id": "373",
@@ -33755,7 +34127,8 @@
       "373-mega"
     ],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 102.6
   },
   {
     "id": "374",
@@ -33793,7 +34166,8 @@
     ],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 95.2
   },
   {
     "id": "375",
@@ -33887,7 +34261,8 @@
     ],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 202.5
   },
   {
     "id": "376",
@@ -33975,7 +34350,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 550.0
   },
   {
     "id": "377",
@@ -34062,7 +34438,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 230.0
   },
   {
     "id": "378",
@@ -34149,7 +34526,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 175.0
   },
   {
     "id": "379",
@@ -34244,7 +34622,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 205.0
   },
   {
     "id": "380",
@@ -34336,7 +34715,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 40.0
   },
   {
     "id": "381",
@@ -34428,7 +34808,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 60.0
   },
   {
     "id": "382",
@@ -34511,7 +34892,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 302
+    "baseExp": 302,
+    "weightKg": 352.0
   },
   {
     "id": "383",
@@ -34594,7 +34976,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 302
+    "baseExp": 302,
+    "weightKg": 950.0
   },
   {
     "id": "384",
@@ -34682,7 +35065,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 206.5
   },
   {
     "id": "385",
@@ -34770,7 +35154,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 1.1
   },
   {
     "id": "386",
@@ -34853,7 +35238,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 60.8
   },
   {
     "id": "387",
@@ -34934,7 +35320,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 10.2
   },
   {
     "id": "388",
@@ -35015,7 +35402,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 97.0
   },
   {
     "id": "389",
@@ -35103,7 +35491,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "weightKg": 310.0
   },
   {
     "id": "390",
@@ -35188,7 +35577,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 6.2
   },
   {
     "id": "391",
@@ -35278,7 +35668,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 22.0
   },
   {
     "id": "392",
@@ -35362,7 +35753,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 240
+    "baseExp": 240,
+    "weightKg": 55.0
   },
   {
     "id": "393",
@@ -35447,7 +35839,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 5.2
   },
   {
     "id": "394",
@@ -35532,7 +35925,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 23.0
   },
   {
     "id": "395",
@@ -35624,7 +36018,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 84.5
   },
   {
     "id": "396",
@@ -35706,7 +36101,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 2.0
   },
   {
     "id": "397",
@@ -35788,7 +36184,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 119
+    "baseExp": 119,
+    "weightKg": 15.5
   },
   {
     "id": "398",
@@ -35868,7 +36265,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 218
+    "baseExp": 218,
+    "weightKg": 24.9
   },
   {
     "id": "399",
@@ -35958,7 +36356,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 20.0
   },
   {
     "id": "400",
@@ -36059,7 +36458,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 31.5
   },
   {
     "id": "401",
@@ -36108,7 +36508,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 39
+    "baseExp": 39,
+    "weightKg": 2.2
   },
   {
     "id": "402",
@@ -36195,7 +36596,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 134
+    "baseExp": 134,
+    "weightKg": 25.5
   },
   {
     "id": "403",
@@ -36285,7 +36687,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 9.5
   },
   {
     "id": "404",
@@ -36375,7 +36778,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 127
+    "baseExp": 127,
+    "weightKg": 30.5
   },
   {
     "id": "405",
@@ -36463,7 +36867,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 235
+    "baseExp": 235,
+    "weightKg": 42.0
   },
   {
     "id": "406",
@@ -36515,7 +36920,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 1.2
   },
   {
     "id": "407",
@@ -36620,7 +37026,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 232
+    "baseExp": 232,
+    "weightKg": 14.5
   },
   {
     "id": "408",
@@ -36701,7 +37108,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 31.5
   },
   {
     "id": "409",
@@ -36780,7 +37188,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 102.5
   },
   {
     "id": "410",
@@ -36862,7 +37271,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 57.0
   },
   {
     "id": "411",
@@ -36942,7 +37352,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 149.5
   },
   {
     "id": "412",
@@ -36998,7 +37409,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 45
+    "baseExp": 45,
+    "weightKg": 3.4
   },
   {
     "id": "413",
@@ -37102,7 +37514,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 148
+    "baseExp": 148,
+    "weightKg": 6.5
   },
   {
     "id": "414",
@@ -37202,7 +37615,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 148
+    "baseExp": 148,
+    "weightKg": 23.3
   },
   {
     "id": "415",
@@ -37253,7 +37667,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 5.5
   },
   {
     "id": "416",
@@ -37357,7 +37772,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 38.5
   },
   {
     "id": "417",
@@ -37445,7 +37861,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 3.9
   },
   {
     "id": "418",
@@ -37538,7 +37955,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 29.5
   },
   {
     "id": "419",
@@ -37629,7 +38047,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 33.5
   },
   {
     "id": "420",
@@ -37706,7 +38125,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 3.3
   },
   {
     "id": "421",
@@ -37793,7 +38213,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 9.3
   },
   {
     "id": "422",
@@ -37871,7 +38292,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 6.3
   },
   {
     "id": "423",
@@ -37944,7 +38366,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 29.9
   },
   {
     "id": "424",
@@ -38028,7 +38451,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 20.3
   },
   {
     "id": "425",
@@ -38123,7 +38547,8 @@
     ],
     "altForms": [],
     "catchRate": 125,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 1.2
   },
   {
     "id": "426",
@@ -38220,7 +38645,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 174
+    "baseExp": 174,
+    "weightKg": 15.0
   },
   {
     "id": "427",
@@ -38314,7 +38740,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 5.5
   },
   {
     "id": "428",
@@ -38414,7 +38841,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 33.3
   },
   {
     "id": "429",
@@ -38469,7 +38897,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 4.4
   },
   {
     "id": "430",
@@ -38542,7 +38971,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 27.3
   },
   {
     "id": "431",
@@ -38632,7 +39062,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 3.9
   },
   {
     "id": "432",
@@ -38728,7 +39159,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 43.8
   },
   {
     "id": "433",
@@ -38794,7 +39226,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 57
+    "baseExp": 57,
+    "weightKg": 0.6
   },
   {
     "id": "434",
@@ -38893,7 +39326,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 19.2
   },
   {
     "id": "435",
@@ -38986,7 +39420,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 38.0
   },
   {
     "id": "436",
@@ -39073,7 +39508,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 60.5
   },
   {
     "id": "437",
@@ -39170,7 +39606,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 187.0
   },
   {
     "id": "438",
@@ -39257,7 +39694,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 15.0
   },
   {
     "id": "439",
@@ -39361,7 +39799,8 @@
     ],
     "altForms": [],
     "catchRate": 145,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 13.0
   },
   {
     "id": "440",
@@ -39424,7 +39863,8 @@
     ],
     "altForms": [],
     "catchRate": 130,
-    "baseExp": 110
+    "baseExp": 110,
+    "weightKg": 24.4
   },
   {
     "id": "441",
@@ -39529,7 +39969,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 1.9
   },
   {
     "id": "442",
@@ -39613,7 +40054,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 108.0
   },
   {
     "id": "443",
@@ -39695,7 +40137,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 20.5
   },
   {
     "id": "444",
@@ -39777,7 +40220,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 56.0
   },
   {
     "id": "445",
@@ -39857,7 +40301,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 95.0
   },
   {
     "id": "446",
@@ -39955,7 +40400,8 @@
     ],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 78
+    "baseExp": 78,
+    "weightKg": 105.0
   },
   {
     "id": "447",
@@ -40054,7 +40500,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 57
+    "baseExp": 57,
+    "weightKg": 20.2
   },
   {
     "id": "448",
@@ -40187,7 +40634,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 54.0
   },
   {
     "id": "449",
@@ -40280,7 +40728,8 @@
     ],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 49.5
   },
   {
     "id": "450",
@@ -40379,7 +40828,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 300.0
   },
   {
     "id": "451",
@@ -40486,7 +40936,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 12.0
   },
   {
     "id": "452",
@@ -40599,7 +41050,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 61.5
   },
   {
     "id": "453",
@@ -40690,7 +41142,8 @@
     ],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 23.0
   },
   {
     "id": "454",
@@ -40775,7 +41228,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 44.4
   },
   {
     "id": "455",
@@ -40858,7 +41312,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 27.0
   },
   {
     "id": "456",
@@ -40944,7 +41399,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 7.0
   },
   {
     "id": "457",
@@ -41024,7 +41480,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 24.0
   },
   {
     "id": "458",
@@ -41116,7 +41573,8 @@
     ],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 69
+    "baseExp": 69,
+    "weightKg": 65.0
   },
   {
     "id": "459",
@@ -41198,7 +41656,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 50.5
   },
   {
     "id": "460",
@@ -41284,7 +41743,8 @@
       "460-mega"
     ],
     "catchRate": 60,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 135.5
   },
   {
     "id": "461",
@@ -41384,7 +41844,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 34.0
   },
   {
     "id": "462",
@@ -41489,7 +41950,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 180.0
   },
   {
     "id": "463",
@@ -41565,7 +42027,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 140.0
   },
   {
     "id": "464",
@@ -41658,7 +42121,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 282.8
   },
   {
     "id": "465",
@@ -41754,7 +42218,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 187
+    "baseExp": 187,
+    "weightKg": 128.6
   },
   {
     "id": "466",
@@ -41841,7 +42306,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 138.6
   },
   {
     "id": "467",
@@ -41928,7 +42394,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 68.0
   },
   {
     "id": "468",
@@ -42045,7 +42512,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 245
+    "baseExp": 245,
+    "weightKg": 38.0
   },
   {
     "id": "469",
@@ -42134,7 +42602,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 51.5
   },
   {
     "id": "470",
@@ -42257,7 +42726,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 25.5
   },
   {
     "id": "471",
@@ -42376,7 +42846,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 25.9
   },
   {
     "id": "472",
@@ -42469,7 +42940,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 42.5
   },
   {
     "id": "473",
@@ -42562,7 +43034,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 291.0
   },
   {
     "id": "474",
@@ -42664,7 +43137,8 @@
       "474-mega"
     ],
     "catchRate": 30,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 34.0
   },
   {
     "id": "475",
@@ -42827,7 +43301,8 @@
       "475-mega"
     ],
     "catchRate": 45,
-    "baseExp": 233
+    "baseExp": 233,
+    "weightKg": 52.0
   },
   {
     "id": "476",
@@ -42936,7 +43411,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 340.0
   },
   {
     "id": "477",
@@ -43043,7 +43519,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "weightKg": 106.6
   },
   {
     "id": "478",
@@ -43155,7 +43632,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 26.6
   },
   {
     "id": "479",
@@ -43235,7 +43713,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 0.3
   },
   {
     "id": "480",
@@ -43318,7 +43797,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 0.3
   },
   {
     "id": "481",
@@ -43401,7 +43881,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 0.3
   },
   {
     "id": "482",
@@ -43484,7 +43965,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 0.3
   },
   {
     "id": "483",
@@ -43564,7 +44046,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 683.0
   },
   {
     "id": "484",
@@ -43640,7 +44123,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 336.0
   },
   {
     "id": "485",
@@ -43724,7 +44208,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 430.0
   },
   {
     "id": "486",
@@ -43811,7 +44296,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 302
+    "baseExp": 302,
+    "weightKg": 420.0
   },
   {
     "id": "487",
@@ -43895,7 +44381,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 750.0
   },
   {
     "id": "488",
@@ -43982,7 +44469,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 85.6
   },
   {
     "id": "489",
@@ -44060,7 +44548,8 @@
     ],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 216
+    "baseExp": 216,
+    "weightKg": 3.1
   },
   {
     "id": "490",
@@ -44139,7 +44628,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 1.4
   },
   {
     "id": "491",
@@ -44210,7 +44700,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 50.5
   },
   {
     "id": "492",
@@ -44287,7 +44778,8 @@
       "492-sky"
     ],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 2.1
   },
   {
     "id": "493",
@@ -44362,7 +44854,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 324
+    "baseExp": 324,
+    "weightKg": 320.0
   },
   {
     "id": "494",
@@ -44462,7 +44955,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 4.0
   },
   {
     "id": "495",
@@ -44551,7 +45045,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 8.1
   },
   {
     "id": "496",
@@ -44640,7 +45135,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 145
+    "baseExp": 145,
+    "weightKg": 16.0
   },
   {
     "id": "497",
@@ -44723,7 +45219,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 238
+    "baseExp": 238,
+    "weightKg": 63.0
   },
   {
     "id": "498",
@@ -44816,7 +45313,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 9.9
   },
   {
     "id": "499",
@@ -44914,7 +45412,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 146
+    "baseExp": 146,
+    "weightKg": 55.5
   },
   {
     "id": "500",
@@ -45002,7 +45501,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 238
+    "baseExp": 238,
+    "weightKg": 150.0
   },
   {
     "id": "501",
@@ -45095,7 +45595,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 5.9
   },
   {
     "id": "502",
@@ -45188,7 +45689,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 145
+    "baseExp": 145,
+    "weightKg": 24.5
   },
   {
     "id": "503",
@@ -45283,7 +45785,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 238
+    "baseExp": 238,
+    "weightKg": 94.6
   },
   {
     "id": "504",
@@ -45385,7 +45888,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 11.6
   },
   {
     "id": "505",
@@ -45505,7 +46009,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 27.0
   },
   {
     "id": "506",
@@ -45595,7 +46100,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 4.1
   },
   {
     "id": "507",
@@ -45685,7 +46191,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 14.7
   },
   {
     "id": "508",
@@ -45781,7 +46288,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 61.0
   },
   {
     "id": "509",
@@ -45863,7 +46371,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 10.1
   },
   {
     "id": "510",
@@ -45939,7 +46448,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 156
+    "baseExp": 156,
+    "weightKg": 37.5
   },
   {
     "id": "511",
@@ -46036,7 +46546,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 10.5
   },
   {
     "id": "512",
@@ -46079,7 +46590,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 174
+    "baseExp": 174,
+    "weightKg": 30.5
   },
   {
     "id": "513",
@@ -46176,7 +46688,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 11.0
   },
   {
     "id": "514",
@@ -46219,7 +46732,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 174
+    "baseExp": 174,
+    "weightKg": 28.0
   },
   {
     "id": "515",
@@ -46316,7 +46830,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 13.5
   },
   {
     "id": "516",
@@ -46359,7 +46874,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 174
+    "baseExp": 174,
+    "weightKg": 29.0
   },
   {
     "id": "517",
@@ -46453,7 +46969,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 23.3
   },
   {
     "id": "518",
@@ -46545,7 +47062,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 60.5
   },
   {
     "id": "519",
@@ -46632,7 +47150,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 2.1
   },
   {
     "id": "520",
@@ -46719,7 +47238,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 125
+    "baseExp": 125,
+    "weightKg": 15.0
   },
   {
     "id": "521",
@@ -46800,7 +47320,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 220
+    "baseExp": 220,
+    "weightKg": 29.0
   },
   {
     "id": "522",
@@ -46882,7 +47403,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 29.8
   },
   {
     "id": "523",
@@ -46958,7 +47480,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 174
+    "baseExp": 174,
+    "weightKg": 79.5
   },
   {
     "id": "524",
@@ -47044,7 +47567,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 18.0
   },
   {
     "id": "525",
@@ -47139,7 +47663,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 137
+    "baseExp": 137,
+    "weightKg": 102.0
   },
   {
     "id": "526",
@@ -47223,7 +47748,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 232
+    "baseExp": 232,
+    "weightKg": 260.0
   },
   {
     "id": "527",
@@ -47310,7 +47836,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 2.1
   },
   {
     "id": "528",
@@ -47391,7 +47918,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 149
+    "baseExp": 149,
+    "weightKg": 10.5
   },
   {
     "id": "529",
@@ -47481,7 +48009,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 8.5
   },
   {
     "id": "530",
@@ -47570,7 +48099,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 40.4
   },
   {
     "id": "531",
@@ -47666,7 +48196,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 390
+    "baseExp": 390,
+    "weightKg": 31.0
   },
   {
     "id": "532",
@@ -47756,7 +48287,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 12.5
   },
   {
     "id": "533",
@@ -47847,7 +48379,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 40.0
   },
   {
     "id": "534",
@@ -47931,7 +48464,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 227
+    "baseExp": 227,
+    "weightKg": 87.0
   },
   {
     "id": "535",
@@ -48021,7 +48555,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 4.5
   },
   {
     "id": "536",
@@ -48112,7 +48647,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 134
+    "baseExp": 134,
+    "weightKg": 17.0
   },
   {
     "id": "537",
@@ -48209,7 +48745,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 229
+    "baseExp": 229,
+    "weightKg": 62.0
   },
   {
     "id": "538",
@@ -48289,7 +48826,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 55.5
   },
   {
     "id": "539",
@@ -48369,7 +48907,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 51.0
   },
   {
     "id": "540",
@@ -48440,7 +48979,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 2.5
   },
   {
     "id": "541",
@@ -48515,7 +49055,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 133
+    "baseExp": 133,
+    "weightKg": 7.3
   },
   {
     "id": "542",
@@ -48596,7 +49137,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 20.5
   },
   {
     "id": "543",
@@ -48683,7 +49225,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 5.3
   },
   {
     "id": "544",
@@ -48778,7 +49321,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 126
+    "baseExp": 126,
+    "weightKg": 58.5
   },
   {
     "id": "545",
@@ -48871,7 +49415,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 218
+    "baseExp": 218,
+    "weightKg": 200.5
   },
   {
     "id": "546",
@@ -48974,7 +49519,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 0.6
   },
   {
     "id": "547",
@@ -49091,7 +49637,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 6.6
   },
   {
     "id": "548",
@@ -49189,7 +49736,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 6.6
   },
   {
     "id": "549",
@@ -49297,7 +49845,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 16.3
   },
   {
     "id": "550",
@@ -49396,7 +49945,8 @@
     ],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 18.0
   },
   {
     "id": "551",
@@ -49491,7 +50041,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 15.2
   },
   {
     "id": "552",
@@ -49586,7 +50137,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 123
+    "baseExp": 123,
+    "weightKg": 33.4
   },
   {
     "id": "553",
@@ -49679,7 +50231,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 234
+    "baseExp": 234,
+    "weightKg": 96.3
   },
   {
     "id": "554",
@@ -49768,7 +50321,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 37.5
   },
   {
     "id": "555",
@@ -49861,7 +50415,8 @@
       "555-galar-standard"
     ],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 92.9
   },
   {
     "id": "556",
@@ -49969,7 +50524,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 28.0
   },
   {
     "id": "557",
@@ -50060,7 +50616,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 14.5
   },
   {
     "id": "558",
@@ -50145,7 +50702,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 200.0
   },
   {
     "id": "559",
@@ -50240,7 +50798,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 11.8
   },
   {
     "id": "560",
@@ -50329,7 +50888,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 171
+    "baseExp": 171,
+    "weightKg": 30.0
   },
   {
     "id": "561",
@@ -50418,7 +50978,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 14.0
   },
   {
     "id": "562",
@@ -50521,7 +51082,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 1.5
   },
   {
     "id": "563",
@@ -50624,7 +51186,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 76.5
   },
   {
     "id": "564",
@@ -50727,7 +51290,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 16.5
   },
   {
     "id": "565",
@@ -50824,7 +51388,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 81.0
   },
   {
     "id": "566",
@@ -50926,7 +51491,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 9.5
   },
   {
     "id": "567",
@@ -51022,7 +51588,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 32.0
   },
   {
     "id": "568",
@@ -51124,7 +51691,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 31.0
   },
   {
     "id": "569",
@@ -51228,7 +51796,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 107.3
   },
   {
     "id": "570",
@@ -51317,7 +51886,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 12.5
   },
   {
     "id": "571",
@@ -51406,7 +51976,8 @@
       "571-hisui"
     ],
     "catchRate": 45,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 81.1
   },
   {
     "id": "572",
@@ -51496,7 +52067,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 5.8
   },
   {
     "id": "573",
@@ -51544,7 +52116,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 7.5
   },
   {
     "id": "574",
@@ -51634,7 +52207,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 5.8
   },
   {
     "id": "575",
@@ -51720,7 +52294,8 @@
     ],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 137
+    "baseExp": 137,
+    "weightKg": 18.0
   },
   {
     "id": "576",
@@ -51804,7 +52379,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 44.0
   },
   {
     "id": "577",
@@ -51898,7 +52474,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 1.0
   },
   {
     "id": "578",
@@ -51992,7 +52569,8 @@
     ],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 8.0
   },
   {
     "id": "579",
@@ -52084,7 +52662,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 221
+    "baseExp": 221,
+    "weightKg": 20.1
   },
   {
     "id": "580",
@@ -52175,7 +52754,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 5.5
   },
   {
     "id": "581",
@@ -52260,7 +52840,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 24.2
   },
   {
     "id": "582",
@@ -52350,7 +52931,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 5.7
   },
   {
     "id": "583",
@@ -52440,7 +53022,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 138
+    "baseExp": 138,
+    "weightKg": 41.0
   },
   {
     "id": "584",
@@ -52536,7 +53119,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 241
+    "baseExp": 241,
+    "weightKg": 57.5
   },
   {
     "id": "585",
@@ -52619,7 +53203,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 19.5
   },
   {
     "id": "586",
@@ -52704,7 +53289,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 92.5
   },
   {
     "id": "587",
@@ -52784,7 +53370,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 150
+    "baseExp": 150,
+    "weightKg": 5.0
   },
   {
     "id": "588",
@@ -52875,7 +53462,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 5.9
   },
   {
     "id": "589",
@@ -52988,7 +53576,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 33.0
   },
   {
     "id": "590",
@@ -53078,7 +53667,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 1.0
   },
   {
     "id": "591",
@@ -53162,7 +53752,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 162
+    "baseExp": 162,
+    "weightKg": 10.5
   },
   {
     "id": "592",
@@ -53253,7 +53844,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 33.0
   },
   {
     "id": "593",
@@ -53342,7 +53934,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 135.0
   },
   {
     "id": "594",
@@ -53430,7 +54023,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 31.6
   },
   {
     "id": "595",
@@ -53521,7 +54115,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 0.6
   },
   {
     "id": "596",
@@ -53610,7 +54205,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 14.3
   },
   {
     "id": "597",
@@ -53692,7 +54288,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 18.8
   },
   {
     "id": "598",
@@ -53776,7 +54373,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 171
+    "baseExp": 171,
+    "weightKg": 110.0
   },
   {
     "id": "599",
@@ -53866,7 +54464,8 @@
     ],
     "altForms": [],
     "catchRate": 130,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 21.0
   },
   {
     "id": "600",
@@ -53956,7 +54555,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 51.0
   },
   {
     "id": "601",
@@ -54052,7 +54652,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 234
+    "baseExp": 234,
+    "weightKg": 81.0
   },
   {
     "id": "602",
@@ -54101,7 +54702,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 0.3
   },
   {
     "id": "603",
@@ -54194,7 +54796,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 22.0
   },
   {
     "id": "604",
@@ -54261,7 +54864,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 232
+    "baseExp": 232,
+    "weightKg": 80.5
   },
   {
     "id": "605",
@@ -54347,7 +54951,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 9.0
   },
   {
     "id": "606",
@@ -54431,7 +55036,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 34.5
   },
   {
     "id": "607",
@@ -54530,7 +55136,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 3.1
   },
   {
     "id": "608",
@@ -54629,7 +55236,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 13.0
   },
   {
     "id": "609",
@@ -54722,7 +55330,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 234
+    "baseExp": 234,
+    "weightKg": 34.3
   },
   {
     "id": "610",
@@ -54828,7 +55437,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 18.0
   },
   {
     "id": "611",
@@ -54934,7 +55544,8 @@
     ],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 36.0
   },
   {
     "id": "612",
@@ -55034,7 +55645,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 105.5
   },
   {
     "id": "613",
@@ -55132,7 +55744,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 8.5
   },
   {
     "id": "614",
@@ -55240,7 +55853,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 260.0
   },
   {
     "id": "615",
@@ -55343,7 +55957,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 148.0
   },
   {
     "id": "616",
@@ -55434,7 +56049,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 7.7
   },
   {
     "id": "617",
@@ -55550,7 +56166,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 25.3
   },
   {
     "id": "618",
@@ -55639,7 +56256,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 11.0
   },
   {
     "id": "619",
@@ -55729,7 +56347,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 20.0
   },
   {
     "id": "620",
@@ -55817,7 +56436,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 35.5
   },
   {
     "id": "621",
@@ -55897,7 +56517,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 139.0
   },
   {
     "id": "622",
@@ -55996,7 +56617,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 92.0
   },
   {
     "id": "623",
@@ -56089,7 +56711,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 330.0
   },
   {
     "id": "624",
@@ -56184,7 +56807,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 10.2
   },
   {
     "id": "625",
@@ -56284,7 +56908,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 70.0
   },
   {
     "id": "626",
@@ -56364,7 +56989,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 94.6
   },
   {
     "id": "627",
@@ -56455,7 +57081,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 10.5
   },
   {
     "id": "628",
@@ -56544,7 +57171,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 41.0
   },
   {
     "id": "629",
@@ -56635,7 +57263,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 74
+    "baseExp": 74,
+    "weightKg": 9.0
   },
   {
     "id": "630",
@@ -56732,7 +57361,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 39.5
   },
   {
     "id": "631",
@@ -56824,7 +57454,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 58.0
   },
   {
     "id": "632",
@@ -56917,7 +57548,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 33.0
   },
   {
     "id": "633",
@@ -57019,7 +57651,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 17.3
   },
   {
     "id": "634",
@@ -57125,7 +57758,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 50.0
   },
   {
     "id": "635",
@@ -57233,7 +57867,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 160.0
   },
   {
     "id": "636",
@@ -57315,7 +57950,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 28.8
   },
   {
     "id": "637",
@@ -57431,7 +58067,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 15,
-    "baseExp": 248
+    "baseExp": 248,
+    "weightKg": 46.0
   },
   {
     "id": "638",
@@ -57515,7 +58152,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 250.0
   },
   {
     "id": "639",
@@ -57599,7 +58237,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 260.0
   },
   {
     "id": "640",
@@ -57683,7 +58322,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 200.0
   },
   {
     "id": "641",
@@ -57780,7 +58420,8 @@
       "641-therian"
     ],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 63.0
   },
   {
     "id": "642",
@@ -57878,7 +58519,8 @@
       "642-therian"
     ],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 61.0
   },
   {
     "id": "643",
@@ -57966,7 +58608,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 330.0
   },
   {
     "id": "644",
@@ -58054,7 +58697,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 345.0
   },
   {
     "id": "645",
@@ -58150,7 +58794,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 68.0
   },
   {
     "id": "646",
@@ -58238,7 +58883,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 297
+    "baseExp": 297,
+    "weightKg": 325.0
   },
   {
     "id": "647",
@@ -58326,7 +58972,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 261
+    "baseExp": 261,
+    "weightKg": 48.5
   },
   {
     "id": "648",
@@ -58414,7 +59061,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 6.5
   },
   {
     "id": "649",
@@ -58502,7 +59150,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 82.5
   },
   {
     "id": "650",
@@ -58583,7 +59232,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 9.0
   },
   {
     "id": "651",
@@ -58668,7 +59318,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 29.0
   },
   {
     "id": "652",
@@ -58768,7 +59419,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 90.0
   },
   {
     "id": "653",
@@ -58857,7 +59509,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 9.4
   },
   {
     "id": "654",
@@ -58950,7 +59603,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 143
+    "baseExp": 143,
+    "weightKg": 14.5
   },
   {
     "id": "655",
@@ -59058,7 +59712,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 240
+    "baseExp": 240,
+    "weightKg": 39.0
   },
   {
     "id": "656",
@@ -59147,7 +59802,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 7.0
   },
   {
     "id": "657",
@@ -59236,7 +59892,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 10.9
   },
   {
     "id": "658",
@@ -59336,7 +59993,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 40.0
   },
   {
     "id": "659",
@@ -59430,7 +60088,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 47
+    "baseExp": 47,
+    "weightKg": 5.0
   },
   {
     "id": "660",
@@ -59523,7 +60182,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 148
+    "baseExp": 148,
+    "weightKg": 42.4
   },
   {
     "id": "661",
@@ -59605,7 +60265,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 1.7
   },
   {
     "id": "662",
@@ -59695,7 +60356,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 134
+    "baseExp": 134,
+    "weightKg": 16.0
   },
   {
     "id": "663",
@@ -59787,7 +60449,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 24.5
   },
   {
     "id": "664",
@@ -59837,7 +60500,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 40
+    "baseExp": 40,
+    "weightKg": 2.5
   },
   {
     "id": "665",
@@ -59878,7 +60542,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 75
+    "baseExp": 75,
+    "weightKg": 8.4
   },
   {
     "id": "666",
@@ -59959,7 +60624,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 185
+    "baseExp": 185,
+    "weightKg": 17.0
   },
   {
     "id": "667",
@@ -60054,7 +60720,8 @@
     ],
     "altForms": [],
     "catchRate": 220,
-    "baseExp": 74
+    "baseExp": 74,
+    "weightKg": 13.5
   },
   {
     "id": "668",
@@ -60147,7 +60814,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 65,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 81.5
   },
   {
     "id": "669",
@@ -60236,7 +60904,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 0.1
   },
   {
     "id": "670",
@@ -60325,7 +60994,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 0.9
   },
   {
     "id": "671",
@@ -60400,7 +61070,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 248
+    "baseExp": 248,
+    "weightKg": 10.0
   },
   {
     "id": "672",
@@ -60493,7 +61164,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 31.0
   },
   {
     "id": "673",
@@ -60592,7 +61264,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 186
+    "baseExp": 186,
+    "weightKg": 91.0
   },
   {
     "id": "674",
@@ -60679,7 +61352,8 @@
     ],
     "altForms": [],
     "catchRate": 220,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 8.0
   },
   {
     "id": "675",
@@ -60776,7 +61450,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 65,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 136.0
   },
   {
     "id": "676",
@@ -60855,7 +61530,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 160,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 28.0
   },
   {
     "id": "677",
@@ -60930,7 +61606,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 71
+    "baseExp": 71,
+    "weightKg": 3.5
   },
   {
     "id": "678",
@@ -61034,7 +61711,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 163
+    "baseExp": 163,
+    "weightKg": 8.5
   },
   {
     "id": "679",
@@ -61124,7 +61802,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 65
+    "baseExp": 65,
+    "weightKg": 2.0
   },
   {
     "id": "680",
@@ -61214,7 +61893,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 157
+    "baseExp": 157,
+    "weightKg": 4.5
   },
   {
     "id": "681",
@@ -61310,7 +61990,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 234
+    "baseExp": 234,
+    "weightKg": 53.0
   },
   {
     "id": "682",
@@ -61404,7 +62085,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 0.5
   },
   {
     "id": "683",
@@ -61503,7 +62185,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 162
+    "baseExp": 162,
+    "weightKg": 15.5
   },
   {
     "id": "684",
@@ -61597,7 +62280,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 3.5
   },
   {
     "id": "685",
@@ -61688,7 +62372,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 5.0
   },
   {
     "id": "686",
@@ -61784,7 +62469,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 3.5
   },
   {
     "id": "687",
@@ -61877,7 +62563,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 80,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 47.0
   },
   {
     "id": "688",
@@ -61964,7 +62651,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 31.0
   },
   {
     "id": "689",
@@ -62053,7 +62741,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 96.0
   },
   {
     "id": "690",
@@ -62140,7 +62829,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 7.3
   },
   {
     "id": "691",
@@ -62225,7 +62915,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 55,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 81.5
   },
   {
     "id": "692",
@@ -62310,7 +63001,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 8.3
   },
   {
     "id": "693",
@@ -62401,7 +63093,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 55,
-    "baseExp": 100
+    "baseExp": 100,
+    "weightKg": 35.3
   },
   {
     "id": "694",
@@ -62488,7 +63181,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 6.0
   },
   {
     "id": "695",
@@ -62577,7 +63271,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 21.0
   },
   {
     "id": "696",
@@ -62668,7 +63363,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 26.0
   },
   {
     "id": "697",
@@ -62760,7 +63456,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 182
+    "baseExp": 182,
+    "weightKg": 270.0
   },
   {
     "id": "698",
@@ -62859,7 +63556,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 72
+    "baseExp": 72,
+    "weightKg": 25.2
   },
   {
     "id": "699",
@@ -62951,7 +63649,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 104
+    "baseExp": 104,
+    "weightKg": 225.0
   },
   {
     "id": "700",
@@ -63070,7 +63769,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 23.5
   },
   {
     "id": "701",
@@ -63163,7 +63863,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 21.5
   },
   {
     "id": "702",
@@ -63252,7 +63953,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 2.2
   },
   {
     "id": "703",
@@ -63336,7 +64038,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 100
+    "baseExp": 100,
+    "weightKg": 5.7
   },
   {
     "id": "704",
@@ -63418,7 +64121,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 2.8
   },
   {
     "id": "705",
@@ -63509,7 +64213,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 17.5
   },
   {
     "id": "706",
@@ -63605,7 +64310,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 150.5
   },
   {
     "id": "707",
@@ -63689,7 +64395,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 3.0
   },
   {
     "id": "708",
@@ -63785,7 +64492,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 7.0
   },
   {
     "id": "709",
@@ -63878,7 +64586,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 71.0
   },
   {
     "id": "710",
@@ -63978,7 +64687,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 5.0
   },
   {
     "id": "711",
@@ -64083,7 +64793,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 12.5
   },
   {
     "id": "712",
@@ -64181,7 +64892,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 99.5
   },
   {
     "id": "713",
@@ -64285,7 +64997,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 55,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 505.0
   },
   {
     "id": "714",
@@ -64380,7 +65093,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 8.0
   },
   {
     "id": "715",
@@ -64481,7 +65195,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 187
+    "baseExp": 187,
+    "weightKg": 85.0
   },
   {
     "id": "716",
@@ -64584,7 +65299,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 215.0
   },
   {
     "id": "717",
@@ -64688,7 +65404,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 203.0
   },
   {
     "id": "718",
@@ -64788,7 +65505,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 305.0
   },
   {
     "id": "719",
@@ -64878,7 +65596,8 @@
       "719-mega"
     ],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 8.8
   },
   {
     "id": "720",
@@ -64980,7 +65699,8 @@
       "720-unbound"
     ],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 9.0
   },
   {
     "id": "721",
@@ -65080,7 +65800,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 195.0
   },
   {
     "id": "722",
@@ -65170,7 +65891,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 1.5
   },
   {
     "id": "723",
@@ -65260,7 +65982,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 16.0
   },
   {
     "id": "724",
@@ -65364,7 +66087,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 36.6
   },
   {
     "id": "725",
@@ -65453,7 +66177,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 4.3
   },
   {
     "id": "726",
@@ -65542,7 +66267,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 25.0
   },
   {
     "id": "727",
@@ -65630,7 +66356,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 83.0
   },
   {
     "id": "728",
@@ -65719,7 +66446,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 7.5
   },
   {
     "id": "729",
@@ -65808,7 +66536,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 17.5
   },
   {
     "id": "730",
@@ -65896,7 +66625,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 239
+    "baseExp": 239,
+    "weightKg": 44.0
   },
   {
     "id": "731",
@@ -65983,7 +66713,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 1.2
   },
   {
     "id": "732",
@@ -66070,7 +66801,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 124
+    "baseExp": 124,
+    "weightKg": 14.8
   },
   {
     "id": "733",
@@ -66159,7 +66891,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 218
+    "baseExp": 218,
+    "weightKg": 26.0
   },
   {
     "id": "734",
@@ -66250,7 +66983,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 6.0
   },
   {
     "id": "735",
@@ -66334,7 +67068,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 146
+    "baseExp": 146,
+    "weightKg": 14.2
   },
   {
     "id": "736",
@@ -66407,7 +67142,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 4.4
   },
   {
     "id": "737",
@@ -66493,7 +67229,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 10.5
   },
   {
     "id": "738",
@@ -66573,7 +67310,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 225
+    "baseExp": 225,
+    "weightKg": 45.0
   },
   {
     "id": "739",
@@ -66659,7 +67397,8 @@
     ],
     "altForms": [],
     "catchRate": 225,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 7.0
   },
   {
     "id": "740",
@@ -66740,7 +67479,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 167
+    "baseExp": 167,
+    "weightKg": 180.0
   },
   {
     "id": "741",
@@ -66828,7 +67568,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 167
+    "baseExp": 167,
+    "weightKg": 3.4
   },
   {
     "id": "742",
@@ -66907,7 +67648,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 0.2
   },
   {
     "id": "743",
@@ -66984,7 +67726,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 162
+    "baseExp": 162,
+    "weightKg": 0.5
   },
   {
     "id": "744",
@@ -67075,7 +67818,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 9.2
   },
   {
     "id": "745",
@@ -67175,7 +67919,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 25.0
   },
   {
     "id": "746",
@@ -67258,7 +68003,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 0.3
   },
   {
     "id": "747",
@@ -67341,7 +68087,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 8.0
   },
   {
     "id": "748",
@@ -67422,7 +68169,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 14.5
   },
   {
     "id": "749",
@@ -67508,7 +68256,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 77
+    "baseExp": 77,
+    "weightKg": 110.0
   },
   {
     "id": "750",
@@ -67588,7 +68337,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 920.0
   },
   {
     "id": "751",
@@ -67678,7 +68428,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 4.0
   },
   {
     "id": "752",
@@ -67766,7 +68517,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 82.0
   },
   {
     "id": "753",
@@ -67848,7 +68600,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 1.5
   },
   {
     "id": "754",
@@ -67935,7 +68688,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 18.5
   },
   {
     "id": "755",
@@ -68022,7 +68776,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 57
+    "baseExp": 57,
+    "weightKg": 1.5
   },
   {
     "id": "756",
@@ -68103,7 +68858,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 142
+    "baseExp": 142,
+    "weightKg": 11.5
   },
   {
     "id": "757",
@@ -68190,7 +68946,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 4.8
   },
   {
     "id": "758",
@@ -68298,7 +69055,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 22.2
   },
   {
     "id": "759",
@@ -68389,7 +69147,8 @@
     ],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 6.8
   },
   {
     "id": "760",
@@ -68482,7 +69241,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 70,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 135.0
   },
   {
     "id": "761",
@@ -68552,7 +69312,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 3.2
   },
   {
     "id": "762",
@@ -68631,7 +69392,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 102
+    "baseExp": 102,
+    "weightKg": 8.2
   },
   {
     "id": "763",
@@ -68719,7 +69481,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 230
+    "baseExp": 230,
+    "weightKg": 21.4
   },
   {
     "id": "764",
@@ -68819,7 +69582,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 0.3
   },
   {
     "id": "765",
@@ -68904,7 +69668,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 76.0
   },
   {
     "id": "766",
@@ -68987,7 +69752,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 82.8
   },
   {
     "id": "767",
@@ -69033,7 +69799,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 46
+    "baseExp": 46,
+    "weightKg": 12.0
   },
   {
     "id": "768",
@@ -69129,7 +69896,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 186
+    "baseExp": 186,
+    "weightKg": 108.0
   },
   {
     "id": "769",
@@ -69219,7 +69987,8 @@
     ],
     "altForms": [],
     "catchRate": 140,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 70.0
   },
   {
     "id": "770",
@@ -69303,7 +70072,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 250.0
   },
   {
     "id": "771",
@@ -69386,7 +70156,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 1.2
   },
   {
     "id": "772",
@@ -69471,7 +70242,8 @@
     ],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 107
+    "baseExp": 107,
+    "weightKg": 120.5
   },
   {
     "id": "773",
@@ -69590,7 +70362,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 100.5
   },
   {
     "id": "774",
@@ -69678,7 +70451,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 40.0
   },
   {
     "id": "775",
@@ -69757,7 +70531,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 19.9
   },
   {
     "id": "776",
@@ -69845,7 +70620,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 70,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 212.0
   },
   {
     "id": "777",
@@ -69930,7 +70706,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 152
+    "baseExp": 152,
+    "weightKg": 3.3
   },
   {
     "id": "778",
@@ -70018,7 +70795,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 167
+    "baseExp": 167,
+    "weightKg": 0.7
   },
   {
     "id": "779",
@@ -70095,7 +70873,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 80,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 19.0
   },
   {
     "id": "780",
@@ -70176,7 +70955,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 70,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 185.0
   },
   {
     "id": "781",
@@ -70276,7 +71056,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 181
+    "baseExp": 181,
+    "weightKg": 210.0
   },
   {
     "id": "782",
@@ -70362,7 +71143,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 29.7
   },
   {
     "id": "783",
@@ -70453,7 +71235,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 47.0
   },
   {
     "id": "784",
@@ -70550,7 +71333,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 78.2
   },
   {
     "id": "785",
@@ -70646,7 +71430,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 20.5
   },
   {
     "id": "786",
@@ -70742,7 +71527,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 18.6
   },
   {
     "id": "787",
@@ -70838,7 +71624,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 45.5
   },
   {
     "id": "788",
@@ -70938,7 +71725,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 21.2
   },
   {
     "id": "789",
@@ -70979,7 +71767,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 40
+    "baseExp": 40,
+    "weightKg": 0.1
   },
   {
     "id": "790",
@@ -71025,7 +71814,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 140
+    "baseExp": 140,
+    "weightKg": 999.9
   },
   {
     "id": "791",
@@ -71121,7 +71911,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 230.0
   },
   {
     "id": "792",
@@ -71213,7 +72004,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 306
+    "baseExp": 306,
+    "weightKg": 120.0
   },
   {
     "id": "793",
@@ -71309,7 +72101,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 55.5
   },
   {
     "id": "794",
@@ -71401,7 +72194,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 333.6
   },
   {
     "id": "795",
@@ -71493,7 +72287,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 25.0
   },
   {
     "id": "796",
@@ -71584,7 +72379,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 100.0
   },
   {
     "id": "797",
@@ -71676,7 +72472,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 999.9
   },
   {
     "id": "798",
@@ -71768,7 +72565,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 0.1
   },
   {
     "id": "799",
@@ -71864,7 +72662,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 888.0
   },
   {
     "id": "800",
@@ -71957,7 +72756,8 @@
       "800-dusk"
     ],
     "catchRate": 255,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 230.0
   },
   {
     "id": "801",
@@ -72053,7 +72853,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 80.5
   },
   {
     "id": "802",
@@ -72153,7 +72954,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 22.2
   },
   {
     "id": "803",
@@ -72243,7 +73045,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 189
+    "baseExp": 189,
+    "weightKg": 1.8
   },
   {
     "id": "804",
@@ -72343,7 +73146,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 150.0
   },
   {
     "id": "805",
@@ -72435,7 +73239,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 820.0
   },
   {
     "id": "806",
@@ -72527,7 +73332,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 257
+    "baseExp": 257,
+    "weightKg": 13.0
   },
   {
     "id": "807",
@@ -72626,7 +73432,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 44.5
   },
   {
     "id": "808",
@@ -72688,7 +73495,8 @@
     ],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 135
+    "baseExp": 135,
+    "weightKg": 8.0
   },
   {
     "id": "809",
@@ -72779,7 +73587,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 800.0
   },
   {
     "id": "810",
@@ -72856,7 +73665,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 5.0
   },
   {
     "id": "811",
@@ -72937,7 +73747,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 14.0
   },
   {
     "id": "812",
@@ -73028,7 +73839,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 90.0
   },
   {
     "id": "813",
@@ -73105,7 +73917,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 4.5
   },
   {
     "id": "814",
@@ -73182,7 +73995,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 9.0
   },
   {
     "id": "815",
@@ -73265,7 +74079,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 33.0
   },
   {
     "id": "816",
@@ -73342,7 +74157,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 4.0
   },
   {
     "id": "817",
@@ -73419,7 +74235,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 147
+    "baseExp": 147,
+    "weightKg": 11.5
   },
   {
     "id": "818",
@@ -73502,7 +74319,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 45.2
   },
   {
     "id": "819",
@@ -73587,7 +74405,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 2.5
   },
   {
     "id": "820",
@@ -73670,7 +74489,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 6.0
   },
   {
     "id": "821",
@@ -73748,7 +74568,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 1.8
   },
   {
     "id": "822",
@@ -73826,7 +74647,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 128
+    "baseExp": 128,
+    "weightKg": 16.0
   },
   {
     "id": "823",
@@ -73915,7 +74737,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 248
+    "baseExp": 248,
+    "weightKg": 75.0
   },
   {
     "id": "824",
@@ -73953,7 +74776,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 36
+    "baseExp": 36,
+    "weightKg": 8.0
   },
   {
     "id": "825",
@@ -74016,7 +74840,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 117
+    "baseExp": 117,
+    "weightKg": 19.5
   },
   {
     "id": "826",
@@ -74109,7 +74934,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 253
+    "baseExp": 253,
+    "weightKg": 40.8
   },
   {
     "id": "827",
@@ -74187,7 +75013,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 8.9
   },
   {
     "id": "828",
@@ -74271,7 +75098,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 159
+    "baseExp": 159,
+    "weightKg": 19.9
   },
   {
     "id": "829",
@@ -74349,7 +75177,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 50
+    "baseExp": 50,
+    "weightKg": 2.2
   },
   {
     "id": "830",
@@ -74433,7 +75262,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 161
+    "baseExp": 161,
+    "weightKg": 2.5
   },
   {
     "id": "831",
@@ -74515,7 +75345,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 122
+    "baseExp": 122,
+    "weightKg": 6.0
   },
   {
     "id": "832",
@@ -74595,7 +75426,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 127,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 43.0
   },
   {
     "id": "833",
@@ -74665,7 +75497,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 57
+    "baseExp": 57,
+    "weightKg": 8.5
   },
   {
     "id": "834",
@@ -74750,7 +75583,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 115.5
   },
   {
     "id": "835",
@@ -74827,7 +75661,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 13.5
   },
   {
     "id": "836",
@@ -74906,7 +75741,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 34.0
   },
   {
     "id": "837",
@@ -74980,7 +75816,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 48
+    "baseExp": 48,
+    "weightKg": 12.0
   },
   {
     "id": "838",
@@ -75063,7 +75900,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 78.0
   },
   {
     "id": "839",
@@ -75144,7 +75982,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 255
+    "baseExp": 255,
+    "weightKg": 310.5
   },
   {
     "id": "840",
@@ -75197,7 +76036,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 0.5
   },
   {
     "id": "841",
@@ -75294,7 +76134,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 1.0
   },
   {
     "id": "842",
@@ -75391,7 +76232,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 13.0
   },
   {
     "id": "843",
@@ -75473,7 +76315,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 7.6
   },
   {
     "id": "844",
@@ -75549,7 +76392,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 65.5
   },
   {
     "id": "845",
@@ -75625,7 +76469,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 18.0
   },
   {
     "id": "846",
@@ -75698,7 +76543,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 1.0
   },
   {
     "id": "847",
@@ -75769,7 +76615,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 30.0
   },
   {
     "id": "848",
@@ -75828,7 +76675,8 @@
     ],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 48
+    "baseExp": 48,
+    "weightKg": 11.0
   },
   {
     "id": "849",
@@ -75949,7 +76797,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 176
+    "baseExp": 176,
+    "weightKg": 40.0
   },
   {
     "id": "850",
@@ -76036,7 +76885,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 1.0
   },
   {
     "id": "851",
@@ -76121,7 +76971,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 120.0
   },
   {
     "id": "852",
@@ -76199,7 +77050,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 4.0
   },
   {
     "id": "853",
@@ -76286,7 +77138,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 39.0
   },
   {
     "id": "854",
@@ -76363,7 +77216,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 0.2
   },
   {
     "id": "855",
@@ -76450,7 +77304,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 0.4
   },
   {
     "id": "856",
@@ -76528,7 +77383,8 @@
     ],
     "altForms": [],
     "catchRate": 235,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 3.4
   },
   {
     "id": "857",
@@ -76610,7 +77466,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 4.8
   },
   {
     "id": "858",
@@ -76695,7 +77552,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 255
+    "baseExp": 255,
+    "weightKg": 5.1
   },
   {
     "id": "859",
@@ -76782,7 +77640,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 53
+    "baseExp": 53,
+    "weightKg": 5.5
   },
   {
     "id": "860",
@@ -76873,7 +77732,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 130
+    "baseExp": 130,
+    "weightKg": 12.5
   },
   {
     "id": "861",
@@ -76970,7 +77830,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 255
+    "baseExp": 255,
+    "weightKg": 61.0
   },
   {
     "id": "862",
@@ -77087,7 +77948,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 260
+    "baseExp": 260,
+    "weightKg": 46.0
   },
   {
     "id": "863",
@@ -77179,7 +78041,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 154
+    "baseExp": 154,
+    "weightKg": 28.0
   },
   {
     "id": "864",
@@ -77262,7 +78125,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 0.4
   },
   {
     "id": "865",
@@ -77365,7 +78229,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 117.0
   },
   {
     "id": "866",
@@ -77514,7 +78379,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 182
+    "baseExp": 182,
+    "weightKg": 58.2
   },
   {
     "id": "867",
@@ -77618,7 +78484,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 169
+    "baseExp": 169,
+    "weightKg": 66.6
   },
   {
     "id": "868",
@@ -77700,7 +78567,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 0.3
   },
   {
     "id": "869",
@@ -77779,7 +78647,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 0.5
   },
   {
     "id": "870",
@@ -77862,7 +78731,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 62.0
   },
   {
     "id": "871",
@@ -77945,7 +78815,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 152
+    "baseExp": 152,
+    "weightKg": 1.0
   },
   {
     "id": "872",
@@ -77988,7 +78859,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 37
+    "baseExp": 37,
+    "weightKg": 3.8
   },
   {
     "id": "873",
@@ -78088,7 +78960,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 42.0
   },
   {
     "id": "874",
@@ -78167,7 +79040,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 520.0
   },
   {
     "id": "875",
@@ -78242,7 +79116,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 89.0
   },
   {
     "id": "876",
@@ -78323,7 +79198,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 28.0
   },
   {
     "id": "877",
@@ -78407,7 +79283,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 153
+    "baseExp": 153,
+    "weightKg": 3.0
   },
   {
     "id": "878",
@@ -78492,7 +79369,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 66
+    "baseExp": 66,
+    "weightKg": 100.0
   },
   {
     "id": "879",
@@ -78575,7 +79453,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 650.0
   },
   {
     "id": "880",
@@ -78656,7 +79535,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 190.0
   },
   {
     "id": "881",
@@ -78737,7 +79617,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 150.0
   },
   {
     "id": "882",
@@ -78818,7 +79699,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 215.0
   },
   {
     "id": "883",
@@ -78899,7 +79781,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 175.0
   },
   {
     "id": "884",
@@ -78986,7 +79869,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 187
+    "baseExp": 187,
+    "weightKg": 40.0
   },
   {
     "id": "885",
@@ -79037,7 +79921,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 2.0
   },
   {
     "id": "886",
@@ -79140,7 +80025,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 11.0
   },
   {
     "id": "887",
@@ -79241,7 +80127,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 300
+    "baseExp": 300,
+    "weightKg": 50.0
   },
   {
     "id": "888",
@@ -79324,7 +80211,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 335
+    "baseExp": 335,
+    "weightKg": 110.0
   },
   {
     "id": "889",
@@ -79403,7 +80291,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 335
+    "baseExp": 335,
+    "weightKg": 210.0
   },
   {
     "id": "890",
@@ -79491,7 +80380,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 345
+    "baseExp": 345,
+    "weightKg": 950.0
   },
   {
     "id": "891",
@@ -79584,7 +80474,8 @@
     ],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 77
+    "baseExp": 77,
+    "weightKg": 12.0
   },
   {
     "id": "892",
@@ -79680,7 +80571,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 275
+    "baseExp": 275,
+    "weightKg": 105.0
   },
   {
     "id": "893",
@@ -79776,7 +80668,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 300
+    "baseExp": 300,
+    "weightKg": 70.0
   },
   {
     "id": "894",
@@ -79863,7 +80756,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 290
+    "baseExp": 290,
+    "weightKg": 145.0
   },
   {
     "id": "895",
@@ -79946,7 +80840,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 290
+    "baseExp": 290,
+    "weightKg": 200.0
   },
   {
     "id": "896",
@@ -80029,7 +80924,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 290
+    "baseExp": 290,
+    "weightKg": 800.0
   },
   {
     "id": "897",
@@ -80112,7 +81008,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 290
+    "baseExp": 290,
+    "weightKg": 44.5
   },
   {
     "id": "898",
@@ -80204,7 +81101,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 250
+    "baseExp": 250,
+    "weightKg": 7.7
   },
   {
     "id": "899",
@@ -80293,7 +81191,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 135,
-    "baseExp": 263
+    "baseExp": 263,
+    "weightKg": 95.1
   },
   {
     "id": "900",
@@ -80378,7 +81277,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 115,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 89.0
   },
   {
     "id": "901",
@@ -80479,7 +81379,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 275
+    "baseExp": 275,
+    "weightKg": 290.0
   },
   {
     "id": "902",
@@ -80580,7 +81481,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 135,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 110.0
   },
   {
     "id": "903",
@@ -80669,7 +81571,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 135,
-    "baseExp": 102
+    "baseExp": 102,
+    "weightKg": 43.0
   },
   {
     "id": "904",
@@ -80766,7 +81669,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 135,
-    "baseExp": 179
+    "baseExp": 179,
+    "weightKg": 60.5
   },
   {
     "id": "905",
@@ -80862,7 +81766,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 116
+    "baseExp": 116,
+    "weightKg": 48.0
   },
   {
     "id": "906",
@@ -80947,7 +81852,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 4.1
   },
   {
     "id": "907",
@@ -81036,7 +81942,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 12.2
   },
   {
     "id": "908",
@@ -81136,7 +82043,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 31.2
   },
   {
     "id": "909",
@@ -81217,7 +82125,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 9.8
   },
   {
     "id": "910",
@@ -81306,7 +82215,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 30.7
   },
   {
     "id": "911",
@@ -81406,7 +82316,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 326.5
   },
   {
     "id": "912",
@@ -81487,7 +82398,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 6.1
   },
   {
     "id": "913",
@@ -81580,7 +82492,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 144
+    "baseExp": 144,
+    "weightKg": 21.5
   },
   {
     "id": "914",
@@ -81684,7 +82597,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 61.9
   },
   {
     "id": "915",
@@ -81771,7 +82685,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 10.2
   },
   {
     "id": "916",
@@ -81859,7 +82774,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 171
+    "baseExp": 171,
+    "weightKg": 120.0
   },
   {
     "id": "917",
@@ -81948,7 +82864,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 4.0
   },
   {
     "id": "918",
@@ -82035,7 +82952,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 141
+    "baseExp": 141,
+    "weightKg": 16.5
   },
   {
     "id": "919",
@@ -82120,7 +83038,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 42
+    "baseExp": 42,
+    "weightKg": 1.0
   },
   {
     "id": "920",
@@ -82224,7 +83143,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 17.5
   },
   {
     "id": "921",
@@ -82318,7 +83238,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 48
+    "baseExp": 48,
+    "weightKg": 2.5
   },
   {
     "id": "922",
@@ -82418,7 +83339,8 @@
     ],
     "altForms": [],
     "catchRate": 80,
-    "baseExp": 123
+    "baseExp": 123,
+    "weightKg": 6.5
   },
   {
     "id": "923",
@@ -82523,7 +83445,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 245
+    "baseExp": 245,
+    "weightKg": 41.0
   },
   {
     "id": "924",
@@ -82614,7 +83537,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 1.8
   },
   {
     "id": "925",
@@ -82706,7 +83630,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 2.8
   },
   {
     "id": "926",
@@ -82799,7 +83724,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 10.9
   },
   {
     "id": "927",
@@ -82886,7 +83812,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 167
+    "baseExp": 167,
+    "weightKg": 14.9
   },
   {
     "id": "928",
@@ -82972,7 +83899,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 52
+    "baseExp": 52,
+    "weightKg": 6.5
   },
   {
     "id": "929",
@@ -83058,7 +83986,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 124
+    "baseExp": 124,
+    "weightKg": 11.9
   },
   {
     "id": "930",
@@ -83154,7 +84083,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 255
+    "baseExp": 255,
+    "weightKg": 48.2
   },
   {
     "id": "931",
@@ -83247,7 +84177,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 146
+    "baseExp": 146,
+    "weightKg": 2.4
   },
   {
     "id": "932",
@@ -83337,7 +84268,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 16.0
   },
   {
     "id": "933",
@@ -83431,7 +84363,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 124
+    "baseExp": 124,
+    "weightKg": 105.0
   },
   {
     "id": "934",
@@ -83535,7 +84468,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 250
+    "baseExp": 250,
+    "weightKg": 240.0
   },
   {
     "id": "935",
@@ -83613,7 +84547,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 10.5
   },
   {
     "id": "936",
@@ -83713,7 +84648,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 263
+    "baseExp": 263,
+    "weightKg": 85.0
   },
   {
     "id": "937",
@@ -83805,7 +84741,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 263
+    "baseExp": 263,
+    "weightKg": 62.0
   },
   {
     "id": "938",
@@ -83891,7 +84828,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 0.4
   },
   {
     "id": "939",
@@ -83975,7 +84913,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 173
+    "baseExp": 173,
+    "weightKg": 113.0
   },
   {
     "id": "940",
@@ -84058,7 +84997,8 @@
     ],
     "altForms": [],
     "catchRate": 180,
-    "baseExp": 56
+    "baseExp": 56,
+    "weightKg": 3.6
   },
   {
     "id": "941",
@@ -84143,7 +85083,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 172
+    "baseExp": 172,
+    "weightKg": 38.6
   },
   {
     "id": "942",
@@ -84237,7 +85178,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 68
+    "baseExp": 68,
+    "weightKg": 16.0
   },
   {
     "id": "943",
@@ -84333,7 +85275,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 177
+    "baseExp": 177,
+    "weightKg": 61.0
   },
   {
     "id": "944",
@@ -84428,7 +85371,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 0.7
   },
   {
     "id": "945",
@@ -84517,7 +85461,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 27.2
   },
   {
     "id": "946",
@@ -84612,7 +85557,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 55
+    "baseExp": 55,
+    "weightKg": 0.6
   },
   {
     "id": "947",
@@ -84700,7 +85646,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 6.0
   },
   {
     "id": "948",
@@ -84802,7 +85749,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 33.0
   },
   {
     "id": "949",
@@ -84902,7 +85850,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 180
+    "baseExp": 180,
+    "weightKg": 58.0
   },
   {
     "id": "950",
@@ -84990,7 +85939,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 158
+    "baseExp": 158,
+    "weightKg": 79.0
   },
   {
     "id": "951",
@@ -85072,7 +86022,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 61
+    "baseExp": 61,
+    "weightKg": 3.0
   },
   {
     "id": "952",
@@ -85169,7 +86120,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 15.0
   },
   {
     "id": "953",
@@ -85243,7 +86195,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 54
+    "baseExp": 54,
+    "weightKg": 1.0
   },
   {
     "id": "954",
@@ -85339,7 +86292,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 165
+    "baseExp": 165,
+    "weightKg": 3.5
   },
   {
     "id": "955",
@@ -85413,7 +86367,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 51
+    "baseExp": 51,
+    "weightKg": 1.5
   },
   {
     "id": "956",
@@ -85505,7 +86460,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 168
+    "baseExp": 168,
+    "weightKg": 90.0
   },
   {
     "id": "957",
@@ -85604,7 +86560,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 59
+    "baseExp": 59,
+    "weightKg": 8.9
   },
   {
     "id": "958",
@@ -85703,7 +86660,8 @@
     ],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 133
+    "baseExp": 133,
+    "weightKg": 59.1
   },
   {
     "id": "959",
@@ -85800,7 +86758,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 253
+    "baseExp": 253,
+    "weightKg": 112.8
   },
   {
     "id": "960",
@@ -85882,7 +86841,8 @@
     ],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 49
+    "baseExp": 49,
+    "weightKg": 1.8
   },
   {
     "id": "961",
@@ -85962,7 +86922,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 149
+    "baseExp": 149,
+    "weightKg": 5.4
   },
   {
     "id": "962",
@@ -86055,7 +87016,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 243
+    "baseExp": 243,
+    "weightKg": 42.9
   },
   {
     "id": "963",
@@ -86140,7 +87102,8 @@
     ],
     "altForms": [],
     "catchRate": 200,
-    "baseExp": 63
+    "baseExp": 63,
+    "weightKg": 60.2
   },
   {
     "id": "964",
@@ -86235,7 +87198,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 160
+    "baseExp": 160,
+    "weightKg": 60.2
   },
   {
     "id": "965",
@@ -86329,7 +87293,8 @@
     ],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 35.0
   },
   {
     "id": "966",
@@ -86425,7 +87390,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 75,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 120.0
   },
   {
     "id": "967",
@@ -86509,7 +87475,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 190,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 63.0
   },
   {
     "id": "968",
@@ -86592,7 +87559,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 240
+    "baseExp": 240,
+    "weightKg": 310.0
   },
   {
     "id": "969",
@@ -86682,7 +87650,8 @@
     ],
     "altForms": [],
     "catchRate": 70,
-    "baseExp": 70
+    "baseExp": 70,
+    "weightKg": 8.0
   },
   {
     "id": "970",
@@ -86778,7 +87747,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 184
+    "baseExp": 184,
+    "weightKg": 45.0
   },
   {
     "id": "971",
@@ -86872,7 +87842,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 58
+    "baseExp": 58,
+    "weightKg": 35.0
   },
   {
     "id": "972",
@@ -86963,7 +87934,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 171
+    "baseExp": 171,
+    "weightKg": 15.0
   },
   {
     "id": "973",
@@ -87052,7 +88024,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 175
+    "baseExp": 175,
+    "weightKg": 37.0
   },
   {
     "id": "974",
@@ -87146,7 +88119,8 @@
     ],
     "altForms": [],
     "catchRate": 150,
-    "baseExp": 67
+    "baseExp": 67,
+    "weightKg": 45.0
   },
   {
     "id": "975",
@@ -87234,7 +88208,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 182
+    "baseExp": 182,
+    "weightKg": 700.0
   },
   {
     "id": "976",
@@ -87314,7 +88289,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 167
+    "baseExp": 167,
+    "weightKg": 90.0
   },
   {
     "id": "977",
@@ -87410,7 +88386,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 265
+    "baseExp": 265,
+    "weightKg": 220.0
   },
   {
     "id": "978",
@@ -87486,7 +88463,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 100,
-    "baseExp": 166
+    "baseExp": 166,
+    "weightKg": 8.0
   },
   {
     "id": "979",
@@ -87591,7 +88569,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 268
+    "baseExp": 268,
+    "weightKg": 56.0
   },
   {
     "id": "980",
@@ -87672,7 +88651,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 90,
-    "baseExp": 151
+    "baseExp": 151,
+    "weightKg": 223.0
   },
   {
     "id": "981",
@@ -87765,7 +88745,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 260
+    "baseExp": 260,
+    "weightKg": 160.0
   },
   {
     "id": "982",
@@ -87861,7 +88842,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 182
+    "baseExp": 182,
+    "weightKg": 39.2
   },
   {
     "id": "983",
@@ -87958,7 +88940,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 275
+    "baseExp": 275,
+    "weightKg": 120.0
   },
   {
     "id": "984",
@@ -88054,7 +89037,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 320.0
   },
   {
     "id": "985",
@@ -88146,7 +89130,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 8.0
   },
   {
     "id": "986",
@@ -88234,7 +89219,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 21.0
   },
   {
     "id": "987",
@@ -88326,7 +89312,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 4.0
   },
   {
     "id": "988",
@@ -88422,7 +89409,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 92.0
   },
   {
     "id": "989",
@@ -88518,7 +89506,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 60.0
   },
   {
     "id": "990",
@@ -88610,7 +89599,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 240.0
   },
   {
     "id": "991",
@@ -88694,7 +89684,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 11.0
   },
   {
     "id": "992",
@@ -88790,7 +89781,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 50,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 380.7
   },
   {
     "id": "993",
@@ -88886,7 +89878,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 111.0
   },
   {
     "id": "994",
@@ -88982,7 +89975,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 36.0
   },
   {
     "id": "995",
@@ -89078,7 +90072,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 30,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 303.0
   },
   {
     "id": "996",
@@ -89164,7 +90159,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 64
+    "baseExp": 64,
+    "weightKg": 17.0
   },
   {
     "id": "997",
@@ -89246,7 +90242,8 @@
     ],
     "altForms": [],
     "catchRate": 25,
-    "baseExp": 148
+    "baseExp": 148,
+    "weightKg": 30.0
   },
   {
     "id": "998",
@@ -89342,7 +90339,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 300
+    "baseExp": 300,
+    "weightKg": 210.0
   },
   {
     "id": "999",
@@ -89384,7 +90382,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 60
+    "baseExp": 60,
+    "weightKg": 5.0
   },
   {
     "id": "1000",
@@ -89460,7 +90459,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 275
+    "baseExp": 275,
+    "weightKg": 30.0
   },
   {
     "id": "1001",
@@ -89564,7 +90564,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 6,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 74.2
   },
   {
     "id": "1002",
@@ -89668,7 +90669,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 6,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 152.2
   },
   {
     "id": "1003",
@@ -89768,7 +90770,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 6,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 699.7
   },
   {
     "id": "1004",
@@ -89868,7 +90871,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 6,
-    "baseExp": 285
+    "baseExp": 285,
+    "weightKg": 4.9
   },
   {
     "id": "1005",
@@ -89964,7 +90968,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 380.0
   },
   {
     "id": "1006",
@@ -90064,7 +91069,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 35.0
   },
   {
     "id": "1007",
@@ -90156,7 +91162,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 335
+    "baseExp": 335,
+    "weightKg": 303.0
   },
   {
     "id": "1008",
@@ -90248,7 +91255,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 335
+    "baseExp": 335,
+    "weightKg": 240.0
   },
   {
     "id": "1009",
@@ -90336,7 +91344,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 5,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 280.0
   },
   {
     "id": "1010",
@@ -90432,7 +91441,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 5,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 125.0
   },
   {
     "id": "1011",
@@ -90528,7 +91538,8 @@
     ],
     "altForms": [],
     "catchRate": 45,
-    "baseExp": 170
+    "baseExp": 170,
+    "weightKg": 4.4
   },
   {
     "id": "1012",
@@ -90614,7 +91625,8 @@
     ],
     "altForms": [],
     "catchRate": 120,
-    "baseExp": 62
+    "baseExp": 62,
+    "weightKg": 1.1
   },
   {
     "id": "1013",
@@ -90698,7 +91710,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 60,
-    "baseExp": 178
+    "baseExp": 178,
+    "weightKg": 2.2
   },
   {
     "id": "1014",
@@ -90774,7 +91787,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 278
+    "baseExp": 278,
+    "weightKg": 92.2
   },
   {
     "id": "1015",
@@ -90854,7 +91868,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 278
+    "baseExp": 278,
+    "weightKg": 12.2
   },
   {
     "id": "1016",
@@ -90938,7 +91953,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 278
+    "baseExp": 278,
+    "weightKg": 30.1
   },
   {
     "id": "1017",
@@ -91025,7 +92041,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 5,
-    "baseExp": 275
+    "baseExp": 275,
+    "weightKg": 39.8
   },
   {
     "id": "1018",
@@ -91110,7 +92127,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 300
+    "baseExp": 300,
+    "weightKg": 60.0
   },
   {
     "id": "1019",
@@ -91203,7 +92221,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 270
+    "baseExp": 270,
+    "weightKg": 93.0
   },
   {
     "id": "1020",
@@ -91299,7 +92318,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 590.0
   },
   {
     "id": "1021",
@@ -91395,7 +92415,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 480.0
   },
   {
     "id": "1022",
@@ -91491,7 +92512,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 162.5
   },
   {
     "id": "1023",
@@ -91587,7 +92609,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 10,
-    "baseExp": 295
+    "baseExp": 295,
+    "weightKg": 156.0
   },
   {
     "id": "1024",
@@ -91662,7 +92685,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 255,
-    "baseExp": 90
+    "baseExp": 90,
+    "weightKg": 6.5
   },
   {
     "id": "1025",
@@ -91742,7 +92766,8 @@
     "evolutions": [],
     "altForms": [],
     "catchRate": 3,
-    "baseExp": 300
+    "baseExp": 300,
+    "weightKg": 0.3
   },
   {
     "id": "81-ashveil",
@@ -92835,7 +93860,8 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 290,
-    "baseSpecies": "642"
+    "baseSpecies": "642",
+    "weightKg": 61.0
   },
   {
     "id": "720-unbound",
@@ -92928,7 +93954,8 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 306,
-    "baseSpecies": "720"
+    "baseSpecies": "720",
+    "weightKg": 490.0
   },
   {
     "id": "492-sky",
@@ -93005,7 +94032,8 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 270,
-    "baseSpecies": "492"
+    "baseSpecies": "492",
+    "weightKg": 5.2
   },
   {
     "id": "101-hisui",
@@ -93107,7 +94135,8 @@
     "altForms": [],
     "catchRate": 60,
     "baseExp": 172,
-    "baseSpecies": "101"
+    "baseSpecies": "101",
+    "weightKg": 71.0
   },
   {
     "id": "76-alola",
@@ -93201,7 +94230,8 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 223,
-    "baseSpecies": "76"
+    "baseSpecies": "76",
+    "weightKg": 316.0
   },
   {
     "id": "555-galar-standard",
@@ -93293,7 +94323,8 @@
     "altForms": [],
     "catchRate": 60,
     "baseExp": 168,
-    "baseSpecies": "555"
+    "baseSpecies": "555",
+    "weightKg": 120.0
   },
   {
     "id": "373-mega",
@@ -93411,7 +94442,8 @@
     "catchRate": 45,
     "baseExp": 315,
     "baseSpecies": "373",
-    "requiredItem": "salamencite"
+    "requiredItem": "salamencite",
+    "weightKg": 112.6
   },
   {
     "id": "475-mega",
@@ -93545,7 +94577,8 @@
     "catchRate": 45,
     "baseExp": 278,
     "baseSpecies": "475",
-    "requiredItem": "galladite"
+    "requiredItem": "galladite",
+    "weightKg": 56.4
   },
   {
     "id": "15-mega",
@@ -93635,7 +94668,8 @@
     "catchRate": 45,
     "baseExp": 223,
     "baseSpecies": "15",
-    "requiredItem": "beedrillite"
+    "requiredItem": "beedrillite",
+    "weightKg": 40.5
   },
   {
     "id": "719-mega",
@@ -93737,7 +94771,8 @@
     "catchRate": 3,
     "baseExp": 315,
     "baseSpecies": "719",
-    "requiredItem": "diancite"
+    "requiredItem": "diancite",
+    "weightKg": 27.8
   },
   {
     "id": "460-mega",
@@ -93827,7 +94862,8 @@
     "catchRate": 60,
     "baseExp": 208,
     "baseSpecies": "460",
-    "requiredItem": "abomasite"
+    "requiredItem": "abomasite",
+    "weightKg": 185.0
   },
   {
     "id": "800-dusk",
@@ -93920,7 +94956,8 @@
     "altForms": [],
     "catchRate": 255,
     "baseExp": 340,
-    "baseSpecies": "800"
+    "baseSpecies": "800",
+    "weightKg": 460.0
   },
   {
     "id": "758-ashveil",
@@ -94951,7 +95988,8 @@
     "altForms": [],
     "catchRate": 75,
     "baseExp": 177,
-    "baseSpecies": "38"
+    "baseSpecies": "38",
+    "weightKg": 19.9
   },
   {
     "id": "571-hisui",
@@ -95044,7 +96082,8 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 179,
-    "baseSpecies": "571"
+    "baseSpecies": "571",
+    "weightKg": 73.0
   },
   {
     "id": "105-alola",
@@ -95154,7 +96193,8 @@
     "altForms": [],
     "catchRate": 75,
     "baseExp": 149,
-    "baseSpecies": "105"
+    "baseSpecies": "105",
+    "weightKg": 34.0
   },
   {
     "id": "260-mega",
@@ -95256,7 +96296,8 @@
     "catchRate": 45,
     "baseExp": 286,
     "baseSpecies": "260",
-    "requiredItem": "swampertite"
+    "requiredItem": "swampertite",
+    "weightKg": 102.0
   },
   {
     "id": "641-therian",
@@ -95352,6 +96393,7 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 290,
-    "baseSpecies": "641"
+    "baseSpecies": "641",
+    "weightKg": 63.0
   }
 ]

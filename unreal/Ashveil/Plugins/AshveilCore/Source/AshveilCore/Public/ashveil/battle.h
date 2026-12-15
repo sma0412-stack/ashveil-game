@@ -263,6 +263,12 @@ class Battle {
   bool flagImmune(BattleCreature& target, const MoveDef& move);
   /** Whether a move can affect the target at all; no messages or side effects (used by the AI). */
   bool wouldAffect(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const;
+  /** Weight in kg; a custom form without one uses its base dex species. */
+  double weightOf(const BattleCreature& c) const;
+  /** Base power for this hit: the move's variablePower rule, else its listed power. */
+  double basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
+  /** Damage of a fixedDamage move, or nullopt when it would fail (no randomness). */
+  std::optional<double> fixedDamageFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
   void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);
   void applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt);

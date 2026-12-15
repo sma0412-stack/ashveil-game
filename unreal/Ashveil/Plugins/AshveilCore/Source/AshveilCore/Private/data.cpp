@@ -75,6 +75,8 @@ SpeciesDef readSpecies(const json& e) {
   if (auto b = get(e, "baseSpecies")) s.baseSpecies = idOf(*b);
   if (auto c = get(e, "catchRate")) s.catchRate = c->get<int>();
   if (auto x = get(e, "baseExp")) s.baseExp = x->get<int>();
+  if (auto x = get(e, "weightKg")) if (x->is_number()) s.weightKg = x->get<double>();
+  if (auto x = get(e, "baseDexId")) if (x->is_number()) s.baseDexId = x->get<int>();
   s.stub = truthy(get(e, "stub"));
   return s;
 }
@@ -106,6 +108,8 @@ MoveDef readMove(const json& e) {
   if (auto fx = get(e, "onHitEffects")) m.onHitEffects = *fx;
   m.flags = strList(get(e, "flags"));
   m.stub = truthy(get(e, "stub"));
+  if (auto x = get(e, "fixedDamage")) m.fixedDamage = *x;
+  if (auto x = get(e, "variablePower")) m.variablePower = *x;
   return m;
 }
 

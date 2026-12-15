@@ -228,6 +228,7 @@ def build_species(pokemon, species, evolutions):
         "altForms": [],
         "catchRate": species.get("capture_rate"),
         "baseExp": pokemon.get("base_experience") or 60,
+        "weightKg": (pokemon.get("weight") or 0) / 10,  # PokeAPI gives hectograms
     }
     return entry, learn_vg
 

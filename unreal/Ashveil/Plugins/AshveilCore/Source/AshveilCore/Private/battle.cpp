@@ -957,10 +957,33 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   bool spread = format == "doubles" && targets.size() > 1;
   double totalDealt = 0;
   std::vector<int> onceDone;
-  double basePowerOf = zPower ? *zPower : move.power;
 
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (bossImmune(target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
+    if (move.fixedDamage.is_object() && !(zPower && *zPower != 0)) {
+      const std::string kind = str(get(move.fixedDamage, "kind"));
+      if ((rt.ignoreTypeChart ? 1 : effectiveness(type, target, &user)) == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
+      if (kind == "ohko") {
+        if (!fixedDamageFor(user, target, move)) { msg(target.name() + " is unaffected!"); return; }
+        if (truthy(get(defHooks(&user, target), "sturdy"))) { msg("[" + abilityName(target) + "] " + target.name() + " can't be knocked out in one hit!"); return; }
+        bool hit = truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard")) || rng.next() * 100 < 30 + user.ref->level - target.ref->level;
+        if (!hit) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
+      } else if (!isSplash && !accuracyCheck(user, target, move.accuracy, &move)) {
+        msg(user.name() + "'s attack missed " + target.name() + "!");
+        return;
+      }
+      std::optional<double> amount = fixedDamageFor(user, target, move);
+      if (!amount || *amount <= 0) { msg("But it failed!"); return; }
+      if (kind == "ohko") msg("It's a one-hit KO!");
+      double dealt = applyDamage(target, *amount, {false, &user});
+      totalDealt += dealt;
+      afterDamagingHit(user, target, move);
+      afterHitItems(user, target, move, 1);
+      if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
+      if (!isSplash) applyEffects(user, move, {&target}, onceDone, totalDealt);
+      return;
+    }
+    const double variable = zPower ? *zPower : basePowerFor(user, target, move);
     // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
     const std::optional<MultiHitDef> mh = (zPower && *zPower != 0) ? std::nullopt : move.multiHit;
     if (!(mh && mh->perHitAccuracy) && !isSplash && !accuracyCheck(user, target, move.accuracy, &move)) {
@@ -970,7 +993,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     // onTryHit: elemental absorb + reflect
     const json* th = get(defHooks(&user, target), "onTryHit");
     if (th && str(get(th, "absorbType")) == type) {
-      double preview = computeDamage(user, target, move, {type, jsFloor(basePowerOf * rt.powerMult * powerScale), spread, false, 15, rt.ignoreTypeChart}).damage;
+      double preview = computeDamage(user, target, move, {type, jsFloor(variable * rt.powerMult * powerScale), spread, false, 15, rt.ignoreTypeChart}).damage;
       const json* abDef = data.abilities.find(target.ability);
       msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] " + target.name() + " absorbed the attack!");
       if (truthy(get(th, "healPercent"))) heal(target, target.maxHp() * frac(get(th, "healPercent")));
@@ -1001,7 +1024,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
         msg(user.name() + "'s attack missed " + target.name() + "!");
         break;
       }
-      double basePower = basePowerOf + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
+      double basePower = variable + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
       double power = jsFloor(basePower * rt.powerMult * powerScale);
       bool crit = rollCrit(move.critRate, &user, &target);
       int roll = randInt(rng, 0, 15);
@@ -1653,6 +1676,57 @@ void Battle::switchOutAbility(BattleCreature& c) {
   if (!so || c.fainted()) return;
   if (truthy(get(so, "healPercent")) && c.hp() < c.maxHp()) c.setHp(c.hp() + jsFloor(c.maxHp() * frac(get(so, "healPercent"))));
   if (truthy(get(so, "cureStatus")) && c.status()) c.setStatus(std::nullopt);
+}
+
+// ======================================================================= fixed and variable damage
+double Battle::weightOf(const BattleCreature& c) const {
+  const SpeciesDef& sp = c.species();
+  if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg;
+  if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg;
+  return 1;
+}
+
+double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  const json& vp = move.variablePower;
+  if (!vp.is_object()) return move.power;
+  const std::string kind = str(get(vp, "kind"));
+  if (kind == "targetWeight") {
+    double w = weightOf(target);
+    return w < 10 ? 20 : w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
+  }
+  if (kind == "weightRatio") {
+    double r = weightOf(user) / weightOf(target);
+    return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
+  }
+  if (kind == "userHpLow") {
+    double p = jsFloor((48.0 * user.hp()) / user.maxHp());
+    return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
+  }
+  if (kind == "targetHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 120) * target.hp()) / target.maxHp()));
+  if (kind == "slowerIsStronger") return std::min(150.0, jsFloor((25 * speed(target)) / std::max(1.0, speed(user))) + 1);
+  if (kind == "fasterIsStronger") {
+    double ts = speed(target);
+    double r = ts > 0 ? speed(user) / ts : 0;
+    return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40;
+  }
+  return move.power;
+}
+
+std::optional<double> Battle::fixedDamageFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  const json& fd = move.fixedDamage;
+  if (!fd.is_object()) return std::nullopt;
+  const std::string kind = str(get(fd, "kind"));
+  if (kind == "userLevel") return static_cast<double>(user.ref->level);
+  if (kind == "targetHpFraction") return std::max(1.0, jsFloor(target.hp() * num(get(fd, "value"), 0.5)));
+  if (kind == "amount") return num(get(fd, "value"), 0);
+  if (kind == "hpDifference") return target.hp() > user.hp() ? std::optional<double>(target.hp() - user.hp()) : std::nullopt;
+  if (kind == "userHp") return static_cast<double>(user.hp());
+  if (kind == "ohko") {
+    if (target.ref->level > user.ref->level) return std::nullopt;
+    if (auto im = get(fd, "immuneTypes")) for (const auto& t : *im) if (t.is_string() && target.hasType(t.get<std::string>())) return std::nullopt;
+    return static_cast<double>(target.hp());
+  }
+  return std::nullopt;
 }
 
 }  // namespace ashveil

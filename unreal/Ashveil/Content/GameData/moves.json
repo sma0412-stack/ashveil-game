@@ -2806,7 +2806,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power."
+    "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power.",
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 120
+    }
   },
   {
     "id": "curse",
@@ -4151,7 +4155,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Power is higher when the user has greater Speed than the target, up to a maximum of 150."
+    "description": "Power is higher when the user has greater Speed than the target, up to a maximum of 150.",
+    "variablePower": {
+      "kind": "fasterIsStronger"
+    }
   },
   {
     "id": "electro-drift",
@@ -4300,7 +4307,10 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "Lowers the target’s HP to equal the user’s."
+    "description": "Lowers the target’s HP to equal the user’s.",
+    "fixedDamage": {
+      "kind": "hpDifference"
+    }
   },
   {
     "id": "endure",
@@ -4830,7 +4840,10 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "Inflicts damage equal to the user’s remaining HP.  User faints."
+    "description": "Inflicts damage equal to the user’s remaining HP.  User faints.",
+    "fixedDamage": {
+      "kind": "userHp"
+    }
   },
   {
     "id": "fire-blast",
@@ -5031,7 +5044,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Causes a one-hit KO."
+    "description": "Causes a one-hit KO.",
+    "fixedDamage": {
+      "kind": "ohko"
+    }
   },
   {
     "id": "flail",
@@ -5052,7 +5068,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power."
+    "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power.",
+    "variablePower": {
+      "kind": "userHpLow"
+    }
   },
   {
     "id": "flame-burst",
@@ -6080,7 +6099,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Inflicts more damage to heavier targets, with a maximum of 120 power."
+    "description": "Inflicts more damage to heavier targets, with a maximum of 120 power.",
+    "variablePower": {
+      "kind": "targetWeight"
+    }
   },
   {
     "id": "grassy-terrain",
@@ -6297,7 +6319,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Causes a one-hit KO."
+    "description": "Causes a one-hit KO.",
+    "fixedDamage": {
+      "kind": "ohko"
+    }
   },
   {
     "id": "gunk-shot",
@@ -6367,7 +6392,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Power raises when the user has lower Speed, up to a maximum of 150."
+    "description": "Power raises when the user has lower Speed, up to a maximum of 150.",
+    "variablePower": {
+      "kind": "slowerIsStronger"
+    }
   },
   {
     "id": "hail",
@@ -6684,7 +6712,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Power is higher when the user weighs more than the target, up to a maximum of 120."
+    "description": "Power is higher when the user weighs more than the target, up to a maximum of 120.",
+    "variablePower": {
+      "kind": "weightRatio"
+    }
   },
   {
     "id": "heat-wave",
@@ -6734,7 +6765,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Power is higher when the user weighs more than the target, up to a maximum of 120."
+    "description": "Power is higher when the user weighs more than the target, up to a maximum of 120.",
+    "variablePower": {
+      "kind": "weightRatio"
+    }
   },
   {
     "id": "helping-hand",
@@ -6907,7 +6941,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Causes a one-hit KO."
+    "description": "Causes a one-hit KO.",
+    "fixedDamage": {
+      "kind": "ohko"
+    }
   },
   {
     "id": "horn-leech",
@@ -8269,7 +8306,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage to heavier targets, with a maximum of 120 power."
+    "description": "Inflicts more damage to heavier targets, with a maximum of 120 power.",
+    "variablePower": {
+      "kind": "targetWeight"
+    }
   },
   {
     "id": "low-sweep",
@@ -9590,7 +9630,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage equal to half the target’s HP."
+    "description": "Inflicts damage equal to half the target’s HP.",
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
   },
   {
     "id": "night-daze",
@@ -9639,7 +9683,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage equal to the user’s level."
+    "description": "Inflicts damage equal to the user’s level.",
+    "fixedDamage": {
+      "kind": "userLevel"
+    }
   },
   {
     "id": "night-slash",
@@ -11699,7 +11746,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power."
+    "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power.",
+    "variablePower": {
+      "kind": "userHpLow"
+    }
   },
   {
     "id": "revival-blessing",
@@ -12101,7 +12151,11 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
   },
   {
     "id": "sacred-fire",
@@ -12516,7 +12570,10 @@
       "nonsky",
       "protect"
     ],
-    "description": "Inflicts damage equal to the user’s level."
+    "description": "Inflicts damage equal to the user’s level.",
+    "fixedDamage": {
+      "kind": "userLevel"
+    }
   },
   {
     "id": "self-destruct",
@@ -12691,7 +12748,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Causes a one-hit KO."
+    "description": "Causes a one-hit KO.",
+    "fixedDamage": {
+      "kind": "ohko",
+      "immuneTypes": [
+        "Ice"
+      ]
+    }
   },
   {
     "id": "shell-smash",
@@ -14499,7 +14562,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage equal to half the target’s HP."
+    "description": "Inflicts damage equal to half the target’s HP.",
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
   },
   {
     "id": "superpower",
@@ -16794,7 +16861,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power."
+    "description": "Power increases against targets with more HP remaining, up to a maximum of 121 power.",
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 120
+    }
   },
   {
     "id": "x-scissor",

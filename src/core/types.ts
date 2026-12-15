@@ -50,6 +50,8 @@ export interface SpeciesDef {
   baseSpecies?: Id;
   catchRate?: number;
   baseExp?: number;
+  /** Weight in kg (Low Kick, Heavy Slam...). Missing on a custom form: the base dex species' weight is used. */
+  weightKg?: number;
 }
 
 // ---------- moves.json ----------
@@ -124,6 +126,22 @@ export interface MoveDef {
   flags: string[];
   description?: string;
   stub?: boolean;
+  /**
+   * Damage that skips the damage formula (no STAB, crits, weather or random roll); type immunity still applies.
+   * userLevel: the user's level. targetHpFraction: `value` of the target's current HP (at least 1).
+   * amount: exactly `value`. hpDifference: target HP minus user HP (fails unless the target has more).
+   * userHp: the user's current HP, and the user faints. ohko: knocks out in one hit; fails on a higher-level
+   * target, on `immuneTypes` and on Sturdy; accuracy is 30 + the level difference, ignoring accuracy stages.
+   */
+  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko"; value?: number; immuneTypes?: string[] };
+  /**
+   * Base power worked out at the moment of the hit.
+   * targetWeight: 20/40/60/80/100/120 at under 10/25/50/100/200 kg and above. weightRatio: user weight / target
+   * weight of 5+, 4, 3, 2, less gives 120/100/80/60/40. userHpLow: the lower the user's HP the stronger (20 to 200).
+   * targetHpHigh: `max` (default 120) times the target's HP share. slowerIsStronger: 25 x target speed / user
+   * speed + 1, at most 150. fasterIsStronger: user speed / target speed of 4+, 3, 2, 1, less gives 150/120/80/60/40.
+   */
+  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "slowerIsStronger" | "fasterIsStronger"; max?: number };
 }
 
 /** Per-target condition for an on-hit effect. */

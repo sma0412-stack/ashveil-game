@@ -15,7 +15,20 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   double hits = 1;
   if (mv.multiHit) hits = mv.multiHit->hits ? *mv.multiHit->hits : (mv.multiHit->min.value_or(2) + mv.multiHit->max.value_or(5)) / 2.0;
   if (!b.wouldAffect(user, target, mv, rt.type)) return 0;
-  DamageResult r = b.computeDamage(user, target, mv, {rt.type, jsFloor(mv.power * rt.powerMult), false, false, 7, rt.ignoreTypeChart});
+  if (mv.fixedDamage.is_object()) {
+    if (!rt.ignoreTypeChart && b.effectiveness(rt.type, target, &user) == 0) return 0;
+    std::optional<double> d = b.fixedDamageFor(user, target, mv);
+    if (!d || *d <= 0) return 0;
+    const std::string kind = str(get(mv.fixedDamage, "kind"));
+    if (kind == "ohko") {
+      if (truthy(get(b.defHooks(&user, target), "sturdy"))) return 0;
+      return *d * std::max(0, 30 + user.ref->level - target.ref->level) / 100;
+    }
+    // a move that makes the user faint is only worth it as a finisher
+    double worth = kind == "userHp" && *d < target.hp() ? *d / 2 : *d;
+    return worth * (mv.accuracy.value_or(100) / 100);
+  }
+  DamageResult r = b.computeDamage(user, target, mv, {rt.type, jsFloor(b.basePowerFor(user, target, mv) * rt.powerMult), false, false, 7, rt.ignoreTypeChart});
   if (r.eff == 0) return 0;
   bool absorbed = str(get(get(target.hooks(), "onTryHit"), "absorbType"), "\x01") == rt.type;
   return absorbed ? -1 : r.damage * hits * (mv.accuracy.value_or(100) / 100);
