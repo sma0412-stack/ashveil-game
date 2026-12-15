@@ -1,5 +1,6 @@
 import type { MapDef, NpcDef, TileDef } from "../core/types";
 import type { SpriteCache } from "./sprites";
+import { makeField, maskOf, applyMask, ringOf } from "./organic";
 
 /**
  * Overworld art for the 2D prototype, in a three-quarter view: the ground of each map is drawn
@@ -69,48 +70,177 @@ const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" 
 /** Open water and the warm pools of a Hearthspring are drawn alike. */
 const isWaterLook = (t?: TileDef) => !!t && (t.look === "water" || t.look === "spring");
 
+/** Themes whose walls and water are natural rock, foliage and pools, drawn with soft edges. */
+const NATURAL: Theme[] = ["cave", "forest", "shrine", "field"];
+
 function buildArt(m: MapDef): MapArt {
   const w = m.tiles[0].length, h = m.tiles.length, theme = themeOf(m);
-  const cv = document.createElement("canvas");
-  cv.width = w * T * 2; cv.height = h * T * 2;
+  const cv = newLayer(m);
   const c = cv.getContext("2d")!;
-  c.setTransform(2, 0, 0, 2, 0, 0);
   const floorColor = m.legend["."]?.color ?? "#808080";
+  const natural = NATURAL.includes(theme), softGrass = theme !== "sanctuary";
   const water: [number, number][] = [], exits: [number, number][] = [];
+  const walls: [number, number][] = [], pools: [number, number][] = [];
+  const grass = new Map<string, string>(); // "x,y" -> grass colour
+  const moss = new Map<string, string>();
+  const plainNear = (x: number, y: number) => [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
+    .map(([dx, dy]) => tileAt(m, x + dx, y + dy)).find((n) => n && !n.solid && !n.exit && !n.look && !n.grass)?.color ?? floorColor;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const t = tileAt(m, x, y);
     const px = x * T, py = y * T;
     if (t?.exit) { exits.push([x, y]); drawExitGround(c, m, theme, t, x, y, px, py); continue; }
     switch (t?.look) {
-      case "wall": drawWall(c, m, theme, t, x, y, px, py); break;
-      case "water": case "spring": water.push([x, y]); drawWaterBase(c, m, theme, t, x, y, px, py); break;
+      case "wall":
+        if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); walls.push([x, y]); }
+        else drawWall(c, m, theme, t, x, y, px, py);
+        break;
+      case "water": case "spring":
+        water.push([x, y]);
+        if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pools.push([x, y]); }
+        else drawWaterBase(c, m, theme, t, x, y, px, py);
+        break;
       case "pit": drawPit(c, m, t, x, y, px, py); break;
-      case "moss": drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); break;
+      case "moss":
+        if (softGrass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); moss.set(`${x},${y}`, t.color ?? floorColor); }
+        else { drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); }
+        break;
       // tall things stand on the floor; the floor under them is drawn here, the thing later
       case "house": case "sanctuary": case "tree": case "stone": case "vine": case "counter": case "brazier": {
         // the ground under it matches its surroundings (tall grass around a tree, cobbles around a house)
         const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1]].map(([dx, dy]) => tileAt(m, x + dx, y + dy))
           .find((n) => n && !n.solid && !n.exit && !n.look);
-        if (near?.grass) drawTallGrass(c, theme, near.color ?? floorColor, x, y, px, py);
+        if (near?.grass && softGrass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); grass.set(`${x},${y}`, near.color ?? floorColor); }
+        else if (near?.grass) drawTallGrass(c, theme, near.color ?? floorColor, x, y, px, py);
         else drawFloor(c, theme, near?.color ?? floorColor, x, y, px, py);
         break;
       }
       default:
-        if (t?.grass) drawTallGrass(c, theme, t.color ?? floorColor, x, y, px, py);
+        if (t?.grass && softGrass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); grass.set(`${x},${y}`, t.color ?? floorColor); }
+        else if (t?.grass) drawTallGrass(c, theme, t.color ?? floorColor, x, y, px, py);
         else drawFloor(c, theme, t?.color ?? floorColor, x, y, px, py);
     }
-    // soft shadow cast onto open ground by whatever stands just above it
-    if (!t?.solid && !isWall(t)) {
-      const above = tileAt(m, x, y - 1);
-      if (isTall(above) || isWaterLook(above)) {
-        const deep = isWaterLook(above) ? 0 : above?.look === "wall" ? 0.32 : 0.24;
-        if (deep) { const gr = c.createLinearGradient(0, py, 0, py + 12); gr.addColorStop(0, `rgba(0,0,0,${deep})`); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, T, 12); }
-      }
-      if (isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
-    }
   }
+  const seed = strHash(m.id);
+  // natural walls standing in grass stand on grass, so a wall's rounded edge never shows bare floor
+  if (grass.size && natural) for (const [x, y] of walls) {
+    const g = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dx, dy]) => grass.get(`${x + dx},${y + dy}`)).find(Boolean);
+    if (g) grass.set(`${x},${y}`, g);
+  }
+  if (grass.size) softGrassLayer(c, m, theme, grass, seed);
+  if (moss.size) softMossLayer(c, m, theme, moss, seed + 3);
+  if (pools.length) softWaterLayer(c, m, theme, pools, seed + 1);
+  // soft shadow cast onto open ground by whatever stands just above it
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = tileAt(m, x, y), px = x * T, py = y * T;
+    if (t?.exit || t?.solid || isWall(t)) continue;
+    const above = tileAt(m, x, y - 1);
+    // natural walls cast a soft shadow of their own shape (softWallLayer), not a tile-shaped one
+    if (isTall(above) && !(natural && isWall(above))) {
+      const deep = above?.look === "wall" ? 0.32 : 0.24;
+      const gr = c.createLinearGradient(0, py, 0, py + 12); gr.addColorStop(0, `rgba(0,0,0,${deep})`); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, T, 12);
+    }
+    if (!natural && isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
+  }
+  if (walls.length) softWallLayer(c, m, theme, walls, seed + 2);
   if (theme === "sanctuary") drawMosaic(c, m);
   return { id: m.id, ground: cv, things: buildThings(m, theme), water, exits };
+}
+
+/** A transparent canvas the size of the map at twice the logical resolution, drawing in logical pixels. */
+function newLayer(m: MapDef): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = m.tiles[0].length * T * 2; cv.height = m.tiles.length * T * 2;
+  cv.getContext("2d")!.setTransform(2, 0, 0, 2, 0, 0);
+  return cv;
+}
+const putLayer = (c: CanvasRenderingContext2D, layer: HTMLCanvasElement) => c.drawImage(layer, 0, 0, layer.width / 2, layer.height / 2);
+
+/** Tall grass grows in rounded patches whose edges wander; tufts grow only inside the patch. */
+function softGrassLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, grass: Map<string, string>, seed: number) {
+  const has = (x: number, y: number) => grass.has(`${x},${y}`);
+  const f = makeField(m, has, { outside: false, amp: 0.16, seed });
+  const ring = ringOf(m, has).filter(([x, y]) => { const t = tileAt(m, x, y); return t && !t.solid && !t.exit && !isWaterLook(t); });
+  const colorAt = (x: number, y: number) => grass.get(`${x},${y}`) ?? [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dx, dy]) => grass.get(`${x + dx},${y + dy}`)).find(Boolean)!;
+  const cells: [number, number][] = [...[...grass.keys()].map((k) => k.split(",").map(Number) as [number, number]), ...ring];
+  const layer = newLayer(m), lc = layer.getContext("2d")!;
+  for (const [x, y] of cells) { lc.fillStyle = shade(colorAt(x, y), -0.18); lc.fillRect(x * T, y * T, T, T); }
+  if (theme === "cave" || theme === "industrial") { lc.fillStyle = "rgba(60,40,20,0.12)"; lc.fillRect(0, 0, layer.width, layer.height); }
+  applyMask(layer, maskOf(m, f));
+  // a darker rim just inside the patch edge gives it a little depth
+  const rim = newLayer(m), rc = rim.getContext("2d")!;
+  rc.fillStyle = "rgba(20,30,10,0.22)"; rc.fillRect(0, 0, rim.width, rim.height);
+  applyMask(rim, maskOf(m, (x, y) => 0.5 + Math.min(0.06, f(x, y) - 0.5) - Math.max(0, f(x, y) - 0.56) * 4));
+  putLayer(c, layer); putLayer(c, rim);
+  for (const [x, y] of cells) {
+    const base = colorAt(x, y), px = x * T, py = y * T;
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
+      const bx = px + 2 + k * 8 + (r % 2) * 4 + rnd(x, y, r * 4 + k) * 2, by = py + 10 + r * 9;
+      if (f(bx, by - 2) > 0.56) tuft(c, bx, by, base, 7 + rnd(x, y, 50 + r * 4 + k) * 2);
+    }
+  }
+}
+
+/** Moss beds spread in soft-edged mats rather than tile squares. */
+function softMossLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, moss: Map<string, string>, seed: number) {
+  const has = (x: number, y: number) => moss.has(`${x},${y}`);
+  const f = makeField(m, has, { outside: false, amp: 0.2, seed });
+  const ring = ringOf(m, has).filter(([x, y]) => { const t = tileAt(m, x, y); return t && !t.solid && !t.exit; });
+  const colorAt = (x: number, y: number) => moss.get(`${x},${y}`) ?? [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dx, dy]) => moss.get(`${x + dx},${y + dy}`)).find(Boolean)!;
+  const layer = newLayer(m), lc = layer.getContext("2d")!;
+  for (const [x, y] of [...[...moss.keys()].map((k) => k.split(",").map(Number) as [number, number]), ...ring]) {
+    drawFloor(lc, theme, colorAt(x, y), x, y, x * T, y * T); drawMoss(lc, colorAt(x, y), x, y, x * T, y * T);
+  }
+  applyMask(layer, maskOf(m, f));
+  putLayer(c, layer);
+}
+
+/** Natural pools: a rounded bank of earth or stone, then the water inside it. */
+function softWaterLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, pools: [number, number][], seed: number) {
+  const set = new Set(pools.map(([x, y]) => `${x},${y}`));
+  const has = (x: number, y: number) => set.has(`${x},${y}`);
+  const f = makeField(m, has, { outside: false, amp: 0.1, seed });
+  const cells = [...pools, ...ringOf(m, has)];
+  const waterAt = (x: number, y: number) => {
+    const t = tileAt(m, x, y);
+    if (isWaterLook(t)) return t!.color ?? "#3a6a9a";
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const n = tileAt(m, x + dx, y + dy); if (isWaterLook(n)) return n!.color ?? "#3a6a9a"; }
+    return "#3a6a9a";
+  };
+  const rimCol = theme === "cave" ? "#5e554c" : "#6a5438";
+  const bank = newLayer(m), bc = bank.getContext("2d")!;
+  bc.fillStyle = shade(rimCol, -0.2); bc.fillRect(0, 0, bank.width, bank.height);
+  for (let i = 0; i < 120; i++) { const rx = rnd(i, seed, 1) * m.tiles[0].length * T, ry = rnd(i, seed, 2) * m.tiles.length * T; ellipse(bc, rx, ry, 3, 1.6, shade(rimCol, 0.12)); }
+  applyMask(bank, maskOf(m, f, 0.4));
+  putLayer(c, bank);
+  const pool = newLayer(m), pc = pool.getContext("2d")!;
+  for (const [x, y] of cells) {
+    const base = waterAt(x, y);
+    pc.fillStyle = shade(base, -0.1); pc.fillRect(x * T, y * T, T, T);
+    for (let i = 0; i < 2; i++) ellipse(pc, x * T + rnd(x, y, i + 300) * T, y * T + rnd(x, y, i + 310) * T, 9, 5, "rgba(0,10,30,0.10)");
+  }
+  // deeper toward the middle: darken where the field is high
+  const deep = newLayer(m), dc = deep.getContext("2d")!;
+  dc.fillStyle = "rgba(0,12,40,0.22)"; dc.fillRect(0, 0, deep.width, deep.height);
+  applyMask(deep, maskOf(m, f, 0.8));
+  pc.drawImage(deep, 0, 0, deep.width / 2, deep.height / 2);
+  applyMask(pool, maskOf(m, f, 0.5));
+  putLayer(c, pool);
+}
+
+/** Natural rock or foliage walls with rounded corners and edges that wander inward a little. */
+function softWallLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, walls: [number, number][], seed: number) {
+  const has = (x: number, y: number) => isWall(tileAt(m, x, y));
+  const f = makeField(m, has, { outside: true, amp: 0.2, bias: -0.06, seed });
+  const layer = newLayer(m), lc = layer.getContext("2d")!;
+  for (const [x, y] of walls) drawWall(lc, m, theme, tileAt(m, x, y)!, x, y, x * T, y * T);
+  const mask = maskOf(m, f);
+  applyMask(layer, mask);
+  // a soft contact shadow where rock meets the ground
+  const sh = newLayer(m), sc = sh.getContext("2d")!;
+  sc.fillStyle = "rgba(0,0,0,0.35)"; sc.fillRect(0, 0, sh.width, sh.height);
+  applyMask(sh, mask);
+  c.save(); c.filter = "blur(2px)"; c.drawImage(sh, 0, 3, sh.width / 2, sh.height / 2); c.restore();
+  putLayer(c, layer);
 }
 
 /** The Hearthspring floor: a sunburst of inlaid stone in the middle of the hall, a flame at its heart. */
