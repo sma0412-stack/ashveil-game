@@ -123,6 +123,7 @@ export function cursorArrow(x: number, y: number, color: string = PAL.ink) {
 }
 
 export function wrap(s: string, maxWidth: number, size = 12): string[] {
+  if (s.includes("\n")) return s.split("\n").flatMap((p) => wrap(p, maxWidth, size));
   const out: string[] = []; let line = "";
   for (const w of s.split(" ")) {
     const next = (line + " " + w).trim();

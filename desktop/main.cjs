@@ -1,6 +1,6 @@
 // Desktop wrapper: serves the built game (../dist, copied into the app as ./game) over a private
 // app:// scheme so fetch() of the JSON data works, and keeps saves in the app's own storage.
-const { app, BrowserWindow, protocol, net, Menu, shell } = require("electron");
+const { app, BrowserWindow, protocol, net, Menu, shell, screen } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -11,8 +11,12 @@ protocol.registerSchemesAsPrivileged([
 const gameDir = app.isPackaged ? path.join(__dirname, "game") : path.join(__dirname, "..", "dist");
 
 function createWindow() {
+  // sized for the two-screen layout (480 x 650 logical, two screens and a hinge), as tall as the
+  // display allows; the game fits itself to any size, and F2 switches to one screen
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const height = Math.max(500, Math.min(1300, Math.floor(area.height * 0.94)));
   const win = new BrowserWindow({
-    width: 1000, height: 700, minWidth: 520, minHeight: 360,
+    width: Math.round((height * 480) / 650), height, minWidth: 360, minHeight: 360,
     backgroundColor: "#111111", title: "Ashveil",
     webPreferences: { contextIsolation: true, sandbox: true },
   });

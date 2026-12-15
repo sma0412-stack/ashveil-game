@@ -25,6 +25,16 @@ On older macOS versions, right-clicking the app and choosing Open also works. On
 
 A game controller works too: left stick or d-pad moves, A confirms, B goes back (hold to run), Start opens the menu.
 
+Mouse, touchpad and touch screens work everywhere. Hover a row to highlight it and click to choose
+it; right-click (two-finger click on a touchpad) goes back; the scroll wheel moves through lists.
+On the field, hold the pointer down to walk toward it (far away runs), and tap close to yourself to
+turn that way and talk or interact.
+
+The game starts in a two-screen layout like the dual-screen handhelds: the scene on top, a touch
+panel below with the area map, your party, big battle buttons (Fight, Bag, Party, Run, the four
+moves) and a d-pad with A and B for every other screen. F2, or "Screens" in the pause menu,
+switches between two screens and one; the choice is remembered.
+
 Saves are kept by the app itself (one slot, from the menu). They survive closing the app and updating it.
 
 ## Building it yourself

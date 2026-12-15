@@ -5,6 +5,7 @@ import type { Gender, Id, StatKey } from "../core/types";
 import type { GameState } from "../overworld/gameState";
 import type { Overworld } from "../overworld/overworld";
 import { g, W, H, PAL, text, outlined, fillRound, darkPanel, cursorArrow, textWidth } from "./gfx";
+import { hit, pickHit } from "./pointer";
 import type { Screen } from "./party";
 
 /**
@@ -52,15 +53,16 @@ export class MenuScreen implements Screen {
   }
   draw() {
     frame(this.title, "▲▼ choose · Z/Enter select · X/Esc back");
-    listRows(this.rows().map((r) => ({ label: typeof r.label === "function" ? r.label() : r.label, sub: r.value?.() })), this.cursor, 52);
+    listRows(this.rows().map((r) => ({ label: typeof r.label === "function" ? r.label() : r.label, sub: r.value?.() })), this.cursor, 52, (i) => (this.cursor = i), () => this.key("z"));
   }
 }
 
-function listRows(rows: { label: string; sub?: string }[], cursor: number, top: number) {
+function listRows(rows: { label: string; sub?: string }[], cursor: number, top: number, select: (i: number) => void, confirm: () => void) {
   const rowH = 18, n = Math.floor((H - top - 30) / rowH);
   const first = Math.max(0, Math.min(cursor - Math.floor(n / 2), rows.length - n));
   rows.slice(first, first + n).forEach((r, i) => {
     const idx = first + i, y = top + i * rowH, sel = idx === cursor;
+    pickHit(22, y - 13, W - 44, rowH, idx, select, confirm);
     if (sel) { fillRound(22, y - 12, W - 44, rowH - 2, 4, "rgba(255,207,74,0.22)"); cursorArrow(30, y - 4, PAL.accent); }
     outlined(r.label, 42, y, sel ? "#fff" : "#dfe6f0", 12, "left", sel ? "bold" : "normal");
     if (r.sub) text(r.sub, W - 30, y, sel ? "#ffe3a0" : PAL.textDim, 11, "right");
@@ -103,7 +105,7 @@ export class PickerScreen<V> implements Screen {
     const f = this.filtered();
     text(`${f.length} of ${this.options.length}`, W - 30, 56, PAL.textDim, 10, "right");
     if (!f.length) outlined(this.freeText && this.query ? `Enter: use "${this.query}"` : "No matches.", 42, 90, PAL.textDim, 12, "left", "normal");
-    listRows(f.map((o) => ({ label: o.label, sub: o.sub })), Math.min(this.cursor, f.length - 1), 84);
+    listRows(f.map((o) => ({ label: o.label, sub: o.sub })), Math.min(this.cursor, f.length - 1), 84, (i) => (this.cursor = i), () => this.key("Enter"));
     void c;
   }
 }
@@ -130,6 +132,11 @@ export class NumberScreen implements Screen {
     fillRound(W / 2 - 90, 120, 180, 56, 10, "#0d1320");
     outlined(s, W / 2, 160, "#ffe3a0", 30, "center");
     text(`${this.min} to ${this.max}`, W / 2, 196, PAL.textDim, 11, "center");
+    ([["−10", "ArrowDown"], ["−1", "ArrowLeft"], ["+1", "ArrowRight"], ["+10", "ArrowUp"]] as const).forEach(([l, k], i) => {
+      const x = W / 2 - 130 + i * 66 + (i > 1 ? 0 : 0);
+      fillRound(x, 214, 58, 24, 6, "#2c3a4f"); outlined(l, x + 29, 231, "#fff", 12, "center"); hit(x, 214, 58, 24, () => this.key(k));
+    });
+    fillRound(W / 2 - 60, 246, 120, 24, 6, "#3f8a5a"); outlined("Set", W / 2, 263, "#fff", 12, "center"); hit(W / 2 - 60, 246, 120, 24, () => this.key("Enter"));
     void textWidth;
   }
 }

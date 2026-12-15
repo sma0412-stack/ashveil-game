@@ -8,7 +8,7 @@ import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache } from "./render/sprites";
-import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL } from "./ui/gfx";
+import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL, typeColor as typeColorFn } from "./ui/gfx";
 import { OverworldRenderer, themeOf, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
@@ -17,12 +17,34 @@ import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, 
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
 import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
+import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
+import { HINGE, bottomBackdrop, button, navPad, minimap } from "./ui/touchScreen";
+import { COMMANDS } from "./ui/battleScene";
 
 const W = 480, H = 320, T = 32;
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 setContext(ctx);
 const sprites = new SpriteCache();
+
+// ------------------------------------------------------------------ screen layout
+// "dual": the scene on a top screen and a touch panel below it, as on dual-screen handhelds.
+// "single": the scene alone. F2 or the pause menu switches; the choice is remembered.
+let dual = localStorage.getItem("ashveil.layout") !== "single";
+const totalH = () => (dual ? H * 2 + HINGE : H);
+function applyLayout() {
+  canvas.width = W * SCALE; canvas.height = totalH() * SCALE;
+  fitCanvas();
+}
+/** Largest whole-window fit that keeps the aspect ratio. */
+function fitCanvas() {
+  const k = Math.min(window.innerWidth / W, window.innerHeight / totalH());
+  canvas.style.width = `${Math.floor(W * k)}px`; canvas.style.height = `${Math.floor(totalH() * k)}px`;
+  canvas.style.maxWidth = "none"; canvas.style.maxHeight = "none";
+}
+function setLayout(d: boolean) { dual = d; localStorage.setItem("ashveil.layout", d ? "dual" : "single"); applyLayout(); }
+window.addEventListener("resize", fitCanvas);
+applyLayout();
 const store = localStorageBackend();
 
 let data: GameData;
@@ -129,10 +151,79 @@ window.addEventListener("keydown", (e) => {
   const k = keyOf(e);
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
   held.add(k);
+  if (k === "F2") { e.preventDefault(); setLayout(!dual); return; }
   if (!e.repeat) onKey(k);
 });
 window.addEventListener("keyup", (e) => held.delete(keyOf(e)));
-window.addEventListener("blur", () => held.clear()); // don't keep walking after alt-tab
+window.addEventListener("blur", () => { held.clear(); pointerWalk = null; }); // don't keep walking after alt-tab
+
+// ------------------------------------------------------------------ mouse, touchpad, touch
+// Menus register hit regions as they draw (ui/pointer.ts). On the field, holding the pointer walks
+// toward it (far away runs), and a quick tap near you turns to face that spot and talks / interacts.
+// Right-click (or two-finger click) is Back; the wheel scrolls lists.
+let pointerWalk: { id: number; x: number; y: number; sx: number; sy: number; t0: number; moved: boolean } | null = null;
+let lastHover = { x: -1, y: -1 };
+/** Where the camera and the player were on the last drawn field frame. */
+const view = { camX: 0, camY: 0, px: W / 2, py: H / 2 };
+const toLogical = (e: { clientX: number; clientY: number }) => {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * totalH() };
+};
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.focus();
+  const p = toLogical(e);
+  if (e.button === 2) { onKey("x"); return; }
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const r = hitAt(p.x, p.y);
+  if (r) { r.click(); return; }
+  if (p.y >= H) return; // the bottom screen's background does nothing
+  if (mode.kind === "overworld") {
+    pointerWalk = { id: e.pointerId, x: p.x, y: p.y, sx: p.x, sy: p.y, t0: performance.now(), moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  } else if ((mode.kind === "dialog" && mode.req?.kind !== "choice") || (mode.kind === "battle" && mode.phase === "log" && !mode.learn)) onKey("z");
+});
+canvas.addEventListener("pointermove", (e) => {
+  const p = toLogical(e);
+  if (pointerWalk && e.pointerId === pointerWalk.id) {
+    pointerWalk.x = p.x; pointerWalk.y = p.y;
+    if (Math.hypot(p.x - pointerWalk.sx, p.y - pointerWalk.sy) > 6) pointerWalk.moved = true;
+    return;
+  }
+  if (e.pointerType !== "mouse" || (Math.abs(p.x - lastHover.x) < 1 && Math.abs(p.y - lastHover.y) < 1)) return;
+  lastHover = p;
+  hitAt(p.x, p.y)?.hover?.();
+});
+const endWalk = (e: PointerEvent) => {
+  if (!pointerWalk || e.pointerId !== pointerWalk.id) return;
+  const w = pointerWalk;
+  pointerWalk = null;
+  if (!w.moved && performance.now() - w.t0 < 300 && mode.kind === "overworld") tapField(w.x, w.y);
+};
+canvas.addEventListener("pointerup", endWalk);
+canvas.addEventListener("pointercancel", (e) => { if (pointerWalk?.id === e.pointerId) pointerWalk = null; });
+let wheelAcc = 0;
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  wheelAcc += e.deltaY;
+  while (Math.abs(wheelAcc) >= 40) { onKey(wheelAcc > 0 ? "ArrowDown" : "ArrowUp"); wheelAcc -= Math.sign(wheelAcc) * 40; }
+}, { passive: false });
+/** A tap within reach turns you toward it and interacts, like pressing A while facing it. */
+function tapField(x: number, y: number) {
+  const dx = x - view.px, dy = y - (view.py - 12);
+  if (Math.hypot(dx, dy) > T * 2.2) return;
+  if (Math.hypot(dx, dy) > 4) state.d.position.heading = Math.atan2(dy, dx);
+  onKey("z");
+}
+/** Field walking from a held pointer: a direction toward it, running when it is far away. */
+function pointerAxis(): { x: number; y: number; run: boolean } {
+  if (!pointerWalk || mode.kind !== "overworld") return { x: 0, y: 0, run: false };
+  const dx = pointerWalk.x - view.px, dy = pointerWalk.y - (view.py - 12), d = Math.hypot(dx, dy);
+  if (d < 10) return { x: 0, y: 0, run: false };
+  return { x: dx / d, y: dy / d, run: d > 130 };
+}
+let autoRun = false;
 
 function moveCursor(k: string, n: number, cur: number, cols = 1) {
   if (n === 0) return 0;
@@ -210,13 +301,14 @@ function update(now: number) {
   if (mode.kind !== "overworld" || dt <= 0) { if (ow) ow.vel = { x: 0, y: 0 }; return; }
   let ix = 0, iy = 0;
   for (const [key, [dx, dy]] of Object.entries(AXIS)) if (held.has(key)) { ix += dx; iy += dy; }
-  ix = Math.sign(ix) + pad.x; iy = Math.sign(iy) + pad.y;
+  const pa = pointerAxis();
+  ix = Math.sign(ix) + pad.x + pa.x; iy = Math.sign(iy) + pad.y + pa.y;
   state.d.playTimeSec += dt;
-  const r = ow.update(dt, ix, iy, held.has("Shift") || pad.run);
+  const r = ow.update(dt, ix, iy, held.has("Shift") || pad.run || pa.run || autoRun);
   if (r) ow.vel = r.kind === "warped" || r.kind === "fastTravelUnlocked" ? ow.vel : { x: 0, y: 0 };
   if (r?.kind === "encounter") startWildBattle(r.wild);
   if (r?.kind === "fastTravelUnlocked") say("Fast travel point unlocked!");
-  if (r?.kind === "trigger") { held.clear(); startScript(runScript(r.script, state, data)); }
+  if (r?.kind === "trigger") { held.clear(); pointerWalk = null; startScript(runScript(r.script, state, data)); }
 }
 
 // ------------------------------------------------------------------ scripts / dialog
@@ -294,6 +386,7 @@ function openPauseMenu() {
         ];
         mode = { kind: "menu", title: "State", cursor: 0, back: openPauseMenu, items: lines.map((l) => ({ label: l, run: () => {} })) };
       } },
+      { label: dual ? "Screens: two (F2)" : "Screens: one (F2)", run: () => { setLayout(!dual); openPauseMenu(); (mode as MenuMode).cursor = 7; } },
       { label: "Debug", run: openDebugMenu },
       { label: "Close", run: () => (mode = { kind: "overworld" }) },
     ],
@@ -862,6 +955,7 @@ function drawOverworld() {
     } });
   });
   const px = pos.x * T - camX, py = pos.y * T - camY + 10;
+  view.camX = camX; view.camY = camY; view.px = px; view.py = py;
   const pg = grassBase(pos.x, pos.y);
   figures.push({ y: pos.y, draw: (c) => {
     drawPerson(c, px, py, dir4(ow.heading), walkClock, moving, PLAYER_OUTFIT);
@@ -891,8 +985,10 @@ function drawOverworld() {
       outlined(banner.text, x + 24, 35, "#fff", 15);
     }
   }
-  fillRound(W - 196, H - 22, 188, 16, 8, "rgba(16,22,34,0.55)");
-  text(`Z talk · Shift run · M menu   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}`, W - 102, H - 10.5, "#dfe6f0", 9, "center");
+  if (!dual) {
+    fillRound(W - 196, H - 22, 188, 16, 8, "rgba(16,22,34,0.55)");
+    text(`Z talk · Shift run · M menu   Ch.${state.d.chapter}  Cap ${state.levelCap(data)}`, W - 102, H - 10.5, "#dfe6f0", 9, "center");
+  }
 }
 
 /** The bouncing speech mark over whoever you can talk to. */
@@ -909,26 +1005,44 @@ function drawBattle(m: BattleMode) {
   const o = battleOverlay(m);
   if (o) { o.draw(); return; }
   m.scene.draw();
+  const pick: Pick = { select: (i) => (m.cursor = i), confirm: () => battleKey(m, "z") };
+  if (dual && m.phase !== "log") { drawMessage(battlePrompt(m), false); return; } // the choices are on the touch screen
   switch (m.phase) {
     case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
-    case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, m.wild && !b.isBossBattle); break;
-    case "moves": {
-      const c = cur(m);
-      const moves = c.ref.moves.map((mv, i) => {
-        const d = data.getMove(mv.id);
-        return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok };
-      });
-      const flags = [b.canMega(c) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", c.item && data.items.get(c.item)?.zCrystal && !b.sides[0].zUsed ? `[C] Crystal ${m.z ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
-      drawMoves(moves, m.cursor, flags);
-      break;
-    }
-    case "target": drawBottomList("Use it on which?", targetOptions(m).map((o) => o.label), m.cursor); break;
+    case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, m.wild && !b.isBossBattle, pick); break;
+    case "moves": drawMoves(moveRows(m), m.cursor, moveFlags(m), pick); break;
+    case "target": drawBottomList("Use it on which?", targetOptions(m).map((o) => o.label), m.cursor, undefined, pick); break;
     case "bag": {
       const its = bagItems(m);
       if (!its.length) drawBottomList("Bag", ["Nothing usable here."], 0);
-      else drawBottomList("Bag", its.map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`), m.cursor, data.items.get(its[m.cursor])?.description);
+      else drawBottomList("Bag", its.map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`), m.cursor, data.items.get(its[m.cursor])?.description, pick);
       break;
     }
+  }
+}
+function moveRows(m: BattleMode) {
+  const c = cur(m), b = m.b;
+  return c.ref.moves.map((mv, i) => {
+    const d = data.getMove(mv.id);
+    return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok, description: d.description };
+  });
+}
+const canCrystal = (m: BattleMode) => { const c = cur(m); return !!c.item && !!data.items.get(c.item)?.zCrystal && !m.b.sides[0].zUsed; };
+function moveFlags(m: BattleMode) {
+  return [m.b.canMega(cur(m)) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
+}
+/** What the top screen's message box says while the touch screen holds the choices. */
+function battlePrompt(m: BattleMode): string {
+  switch (m.phase) {
+    case "moves": {
+      const mv = moveRows(m)[m.cursor];
+      if (!mv) return "";
+      const cat = mv.category === "physical" ? "Physical" : mv.category === "special" ? "Special" : "Status";
+      return `${mv.name}  ·  ${mv.type} ${cat}  ·  Power ${mv.power || "—"}  ·  Accuracy ${mv.accuracy ?? "—"}\n${mv.description ?? ""}`;
+    }
+    case "bag": { const id = bagItems(m)[m.cursor]; return id ? `${data.getItem(id).name}: ${data.getItem(id).description ?? ""}` : "Nothing usable here."; }
+    case "target": return "Use it on which?";
+    default: return `What will ${cur(m).name} do?`;
   }
 }
 
@@ -960,6 +1074,7 @@ function drawDialog(m: DialogMode) {
     const h = 16 + req.options.length * 20;
     panel(W - w - 10, y0 - h - 6, w, h);
     req.options.forEach((o, i) => {
+      pickHit(W - w - 6, y0 - h + 2 + i * 20, w - 8, 20, i, (j) => (m.cursor = j), () => onKey("z"));
       if (i === m.cursor) cursorArrow(W - w + 4, y0 - h + 12 + i * 20);
       text(o, W - w + 14, y0 - h + 16 + i * 20, PAL.ink, 12, "left", i === m.cursor ? "bold" : "normal");
     });
@@ -984,6 +1099,7 @@ function drawMenu(m: MenuMode) {
   title.forEach((l, i) => text(l, x + 16, 30 + i * 15, "#fff6dc", 12, "left", "bold"));
   shown.forEach((it, i) => {
     const idx = first + i, y = top + 10 + i * rowH, sel = idx === m.cursor;
+    pickHit(x + 8, y - 14, pw - 16, rowH, idx, (j) => (m.cursor = j), () => onKey("z"));
     if (sel) { fillRound(x + 10, y - 13, pw - 20, rowH - 2, 5, "rgba(255,207,74,0.35)"); cursorArrow(x + 18, y - 4); }
     let label = it.label;
     while (textWidth(label, 12, sel ? "bold" : "normal") > pw - 50 && label.length > 4) label = label.slice(0, -2);
@@ -1011,15 +1127,17 @@ function drawTitle(m: { cursor: number }) {
   darkPanel(W / 2 - 80, 168, 160, 68);
   ["New Game", "Continue"].forEach((s, i) => {
     const y = 196 + i * 24;
+    pickHit(W / 2 - 70, y - 16, 140, 22, i, (j) => (m.cursor = j), () => onKey("z"));
     if (i === m.cursor) cursorArrow(W / 2 - 54, y - 4, PAL.accent);
     outlined(s, W / 2 - 40, y, i === m.cursor ? "#fff" : PAL.textDim, 14, "left", i === m.cursor ? "bold" : "normal");
   });
-  outlined("Arrows / WASD move · Z confirm · X back · M menu · Shift run", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
+  outlined("Arrows / WASD or mouse · Z confirm · X back · M menu · F2 screens", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
 }
 
 function loop(now: number) {
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  setHitOrigin(0);
   update(now);
   switch (mode.kind) {
     case "title": drawTitle(mode); break;
@@ -1038,8 +1156,126 @@ function loop(now: number) {
     ctx.fillStyle = PAL.accent; ctx.fillRect(28, top + 6, 3, lines.length * 16);
     lines.forEach((l, i) => outlined(l, W / 2, top + 19 + i * 16, "#fff", 12, "center", "normal"));
   }
+  if (dual) {
+    // the hinge, then the touch screen below it
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.fillStyle = "#07060c"; ctx.fillRect(0, H, W, HINGE);
+    ctx.fillStyle = "#2a2640"; ctx.fillRect(24, H + 3, 60, 4); ctx.fillRect(W - 84, H + 3, 60, 4);
+    ctx.save();
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, (H + HINGE) * SCALE);
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    setHitOrigin(H + HINGE);
+    drawBottom();
+    ctx.restore();
+    setHitOrigin(0);
+  }
+  endHitFrame();
   requestAnimationFrame(loop);
 }
+
+// ------------------------------------------------------------------ the touch screen (two-screen layout)
+function drawBottom() {
+  const t = performance.now() / 1000;
+  bottomBackdrop(t);
+  const press = (k: string) => onKey(k);
+  switch (mode.kind) {
+    case "title": {
+      const m = mode;
+      ["New Game", "Continue"].forEach((label, i) => button(90, 70 + i * 96, 300, 76, {
+        label, color: i === 0 ? "#c8603a" : "#4a78c8", sel: m.cursor === i, onHover: () => (m.cursor = i), onClick: () => { m.cursor = i; onKey("z"); }, size: 20,
+      }));
+      text("F2 switches between one and two screens", W / 2, H - 16, "#a8a0c8", 10, "center");
+      break;
+    }
+    case "overworld": drawBottomField(t); break;
+    case "dialog": {
+      const m = mode, req = m.req;
+      if (req?.kind === "choice") {
+        const n = req.options.length, bh = Math.min(70, (H - 40 - (n - 1) * 12) / n);
+        req.options.forEach((o, i) => button(60, 20 + i * (bh + 12), W - 120, bh, {
+          label: o, color: "#5a4a9a", sel: m.cursor === i, onHover: () => (m.cursor = i), onClick: () => { m.cursor = i; onKey("z"); },
+        }));
+      } else button(60, 90, W - 120, 140, { label: "▼", sub: "Continue", color: "#5a4a9a", onClick: () => onKey("z"), size: 30 });
+      break;
+    }
+    case "battle": drawBottomBattle(mode); break;
+    default: navPad(press);
+  }
+}
+
+function drawBottomField(t: number) {
+  const map = ow.map, pos = state.d.position;
+  minimap(map, pos.x, pos.y, ow.visibleNpcs(), 10, 10, 232, 200, t);
+  // the party at a glance: tap one to open it
+  const party = state.d.party;
+  for (let i = 0; i < 6; i++) {
+    const x = 250 + (i % 2) * 112, y = 10 + Math.floor(i / 2) * 68, c = party[i];
+    fillRound(x, y, 106, 62, 9, c ? (c.hp > 0 ? "rgba(60,90,140,0.55)" : "rgba(130,50,50,0.55)") : "rgba(255,255,255,0.05)");
+    if (!c) continue;
+    sprites.drawIcon(ctx, c.speciesId, x + 2, y + 4, 40, c.gender, c.hp > 0 ? 1 : 0.5);
+    let nm = displayName(data, c);
+    while (nm.length > 3 && textWidth(nm, 10, "bold") > 58) nm = nm.slice(0, -1);
+    outlined(nm === displayName(data, c) ? nm : nm.trimEnd() + "…", x + 44, y + 18, "#fff", 10);
+    outlined(`Lv${c.level}`, x + 44, y + 32, PAL.accent, 9);
+    const f = Math.max(0, c.hp / Math.max(1, maxHpOf(c)));
+    fillRound(x + 44, y + 40, 54, 6, 3, "#1a1626");
+    fillRound(x + 44, y + 40, 54 * f, 6, 3, f > 0.5 ? PAL.hpHigh[0] : f > 0.2 ? PAL.hpMid[0] : PAL.hpLow[0]);
+    pickHit(x, y, 106, 62, i, () => {}, () => openPartyMenu(i));
+  }
+  button(10, 222, 110, 40, { label: "Bag", color: "#c8903a", onClick: () => openBag() });
+  button(128, 222, 110, 40, { label: "Menu", color: "#6a5aa8", onClick: () => openPauseMenu() });
+  button(250, 222, 106, 40, { label: autoRun ? "Run: on" : "Run: off", color: autoRun ? "#3a9a6a" : "#4a5a6a", onClick: () => (autoRun = !autoRun) });
+  button(364, 222, 106, 40, { label: "Save", color: "#4a78c8", onClick: () => { openPauseMenu(); const menu = mode as MenuMode; menu.items.find((it) => it.label === "Save")?.run(); } });
+  const talk = ow.facingNpc(), stone = !talk ? ow.nearbyWaystone() : null;
+  button(10, 270, 460, 40, { label: talk ? `A · Talk to ${talk.name}` : stone ? "A · Touch the waystone" : "A · Look around", color: talk || stone ? "#c8603a" : "#5a4a6a", dim: !talk && !stone, onClick: () => onKey("z"), size: 14 });
+  text(`Ch.${state.d.chapter} · Cap ${state.levelCap(data)} · ${state.d.money} money`, 126, 216, "#a8a0c8", 9, "center");
+}
+
+function drawBottomBattle(m: BattleMode) {
+  if (m.learn || battleOverlay(m)) { navPad((k) => battleKey(m, k), "Pick on the top screen, or use the pad."); return; }
+  const sel = (i: number) => () => (m.cursor = i), go = (i: number) => () => { m.cursor = i; battleKey(m, "z"); };
+  const back = (x: number, y: number, w: number, h: number) => button(x, y, w, h, { label: "Back", color: "#4a5a7a", onClick: () => battleKey(m, "x") });
+  switch (m.phase) {
+    case "log":
+      button(60, 90, W - 120, 140, { label: "▼", sub: "Continue", color: "#5a4a9a", onClick: () => battleKey(m, "z"), size: 30 });
+      break;
+    case "command": {
+      const runOk = m.wild && !m.b.isBossBattle;
+      button(20, 16, W - 40, 168, { label: COMMANDS[0].label, color: COMMANDS[0].color, sel: m.cursor === 0, onHover: sel(0), onClick: go(0), size: 26 });
+      [1, 2, 3].forEach((i, k) => button(20 + k * 150, 200, 140, 104, {
+        label: COMMANDS[i].label, color: COMMANDS[i].color, sel: m.cursor === i, dim: i === 3 && !runOk, onHover: sel(i), onClick: go(i), size: 18,
+      }));
+      if (m.actions.length) back(W - 92, 8, 84, 28);
+      break;
+    }
+    case "moves": {
+      const rows = moveRows(m);
+      rows.forEach((mv, i) => button(16 + (i % 2) * 228, 14 + Math.floor(i / 2) * 104, 220, 96, {
+        label: mv.name, sub: `${mv.type} · PP ${mv.pp}/${mv.maxPp}`, color: typeColorOf(mv.type), sel: m.cursor === i, dim: mv.disabled || mv.pp === 0,
+        onHover: sel(i), onClick: go(i), size: 16,
+      }));
+      back(16, 230, 140, 76);
+      const c = cur(m);
+      if (m.b.canMega(c)) button(166, 230, 144, 76, { label: m.mega ? "Mega: ON" : "Mega: off", color: m.mega ? "#c84a9a" : "#5a4a6a", onClick: () => battleKey(m, "m") });
+      if (canCrystal(m)) button(320, 230, 144, 76, { label: m.z ? "Crystal: ON" : "Crystal: off", color: m.z ? "#c8a03a" : "#5a4a6a", onClick: () => battleKey(m, "c") });
+      break;
+    }
+    case "target": case "bag": {
+      const labels = m.phase === "target" ? targetOptions(m).map((o) => o.label) : bagItems(m).map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`);
+      if (!labels.length) labels.push("Nothing usable here.");
+      const rows = 4, first = Math.max(0, Math.min(m.cursor - 1, labels.length - rows));
+      labels.slice(first, first + rows).forEach((l, k) => {
+        const i = first + k;
+        button(16, 12 + k * 56, 360, 50, { label: l, color: "#4a5a8a", sel: m.cursor === i, onHover: sel(i), onClick: go(i), size: 14 });
+      });
+      button(388, 12, 76, 106, { label: "▲", color: "#3a3a5a", onClick: () => battleKey(m, "ArrowUp"), size: 20 });
+      button(388, 124, 76, 106, { label: "▼", color: "#3a3a5a", onClick: () => battleKey(m, "ArrowDown"), size: 20 });
+      back(16, 240, 448, 66);
+      break;
+    }
+  }
+}
+const typeColorOf = (t: string) => typeColorFn(t);
 
 // Debug handle for automated play-testing and console inspection.
 (window as any).__tamer = { get state() { return state; }, get mode() { return mode.kind; }, get battle() { return mode.kind === "battle" ? mode.b : null } };

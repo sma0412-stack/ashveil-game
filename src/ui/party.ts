@@ -6,6 +6,7 @@ import {
   g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel,
 } from "./gfx";
 import { shade } from "./battleScene";
+import { hit, pickHit } from "./pointer";
 
 /** Anything that takes over the screen and the keys (party list, summary, item picker). */
 export interface Screen {
@@ -121,6 +122,7 @@ export class PartyScreen implements Screen {
       const x = 12 + (i % 2) * 234, y = 32 + Math.floor(i / 2) * 68, w = 222, h = 62;
       const sel = i === this.cursor && !this.sub, picked = i === this.swapFrom, chosen = this.sub && i === this.cursor;
       const base = e.fainted ? "#7a3b3b" : e.active ? "#2f8f6f" : "#2f6f9f";
+      if (!this.sub) pickHit(x, y, w, h, i, (j) => (this.cursor = j), () => this.key("z"));
       fillRound(x, y + 2, w, h, 9, "rgba(0,0,0,0.35)");
       fillRound(x, y, w, h, 9, vgrad(y, y + h, [[0, shade(base, sel || chosen ? 0.22 : 0.05)], [1, shade(base, -0.3)]]));
       if (sel || chosen || picked) { roundRect(x - 1.5, y - 1.5, w + 3, h + 3, 10); c.strokeStyle = picked ? "#ffb347" : "#ffffff"; c.lineWidth = 2.5; c.stroke(); }
@@ -144,6 +146,7 @@ export class PartyScreen implements Screen {
     wrap(this.prompt, 330, 13).slice(0, 3).forEach((l, i) => text(l, 22, 266 + i * 17, PAL.ink, 13));
     if (this.o.onCancel) {
       const sel = this.cursor >= entries.length && !this.sub;
+      if (!this.sub) pickHit(376, 252, 96, 44, entries.length, (j) => (this.cursor = j), () => this.key("z"));
       fillRound(376, 252, 96, 44, 9, vgrad(252, 296, [[0, sel ? "#ff8a7a" : "#d8584a"], [1, sel ? "#d8584a" : "#9c3328"]]));
       if (sel) { roundRect(374.5, 250.5, 99, 47, 10); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke(); }
       outlined("CANCEL", 424, 279, "#fff", 13, "center");
@@ -152,7 +155,10 @@ export class PartyScreen implements Screen {
       const items = this.sub.items, w = 150, h = 16 + items.length * 20;
       const x = W - w - 8, y = 236 - h;
       panel(x, y, w, h);
+      // a click outside the little menu closes it
+      hit(0, 0, W, H, () => this.key("x"));
       items.forEach((it, i) => {
+        pickHit(x + 6, y + 6 + i * 20, w - 12, 20, i, (j) => (this.sub!.cursor = j), () => this.key("z"));
         if (i === this.sub!.cursor) cursorArrow(x + 14, y + 18 + i * 20);
         text(it.label, x + 26, y + 22 + i * 20, PAL.ink, 13, "left", i === this.sub!.cursor ? "bold" : "normal");
       });
@@ -181,6 +187,7 @@ export class ListScreen implements Screen {
     if (!this.items.length) text("Nothing to choose.", 60, 74, PAL.ink, 12);
     this.items.slice(first, first + rows).forEach((it, i) => {
       const idx = first + i;
+      pickHit(50, 56 + i * 19, 240, 19, idx, (j) => (this.cursor = j), () => this.key("z"));
       if (idx === this.cursor) cursorArrow(58, 66 + i * 19);
       text(it.label, 70, 70 + i * 19, PAL.ink, 12, "left", idx === this.cursor ? "bold" : "normal");
     });
@@ -247,6 +254,10 @@ export class SummaryScreen implements Screen {
     c.fillStyle = "rgba(255,255,255,0.15)"; c.beginPath(); c.ellipse(88, 214, 62, 12, 0, 0, Math.PI * 2); c.fill();
     const bob = Math.sin(performance.now() / 300) * 1.5;
     this.sprites.drawStanding(c, e.formId, "front", 88, 214 + bob, 118, { gender: e.gender, alpha: e.fainted ? 0.6 : 1 });
+    // clicking the creature shows the next one, the arrows beside the name step either way
+    hit(20, 90, 136, 130, () => this.key("ArrowDown"));
+    outlined("▲", 162, 24, PAL.accent, 12, "center"); outlined("▼", 162, 44, PAL.accent, 12, "center");
+    hit(152, 10, 22, 18, () => this.key("ArrowUp")); hit(152, 30, 22, 18, () => this.key("ArrowDown"));
     types.forEach((t, i) => typeBadge(t, 22 + i * 56, 232, 50));
     let by = 252;
     if (e.fainted) statusBadge("fnt", 22, by); else if (e.status) statusBadge(e.status, 22, by);
@@ -257,6 +268,7 @@ export class SummaryScreen implements Screen {
     const px = 180, pw = W - px - 8;
     TABS.forEach((t, i) => {
       const tx = px + i * 96, sel = i === this.tab;
+      hit(tx, 8, 92, 24, () => { this.tab = i; this.moveCursor = null; this.movePicked = null; });
       fillRound(tx, 8, 92, 24, 7, sel ? "#fff6dc" : "rgba(255,255,255,0.18)");
       text(t, tx + 46, 25, sel ? PAL.ink : "#e8eef8", 12, "center", "bold");
     });
@@ -338,6 +350,8 @@ export class SummaryScreen implements Screen {
     cr.moves.forEach((m, i) => {
       const mv = d.moves.get(m.id);
       const y = 48 + i * 34, sel = this.moveCursor === i, picked = this.movePicked === i;
+      // the first click looks at a move, later clicks pick it up and drop it (reorder)
+      hit(x - 6, y, pw - 20, 30, () => { if (this.moveCursor === null) this.moveCursor = i; else { this.moveCursor = i; this.key("z"); } }, () => { if (this.moveCursor !== null) this.moveCursor = i; });
       fillRound(x - 6, y, pw - 20, 30, 7, picked ? "#ffe3b0" : sel ? "#fff" : "rgba(44,58,79,0.07)");
       if (sel || picked) { roundRect(x - 6.5, y - 0.5, pw - 19, 31, 7); c.strokeStyle = picked ? "#e08a1a" : PAL.frame; c.lineWidth = 1.5; c.stroke(); }
       if (sel) cursorArrow(x - 2, y + 15);

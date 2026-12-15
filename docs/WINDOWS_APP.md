@@ -11,7 +11,9 @@ Windows 10 and 11. It is not signed, so Windows warns about it the first time.
 3. If a blue "Windows protected your PC" box appears, click **More info**, then **Run anyway**.
    This happens because the build has no paid code-signing certificate.
 4. Controls: arrow keys or WASD to move, Z or Enter to confirm, X or Escape to go back, M for the
-   menu, hold Shift to run. A standard gamepad works too.
+   menu, hold Shift to run. A standard gamepad works too. The mouse works as well (click rows,
+   right-click to go back, hold on the field to walk). F2 switches between the two-screen layout
+   (scene on top, touch panel below) and a single screen.
 
 Saves are kept in the app's own storage, separate from any browser.
 

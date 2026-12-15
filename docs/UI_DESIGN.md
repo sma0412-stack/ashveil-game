@@ -148,3 +148,19 @@ a tile or mesh environment with real lighting:
 
 Dialog uses the battle message box style with a yellow speaker tag, types out at the same
 75 characters per second, and the first press of A finishes the line.
+
+## Pointer input and the two-screen layout
+
+Every clickable thing registers a hit region while it is drawn (`src/ui/pointer.ts`); the regions
+of the last finished frame answer the mouse. Hover moves the keyboard cursor, a click moves it and
+presses A, so the two never disagree. Right-click is Back, the wheel sends Up and Down.
+
+The two-screen layout (`src/ui/touchScreen.ts`) puts a second 480 x 320 screen under the first,
+with a 10 pixel hinge. It holds: on the field, the area map, the party with HP bars, and Bag,
+Menu, Run, Save and A buttons; in battle, a large FIGHT button over BAG, PARTY and RUN, then the
+four moves as type-coloured buttons with PP, Back and the Mega or Crystal toggle; for dialogue,
+a Continue button or one button per choice; elsewhere a d-pad with A and B. While the bottom
+screen holds the battle choices, the top screen's message box describes the highlighted one.
+In Unreal this maps naturally to a second UMG widget (on a handheld-style layout) or to a
+collapsible touch overlay on a single screen.
+

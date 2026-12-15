@@ -1,3 +1,4 @@
+import { pickWith, type Pick } from "./pointer";
 import type { GameData } from "../core/data";
 import { expForLevel, type Creature } from "../core/creature";
 import type { Id } from "../core/types";
@@ -623,6 +624,10 @@ const TERRAIN_RING: Record<string, string> = {
 
 // ------------------------------------------------------------------ bottom-of-screen battle UI
 export const BOX_Y = 244;
+export const COMMANDS = [
+  { label: "FIGHT", color: "#e0533d" }, { label: "BAG", color: "#e8a33a" },
+  { label: "PARTY", color: "#47b05a" }, { label: "RUN", color: "#4f86d9" },
+];
 
 /** The message box with the typed-out line and a bobbing "more" arrow once the line is complete. */
 export function drawMessage(textShown: string, complete: boolean, x = 0, w = W) {
@@ -636,17 +641,15 @@ export function drawMessage(textShown: string, complete: boolean, x = 0, w = W) 
   }
 }
 
-const CMD = [
-  { label: "FIGHT", color: "#e0533d" }, { label: "BAG", color: "#e8a33a" },
-  { label: "PARTY", color: "#47b05a" }, { label: "RUN", color: "#4f86d9" },
-];
-export function drawCommand(prompt: string, cursor: number, runEnabled: boolean) {
+const CMD = COMMANDS;
+export function drawCommand(prompt: string, cursor: number, runEnabled: boolean, pick?: Pick) {
   drawMessage(prompt, false, 0, 250);
   const c = g();
   darkPanel(246, BOX_Y, W - 250, H - BOX_Y - 4);
   CMD.forEach((b, i) => {
     const bx = 256 + (i % 2) * 108, by = BOX_Y + 10 + Math.floor(i / 2) * 31, bw = 100, bh = 26;
     const sel = i === cursor, dim = i === 3 && !runEnabled;
+    pickWith(pick, bx, by, bw, bh, i);
     fillRound(bx, by + 2, bw, bh, 6, "rgba(0,0,0,0.35)");
     fillRound(bx, by, bw, bh, 6, vgrad(by, by + bh, [[0, shade(b.color, sel ? 0.25 : 0)], [1, shade(b.color, sel ? -0.05 : -0.3)]]));
     if (dim) fillRound(bx, by, bw, bh, 6, "rgba(30,30,40,0.55)");
@@ -656,12 +659,13 @@ export function drawCommand(prompt: string, cursor: number, runEnabled: boolean)
 }
 
 export function drawMoves(moves: { name: string; type: string; pp: number; maxPp: number; category: string; power: number; accuracy: number | null; disabled: boolean }[],
-  cursor: number, hint: string) {
+  cursor: number, hint: string, pick?: Pick) {
   const c = g();
   darkPanel(4, BOX_Y, 330, H - BOX_Y - 4);
   moves.forEach((m, i) => {
     const bx = 14 + (i % 2) * 158, by = BOX_Y + 10 + Math.floor(i / 2) * 31, bw = 150, bh = 26;
     const sel = i === cursor, col = typeColor(m.type);
+    pickWith(pick, bx, by, bw, bh, i);
     fillRound(bx, by + 2, bw, bh, 6, "rgba(0,0,0,0.35)");
     fillRound(bx, by, bw, bh, 6, vgrad(by, by + bh, [[0, shade(col, sel ? 0.25 : 0)], [1, shade(col, sel ? -0.05 : -0.35)]]));
     if (m.disabled || m.pp === 0) fillRound(bx, by, bw, bh, 6, "rgba(30,30,40,0.55)");
@@ -683,12 +687,13 @@ export function drawMoves(moves: { name: string; type: string; pp: number; maxPp
 }
 
 /** A simple list in the bottom box (targets, bag items), with an optional description at the right. */
-export function drawBottomList(title: string, items: string[], cursor: number, detail?: string) {
+export function drawBottomList(title: string, items: string[], cursor: number, detail?: string, pick?: Pick) {
   darkPanel(4, BOX_Y, W - 8, H - BOX_Y - 4);
   outlined(title, 18, BOX_Y + 18, PAL.accent, 11);
   const rows = 3, first = Math.max(0, Math.min(cursor - 1, items.length - rows));
   items.slice(first, first + rows).forEach((s, i) => {
     const sel = first + i === cursor;
+    pickWith(pick, 14, BOX_Y + 24 + i * 16, 220, 16, first + i);
     if (sel) { fillRound(14, BOX_Y + 24 + i * 16, 220, 15, 4, "rgba(255,255,255,0.16)"); }
     outlined(s, 26, BOX_Y + 36 + i * 16, sel ? "#fff" : PAL.textDim, 12, "left", sel ? "bold" : "normal");
   });

@@ -2,6 +2,7 @@ import type { GameData } from "../core/data";
 import type { Id } from "../core/types";
 import { GameState } from "../overworld/gameState";
 import { g, W, H, PAL, text, outlined, fillRound, panel, darkPanel, cursorArrow, wrap, vgrad } from "./gfx";
+import { hit, pickHit } from "./pointer";
 import type { Screen } from "./party";
 
 const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
@@ -82,6 +83,7 @@ export class ShopScreen implements Screen {
     if (this.page === "top") {
       panel(W - 150, 10, 140, 82);
       ["Buy", "Sell", "Leave"].forEach((s, i) => {
+        pickHit(W - 146, 20 + i * 22, 132, 22, i, (j) => (this.top = j), () => this.key("z"));
         if (i === this.top) cursorArrow(W - 136, 30 + i * 22);
         text(s, W - 124, 34 + i * 22, PAL.ink, 13, "left", i === this.top ? "bold" : "normal");
       });
@@ -98,6 +100,7 @@ export class ShopScreen implements Screen {
     if (!rows.length) text(this.page === "buy" ? "Nothing for sale." : "Nothing the trader will buy.", lx + 20, 56, PAL.ink, 12);
     rows.slice(first, first + visible).forEach((id, i) => {
       const idx = first + i, y = 54 + i * rowH, sel = idx === this.cursor;
+      if (!this.qty) pickHit(lx + 6, y - 14, lw - 12, rowH, idx, (j) => (this.cursor = j), () => this.key("z"));
       if (sel) { fillRound(lx + 8, y - 13, lw - 16, rowH - 2, 4, "rgba(255,207,74,0.35)"); cursorArrow(lx + 16, y - 4); }
       text(d.items.get(id)?.name ?? id, lx + 28, y, PAL.ink, 12, "left", sel ? "bold" : "normal");
       const right = this.page === "buy" ? `${this.each(id)}` : `x${this.state.d.bag[id]}   ${this.each(id)}`;
@@ -121,6 +124,13 @@ export class ShopScreen implements Screen {
       text(`x ${String(q.n).padStart(2, "0")}`, bx + 18, by - 22, PAL.ink, 15, "left", "bold");
       text(`${total}`, bx + 142, by - 22, PAL.ink, 14, "right", "bold");
       text("◀▶ ±1  ▲▼ ±10", bx + 78, by - 8, "#5a6478", 9, "center");
+      // pointer: − and + beside the number, OK below
+      const btn = (label: string, x: number, y: number, w: number, k: string) => {
+        fillRound(x, y, w, 20, 5, "#2c3a4f"); outlined(label, x + w / 2, y + 14, "#fff", 11, "center"); hit(x, y, w, 20, () => this.key(k));
+      };
+      btn("−10", bx, by + 6, 34, "ArrowDown"); btn("−1", bx + 38, by + 6, 34, "ArrowLeft");
+      btn("+1", bx + 84, by + 6, 34, "ArrowRight"); btn("+10", bx + 122, by + 6, 34, "ArrowUp");
+      btn(this.page === "buy" ? "Buy" : "Sell", bx, by + 30, 156, "z");
     }
   }
 }

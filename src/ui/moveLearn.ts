@@ -3,6 +3,7 @@ import type { Id } from "../core/types";
 import { type Creature, displayName, replaceMove } from "../core/creature";
 import type { SpriteCache } from "../render/sprites";
 import { g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, typeBadge, typeColor, cursorArrow, wrap, panel } from "./gfx";
+import { pickHit } from "./pointer";
 import { shade } from "./battleScene";
 import type { Screen } from "./party";
 
@@ -74,6 +75,7 @@ export class MoveLearnScreen implements Screen {
     const rows = [...cr.moves.map((m) => ({ id: m.id, pp: `${m.pp}/${m.maxPp}`, isNew: false })), { id: this.move, pp: `${mv.pp}/${mv.pp}`, isNew: true }];
     rows.forEach((r, i) => {
       const m = d.getMove(r.id), y = 38 + i * 31 + (r.isNew ? 6 : 0), sel = this.step === "pick" && this.cursor === i;
+      if (this.step === "pick") pickHit(x, y, w - 8, 27, i, (j) => (this.cursor = j), () => this.key("z"));
       fillRound(x, y, w - 8, 27, 7, r.isNew ? "#fff1c8" : sel ? "#fff" : "rgba(44,58,79,0.06)");
       if (sel) { roundRect(x - 0.5, y - 0.5, w - 7, 28, 7); c.strokeStyle = PAL.frame; c.lineWidth = 1.5; c.stroke(); cursorArrow(x + 2, y + 13); }
       typeBadge(cr.moveTypes?.[r.id] ?? m.type, x + 12, y + 7, 48);
@@ -99,6 +101,7 @@ export class MoveLearnScreen implements Screen {
       wrap(q, 152, 10).slice(0, 4).forEach((l, i) => text(l, 16, 246 + i * 12, PAL.ink, 10));
       ["Yes", "No"].forEach((o, i) => {
         const ox = 40 + i * 70;
+        pickHit(ox - 18, 288, 62, 22, i, (j) => (this.yes = j), () => this.key("z"));
         if (this.yes === i) cursorArrow(ox - 10, 300);
         text(o, ox, 304, PAL.ink, 12, "left", "bold");
       });
