@@ -527,6 +527,8 @@ export interface ItemDef {
   name: string;
   description?: string;
   category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
+  /** Outside battle: the holder's stats change as if it had this nature; its own nature stays (mints). */
+  mint?: { nature: Id };
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
   levelUp?: number;
   /** `revive`: only works on a fainted creature, bringing it back with `percent` of its max HP. */

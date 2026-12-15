@@ -445,7 +445,7 @@ function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
 }
 
 function openBag() {
-  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.category === "evolution"); });
+  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.mint || it.category === "evolution"); });
   if (!usable.length) { say("Nothing usable here."); return; }
   mode = { kind: "menu", title: "Bag", cursor: 0, back: openPauseMenu, items: usable.map((id) => ({
     label: `${data.getItem(id).name} x${state.d.bag[id]}`,
@@ -466,6 +466,12 @@ function openBag() {
             say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
             r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
             announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
+          } else if (it.mint) {
+            if ((c.mintNature ?? c.nature) === it.mint.nature) { say("It won't have any effect."); return; }
+            // smelling the mint: its own nature stays, the stats grow as the mint's nature
+            c.mintNature = it.mint.nature === c.nature ? undefined : it.mint.nature;
+            state.removeItem(id);
+            say(`${displayName(data, c)}'s stats may grow differently now that it has smelled the ${it.name}!`);
           } else if (it.category === "evolution") {
             if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
             else say("It had no effect.");

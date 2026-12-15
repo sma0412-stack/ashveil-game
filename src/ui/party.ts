@@ -275,7 +275,7 @@ export class SummaryScreen implements Screen {
   private drawInfo(e: PartyEntry, x: number) {
     const d = this.data, cr = e.creature;
     const sp = d.getSpecies(cr.speciesId);
-    const nat = d.natures.get(cr.nature);
+    const nat = d.natures.get(cr.mintNature ?? cr.nature);
     let y = 60;
     const line = (l: string, v: string, colr?: string) => { this.row(l, v, x, y, colr); y += 19; };
     line("Dex No.", String(sp.baseDexId ?? cr.speciesId).padStart(3, "0"));
@@ -288,7 +288,9 @@ export class SummaryScreen implements Screen {
     expBar(x + 92, y - 14, 160, next > base ? (cr.exp - base) / (next - base) : 1);
     y += 4;
     const plus = nat?.plus ? STAT_LABEL[nat.plus] : null, minus = nat?.minus ? STAT_LABEL[nat.minus] : null;
-    line("Nature", `${nat?.name ?? cr.nature}${plus && minus && plus !== minus ? `  (+${plus}, −${minus})` : ""}`);
+    // a minted creature keeps its own nature's name; the mint's stat changes are what count
+    const own = d.natures.get(cr.nature)?.name ?? cr.nature;
+    line("Nature", `${own}${cr.mintNature ? ` (${nat?.name ?? cr.mintNature} Mint)` : ""}${plus && minus && plus !== minus ? `  +${plus} −${minus}` : ""}`);
     const ab = d.abilities.get(cr.ability);
     line("Ability", ab?.name ?? cr.ability);
     if (ab?.description) { wrap(ab.description, 170, 10).slice(0, 2).forEach((l) => { text(l, x + 92, y - 4, "#5a6478", 10); y += 13; }); y += 4; }
@@ -302,7 +304,7 @@ export class SummaryScreen implements Screen {
     const d = this.data, cr = e.creature;
     const stats = calcStats(d, cr, e.formId);
     const base = (d.getSpecies(e.formId) ?? d.getSpecies(cr.speciesId)).baseStats;
-    const nat = d.natures.get(cr.nature);
+    const nat = d.natures.get(cr.mintNature ?? cr.nature);
     const c = g();
     text("Stat", x, 58, "#5a6478", 10, "left", "bold");
     text("Value", x + 104, 58, "#5a6478", 10, "right", "bold");

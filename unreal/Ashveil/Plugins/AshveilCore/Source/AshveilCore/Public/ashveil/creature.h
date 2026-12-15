@@ -35,6 +35,7 @@ struct Creature {
   struct Met { Id map; int level = 1; };
   std::optional<Trainer> ot;          // original trainer; missing means the player's own
   std::optional<Met> met;             // where and at what level it joined (summary screen)
+  std::optional<Id> mintNature;       // a mint's nature: sets the stat changes; `nature` stays its own
 };
 
 constexpr int BASE_FRIENDSHIP = 70;

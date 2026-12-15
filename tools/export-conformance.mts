@@ -95,6 +95,8 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
     evs: maybe(0.4) ? { hp: int(0, 252), atk: int(0, 252), spe: int(0, 252) } : undefined,
     ivs: maybe(0.3) ? { def: int(0, 31), spd: int(0, 31) } : undefined,
   });
+  // some have smelled a mint: their stats follow another nature (HP is never affected by nature)
+  if (maybe(0.15)) c.mintNature = pick([...data.natures.keys()]);
   // berry abilities only show up when the holder has a berry
   const BERRY_HOOKS = ["earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "regrowBerry", "reuseBerry"];
   const ab = c.ability ? data.abilities.get(c.ability)?.hooks ?? {} : {};

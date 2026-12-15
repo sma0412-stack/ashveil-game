@@ -172,6 +172,14 @@ export function openDebug(h: DebugHost) {
   const { data, state } = h;
   const root: MenuScreen = new MenuScreen("Debug menu", () => [
     { label: "Give an item", run: () => giveItem(h, back(root)) },
+    // mints are not sold or found anywhere yet; this is the only way to get them
+    { label: "Give nature mints", run: () => h.show(new PickerScreen("Which mint? (Esc: back)",
+      [{ label: "All of them (1 each)", sub: "", value: "*" }, ...[...data.items.values()].filter((it) => it.mint).map((it) => ({ label: it.name, sub: it.description ?? "", value: it.id }))],
+      (id) => {
+        const ids = id === "*" ? [...data.items.values()].filter((it) => it.mint).map((it) => it.id) : [id];
+        for (const m of ids) state.addItem(m, 1);
+        h.say(id === "*" ? `Gave ${ids.length} mints.` : `Gave a ${data.items.get(id)?.name}.`);
+      }, back(root))) },
     { label: "Party", value: () => `${state.d.party.length} / 6`, run: () => partyMenu(h, back(root)) },
     { label: "Story switches", value: () => `${Object.values(state.d.switches).filter(Boolean).length} on`, run: () => switchesMenu(h, back(root)) },
     { label: "Story variables", run: () => varsMenu(h, back(root)) },
@@ -241,6 +249,7 @@ function editCreature(h: DebugHost, c: Creature, onBack: () => void) {
     { label: "Moves", value: () => c.moves.map((m) => data.moves.get(m.id)?.name ?? m.id).join(", "), run: () => movesMenu(h, c, back(self)) },
     { label: "IVs", value: () => STAT_KEYS.map((k) => c.ivs[k]).join("/"), run: () => statsMenu(h, c, "ivs", 31, back(self)) },
     { label: "EVs", value: () => STAT_KEYS.map((k) => c.evs[k]).join("/"), run: () => statsMenu(h, c, "evs", 252, back(self)) },
+    { label: "Clear mint", value: () => (c.mintNature ? data.natures.get(c.mintNature)?.name ?? c.mintNature : "none"), run: () => { c.mintNature = undefined; fix(); } },
     { label: "Nature", value: () => data.natures.get(c.nature)?.name ?? c.nature, run: () => h.show(new PickerScreen("Nature", [...data.natures.values()].map((n) => ({ label: n.name, sub: n.plus && n.minus && n.plus !== n.minus ? `+${STAT_NAME[n.plus]} −${STAT_NAME[n.minus]}` : "neutral", value: n.id })), (id) => { c.nature = id; fix(); back(self)(); }, back(self))) },
     { label: "Ability", value: () => data.abilities.get(c.ability)?.name ?? c.ability, run: () => {
       const sp = data.getSpecies(c.speciesId);

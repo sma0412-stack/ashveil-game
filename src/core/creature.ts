@@ -60,6 +60,8 @@ export interface Creature {
   ot?: { name: string; id: number };
   /** Where and at what level it joined (caught or received). */
   met?: { map: Id; level: number };
+  /** A mint's nature: it sets which stats are raised and lowered; `nature` stays as the creature's own. */
+  mintNature?: Id;
 }
 
 export const BASE_FRIENDSHIP = 70;
@@ -71,7 +73,7 @@ export const newUid = () => `c${Date.now().toString(36)}${(uidCounter++).toStrin
 /** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats. */
 export function calcStats(data: GameData, c: Creature, speciesId: Id = c.speciesId): Stats {
   const sp = data.getSpecies(speciesId);
-  const nat = data.getNature(c.nature);
+  const nat = data.getNature(c.mintNature ?? c.nature);
   const out = {} as Stats;
   for (const k of STAT_KEYS) {
     const base = sp.baseStats[k];

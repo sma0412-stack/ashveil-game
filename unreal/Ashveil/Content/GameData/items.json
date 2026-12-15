@@ -1413,5 +1413,194 @@
       "rate": 2
     },
     "price": 800
+  },
+  {
+    "id": "bold-mint",
+    "name": "Bold Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Bold: Defense up, Attack down.",
+    "mint": {
+      "nature": "bold"
+    }
+  },
+  {
+    "id": "modest-mint",
+    "name": "Modest Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Modest: Sp. Atk up, Attack down.",
+    "mint": {
+      "nature": "modest"
+    }
+  },
+  {
+    "id": "calm-mint",
+    "name": "Calm Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Calm: Sp. Def up, Attack down.",
+    "mint": {
+      "nature": "calm"
+    }
+  },
+  {
+    "id": "timid-mint",
+    "name": "Timid Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Timid: Speed up, Attack down.",
+    "mint": {
+      "nature": "timid"
+    }
+  },
+  {
+    "id": "lonely-mint",
+    "name": "Lonely Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Lonely: Attack up, Defense down.",
+    "mint": {
+      "nature": "lonely"
+    }
+  },
+  {
+    "id": "mild-mint",
+    "name": "Mild Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Mild: Sp. Atk up, Defense down.",
+    "mint": {
+      "nature": "mild"
+    }
+  },
+  {
+    "id": "gentle-mint",
+    "name": "Gentle Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Gentle: Sp. Def up, Defense down.",
+    "mint": {
+      "nature": "gentle"
+    }
+  },
+  {
+    "id": "hasty-mint",
+    "name": "Hasty Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Hasty: Speed up, Defense down.",
+    "mint": {
+      "nature": "hasty"
+    }
+  },
+  {
+    "id": "adamant-mint",
+    "name": "Adamant Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Adamant: Attack up, Sp. Atk down.",
+    "mint": {
+      "nature": "adamant"
+    }
+  },
+  {
+    "id": "impish-mint",
+    "name": "Impish Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Impish: Defense up, Sp. Atk down.",
+    "mint": {
+      "nature": "impish"
+    }
+  },
+  {
+    "id": "careful-mint",
+    "name": "Careful Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Careful: Sp. Def up, Sp. Atk down.",
+    "mint": {
+      "nature": "careful"
+    }
+  },
+  {
+    "id": "rash-mint",
+    "name": "Rash Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Rash: Sp. Atk up, Sp. Def down.",
+    "mint": {
+      "nature": "rash"
+    }
+  },
+  {
+    "id": "jolly-mint",
+    "name": "Jolly Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Jolly: Speed up, Sp. Atk down.",
+    "mint": {
+      "nature": "jolly"
+    }
+  },
+  {
+    "id": "naughty-mint",
+    "name": "Naughty Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Naughty: Attack up, Sp. Def down.",
+    "mint": {
+      "nature": "naughty"
+    }
+  },
+  {
+    "id": "lax-mint",
+    "name": "Lax Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Lax: Defense up, Sp. Def down.",
+    "mint": {
+      "nature": "lax"
+    }
+  },
+  {
+    "id": "naive-mint",
+    "name": "Naive Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Naive: Speed up, Sp. Def down.",
+    "mint": {
+      "nature": "naive"
+    }
+  },
+  {
+    "id": "brave-mint",
+    "name": "Brave Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Brave: Attack up, Speed down.",
+    "mint": {
+      "nature": "brave"
+    }
+  },
+  {
+    "id": "relaxed-mint",
+    "name": "Relaxed Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Relaxed: Defense up, Speed down.",
+    "mint": {
+      "nature": "relaxed"
+    }
+  },
+  {
+    "id": "quiet-mint",
+    "name": "Quiet Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Quiet: Sp. Atk up, Speed down.",
+    "mint": {
+      "nature": "quiet"
+    }
+  },
+  {
+    "id": "sassy-mint",
+    "name": "Sassy Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Sassy: Sp. Def up, Speed down.",
+    "mint": {
+      "nature": "sassy"
+    }
+  },
+  {
+    "id": "serious-mint",
+    "name": "Serious Mint",
+    "category": "medicine",
+    "description": "Smelling it makes a creature's stats grow as if its nature were Serious: no stat raised or lowered.",
+    "mint": {
+      "nature": "serious"
+    }
   }
 ]
