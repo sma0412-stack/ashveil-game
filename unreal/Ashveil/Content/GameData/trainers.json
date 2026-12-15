@@ -114,22 +114,75 @@
     "name": "Keeper of Verdant Hollow",
     "format": "singles",
     "aiTier": 2,
-    "reward": 1200,
     "party": [
       {
-        "speciesId": "590",
-        "level": 14
+        "speciesId": "751",
+        "level": 12,
+        "ability": "water-bubble",
+        "item": "leftovers",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "sticky-web",
+          "bubble-beam",
+          "ice-beam",
+          "silver-wind"
+        ]
       },
       {
-        "speciesId": "541",
-        "level": 15
+        "speciesId": "948",
+        "level": 12,
+        "ability": "mycelium-might",
+        "item": "big-root",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "earth-power",
+          "giga-drain",
+          "leech-seed",
+          "dazzling-gleam"
+        ]
       },
       {
-        "speciesId": "47",
-        "level": 16,
-        "item": "sitrus-berry"
+        "speciesId": "347",
+        "level": 14,
+        "ability": "battle-armor",
+        "item": "heavy-duty-boots",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "rock-slide",
+          "x-scissor",
+          "metal-claw",
+          "aqua-jet"
+        ]
+      },
+      {
+        "speciesId": "331",
+        "level": 14,
+        "ability": "water-absorb",
+        "item": "adrenaline-orb",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "sucker-punch",
+          "poison-jab",
+          "power-up-punch",
+          "trailblaze"
+        ]
       }
-    ]
+    ],
+    "class": "Confluence Keeper",
+    "reward": 1200,
+    "trainerClass": "Confluence Keeper"
   },
   {
     "id": "warden-marshal-ferrow-castellane",
@@ -784,5 +837,366 @@
         ]
       }
     ]
+  },
+  {
+    "id": "emberwrought-keeper",
+    "name": "Keeper of Emberwrought Forge",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "608",
+        "level": 28,
+        "ability": "flash-fire",
+        "item": "leftovers",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "will-o-wisp",
+          "hex",
+          "flame-burst",
+          "dark-pulse"
+        ]
+      },
+      {
+        "speciesId": "838",
+        "level": 28,
+        "ability": "steam-engine",
+        "item": "shuca-berry",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "spe": 0
+        },
+        "moves": [
+          "rock-blast",
+          "flame-charge",
+          "gyro-ball",
+          "burn-up"
+        ]
+      },
+      {
+        "speciesId": "126",
+        "level": 28,
+        "ability": "vital-spirit",
+        "item": "metronome",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "clear-smog",
+          "uproar",
+          "incinerate",
+          "scary-face"
+        ]
+      },
+      {
+        "speciesId": "499",
+        "level": 28,
+        "ability": "thick-fat",
+        "item": "mental-herb",
+        "nature": "modest",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "arm-thrust",
+          "fire-punch",
+          "body-slam",
+          "curse"
+        ]
+      },
+      {
+        "speciesId": "679",
+        "level": 28,
+        "ability": "no-guard",
+        "item": "choice-scarf",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "sacred-sword",
+          "iron-head",
+          "shadow-sneak",
+          "pursuit"
+        ]
+      },
+      {
+        "speciesId": "219",
+        "level": 28,
+        "ability": "weak-armor",
+        "item": "expert-belt",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "shell-smash",
+          "power-gem",
+          "flamethrower",
+          "earth-power"
+        ]
+      }
+    ],
+    "class": "Confluence Keeper",
+    "reward": 2800,
+    "trainerClass": "Confluence Keeper"
+  },
+  {
+    "id": "kagerou-keeper",
+    "name": "Keeper of Kagerou Shrine",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "555",
+        "level": 48,
+        "ability": "sheer-force",
+        "item": "life-orb",
+        "nature": "jolly",
+        "evs": {
+          "atk": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "rock-slide",
+          "flare-blitz",
+          "close-combat",
+          "earthquake"
+        ]
+      },
+      {
+        "speciesId": "38-alola",
+        "level": 48,
+        "ability": "snow-warning",
+        "item": "light-clay",
+        "nature": "timid",
+        "evs": {
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "aurora-veil",
+          "dazzling-gleam",
+          "blizzard",
+          "icy-wind"
+        ]
+      },
+      {
+        "speciesId": "479",
+        "level": 48,
+        "ability": "levitate",
+        "item": "mental-herb",
+        "nature": "timid",
+        "evs": {
+          "hp": 4,
+          "spa": 252,
+          "spe": 252
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "shadow-ball",
+          "thunder-wave",
+          "electroweb",
+          "nasty-plot"
+        ]
+      },
+      {
+        "speciesId": "571-hisui",
+        "level": 48,
+        "ability": "illusion",
+        "item": "heavy-duty-boots",
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "hyper-voice",
+          "hex",
+          "will-o-wisp",
+          "nasty-plot"
+        ]
+      },
+      {
+        "speciesId": "563-sorrowful",
+        "level": 48,
+        "ability": "no-guard",
+        "item": null,
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "obstruct",
+          "shadow-ball",
+          "blizzard",
+          "protect"
+        ],
+        "shiny": true
+      },
+      {
+        "speciesId": "563-enraged",
+        "level": 48,
+        "ability": "no-guard",
+        "item": null,
+        "nature": "hardy",
+        "evs": {},
+        "ivs": {},
+        "moves": [
+          "meteor-assault",
+          "poltergeist",
+          "dynamic-punch",
+          "protect"
+        ],
+        "shiny": true
+      }
+    ],
+    "class": "Confluence Keeper",
+    "reward": 4800,
+    "trainerClass": "Confluence Keeper"
+  },
+  {
+    "id": "sam",
+    "name": "Sam",
+    "format": "singles",
+    "aiTier": 2,
+    "party": [
+      {
+        "speciesId": "148",
+        "level": 50,
+        "ability": "drizzle",
+        "item": "damp-rock",
+        "nature": "modest",
+        "evs": {
+          "hp": 252,
+          "def": 72,
+          "spa": 112,
+          "spd": 72
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "hurricane",
+          "thunder",
+          "surf",
+          "nasty-plot"
+        ]
+      },
+      {
+        "speciesId": "882",
+        "level": 50,
+        "ability": "strong-jaw",
+        "item": "choice-scarf",
+        "nature": "adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "fishious-rend",
+          "crunch",
+          "psychic-fangs",
+          "iron-head"
+        ]
+      },
+      {
+        "speciesId": "260",
+        "level": 50,
+        "ability": "damp",
+        "item": "swampertite",
+        "nature": "adamant",
+        "evs": {
+          "hp": 160,
+          "atk": 252,
+          "spe": 96
+        },
+        "ivs": {},
+        "moves": [
+          "waterfall",
+          "earthquake",
+          "ice-punch",
+          "flip-turn"
+        ]
+      },
+      {
+        "speciesId": "1018",
+        "level": 50,
+        "ability": "stamina",
+        "item": "leftovers",
+        "nature": "bold",
+        "evs": {
+          "hp": 100,
+          "def": 252,
+          "spa": 156
+        },
+        "ivs": {
+          "atk": 0
+        },
+        "moves": [
+          "electro-shot",
+          "flash-cannon",
+          "draco-meteor",
+          "aura-sphere"
+        ]
+      },
+      {
+        "speciesId": "454",
+        "level": 50,
+        "ability": "dry-skin",
+        "item": "focus-sash",
+        "nature": "jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "drain-punch",
+          "bullet-punch",
+          "poison-jab",
+          "swords-dance"
+        ]
+      },
+      {
+        "speciesId": "641-therian",
+        "level": 50,
+        "ability": "regenerator",
+        "item": "assault-vest",
+        "nature": "timid",
+        "evs": {
+          "spa": 240,
+          "spd": 16,
+          "spe": 252
+        },
+        "ivs": {},
+        "moves": [
+          "bleakwind-storm",
+          "weather-ball",
+          "focus-blast",
+          "u-turn"
+        ],
+        "gender": "M"
+      }
+    ],
+    "reward": 5000
   }
 ]
