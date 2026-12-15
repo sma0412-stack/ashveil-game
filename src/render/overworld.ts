@@ -77,7 +77,7 @@ const isWaterLook = (t?: TileDef) => !!t && (t.look === "water" || t.look === "s
 /** Themes whose walls and water are natural rock, foliage and pools, drawn with soft edges. */
 const NATURAL: Theme[] = ["cave", "forest", "shrine", "field"];
 
-function buildArt(m: MapDef): MapArt {
+function buildArt(m: MapDef, flat = false): MapArt {
   const w = m.tiles[0].length, h = m.tiles.length, theme = themeOf(m);
   const cv = newLayer(m);
   const c = cv.getContext("2d")!;
@@ -143,8 +143,8 @@ function buildArt(m: MapDef): MapArt {
   if (moss.size) softMossLayer(c, m, theme, moss, seed + 3);
   if (pools.length) softWaterLayer(c, m, theme, pools, seed + 1);
   if (pits.length) softPitLayer(c, m, pits, seed + 4);
-  // soft shadow cast onto open ground by whatever stands just above it
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  // soft shadow cast onto open ground by whatever stands just above it (the 3D view casts real ones)
+  if (!flat) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const t = tileAt(m, x, y), px = x * T, py = y * T;
     if (t?.exit || t?.solid || isWall(t)) continue;
     const above = tileAt(m, x, y - 1);
@@ -155,8 +155,8 @@ function buildArt(m: MapDef): MapArt {
     }
     if (!softWalls && isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
   }
-  if (walls.length) softWallLayer(c, m, theme, walls, seed + 2);
-  if (voids.length) cutLedges(cv, m, theme, voids, seed + 6);
+  if (walls.length && !flat) softWallLayer(c, m, theme, walls, seed + 2);
+  if (voids.length && !flat) cutLedges(cv, m, theme, voids, seed + 6);
   if (theme === "sanctuary") drawMosaic(c, m);
   const decor = buildDecor(m, theme);
   return { id: m.id, hasDepths: voids.length > 0, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
@@ -1072,7 +1072,14 @@ export function drawObjectNpc(c: CanvasRenderingContext2D, look: NonNullable<Npc
 }
 
 // ---------------------------------------------------------------- the renderer
-export interface FigureDraw { y: number; draw: (c: CanvasRenderingContext2D) => void }
+/**
+ * Something drawn among the standing things. (wx, wy) is where it touches the ground, in world
+ * pixels; the 3D view uses it to stand the figure up as a card. `top` draws it over everything.
+ */
+export interface FigureDraw { y: number; draw: (c: CanvasRenderingContext2D) => void; wx?: number; wy?: number; top?: boolean }
+
+/** The painted ground of a map without walls, cast shadows or ledge cuts: the 3D view builds those itself. */
+export function groundFor3D(m: MapDef): HTMLCanvasElement { return buildArt(m, true).ground; }
 interface Mote { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number }
 
 export class OverworldRenderer {
@@ -1089,6 +1096,9 @@ export class OverworldRenderer {
     if (!a) { a = buildArt(m); this.arts.set(m.id, a); }
     return a;
   }
+
+  /** For the 3D view, which lights the scene itself: the camera the atmosphere's dapple follows. */
+  useView(m: MapDef, camX: number, camY: number) { this.view = { a: this.art(m), camX, camY }; }
 
   /** Ground, then standing things and figures sorted by where they meet the ground, then water and exits animation. */
   drawWorld(c: CanvasRenderingContext2D, m: MapDef, camX: number, camY: number, vw: number, vh: number, t: number, figures: FigureDraw[]) {
@@ -1182,8 +1192,8 @@ export class OverworldRenderer {
    * cool haze in industrial areas, drifting light and leaves in forests, fireflies at shrines.
    * (px, py) is the player on screen.
    */
-  drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number) {
-    if (this.view) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
+  drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number, lit = false) {
+    if (this.view && !lit) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
     if (theme === "town") {
       const g = c.createLinearGradient(0, 0, vw, vh);
       g.addColorStop(0, "rgba(255,214,150,0.16)"); g.addColorStop(0.6, "rgba(255,214,150,0)"); g.addColorStop(1, "rgba(60,40,90,0.12)");

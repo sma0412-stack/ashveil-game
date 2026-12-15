@@ -11,6 +11,8 @@ import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache } from "./render/sprites";
 import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL, typeColor as typeColorFn } from "./ui/gfx";
+import { World3D } from "./render3d/world3d";
+import { drawDepths } from "./render/depths";
 import { OverworldRenderer, themeOf, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
@@ -33,6 +35,13 @@ const sprites = new SpriteCache();
 // "dual": the scene on a top screen and a touch panel below it, as on dual-screen handhelds.
 // "single" (the default): the scene alone. F2 or Menu > Settings switches; the choice is remembered.
 let dual = localStorage.getItem("ashveil.layout") === "dual";
+/** The overworld in 3D (the default) or the flat 2D painting, which is also the fallback without WebGL. */
+let gfx3d = localStorage.getItem("ashveil.gfx") !== "2d";
+let world3d: World3D | null | undefined; // undefined: not tried yet; null: no WebGL
+function get3d(): World3D | null {
+  if (world3d === undefined) { try { world3d = new World3D(W * SCALE, H * SCALE); } catch (e) { console.warn("3D view unavailable", e); world3d = null; } }
+  return world3d;
+}
 // Mouse and touch input is off unless turned on in Menu > Settings; the game is played on keys.
 let pointerOn = localStorage.getItem("ashveil.pointer") === "on";
 function setPointer(on: boolean) { pointerOn = on; localStorage.setItem("ashveil.pointer", on ? "on" : "off"); pointerWalk = null; }
@@ -406,6 +415,7 @@ function openSettings(cursor = 0) {
   mode = { kind: "menu", title: "Settings", cursor, back: openPauseMenu, items: [
     { label: dual ? "Screens: two, handheld style (F2)" : "Screens: one (F2)", run: () => { setLayout(!dual); openSettings(0); } },
     { label: pointerOn ? "Mouse & touch: on" : "Mouse & touch: off", run: () => { setPointer(!pointerOn); openSettings(1); } },
+    { label: gfx3d ? "World: 3D" : "World: flat 2D", run: () => { gfx3d = !gfx3d; localStorage.setItem("ashveil.gfx", gfx3d ? "3d" : "2d"); openSettings(2); } },
     { label: "Back", run: openPauseMenu },
   ] };
 }
@@ -922,6 +932,23 @@ worldCanvas.width = W * SCALE; worldCanvas.height = H * SCALE;
 const wctx = worldCanvas.getContext("2d")!;
 let banner: { text: string; t0: number } | null = null;
 
+/** The pulsing arrows on path exits, placed where the 3D camera shows them. */
+function drawExitArrows(w3: World3D, now: number) {
+  const pulse = 0.45 + 0.3 * Math.sin(now * 3);
+  for (const [x, y, dir] of w3.exits()) {
+    const p = w3.project(x + 0.5, y + 0.5);
+    const sx = p.x / SCALE, sy = p.y / SCALE;
+    if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue;
+    wctx.save(); wctx.translate(sx, sy); wctx.rotate([-Math.PI / 2, Math.PI / 2, Math.PI, 0][dir]);
+    wctx.fillStyle = `rgba(255,255,255,${pulse})`;
+    for (const off of [-6, 2]) {
+      const o = off + ((now * 6) % 3);
+      wctx.beginPath(); wctx.moveTo(o, -5); wctx.lineTo(o + 5, 0); wctx.lineTo(o, 5); wctx.lineTo(o + 1.8, 0); wctx.closePath(); wctx.fill();
+    }
+    wctx.restore();
+  }
+}
+
 function drawOverworld() {
   const map = ow.map, pos = state.d.position;
   const mw = map.tiles[0].length * T, mh = map.tiles.length * T;
@@ -944,7 +971,7 @@ function drawOverworld() {
   for (const n of ow.visibleNpcs()) {
     const cx = (n.x + 0.5) * T - camX, fy = (n.y + 0.5) * T - camY + 10;
     const look = n.look ?? "person";
-    figures.push({ y: n.y + 0.5, draw: (c) => {
+    figures.push({ y: n.y + 0.5, wx: cx + camX, wy: fy + camY, draw: (c) => {
       if (look === "person" || look === "trader") {
         // people turn to face you when you come close
         const dx = pos.x - (n.x + 0.5), dy = pos.y - (n.y + 0.5);
@@ -962,7 +989,7 @@ function drawOverworld() {
     const cx = f.x * T - camX, fy = f.y * T - camY + 8;
     const hop = moving ? Math.abs(Math.sin(walkClock * 0.9 + i)) * 2.5 : Math.abs(Math.sin(now * 2 + i)) * 0.6;
     const g = grassBase(f.x, f.y);
-    figures.push({ y: f.y - 0.001 * (i + 1), draw: (c) => {
+    figures.push({ y: f.y - 0.001 * (i + 1), wx: cx + camX, wy: fy + camY, draw: (c) => {
       c.fillStyle = "rgba(0,0,0,0.28)"; c.beginPath(); c.ellipse(cx, fy, 9, 3, 0, 0, Math.PI * 2); c.fill();
       // walking away from the camera shows its back; front sprites face left and back sprites right,
       // so each is mirrored to the way it walks
@@ -974,19 +1001,28 @@ function drawOverworld() {
   const px = pos.x * T - camX, py = pos.y * T - camY + 10;
   view.camX = camX; view.camY = camY; view.px = px; view.py = py;
   const pg = grassBase(pos.x, pos.y);
-  figures.push({ y: pos.y, draw: (c) => {
+  figures.push({ y: pos.y, wx: px + camX, wy: py + camY, draw: (c) => {
     drawPerson(c, px, py, dir4(ow.heading), walkClock, moving, PLAYER_OUTFIT);
     if (pg) drawGrassOver(c, px, py, pg, now);
   } });
   const stone = !talk ? ow.nearbyWaystone() : null;
   if (stone && map.fastTravelNode) {
     const f = map.fastTravelNode;
-    figures.push({ y: 999, draw: (c) => drawTalkMark(c, (f.x + 0.5) * T - camX, f.y * T - camY - 14, now) });
+    figures.push({ y: 999, wx: (f.x + 0.5) * T, wy: (f.y + 0.5) * T + 40, top: true, draw: (c) => drawTalkMark(c, (f.x + 0.5) * T - camX, f.y * T - camY - 14, now) });
   }
 
   wctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
-  owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt);
+  const w3 = gfx3d && World3D.handles(map) ? get3d() : null;
+  if (w3) {
+    // the depths below the ledges, then the lit diorama over them
+    if (owRender.art(map).hasDepths) drawDepths(wctx, themeOf(map), camX, camY, W, H, now);
+    else { wctx.fillStyle = "#0b0a10"; wctx.fillRect(0, 0, W, H); }
+    w3.render(map, camX, camY, W, H, now, figures, { x: pos.x, y: pos.y });
+    wctx.drawImage(w3.canvas, 0, 0, W, H);
+    drawExitArrows(w3, now);
+    owRender.useView(map, camX, camY);
+  } else owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
+  owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt, !!w3);
   ctx.drawImage(worldCanvas, 0, 0, W, H);
   owRender.tiltShift(ctx, worldCanvas, W, H);
 
