@@ -83,3 +83,25 @@ describe("field-typed and situational moves", () => {
     expect(active(b2, 1).volatiles.has("downed")).toBe(false);
   });
 });
+
+describe("delayed attacks", () => {
+  it("lands at the end of the third turn on whoever holds the position, and cannot stack", async () => {
+    const data = await setup();
+    data.moves.set("far-sight", { id: "far-sight", name: "far-sight", type: "Normal", category: "special", power: 80, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], delayed: { turns: 3, message: "{name} foresaw an attack!" } } as never);
+    const b = battle(data, [mon(data, "3", 50, { moves: ["far-sight"] })], [mon(data, "1", 50)]);
+    const me = active(b, 0), foe = active(b, 1);
+    b.useMove(me, use(0));
+    expect(b.log).toContain("Sproutle foresaw an attack!");
+    expect(foe.hp).toBe(foe.maxHp);
+    b.useMove(me, use(0));
+    expect(b.log.at(-1)).toBe("But it failed!");
+    b.landFutureAttacks();
+    b.landFutureAttacks();
+    expect(foe.hp).toBe(foe.maxHp);
+    b.landFutureAttacks();
+    expect(b.log).toContain("Foe Emberkit took the far-sight attack!");
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    expect(b.futureAttacks).toHaveLength(0);
+  });
+});

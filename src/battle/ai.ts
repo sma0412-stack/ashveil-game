@@ -52,6 +52,8 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || (!!b.weather && !!mv.charge.skipInWeather?.includes(b.weather.id));
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
+  // A delayed attack lands later and fails while one is already pending on that position.
+  if (mv.delayed) v = b.futureAttacks.some((f) => f.side === target.side && f.slot === b.sides[target.side].active.indexOf(target)) ? 0 : v * 0.5;
   return v;
 }
 

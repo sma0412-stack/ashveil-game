@@ -1176,6 +1176,17 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   }
   if (move.category == "status") { applyStatusMove(user, move, targets, type); finishSelfSwitch(user, a, move); return; }
   if (targets.empty()) { msg("But there was no target..."); return; }
+  if (move.delayed.is_object() && !(zPower && *zPower != 0)) {
+    BattleCreature* t = targets[0];
+    auto& act = sides[t->side].active;
+    int slot = static_cast<int>(std::find(act.begin(), act.end(), t) - act.begin());
+    for (const auto& f : futureAttacks) if (f.side == t->side && f.slot == slot) { msg("But it failed!"); return; }
+    futureAttacks.push_back({t->side, slot, &user, move.id, type, static_cast<int>(num(get(move.delayed, "turns"), 0))});
+    std::string m = str(get(move.delayed, "message"));
+    for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
+    msg(m);
+    return;
+  }
 
   bool spread = format == "doubles" && targets.size() > 1;
   double totalDealt = 0;
@@ -1776,6 +1787,27 @@ void Battle::tryRun(BattleCreature& c) {
 }
 
 // ======================================================================= end of turn
+void Battle::landFutureAttacks() {
+  auto pending = futureAttacks;
+  for (const auto& snap : pending) {
+    auto it = std::find_if(futureAttacks.begin(), futureAttacks.end(), [&](const FutureAttack& f) { return f.side == snap.side && f.slot == snap.slot; });
+    if (it == futureAttacks.end()) continue;
+    if (--it->turns > 0) continue;
+    FutureAttack f = *it;
+    futureAttacks.erase(it);
+    BattleCreature* t = sides[f.side].active[f.slot];
+    if (!t || t->fainted()) continue;
+    const MoveDef& move = data.getMove(f.moveId);
+    msg(t->name() + " took the " + move.name + " attack!");
+    int roll = randInt(rng, 0, 15);
+    DamageResult r = computeDamage(*f.user, *t, move, {f.type, move.power, false, false, roll, false});
+    if (r.eff == 0) { msg("It doesn't affect " + t->name() + "..."); continue; }
+    if (r.eff > 1) msg("It's super effective!");
+    if (r.eff < 1) msg("It's not very effective...");
+    applyDamage(*t, r.damage, {false, f.user});
+  }
+}
+
 void Battle::endOfTurn() {
   auto order = allActive();
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
@@ -1789,6 +1821,7 @@ void Battle::endOfTurn() {
       applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(w, "endOfTurnDamagePercent"), 0))), {true, nullptr});
     }
   }
+  landFutureAttacks();
   const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
   if (terr) {
     std::string tname = str(get(terr, "name"));

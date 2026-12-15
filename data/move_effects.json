@@ -125,5 +125,7 @@
   "metal-burst": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
   "comeuppance": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
   "retaliate": { "powerBoost": [{ "when": "allyFaintedLastTurn", "multiplier": 2 }] },
-  "smack-down": { "hitsInvulnerable": ["air"], "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] }
+  "smack-down": { "hitsInvulnerable": ["air"], "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] },
+  "future-sight": { "delayed": { "turns": 3, "message": "{name} foresaw an attack!" } },
+  "doom-desire": { "delayed": { "turns": 3, "message": "{name} chose Doom Desire as its destiny!" } }
 }

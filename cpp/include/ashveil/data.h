@@ -75,6 +75,7 @@ struct MoveDef {
   std::vector<std::string> flags;
   bool stub = false;
   json fixedDamage;    // null, or { kind, value?, immuneTypes?, category? } (see the TypeScript MoveDef)
+  json delayed;        // null, or { turns, message } (Future Sight)
   json typeByField;    // null, or { weather?, terrain?, groundedOnly?, powerMultiplier? }
   json variablePower;  // null, or { kind, max? }
   json powerBoost;     // null, or [{ when, statuses?, multiplier }]

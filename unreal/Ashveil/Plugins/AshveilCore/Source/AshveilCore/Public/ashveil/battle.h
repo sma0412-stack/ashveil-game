@@ -177,6 +177,9 @@ class Battle {
   int levelCap;
   Side sides[2];
   struct Weather { Id id; int turns; };
+  /** Delayed attacks waiting to land on a position (Future Sight). */
+  struct FutureAttack { int side; int slot; BattleCreature* user; Id moveId; std::string type; int turns; };
+  std::vector<FutureAttack> futureAttacks;
   struct Terrain { Id id; int turns; std::optional<int> phase; std::optional<int> phaseLeft; };
   std::optional<Weather> weather;
   std::optional<Terrain> terrain;
@@ -346,6 +349,8 @@ class Battle {
 
   // end of turn / fainting
   void endOfTurn();
+  /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
+  void landFutureAttacks();
   void checkEnd();
   std::vector<int> pendingReplacements(int side) const;
   std::vector<int> benchFor(int side) const;

@@ -42,6 +42,14 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
       || (b.weather && jsonHas(get(mv.charge, "skipInWeather"), b.weather->id));
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
+  // A delayed attack lands later and fails while one is already pending on that position.
+  if (mv.delayed.is_object()) {
+    const auto& act = b.sides[target.side].active;
+    int slot = static_cast<int>(std::find(act.begin(), act.end(), &target) - act.begin());
+    bool pending = false;
+    for (const auto& f : b.futureAttacks) if (f.side == target.side && f.slot == slot) pending = true;
+    v = pending ? 0 : v * 0.5;
+  }
   return v;
 }
 

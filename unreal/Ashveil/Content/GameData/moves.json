@@ -3462,7 +3462,11 @@
       "futuremove",
       "metronome"
     ],
-    "description": "Hits the target two turns later."
+    "description": "Hits the target two turns later.",
+    "delayed": {
+      "turns": 3,
+      "message": "{name} chose Doom Desire as its destiny!"
+    }
   },
   {
     "id": "double-edge",
@@ -6044,7 +6048,11 @@
       "futuremove",
       "metronome"
     ],
-    "description": "Hits the target two turns later."
+    "description": "Hits the target two turns later.",
+    "delayed": {
+      "turns": 3,
+      "message": "{name} foresaw an attack!"
+    }
   },
   {
     "id": "gastro-acid",

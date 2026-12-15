@@ -198,6 +198,8 @@ export interface DamageContext {
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
+  /** Delayed attacks waiting to land on a position (Future Sight). */
+  futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number }[] = [];
   /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
   terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number } | null = null;
   pseudo = new Map<Id, number>();
@@ -1242,6 +1244,13 @@ export class Battle {
     }
     if (move.category === "status") { this.applyStatusMove(user, move, targets, type); this.finishSelfSwitch(user, a, move); return; }
     if (targets.length === 0) { this.msg("But there was no target..."); return; }
+    if (move.delayed && !zPower) {
+      const t = targets[0], slot = this.sides[t.side].active.indexOf(t);
+      if (this.futureAttacks.some((f) => f.side === t.side && f.slot === slot)) { this.msg("But it failed!"); return; }
+      this.futureAttacks.push({ side: t.side, slot, user, moveId: move.id, type, turns: move.delayed.turns });
+      this.msg(move.delayed.message.replace(/\{name\}/g, user.name));
+      return;
+    }
 
     const spread = this.format === "doubles" && targets.length > 1;
     let totalDealt = 0;
@@ -1938,6 +1947,24 @@ export class Battle {
   }
 
   // ------------------------------------------------------------------ end of turn
+  /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
+  landFutureAttacks() {
+    for (const f of [...this.futureAttacks]) {
+      if (--f.turns > 0) continue;
+      this.futureAttacks.splice(this.futureAttacks.indexOf(f), 1);
+      const t = this.sides[f.side].active[f.slot];
+      if (!t || t.fainted) continue;
+      const move = this.data.getMove(f.moveId);
+      this.msg(`${t.name} took the ${move.name} attack!`);
+      const roll = randInt(this.rng, 0, 15);
+      const { damage, eff } = this.computeDamage(f.user, t, move, { moveType: f.type, power: move.power, spread: false, crit: false, roll, ignoreTypeChart: false });
+      if (eff === 0) { this.msg(`It doesn't affect ${t.name}...`); continue; }
+      if (eff > 1) this.msg("It's super effective!");
+      if (eff < 1) this.msg("It's not very effective...");
+      this.applyDamage(t, damage, { source: f.user });
+    }
+  }
+
   endOfTurn() {
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     const w = this.weather && this.data.weather.get(this.weather.id);
@@ -1948,6 +1975,7 @@ export class Battle {
         this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)), { indirect: true });
       }
     }
+    this.landFutureAttacks();
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
     if (terr) {
       for (const rule of this.fieldMods().endOfTurn) this.applyFieldRule(rule, terr.name, order);

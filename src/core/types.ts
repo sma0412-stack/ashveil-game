@@ -148,6 +148,8 @@ export interface MoveDef {
   fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter"; value?: number; immuneTypes?: string[];
     /** counter: only damage of this category counts (Counter physical, Mirror Coat special); value is the multiplier. */
     category?: "physical" | "special" };
+  /** Hits the target's position at the end of a later turn instead of now (Future Sight). turns counts the turn it is used. */
+  delayed?: { turns: number; message: string };
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
   typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; groundedOnly?: boolean; powerMultiplier?: number };
   /**
