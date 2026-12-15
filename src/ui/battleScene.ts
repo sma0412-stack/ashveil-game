@@ -80,6 +80,8 @@ export class BattleScene {
   private born = performance.now() / 1000;
 
   private hpDelayUntil = 0;
+  /** True until the first line that isn't a creature being announced. */
+  private opening = true;
   constructor(private data: GameData, private sprites: SpriteCache, private b: Battle, private backdrop: string,
     private opts: { wild: boolean; boss?: boolean; trainerName?: string } = { wild: true }) {
     b.observer = (raw) => {
@@ -87,7 +89,13 @@ export class BattleScene {
       if (line === null) return;
       const u = b.usingMove;
       const target = u?.move.target ?? "normal";
-      this.incoming.push({
+      // the opening is announced foe first ("A wild X appeared!", then "Go! Y!"), as in the games;
+      // the engine places the player's side first, so a foe's opening entry moves ahead of ours
+      const isEntry = /^(?:A wild .+ appeared!|.+ sent out .+!|Go! .+!)$/.test(line);
+      if (this.opening && !isEntry) this.opening = false;
+      const foeEntry = this.opening && !/^Go! /.test(line);
+      const at = foeEntry ? this.incoming.findIndex((l) => /^Go! /.test(l.text)) : -1;
+      this.incoming.splice(at >= 0 ? at : this.incoming.length, 0, {
         text: line, snap: takeSnap(b),
         move: u ? {
           uid: u.user.ref.uid, side: u.user.side, type: u.type, category: u.move.category, power: u.move.power,

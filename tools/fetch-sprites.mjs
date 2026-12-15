@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Downloads front and back battle sprites for every species and official form in data/species.json
- * from the PokeAPI sprites repository into assets/sprites/official/{front,back}/{id}.png.
+ * from the PokeAPI sprites repository into assets/sprites/official/{front,back}/{id}.png, and the
+ * animated versions (the repository's "showdown" GIFs) into assets/sprites/official/anim/{front,back}/{id}.gif.
+ * Animations are missing for some newer species; the game then shows the still image.
  *
  *   node tools/fetch-sprites.mjs            # skips files already downloaded
  *   node tools/fetch-sprites.mjs --force    # downloads everything again
@@ -18,6 +20,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "assets", "sprites", "official");
 const SPRITES = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
+const ANIM = `${SPRITES}/other/showdown`;
 const POKEMON_CSV = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon.csv";
 const force = process.argv.includes("--force");
 
@@ -39,10 +42,14 @@ for (const s of species) {
 
 mkdirSync(join(OUT, "front"), { recursive: true });
 mkdirSync(join(OUT, "back"), { recursive: true });
+mkdirSync(join(OUT, "anim", "front"), { recursive: true });
+mkdirSync(join(OUT, "anim", "back"), { recursive: true });
 const jobs = [];
 for (const [id, num] of targets) {
   jobs.push({ url: `${SPRITES}/${num}.png`, file: join(OUT, "front", `${id}.png`) });
   jobs.push({ url: `${SPRITES}/back/${num}.png`, file: join(OUT, "back", `${id}.png`) });
+  jobs.push({ url: `${ANIM}/${num}.gif`, file: join(OUT, "anim", "front", `${id}.gif`) });
+  jobs.push({ url: `${ANIM}/back/${num}.gif`, file: join(OUT, "anim", "back", `${id}.gif`) });
 }
 let done = 0, skipped = 0;
 const missing = [];

@@ -832,8 +832,10 @@ function drawOverworld() {
     const g = grassBase(f.x, f.y);
     figures.push({ y: f.y - 0.001 * (i + 1), draw: (c) => {
       c.fillStyle = "rgba(0,0,0,0.28)"; c.beginPath(); c.ellipse(cx, fy, 9, 3, 0, 0, Math.PI * 2); c.fill();
-      // sprites face left; turn them to the way they walk
-      sprites.drawStanding(c, cr.speciesId, "front", cx, fy - hop, 30, { gender: cr.gender, flip: Math.cos(f.heading) > 0.2 });
+      // walking away from the camera shows its back; front sprites face left and back sprites right,
+      // so each is mirrored to the way it walks
+      const away = Math.sin(f.heading) < -0.35, fx = Math.cos(f.heading);
+      sprites.drawStanding(c, cr.speciesId, away ? "back" : "front", cx, fy - hop, 30, { gender: cr.gender, flip: away ? fx < -0.2 : fx > 0.2 });
       if (g) drawGrassOver(c, cx, fy, g, now);
     } });
   });

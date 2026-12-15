@@ -5,31 +5,85 @@ import type { Id } from "../core/types";
  *
  * Front view, first file that exists:
  *   assets/sprites/{id}-female.png (female only), assets/sprites/{id}.png    Ashveil's own art
- *   assets/sprites/official/front/{id}.png, .../front/{baseId}.png             tools/fetch-sprites.mjs
- * Back view: assets/sprites/{id}-back.png, official/back/{id}.png, official/back/{baseId}.png, then the
- * front image (custom art with no back view is shown from the front).
+ *   assets/sprites/official/anim/front/{id}.gif                                animated (tools/fetch-sprites.mjs)
+ *   assets/sprites/official/front/{id}.png, then the same two for {baseId}      still
+ * Back view: assets/sprites/{id}-back.png, official/anim/back/{id}.gif, official/back/{id}.png, the
+ * same for {baseId}, then the front image (custom art with no back view is shown from the front).
  * With nothing found a generated placeholder is drawn, so art gaps never break the game.
+ *
+ * Animated GIFs are decoded with the browser's ImageDecoder (Chromium and the desktop app). Where it
+ * is missing the GIF counts as absent and the still image is used. Still sprites get a gentle
+ * breathing motion so no creature stands frozen.
  */
-type Entry = { img: HTMLImageElement; box: Box } | "missing" | "loading";
+/** A decoded animation: its frames, each frame's end time in ms, and the box around every frame's pixels. */
+type Anim = { frames: ImageBitmap[]; ends: number[]; total: number };
+type Sprite = { img: CanvasImageSource; w: number; h: number; box: Box; anim?: Anim; key: string };
+type Entry = Sprite | "missing" | "loading";
 export type Box = { x: number; y: number; w: number; h: number };
 
 export class SpriteCache {
   private files = new Map<string, Entry>();
+  /** Decoded animations in the order they were last drawn, so the oldest can be let go. */
+  private animUse = new Map<string, number>();
   constructor(private base = "./assets/sprites") {}
 
   private file(path: string): Entry {
     const e = this.files.get(path);
-    if (e) return e;
+    if (e) {
+      if (typeof e === "object" && e.anim) this.animUse.set(path, performance.now());
+      return e;
+    }
+    if (path.endsWith(".gif")) return this.loadAnim(path);
     this.files.set(path, "loading");
     const img = new Image();
-    img.onload = () => this.files.set(path, { img, box: opaqueBox(img) });
+    img.onload = () => this.files.set(path, { img, w: img.width, h: img.height, box: opaqueBox([img], img.width, img.height), key: path });
     img.onerror = () => this.files.set(path, "missing");
     img.src = `${this.base}/${path}`;
     return "loading";
   }
 
+  private loadAnim(path: string): Entry {
+    const Decoder = (globalThis as { ImageDecoder?: new (o: { data: ArrayBuffer; type: string }) => ImageDecoderLike }).ImageDecoder;
+    if (!Decoder) { this.files.set(path, "missing"); return "missing"; }
+    this.files.set(path, "loading");
+    (async () => {
+      const r = await fetch(`${this.base}/${path}`);
+      if (!r.ok) throw new Error(String(r.status));
+      const dec = new Decoder({ data: await r.arrayBuffer(), type: "image/gif" });
+      await dec.tracks.ready;
+      const n = dec.tracks.selectedTrack?.frameCount ?? 1;
+      const frames: ImageBitmap[] = [], ends: number[] = [];
+      let t = 0;
+      for (let i = 0; i < n; i++) {
+        const { image } = await dec.decode({ frameIndex: i });
+        frames.push(await createImageBitmap(image));
+        t += Math.max(20, (image.duration ?? 100000) / 1000); // microseconds; browsers treat tiny delays as 100 ms-ish, 20 is the floor
+        ends.push(t);
+        image.close();
+      }
+      dec.close();
+      const w = frames[0].width, h = frames[0].height;
+      this.files.set(path, { img: frames[0], w, h, box: opaqueBox(frames, w, h), anim: { frames, ends, total: t }, key: path });
+      this.animUse.set(path, performance.now());
+      this.evictAnims();
+    })().catch(() => this.files.set(path, "missing"));
+    return "loading";
+  }
+
+  /** Keeps at most 48 decoded animations; the least recently drawn are freed and reload when needed. */
+  private evictAnims() {
+    if (this.animUse.size <= 48) return;
+    const old = [...this.animUse.entries()].sort((a, b) => a[1] - b[1]).slice(0, this.animUse.size - 48);
+    for (const [path] of old) {
+      const e = this.files.get(path);
+      if (typeof e === "object" && e.anim) for (const f of e.anim.frames) f.close();
+      this.files.delete(path);
+      this.animUse.delete(path);
+    }
+  }
+
   /** Walks the candidate files in order; returns null while one of them is still loading. */
-  private first(paths: string[]): { img: HTMLImageElement; box: Box } | "missing" | null {
+  private first(paths: string[]): Sprite | "missing" | null {
     for (const p of paths) {
       const e = this.file(p);
       if (e === "loading") return null;
@@ -41,9 +95,10 @@ export class SpriteCache {
   get(id: Id, view: "front" | "back", gender?: string) {
     const baseId = id.split("-")[0];
     const enc = (s: string) => encodeURIComponent(s);
-    const front = [...(gender === "F" ? [`${enc(id)}-female.png`] : []), `${enc(id)}.png`, `official/front/${enc(id)}.png`, `official/front/${enc(baseId)}.png`];
+    const official = (v: string, i: string) => [`official/anim/${v}/${enc(i)}.gif`, `official/${v}/${enc(i)}.png`];
+    const front = [...(gender === "F" ? [`${enc(id)}-female.png`] : []), `${enc(id)}.png`, ...official("front", id), ...(baseId !== id ? official("front", baseId) : [])];
     const paths = view === "front" ? front
-      : [`${enc(id)}-back.png`, `official/back/${enc(id)}.png`, `official/back/${enc(baseId)}.png`, ...front];
+      : [`${enc(id)}-back.png`, ...official("back", id), ...(baseId !== id ? official("back", baseId) : []), ...front];
     return this.first(paths);
   }
 
@@ -52,7 +107,7 @@ export class SpriteCache {
    * bottom edge rests on the ground line. Returns the drawn rectangle (for effects and hit flashes).
    */
   drawStanding(ctx: CanvasRenderingContext2D, id: Id, view: "front" | "back", cx: number, groundY: number, size: number,
-    o: { gender?: string; alpha?: number; scale?: number; tint?: string; tintAmount?: number; flip?: boolean; clipY?: number } = {}): Box {
+    o: { gender?: string; alpha?: number; scale?: number; tint?: string; tintAmount?: number; flip?: boolean; clipY?: number; still?: boolean } = {}): Box {
     const e = this.get(id, view, o.gender);
     const scale = o.scale ?? 1;
     if (!e) return { x: cx - size / 2, y: groundY - size, w: size, h: size };
@@ -63,16 +118,28 @@ export class SpriteCache {
       ctx.restore();
       return { x: cx - s / 2, y: groundY - s, w: s, h: s };
     }
-    const { img, box } = e;
+    const { box } = e;
+    const now = performance.now();
+    let img = e.img, frame = 0;
+    if (e.anim && !o.still) {
+      const ms = now % e.anim.total;
+      while (frame < e.anim.ends.length - 1 && e.anim.ends[frame] <= ms) frame++;
+      img = e.anim.frames[frame];
+    }
     // fit the opaque area, but never blow small sprites up past 2x their source size
-    const k = Math.min(size / Math.max(box.w, box.h, 1), (size * 2) / Math.max(img.width, 1)) * scale;
-    const dw = box.w * k, dh = box.h * k;
+    const k = Math.min(size / Math.max(box.w, box.h, 1), (size * 2) / Math.max(e.w, 1)) * scale;
+    let dw = box.w * k, dh = box.h * k;
+    if (!e.anim && !o.still) {
+      // still art breathes: a slow squash and stretch about the feet, out of step between creatures
+      const b = Math.sin(now / 1000 * 2.4 + (strHash(id) % 628) / 100);
+      dh *= 1 + 0.025 * b; dw *= 1 - 0.012 * b;
+    }
     const dx = cx - dw / 2, dy = groundY - dh;
     ctx.save();
     ctx.globalAlpha = o.alpha ?? 1;
     ctx.imageSmoothingEnabled = false;
     if (o.clipY !== undefined) { ctx.beginPath(); ctx.rect(dx - 50, dy - 50, dw + 100, o.clipY - (dy - 50)); ctx.clip(); }
-    const src = o.tint && o.tintAmount ? tinted(img, o.tint, o.tintAmount) : img;
+    const src = o.tint && o.tintAmount ? tinted(img, `${e.key}#${frame}`, e.w, e.h, o.tint, o.tintAmount) : img;
     if (o.flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, dw, dh); }
     else ctx.drawImage(src, box.x, box.y, box.w, box.h, dx, dy, dw, dh);
     ctx.restore();
@@ -85,34 +152,42 @@ export class SpriteCache {
   }
 }
 
-/** The bounding box of the non-transparent pixels (sprites carry a lot of empty margin). */
-function opaqueBox(img: HTMLImageElement): Box {
+interface ImageDecoderLike {
+  tracks: { ready: Promise<void>; selectedTrack?: { frameCount: number } };
+  decode(o: { frameIndex: number }): Promise<{ image: VideoFrame & { duration: number | null } }>;
+  close(): void;
+}
+function strHash(s: string): number { let h = 0; for (const ch of s) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; return h >>> 0; }
+
+/** The bounding box of the non-transparent pixels across all frames (sprites carry a lot of empty margin). */
+function opaqueBox(frames: CanvasImageSource[], w: number, h: number): Box {
   try {
     const cv = document.createElement("canvas");
-    cv.width = img.width; cv.height = img.height;
+    cv.width = w; cv.height = h;
     const g = cv.getContext("2d", { willReadFrequently: true })!;
-    g.drawImage(img, 0, 0);
+    // every frame drawn over each other: the union of their pixels
+    for (const f of frames) g.drawImage(f, 0, 0);
     const d = g.getImageData(0, 0, cv.width, cv.height).data;
     let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
     for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
       if (d[(y * cv.width + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
-    if (x1 < 0) return { x: 0, y: 0, w: img.width, h: img.height };
+    if (x1 < 0) return { x: 0, y: 0, w, h };
     return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   } catch {
-    return { x: 0, y: 0, w: img.width, h: img.height };
+    return { x: 0, y: 0, w, h };
   }
 }
 
 const tintCache = new Map<string, HTMLCanvasElement>();
 /** The image with a colour washed over its opaque pixels (status flashes, stat-change glows). */
-function tinted(img: HTMLImageElement, color: string, amount: number): HTMLCanvasElement {
+function tinted(img: CanvasImageSource, srcKey: string, w: number, h: number, color: string, amount: number): HTMLCanvasElement {
   const q = Math.round(amount * 8) / 8;
-  const key = `${img.src}|${color}|${q}`;
+  const key = `${srcKey}|${color}|${q}`;
   let cv = tintCache.get(key);
   if (cv) return cv;
   cv = document.createElement("canvas");
-  cv.width = img.width; cv.height = img.height;
+  cv.width = w; cv.height = h;
   const g = cv.getContext("2d")!;
   g.drawImage(img, 0, 0);
   g.globalCompositeOperation = "source-atop";
