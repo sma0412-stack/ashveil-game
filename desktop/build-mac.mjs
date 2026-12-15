@@ -19,8 +19,18 @@ cpSync(dist, join(stage, "game"), { recursive: true });
 const out = await packager({
   dir: stage, out: join(here, "out"), overwrite: true,
   name: "Ashveil", executableName: "Ashveil", appBundleId: "dev.ashveil.prototype",
-  platform: "darwin", arch: "arm64", asar: true, prune: false,
+  platform: process.env.ASHVEIL_PLATFORM ?? "darwin", arch: process.env.ASHVEIL_ARCH ?? "arm64", asar: true, prune: false,
   appCategoryType: "public.app-category.role-playing-games",
   osxSign: false,
 });
 console.log("Built:", out.join(", "));
+
+// Optional: ad-hoc sign and zip on a non-Mac machine with rcodesign (RCODESIGN=/path/to/rcodesign).
+if (process.env.RCODESIGN && (process.env.ASHVEIL_PLATFORM ?? "darwin") === "darwin") {
+  const { execFileSync } = await import("node:child_process");
+  const appPath = join(out[0], "Ashveil.app");
+  execFileSync(process.env.RCODESIGN, ["sign", appPath], { stdio: "ignore" });
+  rmSync(join(here, "out", "Ashveil-mac-arm64.zip"), { force: true });
+  execFileSync("zip", ["-qry", join(here, "out", "Ashveil-mac-arm64.zip"), "Ashveil.app"], { cwd: out[0] });
+  console.log("Signed (ad-hoc) and zipped: desktop/out/Ashveil-mac-arm64.zip");
+}

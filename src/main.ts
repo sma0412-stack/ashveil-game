@@ -96,12 +96,15 @@ const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
 (window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; } };
 
+// Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.
+const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 window.addEventListener("keydown", (e) => {
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
-  held.add(e.key);
-  if (!e.repeat) onKey(e.key);
+  const k = keyOf(e);
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
+  held.add(k);
+  if (!e.repeat) onKey(k);
 });
-window.addEventListener("keyup", (e) => held.delete(e.key));
+window.addEventListener("keyup", (e) => held.delete(keyOf(e)));
 window.addEventListener("blur", () => held.clear()); // don't keep walking after alt-tab
 
 function moveCursor(k: string, n: number, cur: number, cols = 1) {

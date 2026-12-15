@@ -1,0 +1,41 @@
+# Playing the prototype on a Mac
+
+`Ashveil-mac-arm64.zip` holds `Ashveil.app`, the browser prototype wrapped as a desktop app for Apple Silicon Macs (M1, M2, M3, M4). It covers the opening: the Underlevels, Hearthfall, the Wellspring outer terminal, Verdant Hollow and its Keeper. The art is still placeholder shapes except for the creatures that have sprites in `assets/sprites/`. It uses about 300 MB of disk and a few hundred MB of memory, which is fine on an 8 GB machine.
+
+## Opening it the first time
+
+The app is not signed with an Apple Developer ID (that needs a paid Apple account), so macOS will refuse to open it the first time with a message about Apple not being able to check it. Do one of these once:
+
+1. Unzip it and drag `Ashveil.app` into Applications. Double-click it and dismiss the warning. Then open System Settings, Privacy & Security, scroll down to the line about Ashveil being blocked, click **Open Anyway** and confirm with your password.
+2. Or in Terminal: `xattr -dr com.apple.quarantine /Applications/Ashveil.app` and then open it normally.
+
+On older macOS versions, right-clicking the app and choosing Open also works. On macOS 15 (Sequoia) and later that shortcut was removed, so use one of the two ways above. I could not test this on a real Mac from the build machine; if it says the app "is damaged", run `codesign --force --deep -s - /Applications/Ashveil.app` in Terminal and try again.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| Arrow keys or WASD | Move (free movement, diagonals work) |
+| Shift (hold) | Run |
+| Z, Enter or Space | Talk, confirm, advance text |
+| X or Backspace | Back |
+| M or Escape | Menu (party, bag, save, load) |
+| In battle, on the move list: M | Toggle Mega Evolution when available |
+| In battle, on the move list: C | Toggle Z-Move when available |
+
+A game controller works too: left stick or d-pad moves, A confirms, B goes back (hold to run), Start opens the menu.
+
+Saves are kept by the app itself (one slot, from the menu). They survive closing the app and updating it.
+
+## Building it yourself
+
+From the repo root on a Mac with Node.js 20 or newer:
+
+```bash
+npm install
+npm run build
+cd desktop && npm install && npm run package:mac
+codesign --force --deep -s - out/Ashveil-darwin-arm64/Ashveil.app
+```
+
+The app appears in `desktop/out/Ashveil-darwin-arm64/`. The `codesign` line gives it the local ("ad-hoc") signature Apple Silicon needs. The zip that was sent to you was built and ad-hoc signed on Linux with `rcodesign`.
