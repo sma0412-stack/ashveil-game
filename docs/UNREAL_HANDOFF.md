@@ -106,10 +106,19 @@ run `StartTriggerScript` with the returned id. After loading a level call `Arriv
 It returns true with a battle session when an encounter starts.
 
 **A battle.** Loop: show `GetNewLog()` lines one by one. If `IsOver()`, call `FinishBattle` and
-handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`) and `Evolutions`. If
+handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`), `Evolutions` and `MoveOffers`. If
 `GetPendingReplacements()` isn't empty, let the player pick from `GetBench()` and
 `ReplaceFainted`. Otherwise for each player slot pick `ChooseMove` / `ChooseSwitch` / `ChooseItem`
 / `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside `CommitTurn`.
+
+**Learning a fifth move.** A creature that already knows four moves never loses one on its own.
+Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the
+player: "forget which move?". Answer with `TeachMove(Uid, ForgetIndex, MoveId)`, or do nothing if
+they choose not to learn it.
+
+**Box.** A creature caught with six in the party goes to the box (`GetBox()`). `DepositToBox`,
+`WithdrawFromBox` and `SwapWithBox` return an empty string when done, or the reason they refused
+(for example, it was the last creature able to fight). Creatures put in the box are healed.
 
 **Saves.** Call `SetPlayerPosition` first, then `SaveGame("slot1")`. Files go to
 `Saved/SaveGames/slot1.json` in the same format as the browser prototype, so a browser save can be
@@ -126,6 +135,12 @@ map's JSON. 1 tile = 100 units. Data x goes to Unreal +Y, data y goes to Unreal 
 which looks along +X, shows the map the same way round as the prototype).
 
 Keep NPC, trigger and warp ids identical to the data; the scripts and saved switches refer to them.
+
+Each legend entry can say what a tile is: `look` (wall, house, water, tree, pit, stone, vine, moss)
+tells you which kind of mesh to place, and `exit` (door, stairs, ladder, lift, path) marks tiles
+that a warp stands on. Every warp is on an exit tile and every exit tile leads somewhere (a test
+checks this), so a door mesh goes exactly where the data has a door. Water and walls are always
+solid; put collision on them.
 
 ## 6. Movement and camera
 
@@ -148,6 +163,7 @@ Nothing special is needed: Unreal imports files from Blender like from any other
   editor. I believe it's distributed through Epic's GitHub (EpicGames/BlenderTools), which needs your
   GitHub account linked to an Epic account. Check the current instructions before relying on it.
 - Keep the `.blend` source files in the repository too (for example `art/`), they go through LFS.
+  The exception is `assets/sprites/` (the prototype's PNG sprites), which is stored in plain git.
 - Textures from Photoshop, Krita, Aseprite and so on import as PNG/TGA/PSD.
 
 ## 8. What's done and what isn't

@@ -17,14 +17,15 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 | --- | --- |
 | `data/*.json` | All game content. `species.json` is about 1.5 MB: never read it whole, use `grep`/`jq`/`node -e`. |
 | `src/` | TypeScript reference implementation and browser prototype (Vite + Canvas). `src/battle/battle.ts` is the battle engine. |
-| `tests/` | Vitest suite (214 tests). `tests/fixtures/data` holds invented data for engine tests. |
+| `tests/` | Vitest suite (about 270 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
 | `cpp/` | Engine-independent C++20 port of the rules (battle, AI, creatures, scripts, saves, evolution, encounters, waystones). No Unreal headers. |
 | `cpp/tests/conformance/*.json` | Recorded results from the TypeScript engine. The C++ must reproduce them exactly. |
 | `unreal/Ashveil/` | The Unreal project. Open `Ashveil.uproject`. |
 | `unreal/Ashveil/Plugins/AshveilCore/` | COPY of `cpp/` made by `tools/sync-unreal.mjs`. Never edit the copy. |
 | `unreal/Ashveil/Content/GameData/` | COPY of the runtime JSON from `data/`. Never edit the copy. |
 | `unreal/Ashveil/Source/Ashveil/` | Unreal-side wrappers: `UAshveilGameSubsystem`, `UAshveilBattleSession`, `AAshveilCharacter`. |
-| `tools/` | Converters, importers, conformance exporters, the Unreal sync script. |
+| `tools/` | Converters, importers, conformance exporters, the Unreal sync script. `tools/playthrough-bot.mts` plays the opening with the real engine and reports where it gets stuck (`npx tsx tools/playthrough-bot.mts --quiet`). |
+| `desktop/` | Electron wrapper that packages `dist/` as a Mac app (`npm run build`, then `node desktop/build-mac.mjs`). See `docs/MAC_APP.md`. |
 | `docs/battle-mechanics-audit.md` | What battle mechanics are done and what is still missing. |
 | `ASHVEIL_DESIGN.md` | The region/story design document. |
 
@@ -74,7 +75,17 @@ Content-only changes (new species, trainers, maps, dialogue) are just JSON: edit
 - Map coordinates in the data are tiles (x right, y down). 1 tile = 100 Unreal units.
   `UAshveilGameSubsystem::TileToWorld` maps data (x, y) to Unreal (X = -y, Y = x).
 - Binary assets (`.uasset`, `.umap`, `.fbx`, `.blend`, textures, audio) go through Git LFS
-  (`.gitattributes` is set up). Run `git lfs install` once per machine.
+  (`.gitattributes` is set up). Run `git lfs install` once per machine. `assets/sprites/` is
+  deliberately exempt and stored in plain git.
+
+## Rules that follow the mainline games (keep them)
+
+- A fifth move is offered, never forced: `gainExp`/`tryEvolve` return `offered`, the UI asks.
+- Exp. Share (`progression.json` `expShare`): creatures that faced the foe get full exp, the rest half.
+- Running: `floor(spe*128/foeSpe) + 30*(attempts-1)` out of 256; never from trainer or boss battles.
+- Items that would do nothing are refused and not used up. Balls are hidden in trainer battles.
+- The box never leaves the party without a creature able to fight; boxed creatures are healed.
+- Whiteout halves money (Gen 1 to 3 style) and returns you to the last rest point.
 
 ## Working style for this repo
 
