@@ -1,3 +1,4 @@
+import { treeSprite, boulder, leafClump, leafRampFor, flowerSpeckles, dappleTexture, seeded } from "./foliage";
 import type { MapDef, NpcDef, TileDef } from "../core/types";
 import type { SpriteCache } from "./sprites";
 import { makeField, maskOf, applyMask, ringOf } from "./organic";
@@ -20,6 +21,7 @@ export const themeOf = (m: MapDef): Theme => (THEMES as string[]).includes(m.bat
 
 // ---------------------------------------------------------------- colour and noise helpers
 function rgb(hex: string): [number, number, number] {
+  if (hex.startsWith("rgb")) { const v = hex.match(/[\d.]+/g)!.map(Number); return [v[0], v[1], v[2]]; }
   const n = parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -67,7 +69,7 @@ function tileAt(m: MapDef, x: number, y: number): TileDef | undefined {
   return ch === undefined ? undefined : m.legend[ch];
 }
 const isWall = (t?: TileDef) => !!t && t.look === "wall";
-const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" || t.look === "sanctuary" || t.look === "tree" || t.look === "stone" || t.look === "vine");
+const isTall = (t?: TileDef) => !!t && (t.look === "wall" || t.look === "house" || t.look === "sanctuary" || t.look === "tree" || t.look === "stone" || t.look === "vine" || t.look === "lamp" || t.look === "planter");
 /** Open water and the warm pools of a Hearthspring are drawn alike. */
 const isWaterLook = (t?: TileDef) => !!t && (t.look === "water" || t.look === "spring");
 
@@ -80,6 +82,8 @@ function buildArt(m: MapDef): MapArt {
   const c = cv.getContext("2d")!;
   const floorColor = m.legend["."]?.color ?? "#808080";
   const natural = NATURAL.includes(theme), softGrass = theme !== "sanctuary";
+  // every outdoor wall is rock or foliage with a soft outline; only healer interiors are built rooms
+  const softWalls = theme !== "sanctuary";
   const water: [number, number][] = [], exits: [number, number][] = [];
   const walls: [number, number][] = [], pools: [number, number][] = [], pits: [number, number][] = [];
   const grass = new Map<string, string>(); // "x,y" -> grass colour
@@ -92,7 +96,7 @@ function buildArt(m: MapDef): MapArt {
     if (t?.exit) { exits.push([x, y]); drawExitGround(c, m, theme, t, x, y, px, py); continue; }
     switch (t?.look) {
       case "wall":
-        if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); walls.push([x, y]); }
+        if (softWalls) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); walls.push([x, y]); }
         else drawWall(c, m, theme, t, x, y, px, py);
         break;
       case "water": case "spring":
@@ -109,7 +113,7 @@ function buildArt(m: MapDef): MapArt {
         else { drawFloor(c, theme, t.color ?? floorColor, x, y, px, py); drawMoss(c, t.color ?? floorColor, x, y, px, py); }
         break;
       // tall things stand on the floor; the floor under them is drawn here, the thing later
-      case "house": case "sanctuary": case "tree": case "stone": case "vine": case "counter": case "brazier": {
+      case "house": case "sanctuary": case "tree": case "stone": case "vine": case "counter": case "brazier": case "lamp": case "planter": {
         // the ground under it matches its surroundings (tall grass around a tree, cobbles around a house)
         const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1]].map(([dx, dy]) => tileAt(m, x + dx, y + dy))
           .find((n) => n && !n.solid && !n.exit && !n.look);
@@ -140,11 +144,11 @@ function buildArt(m: MapDef): MapArt {
     if (t?.exit || t?.solid || isWall(t)) continue;
     const above = tileAt(m, x, y - 1);
     // natural walls cast a soft shadow of their own shape (softWallLayer), not a tile-shaped one
-    if (isTall(above) && !(natural && isWall(above))) {
+    if (isTall(above) && !(softWalls && isWall(above))) {
       const deep = above?.look === "wall" ? 0.32 : 0.24;
       const gr = c.createLinearGradient(0, py, 0, py + 12); gr.addColorStop(0, `rgba(0,0,0,${deep})`); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, T, 12);
     }
-    if (!natural && isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
+    if (!softWalls && isWall(tileAt(m, x - 1, y))) { const gr = c.createLinearGradient(px, 0, px + 7, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(px, py, 7, T); }
   }
   if (walls.length) softWallLayer(c, m, theme, walls, seed + 2);
   if (theme === "sanctuary") drawMosaic(c, m);
@@ -243,20 +247,23 @@ function softGrassLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, gr
   const colorAt = (x: number, y: number) => grass.get(`${x},${y}`) ?? [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dx, dy]) => grass.get(`${x + dx},${y + dy}`)).find(Boolean)!;
   const cells: [number, number][] = [...[...grass.keys()].map((k) => k.split(",").map(Number) as [number, number]), ...ring];
   const layer = newLayer(m), lc = layer.getContext("2d")!;
-  for (const [x, y] of cells) { lc.fillStyle = shade(colorAt(x, y), -0.18); lc.fillRect(x * T, y * T, T, T); }
+  for (const [x, y] of cells) { lc.fillStyle = shade(colorAt(x, y), -0.06); lc.fillRect(x * T, y * T, T, T); }
   if (theme === "cave" || theme === "industrial") { lc.fillStyle = "rgba(60,40,20,0.12)"; lc.fillRect(0, 0, layer.width, layer.height); }
   applyMask(layer, maskOf(m, f));
   // a darker rim just inside the patch edge gives it a little depth
   const rim = newLayer(m), rc = rim.getContext("2d")!;
-  rc.fillStyle = "rgba(20,30,10,0.22)"; rc.fillRect(0, 0, rim.width, rim.height);
+  rc.fillStyle = "rgba(20,30,10,0.16)"; rc.fillRect(0, 0, rim.width, rim.height);
   applyMask(rim, maskOf(m, (x, y) => 0.5 + Math.min(0.06, f(x, y) - 0.5) - Math.max(0, f(x, y) - 0.56) * 4));
   putLayer(c, layer); putLayer(c, rim);
   for (const [x, y] of cells) {
-    const base = colorAt(x, y), px = x * T, py = y * T;
+    const px = x * T, py = y * T;
     for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
-      const bx = px + 2 + k * 8 + (r % 2) * 4 + rnd(x, y, r * 4 + k) * 2, by = py + 10 + r * 9;
-      if (f(bx, by - 2) > 0.56) tuft(c, bx, by, base, 7 + rnd(x, y, 50 + r * 4 + k) * 2);
+      const bx = px + 1 + k * 8 + (r % 2) * 4 + rnd(x, y, r * 4 + k) * 5, by = py + 7 + r * 10 + rnd(x, y, 70 + r * 4 + k) * 8;
+      // patches of lighter and darker growth so the field is not a regular stripe
+      const tone = Math.sin(bx * 0.045 + seed) * Math.cos(by * 0.06 - seed * 0.5) * 0.08 + (rnd(x, y, 90 + r * 4 + k) - 0.5) * 0.05;
+      if (f(bx, by - 2) > 0.56) tuft(c, bx, by, shade(colorAt(x, y), tone), 7 + rnd(x, y, 50 + r * 4 + k) * 2.5, NATURAL.includes(theme) && theme !== "cave" ? "#e6f08a" : null);
     }
+    if (f(px + T / 2, py + T / 2) > 0.6 && (theme === "forest" || theme === "field" || theme === "shrine")) flowerSpeckles(c, px, py, T, T, seeded(x * 31 + y * 7919), 0.06 + rnd(x, y, 95) * 0.12);
   }
 }
 
@@ -331,6 +338,17 @@ function softWaterLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, po
   pc.drawImage(deep, 0, 0, deep.width / 2, deep.height / 2);
   applyMask(pool, maskOf(m, f, 0.5));
   putLayer(c, pool);
+  // boulders crowd the bank, half in the water, the way stones collect along a real shore
+  const rand = seeded(seed * 31 + 9);
+  const stone = theme === "cave" ? "#6e6874" : "#7c8088", mossCol = theme === "cave" ? undefined : "#5d8c3a";
+  const xs = cells.map(([x]) => x), ys = cells.map(([, y]) => y);
+  const stones: [number, number][] = [];
+  for (let yy = Math.min(...ys) * T; yy < (Math.max(...ys) + 1) * T; yy += 5) for (let xx = Math.min(...xs) * T; xx < (Math.max(...xs) + 1) * T; xx += 5) {
+    const v = f(xx, yy);
+    if (v > 0.4 && v < 0.52 && rand() < 0.55) stones.push([xx + rand() * 3, yy + rand() * 3]);
+  }
+  stones.sort((p, q) => p[1] - q[1]);
+  for (const [x, y] of stones) boulder(c, x, y, 3.5 + rand() * 5, stone, rand, mossCol);
 }
 
 /** Natural rock or foliage walls with rounded corners and edges that wander inward a little. */
@@ -429,6 +447,11 @@ function drawFloor(c: CanvasRenderingContext2D, theme: Theme, base: string, x: n
     c.fillStyle = i % 3 === 0 ? shade(base, 0.16) : shade(base, -0.14);
     c.fillRect(bx, by, 1, 2.5);
   }
+  // broad light and dark patches so the meadow is not one flat colour
+  ellipse(c, px + rnd(x, y, 60) * T, py + rnd(x, y, 61) * T, 10 + rnd(x, y, 62) * 8, 6 + rnd(x, y, 63) * 5, rnd(x, y, 64) < 0.5 ? "rgba(255,240,150,0.07)" : "rgba(10,40,20,0.08)");
+  // flowers grow in drifts: a slow wave decides where they gather
+  const drift = Math.max(0, Math.sin(x * 0.7 + y * 0.3) * Math.cos(y * 0.55 - x * 0.2));
+  flowerSpeckles(c, px, py, T, T, seeded(x * 9173 + y * 131 + 5), 0.05 + drift * drift * 0.9);
   if (rnd(x, y, 99) < 0.1) {
     const fx = px + 6 + rnd(x, y, 98) * (T - 12), fy = py + 6 + rnd(x, y, 97) * (T - 12);
     const col = pick(["#fff4e0", "#ffd84a", "#ff9ec0", "#c8b8ff"], Math.floor(rnd(x, y, 96) * 4));
@@ -450,14 +473,16 @@ function drawTallGrass(c: CanvasRenderingContext2D, theme: Theme, base: string, 
   if (theme === "cave" || theme === "industrial") { c.fillStyle = "rgba(60,40,20,0.12)"; c.fillRect(px, py, T, T); }
 }
 /** One clump of grass blades with its base at (x, y). */
-function tuft(c: CanvasRenderingContext2D, x: number, y: number, base: string, h: number) {
-  const dark = shade(base, -0.3), mid = base, light = shade(base, 0.22);
-  c.fillStyle = dark;
-  c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x - 2, y - h * 0.8); c.lineTo(x, y); c.fill();
-  c.fillStyle = mid;
-  c.beginPath(); c.moveTo(x - 1.5, y); c.lineTo(x + 0.5, y - h); c.lineTo(x + 2, y); c.fill();
-  c.fillStyle = light;
-  c.beginPath(); c.moveTo(x + 1, y); c.lineTo(x + 3.5, y - h * 0.7); c.lineTo(x + 3.5, y); c.fill();
+function tuft(c: CanvasRenderingContext2D, x: number, y: number, base: string, h: number, tipTint: string | null = "#e6f08a") {
+  // a soft shadow at the root, then curved blades, the sunlit ones on the left, with pale tips
+  ellipse(c, x + 0.5, y, 3.4, 1, "rgba(10,30,10,0.1)");
+  const blades: [number, number, number][] = [[-3, -0.9, 0.02], [-1, -0.4, 0.26], [1, 0.3, 0.14], [2.6, 0.8, 0.06]];
+  for (const [dx, lean, tone] of blades) {
+    const col = shade(base, tone), tipX = x + dx + lean * h * 0.5, tipY = y - h * (0.75 + Math.abs(tone));
+    c.fillStyle = col;
+    c.beginPath(); c.moveTo(x + dx - 1.1, y); c.quadraticCurveTo(x + dx - 0.6, y - h * 0.5, tipX, tipY); c.quadraticCurveTo(x + dx + 0.6, y - h * 0.45, x + dx + 1.1, y); c.fill();
+    if (tone > 0) { c.fillStyle = tipTint ? mix(col, tipTint, 0.45) : shade(col, 0.3); c.beginPath(); c.arc(tipX, tipY + 0.8, 0.7, 0, Math.PI * 2); c.fill(); }
+  }
 }
 
 function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileDef, x: number, y: number, px: number, py: number) {
@@ -472,13 +497,16 @@ function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileD
     return;
   }
   if (theme === "forest" || theme === "shrine") {
-    // a dense wall of foliage
-    c.fillStyle = shade(base, -0.25); c.fillRect(px, py, T, T);
+    // a dense wall of foliage: overlapping leaf clumps, the ones nearer the open ground catching light
+    const leafBase = mix(base, theme === "shrine" ? "#4f9a62" : "#4f9a34", 0.8);
+    c.fillStyle = shade(leafBase, -0.42); c.fillRect(px, py, T, T);
+    const leaf = leafRampFor(leafBase);
+    const rand = seeded(x * 7349 + y * 1931 + 3);
     for (let i = 0; i < 5; i++) {
-      const bx = px + rnd(x, y, i) * T, by = py + rnd(x, y, i + 7) * (T - (front ? 12 : 0)), r = 7 + rnd(x, y, i + 3) * 5;
-      ellipse(c, bx, by + 1.5, r, r * 0.85, shade(base, -0.35));
-      ellipse(c, bx, by, r, r * 0.85, shade(base, 0.05 + rnd(x, y, i + 11) * 0.1));
-      ellipse(c, bx - r * 0.3, by - r * 0.35, r * 0.4, r * 0.3, shade(base, 0.25));
+      // stratified so the clumps cover the whole tile: one per quarter, one anywhere
+      const qx = i < 4 ? (i % 2) * 0.5 : 0.25, qy = i < 4 ? Math.floor(i / 2) * 0.5 : 0.25;
+      const bx = px + (qx + rand() * 0.5) * T, by = py + (qy + rand() * 0.5) * (T - (front ? 10 : 0)), r = 8 + rand() * 5;
+      leafClump(c, leaf, bx, by, r, front ? 0.18 : 0.02, rand, 0.9);
     }
     if (front) {
       const gr = c.createLinearGradient(0, py + T - 12, 0, py + T);
@@ -495,8 +523,10 @@ function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileD
   if (theme === "cave") {
     for (let i = 0; i < 4; i++) ellipse(c, px + rnd(x, y, i) * T, py + rnd(x, y, i + 4) * topH, 5 + rnd(x, y, i + 8) * 6, 3 + rnd(x, y, i + 12) * 3, i % 2 ? shade(base, 0.2) : shade(base, -0.05));
   } else {
-    c.fillStyle = shade(base, 0.05);
-    for (let i = 0; i < 2; i++) c.fillRect(px + rnd(x, y, i) * 26, py + 3 + rnd(x, y, i + 3) * Math.max(1, topH - 8), 6, 1);
+    // outdoor rock: a jumble of faceted boulders, mossy in the town where rain reaches them
+    const rand = seeded(x * 5153 + y * 877 + 1);
+    const n = Math.max(1, Math.round(topH / 11));
+    for (let i = 0; i < n + 1; i++) boulder(c, px + 6 + rand() * (T - 12), py + 5 + rand() * Math.max(2, topH - 8), 6 + rand() * 5, shade(base, 0.15), rand, theme === "town" ? "#5d8c3a" : undefined);
   }
   if (!isWall(above)) { c.fillStyle = shade(base, 0.4); c.fillRect(px, py, T, 1.5); }
   if (!isWall(tileAt(m, x - 1, y))) { c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(px, py, 1.5, T); }
@@ -508,7 +538,7 @@ function drawWall(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileD
     c.fillStyle = gr; c.fillRect(px, fy, T, faceH);
     c.fillStyle = shade(base, 0.3); c.fillRect(px, fy, T, 1);
     c.fillStyle = shade(base, -0.5);
-    if (theme === "cave") {
+    if (theme === "cave" || theme === "town" || theme === "industrial") {
       for (let i = 0; i < 4; i++) { const sx = px + rnd(x, y, 70 + i) * T; c.fillRect(sx, fy + 2 + rnd(x, y, 80 + i) * 6, 1, 6 + rnd(x, y, 90 + i) * 8); }
     } else if (theme === "sanctuary") {
       // plastered face with a timber rail, and now and then a niche holding an ember crystal
@@ -642,6 +672,10 @@ function buildThings(m: MapDef, theme: Theme): Thing[] {
     } else if (t.look === "counter") {
       const left = tileAt(m, x - 1, y)?.look === "counter", right = tileAt(m, x + 1, y)?.look === "counter";
       things.push({ y: y + 0.95, draw: (c, ox, oy) => drawCounter(c, t.color ?? "#6b4a33", x * T - ox, y * T - oy, left, right) });
+    } else if (t.look === "lamp") {
+      things.push({ y: y + 0.8, draw: (c, ox, oy, tm) => drawLamp(c, t.color ?? "#2f3a3a", x * T - ox + T / 2, y * T - oy + T - 6, x, y, tm) });
+    } else if (t.look === "planter") {
+      things.push({ y: y + 0.85, draw: (c, ox, oy) => drawPlanter(c, t.color ?? "#8a5a3a", x * T - ox, y * T - oy, x, y) });
     } else if (t.look === "brazier") {
       things.push({ y: y + 0.85, draw: (c, ox, oy, tm) => drawBrazier(c, t.color ?? "#8a6a4a", x * T - ox + T / 2, y * T - oy + T - 4, x, y, tm) });
     } else if (t.look === "tree" && !seen.has(`${x},${y}`)) {
@@ -808,6 +842,39 @@ function drawCounter(c: CanvasRenderingContext2D, base: string, px: number, py: 
 }
 
 /** A stone bowl on a pedestal holding a fire that never goes out. */
+/** A wrought-iron lamp post with a teal glass lantern, lit day and night. */
+function drawLamp(c: CanvasRenderingContext2D, iron: string, cx: number, gy: number, x: number, y: number, tm: number) {
+  ellipse(c, cx + 2, gy, 7, 2.4, "rgba(0,0,0,0.3)");
+  c.fillStyle = shade(iron, -0.3); c.fillRect(cx - 4, gy - 3, 8, 3);
+  c.fillStyle = iron; c.fillRect(cx - 1.2, gy - 40, 2.4, 38);
+  c.fillStyle = shade(iron, 0.25); c.fillRect(cx - 1.2, gy - 40, 0.8, 38);
+  // a curled arm and the lantern hanging from it
+  c.strokeStyle = iron; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(cx, gy - 38); c.quadraticCurveTo(cx + 2, gy - 46, cx + 7, gy - 44); c.stroke();
+  const lx = cx + 7, ly = gy - 40, f = 0.85 + 0.15 * Math.sin(tm * 3 + x * 2 + y);
+  c.fillStyle = shade(iron, -0.2); c.beginPath(); c.moveTo(lx - 4.5, ly - 2); c.lineTo(lx, ly - 5.5); c.lineTo(lx + 4.5, ly - 2); c.closePath(); c.fill();
+  c.fillStyle = `rgba(150,240,225,${0.85 * f})`; c.fillRect(lx - 3, ly - 2, 6, 6);
+  c.fillStyle = `rgba(240,255,250,${f})`; c.fillRect(lx - 1, ly - 0.5, 2, 3);
+  c.fillStyle = shade(iron, -0.2); c.fillRect(lx - 3.5, ly + 4, 7, 1.4);
+}
+
+/** A stone planter spilling over with flowers. */
+function drawPlanter(c: CanvasRenderingContext2D, base: string, px: number, py: number, x: number, y: number) {
+  ellipse(c, px + T / 2 + 2, py + T - 3, 15, 3.5, "rgba(0,0,0,0.28)");
+  c.fillStyle = shade(base, -0.25); rr(c, px + 3, py + 14, T - 6, 15, 3); c.fill();
+  c.fillStyle = base; rr(c, px + 3, py + 12, T - 6, 8, 3); c.fill();
+  c.fillStyle = shade(base, 0.2); c.fillRect(px + 5, py + 13, T - 10, 1.2);
+  const rand = seeded(x * 977 + y * 31);
+  leafClump(c, leafRampFor("#4f9a34"), px + 10, py + 10, 7, 0.1, rand, 0.9);
+  leafClump(c, leafRampFor("#4f9a34"), px + 22, py + 10, 7, 0.1, rand, 0.9);
+  const cols = ["#ff6a8a", "#ffd84a", "#fff4e0", "#c890ff"], col = cols[(x * 3 + y) % cols.length];
+  for (let i = 0; i < 9; i++) {
+    const fx = px + 5 + rand() * (T - 10), fy = py + 4 + rand() * 9;
+    c.fillStyle = col; c.beginPath(); c.arc(fx, fy, 1.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.6)"; c.fillRect(fx - 0.6, fy - 0.8, 0.8, 0.8);
+  }
+}
+
 function drawBrazier(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, x: number, y: number, tm: number) {
   ellipse(c, cx, gy, 11, 3.5, "rgba(0,0,0,0.3)");
   c.save(); c.globalCompositeOperation = "lighter";
@@ -830,16 +897,13 @@ function drawBrazier(c: CanvasRenderingContext2D, base: string, cx: number, gy: 
 }
 
 function drawTree(c: CanvasRenderingContext2D, base: string, cx: number, gy: number, x: number, y: number, tm: number, k = 1) {
-  c.save(); c.translate(cx, gy); c.scale(k, k); c.translate(-cx, -gy);
-  ellipse(c, cx, gy, 14, 4.5, "rgba(0,0,0,0.28)");
-  c.fillStyle = "#5a3d26"; c.fillRect(cx - 2.5, gy - 14, 5, 14);
-  c.fillStyle = "#3d2818"; c.fillRect(cx + 0.5, gy - 14, 2, 14);
-  const sway = Math.sin(tm * 0.8 + x * 0.7 + y) * 0.8;
-  const cy = gy - 24;
-  const lobes: [number, number, number][] = [[-8, 4, 10], [8, 4, 10], [0, -4, 12], [-5, -9, 8], [6, -8, 8]];
-  for (const [dx, dy, r] of lobes) ellipse(c, cx + dx + sway, cy + dy + 2, r, r * 0.9, shade(base, -0.4));
-  for (const [dx, dy, r] of lobes) ellipse(c, cx + dx + sway, cy + dy, r, r * 0.88, shade(base, -0.08 + rnd(x, y, dx + 50) * 0.08));
-  for (const [dx, dy, r] of lobes.slice(2)) ellipse(c, cx + dx + sway - r * 0.3, cy + dy - r * 0.35, r * 0.45, r * 0.32, shade(base, 0.28));
+  const tr = treeSprite(base, Math.floor(rnd(x, y, 77) * 6));
+  const s = k * 0.82; // the sprite is drawn a little under a tile and a half wide at k = 1
+  ellipse(c, cx + 3 * s, gy, 17 * s, 5 * s, "rgba(10,20,10,0.32)");
+  // the canopy leans with the breeze: a shear about the ground point
+  const sway = Math.sin(tm * 0.8 + x * 0.7 + y) * 0.025;
+  c.save(); c.transform(1, 0, -sway, 1, sway * gy, 0);
+  c.drawImage(tr.cv, cx - tr.ax * s, gy - tr.ay * s, tr.cv.width / 2 * s, tr.cv.height / 2 * s);
   c.restore();
 }
 
@@ -1011,6 +1075,13 @@ export class OverworldRenderer {
       c.globalAlpha = 0.45 + 0.35 * ph; c.fillRect(lx, ly, 8, 1.4); c.fillRect(lx + 2, ly - 1.2, 4, 1.2);
     }
     c.globalAlpha = 1;
+    // glints: sun catching the ripples, each flashing briefly
+    for (let i = 0; i < 3; i++) {
+      const ph = Math.sin(t * (1.6 + rnd(x, y, 600 + i)) + rnd(x, y, 610 + i) * 20);
+      if (ph < 0.75) continue;
+      const a = (ph - 0.75) * 4, gx = sx + rnd(x, y, 620 + i) * T, gy = sy + rnd(x, y, 630 + i) * T;
+      c.fillStyle = `rgba(255,255,240,${0.9 * a})`; c.fillRect(gx - 1.5, gy, 3, 0.8); c.fillRect(gx - 0.4, gy - 1, 0.8, 2.8);
+    }
     const isW = (dx: number, dy: number) => isWaterLook(tileAt(m, x + dx, y + dy));
     if (tileAt(m, x, y)?.look === "spring") {
       // warm light from below, and steam curling up off the surface
@@ -1076,15 +1147,15 @@ export class OverworldRenderer {
       const g = c.createLinearGradient(0, 0, 0, vh);
       g.addColorStop(0, "rgba(255,170,90,0.16)"); g.addColorStop(1, "rgba(120,60,40,0.10)");
       c.fillStyle = g; c.fillRect(0, 0, vw, vh);
-    } else if (theme === "forest" || theme === "shrine") {
-      c.save(); c.globalCompositeOperation = "lighter";
-      for (let i = 0; i < 4; i++) {
-        const sx = ((i * 157 + t * 6) % (vw + 200)) - 100, sy = (i * 97) % vh;
-        const g = c.createRadialGradient(sx, sy, 0, sx, sy, 70);
-        g.addColorStop(0, theme === "shrine" ? "rgba(160,255,200,0.07)" : "rgba(255,240,170,0.08)"); g.addColorStop(1, "rgba(0,0,0,0)");
-        c.fillStyle = g; c.fillRect(sx - 70, sy - 70, 140, 140);
+    } else if (theme === "forest" || theme === "shrine" || theme === "field") {
+      // dappled light through the canopy, fixed to the ground and stirred a little by the breeze
+      if (this.view) {
+        const tex = dappleTexture(), S = tex.width * 1.5;
+        const ox = -(((this.view.camX + Math.sin(t * 0.3) * 6) % S) + S) % S, oy = -(((this.view.camY + Math.cos(t * 0.23) * 4) % S) + S) % S;
+        c.save(); c.globalCompositeOperation = "soft-light"; c.globalAlpha = 0.65;
+        for (let yy = oy; yy < vh; yy += S) for (let xx = ox; xx < vw; xx += S) c.drawImage(tex, xx, yy, S, S);
+        c.restore();
       }
-      c.restore();
       const g = c.createLinearGradient(0, 0, 0, vh);
       g.addColorStop(0, "rgba(20,40,20,0)"); g.addColorStop(1, "rgba(10,30,20,0.18)");
       c.fillStyle = g; c.fillRect(0, 0, vw, vh);

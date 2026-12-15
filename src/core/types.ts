@@ -1095,7 +1095,7 @@ export interface TileDef {
   solid?: boolean;
   grass?: boolean;
   color?: string;
-  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss" | "sanctuary" | "counter" | "spring" | "brazier";
+  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss" | "sanctuary" | "counter" | "spring" | "brazier" | "lamp" | "planter";
   /** A counter: the player can talk to an NPC standing on the far side of it (a shop or healer desk). */
   counter?: boolean;
   /** The tile is a way out (a warp stands on it). */

@@ -28,8 +28,8 @@ export interface Light {
 /** Ambient darkness laid over the whole view, and the colour of the player's own lantern, if any. */
 const AMBIENT: Record<LightTheme, { dark: string; lantern?: { r: number; rgb: [number, number, number] } }> = {
   cave: { dark: "rgba(6,4,20,0.66)", lantern: { r: 105, rgb: [255, 190, 120] } },
-  forest: { dark: "rgba(4,22,18,0.38)", lantern: { r: 90, rgb: [255, 230, 170] } },
-  shrine: { dark: "rgba(8,22,34,0.3)" },
+  forest: { dark: "rgba(4,22,18,0.16)" },
+  shrine: { dark: "rgba(8,22,34,0.12)" },
   town: { dark: "rgba(34,22,58,0.26)" },
   industrial: { dark: "rgba(10,14,26,0.34)", lantern: { r: 80, rgb: [220, 230, 255] } },
   sanctuary: { dark: "rgba(24,10,4,0.2)" },
@@ -58,7 +58,8 @@ export function mapLights(m: MapDef, theme: LightTheme): Light[] {
       const bx = ((x + x1 + 1) / 2) * T, by = (y1 + 1) * T - 8;
       if (t.look === "sanctuary") out.push({ x: bx, y: by, r: 120, rgb: [255, 170, 90], glow: 0.35, kind: "fire", seed: s });
       else out.push({ x: bx, y: by - 4, r: 95, rgb: [255, 200, 120], glow: 0.22, kind: "steady", seed: s });
-    } else if (t.look === "brazier") out.push({ x: cx, y: cy - 6, r: 110, rgb: [255, 150, 70], glow: 0.4, kind: "fire", seed: s });
+    } else if (t.look === "lamp") out.push({ x: cx + 7, y: cy - 22, r: 70, rgb: [150, 240, 225], glow: 0.3, kind: "steady", seed: s });
+    else if (t.look === "brazier") out.push({ x: cx, y: cy - 6, r: 110, rgb: [255, 150, 70], glow: 0.4, kind: "fire", seed: s });
     else if (t.exit && t.exit !== "door") out.push({ x: cx, y: cy, r: 60, rgb: [230, 240, 255], glow: 0.08, kind: "steady", seed: s });
     else if ((t.look === "water" || t.look === "spring") && (theme === "cave" || theme === "sanctuary" || theme === "forest") && (x + y * 3) % 4 === 0)
       out.push({ x: cx, y: cy, r: 60, rgb: t.look === "spring" ? [110, 230, 210] : [90, 170, 220], glow: 0.1, kind: "pulse", seed: s });
