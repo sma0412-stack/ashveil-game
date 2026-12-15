@@ -1475,17 +1475,39 @@ bool Battle::statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, 
   return true;
 }
 
-void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType) {
+void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType, bool bounced) {
   static const char* const NEEDS[] = {"normal", "any", "allAdjacentFoes", "allAdjacent", "ally"};
   bool needsTarget = inList(NEEDS, 5, move.target);
   if (needsTarget && targets.empty()) { msg("But it failed!"); return; }
+  auto reflects = [&](BattleCreature* t) {
+    return !bounced && t != &user && t->side != user.side && !t->fainted() && move.hasFlag("reflectable") && truthy(get(defHooks(&user, *t), "reflectsStatusMoves"));
+  };
+  if (move.target == "foeSide") {
+    for (auto* f : foeSide(user).active) if (f && reflects(f)) {
+      msg("[" + abilityName(*f) + "] " + f->name() + " bounced the " + move.name + " back!");
+      applyStatusMove(*f, move, targets, moveType, true);
+      return;
+    }
+  }
   if (needsTarget) {
     std::vector<BattleCreature*> kept;
     for (auto* t : targets) { if (!invulnerableTo(user, *t, move)) kept.push_back(t); else msg(user.name() + "'s move missed!"); }
     targets = kept;
     kept.clear();
     for (auto* t : targets)
-      if (t == &user || (!bossImmune(*t, move) && !protectedFrom(user, *t, move) && !priorityBlocked(user, *t, move, moveType) && !abilityImmune(*t, move, moveType, &user) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
+      if (t == &user || (!bossImmune(*t, move) && !protectedFrom(user, *t, move) && !priorityBlocked(user, *t, move, moveType)))
+        kept.push_back(t);
+    targets = kept;
+    kept.clear();
+    for (auto* t : targets) {
+      if (!reflects(t)) { kept.push_back(t); continue; }
+      msg("[" + abilityName(*t) + "] " + t->name() + " bounced the " + move.name + " back!");
+      applyStatusMove(*t, move, {&user}, moveType, true);
+    }
+    targets = kept;
+    kept.clear();
+    for (auto* t : targets)
+      if (t == &user || (!abilityImmune(*t, move, moveType, &user) && !flagImmune(*t, move) && !statusMoveTypeImmune(user, *t, move, moveType)))
         kept.push_back(t);
     targets = kept;
     kept.clear();

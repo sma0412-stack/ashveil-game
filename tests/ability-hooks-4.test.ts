@@ -107,3 +107,21 @@ describe("ability hooks, fourth batch", () => {
     expect(b.condOk(me, { movesLast: true })).toBe(true);
   });
 });
+
+describe("Magic Bounce-style reflection", () => {
+  it("bounces reflectable status moves and hazards back, once", async () => {
+    const data = await setup({ mirror: { reflectsStatusMoves: true } });
+    data.moves.set("gaze", { id: "gaze", name: "gaze", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal",
+      critRate: 0, multiHit: null, onHitEffects: [{ type: "stat", stats: { atk: -1 } }], flags: ["reflectable"] } as never);
+    data.moves.set("strew", { id: "strew", name: "strew", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "foeSide",
+      critRate: 0, multiHit: null, onHitEffects: [{ type: "setHazard", hazard: "shards" }], flags: ["reflectable"] } as never);
+    const b = battle(data, [mon(data, "3", 50, { ability: "mirror", moves: ["gaze", "strew"] })], [mon(data, "1", 50, { ability: "mirror" })]);
+    const me = active(b, 0), foe = active(b, 1);
+    b.useMove(me, use(0));
+    expect(me.boosts.atk).toBe(-1);
+    expect(foe.boosts.atk).toBe(0);
+    b.useMove(me, use(1));
+    expect(b.sides[0].hazards.get("shards")).toBe(1);
+    expect(b.sides[1].hazards.get("shards")).toBeUndefined();
+  });
+});

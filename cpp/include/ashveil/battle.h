@@ -321,7 +321,7 @@ class Battle {
   /** Damage of a fixedDamage move, or nullopt when it would fail (no randomness). */
   std::optional<double> fixedDamageFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   bool statusMoveTypeImmune(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType);
-  void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType);
+  void applyStatusMove(BattleCreature& user, const MoveDef& move, std::vector<BattleCreature*> targets, const std::string& moveType, bool bounced = false);
   void applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt);
   /** Why a side condition or terrain blocks this status (empty = not blocked). */
   std::string statusShield(const BattleCreature& t, const std::string& s, const BattleCreature* source) const;

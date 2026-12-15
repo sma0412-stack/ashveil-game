@@ -1698,11 +1698,23 @@ export class Battle {
     return true;
   }
 
-  applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type) {
+  applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type, bounced = false) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
+    const reflects = (t: BattleCreature) => !bounced && t !== user && t.side !== user.side && !t.fainted && move.flags.includes("reflectable") && !!this.defHooks(user, t).reflectsStatusMoves;
+    if (move.target === "foeSide") {
+      const mirror = this.foeSide(user).active.find((f): f is BattleCreature => !!f && reflects(f));
+      if (mirror) { this.msg(`[${this.abilityName(mirror)}] ${mirror.name} bounced the ${move.name} back!`); this.applyStatusMove(mirror, move, targets, moveType, true); return; }
+    }
     if (needsTarget) targets = targets.filter((t) => { if (!this.invulnerableTo(user, t, move)) return true; this.msg(`${user.name}'s move missed!`); return false; });
-    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType) && !this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType)));
+    if (needsTarget) targets = targets.filter((t) => {
+      if (!reflects(t)) return true;
+      this.msg(`[${this.abilityName(t)}] ${t.name} bounced the ${move.name} back!`);
+      this.applyStatusMove(t, move, [user], moveType, true);
+      return false;
+    });
+    if (needsTarget) targets = targets.filter((t) => t === user || (!this.abilityImmune(t, move, moveType, user) && !this.flagImmune(t, move) && !this.statusMoveTypeImmune(user, t, move, moveType)));
     if (needsTarget) targets = targets.filter((t) => { if (!this.subBlocks(user, t, move)) return true; this.msg("But it failed!"); return false; });
     if (needsTarget && targets.length === 0) return;
     const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move)) : targets;

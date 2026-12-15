@@ -352,6 +352,8 @@ export interface AbilityHooks {
   ruin?: Exclude<StatKey, "hp">;
   /** While the holder is on the field, weather has no effect (Cloud Nine, Air Lock). */
   suppressesWeather?: boolean;
+  /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
+  reflectsStatusMoves?: boolean;
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
   trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id };
   /** Foes' priority moves fail against the holder and its ally (Dazzling, Queenly Majesty, Armor Tail). */

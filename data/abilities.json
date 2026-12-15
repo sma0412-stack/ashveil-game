@@ -1281,8 +1281,9 @@
     "id": "magic-bounce",
     "name": "Magic Bounce",
     "description": "Reflects most non-damaging moves back at their user.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "reflectsStatusMoves": true
+    }
   },
   {
     "id": "magic-guard",

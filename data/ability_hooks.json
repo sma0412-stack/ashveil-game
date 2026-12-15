@@ -230,5 +230,6 @@
   "seed-sower": { "onDamagingHit": { "setTerrain": "grassy-terrain" } },
   "toxic-debris": { "onDamagingHit": { "category": "physical", "setHazardOnAttacker": "toxic-spikes" } },
   "tangled-feet": { "evasion": [{ "volatiles": ["confusion"], "multiplier": 0.5 }] },
-  "analytic": { "basePower": [{ "movesLast": true, "multiplier": 1.3 }] }
+  "analytic": { "basePower": [{ "movesLast": true, "multiplier": 1.3 }] },
+  "magic-bounce": { "reflectsStatusMoves": true }
 }
