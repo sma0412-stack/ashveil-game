@@ -218,6 +218,8 @@ class Battle {
   std::set<Id> comboMoves;
   /** Progress of multi-use field transitions, cleared when the field changes. */
   std::map<Id, double> fieldCounters;
+  /** How many end-of-turns in a row the current weather has been active. */
+  std::optional<std::pair<Id, int>> weatherAge;
   OrderedMap<int> pseudo;
   int turn = 0;
   std::vector<std::string> log;

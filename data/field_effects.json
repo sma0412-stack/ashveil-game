@@ -2672,6 +2672,954 @@
         "Arenite Wall, Sand Tomb's 1/6, the Telluric Seed. The sun damage happens even on the turn the sun ends.",
         "Dry Skin's rain healing is off here."
       ]
+    },
+    {
+      "id": "cave-field",
+      "name": "Cave",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The cave echoes dully...",
+      "naturalType": "Rock",
+      "naturePower": "rock-tomb",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5,
+          "message": "The cavern strengthened the attack!"
+        },
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 1.5,
+          "message": "ECHO-Echo-echo!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "noContact": true,
+          "multiplier": 0.5,
+          "message": "The cave choked out the air!"
+        },
+        {
+          "moveIds": [
+            "rock-tomb"
+          ],
+          "multiplier": 1.5,
+          "message": "...Piled on!"
+        },
+        {
+          "moveIds": [
+            "hyper-drill",
+            "drill-run"
+          ],
+          "multiplier": 1.5,
+          "message": "Tunneled through!"
+        },
+        {
+          "moveIds": [
+            "drum-beating"
+          ],
+          "multiplier": 1.5,
+          "message": "ECHO-Echo-echo!"
+        }
+      ],
+      "movePatches": [
+        {
+          "types": [
+            "Ground"
+          ],
+          "patch": {
+            "hitsAirborne": true
+          }
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "sky-drop"
+          ],
+          "message": "The cave's low ceiling makes flying high impossible..."
+        }
+      ],
+      "hazardMultipliers": {
+        "stealth-rock": 2
+      },
+      "abilityOverrides": {
+        "punk-rock": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "fly": {
+          "charge": null
+        },
+        "bounce": {
+          "charge": null
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "bulldoze",
+            "continental-crush",
+            "earthquake",
+            "fissure",
+            "magnitude",
+            "tectonic-rage"
+          ],
+          "counter": "collapse",
+          "needs": 2,
+          "countMessage": "Bits of rock fell from the crumbling ceiling!",
+          "message": "The quake collapsed the ceiling!",
+          "rule": {
+            "damagePercent": 1,
+            "message": "{name} was buried under the rubble!",
+            "creature": {
+              "exemptVolatiles": [
+                "protect",
+                "spiky-shield",
+                "baneful-bunker",
+                "burning-bulwark",
+                "kings-shield",
+                "obstruct",
+                "silk-trap"
+              ],
+              "exemptAbilities": [
+                "bulletproof",
+                "earth-eater",
+                "rock-head"
+              ]
+            },
+            "abilityMultipliers": {
+              "prism-armor": 0.33,
+              "solid-rock": 0.33,
+              "battle-armor": 0.5,
+              "shell-armor": 0.5
+            }
+          }
+        },
+        {
+          "moveIds": [
+            "diamond-storm",
+            "power-gem"
+          ],
+          "keepTurns": true,
+          "to": "crystal-cavern-field",
+          "message": "The cave was littered with crystals!"
+        },
+        {
+          "moveIds": [
+            "acid-downpour",
+            "sludge-wave"
+          ],
+          "keepTurns": true,
+          "to": "corrupted-cave",
+          "message": "The cave was corrupted!"
+        },
+        {
+          "moveIds": [
+            "gravity"
+          ],
+          "keepTurns": true,
+          "counter": "deep",
+          "needs": 2,
+          "countMessage": "Intense gravity is pulling from deep below...",
+          "to": "deep-earth-field",
+          "message": "The battle was pulled deeper into the earth!"
+        },
+        {
+          "moveIds": [
+            "dragon-pulse"
+          ],
+          "keepTurns": true,
+          "counter": "draconic",
+          "needs": 2,
+          "countMessage": "Draconic energy seeps in...",
+          "to": "dragons-den-field",
+          "message": "The draconic energy mutated the field!"
+        },
+        {
+          "moveIds": [
+            "devastating-drake",
+            "draco-meteor"
+          ],
+          "keepTurns": true,
+          "counter": "draconic",
+          "add": 2,
+          "needs": 2,
+          "to": "dragons-den-field",
+          "message": "The draconic energy mutated the field!"
+        },
+        {
+          "moveIds": [
+            "blizzard",
+            "subzero-slammer"
+          ],
+          "keepTurns": true,
+          "to": "icy-field",
+          "message": "The cavern froze over!"
+        },
+        {
+          "moveIds": [
+            "eruption",
+            "fever-pitch",
+            "fusion-flare",
+            "heat-wave",
+            "lava-plume",
+            "magma-drift",
+            "overheat"
+          ],
+          "keepTurns": true,
+          "counter": "heat",
+          "needs": 2,
+          "countMessage": "The cave is heating up...",
+          "to": "volcanic-field",
+          "message": "The flame ignited the cave!"
+        }
+      ],
+      "notes": [
+        "Not done: Endure, Stalwart and Sturdy surviving the collapse at 1 HP, creatures in the air or underground being",
+        "safe from it, Mimicry, the Telluric Seed. Fly and Bounce skip their charge turn here."
+      ]
+    },
+    {
+      "id": "icy-field",
+      "name": "Icy Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is covered in ice.",
+      "naturalType": "Ice",
+      "naturePower": "ice-beam",
+      "secretPower": {
+        "type": "status",
+        "status": "frz",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 1.5,
+          "message": "The cold strengthened the attack!"
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 0.5,
+          "message": "The cold softened the attack..."
+        },
+        {
+          "moveIds": [
+            "bitter-malice",
+            "chilling-water"
+          ],
+          "multiplier": 1.5,
+          "message": "The cold strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "hydro-steam",
+            "scald",
+            "steam-eruption"
+          ],
+          "multiplier": 0.5,
+          "message": "The cold softened the attack..."
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "type": "Ice"
+        }
+      ],
+      "weatherTurns": {
+        "snow": 8,
+        "hail": 8
+      },
+      "statMods": [
+        {
+          "weather": [
+            "hail",
+            "snow"
+          ],
+          "types": [
+            "Ice"
+          ],
+          "stats": {
+            "def": 1.5
+          }
+        }
+      ],
+      "movePatches": [
+        {
+          "flags": [
+            "contact"
+          ],
+          "priority": "positive",
+          "exceptMoveIds": [
+            "defense-curl",
+            "feint",
+            "ice-ball",
+            "ice-spinner",
+            "lunge",
+            "rollout",
+            "spin-out",
+            "steamroller"
+          ],
+          "addEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        {
+          "moveIds": [
+            "defense-curl",
+            "feint",
+            "ice-ball",
+            "ice-spinner",
+            "lunge",
+            "rollout",
+            "spin-out",
+            "steamroller"
+          ],
+          "addEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        }
+      ],
+      "abilityOverrides": {
+        "slush-rush": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "snow-cloak": {
+          "evasion": [
+            {
+              "multiplier": 0.8
+            }
+          ]
+        },
+        "ice-body": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "refrigerate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Ice",
+            "powerMultiplier": 1.5
+          }
+        },
+        "liquid-voice": {
+          "onModifyMoveType": {
+            "flags": [
+              "sound"
+            ],
+            "toType": "Ice"
+          }
+        }
+      },
+      "moveOverrides": {
+        "bitter-malice": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              },
+              "chance": 100
+            },
+            {
+              "type": "status",
+              "status": "frz",
+              "chance": 10
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "burning-jealousy",
+            "eruption",
+            "fire-pledge",
+            "flame-burst",
+            "heat-wave",
+            "incinerate",
+            "lava-plume",
+            "magma-drift",
+            "mind-blown",
+            "raging-fury",
+            "searing-shot",
+            "inferno-overdrive"
+          ],
+          "keepTurns": true,
+          "to": "cave-field",
+          "message": "The ice melted away!"
+        },
+        {
+          "moveIds": [
+            "hydro-steam",
+            "matcha-gotcha",
+            "scald"
+          ],
+          "keepTurns": true,
+          "counter": "melt",
+          "needs": 2,
+          "countMessage": "Parts of the ice melted!",
+          "to": "water-surface-field",
+          "message": "The hot water melted the ice!"
+        },
+        {
+          "moveIds": [
+            "steam-eruption"
+          ],
+          "keepTurns": true,
+          "counter": "melt",
+          "add": 2,
+          "needs": 2,
+          "to": "water-surface-field",
+          "message": "The hot water melted the ice!"
+        }
+      ],
+      "notes": [
+        "Not done: burn damage halved, Ice Scales, Aurora Veil without hail, Matcha Gotcha's 65% drain, quakes laying Spikes",
+        "on both sides, melting back to the Water Surface or Murkwater Surface underneath instead of the fields named here,",
+        "breaking through to a water layer underneath, the Elemental Seed. Speed boosts show the stat message, not the wiki's."
+      ]
+    },
+    {
+      "id": "rocky-field",
+      "name": "Rocky Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is littered with rocks.",
+      "naturalType": "Rock",
+      "naturePower": "rock-smash",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5,
+          "message": "The field strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "rock-smash"
+          ],
+          "multiplier": 2,
+          "message": "SMASH'D!"
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "magnitude",
+            "rock-climb",
+            "strength"
+          ],
+          "multiplier": 1.5,
+          "message": "The rocks strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "accelerock"
+          ],
+          "multiplier": 1.5,
+          "message": "The rocks strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "magnitude",
+            "rock-climb",
+            "strength"
+          ],
+          "type": "Rock"
+        }
+      ],
+      "statusImmunities": [
+        {
+          "boosted": "def",
+          "blocks": [
+            "flinch"
+          ],
+          "message": "{name} won't flinch because of its bolstered Defenses!"
+        }
+      ],
+      "movePatches": [
+        {
+          "flags": [
+            "contact"
+          ],
+          "category": "physical",
+          "patch": {
+            "crashOnMiss": 0.125
+          }
+        }
+      ],
+      "hazardMultipliers": {
+        "stealth-rock": 2
+      },
+      "abilityOverrides": {
+        "rocky-payload": {
+          "basePower": [
+            {
+              "types": [
+                "Rock"
+              ],
+              "multiplier": 2
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "rock-polish": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 3
+              }
+            }
+          ]
+        }
+      },
+      "notes": [
+        "Not done: raised Defense or a Substitute giving Bulletproof's effect, flinching costing 1/4 of max HP, Rock Head",
+        "and Gorilla Tactics changing the miss damage (a missed contact move uses the engine's crash message),",
+        "Coal Furnace, Long Reach's accuracy drop, Arenite Wall, the Telluric Seed."
+      ]
+    },
+    {
+      "id": "mountain-field",
+      "name": "Mountain",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "High up!",
+      "naturalType": "Rock",
+      "naturePower": "rock-slide",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5,
+          "message": "The mountain strengthened the attack!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "multiplier": 1.5,
+          "message": "The open air strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "avalanche",
+            "eruption",
+            "thunder"
+          ],
+          "multiplier": 1.5,
+          "message": "The mountain strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "circle-throw",
+            "storm-throw",
+            "vital-throw"
+          ],
+          "multiplier": 1.5,
+          "message": "{target} was thrown down partway the mountain!"
+        },
+        {
+          "moveIds": [
+            "hyper-voice"
+          ],
+          "multiplier": 1.5,
+          "message": "Yodelayheehoo~"
+        },
+        {
+          "moveIds": [
+            "fairy-wind",
+            "icy-wind",
+            "mountain-gale",
+            "ominous-wind",
+            "razor-wind",
+            "silver-wind",
+            "twister"
+          ],
+          "multiplier": 1.5,
+          "message": "The wind strengthened the attack!"
+        }
+      ],
+      "weatherTurns": {
+        "sun": 8
+      },
+      "abilityOverrides": {
+        "aerilate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Flying",
+            "powerMultiplier": 1.5
+          }
+        },
+        "long-reach": {
+          "noContact": true,
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "thunder": {
+          "accuracy": null
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "bounce",
+            "fly"
+          ],
+          "keepTurns": true,
+          "to": "sky-field",
+          "message": "The battle was taken to the skies!"
+        },
+        {
+          "moveIds": [
+            "blizzard",
+            "glaciate",
+            "mountain-gale",
+            "subzero-slammer"
+          ],
+          "keepTurns": true,
+          "to": "snowy-mountain-field",
+          "message": "The mountain was covered in snow!"
+        },
+        {
+          "moveIds": [
+            "eruption",
+            "inferno-overdrive",
+            "lava-plume",
+            "magma-drift"
+          ],
+          "keepTurns": true,
+          "to": "volcanic-top-field",
+          "message": "The mountain erupted!"
+        }
+      ],
+      "weatherTransitions": [
+        {
+          "weather": [
+            "hail",
+            "snow"
+          ],
+          "afterTurns": 3,
+          "to": "snowy-mountain-field",
+          "keepTurns": true,
+          "message": "The mountain was covered in snow!"
+        }
+      ],
+      "notes": [
+        "Not done: everything tied to Strong Winds (not a weather here), Tailwind lasting 6 turns and making Strong Winds,",
+        "Mimicry, the Telluric Seed. Snow counts as the wiki's hail."
+      ]
+    },
+    {
+      "id": "snowy-mountain-field",
+      "name": "Snowy Mountain",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The snow glows white on the mountain...",
+      "naturalType": "Ice",
+      "naturePower": "avalanche",
+      "secretPower": {
+        "type": "status",
+        "status": "frz",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5,
+          "message": "The snowy mountain strengthened the attack!"
+        },
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 1.5,
+          "message": "The snowy mountain strengthened the attack!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "multiplier": 1.5,
+          "message": "The open air strengthened the attack!"
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 0.5,
+          "message": "The cold softened the attack!"
+        },
+        {
+          "moveIds": [
+            "icy-wind"
+          ],
+          "multiplier": 2,
+          "message": "The frigid wind strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "avalanche",
+            "bitter-malice",
+            "glaciate",
+            "powder-snow"
+          ],
+          "multiplier": 1.5,
+          "message": "The snow strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "circle-throw",
+            "storm-throw",
+            "vital-throw"
+          ],
+          "multiplier": 1.5,
+          "message": "{target} was thrown down partway the mountain!"
+        },
+        {
+          "moveIds": [
+            "fairy-wind",
+            "mountain-gale",
+            "ominous-wind",
+            "razor-wind",
+            "silver-wind",
+            "twister"
+          ],
+          "multiplier": 1.5,
+          "message": "The wind strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "hyper-voice"
+          ],
+          "multiplier": 1.5,
+          "message": "Yodelayheehoo~"
+        },
+        {
+          "moveIds": [
+            "scald",
+            "steam-eruption"
+          ],
+          "multiplier": 0.5,
+          "message": "The cold softened the attack..."
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "type": "Ice"
+        }
+      ],
+      "weatherTurns": {
+        "sun": 8,
+        "hail": 8,
+        "snow": 8
+      },
+      "abilityOverrides": {
+        "aerilate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Flying",
+            "powerMultiplier": 1.5
+          }
+        },
+        "refrigerate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Ice",
+            "powerMultiplier": 1.5
+          }
+        },
+        "long-reach": {
+          "noContact": true,
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "slush-rush": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "snow-cloak": {
+          "evasion": [
+            {
+              "multiplier": 0.8
+            }
+          ]
+        },
+        "ice-body": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "thunder": {
+          "accuracy": null
+        },
+        "bitter-malice": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              },
+              "chance": 100
+            },
+            {
+              "type": "status",
+              "status": "frz",
+              "chance": 10
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "fire-pledge",
+            "flame-burst",
+            "heat-wave",
+            "incinerate",
+            "inferno-overdrive",
+            "lava-plume",
+            "mind-blown",
+            "raging-fury",
+            "searing-shot"
+          ],
+          "keepTurns": true,
+          "to": "mountain-field",
+          "message": "The snow melted away!"
+        },
+        {
+          "moveIds": [
+            "bounce",
+            "fly"
+          ],
+          "keepTurns": true,
+          "to": "sky-field",
+          "message": "The battle was taken to the skies!"
+        },
+        {
+          "moveIds": [
+            "eruption",
+            "magma-drift"
+          ],
+          "keepTurns": true,
+          "to": "volcanic-top-field",
+          "message": "The mountain erupted!"
+        }
+      ],
+      "weatherTransitions": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "afterTurns": 3,
+          "to": "mountain-field",
+          "keepTurns": true,
+          "message": "The snow melted away!"
+        }
+      ],
+      "notes": [
+        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales,",
+        "Aurora Veil without hail, Mimicry, the Telluric Seed."
+      ]
     }
   ],
   "fieldCombos": [

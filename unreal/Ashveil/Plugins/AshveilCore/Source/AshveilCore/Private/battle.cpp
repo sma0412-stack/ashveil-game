@@ -1368,12 +1368,14 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
 }
 
 void Battle::weatherTransition() {
-  if (!activeWeather()) return;
+  if (!activeWeather()) { weatherAge.reset(); return; }
   const Id w = activeWeather()->id;
+  weatherAge = std::make_pair(w, weatherAge && weatherAge->first == w ? weatherAge->second + 1 : 1);
+  const int age = weatherAge->second;
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* wts = get(p.mods, "weatherTransitions"))
       for (auto& tr : *wts)
-        if (jsonHas(get(tr, "weather"), w)) { json copy = tr; runTransition(copy, p.isOverlay, p.field, nullptr); return; }
+        if (jsonHas(get(tr, "weather"), w) && age >= num(get(tr, "afterTurns"), 0)) { json copy = tr; runTransition(copy, p.isOverlay, p.field, nullptr); return; }
 }
 
 void Battle::applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order) {

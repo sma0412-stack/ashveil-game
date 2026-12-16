@@ -441,3 +441,15 @@ describe("move patches, counted events, hazards and weather filters", () => {
     expect(b.stat(me, "def")).toBe(Math.floor(def * 1.5));
   });
 });
+
+describe("weather that lasts", () => {
+  it("a weather transition can wait until the weather has been active for some turns", async () => {
+    const { b } = await pair("2", "3", "still-test");
+    b.weather = { id: "downpour", turns: 5 };
+    b.endOfTurn();
+    expect(b.terrain?.id).toBe("still-test");
+    b.endOfTurn();
+    expect(b.terrain?.id).toBe("mire-test");
+    expect(b.log).toContain("The rain softened the stillness into a mire.");
+  });
+});

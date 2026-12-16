@@ -744,8 +744,9 @@ export interface FieldModifiers {
   /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
   /** keepTurns: the new field gets the turns the old one had left ("inherits its timer"). */
   transitions?: (FieldFilter & FieldChange & FieldCounter)[];
-  /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire). */
-  weatherTransitions?: (FieldChange & { weather: Id[] })[];
+  /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
+   * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
+  weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];
 }
 /**
  * A change of field. `to: null` ends the field (or the overlay) and the one underneath returns.

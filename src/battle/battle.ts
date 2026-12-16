@@ -250,6 +250,8 @@ export class Battle {
   comboMoves = new Set<Id>();
   /** Progress of multi-use field transitions (FieldCounter), cleared when the field changes. */
   fieldCounters = new Map<Id, number>();
+  /** How many end-of-turns in a row the current weather has been active (weatherTransitions afterTurns). */
+  weatherAge: { id: Id; turns: number } | null = null;
   private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
@@ -1382,9 +1384,11 @@ export class Battle {
   /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */
   weatherTransition() {
     const w = this.activeWeather?.id;
-    if (!w) return;
+    if (!w) { this.weatherAge = null; return; }
+    this.weatherAge = this.weatherAge?.id === w ? { id: w, turns: this.weatherAge.turns + 1 } : { id: w, turns: 1 };
+    const age = this.weatherAge.turns;
     for (const p of this.fieldParts()) {
-      const tr = p.mods.weatherTransitions?.find((x) => x.weather.includes(w));
+      const tr = p.mods.weatherTransitions?.find((x) => x.weather.includes(w) && age >= (x.afterTurns ?? 0));
       if (tr) { this.runTransition(tr, p); return; }
     }
   }

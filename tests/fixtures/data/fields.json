@@ -408,7 +408,17 @@
       },
       "hazardMultipliers": {
         "shards": 2
-      }
+      },
+      "weatherTransitions": [
+        {
+          "weather": [
+            "downpour"
+          ],
+          "afterTurns": 2,
+          "to": "mire-test",
+          "message": "The rain softened the stillness into a mire."
+        }
+      ]
     }
   ],
   "hazards": [
