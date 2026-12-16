@@ -117,6 +117,11 @@ const TEST_ITEMS = [
   { id: "t-knot", name: "Knot", category: "held", held: { sharesVolatiles: ["t-bind"] } },
   { id: "t-shield", name: "Shield", category: "held", held: { abilityShield: true } },
   { id: "t-mirror", name: "Mirror", category: "held", held: { copiesFoeBoosts: true } },
+  { id: "t-eject", name: "Eject", category: "held", held: { ejectOnHit: true } },
+  { id: "t-pack", name: "Pack", category: "held", held: { ejectOnStatDrop: true } },
+  { id: "t-card", name: "Card", category: "held", held: { dragsAttacker: true } },
+  { id: "t-booster", name: "Booster", category: "held", held: { boostsHighestStat: true } },
+  { id: "t-micle", name: "Micle", category: "held", held: { berry: true, pinchVolatile: { belowPercent: 0.25, volatile: "t-aim" } } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
@@ -136,6 +141,7 @@ testMove({ id: "t-punch", flags: ["contact", "punch"] });
 testMove({ id: "t-wild", accuracy: 1 });
 testMove({ id: "t-shock", onHitEffects: [{ type: "status", status: "par", chance: 100 }] });
 data.volatiles.set("t-bind", { id: "t-bind", name: "Bind", duration: [4, 5], trapsHolder: true, residual: { damagePercent: 0.125 } } as never);
+data.volatiles.set("t-aim", { id: "t-aim", name: "Aim", nextAccuracyMultiplier: 1.2 } as never);
 data.volatiles.set("t-focus", { id: "t-focus", name: "Focus", critStage: 2 } as never);
 
 describe("held items", () => {
@@ -451,7 +457,7 @@ describe("held items", () => {
   });
 
   it("umbrella and ring target", () => {
-    const b = battle(data, [mon(data, "2", 50)], [mon(data, "1", 50, { item: "t-umbrella" })], { weather: "downpour" });
+    const b = battle(data, [mon(data, "2", 50)], [mon(data, "1", 50, { item: "t-umbrella" })]);
     const me = active(b, 0), t = active(b, 1), ctx = { moveType: "Water", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
     b.weather = { id: "downpour", turns: 5 };
     const shaded = b.computeDamage(me, t, data.getMove("2"), ctx).damage;
@@ -480,5 +486,55 @@ describe("held items", () => {
     expect(t.item).toBeNull();
     b.boost(me, { spe: 1 });
     expect(t.boosts.spe).toBe(0);
+  });
+
+  it("eject item: the holder switches out after a damaging hit", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["7"] })], [mon(data, "3", 80, { item: "t-eject", ability: "steady" }), mon(data, "4", 50)]);
+    const holder = active(b, 1);
+    b.useMove(active(b, 0), { kind: "move", slot: 0, moveIndex: 0 });
+    expect(active(b, 1)).not.toBe(holder);
+    expect(holder.item).toBeNull();
+  });
+
+  it("eject pack: the holder switches out after a stat drop; no bench, no switch", () => {
+    const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-pack" }), mon(data, "4", 50)]);
+    const holder = active(b, 1);
+    b.boost(holder, { def: -1 }, active(b, 0));
+    b.runEjects();
+    expect(active(b, 1)).not.toBe(holder);
+    const b2 = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-pack" })]);
+    b2.boost(active(b2, 1), { def: -1 }, active(b2, 0));
+    b2.runEjects();
+    expect(active(b2, 1).item).toBe("t-pack");
+  });
+
+  it("red card: the attacker is dragged out", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["7"] }), mon(data, "2", 50)], [mon(data, "3", 80, { item: "t-card", ability: "steady" })]);
+    const attacker = active(b, 0);
+    b.useMove(attacker, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(active(b, 0)).not.toBe(attacker);
+    expect(active(b, 1).item).toBeNull();
+  });
+
+  it("booster item: powers a boost-highest ability without its weather", () => {
+    data.abilities.set("t-sunboost", { id: "t-sunboost", name: "Sunboost", hooks: { boostHighestStat: { weather: ["downpour"], multiplier: 1.3, speMultiplier: 1.5 } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-sunboost", item: "t-booster" })], [mon(data, "3", 50)]);
+    const me = active(b, 0);
+    expect(me.boosterActive).toBe(true);
+    expect(me.item).toBeNull();
+    const k = b.highestStat(me);
+    expect(b.stat(me, k)).toBeGreaterThan(me.stats[k]);
+    me.resetOnSwitchOut();
+    expect(me.boosterActive).toBe(false);
+  });
+
+  it("micle-style volatile: the next accuracy check is raised once", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-micle" })], [mon(data, "3", 50)], {}, new ScriptedRng([0.9, 0.9]));
+    const me = active(b, 0);
+    b.applyDamage(me, me.maxHp - 2);
+    expect(me.volatiles.has("t-aim")).toBe(true);
+    expect(b.accuracyCheck(me, active(b, 1), 80)).toBe(true); // 90 < 96
+    expect(me.volatiles.has("t-aim")).toBe(false);
+    expect(b.accuracyCheck(me, active(b, 1), 80)).toBe(false);
   });
 });

@@ -3097,5 +3097,54 @@
       ],
       "critStage": 2
     }
+  },
+  {
+    "id": "eject-button",
+    "name": "Eject Button",
+    "category": "held",
+    "description": "Held: When the holder takes damage from a move, it switches out for a party Pokémon of the Trainer’s choice.",
+    "held": {
+      "ejectOnHit": true
+    }
+  },
+  {
+    "id": "eject-pack",
+    "name": "Eject Pack",
+    "category": "held",
+    "description": "Held: Consumed when the holder's stats are lowered to switch it out.",
+    "held": {
+      "ejectOnStatDrop": true
+    }
+  },
+  {
+    "id": "red-card",
+    "name": "Red Card",
+    "category": "held",
+    "description": "Held: When the holder takes damage from a move, the opponent switches out for another random party Pokémon. Consumed after use.",
+    "held": {
+      "dragsAttacker": true
+    }
+  },
+  {
+    "id": "booster-energy",
+    "name": "Booster Energy",
+    "category": "held",
+    "description": "Held: Consumed to activate Protosynthesis or Quark Drive without sun or Electric Terrain.",
+    "held": {
+      "boostsHighestStat": true
+    }
+  },
+  {
+    "id": "micle-berry",
+    "name": "Micle Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to boost accuracy of next move by 20%. (Gen IV: Perfect accuracy)",
+    "held": {
+      "berry": true,
+      "pinchVolatile": {
+        "belowPercent": 0.25,
+        "volatile": "micle-aim"
+      }
+    }
   }
 ]

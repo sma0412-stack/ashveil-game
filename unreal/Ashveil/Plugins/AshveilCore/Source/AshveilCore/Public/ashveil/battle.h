@@ -96,6 +96,8 @@ class BattleCreature {
   int consecutiveUses = 0;
   bool proteanUsed = false;
   bool decoyUsed = false;
+  /** Booster Energy is powering its boostHighestStat ability until it leaves. */
+  bool boosterActive = false;
   std::optional<Id> lastBerry;  // the last berry it ate (Harvest)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
@@ -297,6 +299,12 @@ class Battle {
   bool makesContact(const BattleCreature& user, const MoveDef& move) const;
   /** Items that fire as soon as a field or pseudo-weather is up (terrain seeds, Room Service). */
   void activationItems();
+  /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
+  struct PendingEject { BattleCreature* holder; BattleCreature* drag; BattleCreature* by; };
+  std::vector<PendingEject> pendingEjects;
+  void queueEject(const PendingEject& e);
+  /** Carries out the waiting item switches, in the order they were triggered. */
+  void runEjects();
   /** Blunder Policy style: the holder's move missed on accuracy. */
   void missItem(BattleCreature& user);
   /** Throat Spray style: the holder used a move with the item's flag that hit. */

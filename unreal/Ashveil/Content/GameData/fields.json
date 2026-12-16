@@ -1688,7 +1688,8 @@
           },
           "creature": {
             "exemptItems": [
-              "heavy-duty-boots"
+              "heavy-duty-boots",
+              "clear-amulet"
             ],
             "exemptAbilities": [
               "clear-body",
@@ -1709,7 +1710,8 @@
           },
           "creature": {
             "exemptItems": [
-              "heavy-duty-boots"
+              "heavy-duty-boots",
+              "clear-amulet"
             ],
             "exemptAbilities": [
               "clear-body",
@@ -2849,6 +2851,9 @@
           "damagePercent": 0.125,
           "message": "{name} was hurt by the sunlight!",
           "creature": {
+            "exemptItems": [
+              "utility-umbrella"
+            ],
             "exemptAbilities": [
               "chlorophyll",
               "solar-power"
@@ -13333,6 +13338,13 @@
       "endsInvulnerable": [
         "air"
       ]
+    },
+    {
+      "id": "micle-aim",
+      "name": "Micle Berry",
+      "startMessage": "{name} boosted the accuracy of its next move!",
+      "endMessage": "",
+      "nextAccuracyMultiplier": 1.2
     }
   ],
   "fieldCombos": [

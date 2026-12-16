@@ -100,6 +100,8 @@ export class BattleCreature {
   cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
+  /** Booster Energy is powering its boostHighestStat ability until it leaves. */
+  boosterActive = false;
   /** Turns that have ended since it came in (Slow Start). */
   activeTurns = 0;
   truantLoaf = false;
@@ -165,6 +167,7 @@ export class BattleCreature {
     this.activeTurns = 0;
     this.cudChew = null;
     this.truantLoaf = false;
+    this.boosterActive = false;
     this.lastHit = null;
     this.typeOverride = null;
     this.contactStacks = 0;
@@ -326,6 +329,7 @@ export class Battle {
     const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     for (const c of entrants) { c.isActive = true; this.msg(`${c.name} entered the battle.`); }
     for (const c of entrants) this.onEntry(c);
+    this.runEjects();
   }
 
   allActive(): BattleCreature[] {
@@ -356,7 +360,7 @@ export class Battle {
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
     const bh = c.hooks.boostHighestStat;
-    if (bh && this.condOk(c, bh) && this.highestStat(c) === key) v *= key === "spe" ? bh.speMultiplier : bh.multiplier;
+    if (bh && (c.boosterActive || this.condOk(c, bh)) && this.highestStat(c) === key) v *= key === "spe" ? bh.speMultiplier : bh.multiplier;
     if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key)) v *= 0.75;
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
@@ -861,6 +865,9 @@ export class Battle {
       this.msg(`${user.name} was hurt by ${target.name}'s ${tName}!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * rt.percent)), { indirect: true });
     }
+    if ((th?.ejectOnHit || (th?.dragsAttacker && user.side !== target.side)) && !target.fainted && !user.fainted) {
+      this.queueEject(th.ejectOnHit ? { holder: target, by: user } : { holder: target, drag: user, by: user });
+    }
     if (th?.contactDamagePercent && this.makesContact(user, move) && !user.fainted) {
       this.msg(`${user.name} was hurt by ${target.name}'s ${tName}!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * th.contactDamagePercent)), { indirect: true });
@@ -1057,11 +1064,51 @@ export class Battle {
   activationItems() {
     const fields = [this.terrain?.id, this.overlay?.id];
     for (const c of this.allActive()) {
+      const bh = c.hooks.boostHighestStat;
+      if (bh && !c.boosterActive && this.heldOf(c)?.boostsHighestStat && !this.condOk(c, bh)) {
+        this.msg(`${c.name} used its ${this.data.getItem(c.item!).name} to activate its ${this.abilityName(c)}!`);
+        this.consumeItem(c);
+        c.boosterActive = true;
+      }
       const w = this.heldOf(c)?.whenActive;
       if (!w || !(w.fields?.some((f) => fields.includes(f)) || w.pseudo?.some((p) => this.pseudo.has(p)))) continue;
       this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} activated!`);
       this.consumeItem(c);
       this.boost(c, w.stats);
+    }
+  }
+  /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
+  pendingEjects: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature }[] = [];
+  queueEject(e: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature }) {
+    if (!this.pendingEjects.some((p) => p.holder === e.holder)) this.pendingEjects.push(e);
+  }
+  /** Carries out the waiting item switches, in the order they were triggered. */
+  runEjects() {
+    while (this.pendingEjects.length) {
+      const { holder: h, drag } = this.pendingEjects.shift()!;
+      if (this.ended || h.fainted || !h.isActive || !h.item) continue;
+      const held = this.heldOf(h), name = this.data.getItem(h.item).name;
+      if (drag) {
+        if (!held?.dragsAttacker || drag.fainted || !drag.isActive) continue;
+        const side = this.sides[drag.side];
+        const bench = this.benchFor(drag.side);
+        if (!bench.length && !this.opts.wild) continue;
+        this.msg(`${h.name} held up its ${name} against ${drag.name}!`);
+        this.consumeItem(h);
+        if (drag.boss || drag.hooks.anchored || this.hasVolatileWith(drag, (d) => !!d.anchored)) continue;
+        if (this.opts.wild) { this.msg(`${drag.name} was blown away!`); this.fled = true; this.ended = true; return; }
+        const to = bench[randInt(this.rng, 0, bench.length - 1)];
+        this.msg(`${drag.name} was dragged out!`);
+        this.doSwitch(side, side.active.indexOf(drag), to);
+      } else {
+        if (!held?.ejectOnHit && !held?.ejectOnStatDrop) continue;
+        const bench = this.benchFor(h.side);
+        if (!bench.length) continue;
+        this.msg(`${h.name} is switched out with the ${name}!`);
+        this.consumeItem(h);
+        const side = this.sides[h.side];
+        this.doSwitch(side, side.active.indexOf(h), bench[0]);
+      }
     }
   }
   /** Blunder Policy style: the holder's move missed on accuracy. */
@@ -1154,6 +1201,7 @@ export class Battle {
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
+      if (c.boosts[k] < before && !c.fainted && this.heldOf(c)?.ejectOnStatDrop) this.queueEject({ holder: c });
     }
     if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
     if (!c.fainted && this.heldOf(c)?.restoresLoweredStats && Object.values(c.boosts).some((b) => b < 0)) {
@@ -1928,6 +1976,7 @@ export class Battle {
         case "run": this.tryRun(c); break;
         case "move": c.moveActions++; this.useMove(c, a); break;
       }
+      this.runEjects();
       this.activationItems();
       this.checkEnd();
     }
@@ -2050,6 +2099,7 @@ export class Battle {
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
+    this.runEjects();
   }
 
   /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
@@ -2345,6 +2395,7 @@ export class Battle {
       this.msg(`${user.name} restored a little HP using its ${this.data.getItem(user.item!).name}!`);
     }
     if (anyLanded) this.afterMoveItem(user, move);
+    if (this.pendingEjects.some((p) => p.by === user)) this.selfSwitch = null;
     this.finishSelfSwitch(user, a, move);
   }
 
@@ -2378,6 +2429,10 @@ export class Battle {
     const eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
+    for (const [v] of [...user.volatiles]) {
+      const nm = this.data.volatiles.get(v)?.nextAccuracyMultiplier;
+      if (nm) { acc *= nm; user.volatiles.delete(v); user.volatileSource.delete(v); }
+    }
     const zl = this.heldOf(user)?.accuracyIfMovingLast;
     if (zl && target !== user && target.movedThisTurn) acc *= zl;
     acc *= this.heldOf(target)?.evasionMultiplier ?? 1;

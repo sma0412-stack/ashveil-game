@@ -703,6 +703,14 @@ export interface ItemDef {
     abilityShield?: boolean;
     /** Consumed: copies a foe's stat rises (Mirror Herb). */
     copiesFoeBoosts?: boolean;
+    /** Consumed: after a damaging move hits the holder, it switches out (Eject Button). */
+    ejectOnHit?: boolean;
+    /** Consumed: after the holder's stats are lowered, it switches out (Eject Pack). */
+    ejectOnStatDrop?: boolean;
+    /** Consumed: after a foe's damaging move hits the holder, that foe is dragged out (Red Card). */
+    dragsAttacker?: boolean;
+    /** Consumed: a boostHighestStat ability works without its weather or terrain until the holder leaves (Booster Energy). */
+    boostsHighestStat?: boolean;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };
@@ -1080,6 +1088,8 @@ export interface FieldsFile {
 export interface VolatileDef {
   id: Id;
   name: string;
+  /** Multiplies the holder's next accuracy check, then ends (Micle Berry). */
+  nextAccuracyMultiplier?: number;
   startMessage?: string;
   /** Said when it ends; "" says nothing. Default "{name}'s {volatile} wore off." */
   endMessage?: string;

@@ -100,6 +100,7 @@ void BattleCreature::resetOnSwitchOut() {
   activeTurns = 0;
   cudChew.reset();
   truantLoaf = false;
+  boosterActive = false;
   lastHit.reset();
   typeOverride.reset();
   contactStacks = 0;
@@ -171,6 +172,7 @@ void Battle::start() {
   std::stable_sort(entrants.begin(), entrants.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   for (auto* c : entrants) { c->isActive = true; msg(c->name() + " entered the battle."); }
   for (auto* c : entrants) onEntry(*c);
+  runEjects();
 }
 
 std::vector<BattleCreature*> Battle::allActive() const {
@@ -204,7 +206,7 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
   if (auto sms = get(c.hooks(), "statMultipliers"))
     for (auto& sm : *sms) if (condOk(c, sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
   if (const json* bh = get(c.hooks(), "boostHighestStat"))
-    if (condOk(c, *bh) && highestStat(c) == key) v *= num(get(bh, key == SPE ? "speMultiplier" : "multiplier"), 1);
+    if ((c.boosterActive || condOk(c, *bh)) && highestStat(c) == key) v *= num(get(bh, key == SPE ? "speMultiplier" : "multiplier"), 1);
   {
     const std::string sk = STAT_NAMES[key];
     if (str(get(c.hooks(), "ruin")) != sk)
@@ -551,6 +553,10 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
     msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * pct)), {true, nullptr});
   }
+  if ((truthy(get(th, "ejectOnHit")) || (truthy(get(th, "dragsAttacker")) && user.side != target.side)) && !target.fainted() && !user.fainted()) {
+    if (truthy(get(th, "ejectOnHit"))) queueEject({&target, nullptr, &user});
+    else queueEject({&target, &user, &user});
+  }
   if (truthy(get(th, "contactDamagePercent")) && makesContact(user, move) && !user.fainted()) {
     msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * num(get(th, "contactDamagePercent"), 0))), {true, nullptr});
@@ -851,6 +857,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     }
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
     if (c.boosts[i] > before) gained[k] = num(get(&gained, k), 0) + (c.boosts[i] - before);
+    if (c.boosts[i] < before && !c.fainted() && truthy(get(heldOf(c), "ejectOnStatDrop"))) queueEject({&c, nullptr, nullptr});
   }
   if (droppedByFoe && !c.fainted())
     if (auto sd = get(c.hooks(), "onStatDropped")) boost(c, (*sd)["stats"]);
@@ -1876,6 +1883,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       case Action::Run: tryRun(*q.c); break;
       case Action::Move: q.c->moveActions++; useMove(*q.c, q.a); break;
     }
+    runEjects();
     activationItems();
     checkEnd();
   }
@@ -2020,6 +2028,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
+  runEjects();
 }
 
 bool Battle::dampActive(const BattleCreature& user, const BattleCreature* except) const {
@@ -2329,6 +2338,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     msg(user.name() + " restored a little HP using its " + itemName(user.item) + "!");
   }
   if (anyLanded) afterMoveItem(user, move);
+  for (const auto& p : pendingEjects) if (p.by == &user) selfSwitch.reset();
   finishSelfSwitch(user, a, move);
 }
 
@@ -2362,6 +2372,10 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   const int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
+  for (const auto& [v, n] : user.volatiles.snapshot()) {
+    const double nm = num(get(data.volatiles.find(v), "nextAccuracyMultiplier"), 0);
+    if (nm != 0) { acc *= nm; auto& mu = const_cast<BattleCreature&>(user); mu.volatiles.erase(v); mu.volatileSource.erase(v); }
+  }
   const double zl = num(get(heldOf(user), "accuracyIfMovingLast"), 0);
   if (zl != 0 && &target != &user && target.movedThisTurn) acc *= zl;
   acc *= num(get(heldOf(target), "evasionMultiplier"), 1);
@@ -2468,11 +2482,58 @@ bool Battle::makesContact(const BattleCreature& user, const MoveDef& move) const
   return !truthy(get(h, "noContact")) && !(fp && truthy(get(fp, "noContact")) && move.hasFlag(str(get(fp, "flag"))));
 }
 
+void Battle::queueEject(const PendingEject& e) {
+  for (const auto& p : pendingEjects) if (p.holder == e.holder) return;
+  pendingEjects.push_back(e);
+}
+
+void Battle::runEjects() {
+  while (!pendingEjects.empty()) {
+    PendingEject e = pendingEjects.front();
+    pendingEjects.erase(pendingEjects.begin());
+    BattleCreature* h = e.holder;
+    if (ended || h->fainted() || !h->isActive || !h->item) continue;
+    const json* held = heldOf(*h);
+    const std::string name = itemName(h->item);
+    if (e.drag) {
+      BattleCreature* d = e.drag;
+      if (!truthy(get(held, "dragsAttacker")) || d->fainted() || !d->isActive) continue;
+      Side& sd = sides[d->side];
+      std::vector<int> bench = benchFor(d->side);
+      if (bench.empty() && !opts.wild) continue;
+      msg(h->name() + " held up its " + name + " against " + d->name() + "!");
+      consumeItem(*h);
+      if (d->boss || truthy(get(d->hooks(), "anchored")) || hasVolatileWith(*d, "anchored")) continue;
+      if (opts.wild) { msg(d->name() + " was blown away!"); fled = true; ended = true; return; }
+      int to = bench[randInt(rng, 0, static_cast<int>(bench.size()) - 1)];
+      msg(d->name() + " was dragged out!");
+      int slot = -1;
+      for (int k = 0; k < static_cast<int>(sd.active.size()); ++k) if (sd.active[k] == d) slot = k;
+      doSwitch(sd, slot, to);
+    } else {
+      if (!truthy(get(held, "ejectOnHit")) && !truthy(get(held, "ejectOnStatDrop"))) continue;
+      std::vector<int> bench = benchFor(h->side);
+      if (bench.empty()) continue;
+      msg(h->name() + " is switched out with the " + name + "!");
+      consumeItem(*h);
+      Side& sd = sides[h->side];
+      int slot = -1;
+      for (int k = 0; k < static_cast<int>(sd.active.size()); ++k) if (sd.active[k] == h) slot = k;
+      doSwitch(sd, slot, bench[0]);
+    }
+  }
+}
+
 void Battle::activationItems() {
   std::vector<std::string> fields;
   if (terrain) fields.push_back(terrain->id);
   if (overlay) fields.push_back(overlay->id);
   for (auto* c : allActive()) {
+    if (const json* bh = get(c->hooks(), "boostHighestStat"); bh && !c->boosterActive && truthy(get(heldOf(*c), "boostsHighestStat")) && !condOk(*c, *bh)) {
+      msg(c->name() + " used its " + itemName(c->item) + " to activate its " + abilityName(*c) + "!");
+      consumeItem(*c);
+      c->boosterActive = true;
+    }
     const json* w = get(heldOf(*c), "whenActive");
     if (!w) continue;
     bool on = false;

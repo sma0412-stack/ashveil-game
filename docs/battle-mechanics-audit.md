@@ -144,8 +144,18 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    after Transform, Utility Umbrella only blocks the damage change on the holder (not Chlorophyll-style
    abilities or weather-powered moves), Ability Shield ignores Klutz the same way other items do (in the
    games it works through Klutz), and Mirror Herb copies each rise as it happens instead of at the end of
-   the action. Still to do: Micle Berry (needs a one-move accuracy volatile), Booster Energy, and the items
-   that switch creatures out (Eject Button, Eject Pack, Red Card).
+   the action. 
+
+   Batch 4 added Eject Button (`ejectOnHit`), Eject Pack (`ejectOnStatDrop`), Red Card (`dragsAttacker`),
+   Booster Energy (`boostsHighestStat`, sets `boosterActive` until the holder leaves) and Micle Berry (a
+   `micle-aim` volatile with the new `nextAccuracyMultiplier`). Item switches wait until the current action
+   ends, and an Eject Button or Red Card set off by a U-turn style move stops the attacker's own switch, as
+   in Showdown. Known simplifications: an Eject Button or Eject Pack holder is replaced by the first creature
+   on the bench, not one its trainer picks; Eject Pack fires for every stat drop, including during the
+   same turn as an Eject Button (Showdown has extra rules for those cases); Booster Energy is used as soon
+   as the holder is out without its weather or terrain, even if the field would turn it on later that turn.
+   Every standard held item with a battle effect now has one. Items left without one are the ones that only
+   matter outside battle (EV berries, sweets, bottle caps, evolution items, fossils, mail).
 
    **TM/HM, egg and tutor moves: done.** `species.json` now has a `teachable` list per species
    (`{machine, egg, tutor}`), imported by `tools/import-learnsets.py` from the PokeAPI cache. Each species
