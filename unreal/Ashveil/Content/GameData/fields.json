@@ -6193,6 +6193,14 @@
           "keepTurns": true,
           "to": "cave-field",
           "message": "The lava was frozen solid!"
+        },
+        {
+          "moveIds": [
+            "mist-ball"
+          ],
+          "keepTurns": true,
+          "to": "fairy-tale-field",
+          "message": "The mist-ical energy altered the surroundings!"
         }
       ],
       "notes": [
@@ -7377,6 +7385,848 @@
         "Liquid Ooze doubled, Barb Barrage and Venoshock doubling, Leech Seed's 1/4, Swallow, Venom Drench, Mimicry,",
         "Shelter, the Telluric Seed. Poison Heal's heal here only reaches grounded holders without a status (a",
         "poisoned holder already heals); Toxic Boost works on the ground and in the air here."
+      ]
+    },
+    {
+      "id": "blessed-field",
+      "name": "Blessed Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is blessed!",
+      "naturalType": "Normal",
+      "naturePower": "judgment",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spa": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Normal"
+          ],
+          "category": "special",
+          "multiplier": 1.5,
+          "message": "The holy energy resonated with the attack!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "category": "special",
+          "multiplier": 1.5,
+          "message": "The holy energy resonated with the attack!"
+        },
+        {
+          "types": [
+            "Psychic"
+          ],
+          "multiplier": 1.2,
+          "message": "The legendary energy resonated with the attack!"
+        },
+        {
+          "types": [
+            "Dragon"
+          ],
+          "multiplier": 1.2,
+          "message": "The legendary energy resonated with the attack!"
+        },
+        {
+          "types": [
+            "Ghost"
+          ],
+          "multiplier": 0.5,
+          "message": "The attack was cleansed..."
+        },
+        {
+          "types": [
+            "Dark"
+          ],
+          "category": "special",
+          "multiplier": 0.5,
+          "message": "The attack was cleansed..."
+        },
+        {
+          "moveIds": [
+            "extreme-speed"
+          ],
+          "multiplier": 1.5,
+          "message": "Godspeed!"
+        },
+        {
+          "moveIds": [
+            "judgment",
+            "sacred-fire"
+          ],
+          "multiplier": 1.5,
+          "message": "Legendary power accelerated the attack!"
+        },
+        {
+          "moveIds": [
+            "mystical-fire",
+            "magical-leaf",
+            "ancient-power",
+            "sacred-sword"
+          ],
+          "multiplier": 1.5,
+          "message": "The holy energy resonated with the attack!"
+        },
+        {
+          "moveIds": [
+            "aeroblast",
+            "crush-grip",
+            "diamond-storm",
+            "dragon-ascent",
+            "doom-desire",
+            "dynamax-cannon",
+            "fleur-cannon",
+            "hyperspace-hole",
+            "lands-wrath",
+            "luster-purge",
+            "mist-ball",
+            "moongeist-beam",
+            "origin-pulse",
+            "precipice-blades",
+            "prismatic-laser",
+            "psycho-boost",
+            "psystrike",
+            "relic-song",
+            "roar-of-time",
+            "secret-sword",
+            "spacial-rend",
+            "sunsteel-strike"
+          ],
+          "multiplier": 1.3,
+          "message": "Legendary power accelerated the attack!"
+        }
+      ],
+      "typeChart": {
+        "Normal": {
+          "Ghost": 2,
+          "Dark": 2
+        }
+      },
+      "abilityOverrides": {
+        "cursed-body": null,
+        "perish-body": null,
+        "justified": {
+          "onDamagingHit": {
+            "types": [
+              "Dark"
+            ],
+            "stats": {
+              "atk": 2
+            }
+          }
+        },
+        "power-spot": {
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "cosmic-power": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "life-dew": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.5
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "curse",
+            "ominous-wind",
+            "phantom-force",
+            "shadow-force",
+            "trick-or-treat"
+          ],
+          "keepTurns": true,
+          "to": "haunted-field",
+          "message": "Evil spirits gathered!"
+        }
+      ],
+      "notes": [
+        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn,",
+        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively, Wish's 75%, Mimicry,",
+        "Shelter, the Magical Seed."
+      ]
+    },
+    {
+      "id": "haunted-field",
+      "name": "Haunted Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is haunted!",
+      "naturalType": "Ghost",
+      "naturePower": "phantom-force",
+      "powerMods": [
+        {
+          "types": [
+            "Ghost"
+          ],
+          "multiplier": 1.5,
+          "message": "The evil aura powered up the attack!"
+        },
+        {
+          "moveIds": [
+            "fire-spin",
+            "flame-burst",
+            "flame-charge",
+            "inferno"
+          ],
+          "multiplier": 1.5,
+          "message": "Will-o'-wisps joined the attack..."
+        },
+        {
+          "moveIds": [
+            "astonish"
+          ],
+          "multiplier": 1.5,
+          "message": "Boo!"
+        },
+        {
+          "moveIds": [
+            "bone-rush",
+            "bonemerang"
+          ],
+          "multiplier": 1.5,
+          "message": "Spooky scary skeletons!"
+        },
+        {
+          "moveIds": [
+            "bitter-blade"
+          ],
+          "multiplier": 1.5,
+          "message": "Will-o'-wisps joined the attack..."
+        },
+        {
+          "moveIds": [
+            "torch-song"
+          ],
+          "multiplier": 1.5,
+          "message": "A dirge for the dead..."
+        },
+        {
+          "moveIds": [
+            "shadow-bone"
+          ],
+          "multiplier": 1.2,
+          "message": "Spooky scary skeletons!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "fire-spin",
+            "flame-burst",
+            "flame-charge",
+            "inferno"
+          ],
+          "type": "Ghost"
+        }
+      ],
+      "typeChart": {
+        "Ghost": {
+          "Normal": 1
+        }
+      },
+      "endOfTurn": [
+        {
+          "damagePercent": 0.0625,
+          "exemptTypes": [
+            "Ghost"
+          ],
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "message": "{name}'s dream is corrupted by the evil spirits!"
+        }
+      ],
+      "abilityOverrides": {
+        "power-spot": {
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "wandering-spirit": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": -1
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "bitter-malice": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              },
+              "chance": 100
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": -1
+              }
+            }
+          ]
+        },
+        "hypnosis": {
+          "accuracy": 90
+        },
+        "will-o-wisp": {
+          "accuracy": 90
+        },
+        "lick": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "par",
+              "chance": 100
+            }
+          ]
+        },
+        "phantom-force": {
+          "charge": null
+        },
+        "shadow-force": {
+          "charge": null
+        },
+        "scary-face": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -4
+              }
+            }
+          ]
+        },
+        "ominous-wind": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "chance": 20
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "judgment",
+            "origin-pulse",
+            "purify",
+            "sacred-fire"
+          ],
+          "keepTurns": true,
+          "to": "blessed-field",
+          "message": "The evil spirits have been exorcised!"
+        },
+        {
+          "moveIds": [
+            "dazzling-gleam"
+          ],
+          "to": null,
+          "message": "The evil spirits have been forced back!"
+        }
+      ],
+      "notes": [
+        "Not done: Cursed Body always working on fainting, Perish Body trapping, Resuscitation, Shadow Tag frisking,",
+        "Soul Eater, Curse's 25% for Ghost-types, Destiny Bond in a row, Fire Spin's 1/6 and spread, Infernal Parade",
+        "doubling, Magic Powder's sleep, Night Shade at 1.5x level, Nightmare's 1/3, Spite's 6 PP, Spirit Break hitting",
+        "Ghost-types super effectively, Secret Power's Curse, Mimicry, Shelter, the Magical Seed. The wiki gives four",
+        "messages for the 1.5x moves; which goes with which is partly a guess."
+      ]
+    },
+    {
+      "id": "fairy-tale-field",
+      "name": "Fairy Tale Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Once upon a time...",
+      "naturalType": "Fairy",
+      "naturePower": "secret-sword",
+      "secretPower": {
+        "type": "status",
+        "status": "slp",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dragon"
+          ],
+          "multiplier": 2,
+          "message": "The foul beast's attack gained strength!"
+        },
+        {
+          "types": [
+            "Steel"
+          ],
+          "multiplier": 1.5,
+          "message": "For justice!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "multiplier": 1.5,
+          "message": "For ever after!"
+        },
+        {
+          "flags": [
+            "slicing"
+          ],
+          "multiplier": 1.5,
+          "message": "The blade cuts true!"
+        },
+        {
+          "moveIds": [
+            "draining-kiss"
+          ],
+          "multiplier": 2,
+          "message": "True love never hurt so badly!"
+        },
+        {
+          "moveIds": [
+            "mist-ball"
+          ],
+          "multiplier": 2,
+          "message": "The magical energy strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "smart-strike"
+          ],
+          "multiplier": 1.5,
+          "message": "The blade cuts true!"
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "armor-cannon",
+            "fleur-cannon",
+            "magical-leaf",
+            "moongeist-beam",
+            "mystical-fire",
+            "relic-song",
+            "sparkling-aria"
+          ],
+          "multiplier": 1.5,
+          "message": "The magical energy strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "type": "Dragon"
+        }
+      ],
+      "typeChart": {
+        "Steel": {
+          "Dragon": 2
+        }
+      },
+      "abilityOverrides": {
+        "armor-tail": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "battle-armor": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "shell-armor": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "dauntless-shield": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "intrepid-sword": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1,
+              "spa": 1
+            }
+          }
+        },
+        "magic-bounce": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
+        "magic-guard": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
+        "mirror-armor": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
+        "magician": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spa": 1
+            }
+          }
+        },
+        "marvel-scale": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "queenly-majesty": {
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "steely-spirit": {
+          "basePower": [
+            {
+              "types": [
+                "Steel"
+              ],
+              "multiplier": 2
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "acid-armor": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "cut": {
+          "type": "Steel"
+        },
+        "sacred-sword": {
+          "type": "Steel"
+        },
+        "secret-sword": {
+          "type": "Steel"
+        },
+        "slash": {
+          "type": "Steel"
+        },
+        "floral-healing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 1
+            }
+          ]
+        },
+        "noble-roar": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -2,
+                "spa": -2
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "swords-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 3
+              }
+            }
+          ]
+        }
+      },
+      "notes": [
+        "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
+        "Crafty Shield and Flower Shield's boosts, Draining Kiss and Sweet Kiss curing sleep, Forest's Curse, Healing",
+        "Wish's boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam, Wish's 75%, Mimicry, Shelter, the",
+        "Magical Seed. Switch-in boosts show the stat messages, not the wiki's."
+      ]
+    },
+    {
+      "id": "bewitched-woods-field",
+      "name": "Bewitched Woods",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Everlasting glow and glamour!",
+      "naturalType": "Fairy",
+      "naturePower": "dazzling-gleam",
+      "secretPower": {
+        "type": "status",
+        "status": "slp",
+        "statusOneOf": [
+          "slp",
+          "psn",
+          "par"
+        ],
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Fairy"
+          ],
+          "multiplier": 1.5,
+          "message": "The fairy aura amplified the attack's power!"
+        },
+        {
+          "types": [
+            "Grass"
+          ],
+          "multiplier": 1.5,
+          "message": "Flourish!"
+        },
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.3,
+          "message": "The dark aura amplified the attack's power!"
+        },
+        {
+          "moveIds": [
+            "hex",
+            "mystical-fire",
+            "spirit-break"
+          ],
+          "multiplier": 1.5,
+          "message": "Magic aura amplified the attack!"
+        },
+        {
+          "moveIds": [
+            "aurora-beam",
+            "bubble-beam",
+            "charge-beam",
+            "flash-cannon",
+            "hyper-beam",
+            "ice-beam",
+            "magical-leaf",
+            "psybeam"
+          ],
+          "multiplier": 1.4,
+          "message": "Magic aura amplified the attack!"
+        },
+        {
+          "moveIds": [
+            "dark-pulse",
+            "moonblast",
+            "night-daze"
+          ],
+          "multiplier": 1.2,
+          "message": "The forest is cursed with nightfall!"
+        }
+      ],
+      "typeChart": {
+        "Fairy": {
+          "Steel": 2,
+          "Dark": 1
+        },
+        "Dark": {
+          "Fairy": 1
+        },
+        "Poison": {
+          "Grass": 1
+        }
+      },
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "onlyTypes": [
+            "Grass"
+          ],
+          "healPercent": 0.0625,
+          "message": "The woods healed {name}."
+        },
+        {
+          "damagePercent": 0.0625,
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "message": "{name}'s dream is corrupted by the evil in the woods!"
+        }
+      ],
+      "abilityOverrides": {
+        "cotton-down": {
+          "onDamagingHit": {
+            "othersStats": {
+              "spe": -2
+            }
+          }
+        },
+        "effect-spore": {
+          "onContact": {
+            "statuses": [
+              "psn",
+              "par",
+              "slp"
+            ],
+            "chance": 60
+          }
+        },
+        "natural-cure": {
+          "onResidual": [
+            {
+              "cureStatusChance": 100
+            }
+          ]
+        },
+        "power-spot": {
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "grass-whistle": {
+          "accuracy": 85
+        },
+        "poison-powder": {
+          "accuracy": 85
+        },
+        "sleep-powder": {
+          "accuracy": 85
+        },
+        "stun-spore": {
+          "accuracy": 85
+        },
+        "moonlight": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.75
+            }
+          ]
+        },
+        "strength-sap": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              },
+              "chance": 100
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": -1
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "purify"
+          ],
+          "keepTurns": true,
+          "to": "forest-field",
+          "message": "The evil spirits have been exorcised!"
+        }
+      ],
+      "notes": [
+        "Not done: Flower Gift always on, Flower Veil covering every type, Pastel Veil negating Fairy weaknesses,",
+        "Prankster working on Dark-types, Forest's Curse, Magic Powder's sleep, Mimicry, Shelter, the Magical Seed.",
+        "The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said per creature."
       ]
     }
   ],
