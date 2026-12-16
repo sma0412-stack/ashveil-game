@@ -115,7 +115,8 @@ if (fe) {
     dropTo(t, String(t.id)); dropTo(t.overlay as O | undefined, String(t.id));
     for (const ph of (t.phases as O[] | undefined) ?? []) dropTo(ph, String(t.id));
   }
-  const combos = (fe.fieldCombos ?? []).filter((c) => (c.moves as string[]).every((id) => have.move.has(id)) || (note("fieldCombos", `skipped ${(c.moves as string[]).join("+")}: a move is missing`), false));
+  const combos = (fe.fieldCombos ?? []).filter((c) => ((c.moves as string[]).every((id) => have.move.has(id)) && known.has(c.field as string))
+    || (note("fieldCombos", `skipped ${(c.moves as string[]).join("+")}: a move or the field is missing`), false));
   (fields as unknown as O).fieldCombos = combos;
   console.log(`field_effects.json: ${fe.terrains?.length ?? 0} fields, ${combos.length} combos, ${dropped} references to data not imported yet.`);
 }

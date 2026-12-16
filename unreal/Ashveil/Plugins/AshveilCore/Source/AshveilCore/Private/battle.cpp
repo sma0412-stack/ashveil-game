@@ -1005,7 +1005,7 @@ void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCrea
   msg(str(get(def, "name")) + " began.");
 }
 
-bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source, bool force) {
+bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source, bool force, bool replace) {
   const json* def = data.terrains.find(id);
   if (!def) return false;
   const json* cur = terrain ? data.terrains.find(terrain->id) : nullptr;
@@ -1016,14 +1016,14 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   int dt = static_cast<int>(num(get(def, "defaultTurns"), 0));
   int t = turnsFor(id, turns, source, dt ? dt : -1);
   const std::string name = str(get(def, "name"));
-  if (truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
+  if (!replace && truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
     if (jsonHas(get(cur, "blocksOverlays"), id)) { msg("The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
     overlay = Overlay{id, t};
     msg(name + " spread across the battlefield.");
     endBlockedWeather();
     return true;
   }
-  if (terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
+  if (!replace && terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
   terrain = newTerrainState(id, t);
   fieldChanged();
   if (overlay && (jsonHas(get(def, "blocksOverlays"), overlay->id) || truthy(get(def, "overlayable")))) overlay.reset();
@@ -1345,7 +1345,7 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
   if (to && to->is_null()) {
     if (fromOverlay) { msg("The " + str(get(fromField, "name")) + " disappeared."); overlay.reset(); }
     else if (terrain) endField();
-  } else if (to && to->is_string()) setTerrain(to->get<std::string>(), truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), user, true);
+  } else if (to && to->is_string()) setTerrain(to->get<std::string>(), truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), user, true, true);
   if (const json* rule = get(tr, "rule")) {
     auto order = allActive();
     std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });

@@ -1188,21 +1188,22 @@ export class Battle {
    * top of it as an overlay; otherwise it replaces the field, and a permanent field it covers for a
    * limited time comes back afterwards. A field with `blocksFields` stops all of this unless `force`.
    */
-  setTerrain(id: Id, turns?: number, source?: BattleCreature, force = false): boolean {
+  /** `replace`: a transition transforms the field, so a permanent field isn't kept underneath to return. */
+  setTerrain(id: Id, turns?: number, source?: BattleCreature, force = false, replace = false): boolean {
     const def = this.data.terrains.get(id);
     if (!def) return false;
     const cur = this.terrain && this.data.terrains.get(this.terrain.id);
     if (!force && this.fieldParts().some((p) => p.mods.blocksFields)) { this.msg(`The ${cur?.name ?? "field"} can't be changed!`); return false; }
     const t = this.turnsFor(id, turns, source, def.defaultTurns || -1);
     this.fieldMoveCache.clear();
-    if (def.overlayable && cur && !cur.overlayable && cur.id !== id) {
+    if (!replace && def.overlayable && cur && !cur.overlayable && cur.id !== id) {
       if (cur.blocksOverlays?.includes(id)) { this.msg(`The ${cur.name} kept the ${def.name} away!`); return false; }
       this.overlay = { id, turns: t };
       this.msg(`${def.name} spread across the battlefield.`);
       this.endBlockedWeather();
       return true;
     }
-    if (this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
+    if (!replace && this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
     this.terrain = this.newTerrainState(id, t);
     this.fieldChanged();
     if (this.overlay && (def.blocksOverlays?.includes(this.overlay.id) || def.overlayable)) this.overlay = null;
@@ -1365,7 +1366,7 @@ export class Battle {
     if (tr.to === null) {
       if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
       else if (this.terrain) this.endField();
-    } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true);
+    } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
     if (tr.rule) this.applyFieldRule(tr.rule, from.field.name, this.allActive().sort((a, b) => this.speed(b) - this.speed(a)));
   }
   /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */

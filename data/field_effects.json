@@ -1244,7 +1244,1474 @@
         "Mind Reader and Psych Up have no effect of their own in the data yet, so here they only raise Sp. Atk.",
         "The wiki's Anticipation and Forewarn boosts replace those abilities' own (stub) effects here."
       ]
+    },
+    {
+      "id": "swamp-field",
+      "name": "Swamp Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is swamped.",
+      "naturalType": "Water",
+      "naturePower": "muddy-water",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Bug"
+          ],
+          "multiplier": 1.3,
+          "message": "Bugs are swarming everywhere!"
+        },
+        {
+          "types": [
+            "Grass"
+          ],
+          "multiplier": 1.3,
+          "message": "Thick mangroves line the area!"
+        },
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 1.3,
+          "message": "The dampness strengthened the attack!"
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 0.8,
+          "message": "The dampness weakened the flame..."
+        },
+        {
+          "moveIds": [
+            "smack-down",
+            "thousand-arrows"
+          ],
+          "multiplier": 1.5,
+          "message": "The murk strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "brine",
+            "gunk-shot",
+            "hydro-vortex",
+            "mud-barrage",
+            "mud-bomb",
+            "mud-shot",
+            "mud-slap",
+            "muddy-water",
+            "savage-spin-out",
+            "sludge-wave"
+          ],
+          "multiplier": 1.5,
+          "message": "The murk strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "magnitude"
+          ],
+          "multiplier": 0.25,
+          "message": "The attack dissipated in the soggy ground..."
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "smack-down",
+            "thousand-arrows"
+          ],
+          "type": "Water"
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "explosion",
+            "mind-blown",
+            "self-destruct"
+          ],
+          "message": "The dampness prevents the explosion!"
+        }
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "boosts": {
+            "spe": -1
+          },
+          "creature": {
+            "exemptItems": [
+              "heavy-duty-boots",
+              "clear-amulet"
+            ],
+            "exemptAbilities": [
+              "clear-body",
+              "propeller-tail",
+              "quick-feet",
+              "swift-swim",
+              "white-smoke"
+            ],
+            "exemptVolatiles": [
+              "bound"
+            ]
+          }
+        },
+        {
+          "groundedOnly": true,
+          "boosts": {
+            "spe": -2
+          },
+          "creature": {
+            "exemptItems": [
+              "heavy-duty-boots",
+              "clear-amulet"
+            ],
+            "exemptAbilities": [
+              "clear-body",
+              "propeller-tail",
+              "quick-feet",
+              "swift-swim",
+              "white-smoke"
+            ],
+            "volatiles": [
+              "bound"
+            ]
+          }
+        },
+        {
+          "damagePercent": 0.0625,
+          "creature": {
+            "statuses": [
+              "slp"
+            ],
+            "exemptVolatiles": [
+              "bound"
+            ]
+          },
+          "message": "{name}'s strength is sapped by the swamp!"
+        },
+        {
+          "damagePercent": 0.125,
+          "creature": {
+            "statuses": [
+              "slp"
+            ],
+            "volatiles": [
+              "bound"
+            ]
+          },
+          "message": "{name}'s strength is sapped by the swamp!"
+        }
+      ],
+      "abilityOverrides": {
+        "dry-skin": {
+          "onResidual": [
+            {
+              "weather": [
+                "rain"
+              ],
+              "healPercent": 0.125
+            },
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "gooey": {
+          "onContact": {
+            "attackerStats": {
+              "spe": -2
+            }
+          }
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "water-compaction": {
+          "onResidual": [
+            {
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "mud-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -2
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "poison-powder": {
+          "accuracy": 100
+        },
+        "sleep-powder": {
+          "accuracy": 100
+        },
+        "stun-spore": {
+          "accuracy": 100
+        },
+        "struggle-bug": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": -2
+              },
+              "chance": 100
+            }
+          ]
+        }
+      },
+      "notes": [
+        "Not done: draining moves lowering a random stat, Aqua Ring's 1/8, Attack Order and String Shot lowering a",
+        "random stat, trapping moves lowering a random stat each turn, Shelter, Roar's message, Gulp Missile,",
+        "the Telluric Seed, Water Compaction only while grounded, the Speed-drop message (the stat message shows instead).",
+        "Made by the Grass Pledge and Water Pledge combo, which isn't in the move data yet."
+      ]
+    },
+    {
+      "id": "volcanic-field",
+      "name": "Volcanic Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is molten!",
+      "naturalType": "Fire",
+      "naturePower": "flamethrower",
+      "secretPower": {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "user": {
+            "grounded": true
+          },
+          "multiplier": 1.5,
+          "message": "The blaze amplified the attack!"
+        },
+        {
+          "types": [
+            "Grass"
+          ],
+          "target": {
+            "grounded": true
+          },
+          "multiplier": 0.5,
+          "message": "The blaze softened the attack..."
+        },
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 0.5,
+          "message": "The blaze softened the attack..."
+        },
+        {
+          "moveIds": [
+            "clear-smog",
+            "smog"
+          ],
+          "multiplier": 2,
+          "message": "The flames spread from the attack!"
+        },
+        {
+          "moveIds": [
+            "rock-slide",
+            "smack-down",
+            "thousand-arrows"
+          ],
+          "multiplier": 1.5,
+          "message": "{target} was knocked into the flames!"
+        },
+        {
+          "moveIds": [
+            "infernal-parade"
+          ],
+          "multiplier": 1.5,
+          "message": "The flames spread from the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "clear-smog",
+            "smog",
+            "rock-slide",
+            "smack-down",
+            "thousand-arrows"
+          ],
+          "type": "Fire"
+        }
+      ],
+      "statusImmunities": [
+        {
+          "blocks": [
+            "frz"
+          ]
+        }
+      ],
+      "endsWeather": [
+        "snow",
+        "hail"
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Fire"
+          ],
+          "typeScaled": "Fire",
+          "damagePercent": 0.125,
+          "message": "The Pokémon were burned by the field!",
+          "creature": {
+            "exemptVolatiles": [
+              "aqua-ring"
+            ],
+            "exemptAbilities": [
+              "flame-body",
+              "flare-boost",
+              "flash-fire",
+              "heatproof",
+              "magma-armor",
+              "water-bubble",
+              "water-veil",
+              "well-baked-body"
+            ]
+          },
+          "abilityMultipliers": {
+            "fluffy": 2,
+            "grass-pelt": 2,
+            "ice-body": 2,
+            "leaf-guard": 2
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "blaze": {
+          "basePower": [
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "flare-boost": {
+          "basePower": [
+            {
+              "category": "special",
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "magma-armor": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "steam-engine": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "smokescreen": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "will-o-wisp": {
+          "accuracy": 100
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "defog",
+            "gust",
+            "hurricane",
+            "razor-wind",
+            "tailwind",
+            "twister",
+            "whirlwind",
+            "supersonic-skystrike"
+          ],
+          "keepTurns": true,
+          "to": "cave-field",
+          "message": "The wind snuffed out the flame!"
+        },
+        {
+          "moveIds": [
+            "muddy-water",
+            "sparkling-aria",
+            "surf",
+            "water-pledge",
+            "water-sport",
+            "water-spout",
+            "hydro-vortex",
+            "oceanic-operetta"
+          ],
+          "keepTurns": true,
+          "to": "cave-field",
+          "message": "The water snuffed out the flame!"
+        },
+        {
+          "moveIds": [
+            "sand-tomb"
+          ],
+          "keepTurns": true,
+          "to": "cave-field",
+          "message": "The sand snuffed out the flame!"
+        },
+        {
+          "moveIds": [
+            "sludge-wave"
+          ],
+          "keepTurns": true,
+          "to": "cave-field",
+          "message": "The grime snuffed out the flame!"
+        }
+      ],
+      "weatherTransitions": [
+        {
+          "weather": [
+            "rain"
+          ],
+          "to": "cave-field",
+          "keepTurns": true,
+          "message": "The rain snuffed out the flame!"
+        },
+        {
+          "weather": [
+            "sandstorm"
+          ],
+          "to": "cave-field",
+          "keepTurns": true,
+          "message": "The sand snuffed out the flame!"
+        }
+      ],
+      "notes": [
+        "Not done: Tar Shot doubling the field damage, Coal Furnace, Fire Mane, Flash Fire and Well-Baked Body activating",
+        "each turn, Ice Face melting, Burn Up resetting, Burning Bulwark blocking status moves, Fire Spin's 1/6,",
+        "Raging Fury not confusing, the Elemental Seed. Made by the Fire Pledge and Grass Pledge combo (not in the move data)."
+      ]
+    },
+    {
+      "id": "rainbow-field",
+      "name": "Rainbow Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "overlayable": true,
+      "description": "What does it mean?",
+      "naturalType": "Dragon",
+      "naturePower": "aurora-beam",
+      "secretPower": {
+        "type": "status",
+        "status": "brn",
+        "statusOneOf": [
+          "brn",
+          "par",
+          "frz",
+          "psn",
+          "slp"
+        ],
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Normal"
+          ],
+          "category": "special",
+          "multiplier": 1.5,
+          "message": "The rainbow energized the attack!"
+        },
+        {
+          "moveIds": [
+            "aurora-beam",
+            "dazzling-gleam",
+            "dragon-pulse",
+            "fire-pledge",
+            "fleur-cannon",
+            "grass-pledge",
+            "heart-stamp",
+            "hidden-power",
+            "judgment",
+            "lumina-crash",
+            "mirror-beam",
+            "mist-ball",
+            "moonblast",
+            "mystical-fire",
+            "oceanic-operetta",
+            "prismatic-laser",
+            "relic-song",
+            "sacred-fire",
+            "secret-power",
+            "silver-wind",
+            "solar-beam",
+            "solar-blade",
+            "sparkling-aria",
+            "tri-attack",
+            "twinkle-tackle",
+            "water-pledge",
+            "weather-ball",
+            "zen-headbutt"
+          ],
+          "multiplier": 1.5,
+          "message": "The attack was rainbow-charged!"
+        },
+        {
+          "moveIds": [
+            "weather-ball"
+          ],
+          "noWeather": true,
+          "multiplier": 2
+        },
+        {
+          "moveIds": [
+            "dark-pulse",
+            "never-ending-nightmare",
+            "night-daze",
+            "shadow-ball"
+          ],
+          "multiplier": 0.5,
+          "message": "The rainbow softened the attack..."
+        }
+      ],
+      "secondaryChanceMultiplier": 2,
+      "endOfTurn": [
+        {
+          "healPercent": 0.0625,
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "message": "{name} recovered health in its peaceful sleep!"
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "nightmare"
+          ]
+        }
+      ],
+      "abilityOverrides": {
+        "marvel-scale": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "prism-armor": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.33,
+                "spd": 1.33
+              }
+            }
+          ]
+        },
+        "soul-heart": {
+          "onAnyFaint": {
+            "stats": {
+              "spa": 1,
+              "spd": 1
+            }
+          }
+        },
+        "bad-dreams": null
+      },
+      "moveOverrides": {
+        "solar-beam": {
+          "charge": null
+        },
+        "solar-blade": {
+          "charge": null
+        },
+        "cosmic-power": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "life-dew": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.5
+            }
+          ]
+        },
+        "sonic-boom": {
+          "fixedDamage": {
+            "kind": "amount",
+            "value": 140
+          },
+          "message": "It's a Sonic Rainboom!"
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "sandsear-storm"
+          ],
+          "to": null,
+          "message": "The sandstorm blocked out the rainbow!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "to": null,
+          "message": "The rainbow was consumed!"
+        }
+      ],
+      "weatherTransitions": [
+        {
+          "weather": [
+            "sandstorm",
+            "snow",
+            "hail"
+          ],
+          "to": null,
+          "message": "The weather blocked out the rainbow!"
+        }
+      ],
+      "overlay": {
+        "naturalType": "Dragon",
+        "secretPower": {
+          "type": "status",
+          "status": "brn",
+          "statusOneOf": [
+            "brn",
+            "par",
+            "frz",
+            "psn",
+            "slp"
+          ],
+          "chance": 30
+        },
+        "powerMods": [
+          {
+            "types": [
+              "Normal"
+            ],
+            "category": "special",
+            "multiplier": 1.3,
+            "message": "The rainbow energized the attack!"
+          },
+          {
+            "moveIds": [
+              "aurora-beam",
+              "dazzling-gleam",
+              "dragon-pulse",
+              "fire-pledge",
+              "fleur-cannon",
+              "grass-pledge",
+              "heart-stamp",
+              "hidden-power",
+              "judgment",
+              "lumina-crash",
+              "mirror-beam",
+              "mist-ball",
+              "moonblast",
+              "mystical-fire",
+              "oceanic-operetta",
+              "prismatic-laser",
+              "relic-song",
+              "sacred-fire",
+              "secret-power",
+              "silver-wind",
+              "solar-beam",
+              "solar-blade",
+              "sparkling-aria",
+              "tri-attack",
+              "twinkle-tackle",
+              "water-pledge",
+              "weather-ball",
+              "zen-headbutt"
+            ],
+            "multiplier": 1.5,
+            "message": "The attack was rainbow-charged!"
+          }
+        ],
+        "secondaryChanceMultiplier": 2,
+        "moveOverrides": {
+          "solar-beam": {
+            "charge": null
+          },
+          "solar-blade": {
+            "charge": null
+          }
+        }
+      },
+      "notes": [
+        "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's",
+        "random boost, Pastel Veil, Wonder Skin dodging status moves, Aurora Veil without hail, Meditate (not in the",
+        "move data), Wish's 75%, the Magical Seed, the overlay made when sun replaces rain (or the reverse).",
+        "Made by the Fire Pledge and Water Pledge combo (not in the move data)."
+      ]
+    },
+    {
+      "id": "corrosive-field",
+      "name": "Corrosive Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is corrupted!",
+      "naturalType": "Poison",
+      "naturePower": "acid-spray",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "moveIds": [
+            "acid",
+            "acid-spray",
+            "grass-knot",
+            "snap-trap"
+          ],
+          "multiplier": 2,
+          "message": "The corrosion strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "mud-bomb",
+            "mud-slap",
+            "mud-shot",
+            "muddy-water",
+            "smack-down",
+            "thousand-arrows",
+            "whirlpool"
+          ],
+          "multiplier": 1.5,
+          "message": "The corrosion strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Grass"
+          ],
+          "type": "Poison"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "mud-bomb",
+            "mud-slap",
+            "mud-shot",
+            "muddy-water",
+            "smack-down",
+            "thousand-arrows",
+            "whirlpool"
+          ],
+          "type": "Poison"
+        }
+      ],
+      "onSwitchIn": [
+        {
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "typeScaled": "Poison",
+          "damagePercent": 0.25,
+          "creature": {
+            "exemptAbilities": [
+              "immunity",
+              "magic-guard",
+              "pastel-veil",
+              "poison-heal",
+              "toxic-boost",
+              "wonder-guard"
+            ],
+            "exemptItems": [
+              "heavy-duty-boots"
+            ]
+          },
+          "message": "{name} was seared by the corrosion!"
+        }
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "damagePercent": 0.0625,
+          "creature": {
+            "statuses": [
+              "slp"
+            ],
+            "exemptAbilities": [
+              "immunity",
+              "magic-guard",
+              "pastel-veil",
+              "poison-heal",
+              "toxic-boost",
+              "wonder-guard"
+            ]
+          },
+          "message": "{name} is seared by the corrosion!"
+        },
+        {
+          "damagePercent": 0.125,
+          "creature": {
+            "abilities": [
+              "grass-pelt"
+            ]
+          },
+          "message": "{name}'s pelt is withering!"
+        }
+      ],
+      "abilityOverrides": {
+        "corrosion": {
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "toxic-boost": {
+          "basePower": [
+            {
+              "category": "physical",
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "acid-armor": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "venoshock": {
+          "power": 130,
+          "powerBoost": []
+        },
+        "barb-barrage": {
+          "power": 120,
+          "powerBoost": []
+        },
+        "toxic": {
+          "accuracy": 100
+        },
+        "poison-powder": {
+          "accuracy": 100
+        },
+        "sleep-powder": {
+          "accuracy": 100
+        },
+        "stun-spore": {
+          "accuracy": 100
+        },
+        "floral-healing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.5
+            },
+            {
+              "type": "status",
+              "status": "psn"
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "purify",
+            "seed-flare"
+          ],
+          "keepTurns": true,
+          "to": "grassy-terrain",
+          "message": "The polluted field was purified!"
+        }
+      ],
+      "notes": [
+        "Not done: Merciless, Poison Heal and Toxic Boost only while grounded (Toxic Boost is always on here), Toxic Chain",
+        "poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types, Venom Drench without status,",
+        "Ingrain hurting, the Telluric Seed and the Zangoose Crest. Corrosion keeps its own effect too."
+      ]
+    },
+    {
+      "id": "corrosive-mist-field",
+      "name": "Corrosive Mist Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Corrosive mist settles on the field!",
+      "naturalType": "Poison",
+      "naturePower": "corrosive-gas",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.5,
+          "message": "The toxic mist caught flame!"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "bubble",
+            "bubble-beam",
+            "sparkling-aria",
+            "misty-explosion"
+          ],
+          "multiplier": 1.5,
+          "message": "The poison strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "acid-spray",
+            "clear-smog",
+            "smog"
+          ],
+          "multiplier": 1.5,
+          "message": "The poison strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Flying"
+          ],
+          "category": "special",
+          "type": "Poison"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "bubble",
+            "bubble-beam",
+            "sparkling-aria",
+            "misty-explosion",
+            "energy-ball"
+          ],
+          "type": "Poison"
+        }
+      ],
+      "blocksOverlays": [
+        "misty-terrain"
+      ],
+      "endOfTurn": [
+        {
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "status": "psn",
+          "message": "The Pokémon were poisoned by the corrosive mist!"
+        },
+        {
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "damagePercent": 0.125,
+          "creature": {
+            "abilities": [
+              "dry-skin"
+            ]
+          },
+          "message": "{name} absorbed the poison!"
+        },
+        {
+          "onlyTypes": [
+            "Poison"
+          ],
+          "healPercent": 0.125,
+          "creature": {
+            "abilities": [
+              "dry-skin"
+            ]
+          },
+          "message": "{name} was healed by poison!"
+        }
+      ],
+      "abilityOverrides": {
+        "corrosion": {
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "toxic-boost": {
+          "basePower": [
+            {
+              "category": "physical",
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "water-compaction": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 2
+            }
+          }
+        },
+        "aftermath": {
+          "onFainted": {
+            "damagePercent": 0.5,
+            "contactOnly": true
+          }
+        },
+        "dry-skin": {
+          "onResidual": []
+        }
+      },
+      "moveOverrides": {
+        "acid-armor": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "venoshock": {
+          "power": 130,
+          "powerBoost": []
+        },
+        "barb-barrage": {
+          "power": 120,
+          "powerBoost": []
+        },
+        "toxic": {
+          "accuracy": 100
+        },
+        "smokescreen": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "floral-healing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.5
+            },
+            {
+              "type": "status",
+              "status": "psn"
+            }
+          ]
+        },
+        "life-dew": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.25
+            },
+            {
+              "type": "status",
+              "status": "psn"
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "gravity"
+          ],
+          "keepTurns": true,
+          "to": "corrosive-field",
+          "message": "The toxic mist collected on the ground!"
+        },
+        {
+          "moveIds": [
+            "seed-flare"
+          ],
+          "keepTurns": true,
+          "to": "misty-terrain",
+          "message": "The polluted mist was purified!"
+        },
+        {
+          "moveIds": [
+            "bleakwind-storm",
+            "defog",
+            "gust",
+            "hurricane",
+            "razor-wind",
+            "tailwind",
+            "twister",
+            "whirlwind",
+            "supersonic-skystrike"
+          ],
+          "to": null,
+          "message": "The mist was blown away!"
+        },
+        {
+          "moveIds": [
+            "burning-jealousy",
+            "eruption",
+            "explosion",
+            "fire-pledge",
+            "flame-burst",
+            "heat-wave",
+            "incinerate",
+            "lava-plume",
+            "mind-blown",
+            "searing-shot",
+            "self-destruct",
+            "inferno-overdrive"
+          ],
+          "rule": {
+            "damagePercent": 1,
+            "message": "{name} was caught in the blast!",
+            "creature": {
+              "exemptAbilities": [
+                "flash-fire"
+              ],
+              "exemptVolatiles": [
+                "protect",
+                "spiky-shield",
+                "baneful-bunker",
+                "burning-bulwark",
+                "kings-shield",
+                "obstruct",
+                "silk-trap"
+              ]
+            }
+          },
+          "to": null,
+          "message": "The toxic mist combusted!"
+        }
+      ],
+      "notes": [
+        "Not done: Neutralizing Gas stopping the poisoning, Merciless, Toxic Chain, Corrosive Gas lowering stats, Venom Drench,",
+        "Aqua Ring hurting, Damp stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP,",
+        "creatures in the air or underground being safe from it, the Elemental Seed and the Zangoose Crest.",
+        "Dry Skin's rain healing is off here (the wiki gives it a poison effect instead)."
+      ]
+    },
+    {
+      "id": "desert-field",
+      "name": "Desert Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is rife with sand.",
+      "naturalType": "Ground",
+      "naturePower": "sand-tomb",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "acc": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Water"
+          ],
+          "user": {
+            "grounded": true
+          },
+          "exceptMoveIds": [
+            "hydro-steam",
+            "scald",
+            "steam-eruption"
+          ],
+          "multiplier": 0.5,
+          "message": "The desert softened the attack..."
+        },
+        {
+          "types": [
+            "Electric"
+          ],
+          "target": {
+            "grounded": true
+          },
+          "multiplier": 0.5,
+          "message": "The desert softened the attack..."
+        },
+        {
+          "moveIds": [
+            "bone-club",
+            "bone-rush",
+            "bonemerang",
+            "burn-up",
+            "dig",
+            "heat-wave",
+            "hydro-steam",
+            "needle-arm",
+            "pin-missile",
+            "sand-tomb",
+            "sandsear-storm",
+            "scald",
+            "scorching-sands",
+            "searing-sunraze-smash",
+            "shadow-bone",
+            "solar-beam",
+            "solar-blade",
+            "steam-eruption",
+            "thousand-waves"
+          ],
+          "multiplier": 1.5,
+          "message": "The desert strengthened the attack!"
+        }
+      ],
+      "statMods": [
+        {
+          "types": [
+            "Ground"
+          ],
+          "stats": {
+            "spd": 1.5
+          }
+        }
+      ],
+      "weatherTurns": {
+        "sun": 8,
+        "sandstorm": 8
+      },
+      "endOfTurn": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "onlyTypes": [
+            "Grass",
+            "Water"
+          ],
+          "damagePercent": 0.125,
+          "message": "{name} was hurt by the sunlight!",
+          "creature": {
+            "exemptItems": [
+              "utility-umbrella"
+            ],
+            "exemptAbilities": [
+              "chlorophyll",
+              "solar-power"
+            ]
+          }
+        },
+        {
+          "damagePercent": 0.125,
+          "creature": {
+            "abilities": [
+              "dry-skin"
+            ]
+          },
+          "message": "{name} was hurt by the desert air!"
+        }
+      ],
+      "abilityOverrides": {
+        "sand-force": {
+          "basePower": [
+            {
+              "types": [
+                "Rock",
+                "Ground",
+                "Steel"
+              ],
+              "multiplier": 1.3
+            }
+          ]
+        },
+        "sand-rush": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "sand-veil": {
+          "evasion": [
+            {
+              "multiplier": 0.8
+            }
+          ]
+        },
+        "earth-eater": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "wandering-spirit": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": -1
+              }
+            }
+          ]
+        },
+        "dry-skin": {
+          "onResidual": []
+        }
+      },
+      "moveOverrides": {
+        "sand-attack": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "shore-up": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.667
+            }
+          ]
+        },
+        "dig": {
+          "charge": null
+        }
+      },
+      "failMoves": [
+        {
+          "moveIds": [
+            "aqua-ring",
+            "life-dew",
+            "soak"
+          ],
+          "message": "The desert is too dry..."
+        }
+      ],
+      "notes": [
+        "Not done: sandstorm's 1/8 damage, Grass and Water types healing from Water moves in sun, Sand Spit lowering accuracy,",
+        "Arenite Wall, Sand Tomb's 1/6, the Telluric Seed. The sun damage happens even on the turn the sun ends.",
+        "Dry Skin's rain healing is off here."
+      ]
     }
   ],
-  "fieldCombos": []
+  "fieldCombos": [
+    {
+      "moves": [
+        "grass-pledge",
+        "water-pledge"
+      ],
+      "field": "swamp-field",
+      "turns": 4,
+      "message": "The pledges combined and formed a swamp!",
+      "refreshMessage": "The pledges combined and reinforced the swamp!"
+    },
+    {
+      "moves": [
+        "fire-pledge",
+        "grass-pledge"
+      ],
+      "field": "volcanic-field",
+      "turns": 4,
+      "message": "The pledges combined and set the field ablaze!",
+      "refreshMessage": "The pledges combined and fanned the flames!"
+    },
+    {
+      "moves": [
+        "fire-pledge",
+        "water-pledge"
+      ],
+      "field": "rainbow-field",
+      "turns": 4,
+      "message": "The pledges combined to form a rainbow!",
+      "refreshMessage": "The pledges combined to refresh the rainbow!"
+    },
+    {
+      "moves": [
+        "conversion",
+        "conversion-2"
+      ],
+      "field": "glitch-field",
+      "turns": 5
+    }
+  ]
 }

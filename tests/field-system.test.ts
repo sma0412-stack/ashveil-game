@@ -383,3 +383,13 @@ describe("weather transitions and rules that hit everyone", () => {
     expect(b.log).not.toContain(`${foe.name} is drenched in the mire!`);
   });
 });
+
+describe("transitions transform the field", () => {
+  it("a permanent field changed by a transition doesn't come back when the new field ends", async () => {
+    const { b } = await pair("2", "3", "mire-test");
+    b.runTransition({ to: "prism-test" }, b.fieldParts()[0]);
+    expect(b.terrain).toMatchObject({ id: "prism-test", turns: 5 });
+    expect(b.fieldLayers).toEqual([]);
+    expect(b.overlay).toBeNull(); // an overlayable field reached by a transition replaces, it doesn't overlay
+  });
+});
