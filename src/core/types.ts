@@ -694,7 +694,13 @@ export interface FieldModifiers {
 
   // ---- the field effect system (modelled on Pokemon Rejuvenation's fields; see docs/fields.md) ----
   /** Base power multipliers for moves that pass the filter ("Fire-type moves from grounded users: 1.5x"). */
-  powerMods?: (FieldFilter & { multiplier: number; message?: string })[];
+  powerMods?: (FieldFilter & {
+    multiplier: number; message?: string;
+    /** A named roll (Short-Circuit): the multiplier and message are the entries at its current position instead. */
+    cycle?: Id; cycleMultipliers?: number[]; cycleMessages?: string[];
+  })[];
+  /** Moves that move a named roll on by one once they have been used (each roll once per move). Rolls never reset. */
+  cycleSteps?: (FieldFilter & { cycle: Id })[];
   /** Added types for moves that pass the filter: their effectiveness multiplies in, as with Flying Press. */
   subTypes?: (FieldFilter & { type: string })[];
   /** Type chart cells replaced while the field is active: attacking type -> defending type -> multiplier. */

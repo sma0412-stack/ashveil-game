@@ -497,4 +497,23 @@ describe("weather that lasts", () => {
     b.terrain = null;
     expect(b.effectiveness("Stone", foe, me, move)).toBe(1);
   });
+  it("a named roll sets a move's power and message, moves on after each use and keeps its place off the field", async () => {
+    const { b, me, foe, data } = await pair("1", "3", "mire-test", ["16"]);
+    const mv = data.getMove("16");
+    const dmg = () => b.computeDamage(me, foe, mv, ctx("Normal", 200)).damage;
+    const low = dmg();
+    const target = { side: 1 as const, slot: 0 };
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
+    expect(b.log).toContain("Fizzle.");
+    // one step per use, however many hits
+    expect(b.fieldRolls.get("spark")).toBe(1);
+    // 0.5x then 2x: four times the damage, give or take rounding
+    expect(dmg()).toBeGreaterThan(low * 3.5);
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
+    expect(b.log.filter((l) => l === "Zap!").length).toBe(1);
+    // the roll is kept, and doesn't move, while the field is gone
+    b.terrain = null;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
+    expect(b.fieldRolls.get("spark")).toBe(2);
+  });
 });

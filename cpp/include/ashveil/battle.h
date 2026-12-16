@@ -348,6 +348,12 @@ class Battle {
   int fieldCycle = 0;
   /** Set when the cycling type was read since the move started; a damage calculation then moves it on. */
   mutable bool cycleUsed = false;
+  /** Named rolls fields read their power from (Short-Circuit); they keep their place when the field changes. */
+  std::map<Id, int> fieldRolls;
+  /** A powerMods entry's multiplier now: with "cycle", the entry at the roll's current position. */
+  double powerModMultiplier(const json& pm) const;
+  /** A powerMods entry's message now (null with none). */
+  const json* powerModMessage(const json& pm) const;
   /** The first field-set value of key ("naturePower", "secretPower"), overlay first. */
   const json* topFieldValue(const char* key) const;
   const MoveDef& naturePowerMove(const MoveDef& move) const;

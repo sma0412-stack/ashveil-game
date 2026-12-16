@@ -258,6 +258,8 @@ export class Battle {
   fieldCycle = 0;
   /** Set when the cycling type was read since the move started; a damage calculation then moves it on. */
   cycleUsed = false;
+  /** Named rolls fields read their power from (Short-Circuit); they keep their place when the field changes. */
+  fieldRolls = new Map<Id, number>();
   private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
@@ -557,7 +559,7 @@ export class Battle {
       if (n > 0) power = Math.max(1, modify(power, 1 + pfa.step * n));
     }
     for (const p of this.fieldParts()) for (const pm of p.mods.powerMods ?? []) {
-      if (this.fieldFilterOk(pm, user, target, move, ctx.moveType)) power = Math.max(1, modify(power, pm.multiplier));
+      if (this.fieldFilterOk(pm, user, target, move, ctx.moveType)) power = Math.max(1, modify(power, this.powerModNow(pm).multiplier));
     }
     // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
     if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(move.variablePower && (move.power === 0 || move.power === 150))
@@ -1422,10 +1424,16 @@ export class Battle {
     }
   }
   /** The messages of the field power changes that apply to this hit, one per field part. */
+  /** A powerMods entry's multiplier and message now: with `cycle`, the entries at the roll's current position. */
+  powerModNow(pm: NonNullable<FieldModifiers["powerMods"]>[number]): { multiplier: number; message?: string } {
+    if (!pm.cycle || !pm.cycleMultipliers?.length) return pm;
+    const i = (this.fieldRolls.get(pm.cycle) ?? 0) % pm.cycleMultipliers.length;
+    return { multiplier: pm.cycleMultipliers[i], message: pm.cycleMessages?.[i] ?? pm.message };
+  }
   fieldPowerMessages(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) {
-      const pm = (p.mods.powerMods ?? []).find((x) => x.message && this.fieldFilterOk(x, user, target, move, type));
-      if (pm) this.msg(pm.message!.replaceAll("{name}", user.name).replaceAll("{target}", target.name).replaceAll("{field}", p.field.name));
+      const pm = (p.mods.powerMods ?? []).find((x) => this.powerModNow(x).message && this.fieldFilterOk(x, user, target, move, type));
+      if (pm) this.msg(this.powerModNow(pm).message!.replaceAll("{name}", user.name).replaceAll("{target}", target.name).replaceAll("{field}", p.field.name));
     }
   }
   /** The first field transition this move use triggers, if any. */
@@ -1439,6 +1447,13 @@ export class Battle {
   }
   /** After a move goes through: the field transition it triggers, then any field combo it completes. */
   afterMoveField(ft: FieldTrigger) {
+    // named rolls move on once the move is done, each once
+    const stepped = new Set<Id>();
+    for (const p of this.fieldParts()) for (const st of p.mods.cycleSteps ?? []) {
+      if (stepped.has(st.cycle) || !this.fieldFilterOk(st, ft.user, undefined, ft.move, ft.type)) continue;
+      stepped.add(st.cycle);
+      this.fieldRolls.set(st.cycle, (this.fieldRolls.get(st.cycle) ?? 0) + 1);
+    }
     if (ft.move.clearsOverlay && this.overlay) {
       this.msg(`The ${this.data.terrains.get(this.overlay.id)?.name ?? "overlay"} was cleared away!`);
       this.overlay = null;

@@ -125,6 +125,11 @@ type `"cycle"` in `subTypes` or `naturalType`; the current entry is used. One co
 and it moves on after each real damage calculation that read it (AI previews don't count, because the
 flag is cleared when a move starts).
 
+**Named rolls.** A `powerMods` entry with `cycle` (a roll id), `cycleMultipliers` and `cycleMessages`
+uses the multiplier and message at the roll's current position. `cycleSteps` (a `FieldFilter` plus
+`cycle`) move a roll on by one after a move that passes the filter is used, each roll once per move.
+Rolls never reset, and only move while a field that steps them is up (Short-Circuit's five rolls).
+
 | Move field | Effect |
 | --- | --- |
 | `typeByField.natural` | The move takes the natural type (Terrain Pulse); with no field it keeps its own type. `groundedOnly` and `powerMultiplier` work as for the weather and terrain maps. |

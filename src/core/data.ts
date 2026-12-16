@@ -255,6 +255,7 @@ export class GameData {
         typeList(m.cycleTypes, "cycleTypes");
         m.failMoves?.forEach((x) => filt(x, "failMoves"));
         m.movePatches?.forEach((x) => filt(x, "movePatches"));
+        m.cycleSteps?.forEach((x) => filt(x, "cycleSteps"));
         Object.keys(m.hazardMultipliers ?? {}).forEach((id) => chk(this.hazards.has(id), `${w}${where}: unknown hazard ${id} in hazardMultipliers`));
         m.transitions?.forEach((x) => { filt(x, "transitions"); if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: transition to unknown field ${x.to}`); for (const r of [x.rule ?? []].flat()) rule(r, `${where} transition`); });
         m.weatherTransitions?.forEach((x) => {

@@ -315,7 +315,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   }
   for (const auto& p : fieldParts())
     if (const json* pms = get(p.mods, "powerMods"))
-      for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(pm, "multiplier"), 1)));
+      for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
   if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
@@ -1215,12 +1215,32 @@ void Battle::fieldChanged() {
   pendingFieldChanges.clear();
 }
 
+static int rollIndex(const std::map<Id, int>& rolls, const json& pm, size_t n) {
+  auto it = rolls.find(str(get(pm, "cycle")));
+  return static_cast<int>(static_cast<size_t>(it == rolls.end() ? 0 : it->second) % n);
+}
+
+double Battle::powerModMultiplier(const json& pm) const {
+  const json* cm = get(pm, "cycleMultipliers");
+  if (!truthy(get(pm, "cycle")) || !cm || !cm->is_array() || cm->empty()) return num(get(pm, "multiplier"), 1);
+  return (*cm)[rollIndex(fieldRolls, pm, cm->size())].get<double>();
+}
+
+const json* Battle::powerModMessage(const json& pm) const {
+  const json* cm = get(pm, "cycleMultipliers");
+  if (!truthy(get(pm, "cycle")) || !cm || !cm->is_array() || cm->empty()) return get(pm, "message");
+  const json* msgs = get(pm, "cycleMessages");
+  const int i = rollIndex(fieldRolls, pm, cm->size());
+  if (msgs && msgs->is_array() && static_cast<size_t>(i) < msgs->size()) return &(*msgs)[i];
+  return get(pm, "message");
+}
+
 void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type) {
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* pms = get(p.mods, "powerMods"))
       for (auto& pm : *pms)
-        if (get(pm, "message") && fieldFilterOk(pm, &user, &target, move, type)) {
-          msg(replaceAll(replaceAll(replaceAll(str(get(pm, "message")), "{name}", user.name()), "{target}", target.name()), "{field}", str(get(p.field, "name"))));
+        if (truthy(powerModMessage(pm)) && fieldFilterOk(pm, &user, &target, move, type)) {
+          msg(replaceAll(replaceAll(replaceAll(str(powerModMessage(pm)), "{name}", user.name()), "{target}", target.name()), "{field}", str(get(p.field, "name"))));
           break;
         }
 }
@@ -1328,6 +1348,16 @@ std::string Battle::fieldStatusShield(const BattleCreature& t, const std::string
 }
 
 void Battle::afterMoveField(const FieldTrigger& ft) {
+  // named rolls move on once the move is done, each once
+  std::set<Id> stepped;
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* steps = get(p.mods, "cycleSteps"))
+      for (auto& st : *steps) {
+        const Id cid = str(get(st, "cycle"));
+        if (stepped.count(cid) || !fieldFilterOk(st, ft.user, nullptr, ft.move, ft.type)) continue;
+        stepped.insert(cid);
+        fieldRolls[cid] += 1;
+      }
   if (ft.move.clearsOverlay && overlay) {
     const json* od = data.terrains.find(overlay->id);
     msg("The " + (od ? str(get(od, "name")) : std::string("overlay")) + " was cleared away!");

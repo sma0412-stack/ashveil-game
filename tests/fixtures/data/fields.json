@@ -88,6 +88,21 @@
             ]
           },
           "multiplier": 0.8
+        },
+        {
+          "moveIds": [
+            "16"
+          ],
+          "multiplier": 1,
+          "cycle": "spark",
+          "cycleMultipliers": [
+            0.5,
+            2
+          ],
+          "cycleMessages": [
+            "Fizzle.",
+            "Zap!"
+          ]
         }
       ],
       "subTypes": [
@@ -303,6 +318,14 @@
               }
             }
           ]
+        }
+      ],
+      "cycleSteps": [
+        {
+          "moveIds": [
+            "16"
+          ],
+          "cycle": "spark"
         }
       ]
     },
