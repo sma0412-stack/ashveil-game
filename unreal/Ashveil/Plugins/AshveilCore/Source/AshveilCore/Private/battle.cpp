@@ -228,6 +228,7 @@ double Battle::speed(const BattleCreature& c) const {
 
 bool Battle::forcedGrounded(const BattleCreature& c) const {
   for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
+  if (truthy(get(heldOf(c), "grounds"))) return true;
   return hasVolatileWith(c, "grounds");
 }
 bool Battle::isGrounded(const BattleCreature& c) const {
@@ -266,7 +267,8 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
       for (const auto& id : activePseudo())
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
       if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
-      if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds"))) e = 1;
+      if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds") || truthy(get(heldOf(target), "grounds")))) e = 1;
+      if (e == 0 && truthy(get(heldOf(target), "noTypeImmunities"))) e = 1;
     }
     m *= e;
   }
@@ -301,6 +303,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double power = ctx.power;
   const json* tb = get(held, "typeBoost");
   if (tb && str(get(tb, "type")) == ctx.moveType) power = std::max(1.0, modify(power, num(get(tb, "multiplier"), 1)));
+  if (const json* pb = get(held, "powerBoost")) if (!get(pb, "types") || jsonHas(get(pb, "types"), ctx.moveType)) power = std::max(1.0, modify(power, num(get(pb, "multiplier"), 1)));
   if (const json* cbo = get(held, "categoryBoost")) if (str(get(cbo, "category")) == move.category) power = std::max(1.0, modify(power, num(get(cbo, "multiplier"), 1)));
   if (const json* fp = get(held, "flagPower")) if (move.hasFlag(str(get(fp, "flag")))) power = std::max(1.0, modify(power, num(get(fp, "multiplier"), 1)));
   if (auto bps = get(user.hooks(), "basePower"))
@@ -330,7 +333,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
-  if (activeWeather()) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
+  if (activeWeather() && !truthy(get(heldOf(target), "ignoresWeather"))) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
   for (const auto& p : fieldParts())
     if (!p.grounded || isGrounded(user)) dmg = modify(dmg, num(get(get(p.mods, "typeMultipliers"), ctx.moveType), 1));
   if (terrain) {
@@ -817,6 +820,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
   if (!stats.is_object()) return;
   double mult = num(get(c.hooks(), "statChangeMultiplier"), 1);
   bool droppedByFoe = false;
+  json gained = json::object();
   for (const auto& [k, val] : stats.items()) {
     int i = boostIndex(k);
     if (i < 0 || !val.is_number()) continue;
@@ -846,6 +850,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
       msg(c.name() + "'s " + statLabel(k) + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
     }
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
+    if (c.boosts[i] > before) gained[k] = num(get(&gained, k), 0) + (c.boosts[i] - before);
   }
   if (droppedByFoe && !c.fainted())
     if (auto sd = get(c.hooks(), "onStatDropped")) boost(c, (*sd)["stats"]);
@@ -856,6 +861,14 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
       msg(c.name() + " returned its lowered stats to normal using its " + itemName(c.item) + "!");
       consumeItem(c);
       for (int i = 0; i < 7; i++) if (c.boosts[i] < 0) c.boosts[i] = 0;
+    }
+  }
+  if (!reflected && !gained.empty()) {
+    for (auto* f : foeSide(c).active) {
+      if (!f || f->fainted() || !truthy(get(heldOf(*f), "copiesFoeBoosts"))) continue;
+      msg(f->name() + " used its " + itemName(f->item) + " to copy " + c.name() + "'s stat changes!");
+      consumeItem(*f);
+      boost(*f, gained, nullptr, true);
     }
   }
 }
@@ -2809,7 +2822,9 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     moveName = data.getMove(*last).name;
   }
   int n = -1;
+  const json* vt = &t != &user ? get(get(heldOf(user), "volatileTurns"), v) : nullptr;
   if (turns) n = *turns;
+  else if (vt) n = vt->get<int>();
   else if (const json* d = get(def, "duration")) {
     if (d->is_array()) n = randInt(rng, (*d)[0].get<int>(), (*d)[1].get<int>());
     else if (d->is_number()) n = d->get<int>();
@@ -2830,6 +2845,10 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     else if (v == "redirect") text = "became the center of attention";
     else text = "is affected by " + v;
     if (v != "flinch") msg(t.name() + " " + text + "!");
+  }
+  if (&t != &user && !user.fainted() && !user.volatiles.has(v) && jsonHas(get(heldOf(t), "sharesVolatiles"), v)) {
+    msg(t.name() + "'s " + itemName(t.item) + " activated!");
+    addVolatile(t, user, v, std::nullopt);
   }
   if (jsonHas(get(heldOf(t), "curesVolatiles"), v) && canEatBerry(t)) {
     msg(t.name() + " used its " + itemName(t.item) + "!");
@@ -3146,7 +3165,21 @@ std::string Battle::abilityName(const BattleCreature& c) const {
 
 const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& target) const {
   static const json EMPTY = json::object();
-  return user && user != &target && (truthy(get(user->hooks(), "moldBreaker")) || abilityIgnorer == user) ? EMPTY : target.hooks();
+  return user && user != &target && (truthy(get(user->hooks(), "moldBreaker")) || abilityIgnorer == user) && !truthy(get(heldOf(target), "abilityShield")) ? EMPTY : target.hooks();
+}
+
+const json* Battle::heldOf(const BattleCreature& c) const {
+  const json* h = c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr;
+  if (const json* sl = get(h, "species")) {
+    const SpeciesDef& sp = c.species();
+    bool ok = false;
+    for (const auto& e : *sl) {
+      const std::string id = e.get<std::string>();
+      if (id == sp.id || (sp.baseSpecies && id == *sp.baseSpecies) || (sp.baseDexId && id == std::to_string(*sp.baseDexId))) ok = true;
+    }
+    if (!ok) return nullptr;
+  }
+  return h;
 }
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
@@ -3260,7 +3293,7 @@ void Battle::contactAbility(BattleCreature& user, BattleCreature& target, const 
       for (BattleCreature* c : {&user, &target}) if (!c->fainted() && !c->volatiles.has(v)) c->volatiles.set(v, turns);
     }
   }
-  auto copyable = [&](const BattleCreature& c) { return !truthy(get(get(data.abilities.find(c.ability), "hooks"), "cantBeCopied")); };
+  auto copyable = [&](const BattleCreature& c) { return !truthy(get(get(data.abilities.find(c.ability), "hooks"), "cantBeCopied")) && !truthy(get(heldOf(c), "abilityShield")); };
   bool give = truthy(get(oc, "giveAbility")), swap = truthy(get(oc, "swapAbility"));
   if ((give || swap) && user.ability != target.ability && copyable(user) && copyable(target)) {
     Id mine = target.ability, theirs = user.ability;
@@ -3293,7 +3326,7 @@ void Battle::switchOutAbility(BattleCreature& c) {
 // ======================================================================= fixed and variable damage
 double Battle::weightOf(const BattleCreature& c) const {
   const SpeciesDef& sp = c.species();
-  double m = num(get(c.hooks(), "weightMultiplier"), 1);
+  double m = num(get(c.hooks(), "weightMultiplier"), 1) * num(get(heldOf(c), "weightMultiplier"), 1);
   if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg * m;
   if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg * m;
   return 1 * m;
@@ -3424,7 +3457,9 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (!r) continue;
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
-      double dealt = applyDamage(c, std::max(1.0, jsFloor(c.maxHp() * num(get(r, "damagePercent"), 0))), {true, nullptr});
+      const json* vd = src && src->c && src->c != &c ? get(get(heldOf(*src->c), "volatileDamage"), v) : nullptr;
+      const double pct = vd ? vd->get<double>() : num(get(r, "damagePercent"), 0);
+      double dealt = applyDamage(c, std::max(1.0, jsFloor(c.maxHp() * pct)), {true, nullptr});
       BattleCreature* healer = nullptr;
       if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];
       if (healer && !healer->fainted() && dealt > 0) {
@@ -3483,7 +3518,7 @@ double Battle::hitSubstitute(BattleCreature& target, double damage) {
 }
 
 bool Battle::canSwitchOut(const BattleCreature& c) const {
-  if (c.hasType("Ghost")) return true;
+  if (c.hasType("Ghost") || truthy(get(heldOf(c), "ignoresTrapping"))) return true;
   if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder")) return false;
   for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
     const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;

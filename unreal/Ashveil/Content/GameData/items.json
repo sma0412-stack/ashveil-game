@@ -2422,5 +2422,680 @@
       "berry": true,
       "ppRestore": 10
     }
+  },
+  {
+    "id": "draco-plate",
+    "name": "Draco Plate",
+    "category": "held",
+    "description": "Held: Dragon-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Dragon.",
+    "held": {
+      "typeBoost": {
+        "type": "Dragon",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "dread-plate",
+    "name": "Dread Plate",
+    "category": "held",
+    "description": "Held: Dark-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Dark.",
+    "held": {
+      "typeBoost": {
+        "type": "Dark",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "earth-plate",
+    "name": "Earth Plate",
+    "category": "held",
+    "description": "Held: Ground-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ground.",
+    "held": {
+      "typeBoost": {
+        "type": "Ground",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "fist-plate",
+    "name": "Fist Plate",
+    "category": "held",
+    "description": "Held: Fighting-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fighting.",
+    "held": {
+      "typeBoost": {
+        "type": "Fighting",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "flame-plate",
+    "name": "Flame Plate",
+    "category": "held",
+    "description": "Held: Fire-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fire.",
+    "held": {
+      "typeBoost": {
+        "type": "Fire",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "icicle-plate",
+    "name": "Icicle Plate",
+    "category": "held",
+    "description": "Held: Ice-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ice.",
+    "held": {
+      "typeBoost": {
+        "type": "Ice",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "insect-plate",
+    "name": "Insect Plate",
+    "category": "held",
+    "description": "Held: Bug-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Bug.",
+    "held": {
+      "typeBoost": {
+        "type": "Bug",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "iron-plate",
+    "name": "Iron Plate",
+    "category": "held",
+    "description": "Held: Steel-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Steel.",
+    "held": {
+      "typeBoost": {
+        "type": "Steel",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "meadow-plate",
+    "name": "Meadow Plate",
+    "category": "held",
+    "description": "Held: Grass-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Grass.",
+    "held": {
+      "typeBoost": {
+        "type": "Grass",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "mind-plate",
+    "name": "Mind Plate",
+    "category": "held",
+    "description": "Held: Psychic-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Psychic.",
+    "held": {
+      "typeBoost": {
+        "type": "Psychic",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "pixie-plate",
+    "name": "Pixie Plate",
+    "category": "held",
+    "description": "Held: Fairy-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fairy.",
+    "held": {
+      "typeBoost": {
+        "type": "Fairy",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "sky-plate",
+    "name": "Sky Plate",
+    "category": "held",
+    "description": "Held: Flying-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Flying.",
+    "held": {
+      "typeBoost": {
+        "type": "Flying",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "splash-plate",
+    "name": "Splash Plate",
+    "category": "held",
+    "description": "Held: Water-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Water.",
+    "held": {
+      "typeBoost": {
+        "type": "Water",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "spooky-plate",
+    "name": "Spooky Plate",
+    "category": "held",
+    "description": "Held: Ghost-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ghost.",
+    "held": {
+      "typeBoost": {
+        "type": "Ghost",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "stone-plate",
+    "name": "Stone Plate",
+    "category": "held",
+    "description": "Held: Rock-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Rock.",
+    "held": {
+      "typeBoost": {
+        "type": "Rock",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "toxic-plate",
+    "name": "Toxic Plate",
+    "category": "held",
+    "description": "Held: Poison-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Poison.",
+    "held": {
+      "typeBoost": {
+        "type": "Poison",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "zap-plate",
+    "name": "Zap Plate",
+    "category": "held",
+    "description": "Held: Electric-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Electric.",
+    "held": {
+      "typeBoost": {
+        "type": "Electric",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "sea-incense",
+    "name": "Sea Incense",
+    "category": "held",
+    "description": "Held: Water-Type moves from holder do 20% more damage. Breeding: Marill or Azumarill beget an Azurill Egg.",
+    "held": {
+      "typeBoost": {
+        "type": "Water",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "wave-incense",
+    "name": "Wave Incense",
+    "category": "held",
+    "description": "Held: Water-Type moves from holder do 20% more damage. Breeding: Mantine begets a Mantyke Egg.",
+    "held": {
+      "typeBoost": {
+        "type": "Water",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "rock-incense",
+    "name": "Rock Incense",
+    "category": "held",
+    "description": "Held: Rock-Type moves from holder do 20% more damage. Breeding: Sudowoodo begets a Bonsly Egg.",
+    "held": {
+      "typeBoost": {
+        "type": "Rock",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "rose-incense",
+    "name": "Rose Incense",
+    "category": "held",
+    "description": "Held: Grass-Type moves from holder do 20% more damage. Breeding: Roselia or Roserade beget a Budew Egg.",
+    "held": {
+      "typeBoost": {
+        "type": "Grass",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "odd-incense",
+    "name": "Odd Incense",
+    "category": "held",
+    "description": "Held: Psychic-Type moves from holder do 20% more damage. Breeding: Mr. Mime begets a Mime Jr. Egg.",
+    "held": {
+      "typeBoost": {
+        "type": "Psychic",
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "full-incense",
+    "name": "Full Incense",
+    "category": "held",
+    "description": "Held: Holder moves last in its priority bracket. Breeding: Snorlax begets a Munchlax Egg.",
+    "held": {
+      "movesLast": true
+    }
+  },
+  {
+    "id": "lax-incense",
+    "name": "Lax Incense",
+    "category": "held",
+    "description": "Held: Moves aimed at the holder have 0.9x accuracy.",
+    "held": {
+      "evasionMultiplier": 0.9
+    }
+  },
+  {
+    "id": "thick-club",
+    "name": "Thick Club",
+    "category": "held",
+    "description": "Doubles Cubone or Marowak’s Attack.",
+    "held": {
+      "species": [
+        "104",
+        "105"
+      ],
+      "statMultipliers": {
+        "atk": 2
+      }
+    }
+  },
+  {
+    "id": "light-ball",
+    "name": "Light Ball",
+    "category": "held",
+    "description": "Doubles Pikachu’s Attack and Special Attack. Breed on Pikachu or Raichu: Pichu Egg will have Volt Tackle.",
+    "held": {
+      "species": [
+        "25"
+      ],
+      "statMultipliers": {
+        "atk": 2,
+        "spa": 2
+      }
+    }
+  },
+  {
+    "id": "metal-powder",
+    "name": "Metal Powder",
+    "category": "held",
+    "description": "Held by Ditto: doubles its Defense.",
+    "held": {
+      "species": [
+        "132"
+      ],
+      "statMultipliers": {
+        "def": 2
+      }
+    }
+  },
+  {
+    "id": "quick-powder",
+    "name": "Quick Powder",
+    "category": "held",
+    "description": "Doubles Ditto’s Speed when held. The boost is lost after transforming.",
+    "held": {
+      "species": [
+        "132"
+      ],
+      "statMultipliers": {
+        "spe": 2
+      }
+    }
+  },
+  {
+    "id": "deep-sea-tooth",
+    "name": "Deep Sea Tooth",
+    "category": "held",
+    "description": "Doubles Clamperl’s Special Attack. Traded on a Clamperl: Holder evolves into Huntail.",
+    "held": {
+      "species": [
+        "366"
+      ],
+      "statMultipliers": {
+        "spa": 2
+      }
+    }
+  },
+  {
+    "id": "deep-sea-scale",
+    "name": "Deep Sea Scale",
+    "category": "held",
+    "description": "Doubles Clamperl’s Special Defense. Traded on a Clamperl: Holder evolves into Gorebyss.",
+    "held": {
+      "species": [
+        "366"
+      ],
+      "statMultipliers": {
+        "spd": 2
+      }
+    }
+  },
+  {
+    "id": "lucky-punch",
+    "name": "Lucky Punch",
+    "category": "held",
+    "description": "Raises Chansey’s critical hit ratio by two stages.",
+    "held": {
+      "species": [
+        "113"
+      ],
+      "critStage": 2
+    }
+  },
+  {
+    "id": "soul-dew",
+    "name": "Soul Dew",
+    "category": "held",
+    "description": "Held by Latias or Latios: Dragon- and Psychic-type moves have 1.2x power.",
+    "held": {
+      "species": [
+        "380",
+        "381"
+      ],
+      "powerBoost": {
+        "types": [
+          "Dragon",
+          "Psychic"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "adamant-orb",
+    "name": "Adamant Orb",
+    "category": "held",
+    "description": "Boosts the damage from Dialga’s Dragon-type and Steel-type moves by 20%.",
+    "held": {
+      "species": [
+        "483"
+      ],
+      "powerBoost": {
+        "types": [
+          "Dragon",
+          "Steel"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "lustrous-orb",
+    "name": "Lustrous Orb",
+    "category": "held",
+    "description": "Boosts the damage from Palkia’s Dragon-type and Water-type moves by 20%.",
+    "held": {
+      "species": [
+        "484"
+      ],
+      "powerBoost": {
+        "types": [
+          "Water",
+          "Dragon"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "griseous-orb",
+    "name": "Griseous Orb",
+    "category": "held",
+    "description": "Boosts the damage from Giratina’s Dragon-type and Ghost-type moves by 20%, and transforms it into Origin Forme.",
+    "held": {
+      "species": [
+        "487"
+      ],
+      "powerBoost": {
+        "types": [
+          "Ghost",
+          "Dragon"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "adamant-crystal",
+    "name": "Adamant Crystal",
+    "category": "held",
+    "description": "Held by Dialga: Dragon- and Steel-type moves have 1.2x power.",
+    "held": {
+      "species": [
+        "483"
+      ],
+      "powerBoost": {
+        "types": [
+          "Dragon",
+          "Steel"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "lustrous-globe",
+    "name": "Lustrous Globe",
+    "category": "held",
+    "description": "Held by Palkia: Water- and Dragon-type moves have 1.2x power.",
+    "held": {
+      "species": [
+        "484"
+      ],
+      "powerBoost": {
+        "types": [
+          "Water",
+          "Dragon"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "griseous-core",
+    "name": "Griseous Core",
+    "category": "held",
+    "description": "Held by Giratina: Ghost- and Dragon-type moves have 1.2x power.",
+    "held": {
+      "species": [
+        "487"
+      ],
+      "powerBoost": {
+        "types": [
+          "Ghost",
+          "Dragon"
+        ],
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "hearthflame-mask",
+    "name": "Hearthflame Mask",
+    "category": "held",
+    "description": "Held by Ogerpon: its moves have 1.2x power.",
+    "held": {
+      "species": [
+        "1017"
+      ],
+      "powerBoost": {
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "wellspring-mask",
+    "name": "Wellspring Mask",
+    "category": "held",
+    "description": "Held by Ogerpon: its moves have 1.2x power.",
+    "held": {
+      "species": [
+        "1017"
+      ],
+      "powerBoost": {
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "cornerstone-mask",
+    "name": "Cornerstone Mask",
+    "category": "held",
+    "description": "Held by Ogerpon: its moves have 1.2x power.",
+    "held": {
+      "species": [
+        "1017"
+      ],
+      "powerBoost": {
+        "multiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "macho-brace",
+    "name": "Macho Brace",
+    "category": "held",
+    "description": "Held: Holder gains double effort values from battles, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "multiplier": 2
+      }
+    }
+  },
+  {
+    "id": "iron-ball",
+    "name": "Iron Ball",
+    "category": "held",
+    "description": "Held: Holder's Speed is halved and it is grounded, so Ground-type moves hit it even if it is a Flying type.",
+    "held": {
+      "grounds": true,
+      "statMultipliers": {
+        "spe": 0.5
+      }
+    }
+  },
+  {
+    "id": "float-stone",
+    "name": "Float Stone",
+    "category": "held",
+    "description": "Held: Holder has 0.5× weight.",
+    "held": {
+      "weightMultiplier": 0.5
+    }
+  },
+  {
+    "id": "binding-band",
+    "name": "Binding Band",
+    "category": "held",
+    "description": "Held: The holder's binding moves deal 1/6 of the target's max HP each turn instead of 1/8.",
+    "held": {
+      "volatileDamage": {
+        "bound": 0.16666666666666666
+      }
+    }
+  },
+  {
+    "id": "grip-claw",
+    "name": "Grip Claw",
+    "category": "held",
+    "description": "Held: The holder's binding moves last 7 turns.",
+    "held": {
+      "volatileTurns": {
+        "bound": 7
+      }
+    }
+  },
+  {
+    "id": "utility-umbrella",
+    "name": "Utility Umbrella",
+    "category": "held",
+    "description": "Held: Rain and harsh sunlight don't change the damage of moves that hit the holder.",
+    "held": {
+      "ignoresWeather": true
+    }
+  },
+  {
+    "id": "ring-target",
+    "name": "Ring Target",
+    "category": "held",
+    "description": "Held: Negates the holder’s type immunities. Ability immunities are not removed.",
+    "held": {
+      "noTypeImmunities": true
+    }
+  },
+  {
+    "id": "shed-shell",
+    "name": "Shed Shell",
+    "category": "held",
+    "description": "Held: The holder can always switch out, even when trapped.",
+    "held": {
+      "ignoresTrapping": true
+    }
+  },
+  {
+    "id": "destiny-knot",
+    "name": "Destiny Knot",
+    "category": "held",
+    "description": "Held: Infatuates opposing Pokémon when holder is inflicted with infatuation.",
+    "held": {
+      "sharesVolatiles": [
+        "infatuation"
+      ]
+    }
+  },
+  {
+    "id": "ability-shield",
+    "name": "Ability Shield",
+    "category": "held",
+    "description": "Held: The holder's ability can't be changed, and other Pokémon's abilities can't ignore it.",
+    "held": {
+      "abilityShield": true
+    }
+  },
+  {
+    "id": "mirror-herb",
+    "name": "Mirror Herb",
+    "category": "held",
+    "description": "Held: Consumed to copy an opposing Pokémon's stat increases.",
+    "held": {
+      "copiesFoeBoosts": true
+    }
+  },
+  {
+    "id": "stick",
+    "name": "Leek",
+    "category": "held",
+    "description": "Raises Farfetch’d’s critical hit ratio by two stages.",
+    "held": {
+      "species": [
+        "83",
+        "865"
+      ],
+      "critStage": 2
+    }
   }
 ]

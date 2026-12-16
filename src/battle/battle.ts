@@ -373,6 +373,7 @@ export class Battle {
   /** Pulled to the ground by Gravity or Smack Down, whatever its type, item or ability. */
   forcedGrounded(c: BattleCreature) {
     for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    if (this.heldOf(c)?.grounds) return true;
     return this.hasVolatileWith(c, (d) => !!d.grounds);
   }
   isGrounded(c: BattleCreature) {
@@ -405,7 +406,8 @@ export class Battle {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
         if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
-        if (this.data.typechart.airborneTypes.includes(t) && (move?.hitsAirborne || this.hasVolatileWith(target, (d) => !!d.grounds))) e = 1;
+        if (this.data.typechart.airborneTypes.includes(t) && (move?.hitsAirborne || this.hasVolatileWith(target, (d) => !!d.grounds) || this.heldOf(target)?.grounds)) e = 1;
+        if (e === 0 && this.heldOf(target)?.noTypeImmunities) e = 1;
       }
       m *= e;
     }
@@ -426,7 +428,7 @@ export class Battle {
   abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; }
   /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
   defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
-    return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) ? {} : target.hooks;
+    return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : target.hooks;
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
@@ -507,7 +509,7 @@ export class Battle {
       this.msg(`[${this.abilityName(target)}] Both creatures will faint in three turns!`);
       for (const c of [user, target]) if (!c.fainted && !c.volatiles.has(oc.bothVolatile)) c.volatiles.set(oc.bothVolatile, typeof def?.duration === "number" ? def.duration : -1);
     }
-    const copyable = (c: BattleCreature) => !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied;
+    const copyable = (c: BattleCreature) => !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied && !this.heldOf(c)?.abilityShield;
     if ((oc.giveAbility || oc.swapAbility) && user.ability !== target.ability && copyable(user) && copyable(target)) {
       const mine = target.ability, theirs = user.ability;
       user.ability = mine;
@@ -549,6 +551,7 @@ export class Battle {
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
     if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
+    if (held?.powerBoost && (!held.powerBoost.types || held.powerBoost.types.includes(ctx.moveType))) power = Math.max(1, modify(power, held.powerBoost.multiplier));
     if (held?.categoryBoost && held.categoryBoost.category === move.category) power = Math.max(1, modify(power, held.categoryBoost.multiplier));
     if (held?.flagPower && move.flags.includes(held.flagPower.flag)) power = Math.max(1, modify(power, held.flagPower.multiplier));
     for (const bp of user.hooks.basePower ?? []) {
@@ -577,7 +580,7 @@ export class Battle {
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
-    if (this.activeWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
+    if (this.activeWeather && !this.heldOf(target)?.ignoresWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
     for (const p of this.fieldParts()) {
       if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[ctx.moveType] ?? 1);
     }
@@ -787,7 +790,14 @@ export class Battle {
     return dealt;
   }
 
-  heldOf(c: BattleCreature) { return c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined; }
+  heldOf(c: BattleCreature) {
+    const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
+    if (h?.species) {
+      const sp = c.species;
+      if (!h.species.some((id) => id === sp.id || id === sp.baseSpecies || (sp.baseDexId != null && id === String(sp.baseDexId)))) return undefined;
+    }
+    return h;
+  }
   /** An item's held effects as the active field changes them (itemOverrides). */
   fieldHeld(id: Id): ItemDef["held"] {
     const base = this.data.items.get(id)?.held;
@@ -1120,6 +1130,7 @@ export class Battle {
   boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false) {
     const mult = c.hooks.statChangeMultiplier ?? 1;
     let droppedByFoe = false;
+    const gained: Partial<Record<BoostKey, number>> = {};
     for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
       const v = v0 * mult;
       if (v < 0 && source && source.side !== c.side && [...this.ownSide(c).conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksStatDrops)) {
@@ -1142,12 +1153,21 @@ export class Battle {
       if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
+      if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
     }
     if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
     if (!c.fainted && this.heldOf(c)?.restoresLoweredStats && Object.values(c.boosts).some((b) => b < 0)) {
       this.msg(`${c.name} returned its lowered stats to normal using its ${this.data.getItem(c.item!).name}!`);
       this.consumeItem(c);
       for (const k of Object.keys(c.boosts) as BoostKey[]) if (c.boosts[k] < 0) c.boosts[k] = 0;
+    }
+    if (!reflected && Object.keys(gained).length) {
+      for (const f of this.foeSide(c).active) {
+        if (!f || f.fainted || !this.heldOf(f)?.copiesFoeBoosts) continue;
+        this.msg(`${f.name} used its ${this.data.getItem(f.item!).name} to copy ${c.name}'s stat changes!`);
+        this.consumeItem(f);
+        this.boost(f, gained, undefined, true);
+      }
     }
   }
 
@@ -2406,7 +2426,8 @@ export class Battle {
       if (!r) continue;
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
-        const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * r.damagePercent)), { indirect: true });
+        const pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;
+        const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
         if (healer && !healer.fainted && dealt > 0) {
           if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, dealt, { indirect: true }); }
@@ -2463,7 +2484,7 @@ export class Battle {
 
   /** Trapping volatiles keep a creature in; Ghost types always get out. */
   canSwitchOut(c: BattleCreature): boolean {
-    if (c.types.includes("Ghost")) return true;
+    if (c.types.includes("Ghost") || this.heldOf(c)?.ignoresTrapping) return true;
     if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder)) return false;
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
@@ -2474,7 +2495,7 @@ export class Battle {
   /** Weight in kg; a custom form without one uses its base dex species. */
   weightOf(c: BattleCreature): number {
     const sp = c.species;
-    const m = c.hooks.weightMultiplier ?? 1;
+    const m = (c.hooks.weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
     if (sp.weightKg) return sp.weightKg * m;
     const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
     return (base?.weightKg ?? 1) * m;
@@ -2911,11 +2932,15 @@ export class Battle {
       moveName = this.data.getMove(last).name;
     }
     const d = def?.duration;
-    t.volatiles.set(v, turns ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
+    t.volatiles.set(v, turns ?? (t !== user ? this.heldOf(user)?.volatileTurns?.[v] : undefined) ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
     t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user) });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
+    if (t !== user && !user.fainted && !user.volatiles.has(v) && this.heldOf(t)?.sharesVolatiles?.includes(v)) {
+      this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} activated!`);
+      this.addVolatile(t, user, v);
+    }
     if (this.heldOf(t)?.curesVolatiles?.includes(v) && this.canEatBerry(t)) {
       this.msg(`${t.name} used its ${this.data.getItem(t.item!).name}!`);
       this.consumeItem(t);

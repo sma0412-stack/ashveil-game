@@ -106,6 +106,17 @@ const TEST_ITEMS = [
   { id: "t-starf", name: "Starf", category: "held", held: { berry: true, pinchStats: { belowPercent: 0.25, randomStat: 2 } } },
   { id: "t-enigma", name: "Enigma", category: "held", held: { berry: true, superEffectiveHeal: 0.25 } },
   { id: "t-leppa", name: "Leppa", category: "held", held: { berry: true, ppRestore: 10 } },
+  { id: "t-ball", name: "Ball", category: "held", held: { species: ["1"], statMultipliers: { atk: 2 } } },
+  { id: "t-orbit", name: "Orbit", category: "held", held: { powerBoost: { types: ["Fire"], multiplier: 1.2 } } },
+  { id: "t-iron", name: "Iron", category: "held", held: { grounds: true, statMultipliers: { spe: 0.5 } } },
+  { id: "t-float", name: "Float", category: "held", held: { weightMultiplier: 0.5 } },
+  { id: "t-grip", name: "Grip", category: "held", held: { volatileTurns: { "t-bind": 7 }, volatileDamage: { "t-bind": 1 / 6 } } },
+  { id: "t-umbrella", name: "Umbrella", category: "held", held: { ignoresWeather: true } },
+  { id: "t-ring", name: "Ring", category: "held", held: { noTypeImmunities: true } },
+  { id: "t-shell", name: "Shell", category: "held", held: { ignoresTrapping: true } },
+  { id: "t-knot", name: "Knot", category: "held", held: { sharesVolatiles: ["t-bind"] } },
+  { id: "t-shield", name: "Shield", category: "held", held: { abilityShield: true } },
+  { id: "t-mirror", name: "Mirror", category: "held", held: { copiesFoeBoosts: true } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
@@ -124,6 +135,7 @@ testMove({ id: "t-sound", category: "special", flags: ["sound"] });
 testMove({ id: "t-punch", flags: ["contact", "punch"] });
 testMove({ id: "t-wild", accuracy: 1 });
 testMove({ id: "t-shock", onHitEffects: [{ type: "status", status: "par", chance: 100 }] });
+data.volatiles.set("t-bind", { id: "t-bind", name: "Bind", duration: [4, 5], trapsHolder: true, residual: { damagePercent: 0.125 } } as never);
 data.volatiles.set("t-focus", { id: "t-focus", name: "Focus", critStage: 2 } as never);
 
 describe("held items", () => {
@@ -397,5 +409,76 @@ describe("held items", () => {
     expect(me.item).toBeNull();
     expect(t.item).toBeNull();
     expect(b.log.some((l) => l.includes("restored HP using its Enigma"))).toBe(true);
+  });
+
+  it("species items only work for their species", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-ball" })], [mon(data, "3", 50, { item: "t-ball" })]);
+    expect(b.stat(active(b, 0), "atk")).toBe(active(b, 0).stats.atk * 2);
+    expect(b.heldOf(active(b, 1))).toBeUndefined();
+  });
+
+  it("power boost item: raises the base power of its types", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-orbit" })], [mon(data, "4", 50)]);
+    const me = active(b, 0), t = active(b, 1), ctx = { moveType: "Fire", power: 100, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
+    const boosted = b.computeDamage(me, t, data.getMove("1"), ctx).damage;
+    me.item = null;
+    expect(boosted).toBeGreaterThan(b.computeDamage(me, t, data.getMove("1"), ctx).damage);
+  });
+
+  it("grounding and weight items", () => {
+    const b = battle(data, [mon(data, "5", 50, { item: "t-iron" })], [mon(data, "3", 50, { item: "t-float" })]);
+    const air = active(b, 0);
+    expect(b.isGrounded(air)).toBe(true);
+    expect(b.effectiveness("Earth", air)).toBe(1);
+    expect(b.speed(air)).toBe(Math.floor(air.stats.spe * 0.5));
+    const t = active(b, 1), w = b.weightOf(t);
+    t.item = null;
+    expect(b.weightOf(t)).toBe(w * 2);
+  });
+
+  it("binding items: longer binding that hurts more; shed item escapes; knot shares it back", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-grip" })], [mon(data, "3", 50, { item: "t-shell", ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    b.addVolatile(me, t, "t-bind");
+    expect(t.volatiles.get("t-bind")).toBe(7);
+    expect(b.canSwitchOut(t)).toBe(true);
+    b.volatileResiduals(t);
+    expect(t.hp).toBe(t.maxHp - Math.floor(t.maxHp / 6));
+    t.item = "t-knot";
+    t.volatiles.delete("t-bind");
+    b.addVolatile(me, t, "t-bind");
+    expect(me.volatiles.has("t-bind")).toBe(true);
+  });
+
+  it("umbrella and ring target", () => {
+    const b = battle(data, [mon(data, "2", 50)], [mon(data, "1", 50, { item: "t-umbrella" })], { weather: "downpour" });
+    const me = active(b, 0), t = active(b, 1), ctx = { moveType: "Water", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
+    b.weather = { id: "downpour", turns: 5 };
+    const shaded = b.computeDamage(me, t, data.getMove("2"), ctx).damage;
+    t.item = null;
+    expect(b.computeDamage(me, t, data.getMove("2"), ctx).damage).toBeGreaterThan(shaded);
+    const air = mon(data, "5", 50, { item: "t-ring" });
+    const b2 = battle(data, [mon(data, "4", 50)], [air]);
+    expect(b2.effectiveness("Earth", active(b2, 1))).toBe(1);
+  });
+
+  it("ability shield: a mold-breaking attacker still faces the ability", () => {
+    data.abilities.set("t-breaker", { id: "t-breaker", name: "Breaker", hooks: { moldBreaker: true } } as never);
+    data.abilities.set("t-wall", { id: "t-wall", name: "Wall", hooks: { sturdy: true } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-breaker" })], [mon(data, "3", 50, { ability: "t-wall", item: "t-shield" })]);
+    expect(b.defHooks(active(b, 0), active(b, 1)).sturdy).toBe(true);
+    active(b, 1).item = null;
+    expect(b.defHooks(active(b, 0), active(b, 1)).sturdy).toBeUndefined();
+  });
+
+  it("mirror herb: copies a foe's stat rises once", () => {
+    const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-mirror" })]);
+    const me = active(b, 0), t = active(b, 1);
+    b.boost(me, { atk: 2, def: -1 });
+    expect(t.boosts.atk).toBe(2);
+    expect(t.boosts.def).toBe(0);
+    expect(t.item).toBeNull();
+    b.boost(me, { spe: 1 });
+    expect(t.boosts.spe).toBe(0);
   });
 });

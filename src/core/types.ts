@@ -679,6 +679,30 @@ export interface ItemDef {
     superEffectiveHeal?: number;
     /** Consumed: a move whose PP runs out gets this much back (Leppa Berry). */
     ppRestore?: number;
+    /** The whole held effect only works for these species (an id, its baseSpecies or its baseDexId) (Light Ball). */
+    species?: Id[];
+    /** Base power multiplier for the holder's moves of these types, or of every type when omitted (Adamant Orb, masks). */
+    powerBoost?: { types?: string[]; multiplier: number };
+    /** The holder is grounded whatever its type or ability (Iron Ball). */
+    grounds?: boolean;
+    /** Multiplies the holder's weight (Float Stone). */
+    weightMultiplier?: number;
+    /** Volatiles the holder starts on others last this many turns (Grip Claw: binding for 7). */
+    volatileTurns?: Record<Id, number>;
+    /** Residual damage (fraction of max HP) of volatiles the holder started (Binding Band). */
+    volatileDamage?: Record<Id, number>;
+    /** Weather doesn't change the damage of moves that hit the holder (Utility Umbrella). */
+    ignoresWeather?: boolean;
+    /** The holder's type immunities don't apply (Ring Target). */
+    noTypeImmunities?: boolean;
+    /** The holder can always switch out (Shed Shell). */
+    ignoresTrapping?: boolean;
+    /** When another creature gives the holder one of these volatiles, it gets it too (Destiny Knot). */
+    sharesVolatiles?: Id[];
+    /** The holder's ability can't be changed or ignored (Ability Shield). */
+    abilityShield?: boolean;
+    /** Consumed: copies a foe's stat rises (Mirror Herb). */
+    copiesFoeBoosts?: boolean;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };

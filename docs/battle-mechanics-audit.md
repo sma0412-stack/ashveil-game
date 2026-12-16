@@ -129,9 +129,23 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    (`ppRestore`). Known simplifications: the seeds only react to their own terrain; Rejuvenation gives them
    other effects on many fields, which is still to do with the other field items. Blunder Policy also fires on
    a status move that misses one of several targets. Cud Chew does not re-roll Starf's random stat. Leppa only
-   restores the move that just ran out. Still to do: Micle Berry (needs a one-move accuracy volatile), Custap
-   is done as `pinchPriority`, and the switching items (Eject Button and Pack, Red Card, Shed Shell, binding
-   items, Mirror Herb, Booster Energy, Ability Shield, Utility Umbrella, Ring Target).
+   restores the move that just ran out.
+
+   Batch 3 added 53: the 17 Plates and the type incenses (`typeBoost`, 1.2x; a Plate does not change
+   Judgment or Arceus's type), Full and Lax Incense, the species items through a new `species` gate on the
+   whole held effect (Thick Club, Light Ball, Metal Powder, Quick Powder, Deep Sea Tooth and Scale, Leek
+   (id `stick`, PokeAPI's), Lucky Punch, Soul Dew, the Dialga, Palkia and Giratina orbs and their Gen 8
+   versions, and Ogerpon's masks, using `powerBoost`), Macho Brace, Iron Ball (`grounds`), Float Stone
+   (`weightMultiplier`), Binding Band and Grip Claw (`volatileDamage`, `volatileTurns` on the binding
+   volatile), Utility Umbrella (`ignoresWeather`), Ring Target (`noTypeImmunities`), Shed Shell
+   (`ignoresTrapping`), Destiny Knot (`sharesVolatiles`), Ability Shield (`abilityShield`, also stops Mold
+   Breaker style abilities from ignoring the holder's) and Mirror Herb (`copiesFoeBoosts`). Known
+   simplifications: no form changes (Griseous Orb, masks, Rusted Sword and Shield), Metal Powder still works
+   after Transform, Utility Umbrella only blocks the damage change on the holder (not Chlorophyll-style
+   abilities or weather-powered moves), Ability Shield ignores Klutz the same way other items do (in the
+   games it works through Klutz), and Mirror Herb copies each rise as it happens instead of at the end of
+   the action. Still to do: Micle Berry (needs a one-move accuracy volatile), Booster Energy, and the items
+   that switch creatures out (Eject Button, Eject Pack, Red Card).
 
    **TM/HM, egg and tutor moves: done.** `species.json` now has a `teachable` list per species
    (`{machine, egg, tutor}`), imported by `tools/import-learnsets.py` from the PokeAPI cache. Each species

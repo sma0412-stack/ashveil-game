@@ -267,7 +267,7 @@ class Battle {
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;
   ResolvedType resolveMoveType(const BattleCreature& user, const MoveDef& move) const;
   double applyDamage(BattleCreature& target, double amount, DamageOpts opts = {});
-  const json* heldOf(const BattleCreature& c) const { return c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr; }
+  const json* heldOf(const BattleCreature& c) const;
   std::string itemName(const std::optional<Id>& id) const;
   void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff, const std::string& type);
   void checkPinchHeal(BattleCreature& c);
