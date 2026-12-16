@@ -819,6 +819,8 @@ export interface TerrainDef extends FieldModifiers {
   description?: string;
   /** Set while another field is active, this one goes on top of it as an overlay instead of replacing it. */
   overlayable?: boolean;
+  /** Wiki effects not written into the data yet (documentation only). */
+  notes?: string[];
   /** What the field does as an overlay (missing: the full field). */
   overlay?: FieldModifiers;
   phases?: FieldPhase[];

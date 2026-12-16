@@ -104,6 +104,16 @@ if (fe) {
     if (i >= 0) fields.terrains[i] = t as { id: string }; else fields.terrains.push(t as { id: string });
     nF++;
   }
+  // transitions to fields that aren't written yet
+  const known = new Set((fields.terrains ?? []).map((t) => t.id));
+  const dropTo = (m: O | undefined, fid: string) => {
+    if (!m || !Array.isArray(m.transitions)) return;
+    m.transitions = (m.transitions as O[]).filter((r) => r.to === null || known.has(r.to as string) || (note(fid, `transition to unknown field ${r.to}`), false));
+  };
+  for (const t of fe.terrains ?? []) {
+    dropTo(t, String(t.id)); dropTo(t.overlay as O | undefined, String(t.id));
+    for (const ph of (t.phases as O[] | undefined) ?? []) dropTo(ph, String(t.id));
+  }
   const combos = (fe.fieldCombos ?? []).filter((c) => (c.moves as string[]).every((id) => have.move.has(id)) || (note("fieldCombos", `skipped ${(c.moves as string[]).join("+")}: a move is missing`), false));
   (fields as unknown as O).fieldCombos = combos;
   console.log(`field_effects.json: ${fe.terrains?.length ?? 0} fields, ${combos.length} combos, ${dropped} references to data not imported yet.`);
