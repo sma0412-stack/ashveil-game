@@ -387,6 +387,7 @@ export class Battle {
     if (this.forcedGrounded(c)) return true;
     if (this.heldOf(c)?.airborneUntilHit) return false;
     if (c.hooks.onImmunity?.airborne) return false;
+    if (this.hasVolatileWith(c, (d) => !!d.airborne)) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
   }
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
@@ -402,8 +403,8 @@ export class Battle {
   effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
     // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
     if (moveType === "Stellar") return target.terastallized ? 2 : 1;
-    // an item that makes the holder airborne gives the same immunity airborne types have
-    if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target) && !move?.hitsAirborne
+    // an item or volatile that makes the holder airborne gives the same immunity airborne types have
+    if ((this.heldOf(target)?.airborneUntilHit || this.hasVolatileWith(target, (d) => !!d.airborne)) && !this.isGrounded(target) && !move?.hitsAirborne
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
@@ -580,6 +581,8 @@ export class Battle {
     if (pr && pr.user === user && pr.moveId === move.id) power = Math.max(1, modify(power, pr.multiplier));
     const gb = this.gemBoost;
     if (gb && gb.user === user && gb.moveId === move.id) power = Math.max(1, modify(power, gb.multiplier));
+    const vb = this.volatileBoosts;
+    if (vb && vb.user === user && vb.moveId === move.id) for (const m of vb.multipliers) power = Math.max(1, modify(power, m));
     // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
     if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(move.variablePower && (move.power === 0 || move.power === 150))
         && (user.terastallized === "Stellar" ? !user.stellarBoosted.has(ctx.moveType) : user.types.includes(ctx.moveType))) power = 60;
@@ -1654,6 +1657,7 @@ export class Battle {
   powerRoll: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
   /** A gem used up by the move being used; cleared when the move is done. */
   gemBoost: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
+  volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
   /** Rolls the first matching randomPower entry for a damaging move as it is used. */
   rollFieldPower(user: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) for (const r of p.mods.randomPower ?? []) {
@@ -2121,7 +2125,7 @@ export class Battle {
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; }
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; }
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -2276,6 +2280,13 @@ export class Battle {
       this.msg(`The ${this.data.getItem(user.item!).name} strengthened ${move.name}'s power!`);
       this.consumeItem(user);
       this.gemBoost = { user, moveId: move.id, multiplier: gem.multiplier };
+    }
+    // volatiles that power up the next move (Charge, Helping Hand); Charge is used up by the move
+    for (const [v] of [...user.volatiles]) {
+      const pb = this.data.volatiles.get(v)?.powerBoost;
+      if (!pb || (pb.types && !pb.types.includes(type))) continue;
+      (this.volatileBoosts ??= { user, moveId: move.id, multipliers: [] }).multipliers.push(pb.multiplier);
+      if (pb.consumedOnUse) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     }
     const spread = this.format === "doubles" && targets.length > 1;
     let totalDealt = 0;
@@ -2761,16 +2772,18 @@ export class Battle {
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type, bounced = false) {
     const needsTarget = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
     if (needsTarget && targets.length === 0) { this.msg("But it failed!"); return; }
-    const reflects = (t: BattleCreature) => !bounced && t !== user && t.side !== user.side && !t.fainted && move.flags.includes("reflectable") && !!this.defHooks(user, t).reflectsStatusMoves;
+    const reflects = (t: BattleCreature) => !bounced && t !== user && t.side !== user.side && !t.fainted && move.flags.includes("reflectable") && (!!this.defHooks(user, t).reflectsStatusMoves || this.hasVolatileWith(t, (d) => !!d.reflectsStatusMoves));
+    // Magic Bounce names the ability; Magic Coat (a volatile) does not
+    const bounceTag = (t: BattleCreature) => this.hasVolatileWith(t, (d) => !!d.reflectsStatusMoves) ? "" : `[${this.abilityName(t)}] `;
     if (move.target === "foeSide") {
       const mirror = this.foeSide(user).active.find((f): f is BattleCreature => !!f && reflects(f));
-      if (mirror) { this.msg(`[${this.abilityName(mirror)}] ${mirror.name} bounced the ${move.name} back!`); this.applyStatusMove(mirror, move, targets, moveType, true); return; }
+      if (mirror) { this.msg(`${bounceTag(mirror)}${mirror.name} bounced the ${move.name} back!`); this.applyStatusMove(mirror, move, targets, moveType, true); return; }
     }
     if (needsTarget) targets = targets.filter((t) => { if (!this.invulnerableTo(user, t, move)) return true; this.msg(`${user.name}'s move missed!`); return false; });
     if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType)));
     if (needsTarget) targets = targets.filter((t) => {
       if (!reflects(t)) return true;
-      this.msg(`[${this.abilityName(t)}] ${t.name} bounced the ${move.name} back!`);
+      this.msg(`${bounceTag(t)}${t.name} bounced the ${move.name} back!`);
       this.applyStatusMove(t, move, [user], moveType, true);
       return false;
     });
@@ -2810,6 +2823,14 @@ export class Battle {
           for (const t of targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
+          }
+          break;
+        case "delayedHeal":
+          for (const t of targets) {
+            const slot = this.sides[t.side].active.indexOf(t);
+            if (t.fainted || slot < 0 || !roll(e.chance)) continue;
+            if (this.wishes.some((w) => w.side === t.side && w.slot === slot)) { this.msg("But it failed!"); continue; }
+            this.wishes.push({ side: t.side, slot, from: user.name, amount: Math.floor(user.maxHp * e.percent), turns: e.turns });
           }
           break;
         case "setHazard": {
@@ -2986,6 +3007,7 @@ export class Battle {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.msg(`It doesn't affect ${t.name}...`); return; }
       if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
       if (def.needsNoStatus && t.status) { this.msg("But it failed!"); return; }
+      if (def.airborne && this.forcedGrounded(t)) { this.msg("But it failed!"); return; }
       if (def.protect || def.endure) {
         if (t.protectStreak > 0 && !chance(this.rng, Math.pow(1 / 3, t.protectStreak))) { t.protectStreak = 0; this.msg("But it failed!"); return; }
         t.protectStreak++;
@@ -3018,7 +3040,7 @@ export class Battle {
     t.volatiles.set(v, turns ?? (t !== user ? this.heldOf(user)?.volatileTurns?.[v] : undefined) ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
     t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user) });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
-    if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName)); }
+    if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName).replace(/\{source\}/g, user.name)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
     if (t !== user && !user.fainted && !user.volatiles.has(v) && this.heldOf(t)?.sharesVolatiles?.includes(v)) {
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} activated!`);
@@ -3111,6 +3133,19 @@ export class Battle {
     if (up || down) this.boost(c, st);
   }
 
+  /** Delayed heals (Wish) waiting on a position. */
+  wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
+  /** Counts down delayed heals; one that is due heals whoever stands in that position now. */
+  landWishes() {
+    for (const w of [...this.wishes]) {
+      if (--w.turns > 0) continue;
+      this.wishes.splice(this.wishes.indexOf(w), 1);
+      const t = this.sides[w.side].active[w.slot];
+      if (!t || t.fainted || t.hp >= t.maxHp) continue;
+      this.msg(`${w.from}'s wish came true!`);
+      this.heal(t, w.amount);
+    }
+  }
   /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
   landFutureAttacks() {
     for (const f of [...this.futureAttacks]) {
@@ -3140,6 +3175,7 @@ export class Battle {
       }
     }
     this.landFutureAttacks();
+    this.landWishes();
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
     for (const p of this.fieldParts()) for (const rule of p.mods.endOfTurn ?? []) this.applyFieldRule(rule, p.field.name, order);
     if (terr) {

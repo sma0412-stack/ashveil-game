@@ -101,6 +101,8 @@ export interface MultiHitDef {
 
 export type MoveEffect =
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number }
+  /** After `turns` end-of-turn steps, whoever stands in the target's position heals `percent` of the user's max HP (Wish). */
+  | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
   | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
   | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition }
@@ -1168,6 +1170,12 @@ export interface VolatileDef {
   disablesLastMove?: boolean;
   /** Holder can only use its last move while it lasts (Encore). */
   locksLastMove?: boolean;
+  /** Status moves aimed at the holder bounce back to their user (Magic Coat), as the ability hook does. */
+  reflectsStatusMoves?: boolean;
+  /** The holder floats: not grounded unless something forces it down, and it cannot be given while forced down (Magnet Rise). */
+  airborne?: boolean;
+  /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
+  powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean };
 }
 
 // ---------- typechart.json ----------

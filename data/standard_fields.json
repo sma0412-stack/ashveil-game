@@ -68,6 +68,11 @@
     {"id": "perish-song", "name": "Perish Song", "startMessage": "", "endMessage": "", "duration": 4, "faintOnEnd": true, "countdownMessage": "{name}'s perish count fell to {n}.", "passable": true},
     {"id": "taunt", "name": "Taunt", "startMessage": "{name} fell for the taunt!", "endMessage": "{name} shook off the taunt!"},
     {"id": "micle-aim", "name": "Micle Berry", "startMessage": "{name} boosted the accuracy of its next move!", "endMessage": "", "nextAccuracyMultiplier": 1.2},
-    {"id": "heavier", "name": "Heavier", "startMessage": "{name} became heavier!", "endMessage": "", "weightMultiplier": 2}
+    {"id": "heavier", "name": "Heavier", "startMessage": "{name} became heavier!", "endMessage": "", "weightMultiplier": 2},
+    {"id": "charge", "name": "Charge", "startMessage": "{name} began charging power!", "endMessage": "", "powerBoost": {"types": ["Electric"], "multiplier": 2, "consumedOnUse": true}},
+    {"id": "helping-hand", "name": "Helping Hand", "startMessage": "{source} is ready to help {name}!", "endMessage": "", "duration": 1, "powerBoost": {"multiplier": 1.5}},
+    {"id": "laser-focus", "name": "Laser Focus", "startMessage": "{name} concentrated intensely!", "endMessage": "", "duration": 2, "critStage": 3},
+    {"id": "magnet-rise", "name": "Magnet Rise", "startMessage": "{name} levitated with electromagnetism!", "endMessage": "{name}'s electromagnetism wore off!", "duration": 5, "airborne": true},
+    {"id": "magic-coat", "name": "Magic Coat", "startMessage": "{name} shrouded itself with Magic Coat!", "endMessage": "", "duration": 1, "reflectsStatusMoves": true}
   ]
 }

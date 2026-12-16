@@ -102,6 +102,29 @@ Earth (without weight doubling). Every field page saved from the wiki now has a 
 `notes` list the wiki effects left out.
 Not done yet: the seeds and Amplifield Rock; field-specific heal multipliers beyond the per-move overrides.
 
+## Support moves made generic (December 2026)
+
+Charge, Helping Hand, Laser Focus, Magnet Rise, Magic Coat and Wish now work, each through a data field
+rather than a move id:
+
+- `powerBoost` on a volatile multiplies the holder's next damaging moves (of the listed types).
+  `consumedOnUse` ends it when such a move is used. Charge is 2x Electric until an Electric move is used
+  (the Gen 9 rule; before Gen 9 it lasted only to the end of the next turn), and it also raises Sp. Def
+  by 1. Helping Hand is 1.5x on the partner's move this turn, has +5 priority and fails with no partner.
+- `airborne` on a volatile makes the holder ungrounded and immune to Ground moves the way Air Balloon does;
+  it cannot be given while something forces the holder down. Magnet Rise lasts 5 turns.
+- `reflectsStatusMoves` on a volatile bounces reflectable status moves like Magic Bounce, without the
+  ability tag in the message. Magic Coat lasts the turn it is used and has +4 priority.
+- Laser Focus is a 2-turn volatile with `critStage: 3`, which is a certain critical hit; Battle Armor and
+  Shell Armor still block it.
+- Wish is a new `delayedHeal` move effect. At the end of the next turn, whoever stands in that position
+  heals half of the wisher's max HP, rounded down. I have not checked how the games round an odd max HP,
+  so this may be off by 1 HP. It fails if a wish is already waiting
+  on that position. The message shows only if HP was actually restored.
+
+Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
+whether Heal Block stops a pending Wish here.
+
 ## Still missing
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.
@@ -173,10 +196,9 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    fields (Swamp, Volcanic, Rainbow) 7, and the rooms and Gravity 8. Topsy-Turvy no longer makes Inverse
    Field in v13.5.6, so the rock does not list it.
 
-   Gaps in the seeds, all waiting on something else: Charge, Magic Coat, Wish, Helping Hand, Laser Focus,
-   Magnet Rise and Shell Trap still have no effect as moves (backlog), so the seeds that apply them give only
-   their stat boost for now, and the Electric Terrain seed leaves out Charge rather than use the move's
-   Sp. Def boost. Dragon's Den's "Flash Fire boost" is skipped because the engine has no Flash Fire state
+   Gaps in the seeds: Shell Trap still has no effect as a move, so the Volcanic Top seed gives only its
+   Defense boost. The Electric Terrain seed applies the Charge state without the move's Sp. Def boost,
+   since the field page lists only Speed. Dragon's Den's "Flash Fire boost" is skipped because the engine has no Flash Fire state
    that an item can switch on. Flower Garden's "the seed grows the garden" is not done. A King's, Spiky or
    Baneful shield from a seed protects through the first turn and then ends (checked by running it). I
    believe Rejuvenation does the same but have not confirmed it in the game's code.

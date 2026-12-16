@@ -208,6 +208,8 @@ class Battle {
   /** Delayed attacks waiting to land on a position (Future Sight). */
   struct FutureAttack { int side; int slot; BattleCreature* user; Id moveId; std::string type; int turns; };
   std::vector<FutureAttack> futureAttacks;
+  struct Wish { int side; int slot; std::string from; int amount; int turns; };
+  std::vector<Wish> wishes;
   struct Terrain { Id id; int turns; std::optional<int> phase; std::optional<int> phaseLeft; };
   std::optional<Weather> weather;
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
@@ -434,6 +436,8 @@ class Battle {
   std::optional<PowerRoll> powerRoll;
   /** A gem used up by the move being used; cleared when the move is done. */
   std::optional<PowerRoll> gemBoost;
+  struct VolatileBoosts { const BattleCreature* user; Id moveId; std::vector<double> multipliers; };
+  std::optional<VolatileBoosts> volatileBoosts;
   void rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type);
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);
@@ -502,6 +506,7 @@ class Battle {
   void endOfTurn();
   /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
   void landFutureAttacks();
+  void landWishes();
   /** Moody: a random stat that can still rise goes up 2, then a different one that can still fall goes down 1. */
   void moody(BattleCreature& c);
   void checkEnd();

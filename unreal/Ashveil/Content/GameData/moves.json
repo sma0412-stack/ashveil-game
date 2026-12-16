@@ -2100,6 +2100,10 @@
         "stats": {
           "spd": 1
         }
+      },
+      {
+        "type": "volatile",
+        "volatile": "charge"
       }
     ],
     "flags": [
@@ -7080,7 +7084,12 @@
     "target": "ally",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "helping-hand"
+      }
+    ],
     "flags": [
       "bypasssub",
       "failcopycat",
@@ -8222,7 +8231,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "laser-focus"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -8847,7 +8861,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "magic-coat"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -8952,7 +8971,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "magnet-rise"
+      }
+    ],
     "flags": [
       "gravity",
       "metronome",
@@ -17455,7 +17479,13 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "delayedHeal",
+        "turns": 2,
+        "percent": 0.5
+      }
+    ],
     "flags": [
       "heal",
       "metronome",

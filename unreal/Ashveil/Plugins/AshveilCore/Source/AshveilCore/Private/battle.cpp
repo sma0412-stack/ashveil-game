@@ -240,6 +240,7 @@ bool Battle::isGrounded(const BattleCreature& c) const {
   if (forcedGrounded(c)) return true;
   if (truthy(get(heldOf(c), "airborneUntilHit"))) return false;
   if (truthy(get(get(c.hooks(), "onImmunity"), "airborne"))) return false;
+  if (hasVolatileWith(c, "airborne")) return false;
   const json* air = get(data.typechart, "airborneTypes");
   for (const auto& t : c.types()) if (jsonHas(air, t)) return false;
   return true;
@@ -260,8 +261,8 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
   if (moveType == "Stellar") return target.terastallized ? 2 : 1;
   const bool hitsAir = move && move->hitsAirborne;
-  // an item that makes the holder airborne gives the same immunity airborne types have
-  if (truthy(get(heldOf(target), "airborneUntilHit")) && !isGrounded(target) && !hitsAir) {
+  // an item or volatile that makes the holder airborne gives the same immunity airborne types have
+  if ((truthy(get(heldOf(target), "airborneUntilHit")) || hasVolatileWith(target, "airborne")) && !isGrounded(target) && !hitsAir) {
     if (auto air = get(data.typechart, "airborneTypes"))
       for (auto& a : *air) if (typeCell(moveType, a.get<std::string>()) == 0) return 0;
   }
@@ -332,6 +333,8 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
       for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
   if (powerRoll && powerRoll->user == &user && powerRoll->moveId == move.id) power = std::max(1.0, modify(power, powerRoll->multiplier));
   if (gemBoost && gemBoost->user == &user && gemBoost->moveId == move.id) power = std::max(1.0, modify(power, gemBoost->multiplier));
+  if (volatileBoosts && volatileBoosts->user == &user && volatileBoosts->moveId == move.id)
+    for (double m : volatileBoosts->multipliers) power = std::max(1.0, modify(power, m));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
   if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
@@ -2028,10 +2031,11 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); throw; }
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
+  volatileBoosts.reset();
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
@@ -2193,6 +2197,15 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     const double gm = num(get(gem, "multiplier"), 1);
     consumeItem(user);
     gemBoost = PowerRoll{&user, move.id, gm};
+  }
+  // volatiles that power up the next move (Charge, Helping Hand); Charge is used up by the move
+  for (const auto& [v, n] : user.volatiles.snapshot()) {
+    const json* pb = get(data.volatiles.find(v), "powerBoost");
+    if (!pb) continue;
+    if (const json* ts = get(pb, "types"); ts && !jsonHas(ts, type)) continue;
+    if (!volatileBoosts) volatileBoosts = VolatileBoosts{&user, move.id, {}};
+    volatileBoosts->multipliers.push_back(num(get(pb, "multiplier"), 1));
+    if (truthy(get(pb, "consumedOnUse"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
   }
 
   bool spread = format == "doubles" && targets.size() > 1;
@@ -2639,11 +2652,14 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
   bool needsTarget = inList(NEEDS, 5, move.target);
   if (needsTarget && targets.empty()) { msg("But it failed!"); return; }
   auto reflects = [&](BattleCreature* t) {
-    return !bounced && t != &user && t->side != user.side && !t->fainted() && move.hasFlag("reflectable") && truthy(get(defHooks(&user, *t), "reflectsStatusMoves"));
+    return !bounced && t != &user && t->side != user.side && !t->fainted() && move.hasFlag("reflectable")
+        && (truthy(get(defHooks(&user, *t), "reflectsStatusMoves")) || hasVolatileWith(*t, "reflectsStatusMoves"));
   };
+  // Magic Bounce names the ability; Magic Coat (a volatile) does not
+  auto bounceTag = [&](BattleCreature* t) { return hasVolatileWith(*t, "reflectsStatusMoves") ? std::string() : "[" + abilityName(*t) + "] "; };
   if (move.target == "foeSide") {
     for (auto* f : foeSide(user).active) if (f && reflects(f)) {
-      msg("[" + abilityName(*f) + "] " + f->name() + " bounced the " + move.name + " back!");
+      msg(bounceTag(f) + f->name() + " bounced the " + move.name + " back!");
       applyStatusMove(*f, move, targets, moveType, true);
       return;
     }
@@ -2660,7 +2676,7 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
     kept.clear();
     for (auto* t : targets) {
       if (!reflects(t)) { kept.push_back(t); continue; }
-      msg("[" + abilityName(*t) + "] " + t->name() + " bounced the " + move.name + " back!");
+      msg(bounceTag(t) + t->name() + " bounced the " + move.name + " back!");
       applyStatusMove(*t, move, {&user}, moveType, true);
     }
     targets = kept;
@@ -2722,6 +2738,16 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       for (auto* t : targets) {
         if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
         if (roll()) addVolatile(user, *t, str(get(e, "volatile")), optInt(get(e, "turns")));
+      }
+    } else if (type == "delayedHeal") {
+      for (auto* t : targets) {
+        int slot = -1;
+        for (int k = 0; k < static_cast<int>(sides[t->side].active.size()); ++k) if (sides[t->side].active[k] == t) slot = k;
+        if (t->fainted() || slot < 0 || !roll()) continue;
+        bool pending = false;
+        for (const auto& w : wishes) if (w.side == t->side && w.slot == slot) pending = true;
+        if (pending) { msg("But it failed!"); continue; }
+        wishes.push_back({t->side, slot, user.name(), static_cast<int>(std::floor(user.maxHp() * num(get(e, "percent"), 0))), static_cast<int>(num(get(e, "turns"), 0))});
       }
     } else if (type == "setHazard") {
       if (done()) continue;
@@ -2902,6 +2928,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
     if (const json* sa = get(def, "shieldAs")) if (&t != &user) { std::string why = statusShield(t, sa->get<std::string>(), &user); if (!why.empty()) { msg(why); return; } }
     if (truthy(get(def, "needsNoStatus")) && t.status()) { msg("But it failed!"); return; }
+    if (truthy(get(def, "airborne")) && forcedGrounded(t)) { msg("But it failed!"); return; }
     if (get(def, "protect") || truthy(get(def, "endure"))) {
       if (t.protectStreak > 0 && !chance(rng, std::pow(1.0 / 3, t.protectStreak))) { t.protectStreak = 0; msg("But it failed!"); return; }
       t.protectStreak++;
@@ -2945,7 +2972,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
   t.volatileSource.set(v, {&user, user.side, uslot});
   if (def && def->contains("startMessage")) {
     std::string sm = str(get(def, "startMessage"));
-    if (!sm.empty()) msg(replaceAll(fmtVolatile(sm, t, *def), "{move}", moveName));
+    if (!sm.empty()) msg(replaceAll(replaceAll(fmtVolatile(sm, t, *def), "{move}", moveName), "{source}", user.name()));
   } else {
     std::string text;
     if (v == "taunt") text = "fell for the taunt";
@@ -3064,6 +3091,21 @@ void Battle::moody(BattleCreature& c) {
   if (up >= 0 || down >= 0) boost(c, st);
 }
 
+void Battle::landWishes() {
+  auto pending = wishes;
+  for (const auto& snap : pending) {
+    auto it = std::find_if(wishes.begin(), wishes.end(), [&](const Wish& w) { return w.side == snap.side && w.slot == snap.slot; });
+    if (it == wishes.end()) continue;
+    if (--it->turns > 0) continue;
+    Wish w = *it;
+    wishes.erase(it);
+    BattleCreature* t = sides[w.side].active[w.slot];
+    if (!t || t->fainted() || t->hp() >= t->maxHp()) continue;
+    msg(w.from + "'s wish came true!");
+    heal(*t, w.amount);
+  }
+}
+
 void Battle::landFutureAttacks() {
   auto pending = futureAttacks;
   for (const auto& snap : pending) {
@@ -3099,6 +3141,7 @@ void Battle::endOfTurn() {
     }
   }
   landFutureAttacks();
+  landWishes();
   const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* rules = get(p.mods, "endOfTurn")) for (auto& rule : *rules) applyFieldRule(rule, str(get(p.field, "name")), order);

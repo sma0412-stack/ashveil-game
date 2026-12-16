@@ -3377,7 +3377,13 @@
             "boosts": {
               "spe": 1
             }
-          }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "charge"
+            }
+          ]
         },
         "grassy-terrain": {
           "rule": {

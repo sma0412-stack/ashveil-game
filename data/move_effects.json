@@ -1,6 +1,12 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "charge": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spd": 1 } }, { "type": "volatile", "volatile": "charge" }] },
+  "helping-hand": { "onHitEffects": [{ "type": "volatile", "volatile": "helping-hand" }] },
+  "laser-focus": { "onHitEffects": [{ "type": "volatile", "volatile": "laser-focus" }] },
+  "magnet-rise": { "onHitEffects": [{ "type": "volatile", "volatile": "magnet-rise" }] },
+  "magic-coat": { "onHitEffects": [{ "type": "volatile", "volatile": "magic-coat" }] },
+  "wish": { "onHitEffects": [{ "type": "delayedHeal", "turns": 2, "percent": 0.5 }] },
   "multi-attack": { "typeFromItem": true },
   "techno-blast": { "typeFromItem": true },
   "rain-dance": { "onHitEffects": [{ "type": "setWeather", "weather": "rain" }] },
