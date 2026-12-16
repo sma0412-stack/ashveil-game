@@ -2030,6 +2030,14 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
+  // a move that just ran out of PP gets some back (Leppa Berry)
+  const bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
+  if (const double leppa = num(get(heldOf(user), "ppRestore"), 0); leppa != 0 && hasSlot && user.ref->moves[a.moveIndex].pp == 0 && !user.fainted() && canEatBerry(user)) {
+    auto& s = user.ref->moves[a.moveIndex];
+    msg(user.name() + " restored " + data.getMove(s.id).name + "'s PP using its " + itemName(user.item) + "!");
+    consumeItem(user);
+    s.pp = std::min(s.maxPp, static_cast<int>(leppa));
+  }
   runEjects();
 }
 
@@ -2077,12 +2085,6 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
   // the second turn of a two-turn move and the later turns of a rampage use no PP
   if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
-  if (const double leppa = num(get(heldOf(user), "ppRestore"), 0); leppa != 0 && hasSlot && user.ref->moves[a.moveIndex].pp == 0 && canEatBerry(user)) {
-    msg(user.name() + " restored " + move.name + "'s PP using its " + itemName(user.item) + "!");
-    consumeItem(user);
-    auto& s = user.ref->moves[a.moveIndex];
-    s.pp = std::min(s.maxPp, static_cast<int>(leppa));
-  }
   user.consecutiveUses = user.lastMoveId && *user.lastMoveId == move.id ? user.consecutiveUses + 1 : 0;
   user.lastMoveId = move.id;
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = hasSlot ? user.ref->moves[a.moveIndex].id : move.id;

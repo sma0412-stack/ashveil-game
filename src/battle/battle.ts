@@ -2101,6 +2101,13 @@ export class Battle {
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
+    // a move that just ran out of PP gets some back (Leppa Berry)
+    const slot = user.ref.moves[a.moveIndex], leppa = this.heldOf(user)?.ppRestore;
+    if (leppa && slot && slot.pp === 0 && !user.fainted && this.canEatBerry(user)) {
+      this.msg(`${user.name} restored ${this.data.getMove(slot.id).name}'s PP using its ${this.data.getItem(user.item!).name}!`);
+      this.consumeItem(user);
+      slot.pp = Math.min(slot.maxPp, leppa);
+    }
     this.runEjects();
   }
 
@@ -2153,12 +2160,6 @@ export class Battle {
     const slot = user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
-    const leppa = this.heldOf(user)?.ppRestore;
-    if (leppa && slot && slot.pp === 0 && this.canEatBerry(user)) {
-      this.msg(`${user.name} restored ${move.name}'s PP using its ${this.data.getItem(user.item!).name}!`);
-      this.consumeItem(user);
-      slot.pp = Math.min(slot.maxPp, leppa);
-    }
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
