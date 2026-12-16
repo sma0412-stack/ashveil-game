@@ -122,6 +122,29 @@ rather than a move id:
   so this may be off by 1 HP. It fails if a wish is already waiting
   on that position. The message shows only if HP was actually restored.
 
+A second batch used new move effect types instead of move ids:
+
+- `setAbility`: Worry Seed (Insomnia), Simple Beam (Simple), Entrainment, Role Play and Skill Swap. The new
+  ability's switch-in effect runs, and abilities revert on switching out. A new `cantBeReplaced` hook marks
+  abilities these moves can't overwrite (Comatose, Commander, Disguise, Gulp Missile, Ice Face, Multitype,
+  RKS System, Schooling, Shields Down, Stance Change, Tera Shift, Zen Mode, Zero to Hero). That list is from
+  my memory of Showdown's "cantsuppress" flag, so it is worth checking; Battle Bond, Power Construct and the
+  As One abilities are not in the data. Ability Shield also blocks these moves. Not modelled: Worry Seed
+  waking a sleeping target, Simple Beam and Worry Seed failing on Truant, and the separate Skill Swap and
+  Role Play failure lists (they use `cantBeCopied` here).
+- `setTypes`: Soak, Forest's Curse, Trick-or-Treat, Reflect Type and Conversion (the user's first move, as
+  from Gen 6). They fail on a Terastallized creature or one whose type comes from its item. Simplification:
+  a second added type stacks on the first, where the games replace the earlier added type.
+- `cureTeam`: Heal Bell and Aromatherapy cure the whole side, bench included. Soundproof and Sap Sipper
+  exceptions are not modelled.
+- `stat` with `hpCost`: Belly Drum pays half its max HP and sets Attack to +6; it fails at half HP or less,
+  or at +6 already. It sets the stage directly, so Contrary and Simple don't change it. I have not checked
+  what the games do in that case.
+- `randomStat`: Acupressure. `swapBoosts`: Guard Swap, Power Swap, Heart Swap. `copyBoosts`: Psych Up (the
+  Focus Energy crit stage is not copied). `invertBoosts`: Topsy-Turvy.
+- `splitStats`: Guard Split and Power Split. `swapStats`: Speed Swap and Power Trick (using Power Trick again
+  swaps the stats back). Both last until the creature switches out. `splitHp`: Pain Split.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

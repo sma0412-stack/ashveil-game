@@ -172,7 +172,21 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "randomStat",
+        "stats": [
+          "atk",
+          "def",
+          "spa",
+          "spd",
+          "spe",
+          "acc",
+          "eva"
+        ],
+        "amount": 2
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -628,7 +642,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "cureTeam",
+        "message": "A soothing aroma wafted through the area!"
+      }
+    ],
     "flags": [
       "distance",
       "metronome",
@@ -1169,7 +1188,17 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 12
+        },
+        "hpCost": 0.5,
+        "message": "{name} cut its own HP and maximized its Attack!"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -2560,7 +2589,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "fromFirstMove": true
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -4589,7 +4623,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "giveUsers"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -5887,7 +5926,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "addType": "Grass"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -6548,7 +6592,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "splitStats",
+        "stats": [
+          "def",
+          "spd"
+        ],
+        "message": "{name} shared its guard with the target!"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -6568,7 +6621,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapBoosts",
+        "stats": [
+          "def",
+          "spd"
+        ],
+        "message": "{name} switched all changes to its Defense and Sp. Def with its target!"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -6912,7 +6974,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "cureTeam",
+        "message": "A bell chimed!"
+      }
+    ],
     "flags": [
       "bypasssub",
       "distance",
@@ -6983,7 +7050,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapBoosts"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -10469,7 +10540,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "splitHp"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -11140,7 +11215,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "splitStats",
+        "stats": [
+          "atk",
+          "spa"
+        ],
+        "message": "{name} shared its power with the target!"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -11160,7 +11244,16 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapBoosts",
+        "stats": [
+          "atk",
+          "spa"
+        ],
+        "message": "{name} switched all changes to its Attack and Sp. Atk with its target!"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -11182,7 +11275,16 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "own": [
+          "atk",
+          "def"
+        ],
+        "message": "{name} switched its Attack and Defense!"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -11409,7 +11511,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "copyBoosts"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -12086,7 +12192,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "copyTarget": true
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -12526,7 +12637,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "copyTarget"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -13470,7 +13586,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "ability": "simple"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -13546,7 +13667,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "swap"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -14062,7 +14188,14 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "types": [
+          "Water"
+        ]
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -14283,7 +14416,15 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "stats": [
+          "spe"
+        ],
+        "message": "{name} switched Speed with its target!"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -16352,7 +16493,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "invertBoosts"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -16598,7 +16743,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "addType": "Ghost"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -17605,7 +17755,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "ability": "insomnia"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",

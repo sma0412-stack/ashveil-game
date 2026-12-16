@@ -66,6 +66,8 @@ export class BattleCreature {
   bossEntryDone = false;
   /** Set by a boss effect; replaces the species types until the battle ends. */
   typeOverride: string[] | null = null;
+  /** Raw stats were split or swapped by a move and are recalculated on switching out. */
+  rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
   terastallized: string | null = null;
   /** Stellar: types that have had their one-time boost (kept for the whole battle). */
@@ -181,7 +183,12 @@ export class BattleCreature {
       this.stats = calcStats(this.data, this.ref, this.formId);
       this.ref.hp = Math.round(this.stats.hp * ratio);
       this.thresholdFired = false;
+    } else if (this.rawStatsChanged) {
+      // stat splits and swaps (Guard Split, Power Trick) end on switching out
+      const hp = this.stats.hp;
+      this.stats = { ...calcStats(this.data, this.ref, this.formId), hp };
     }
+    this.rawStatsChanged = false;
     this.ability = this.baseAbility;
   }
 }
@@ -2807,6 +2814,18 @@ export class Battle {
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
       switch (e.type) {
         case "stat":
+          if (e.hpCost) {
+            if (once.has(key)) break; once.add(key);
+            const cost = Math.floor(user.maxHp * e.hpCost);
+            const room = Object.entries(e.stats).some(([k, n]) => (n ?? 0) > 0 ? user.boosts[k as BoostKey] < 6 : user.boosts[k as BoostKey] > -6);
+            if (user.hp <= cost || !room) { this.msg("But it failed!"); break; }
+            user.hp -= cost;
+            if (e.message) {
+              for (const [k, n] of Object.entries(e.stats)) user.boosts[k as BoostKey] = Math.max(-6, Math.min(6, user.boosts[k as BoostKey] + (n ?? 0)));
+              this.msg(e.message.replace(/\{name\}/g, user.name));
+            } else this.boost(user, e.stats);
+            break;
+          }
           if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
           else for (const t of targets) if (!t.fainted && !shielded(t) && roll(e.chance)) this.boost(t, e.stats, user);
           break;
@@ -2825,6 +2844,127 @@ export class Battle {
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
           }
           break;
+        case "setAbility": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          const hk = (id: Id) => this.data.abilities.get(id)?.hooks ?? {};
+          const nm = (id: Id) => this.data.abilities.get(id)?.name ?? id;
+          const locked = (c: BattleCreature) => !!hk(c.ability).cantBeReplaced || !!this.heldOf(c)?.abilityShield;
+          const mode = e.mode ?? "give";
+          if (mode === "give") {
+            if (!e.ability || t.ability === e.ability || locked(t)) { this.msg("But it failed!"); break; }
+            t.ability = e.ability;
+            this.msg(`${t.name} acquired ${nm(t.ability)}!`);
+            this.runSwitchInAbility(t);
+          } else if (mode === "giveUsers") {
+            if (t.ability === user.ability || hk(user.ability).cantBeCopied || locked(t)) { this.msg("But it failed!"); break; }
+            t.ability = user.ability;
+            this.msg(`${t.name} acquired ${nm(t.ability)}!`);
+            this.runSwitchInAbility(t);
+          } else if (mode === "copyTarget") {
+            if (t.ability === user.ability || hk(t.ability).cantBeCopied || locked(user)) { this.msg("But it failed!"); break; }
+            user.ability = t.ability;
+            this.msg(`${user.name} copied ${t.name}'s ${nm(t.ability)}!`);
+            this.runSwitchInAbility(user);
+          } else {
+            if (hk(t.ability).cantBeCopied || hk(user.ability).cantBeCopied || locked(t) || locked(user)) { this.msg("But it failed!"); break; }
+            [user.ability, t.ability] = [t.ability, user.ability];
+            this.msg(`${user.name} swapped Abilities with its target!`);
+            this.runSwitchInAbility(user);
+            this.runSwitchInAbility(t);
+          }
+          break;
+        }
+        case "setTypes": {
+          if (once.has(key)) break; once.add(key);
+          const t = e.copyTarget || e.fromFirstMove ? user : targets[0];
+          const src = targets[0];
+          if (!t || t.fainted || (e.copyTarget && !src)) break;
+          let nt: string[];
+          if (e.copyTarget) nt = [...src!.types];
+          else if (e.fromFirstMove) nt = user.ref.moves[0] ? [this.data.getMove(user.ref.moves[0].id).type] : [];
+          else if (e.addType) nt = t.types.includes(e.addType) ? [] : [...t.types, e.addType];
+          else nt = [...(e.types ?? [])];
+          if (!nt.length || t.terastallized || t.hooks.typeFromItem || nt.join("/") === t.types.join("/")) { this.msg("But it failed!"); break; }
+          t.typeOverride = nt;
+          if (e.copyTarget) this.msg(`${user.name}'s type changed to match ${src!.name}'s!`);
+          else if (e.addType) this.msg(`${e.addType} type was added to ${t.name}!`);
+          else this.msg(`${t.name} transformed into the ${nt.join("/")} type!`);
+          break;
+        }
+        case "cureTeam":
+          if (once.has(key)) break; once.add(key);
+          if (e.message) this.msg(e.message);
+          for (const p of this.sides[user.side].party) if (!p.fainted && p.status) { p.status = null; this.msg(`${p.name} was cured of its status!`); }
+          break;
+        case "randomStat": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0] ?? user;
+          const open = e.stats.filter((k) => t.boosts[k] < 6);
+          if (t.fainted || !open.length) { this.msg("But it failed!"); break; }
+          this.boost(t, { [open[randInt(this.rng, 0, open.length - 1)]]: e.amount }, user);
+          break;
+        }
+        case "swapBoosts": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          for (const k of e.stats ?? (Object.keys(t.boosts) as BoostKey[])) [user.boosts[k], t.boosts[k]] = [t.boosts[k], user.boosts[k]];
+          this.msg(e.message?.replace(/\{name\}/g, user.name) ?? `${user.name} switched stat changes with its target!`);
+          break;
+        }
+        case "copyBoosts": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          for (const k of Object.keys(t.boosts) as BoostKey[]) user.boosts[k] = t.boosts[k];
+          this.msg(`${user.name} copied ${t.name}'s stat changes!`);
+          break;
+        }
+        case "invertBoosts": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          const keys = Object.keys(t.boosts) as BoostKey[];
+          if (keys.every((k) => t.boosts[k] === 0)) { this.msg("But it failed!"); break; }
+          for (const k of keys) t.boosts[k] = -t.boosts[k] || 0;
+          this.msg(`${t.name}'s stat changes were all reversed!`);
+          break;
+        }
+        case "splitStats": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          for (const k of e.stats) { const avg = Math.floor((user.stats[k] + t.stats[k]) / 2); user.stats[k] = avg; t.stats[k] = avg; }
+          user.rawStatsChanged = true; t.rawStatsChanged = true;
+          this.msg(e.message?.replace(/\{name\}/g, user.name) ?? `${user.name} shared its power with the target!`);
+          break;
+        }
+        case "swapStats": {
+          if (once.has(key)) break; once.add(key);
+          if (e.own) {
+            const [a, b] = e.own;
+            [user.stats[a], user.stats[b]] = [user.stats[b], user.stats[a]];
+            user.rawStatsChanged = true;
+          } else {
+            const t = targets[0];
+            if (!t || t.fainted) break;
+            for (const k of e.stats ?? []) [user.stats[k], t.stats[k]] = [t.stats[k], user.stats[k]];
+            user.rawStatsChanged = true; t.rawStatsChanged = true;
+          }
+          if (e.message) this.msg(e.message.replace(/\{name\}/g, user.name));
+          break;
+        }
+        case "splitHp": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          if (!t || t.fainted) break;
+          const avg = Math.floor((user.hp + t.hp) / 2);
+          user.hp = avg; t.hp = avg;
+          this.msg("The battlers shared their pain!");
+          break;
+        }
         case "delayedHeal":
           for (const t of targets) {
             const slot = this.sides[t.side].active.indexOf(t);

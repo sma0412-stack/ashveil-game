@@ -100,7 +100,30 @@ export interface MultiHitDef {
 }
 
 export type MoveEffect =
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number }
+  /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string }
+  /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
+   *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
+  | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
+  /** Changes types: the target becomes `types` (Soak), or gains `addType` (Forest's Curse); copyTarget: the user takes the
+   *  target's types (Reflect Type); fromFirstMove: the user becomes the type of its first move (Conversion). */
+  | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean }
+  /** Cures the major status of every creature on the user's side, in the party too (Heal Bell). */
+  | { type: "cureTeam"; message?: string }
+  /** Raises one random stat of these that is not maxed by `amount` stages (Acupressure). */
+  | { type: "randomStat"; stats: BoostKey[]; amount: number }
+  /** User and target trade these stat stages (all if not listed) (Guard Swap, Heart Swap). */
+  | { type: "swapBoosts"; stats?: BoostKey[]; message?: string }
+  /** The user copies the target's stat stages (Psych Up). */
+  | { type: "copyBoosts" }
+  /** The target's stat stages are all reversed (Topsy-Turvy). */
+  | { type: "invertBoosts" }
+  /** User and target both get the average of these raw stats until they switch out (Guard Split). */
+  | { type: "splitStats"; stats: Exclude<StatKey, "hp">[]; message?: string }
+  /** User and target trade these raw stats (Speed Swap); with `own`, the user's own two stats trade places (Power Trick). */
+  | { type: "swapStats"; stats?: Exclude<StatKey, "hp">[]; own?: [Exclude<StatKey, "hp">, Exclude<StatKey, "hp">]; message?: string }
+  /** User and target both go to the average of their HP (Pain Split). */
+  | { type: "splitHp" }
   /** After `turns` end-of-turn steps, whoever stands in the target's position heals `percent` of the user's max HP (Wish). */
   | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
@@ -470,6 +493,8 @@ export interface AbilityHooks {
   pressure?: boolean;
   /** Trace (and similar) can't copy this ability. */
   cantBeCopied?: boolean;
+  /** Moves that change abilities (Worry Seed, Entrainment, Skill Swap) can't overwrite this one. */
+  cantBeReplaced?: boolean;
   /** On entry the holder's type becomes its held item's `itemType` (Multitype, RKS System). */
   typeFromItem?: boolean;
   /** The holder's held item has no effect (Klutz). */

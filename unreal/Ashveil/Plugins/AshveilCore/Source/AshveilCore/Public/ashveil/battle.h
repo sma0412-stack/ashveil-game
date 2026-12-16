@@ -64,6 +64,8 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
+  /** Raw stats were split or swapped by a move and are recalculated on switching out. */
+  bool rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
   std::optional<std::string> terastallized;
   /** Stellar: types that have had their one-time boost. */

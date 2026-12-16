@@ -114,7 +114,13 @@ void BattleCreature::resetOnSwitchOut() {
     stats = calcStats(*data_, *ref, formId);
     ref->hp = static_cast<int>(jsRound(stats[HP] * ratio));
     thresholdFired = false;
+  } else if (rawStatsChanged) {
+    // stat splits and swaps (Guard Split, Power Trick) end on switching out
+    const int keepHp = stats[HP];
+    stats = calcStats(*data_, *ref, formId);
+    stats[HP] = keepHp;
   }
+  rawStatsChanged = false;
   ability = baseAbility;
 }
 
@@ -2720,7 +2726,23 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     };
     auto shielded = [&](const BattleCreature* t) { return secondary && t != &user && (truthy(get(defHooks(&user, *t), "blockSecondaries")) || truthy(get(heldOf(*t), "blockSecondaries"))); };
     std::string type = str(get(e, "type"));
-    if (type == "stat") {
+    if (type == "stat" && num(get(e, "hpCost"), 0) > 0) {
+      if (done()) continue;
+      mark();
+      const json& stats = e["stats"];
+      const int cost = static_cast<int>(std::floor(user.maxHp() * num(get(e, "hpCost"), 0)));
+      bool room = false;
+      for (auto it = stats.begin(); it != stats.end(); ++it) {
+        const int k = boostIndex(it.key()), n = it.value().get<int>();
+        if (n > 0 ? user.boosts[k] < 6 : user.boosts[k] > -6) room = true;
+      }
+      if (user.hp() <= cost || !room) { msg("But it failed!"); continue; }
+      user.setHp(user.hp() - cost);
+      if (e.contains("message")) {
+        for (auto it = stats.begin(); it != stats.end(); ++it) { const int k = boostIndex(it.key()); user.boosts[k] = std::max(-6, std::min(6, user.boosts[k] + it.value().get<int>())); }
+        msg(replaceAll(str(get(e, "message")), "{name}", user.name()));
+      } else boost(user, stats);
+    } else if (type == "stat") {
       const json& stats = e["stats"];
       if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
       else for (auto* t : targets) if (!t->fainted() && !shielded(t) && roll()) boost(*t, stats, &user);
@@ -2739,6 +2761,129 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
         if (roll()) addVolatile(user, *t, str(get(e, "volatile")), optInt(get(e, "turns")));
       }
+    } else if (type == "setAbility") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      auto hk = [&](const Id& id) { return get(data.abilities.find(id), "hooks"); };
+      auto nm = [&](const Id& id) { const json* a = data.abilities.find(id); return a ? str(get(a, "name")) : id; };
+      auto locked = [&](const BattleCreature& c) { return truthy(get(hk(c.ability), "cantBeReplaced")) || truthy(get(heldOf(c), "abilityShield")); };
+      const std::string mode = e.contains("mode") ? str(get(e, "mode")) : "give";
+      if (mode == "give") {
+        const std::string ab = str(get(e, "ability"));
+        if (ab.empty() || t->ability == ab || locked(*t)) { msg("But it failed!"); continue; }
+        t->ability = ab;
+        msg(t->name() + " acquired " + nm(t->ability) + "!");
+        runSwitchInAbility(*t);
+      } else if (mode == "giveUsers") {
+        if (t->ability == user.ability || truthy(get(hk(user.ability), "cantBeCopied")) || locked(*t)) { msg("But it failed!"); continue; }
+        t->ability = user.ability;
+        msg(t->name() + " acquired " + nm(t->ability) + "!");
+        runSwitchInAbility(*t);
+      } else if (mode == "copyTarget") {
+        if (t->ability == user.ability || truthy(get(hk(t->ability), "cantBeCopied")) || locked(user)) { msg("But it failed!"); continue; }
+        user.ability = t->ability;
+        msg(user.name() + " copied " + t->name() + "'s " + nm(t->ability) + "!");
+        runSwitchInAbility(user);
+      } else {
+        if (truthy(get(hk(t->ability), "cantBeCopied")) || truthy(get(hk(user.ability), "cantBeCopied")) || locked(*t) || locked(user)) { msg("But it failed!"); continue; }
+        std::swap(user.ability, t->ability);
+        msg(user.name() + " swapped Abilities with its target!");
+        runSwitchInAbility(user);
+        runSwitchInAbility(*t);
+      }
+    } else if (type == "setTypes") {
+      if (done()) continue;
+      mark();
+      const bool copyT = truthy(get(e, "copyTarget")), fromFirst = truthy(get(e, "fromFirstMove"));
+      BattleCreature* src = targets.empty() ? nullptr : targets[0];
+      BattleCreature* t = copyT || fromFirst ? &user : src;
+      if (!t || t->fainted() || (copyT && !src)) continue;
+      std::vector<std::string> nt;
+      const std::string add = str(get(e, "addType"));
+      if (copyT) nt = src->types();
+      else if (fromFirst) { if (!user.ref->moves.empty()) nt = {data.getMove(user.ref->moves[0].id).type}; }
+      else if (!add.empty()) { if (!t->hasType(add)) { nt = t->types(); nt.push_back(add); } }
+      else if (const json* ts = get(e, "types")) for (auto& x : *ts) nt.push_back(x.get<std::string>());
+      if (nt.empty() || t->terastallized || truthy(get(t->hooks(), "typeFromItem")) || nt == t->types()) { msg("But it failed!"); continue; }
+      t->typeOverride = nt;
+      if (copyT) msg(user.name() + "'s type changed to match " + src->name() + "'s!");
+      else if (!add.empty()) msg(add + " type was added to " + t->name() + "!");
+      else {
+        std::string joined;
+        for (size_t k = 0; k < nt.size(); ++k) joined += (k ? "/" : "") + nt[k];
+        msg(t->name() + " transformed into the " + joined + " type!");
+      }
+    } else if (type == "cureTeam") {
+      if (done()) continue;
+      mark();
+      if (e.contains("message")) msg(str(get(e, "message")));
+      for (auto& p : sides[user.side].party) if (!p->fainted() && p->status()) { p->setStatus(std::nullopt); msg(p->name() + " was cured of its status!"); }
+    } else if (type == "randomStat") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? &user : targets[0];
+      std::vector<int> open;
+      for (auto& x : e["stats"]) { const int k = boostIndex(x.get<std::string>()); if (t->boosts[k] < 6) open.push_back(k); }
+      if (t->fainted() || open.empty()) { msg("But it failed!"); continue; }
+      json st = json::object();
+      st[BOOST_NAMES[open[randInt(rng, 0, static_cast<int>(open.size()) - 1)]]] = num(get(e, "amount"), 0);
+      boost(*t, st, &user);
+    } else if (type == "swapBoosts") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      if (const json* ks = get(e, "stats")) for (auto& x : *ks) { const int k = boostIndex(x.get<std::string>()); std::swap(user.boosts[k], t->boosts[k]); }
+      else std::swap(user.boosts, t->boosts);
+      msg(e.contains("message") ? replaceAll(str(get(e, "message")), "{name}", user.name()) : user.name() + " switched stat changes with its target!");
+    } else if (type == "copyBoosts") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      user.boosts = t->boosts;
+      msg(user.name() + " copied " + t->name() + "'s stat changes!");
+    } else if (type == "invertBoosts") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      bool any = false;
+      for (int b : t->boosts) if (b != 0) any = true;
+      if (!any) { msg("But it failed!"); continue; }
+      for (int& b : t->boosts) b = -b;
+      msg(t->name() + "'s stat changes were all reversed!");
+    } else if (type == "splitStats") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      for (auto& x : e["stats"]) { const int k = statIndex(x.get<std::string>()); const int avg = (user.stats[k] + t->stats[k]) / 2; user.stats[k] = avg; t->stats[k] = avg; }
+      user.rawStatsChanged = true; t->rawStatsChanged = true;
+      msg(e.contains("message") ? replaceAll(str(get(e, "message")), "{name}", user.name()) : user.name() + " shared its power with the target!");
+    } else if (type == "swapStats") {
+      if (done()) continue;
+      mark();
+      if (const json* own = get(e, "own")) {
+        std::swap(user.stats[statIndex((*own)[0].get<std::string>())], user.stats[statIndex((*own)[1].get<std::string>())]);
+        user.rawStatsChanged = true;
+      } else {
+        BattleCreature* t = targets.empty() ? nullptr : targets[0];
+        if (!t || t->fainted()) continue;
+        if (const json* ks = get(e, "stats")) for (auto& x : *ks) { const int k = statIndex(x.get<std::string>()); std::swap(user.stats[k], t->stats[k]); }
+        user.rawStatsChanged = true; t->rawStatsChanged = true;
+      }
+      if (e.contains("message")) msg(replaceAll(str(get(e, "message")), "{name}", user.name()));
+    } else if (type == "splitHp") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      if (!t || t->fainted()) continue;
+      const int avg = (user.hp() + t->hp()) / 2;
+      user.setHp(avg); t->setHp(avg);
+      msg("The battlers shared their pain!");
     } else if (type == "delayedHeal") {
       for (auto* t : targets) {
         int slot = -1;

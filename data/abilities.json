@@ -293,7 +293,8 @@
         "slp",
         "frz"
       ],
-      "cantBeCopied": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
     }
   },
   {
@@ -301,9 +302,9 @@
     "name": "Commander",
     "description": "Goes inside the mouth of an ally Dondozo if one is on the field.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "competitive",
@@ -476,7 +477,8 @@
       "decoy": {
         "damagePercent": 0.125,
         "message": "Its disguise served it as a decoy!"
-      }
+      },
+      "cantBeReplaced": true
     }
   },
   {
@@ -857,9 +859,9 @@
     "name": "Gulp Missile",
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "guts",
@@ -1054,7 +1056,8 @@
           "snow",
           "hail"
         ]
-      }
+      },
+      "cantBeReplaced": true
     }
   },
   {
@@ -1529,7 +1532,8 @@
     "description": "Changes Arceus's type and form to match its held Plate.",
     "hooks": {
       "cantBeCopied": true,
-      "typeFromItem": true
+      "typeFromItem": true,
+      "cantBeReplaced": true
     }
   },
   {
@@ -2055,7 +2059,8 @@
     "description": "Changes this Pokémon's type to match its held Memory.",
     "hooks": {
       "cantBeCopied": true,
-      "typeFromItem": true
+      "typeFromItem": true,
+      "cantBeReplaced": true
     }
   },
   {
@@ -2189,9 +2194,9 @@
     "name": "Schooling",
     "description": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "scrappy",
@@ -2323,9 +2328,9 @@
     "name": "Shields Down",
     "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "simple",
@@ -2522,9 +2527,9 @@
     "name": "Stance Change",
     "description": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "static",
@@ -2810,9 +2815,9 @@
     "name": "Tera Shift",
     "description": "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle. ",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "teravolt",
@@ -3234,18 +3239,18 @@
     "name": "Zen Mode",
     "description": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "zero-to-hero",
     "name": "Zero to Hero",
     "description": "Transforms into its Hero Form when switching out.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
   },
   {
     "id": "turbine",
