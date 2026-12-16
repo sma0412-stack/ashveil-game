@@ -494,6 +494,11 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
           boost(*src, b);
         }
       }
+    if (src && src != &target && !src->fainted()) {
+      double kb = 0;
+      for (const auto& p : fieldParts()) kb += num(get(p.mods, "koBoost"), 0);
+      if (kb) { json b = json::object(); b[STAT_NAMES[highestStat(target)]] = kb; boost(*src, b); }
+    }
   } else { checkThreshold(target); checkPinchHeal(target); }
   return dealt;
 }

@@ -762,6 +762,11 @@ export class Battle {
         for (const k of ["def", "spa", "spd", "spe"] as const) if (src.stats[k] > src.stats[best]) best = k;
         this.boost(src, { [best]: ko.highestStat });
       }
+      if (src && src !== target && !src.fainted) {
+        let kb = 0;
+        for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
+        if (kb) this.boost(src, { [this.highestStat(target)]: kb });
+      }
     } else { this.checkThreshold(target); this.checkPinchHeal(target); }
     return dealt;
   }

@@ -10789,6 +10789,325 @@
         "Grass types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the same message.",
         "Growth's sun boost is not separated: the field's stages replace it."
       ]
+    },
+    {
+      "id": "colosseum-field",
+      "name": "Colosseum Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "All eyes are on the combatants!",
+      "naturalType": "Steel",
+      "naturePower": "beat-up",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 30
+      },
+      "koBoost": 1,
+      "powerMods": [
+        {
+          "moveIds": [
+            "beat-up"
+          ],
+          "multiplier": 2,
+          "message": "The fighters rallied together!"
+        },
+        {
+          "moveIds": [
+            "fell-stinger"
+          ],
+          "multiplier": 2,
+          "message": "The coup de grâce!"
+        },
+        {
+          "moveIds": [
+            "pay-day"
+          ],
+          "multiplier": 2,
+          "message": "The audience hurled coins down!"
+        },
+        {
+          "moveIds": [
+            "pursuit"
+          ],
+          "multiplier": 2,
+          "message": "There is no escape!"
+        },
+        {
+          "moveIds": [
+            "reversal"
+          ],
+          "multiplier": 2,
+          "message": "For Honor!"
+        },
+        {
+          "moveIds": [
+            "bone-rush",
+            "bonemerang",
+            "brutal-swing",
+            "bullet-punch",
+            "clanging-scales",
+            "electroweb",
+            "first-impression",
+            "leaf-blade",
+            "meteor-assault",
+            "meteor-mash",
+            "night-slash",
+            "payback",
+            "psycho-cut",
+            "sacred-sword",
+            "secret-sword",
+            "smack-down",
+            "smart-strike",
+            "submission",
+            "vine-whip"
+          ],
+          "multiplier": 1.5,
+          "message": "For Glory!"
+        },
+        {
+          "moveIds": [
+            "anchor-shot",
+            "crabhammer",
+            "dragon-hammer",
+            "drill-peck",
+            "drill-run",
+            "fire-lash",
+            "ice-hammer",
+            "icicle-spear",
+            "power-whip",
+            "shadow-bone",
+            "spirit-shackle",
+            "storm-throw",
+            "sucker-punch",
+            "throat-chop",
+            "wood-hammer"
+          ],
+          "multiplier": 1.2,
+          "message": "For Honor!"
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "baton-pass"
+          ],
+          "message": "There can be no retreat!"
+        },
+        {
+          "moveIds": [
+            "encore"
+          ],
+          "message": "The audience demands fighting not repetition!"
+        },
+        {
+          "moveIds": [
+            "whirlwind"
+          ],
+          "message": "{name} stands their ground in the arena!!"
+        }
+      ],
+      "abilityOverrides": {
+        "battle-armor": {
+          "critImmune": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "shell-armor": {
+          "critImmune": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "dauntless-shield": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 2,
+              "spd": 1
+            }
+          }
+        },
+        "intrepid-sword": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 2,
+              "spa": 1
+            }
+          }
+        },
+        "justified": {
+          "onDamagingHit": {
+            "types": [
+              "Dark"
+            ],
+            "stats": {
+              "atk": 1
+            }
+          },
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1,
+              "spa": 1
+            }
+          }
+        },
+        "no-guard": {
+          "noGuard": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1,
+              "spa": 1
+            }
+          }
+        },
+        "magic-guard": {
+          "magicGuard": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
+        "mirror-armor": {
+          "mirrorStats": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
+        "defiant": {
+          "onStatDropped": {
+            "stats": {
+              "atk": 2,
+              "def": 2
+            }
+          }
+        },
+        "competitive": {
+          "onStatDropped": {
+            "stats": {
+              "spa": 2,
+              "spd": 2
+            }
+          }
+        },
+        "stalwart": {
+          "ignoresRedirection": true,
+          "sturdy": true
+        },
+        "wonder-guard": {
+          "cantBeCopied": true,
+          "onImmunity": {
+            "onlySuperEffective": true
+          },
+          "magicGuard": true
+        }
+      },
+      "moveOverrides": {
+        "first-impression": {
+          "flags": [
+            "contact",
+            "metronome",
+            "mirror"
+          ]
+        },
+        "flatter": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": 2
+              }
+            },
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            }
+          ]
+        },
+        "howl": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2
+              }
+            }
+          ]
+        },
+        "no-retreat": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "roar": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2
+              }
+            }
+          ]
+        },
+        "swagger": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": 3
+              }
+            },
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            }
+          ]
+        },
+        "swords-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 3
+              }
+            }
+          ]
+        }
+      },
+      "notes": [
+        "Not done: switching in attack order, forced switches failing for other moves and items (Dragon Tail and Circle",
+        "Throw don't force switches in the engine yet), Emergency Exit's Speed boost, Quick Draw, Rattled and Wimp Out",
+        "taking critical hits, Skill Link's 1.2x, Stalwart's message, King's Shield's -2/-2 and Spiky Shield's double",
+        "damage, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed, the custom switch-in messages.",
+        "The knock-out boost uses the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes",
+        "with which list is a guess, and the Whirlwind message names the user (the wiki doesn't say who)."
+      ]
     }
   ],
   "hazards": [

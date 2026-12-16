@@ -579,3 +579,14 @@ describe("field stages", () => {
     expect(b.log).toContain(`${me.name}'s ${data.abilities.get("rain-call")!.name} grew it.`);
   });
 });
+
+describe("knock-out boosts", () => {
+  it("raise the attacker's stat that was the fallen foe's highest", async () => {
+    const { b, me, foe } = await pair("1", "3", "bloom-test", ["1"]);
+    const best = b.highestStat(foe);
+    foe.hp = 1;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } });
+    expect(foe.fainted).toBe(true);
+    expect(me.boosts[best]).toBe(1);
+  });
+});

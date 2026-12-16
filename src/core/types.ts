@@ -739,6 +739,8 @@ export interface FieldModifiers {
   endsWeather?: Id[];
   /** Other fields can't be created while this one is active ("Fields cannot be generated"). */
   blocksFields?: boolean;
+  /** Knocking out a creature raises the attacker's stat that is the fallen one's highest raw stat by this many stages. */
+  koBoost?: number;
   /** Field changes set off when a creature passing `creature` comes in ("Drought grew the garden"); `{ability}` in the message is its ability. */
   switchInChanges?: (FieldChange & { creature?: CreatureFilter })[];
   /** Field combos (two moves that make a field) don't work while this field is active. */

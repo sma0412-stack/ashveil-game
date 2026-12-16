@@ -26,6 +26,13 @@ full field and another when laid over a permanent field.
 timed field ends (turns run out, or a transition to `null`), the field underneath comes back with
 "The X returned.".
 
+**Stages.** A phase with no `turns` stays until a field change moves it. A transition (or a
+`switchInChanges` entry) with `stage: n` moves the field n phases up or down, stopping at the first
+and last; `toStage` sets it outright (0 is the first). A stage change that would leave the stage as it
+is doesn't fire at all, so its message isn't said. Transitions inside a phase only apply at that stage
+(Flower Garden burning down only from stage 3). `switchInChanges` are field changes set off when a
+creature passing `creature` comes in; `{ability}` in the message is its ability's name.
+
 **Overlays.** A field with `overlayable: true`, set while a non-overlayable field is active, becomes
 the overlay instead of replacing it, unless the base field lists it in `blocksOverlays`. Setting a
 new field clears the overlay when the new field blocks it or is itself overlayable.
@@ -115,6 +122,7 @@ and `clearHazards` (both sides; the whole rule is skipped when there are none). 
 | `pseudo` | Battle-wide effects (gravity, rooms) that count as active for as long as the field is. |
 | `pseudoTurns` | Battle-wide effects started here last this many turns, unless the move sets its own. |
 | `hazardMultipliers` | Entry hazard damage multipliers per hazard id. |
+| `koBoost` | Knocking out a creature raises the attacker's stat matching the fallen one's highest raw stat by this many stages (Colosseum). |
 
 ## Moves that read the field
 
