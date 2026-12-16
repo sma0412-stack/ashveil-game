@@ -6,7 +6,8 @@
  * Each side gets six random species at level 100. Every creature has a random nature, a random ability
  * from its own ability list (hidden ability included), random EVs (510 in total, at most 252 in one stat,
  * in steps of 4), 31 in every IV, no held item, and four different moves picked at random from what its
- * species learns by level-up (the only learnsets in the data), with at least one damaging move. Half the
+ * species can legally know (level-up moves by its level, TM/HM, egg and tutor moves), with at least one
+ * damaging move. The team listing says how each move is learned. Half the
  * battles start on a random field from data/field_effects.json. Both sides use the strongest AI. Mega, boss and
  * other battle-only forms are left out. Side A's fainted creatures are replaced by the next one in its party.
  */
@@ -44,10 +45,9 @@ function randomEvs(): Record<string, number> {
   return evs;
 }
 
-/** Four different level-up moves the species learns by `level`, at least one of them damaging. */
+/** Four different moves the species can legally know at `level`, at least one of them damaging. */
 function randomMoves(data: GameData, speciesId: string, level: number): string[] | null {
-  const sp = data.getSpecies(speciesId);
-  const legal = [...new Set(sp.learnset.filter((l) => l.level <= level).map((l) => l.move))].filter((id) => data.moves.has(id));
+  const legal = data.legalMoves(speciesId, level);
   const damaging = legal.filter((id) => data.getMove(id).category !== "status");
   if (!damaging.length) return null;
   const first = pick(damaging);
@@ -72,9 +72,15 @@ function describe(data: GameData, c: Creature): string {
   const ab = data.abilities.get(c.ability)?.name ?? c.ability;
   const nat = data.getNature(c.nature);
   const evs = STATS.filter((s) => c.evs[s] > 0).map((s) => `${c.evs[s]} ${STAT_LABEL[s]}`).join(" / ");
+  const how = (id: string) => {
+    const l = sp.learnset.find((x) => x.move === id && x.level <= c.level);
+    if (l) return `level ${l.level}`;
+    const t = data.teachableMoves(c.speciesId).find((x) => x.move === id);
+    return t ? ({ machine: "TM", egg: "egg", tutor: "tutor" } as const)[t.method] : "?";
+  };
   const moves = c.moves.map((m) => {
     const d = data.getMove(m.id);
-    return `${d.name} (${d.type}, ${d.category}${d.power ? `, ${d.power}` : ""})`;
+    return `${d.name} (${d.type}, ${d.category}${d.power ? `, ${d.power}` : ""}; ${how(m.id)})`;
   });
   return [
     `  ${sp.name} [${sp.types.join("/")}] Lv${c.level}  Ability: ${ab}  Nature: ${nat.name ?? c.nature}`,
@@ -97,6 +103,8 @@ for (let n = 1; n <= COUNT; n++) {
   const p0 = Array.from({ length: 6 }, () => randomMon(data, pool, level));
   const p1 = Array.from({ length: 6 }, () => randomMon(data, pool, level));
   const field = R.next() < 0.5 && fieldIds.length ? pick(fieldIds) : undefined;
+  // described before the battle: the winner's side gains EVs from the foes it knocks out
+  const teams = ["Side A:", ...p0.map((c) => describe(data, c)), "", "Side B:", ...p1.map((c) => describe(data, c)), ""];
   const b = new Battle(data, p0, p1, { format: "singles", rng: new SeededRng(int(1, 1e9)), startTerrain: field });
   b.start();
   // the replay is the battle log with each side's HP added after every turn
@@ -126,8 +134,7 @@ for (let n = 1; n <= COUNT; n++) {
     `Field at the start: ${fieldName}`,
     `Result: ${result} on turn ${b.turn}`,
     "",
-    "Side A:", ...p0.map((c) => describe(data, c)), "",
-    "Side B:", ...p1.map((c) => describe(data, c)), "",
+    ...teams,
     "Replay:", ...replay, "",
   ].join("\n");
   const file = join(OUT, `battle-${String(n).padStart(2, "0")}.txt`);

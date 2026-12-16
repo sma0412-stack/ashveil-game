@@ -42,6 +42,18 @@
     "baseExp": 60,
     "evYield": {
       "spa": 1
+    },
+    "teachable": {
+      "machine": [
+        "8",
+        "20"
+      ],
+      "egg": [
+        "23"
+      ],
+      "tutor": [
+        "24"
+      ]
     }
   },
   {

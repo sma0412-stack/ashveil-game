@@ -49,6 +49,10 @@ npm run unreal:sync         # copy cpp/ and data/ into the Unreal project
 4. `npm run unreal:sync`. `tests/unreal-sync.test.ts` fails if you forget.
 5. Commit everything together.
 
+Learnsets: `species.json` `learnset` is level-up moves; `teachable` holds TM/HM, egg and tutor moves
+(re-import with `python3 tools/import-learnsets.py --mirror`). Use `GameData.legalMoves()` for "a move this
+species can know".
+
 Content-only changes (new species, trainers, maps, dialogue) are just JSON: edit `data/`, run
 `npm test`, then `npm run unreal:sync`.
 

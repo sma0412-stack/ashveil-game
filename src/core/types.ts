@@ -35,6 +35,8 @@ export interface SpeciesDef {
   genderRatio: number | null;
   /** Level-up moves; level 0 = learned on evolving into this species. */
   learnset: { level: number; move: Id }[];
+  /** Moves taught outside levelling, by how: TMs/HMs ("machine"), breeding ("egg", inherited down the line), tutors. */
+  teachable?: { machine?: Id[]; egg?: Id[]; tutor?: Id[] };
   evolutions: EvolutionDef[];
   /** IDs of other species entries that are alternate forms of this one. */
   altForms: Id[];

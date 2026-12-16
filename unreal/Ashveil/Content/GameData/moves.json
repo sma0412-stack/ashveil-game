@@ -15875,6 +15875,7 @@
     "flags": [
       "metronome",
       "mirror",
+      "mustpressure",
       "protect"
     ],
     "description": "If the user has Terastallized, it takes the user's Tera type, and becomes physical when the user's Attack is higher than its Sp. Atk.",
@@ -18247,5 +18248,839 @@
       "protect"
     ],
     "description": ""
+  },
+  {
+    "id": "alluring-voice",
+    "name": "Alluring Voice",
+    "type": "Fairy",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
+    "description": ""
+  },
+  {
+    "id": "barrier",
+    "name": "Barrier",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        }
+      }
+    ],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
+    "description": "Raises the user’s Defense by two stages."
+  },
+  {
+    "id": "blast-burn",
+    "name": "Blast Burn",
+    "type": "Fire",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
+  },
+  {
+    "id": "burning-jealousy",
+    "name": "Burning Jealousy",
+    "type": "Fire",
+    "category": "special",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Burns the target if it had a state stage raise this turn."
+  },
+  {
+    "id": "chilling-water",
+    "name": "Chilling Water",
+    "type": "Water",
+    "category": "special",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        }
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "coaching",
+    "name": "Coaching",
+    "type": "Fighting",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome"
+    ],
+    "description": "Raises the target's Attack and Defense by 1 stage. Fails if there is no ally adjacent to the user."
+  },
+  {
+    "id": "corrosive-gas",
+    "name": "Corrosive Gas",
+    "type": "Poison",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 40,
+    "priority": 0,
+    "target": "allAdjacent",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "allyanim",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Target drops its held item."
+  },
+  {
+    "id": "dragon-cheer",
+    "name": "Dragon Cheer",
+    "type": "Dragon",
+    "category": "status",
+    "power": 0,
+    "accuracy": 0,
+    "pp": 15,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "metronome"
+    ],
+    "description": ""
+  },
+  {
+    "id": "fire-pledge",
+    "name": "Fire Pledge",
+    "type": "Fire",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "pledgecombo",
+      "protect"
+    ],
+    "description": "With Water Pledge, doubles the effect chance of friendly Pokémon’s moves for four turns."
+  },
+  {
+    "id": "frenzy-plant",
+    "name": "Frenzy Plant",
+    "type": "Grass",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect",
+      "recharge"
+    ],
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
+  },
+  {
+    "id": "frustration",
+    "name": "Frustration",
+    "type": "Normal",
+    "category": "physical",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Power increases as happiness decreases, up to a maximum of 102."
+  },
+  {
+    "id": "grass-pledge",
+    "name": "Grass Pledge",
+    "type": "Grass",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "pledgecombo",
+      "protect"
+    ],
+    "description": "With Fire Pledge, damages opposing Pokémon for 1/8 their max HP every turn for four turns."
+  },
+  {
+    "id": "grassy-glide",
+    "name": "Grassy Glide",
+    "type": "Grass",
+    "category": "physical",
+    "power": 55,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "If Grassy Terrain is active and the user is grounded, this move has has its priority increased by 1."
+  },
+  {
+    "id": "hard-press",
+    "name": "Hard Press",
+    "type": "Steel",
+    "category": "physical",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "hydro-cannon",
+    "name": "Hydro Cannon",
+    "type": "Water",
+    "category": "special",
+    "power": 150,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "recharge"
+    ],
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
+  },
+  {
+    "id": "lash-out",
+    "name": "Lash Out",
+    "type": "Dark",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Power doubles if the user had a stat stage lowered this turn."
+  },
+  {
+    "id": "lucky-chant",
+    "name": "Lucky Chant",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 30,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
+    "description": "Prevents the target from scoring critical hits for five turns."
+  },
+  {
+    "id": "me-first",
+    "name": "Me First",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bypasssub",
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "Uses the target’s move against it before it attacks, with power increased by half."
+  },
+  {
+    "id": "meteor-beam",
+    "name": "Meteor Beam",
+    "type": "Rock",
+    "category": "special",
+    "power": 120,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "charge",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Requires a turn to charge before attacking. Raises the users Special Attack by 1 stage after the first turn."
+  },
+  {
+    "id": "misty-explosion",
+    "name": "Misty Explosion",
+    "type": "Fairy",
+    "category": "special",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "allAdjacent",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "If Misty Terrain is active and the user is grounded, this move has its power increased by 50%."
+  },
+  {
+    "id": "mud-sport",
+    "name": "Mud Sport",
+    "type": "Ground",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "nonsky"
+    ],
+    "description": "Halves all Electric-type damage."
+  },
+  {
+    "id": "pounce",
+    "name": "Pounce",
+    "type": "Bug",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        }
+      }
+    ],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "razor-wind",
+    "name": "Razor Wind",
+    "type": "Normal",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 1,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "charge",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "Requires a turn to charge before attacking."
+  },
+  {
+    "id": "refresh",
+    "name": "Refresh",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
+    "description": "Cleanses the user of a burn, paralysis, or poison."
+  },
+  {
+    "id": "return",
+    "name": "Return",
+    "type": "Normal",
+    "category": "physical",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Power increases with happiness, up to a maximum of 102."
+  },
+  {
+    "id": "rock-climb",
+    "name": "Rock Climb",
+    "type": "Normal",
+    "category": "physical",
+    "power": 90,
+    "accuracy": 85,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 20
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to confuse the target."
+  },
+  {
+    "id": "scale-shot",
+    "name": "Scale Shot",
+    "type": "Dragon",
+    "category": "physical",
+    "power": 25,
+    "accuracy": 90,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "min": 2,
+      "max": 5
+    },
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Boosts the user’s Speed and lowers their Defense by one stage after inflicting damage two to five times in a row."
+  },
+  {
+    "id": "signal-beam",
+    "name": "Signal Beam",
+    "type": "Bug",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to confuse the target."
+  },
+  {
+    "id": "smelling-salts",
+    "name": "Smelling Salts",
+    "type": "Normal",
+    "category": "physical",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "If the target is paralyzed, inflicts double damage and cures the paralysis."
+  },
+  {
+    "id": "snatch",
+    "name": "Snatch",
+    "type": "Dark",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 4,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bypasssub",
+      "failcopycat",
+      "mustpressure",
+      "noassist"
+    ],
+    "description": "Steals the target’s move, if it’s self-targeted."
+  },
+  {
+    "id": "spotlight",
+    "name": "Spotlight",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 3,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "allyanim",
+      "failcopycat",
+      "noassist",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Forces the target’s opponents to aim at the target for the rest of the turn."
+  },
+  {
+    "id": "steel-beam",
+    "name": "Steel Beam",
+    "type": "Steel",
+    "category": "special",
+    "power": 140,
+    "accuracy": 95,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up."
+  },
+  {
+    "id": "telekinesis",
+    "name": "Telekinesis",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "allyanim",
+      "gravity",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Moves have 100% accuracy against the target for three turns."
+  },
+  {
+    "id": "temper-flare",
+    "name": "Temper Flare",
+    "type": "Fire",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "triple-axel",
+    "name": "Triple Axel",
+    "type": "Ice",
+    "category": "physical",
+    "power": 20,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "hits": 3
+    },
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Hits three times, increasing power by 100% with each successful hit."
+  },
+  {
+    "id": "upper-hand",
+    "name": "Upper Hand",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 3,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "water-pledge",
+    "name": "Water Pledge",
+    "type": "Water",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "pledgecombo",
+      "protect"
+    ],
+    "description": "With Grass Pledge, halves opposing Pokémon’s Speed for four turns."
   }
 ]

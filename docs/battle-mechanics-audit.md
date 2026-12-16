@@ -106,9 +106,16 @@ Not done yet: the seeds and Amplifield Rock; field-specific heal multipliers bey
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.
 
-0. **Still to implement (noted by the project owner, December 2026):** held items (only part of `items.json` has
-   working battle effects, and test battlers carry none), and egg, tutor and TM/HM moves (`species.json`
-   learnsets are level-up only, so a "legal" moveset today means level-up moves only).
+0. **Held items (noted by the project owner, December 2026):** only part of `items.json` has working battle
+   effects, and test battlers carry none. Still to do.
+
+   **TM/HM, egg and tutor moves: done.** `species.json` now has a `teachable` list per species
+   (`{machine, egg, tutor}`), imported by `tools/import-learnsets.py` from the PokeAPI cache. Each species
+   uses the same game (version group) its level-up learnset came from, so its moves are legal together in
+   that game; egg moves are inherited down evolution lines. `GameData.legalMoves()` gives level-up moves by
+   level plus every teachable move; forms without a list use their base species'. Known gaps: moves an
+   evolved form can only get from a pre-evolution's level-up list aren't included, egg-move combinations
+   that can't be bred together aren't checked, and the game has no TM items or tutors yet to teach them.
 
 1. **Abilities.** 259 of 297 abilities now work: the 12 custom ones plus 247 standard abilities written in `data/ability_hooks.json` with generic hooks (see the README). That covers Intimidate, Levitate, Sturdy, Multiscale, Regenerator, Technician, Huge Power, Adaptability, the weather setters, the absorb abilities, the contact abilities, the -ate abilities, Prankster, Unaware, Mold Breaker, Magic Guard and most stat, status and damage modifiers. Simplifications in that set, each a known difference from the games:
    - Blaze, Torrent, Overgrow, Swarm, Thick Fat and similar are applied to base power or final damage instead of to the attack stat, so rounding can differ by a point.

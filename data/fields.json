@@ -756,6 +756,7 @@
             "gust",
             "icy-wind",
             "ominous-wind",
+            "razor-wind",
             "silver-wind",
             "twister"
           ],
@@ -959,6 +960,7 @@
               "gust",
               "icy-wind",
               "ominous-wind",
+              "razor-wind",
               "silver-wind",
               "twister"
             ],
@@ -1184,6 +1186,7 @@
             "defog",
             "gust",
             "hurricane",
+            "razor-wind",
             "tailwind",
             "twister",
             "whirlwind"
@@ -1194,6 +1197,7 @@
         {
           "moveIds": [
             "clear-smog",
+            "corrosive-gas",
             "poison-gas",
             "smog"
           ],
@@ -1996,6 +2000,7 @@
             "defog",
             "gust",
             "hurricane",
+            "razor-wind",
             "tailwind",
             "twister",
             "whirlwind"
@@ -2009,6 +2014,7 @@
             "muddy-water",
             "sparkling-aria",
             "surf",
+            "water-pledge",
             "water-sport",
             "water-spout"
           ],
@@ -2092,7 +2098,9 @@
             "aurora-beam",
             "dazzling-gleam",
             "dragon-pulse",
+            "fire-pledge",
             "fleur-cannon",
+            "grass-pledge",
             "hidden-power",
             "judgment",
             "lumina-crash",
@@ -2107,6 +2115,7 @@
             "solar-blade",
             "sparkling-aria",
             "tri-attack",
+            "water-pledge",
             "weather-ball",
             "zen-headbutt"
           ],
@@ -2249,7 +2258,9 @@
               "aurora-beam",
               "dazzling-gleam",
               "dragon-pulse",
+              "fire-pledge",
               "fleur-cannon",
+              "grass-pledge",
               "hidden-power",
               "judgment",
               "lumina-crash",
@@ -2264,6 +2275,7 @@
               "solar-blade",
               "sparkling-aria",
               "tri-attack",
+              "water-pledge",
               "weather-ball",
               "zen-headbutt"
             ],
@@ -2489,6 +2501,7 @@
       "typeMultipliers": {},
       "description": "Corrosive mist settles on the field!",
       "naturalType": "Poison",
+      "naturePower": "corrosive-gas",
       "secretPower": {
         "type": "status",
         "status": "psn",
@@ -2506,7 +2519,8 @@
           "moveIds": [
             "apple-acid",
             "bubble-beam",
-            "sparkling-aria"
+            "sparkling-aria",
+            "misty-explosion"
           ],
           "multiplier": 1.5,
           "message": "The poison strengthened the attack!"
@@ -2534,6 +2548,7 @@
             "apple-acid",
             "bubble-beam",
             "sparkling-aria",
+            "misty-explosion",
             "energy-ball"
           ],
           "type": "Poison"
@@ -2692,6 +2707,7 @@
             "defog",
             "gust",
             "hurricane",
+            "razor-wind",
             "tailwind",
             "twister",
             "whirlwind"
@@ -2701,8 +2717,10 @@
         },
         {
           "moveIds": [
+            "burning-jealousy",
             "eruption",
             "explosion",
+            "fire-pledge",
             "flame-burst",
             "heat-wave",
             "incinerate",
@@ -3176,7 +3194,8 @@
         },
         {
           "moveIds": [
-            "bitter-malice"
+            "bitter-malice",
+            "chilling-water"
           ],
           "multiplier": 1.5,
           "message": "The cold strengthened the attack!"
@@ -3325,7 +3344,9 @@
       "transitions": [
         {
           "moveIds": [
+            "burning-jealousy",
             "eruption",
+            "fire-pledge",
             "flame-burst",
             "heat-wave",
             "incinerate",
@@ -3401,6 +3422,7 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
+            "rock-climb",
             "strength"
           ],
           "multiplier": 1.5,
@@ -3419,6 +3441,7 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
+            "rock-climb",
             "strength"
           ],
           "type": "Rock"
@@ -3536,6 +3559,7 @@
             "fairy-wind",
             "icy-wind",
             "ominous-wind",
+            "razor-wind",
             "silver-wind",
             "twister"
           ],
@@ -3688,6 +3712,7 @@
           "moveIds": [
             "fairy-wind",
             "ominous-wind",
+            "razor-wind",
             "silver-wind",
             "twister"
           ],
@@ -3799,6 +3824,7 @@
       "transitions": [
         {
           "moveIds": [
+            "fire-pledge",
             "flame-burst",
             "heat-wave",
             "incinerate",
@@ -4914,6 +4940,7 @@
             "grav-apple",
             "icy-wind",
             "ominous-wind",
+            "razor-wind",
             "silver-wind",
             "steel-wing",
             "thunder",
@@ -5024,6 +5051,9 @@
         "fly": {
           "charge": null
         },
+        "razor-wind": {
+          "charge": null
+        },
         "sky-attack": {
           "charge": null
         }
@@ -5108,6 +5138,7 @@
             "icy-wind",
             "ominous-wind",
             "precipice-blades",
+            "razor-wind",
             "silver-wind",
             "smog",
             "twister"
@@ -5147,6 +5178,7 @@
             "muddy-water",
             "sparkling-aria",
             "surf",
+            "water-pledge",
             "water-spout"
           ],
           "multiplier": 0.5,
@@ -5167,6 +5199,7 @@
             "icy-wind",
             "ominous-wind",
             "precipice-blades",
+            "razor-wind",
             "silver-wind",
             "smog",
             "twister"
@@ -5271,6 +5304,7 @@
             "muddy-water",
             "sparkling-aria",
             "surf",
+            "water-pledge",
             "water-spout",
             "water-sport"
           ],
@@ -5411,6 +5445,7 @@
             "judgment",
             "multi-attack",
             "prismatic-laser",
+            "rock-climb",
             "strength"
           ],
           "multiplier": 1.5,
@@ -5436,6 +5471,7 @@
             "flash-cannon",
             "moongeist-beam",
             "photon-geyser",
+            "signal-beam",
             "techno-blast"
           ],
           "multiplier": 1.3,
@@ -5454,6 +5490,7 @@
             "judgment",
             "multi-attack",
             "prismatic-laser",
+            "rock-climb",
             "strength"
           ],
           "type": "cycle"
@@ -5561,6 +5598,7 @@
             "moongeist-beam",
             "photon-geyser",
             "power-gem",
+            "signal-beam",
             "techno-blast"
           ],
           "multiplier": 1.5,
@@ -5915,6 +5953,7 @@
         },
         {
           "moveIds": [
+            "blast-burn",
             "eruption",
             "heat-wave",
             "lava-plume"
@@ -6008,6 +6047,7 @@
         },
         {
           "moveIds": [
+            "rock-climb",
             "strength"
           ],
           "multiplier": 1.5,
@@ -6052,6 +6092,7 @@
           "moveIds": [
             "smack-down",
             "thousand-arrows",
+            "rock-climb",
             "strength",
             "earthquake"
           ],
@@ -6134,6 +6175,9 @@
         },
         "fly": {
           "charge": null
+        },
+        "rock-climb": {
+          "type": "Rock"
         },
         "strength": {
           "type": "Rock"
@@ -6442,6 +6486,13 @@
         },
         {
           "moveIds": [
+            "steel-beam"
+          ],
+          "multiplier": 1.667,
+          "message": "The attack picked up electricity!"
+        },
+        {
+          "moveIds": [
             "flash-cannon",
             "dazzling-gleam",
             "lumina-crash"
@@ -6495,6 +6546,7 @@
       "subTypes": [
         {
           "moveIds": [
+            "steel-beam",
             "flash-cannon",
             "gear-grind",
             "gyro-ball",
@@ -7480,7 +7532,8 @@
             "mystical-fire",
             "magical-leaf",
             "ancient-power",
-            "sacred-sword"
+            "sacred-sword",
+            "return"
           ],
           "multiplier": 1.5,
           "message": "The holy energy resonated with the attack!"
@@ -7626,6 +7679,7 @@
         },
         {
           "moveIds": [
+            "burning-jealousy",
             "bitter-blade"
           ],
           "multiplier": 1.5,
@@ -8104,7 +8158,8 @@
             "hyper-beam",
             "ice-beam",
             "magical-leaf",
-            "psybeam"
+            "psybeam",
+            "signal-beam"
           ],
           "multiplier": 1.4,
           "message": "Magic aura amplified the attack!"
@@ -8402,6 +8457,7 @@
         {
           "moveIds": [
             "aurora-beam",
+            "signal-beam",
             "flash-cannon",
             "luster-purge",
             "doom-desire",
@@ -8427,6 +8483,7 @@
         {
           "moveIds": [
             "aurora-beam",
+            "signal-beam",
             "flash-cannon",
             "luster-purge",
             "doom-desire",
@@ -8583,6 +8640,7 @@
             "hyperspace-fury",
             "hyperspace-hole",
             "meteor-assault",
+            "meteor-beam",
             "meteor-mash",
             "moongeist-beam",
             "spacial-rend",
@@ -8604,6 +8662,7 @@
             "night-slash",
             "photon-geyser",
             "prismatic-laser",
+            "signal-beam",
             "techno-blast",
             "solar-beam"
           ],
@@ -8695,6 +8754,9 @@
         "geomancy": {
           "charge": null
         },
+        "meteor-beam": {
+          "charge": null
+        },
         "moonlight": {
           "onHitEffects": [
             {
@@ -8782,7 +8844,8 @@
         {
           "moveIds": [
             "brine",
-            "hidden-power"
+            "hidden-power",
+            "smelling-salts"
           ],
           "multiplier": 1.5,
           "message": "The salty sea strengthened the attack!"
@@ -9014,6 +9077,7 @@
         },
         {
           "moveIds": [
+            "blast-burn",
             "inferno",
             "earth-power",
             "precipice-blades",
@@ -9035,6 +9099,7 @@
         {
           "moveIds": [
             "aura-sphere",
+            "frustration",
             "spirit-break"
           ],
           "type": "Dark"
@@ -9228,6 +9293,7 @@
           "moveIds": [
             "bitter-blade",
             "bitter-malice",
+            "lash-out",
             "outrage",
             "raging-fury",
             "stomping-tantrum",
@@ -9270,6 +9336,7 @@
       "failMoves": [
         {
           "moveIds": [
+            "lucky-chant",
             "teatime"
           ]
         }
@@ -9448,6 +9515,7 @@
         },
         {
           "moveIds": [
+            "lash-out",
             "outrage",
             "raging-fury",
             "rage",
@@ -9709,6 +9777,8 @@
         },
         {
           "moveIds": [
+            "burning-jealousy",
+            "fire-pledge",
             "flame-burst",
             "heat-wave",
             "incinerate",
@@ -9780,6 +9850,7 @@
             "future-sight",
             "hyperspace-fury",
             "hyperspace-hole",
+            "meteor-beam",
             "meteor-mash",
             "moonblast",
             "spacial-rend",
@@ -9831,6 +9902,7 @@
             "secret-sword",
             "seed-flare",
             "shadow-force",
+            "signal-beam",
             "spectral-thief",
             "steam-eruption",
             "sunsteel-strike",
@@ -9934,6 +10006,9 @@
         },
         "dark-void": {
           "accuracy": 100
+        },
+        "meteor-beam": {
+          "charge": null
         },
         "moonlight": {
           "onHitEffects": [
@@ -10344,6 +10419,7 @@
             {
               "moveIds": [
                 "eruption",
+                "fire-pledge",
                 "flame-burst",
                 "heat-wave",
                 "lava-plume",
@@ -10561,6 +10637,7 @@
             {
               "moveIds": [
                 "eruption",
+                "fire-pledge",
                 "flame-burst",
                 "heat-wave",
                 "lava-plume",
@@ -10779,6 +10856,7 @@
             {
               "moveIds": [
                 "eruption",
+                "fire-pledge",
                 "flame-burst",
                 "heat-wave",
                 "lava-plume",
@@ -11201,7 +11279,9 @@
           "moveIds": [
             "focus-energy",
             "follow-me",
-            "laser-focus"
+            "laser-focus",
+            "lucky-chant",
+            "spotlight"
           ],
           "stage": 2,
           "message": "The audience's full attention is on the stage!"
@@ -11471,6 +11551,7 @@
               "moveIds": [
                 "rage",
                 "thrash",
+                "frustration",
                 "outrage",
                 "stomping-tantrum"
               ],
@@ -11504,6 +11585,7 @@
               "moveIds": [
                 "rage",
                 "thrash",
+                "frustration",
                 "outrage",
                 "stomping-tantrum"
               ],
@@ -11721,6 +11803,7 @@
             "gigaton-hammer",
             "glaive-rush",
             "grav-apple",
+            "hard-press",
             "headlong-rush",
             "heat-crash",
             "heavy-slam",
@@ -11738,6 +11821,7 @@
             "stomping-tantrum",
             "strength",
             "supercell-slam",
+            "temper-flare",
             "wood-hammer"
           ],
           "sides": 15,
@@ -12179,7 +12263,8 @@
             "shadow-sneak",
             "smart-strike",
             "sucker-punch",
-            "thunderclap"
+            "thunderclap",
+            "upper-hand"
           ],
           "multiplier": 1.5,
           "message": "En passant!"
@@ -12316,6 +12401,7 @@
       "typeMultipliers": {},
       "description": "Purifying mediums line the arena...",
       "naturalType": "Rock",
+      "naturePower": "smelling-salts",
       "powerMods": [
         {
           "types": [
@@ -12591,6 +12677,9 @@
         "ruination": {
           "accuracy": 100
         },
+        "scale-shot": {
+          "accuracy": 100
+        },
         "clanging-scales": {
           "onHitEffects": []
         },
@@ -12843,6 +12932,10 @@
         },
         "crush-grip": {
           "power": 120,
+          "variablePower": null
+        },
+        "hard-press": {
+          "power": 100,
           "variablePower": null
         },
         "core-enforcer": {
@@ -13243,6 +13336,36 @@
     }
   ],
   "fieldCombos": [
+    {
+      "moves": [
+        "grass-pledge",
+        "water-pledge"
+      ],
+      "field": "swamp-field",
+      "turns": 4,
+      "message": "The pledges combined and formed a swamp!",
+      "refreshMessage": "The pledges combined and reinforced the swamp!"
+    },
+    {
+      "moves": [
+        "fire-pledge",
+        "grass-pledge"
+      ],
+      "field": "volcanic-field",
+      "turns": 4,
+      "message": "The pledges combined and set the field ablaze!",
+      "refreshMessage": "The pledges combined and fanned the flames!"
+    },
+    {
+      "moves": [
+        "fire-pledge",
+        "water-pledge"
+      ],
+      "field": "rainbow-field",
+      "turns": 4,
+      "message": "The pledges combined to form a rainbow!",
+      "refreshMessage": "The pledges combined to refresh the rainbow!"
+    },
     {
       "moves": [
         "conversion",

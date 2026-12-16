@@ -83,6 +83,7 @@ export class GameData {
       s.altForms = (s.altForms ?? []).map(String);
       s.abilities = s.abilities.map(String);
       s.learnset = (s.learnset ?? []).map((l) => ({ level: l.level, move: String(l.move) }));
+      if (s.teachable) for (const k of ["machine", "egg", "tutor"] as const) if (s.teachable[k]) s.teachable[k] = s.teachable[k]!.map(String);
       s.evolutions = (s.evolutions ?? []).map((e) => ({
         ...e, to: String(e.to),
         ...(e.item != null ? { item: String(e.item) } : {}),
@@ -194,6 +195,25 @@ export class GameData {
   /** True if the species learns at least one known move by level-up at or below `level`. */
   hasMovesAt(speciesId: Id, level: number): boolean {
     return !!this.species.get(speciesId)?.learnset.some((l) => l.level <= level && this.moves.has(l.move));
+  }
+
+  /**
+   * Moves the species can be taught outside levelling (TM/HM, egg and tutor moves), with how. Forms and
+   * custom entries without their own list use their base species' (baseSpecies, then baseDexId).
+   */
+  teachableMoves(speciesId: Id): { move: Id; method: "machine" | "egg" | "tutor" }[] {
+    let s = this.species.get(speciesId);
+    if (s && !s.teachable) s = this.species.get(s.baseSpecies ?? "") ?? this.species.get(String(s.baseDexId ?? ""));
+    const t = s?.teachable;
+    if (!t) return [];
+    return (["machine", "egg", "tutor"] as const).flatMap((method) => (t[method] ?? []).map((move) => ({ move, method })));
+  }
+  /** Every move the species can legally know: its level-up moves up to `level`, then the teachable ones. */
+  legalMoves(speciesId: Id, level = 100): Id[] {
+    const out = new Set<Id>();
+    for (const l of this.species.get(speciesId)?.learnset ?? []) if (l.level <= level) out.add(l.move);
+    for (const t of this.teachableMoves(speciesId)) out.add(t.move);
+    return [...out].filter((m) => this.moves.has(m));
   }
 
   /** Checks every id a script names (trainers, bosses, items, species, maps, chapters, factions, nodes). */
@@ -336,6 +356,7 @@ export class GameData {
       s.types.forEach((t) => chk(types.has(t), `species ${s.id}: unknown type ${t}`));
       s.abilities.forEach((a) => chk(this.abilities.has(a), `species ${s.id}: unknown ability ${a}`));
       s.learnset.forEach((l) => chk(this.moves.has(l.move), `species ${s.id}: unknown move ${l.move}`));
+      for (const k of ["machine", "egg", "tutor"] as const) s.teachable?.[k]?.forEach((m) => chk(this.moves.has(m), `species ${s.id}: unknown ${k} move ${m}`));
       s.altForms.forEach((f) => chk(this.species.has(f), `species ${s.id}: unknown altForm ${f}`));
       if (s.hiddenAbility) chk(this.abilities.has(s.hiddenAbility), `species ${s.id}: unknown hiddenAbility ${s.hiddenAbility}`);
       if (s.genderLock != null) chk(["M", "F", "N"].includes(s.genderLock), `species ${s.id}: bad genderLock ${s.genderLock}`);
