@@ -2432,7 +2432,8 @@
       "typeBoost": {
         "type": "Dragon",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Dragon"
     }
   },
   {
@@ -2444,7 +2445,8 @@
       "typeBoost": {
         "type": "Dark",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Dark"
     }
   },
   {
@@ -2456,7 +2458,8 @@
       "typeBoost": {
         "type": "Ground",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Ground"
     }
   },
   {
@@ -2468,7 +2471,8 @@
       "typeBoost": {
         "type": "Fighting",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Fighting"
     }
   },
   {
@@ -2480,7 +2484,8 @@
       "typeBoost": {
         "type": "Fire",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Fire"
     }
   },
   {
@@ -2492,7 +2497,8 @@
       "typeBoost": {
         "type": "Ice",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Ice"
     }
   },
   {
@@ -2504,7 +2510,8 @@
       "typeBoost": {
         "type": "Bug",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Bug"
     }
   },
   {
@@ -2516,7 +2523,8 @@
       "typeBoost": {
         "type": "Steel",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Steel"
     }
   },
   {
@@ -2528,7 +2536,8 @@
       "typeBoost": {
         "type": "Grass",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Grass"
     }
   },
   {
@@ -2540,7 +2549,8 @@
       "typeBoost": {
         "type": "Psychic",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Psychic"
     }
   },
   {
@@ -2552,7 +2562,8 @@
       "typeBoost": {
         "type": "Fairy",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Fairy"
     }
   },
   {
@@ -2564,7 +2575,8 @@
       "typeBoost": {
         "type": "Flying",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Flying"
     }
   },
   {
@@ -2576,7 +2588,8 @@
       "typeBoost": {
         "type": "Water",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Water"
     }
   },
   {
@@ -2588,7 +2601,8 @@
       "typeBoost": {
         "type": "Ghost",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Ghost"
     }
   },
   {
@@ -2600,7 +2614,8 @@
       "typeBoost": {
         "type": "Rock",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Rock"
     }
   },
   {
@@ -2612,7 +2627,8 @@
       "typeBoost": {
         "type": "Poison",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Poison"
     }
   },
   {
@@ -2624,7 +2640,8 @@
       "typeBoost": {
         "type": "Electric",
         "multiplier": 1.2
-      }
+      },
+      "itemType": "Electric"
     }
   },
   {
@@ -3144,6 +3161,207 @@
       "pinchVolatile": {
         "belowPercent": 0.25,
         "volatile": "micle-aim"
+      }
+    }
+  },
+  {
+    "id": "bug-memory",
+    "name": "Bug Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Bug type, and Multi-Attack becomes Bug type.",
+    "held": {
+      "itemType": "Bug"
+    }
+  },
+  {
+    "id": "dark-memory",
+    "name": "Dark Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Dark type, and Multi-Attack becomes Dark type.",
+    "held": {
+      "itemType": "Dark"
+    }
+  },
+  {
+    "id": "dragon-memory",
+    "name": "Dragon Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Dragon type, and Multi-Attack becomes Dragon type.",
+    "held": {
+      "itemType": "Dragon"
+    }
+  },
+  {
+    "id": "electric-memory",
+    "name": "Electric Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Electric type, and Multi-Attack becomes Electric type.",
+    "held": {
+      "itemType": "Electric"
+    }
+  },
+  {
+    "id": "fairy-memory",
+    "name": "Fairy Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Fairy type, and Multi-Attack becomes Fairy type.",
+    "held": {
+      "itemType": "Fairy"
+    }
+  },
+  {
+    "id": "fighting-memory",
+    "name": "Fighting Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Fighting type, and Multi-Attack becomes Fighting type.",
+    "held": {
+      "itemType": "Fighting"
+    }
+  },
+  {
+    "id": "fire-memory",
+    "name": "Fire Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Fire type, and Multi-Attack becomes Fire type.",
+    "held": {
+      "itemType": "Fire"
+    }
+  },
+  {
+    "id": "flying-memory",
+    "name": "Flying Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Flying type, and Multi-Attack becomes Flying type.",
+    "held": {
+      "itemType": "Flying"
+    }
+  },
+  {
+    "id": "ghost-memory",
+    "name": "Ghost Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Ghost type, and Multi-Attack becomes Ghost type.",
+    "held": {
+      "itemType": "Ghost"
+    }
+  },
+  {
+    "id": "grass-memory",
+    "name": "Grass Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Grass type, and Multi-Attack becomes Grass type.",
+    "held": {
+      "itemType": "Grass"
+    }
+  },
+  {
+    "id": "ground-memory",
+    "name": "Ground Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Ground type, and Multi-Attack becomes Ground type.",
+    "held": {
+      "itemType": "Ground"
+    }
+  },
+  {
+    "id": "ice-memory",
+    "name": "Ice Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Ice type, and Multi-Attack becomes Ice type.",
+    "held": {
+      "itemType": "Ice"
+    }
+  },
+  {
+    "id": "poison-memory",
+    "name": "Poison Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Poison type, and Multi-Attack becomes Poison type.",
+    "held": {
+      "itemType": "Poison"
+    }
+  },
+  {
+    "id": "psychic-memory",
+    "name": "Psychic Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Psychic type, and Multi-Attack becomes Psychic type.",
+    "held": {
+      "itemType": "Psychic"
+    }
+  },
+  {
+    "id": "rock-memory",
+    "name": "Rock Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Rock type, and Multi-Attack becomes Rock type.",
+    "held": {
+      "itemType": "Rock"
+    }
+  },
+  {
+    "id": "steel-memory",
+    "name": "Steel Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Steel type, and Multi-Attack becomes Steel type.",
+    "held": {
+      "itemType": "Steel"
+    }
+  },
+  {
+    "id": "water-memory",
+    "name": "Water Memory",
+    "category": "held",
+    "description": "Held: A Silvally with RKS System becomes Water type, and Multi-Attack becomes Water type.",
+    "held": {
+      "itemType": "Water"
+    }
+  },
+  {
+    "id": "douse-drive",
+    "name": "Douse Drive",
+    "category": "held",
+    "description": "Grants Genesect a blue, Water-type Techno Blast.",
+    "held": {
+      "itemType": "Water"
+    }
+  },
+  {
+    "id": "shock-drive",
+    "name": "Shock Drive",
+    "category": "held",
+    "description": "Grants Genesect a yellow, Electric-type Techno Blast.",
+    "held": {
+      "itemType": "Electric"
+    }
+  },
+  {
+    "id": "burn-drive",
+    "name": "Burn Drive",
+    "category": "held",
+    "description": "Grants Genesect a red, Fire-type Techno Blast.",
+    "held": {
+      "itemType": "Fire"
+    }
+  },
+  {
+    "id": "chill-drive",
+    "name": "Chill Drive",
+    "category": "held",
+    "description": "Grants Genesect a white, Ice-type Techno Blast.",
+    "held": {
+      "itemType": "Ice"
+    }
+  },
+  {
+    "id": "berry-juice",
+    "name": "Berry Juice",
+    "category": "held",
+    "description": "Held: Consumed at 1/2 max HP to restore 20 HP.",
+    "held": {
+      "pinchHeal": {
+        "belowPercent": 0.5,
+        "amount": 20
       }
     }
   }

@@ -407,6 +407,7 @@ double Battle::stabFor(const BattleCreature& user, const std::string& type) cons
 ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& move) const {
   std::string type = move.type;
   if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
+  if (move.typeFromItem) if (const json* it = get(heldOf(user), "itemType")) type = it->get<std::string>();
   if (move.teraBlast && user.terastallized) type = *user.terastallized;
   double powerMult = 1;
   bool ignoreTypeChart = false;
@@ -930,6 +931,7 @@ void Battle::awardExp(BattleCreature& defeated) {
 void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
   c.moveActions = 0;
+  if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.typeOverride = std::vector<std::string>{it->get<std::string>()};
   noteMatchups();
   Side& side = ownSide(c);
   if (!truthy(get(heldOf(c), "hazardImmune"))) {

@@ -1,5 +1,8 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
+  "judgment": { "typeFromItem": true },
+  "multi-attack": { "typeFromItem": true },
+  "techno-blast": { "typeFromItem": true },
   "rain-dance": { "onHitEffects": [{ "type": "setWeather", "weather": "rain" }] },
   "sunny-day": { "onHitEffects": [{ "type": "setWeather", "weather": "sun" }] },
   "sandstorm": { "onHitEffects": [{ "type": "setWeather", "weather": "sandstorm" }] },

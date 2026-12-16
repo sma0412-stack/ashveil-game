@@ -122,6 +122,7 @@ const TEST_ITEMS = [
   { id: "t-card", name: "Card", category: "held", held: { dragsAttacker: true } },
   { id: "t-booster", name: "Booster", category: "held", held: { boostsHighestStat: true } },
   { id: "t-micle", name: "Micle", category: "held", held: { berry: true, pinchVolatile: { belowPercent: 0.25, volatile: "t-aim" } } },
+  { id: "t-tablet", name: "Tablet", category: "held", held: { itemType: "Water" } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
@@ -136,6 +137,7 @@ const data = await loadGameData(reader);
 const testMove = (m: Record<string, unknown>) => data.moves.set(m.id as string, { name: m.id, type: "Normal", category: "physical", power: 40, accuracy: 100, pp: 10,
   priority: 0, target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], ...m } as never);
 testMove({ id: "t-powder", type: "Grass", category: "status", power: 0, flags: ["powder"], onHitEffects: [{ type: "status", status: "slp" }] });
+testMove({ id: "t-judge", typeFromItem: true });
 testMove({ id: "t-sound", category: "special", flags: ["sound"] });
 testMove({ id: "t-punch", flags: ["contact", "punch"] });
 testMove({ id: "t-wild", accuracy: 1 });
@@ -536,5 +538,15 @@ describe("held items", () => {
     expect(b.accuracyCheck(me, active(b, 1), 80)).toBe(true); // 90 < 96
     expect(me.volatiles.has("t-aim")).toBe(false);
     expect(b.accuracyCheck(me, active(b, 1), 80)).toBe(false);
+  });
+
+  it("item-typed moves and abilities take the held item's type", () => {
+    data.abilities.set("t-shifter", { id: "t-shifter", name: "Shifter", hooks: { typeFromItem: true } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-judge"], item: "t-tablet", ability: "t-shifter" })], [mon(data, "3", 50)]);
+    const me = active(b, 0);
+    expect(b.resolveMoveType(me, data.getMove("t-judge")).type).toBe("Water");
+    expect(me.types).toEqual(["Water"]);
+    me.item = null;
+    expect(b.resolveMoveType(me, data.getMove("t-judge")).type).toBe("Normal");
   });
 });

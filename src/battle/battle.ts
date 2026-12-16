@@ -697,6 +697,7 @@ export class Battle {
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
     let type = user.ref.moveTypes?.[move.id] ?? move.type;
+    if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
     if (move.teraBlast && user.terastallized) type = user.terastallized;
     let powerMult = 1;
     let ignoreTypeChart = false;
@@ -1268,6 +1269,7 @@ export class Battle {
   onEntry(c: BattleCreature) {
     c.isActive = true;
     c.moveActions = 0;
+    if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.typeOverride = [it]; }
     this.noteMatchups();
     const side = this.ownSide(c);
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {

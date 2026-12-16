@@ -8057,7 +8057,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
+    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it.",
+    "typeFromItem": true
   },
   {
     "id": "jungle-healing",
@@ -9878,7 +9879,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
+    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it.",
+    "typeFromItem": true
   },
   {
     "id": "mystical-fire",
@@ -15808,7 +15810,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it."
+    "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it.",
+    "typeFromItem": true
   },
   {
     "id": "teeter-dance",

@@ -154,8 +154,17 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    on the bench, not one its trainer picks; Eject Pack fires for every stat drop, including during the
    same turn as an Eject Button (Showdown has extra rules for those cases); Booster Energy is used as soon
    as the holder is out without its weather or terrain, even if the field would turn it on later that turn.
-   Every standard held item with a battle effect now has one. Items left without one are the ones that only
-   matter outside battle (EV berries, sweets, bottle caps, evolution items, fossils, mail).
+
+   Batch 5 added the Memories and Drives and gave the Plates an `itemType`: Judgment, Multi-Attack and Techno
+   Blast (`typeFromItem` on the move) take that type, and Multitype and RKS System (`typeFromItem` hook) make
+   the holder that type on entry. Berry Juice heals 20 HP at half HP. Known simplifications: the species have
+   no Plate, Memory or Drive forms in the data, so only the type changes; Judgment reads the item through
+   Klutz-style suppression as other items do (in the games it does not); the item can still be knocked off.
+
+   Held items still without a battle effect: the Red and Blue Orbs and the Rusted Sword and Shield (they need
+   Primal and Crowned forms, which the species data does not have), the Gen 2 berries and bows (obsolete
+   duplicates of later items), and items that only matter outside battle (EV berries, sweets, bottle caps,
+   evolution items, fossils, mail).
 
    **TM/HM, egg and tutor moves: done.** `species.json` now has a `teachable` list per species
    (`{machine, egg, tutor}`), imported by `tools/import-learnsets.py` from the PokeAPI cache. Each species

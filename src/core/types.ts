@@ -207,6 +207,8 @@ export interface MoveDef {
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
    * and as Stellar has 100 power and lowers the user's Attack and Sp. Atk by 1 (Tera Blast). */
   teraBlast?: boolean;
+  /** The move takes its type from the user's held item's `itemType` (Judgment, Multi-Attack, Techno Blast). */
+  typeFromItem?: boolean;
   /** Removes an overlay field (not the field under it) after it is used. */
   clearsOverlay?: boolean;
   /** Becomes the active field's `naturePower` move; this move id when there is no field or none is set. */
@@ -466,6 +468,8 @@ export interface AbilityHooks {
   pressure?: boolean;
   /** Trace (and similar) can't copy this ability. */
   cantBeCopied?: boolean;
+  /** On entry the holder's type becomes its held item's `itemType` (Multitype, RKS System). */
+  typeFromItem?: boolean;
   /** The holder's held item has no effect (Klutz). */
   klutz?: boolean;
   /** Multiplies the holder's weight (Heavy Metal 2, Light Metal 0.5). */
@@ -711,6 +715,8 @@ export interface ItemDef {
     dragsAttacker?: boolean;
     /** Consumed: a boostHighestStat ability works without its weather or terrain until the holder leaves (Booster Energy). */
     boostsHighestStat?: boolean;
+    /** The type that typeFromItem moves and abilities take from this item (Plates, Memories, Drives). */
+    itemType?: string;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };

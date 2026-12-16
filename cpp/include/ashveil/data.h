@@ -97,6 +97,7 @@ struct MoveDef {
   bool ignoresTargetBoosts = false;  // Sacred Sword
   bool ignoresAbility = false;       // Sunsteel Strike
   bool teraBlast = false;            // takes the Tera type once Terastallized
+  bool typeFromItem = false;         // takes the type of the user's held item's itemType
   bool clearsOverlay = false;        // removes an overlay field after use
   std::string naturePower;           // becomes the field's naturePower move; this id with none
   bool secretPower = false;          // added effects come from the field's secretPower

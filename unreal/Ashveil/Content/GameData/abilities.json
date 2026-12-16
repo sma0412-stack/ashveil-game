@@ -1528,9 +1528,9 @@
     "name": "Multitype",
     "description": "Changes Arceus's type and form to match its held Plate.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "typeFromItem": true
+    }
   },
   {
     "id": "mummy",
@@ -2054,9 +2054,9 @@
     "name": "RKS System",
     "description": "Changes this Pokémon's type to match its held Memory.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "typeFromItem": true
+    }
   },
   {
     "id": "rock-head",
