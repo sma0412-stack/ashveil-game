@@ -90,14 +90,14 @@ judged it about 95% accurate, and I have not seen Rejuvenation's code.
 Not confirmed, my interpretation: a field-changing damaging move changes the field only if it lands;
 `endsWeather` also stops that weather starting again on the field.
 
-Written so far (`data/field_effects.json`, 46 fields counting the four terrains): Swamp, Volcanic,
+Written so far (`data/field_effects.json`, 47 fields counting the four terrains): Swamp, Volcanic,
 Rainbow, Corrosive, Corrosive Mist, Desert, Cave, Icy, Rocky, Mountain, Snowy Mountain, Forest, Water
 Surface, Underwater, Murkwater Surface, Sky, Volcanic Top, Crystal Cavern, Dark Crystal Cavern,
 Corrupted Cave, Dragon's Den, Factory, Short-Circuit, City, Back Alley, Wasteland, Blessed, Haunted,
 Fairy Tale, Bewitched Woods, Inverse, Glitch, Mirror Arena, Starlight Arena, Beach, Infernal,
 Dimensional, Frozen Dimensional, New World, Flower Garden (its five stages are phases that moves and
-switch-in abilities step up and down) Colosseum and Concert Venue (hype stages). Each field's `notes` list the wiki effects left out.
-Not done yet: Big Top, Chess Board, Deux Finalis and Deep
+switch-in abilities step up and down) Colosseum, Concert Venue (hype stages) and Big Top (High Striker power rolls). Each field's `notes` list the wiki effects left out.
+Not done yet: Chess Board, Deux Finalis and Deep
 Earth; the seeds and Amplifield Rock; field-specific heal multipliers beyond the per-move overrides.
 
 ## Still missing

@@ -571,7 +571,46 @@
           ]
         }
       ],
-      "koBoost": 1
+      "koBoost": 1,
+      "randomPower": [
+        {
+          "moveIds": [
+            "23"
+          ],
+          "sides": 15,
+          "addBoost": "atk",
+          "message": "Strike!",
+          "rollUp": {
+            "abilities": [
+              "steady"
+            ],
+            "below": 9,
+            "low": 14,
+            "high": 15
+          },
+          "tiers": [
+            {
+              "min": 15,
+              "multiplier": 3,
+              "message": "Huge!"
+            },
+            {
+              "min": 9,
+              "multiplier": 1.5,
+              "message": "Nice!"
+            },
+            {
+              "min": 3,
+              "multiplier": 1,
+              "message": "Fine."
+            },
+            {
+              "multiplier": 0.5,
+              "message": "Weak!"
+            }
+          ]
+        }
+      ]
     }
   ],
   "hazards": [

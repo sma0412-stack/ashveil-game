@@ -11629,6 +11629,335 @@
         "Terrain Pulse; the Synthetic Seed; the custom switch-in messages. Which booing message goes with which move",
         "is partly a guess. Sound moves on the except list still get the 1.5x boost."
       ]
+    },
+    {
+      "id": "big-top-field",
+      "name": "Big Top Arena",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Now presenting...!",
+      "naturalType": "Fighting",
+      "naturePower": "acrobatics",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spd": -1
+        },
+        "chance": 30
+      },
+      "randomPower": [
+        {
+          "types": [
+            "Fighting"
+          ],
+          "category": "physical",
+          "sides": 15,
+          "addBoost": "atk",
+          "message": "WHAMMO!",
+          "rollUp": {
+            "abilities": [
+              "guts",
+              "huge-power",
+              "pure-power",
+              "sheer-force"
+            ],
+            "below": 9,
+            "low": 14,
+            "high": 15
+          },
+          "tiers": [
+            {
+              "min": 15,
+              "multiplier": 3,
+              "message": "...OVER 9000!!!"
+            },
+            {
+              "min": 13,
+              "multiplier": 2,
+              "message": "...POWERFUL!"
+            },
+            {
+              "min": 9,
+              "multiplier": 1.5,
+              "message": "...NICE!"
+            },
+            {
+              "min": 3,
+              "multiplier": 1,
+              "message": "...OK!"
+            },
+            {
+              "multiplier": 0.5,
+              "message": "...WEAK!"
+            }
+          ]
+        },
+        {
+          "moveIds": [
+            "blaze-kick",
+            "body-slam",
+            "bounce",
+            "brutal-swing",
+            "bulldoze",
+            "crabhammer",
+            "double-iron-bash",
+            "dragon-hammer",
+            "dragon-rush",
+            "dual-chop",
+            "earthquake",
+            "giga-impact",
+            "gigaton-hammer",
+            "glaive-rush",
+            "grav-apple",
+            "headlong-rush",
+            "heat-crash",
+            "heavy-slam",
+            "high-horsepower",
+            "ice-hammer",
+            "icicle-crash",
+            "iron-tail",
+            "ivy-cudgel",
+            "meteor-mash",
+            "mighty-cleave",
+            "pound",
+            "slam",
+            "smack-down",
+            "stomp",
+            "stomping-tantrum",
+            "strength",
+            "supercell-slam",
+            "wood-hammer"
+          ],
+          "sides": 15,
+          "addBoost": "atk",
+          "message": "WHAMMO!",
+          "rollUp": {
+            "abilities": [
+              "guts",
+              "huge-power",
+              "pure-power",
+              "sheer-force"
+            ],
+            "below": 9,
+            "low": 14,
+            "high": 15
+          },
+          "tiers": [
+            {
+              "min": 15,
+              "multiplier": 3,
+              "message": "...OVER 9000!!!"
+            },
+            {
+              "min": 13,
+              "multiplier": 2,
+              "message": "...POWERFUL!"
+            },
+            {
+              "min": 9,
+              "multiplier": 1.5,
+              "message": "...NICE!"
+            },
+            {
+              "min": 3,
+              "multiplier": 1,
+              "message": "...OK!"
+            },
+            {
+              "multiplier": 0.5,
+              "message": "...WEAK!"
+            }
+          ]
+        }
+      ],
+      "powerMods": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 1.5,
+          "message": "Loud and clear!"
+        },
+        {
+          "moveIds": [
+            "make-it-rain",
+            "pay-day"
+          ],
+          "multiplier": 1.5,
+          "message": "And a little extra for you, darling!"
+        },
+        {
+          "moveIds": [
+            "acrobatics",
+            "fly"
+          ],
+          "multiplier": 1.5,
+          "message": "An extravagant aerial finish!"
+        },
+        {
+          "moveIds": [
+            "aqua-step",
+            "fiery-dance",
+            "petal-dance",
+            "revelation-dance"
+          ],
+          "multiplier": 1.5,
+          "message": "What grace!"
+        },
+        {
+          "moveIds": [
+            "drum-beating"
+          ],
+          "multiplier": 1.5,
+          "message": "Loud and clear!"
+        },
+        {
+          "moveIds": [
+            "fire-lash",
+            "power-whip",
+            "vine-whip"
+          ],
+          "multiplier": 1.5,
+          "message": "Back, foul beast!"
+        },
+        {
+          "moveIds": [
+            "first-impression"
+          ],
+          "multiplier": 1.5,
+          "message": "And what an entrance it is!"
+        },
+        {
+          "moveIds": [
+            "flower-trick"
+          ],
+          "multiplier": 1.5,
+          "message": "A spectacular magic trick!"
+        }
+      ],
+      "abilityOverrides": {
+        "punk-rock": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ],
+          "damageTaken": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 0.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "belly-drum": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 1,
+                "spd": 1
+              }
+            }
+          ]
+        },
+        "dragon-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "feather-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -3
+              }
+            }
+          ]
+        },
+        "quiver-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "swords-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 3
+              }
+            }
+          ]
+        },
+        "teeter-dance": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "def": -1
+              }
+            }
+          ]
+        },
+        "no-retreat": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2,
+                "spe": 2,
+                "def": -1,
+                "spd": -1
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "sing": {
+          "accuracy": 100
+        }
+      },
+      "notes": [
+        "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits.",
+        "Not done: Acrobatics always doubling, the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics,",
+        "Chilly Reception's 8 turns of snow and message, Encore's 6 turns, Lunar Dance, Victory Dance, Clangorous Soul,",
+        "Spotlight, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed. Which message goes with which",
+        "boosted move is partly a guess."
+      ]
     }
   ],
   "hazards": [

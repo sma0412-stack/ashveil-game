@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { active, battle, fixtureData, mon } from "./helpers";
+import { ScriptedRng } from "../src/core/rng";
 
 // The fields used here are invented fixtures (tests/fixtures/data/fields.json):
 // "mire-test" (permanent, most rules), "prism-test" (5 turns, can overlay) and "still-test" (blocks changes).
@@ -604,5 +605,47 @@ describe("field start stage", () => {
       b.setTerrain("bloom-test", undefined, undefined, true, true);
       expect(b.terrain?.phase).toBe(2);
     } finally { delete def.startStage; }
+  });
+});
+
+describe("field power rolls", () => {
+  const setup = async (ability = "thorn-counter") => {
+    const data = await fixtureData();
+    const rng = new ScriptedRng([], 0.5);
+    const b = battle(data, [mon(data, "3", 50, { moves: ["23"], ability })], [mon(data, "2", 50, { ability: "thorn-counter" })], { startTerrain: "bloom-test" }, rng);
+    return { data, b, rng, me: active(b, 0), mv: data.getMove("23") };
+  };
+  it("roll once per use, add the Attack stage and pick a tier", async () => {
+    const { b, rng, me, mv } = await setup();
+    rng.push(0); // a 1
+    b.rollFieldPower(me, mv, mv.type);
+    expect(b.powerRoll?.multiplier).toBe(0.5);
+    expect(b.log.slice(-2)).toEqual(["Strike!", "Weak!"]);
+    me.boosts.atk = 6;
+    rng.push(0.6); // a 10, plus 6
+    b.rollFieldPower(me, mv, mv.type);
+    expect(b.powerRoll?.multiplier).toBe(3);
+  });
+  it("roll-up abilities lift low and high rolls before the stage is added", async () => {
+    const { b, rng, me, mv } = await setup("steady");
+    rng.push(0); // a 1 becomes 14
+    b.rollFieldPower(me, mv, mv.type);
+    expect(b.powerRoll?.multiplier).toBe(1.5);
+    me.boosts.atk = -6;
+    rng.push(0.9); // a 14 becomes 15, minus 6
+    b.rollFieldPower(me, mv, mv.type);
+    expect(b.powerRoll?.multiplier).toBe(1.5);
+  });
+  it("scales the move's power and is gone once the move is done", async () => {
+    const { b, rng, me, mv } = await setup();
+    const foe = active(b, 1);
+    const plain = b.computeDamage(me, foe, mv, ctx(mv.type, 90)).damage;
+    rng.push(0.99);
+    me.boosts.atk = 6;
+    b.rollFieldPower(me, mv, mv.type);
+    me.boosts.atk = 0;
+    expect(b.computeDamage(me, foe, mv, ctx(mv.type, 30)).damage).toBe(plain);
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } });
+    expect(b.powerRoll).toBeNull();
   });
 });

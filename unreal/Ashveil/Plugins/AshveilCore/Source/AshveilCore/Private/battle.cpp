@@ -319,6 +319,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   for (const auto& p : fieldParts())
     if (const json* pms = get(p.mods, "powerMods"))
       for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
+  if (powerRoll && powerRoll->user == &user && powerRoll->moveId == move.id) power = std::max(1.0, modify(power, powerRoll->multiplier));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
   if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
@@ -1844,10 +1845,34 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
 }
 }  // namespace
 
+void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type) {
+  for (const auto& p : fieldParts())
+    if (const json* list = get(p.mods, "randomPower"))
+      for (auto& r : *list) {
+        if (!fieldFilterOk(r, &user, nullptr, move, type)) continue;
+        int roll = static_cast<int>(std::floor(rng.next() * num(get(r, "sides"), 1))) + 1;
+        if (const json* ru = get(r, "rollUp")) {
+          json f = json::object();
+          f["abilities"] = ru->contains("abilities") ? (*ru)["abilities"] : json::array();
+          if (creatureOk(user, &f)) roll = roll < num(get(ru, "below"), 0) ? static_cast<int>(num(get(ru, "low"), 0)) : static_cast<int>(num(get(ru, "high"), 0));
+        }
+        int total = roll;
+        if (const json* ab = get(r, "addBoost")) total += user.boosts[boostIndex(ab->get<std::string>())];
+        const json* tier = nullptr;
+        if (const json* tiers = get(r, "tiers"))
+          for (auto& t : *tiers) if (!get(t, "min") || total >= num(get(t, "min"), 0)) { tier = &t; break; }
+        if (truthy(get(r, "message"))) msg(str(get(r, "message")));
+        if (tier && truthy(get(tier, "message"))) msg(str(get(tier, "message")));
+        powerRoll = PowerRoll{&user, move.id, tier ? num(get(tier, "multiplier"), 1) : 1.0};
+        return;
+      }
+}
+
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); throw; }
   abilityIgnorer = nullptr;
+  powerRoll.reset();
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
@@ -1994,6 +2019,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     msg(m);
     return;
   }
+  rollFieldPower(user, move, type);
 
   bool spread = format == "doubles" && targets.size() > 1;
   double totalDealt = 0;

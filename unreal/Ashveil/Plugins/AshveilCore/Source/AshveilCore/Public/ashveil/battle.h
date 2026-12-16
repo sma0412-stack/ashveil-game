@@ -405,6 +405,10 @@ class Battle {
   void faintSelf(BattleCreature& c);
   /** The creature whose current move ignores abilities (Sunsteel Strike), while that move runs. */
   const BattleCreature* abilityIgnorer = nullptr;
+  /** The field power roll for the move being used (randomPower); cleared when the move is done. */
+  struct PowerRoll { const BattleCreature* user; Id moveId; double multiplier; };
+  std::optional<PowerRoll> powerRoll;
+  void rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type);
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);
   bool rollCrit(int baseStage, const BattleCreature* user = nullptr, const BattleCreature* target = nullptr);

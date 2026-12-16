@@ -561,6 +561,8 @@ export class Battle {
     for (const p of this.fieldParts()) for (const pm of p.mods.powerMods ?? []) {
       if (this.fieldFilterOk(pm, user, target, move, ctx.moveType)) power = Math.max(1, modify(power, this.powerModNow(pm).multiplier));
     }
+    const pr = this.powerRoll;
+    if (pr && pr.user === user && pr.moveId === move.id) power = Math.max(1, modify(power, pr.multiplier));
     // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
     if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(move.variablePower && (move.power === 0 || move.power === 150))
         && (user.terastallized === "Stellar" ? !user.stellarBoosted.has(ctx.moveType) : user.types.includes(ctx.moveType))) power = 60;
@@ -1423,6 +1425,22 @@ export class Battle {
       for (const r of Array.isArray(tr.rule) ? tr.rule : [tr.rule]) this.applyFieldRule(r, from.field.name, order);
     }
   }
+  /** The field power roll for the move being used (randomPower); cleared when the move is done. */
+  powerRoll: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
+  /** Rolls the first matching randomPower entry for a damaging move as it is used. */
+  rollFieldPower(user: BattleCreature, move: MoveDef, type: string) {
+    for (const p of this.fieldParts()) for (const r of p.mods.randomPower ?? []) {
+      if (!this.fieldFilterOk(r, user, undefined, move, type)) continue;
+      let roll = Math.floor(this.rng.next() * r.sides) + 1;
+      if (r.rollUp && this.creatureOk(user, { abilities: r.rollUp.abilities })) roll = roll < r.rollUp.below ? r.rollUp.low : r.rollUp.high;
+      const total = roll + (r.addBoost ? user.boosts[r.addBoost] : 0);
+      const tier = r.tiers.find((t) => t.min === undefined || total >= t.min);
+      if (r.message) this.msg(r.message);
+      if (tier?.message) this.msg(tier.message);
+      this.powerRoll = { user, moveId: move.id, multiplier: tier?.multiplier ?? 1 };
+      return;
+    }
+  }
   /** The stage a `stage`/`toStage` field change would move the field to, or null when it wouldn't move. */
   stageTarget(tr: FieldChange): number | null {
     if (tr.stage === undefined && tr.toStage === undefined) return null;
@@ -1868,7 +1886,7 @@ export class Battle {
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; }
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; }
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -2009,6 +2027,7 @@ export class Battle {
       return;
     }
 
+    this.rollFieldPower(user, move, type);
     const spread = this.format === "doubles" && targets.length > 1;
     let totalDealt = 0;
     const onceDone = new Set<string>();

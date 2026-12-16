@@ -739,6 +739,17 @@ export interface FieldModifiers {
   endsWeather?: Id[];
   /** Other fields can't be created while this one is active ("Fields cannot be generated"). */
   blocksFields?: boolean;
+  /**
+   * A power roll made once each time a matching move is used (Big Top's High Striker): 1 to `sides`, plus the
+   * user's `addBoost` stage. Users with a `rollUp` ability turn a roll under `below` into `low` and the rest into
+   * `high` before the stage is added. The first tier whose `min` the total reaches (no `min`: any total) gives the
+   * power multiplier; `message` and the tier's message are said when the roll is made.
+   */
+  randomPower?: (FieldFilter & {
+    sides: number; addBoost?: BoostKey; message?: string;
+    rollUp?: { abilities: Id[]; below: number; low: number; high: number };
+    tiers: { min?: number; multiplier: number; message?: string }[];
+  })[];
   /** Knocking out a creature raises the attacker's stat that is the fallen one's highest raw stat by this many stages. */
   koBoost?: number;
   /** Field changes set off when a creature passing `creature` comes in ("Drought grew the garden"); `{ability}` in the message is its ability. */

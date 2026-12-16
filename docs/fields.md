@@ -123,6 +123,7 @@ and `clearHazards` (both sides; the whole rule is skipped when there are none). 
 | `pseudo` | Battle-wide effects (gravity, rooms) that count as active for as long as the field is. |
 | `pseudoTurns` | Battle-wide effects started here last this many turns, unless the move sets its own. |
 | `hazardMultipliers` | Entry hazard damage multipliers per hazard id. |
+| `randomPower` | A roll made once when a matching move is used: 1 to `sides` plus the user's `addBoost` stage, with `rollUp` abilities lifting the roll, picks a power tier (Big Top's High Striker). Never rolled for AI estimates. |
 | `koBoost` | Knocking out a creature raises the attacker's stat matching the fallen one's highest raw stat by this many stages (Colosseum). |
 
 ## Moves that read the field
