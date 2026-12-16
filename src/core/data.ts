@@ -251,7 +251,8 @@ export class GameData {
           typeList(x.notTypes, what);
         };
         m.powerMods?.forEach((x) => filt(x, "powerMods"));
-        m.subTypes?.forEach((x) => { filt(x, "subTypes"); typeList([x.type], "subTypes"); });
+        m.subTypes?.forEach((x) => { filt(x, "subTypes"); if (x.type !== "cycle") typeList([x.type], "subTypes"); });
+        typeList(m.cycleTypes, "cycleTypes");
         m.failMoves?.forEach((x) => filt(x, "failMoves"));
         m.movePatches?.forEach((x) => filt(x, "movePatches"));
         Object.keys(m.hazardMultipliers ?? {}).forEach((id) => chk(this.hazards.has(id), `${w}${where}: unknown hazard ${id} in hazardMultipliers`));
@@ -268,7 +269,7 @@ export class GameData {
         Object.keys(m.weatherTurns ?? {}).forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTurns`));
         m.onSwitchIn?.forEach((r) => rule(r, `${where} onSwitchIn`));
         Object.entries(m.typeChart ?? {}).forEach(([a, row]) => { typeList([a, ...Object.keys(row)], "typeChart"); });
-        if (m.naturalType) typeList([m.naturalType], "naturalType");
+        if (m.naturalType && m.naturalType !== "cycle") typeList([m.naturalType], "naturalType");
         if (Array.isArray(m.blocksWeather)) m.blocksWeather.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in blocksWeather`));
         m.endsWeather?.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in endsWeather`));
         m.blocksOverlays?.forEach((id) => chk(this.terrains.has(id), `${w}${where}: unknown field ${id} in blocksOverlays`));

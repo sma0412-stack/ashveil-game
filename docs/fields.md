@@ -120,6 +120,11 @@ and `clearHazards` (both sides; the whole rule is skipped when there are none). 
 
 The field's natural type is the overlay's, then the phase's, then the field's own `naturalType`.
 
+**Cycling types.** A field with `cycleTypes` (Crystal Cavern: Fire, Water, Grass, Psychic) may name the
+type `"cycle"` in `subTypes` or `naturalType`; the current entry is used. One counter serves every move,
+and it moves on after each real damage calculation that read it (AI previews don't count, because the
+flag is cleared when a move starts).
+
 | Move field | Effect |
 | --- | --- |
 | `typeByField.natural` | The move takes the natural type (Terrain Pulse); with no field it keeps its own type. `groundedOnly` and `powerMultiplier` work as for the weather and terrain maps. |

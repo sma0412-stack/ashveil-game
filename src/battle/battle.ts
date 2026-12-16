@@ -254,6 +254,10 @@ export class Battle {
   weatherAge: { id: Id; turns: number } | null = null;
   /** Delayed field changes waiting for the end of the turn, each at most once. */
   pendingFieldChanges: { tr: FieldChange & FieldCounter; from: FieldPart }[] = [];
+  /** Position in the field's cycling type list (Crystal Cavern's crystal type); one counter for every move. */
+  fieldCycle = 0;
+  /** Set when the cycling type was read since the move started; a damage calculation then moves it on. */
+  cycleUsed = false;
   private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
@@ -404,7 +408,9 @@ export class Battle {
     // types a field adds to the move work the same way
     if (move && m !== 0) {
       for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
-        if (this.fieldFilterOk(st, user, target, move, moveType)) for (const t of target.types) m *= this.typeCell(st.type, t);
+        if (!this.fieldFilterOk(st, user, target, move, moveType)) continue;
+        const sub = this.cycleResolve(st.type);
+        if (sub) for (const t of target.types) m *= this.typeCell(sub, t);
       }
     }
     return m;
@@ -1328,8 +1334,19 @@ export class Battle {
   /** The active field's natural type: the overlay's first, then the phase's, then the field's. */
   naturalType(): string | null {
     const parts = this.fieldParts();
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; const t = p.mods.naturalType ?? (p.isOverlay ? p.field.naturalType : undefined); if (t) return t; }
-    return parts[0]?.field.naturalType ?? null;
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; const t = p.mods.naturalType ?? (p.isOverlay ? p.field.naturalType : undefined); if (t) return this.cycleResolve(t); }
+    const t = parts[0]?.field.naturalType;
+    return t ? this.cycleResolve(t) : null;
+  }
+  /** A type a field names: "cycle" is the current entry of the top field part's `cycleTypes` (null without one). */
+  cycleResolve(t: string): string | null {
+    if (t !== "cycle") return t;
+    const parts = this.fieldParts();
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const list = parts[i].mods.cycleTypes ?? (parts[i].isOverlay ? parts[i].field.cycleTypes : undefined);
+      if (list?.length) { this.cycleUsed = true; return list[this.fieldCycle % list.length]; }
+    }
+    return null;
   }
   /** The first field-set value of `key`, overlay first. */
   topFieldValue<K extends "naturePower" | "secretPower">(key: K): FieldModifiers[K] | undefined {
@@ -1885,6 +1902,7 @@ export class Battle {
       }
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
+    this.cycleUsed = false;
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
@@ -2020,6 +2038,8 @@ export class Battle {
         const crit = this.rollCrit(move.critRate, user, target);
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
+        // a damage calculation that used the field's cycling type moves it on
+        if (this.cycleUsed) { this.fieldCycle++; this.cycleUsed = false; }
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (!fieldMsgShown) { fieldMsgShown = true; this.fieldPowerMessages(user, target, move, type); }
         if (!subbed && this.resistBerryApplies(target, type, eff)) {

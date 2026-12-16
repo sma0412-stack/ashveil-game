@@ -743,8 +743,13 @@ export interface FieldModifiers {
   secondaryChanceMultiplier?: number;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
-  /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. */
+  /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */
   naturalType?: string;
+  /**
+   * Types that take turns (Crystal Cavern: Fire, Water, Grass, Psychic). Where this field names the type "cycle"
+   * (in subTypes or naturalType) the current one is used, and each damage calculation that used it moves it on.
+   */
+  cycleTypes?: string[];
   /** The move a Nature Power style move turns into here. */
   naturePower?: Id;
   /** The added effect of a Secret Power style move here. */

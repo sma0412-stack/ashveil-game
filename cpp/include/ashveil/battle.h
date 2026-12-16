@@ -342,6 +342,12 @@ class Battle {
   void fieldChanged();
   /** The field's natural type, overlay first; empty with none. */
   std::string naturalType() const;
+  /** A type a field names: "cycle" is the current entry of the top field part's cycleTypes (empty without one). */
+  std::string cycleResolve(const std::string& t) const;
+  /** Position in the field's cycling type list; one counter for every move. */
+  int fieldCycle = 0;
+  /** Set when the cycling type was read since the move started; a damage calculation then moves it on. */
+  mutable bool cycleUsed = false;
   /** The first field-set value of key ("naturePower", "secretPower"), overlay first. */
   const json* topFieldValue(const char* key) const;
   const MoveDef& naturePowerMove(const MoveDef& move) const;

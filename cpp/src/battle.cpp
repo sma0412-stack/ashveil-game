@@ -271,7 +271,11 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   if (move && m != 0)
     for (const auto& p : fieldParts())
       if (const json* sts = get(p.mods, "subTypes"))
-        for (auto& st : *sts) if (fieldFilterOk(st, user, &target, *move, moveType)) for (const auto& t : target.types()) m *= typeCell(str(get(st, "type")), t);
+        for (auto& st : *sts) {
+          if (!fieldFilterOk(st, user, &target, *move, moveType)) continue;
+          const std::string sub = cycleResolve(str(get(st, "type")));
+          if (!sub.empty()) for (const auto& t : target.types()) m *= typeCell(sub, t);
+        }
   return m;
 }
 
@@ -1142,9 +1146,24 @@ std::string Battle::naturalType() const {
     const auto& p = parts[i];
     std::string t = str(get(p.mods, "naturalType"));
     if (t.empty() && p.isOverlay) t = str(get(p.field, "naturalType"));
-    if (!t.empty()) return t;
+    if (!t.empty()) return cycleResolve(t);
   }
-  return parts.empty() ? std::string() : str(get(parts[0].field, "naturalType"));
+  const std::string t = parts.empty() ? std::string() : str(get(parts[0].field, "naturalType"));
+  return t.empty() ? t : cycleResolve(t);
+}
+
+std::string Battle::cycleResolve(const std::string& t) const {
+  if (t != "cycle") return t;
+  const auto& parts = fieldParts();
+  for (int i = static_cast<int>(parts.size()) - 1; i >= 0; i--) {
+    const json* list = get(parts[i].mods, "cycleTypes");
+    if (!list && parts[i].isOverlay) list = get(parts[i].field, "cycleTypes");
+    if (list && list->is_array() && !list->empty()) {
+      cycleUsed = true;
+      return (*list)[static_cast<size_t>(fieldCycle) % list->size()].get<std::string>();
+    }
+  }
+  return "";
 }
 
 const json* Battle::topFieldValue(const char* key) const {
@@ -1833,6 +1852,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     }
   }
   if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
+  cycleUsed = false;
   ResolvedType rt = resolveMoveType(user, move);
   // a damaging move that changes the field hits 1.3x harder
   const Transition transition = fieldTransition(user, move, rt.type);
@@ -1980,6 +2000,8 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
       bool crit = rollCrit(move.critRate, &user, &target);
       int roll = fieldRoll(randInt(rng, 0, 15));
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
+      // a damage calculation that used the field's cycling type moves it on
+      if (cycleUsed) { fieldCycle++; cycleUsed = false; }
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
       if (!fieldMsgShown) { fieldMsgShown = true; fieldPowerMessages(user, target, move, type); }
       if (!subbed && resistBerryApplies(target, type, r.eff)) {

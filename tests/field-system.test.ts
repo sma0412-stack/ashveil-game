@@ -481,4 +481,20 @@ describe("weather that lasts", () => {
     b.endOfTurn();
     expect(b.log.slice(n).some((l) => l.includes("burst"))).toBe(false);
   });
+  it("a cycling field type takes turns, moving on after each damage calculation that used it", async () => {
+    const { b, me, foe } = await pair("4", "3", "prism-test", ["5"]);
+    const move = b.data.getMove("5");
+    // Stone x Grass is 1; the crystal type multiplies in: Fire 2, then Water 0.5, then Grass 0.5
+    expect(b.effectiveness("Stone", foe, me, move)).toBe(2);
+    b.fieldCycle = 1;
+    expect(b.effectiveness("Stone", foe, me, move)).toBe(0.5);
+    b.fieldCycle = 0;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } });
+    const hits = Number(/Hit (\d+) time/.exec(b.log.join("\n"))?.[1] ?? 0);
+    expect(hits).toBeGreaterThan(0);
+    expect(b.fieldCycle).toBe(hits);
+    // with no field naming a cycle, "cycle" adds no type
+    b.terrain = null;
+    expect(b.effectiveness("Stone", foe, me, move)).toBe(1);
+  });
 });

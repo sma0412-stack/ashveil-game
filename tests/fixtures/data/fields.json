@@ -415,6 +415,19 @@
           "to": null,
           "message": "The rain washed the prism away!"
         }
+      ],
+      "cycleTypes": [
+        "Fire",
+        "Water",
+        "Grass"
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "5"
+          ],
+          "type": "cycle"
+        }
       ]
     },
     {
