@@ -191,6 +191,24 @@ against a default target. Simplifications: two-turn, rampage and recharge moves 
 games Metronome can call Fly, for example), and Copycat and Mirror Move don't yet fail on every move the
 games exclude (Mirror Move uses the `mirror` flag; Copycat uses `failcopycat`).
 
+Another batch:
+
+- Quick Guard, Wide Guard and Crafty Shield are one-turn side conditions with `guards` (raised priority,
+  spread, status) and `silentEnd`. They block only moves with the `protect` flag. Simplification: Quick
+  Guard checks the move's listed priority, so Prankster-raised moves are not blocked.
+- Imprison: an `imprisons` volatile; foes can neither pick nor use a move the holder knows.
+- Fairy Lock: a 2-turn pseudo-weather with `preventsSwitching`; Ghost types and Shed Shell still switch.
+- Healing Wish and Lunar Dance (`healingWish`): the user faints; the next creature sent into that position
+  that is hurt, statused or (Lunar Dance) missing PP is fully restored. That is the Gen 8+ "waits for
+  someone who needs it" rule. It fails with no one able to come in. It happens before entry hazards; I have
+  not checked that order against the games.
+- Lunar Blessing heals the user 25% and cures its status; the ally half is not done.
+- Conversion 2 (`setTypes` with `resistTargetLast`): a random type, not already the user's, that resists the
+  target's last move (Gen 5+ behaviour).
+- Revival Blessing (`revive`): brings back the first fainted party member at half HP. The games let the
+  player choose; here it is always the first.
+- Court Change (`swapSides`): the sides trade hazards and side conditions.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

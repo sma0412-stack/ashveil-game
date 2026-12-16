@@ -13058,6 +13058,13 @@
         "Electric": 0.330078125
       },
       "noToggle": true
+    },
+    {
+      "id": "fairy-lock",
+      "name": "Fairy Lock",
+      "defaultTurns": 2,
+      "preventsSwitching": true,
+      "noToggle": true
     }
   ],
   "sideConditions": [
@@ -13122,6 +13129,36 @@
       "defaultTurns": 5,
       "blocksCrits": true,
       "startMessage": "Lucky Chant shielded {name}'s team from critical hits!"
+    },
+    {
+      "id": "quick-guard",
+      "name": "Quick Guard",
+      "defaultTurns": 1,
+      "guards": {
+        "priority": true
+      },
+      "silentEnd": true,
+      "startMessage": "Quick Guard protected {name}'s team!"
+    },
+    {
+      "id": "wide-guard",
+      "name": "Wide Guard",
+      "defaultTurns": 1,
+      "guards": {
+        "spread": true
+      },
+      "silentEnd": true,
+      "startMessage": "Wide Guard protected {name}'s team!"
+    },
+    {
+      "id": "crafty-shield",
+      "name": "Crafty Shield",
+      "defaultTurns": 1,
+      "guards": {
+        "status": true
+      },
+      "silentEnd": true,
+      "startMessage": "Crafty Shield protected {name}'s team!"
     }
   ],
   "volatiles": [
@@ -13522,6 +13559,13 @@
         "damagePercent": 0.25,
         "message": "{name} is afflicted by the curse!"
       }
+    },
+    {
+      "id": "imprison",
+      "name": "Imprison",
+      "startMessage": "{name} sealed any moves its target shares with it!",
+      "endMessage": "",
+      "imprisons": true
     }
   ],
   "fieldCombos": [

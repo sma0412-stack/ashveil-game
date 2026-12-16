@@ -954,6 +954,21 @@ void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
   c.moveActions = 0;
   if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.typeOverride = std::vector<std::string>{it->get<std::string>()};
+  {
+    int hwSlot = -1;
+    for (int k = 0; k < static_cast<int>(sides[c.side].active.size()); ++k) if (sides[c.side].active[k] == &c) hwSlot = k;
+    auto hw = std::find_if(healingWishes.begin(), healingWishes.end(), [&](const HealingWish& w) { return w.side == c.side && w.slot == hwSlot; });
+    bool ppMissing = false;
+    if (hw != healingWishes.end()) for (const auto& m : c.ref->moves) if (m.pp < m.maxPp) ppMissing = true;
+    if (hw != healingWishes.end() && (c.hp() < c.maxHp() || c.status() || (hw->restorePp && ppMissing))) {
+      const HealingWish w = *hw;
+      healingWishes.erase(hw);
+      c.setHp(c.maxHp());
+      c.setStatus(std::nullopt);
+      if (w.restorePp) for (auto& m : c.ref->moves) m.pp = m.maxPp;
+      msg(replaceAll(w.message, "{name}", c.name()));
+    }
+  }
   noteMatchups();
   Side& side = ownSide(c);
   if (!truthy(get(heldOf(c), "hazardImmune")) && !openingEntries) {
@@ -1746,6 +1761,7 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   if (c.volatiles.has("taunt") && mv.category == "status") return {false, "taunted"};
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) return {false, "tormented"};
   if (c.disabledMove && *c.disabledMove == mv.id) return {false, "disabled"};
+  if (imprisoned(c, mv.id)) return {false, "imprisoned"};
   if (c.encoreMove && *c.encoreMove != mv.id && std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.encoreMove && m.pp > 0; })) return {false, "encored"};
   if (mv.category == "status" && truthy(get(heldOf(c), "blocksStatusMoves"))) return {false, "its item prevents status moves"};
   if (c.lockedMove && *c.lockedMove != mv.id && truthy(get(heldOf(c), "lockMove"))) {
@@ -1995,6 +2011,7 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
   }
   if (c.disabledMove && *c.disabledMove == move.id) { b.msg(c.name() + "'s " + move.name + " is disabled!"); return false; }
   if (c.volatiles.has("taunt") && move.category == "status") { b.msg(c.name() + " can't use " + move.name + " after the taunt!"); return false; }
+  if (b.imprisoned(c, move.id)) { b.msg(c.name() + " can't use its sealed " + move.name + "!"); return false; }
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == move.id) { b.msg(c.name() + " can't use the same move twice in a row due to the torment!"); return false; }
   for (const auto& [v, n] : c.volatiles.snapshot()) {
     const json* def = b.data.volatiles.find(v);
@@ -2896,14 +2913,21 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "setTypes") {
       if (done()) continue;
       mark();
-      const bool copyT = truthy(get(e, "copyTarget")), fromFirst = truthy(get(e, "fromFirstMove"));
+      const bool copyT = truthy(get(e, "copyTarget")), fromFirst = truthy(get(e, "fromFirstMove")), resist = truthy(get(e, "resistTargetLast"));
       BattleCreature* src = targets.empty() ? nullptr : targets[0];
-      BattleCreature* t = copyT || fromFirst ? &user : src;
-      if (!t || t->fainted() || (copyT && !src)) continue;
+      BattleCreature* t = copyT || fromFirst || resist ? &user : src;
+      if (!t || t->fainted() || ((copyT || resist) && !src)) { if (resist) msg("But it failed!"); continue; }
       std::vector<std::string> nt;
       const std::string add = str(get(e, "addType"));
       if (copyT) nt = src->types();
-      else if (fromFirst) { if (!user.ref->moves.empty()) nt = {data.getMove(user.ref->moves[0].id).type}; }
+      else if (resist) {
+        std::vector<std::string> opts;
+        if (src->lastMoveId && data.moves.has(*src->lastMoveId)) {
+          const std::string lm = data.getMove(*src->lastMoveId).type;
+          for (auto& x : data.typechart["types"]) { const std::string ty = x.get<std::string>(); if (!user.hasType(ty) && typeCell(lm, ty) < 1) opts.push_back(ty); }
+        }
+        if (!opts.empty()) nt = {opts[randInt(rng, 0, static_cast<int>(opts.size()) - 1)]};
+      } else if (fromFirst) { if (!user.ref->moves.empty()) nt = {data.getMove(user.ref->moves[0].id).type}; }
       else if (!add.empty()) { if (!t->hasType(add)) { nt = t->types(); nt.push_back(add); } }
       else if (const json* ts = get(e, "types")) for (auto& x : *ts) nt.push_back(x.get<std::string>());
       if (nt.empty() || t->terastallized || truthy(get(t->hooks(), "typeFromItem")) || nt == t->types()) { msg("But it failed!"); continue; }
@@ -2984,6 +3008,31 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const int avg = (user.hp() + t->hp()) / 2;
       user.setHp(avg); t->setHp(avg);
       msg("The battlers shared their pain!");
+    } else if (type == "healingWish") {
+      if (done()) continue;
+      mark();
+      Side& side = sides[user.side];
+      int slot = -1;
+      for (int k = 0; k < static_cast<int>(side.active.size()); ++k) if (side.active[k] == &user) slot = k;
+      bool bench = false;
+      for (const auto& p : side.party) if (!p->fainted() && !p->isActive) bench = true;
+      if (slot < 0 || !bench) { msg("But it failed!"); continue; }
+      healingWishes.push_back({user.side, slot, truthy(get(e, "restorePp")), e.contains("message") ? str(get(e, "message")) : "The healing wish came true for {name}!"});
+      faintSelf(user);
+    } else if (type == "revive") {
+      if (done()) continue;
+      mark();
+      BattleCreature* p = nullptr;
+      for (const auto& m : sides[user.side].party) if (m->fainted()) { p = m.get(); break; }
+      if (!p) { msg("But it failed!"); continue; }
+      p->setHp(std::max(1.0, std::floor(p->maxHp() * num(get(e, "percent"), 0))));
+      msg(p->name() + " was revived and is ready to fight again!");
+    } else if (type == "swapSides") {
+      if (done()) continue;
+      mark();
+      std::swap(sides[0].hazards, sides[1].hazards);
+      std::swap(sides[0].conditions, sides[1].conditions);
+      msg(user.name() + " swapped the battle effects affecting each side of the field!");
     } else if (type == "swapItems") {
       if (done()) continue;
       mark();
@@ -3500,7 +3549,7 @@ void Battle::endOfTurn() {
       if (t <= 1) {
         m.erase(id);
         const json* def = defs.find(id);
-        msg((def && get(def, "name") ? str(get(def, "name")) : id) + " ended.");
+        if (!truthy(get(def, "silentEnd"))) msg((def && get(def, "name") ? str(get(def, "name")) : id) + " ended.");
       } else m.set(id, t - 1);
     }
   };
@@ -3911,6 +3960,16 @@ bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const M
     return false;
   }
   if (&target == &user || !move.hasFlag("protect")) return false;
+  if (user.side != target.side) for (const auto& [id, n] : sides[target.side].conditions) {
+    const json* sc = data.sideConditions.find(id);
+    const json* g = get(sc, "guards");
+    if (!g) continue;
+    if ((truthy(get(g, "priority")) && move.priority > 0) || (truthy(get(g, "spread")) && (move.target == "allAdjacentFoes" || move.target == "allAdjacent"))
+        || (truthy(get(g, "status")) && move.category == "status")) {
+      msg(str(get(sc, "name")) + " protected " + target.name() + "!");
+      return true;
+    }
+  }
   if (truthy(get(user.hooks(), "contactIgnoresProtect")) && move.hasFlag("contact")) return false;
   for (const auto& [v, n] : target.volatiles.snapshot()) {
     const json* p = get(data.volatiles.find(v), "protect");
@@ -3943,8 +4002,17 @@ double Battle::hitSubstitute(BattleCreature& target, double damage) {
   return dealt;
 }
 
+bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
+  for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
+    if (!f || f->fainted() || !hasVolatileWith(*f, "imprisons")) continue;
+    for (const auto& m : f->ref->moves) if (m.id == moveId) return true;
+  }
+  return false;
+}
+
 bool Battle::canSwitchOut(const BattleCreature& c) const {
   if (c.hasType("Ghost") || truthy(get(heldOf(c), "ignoresTrapping"))) return true;
+  for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "preventsSwitching"))) return false;
   if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder")) return false;
   for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
     const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;

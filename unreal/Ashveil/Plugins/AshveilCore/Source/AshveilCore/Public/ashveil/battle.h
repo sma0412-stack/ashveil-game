@@ -434,6 +434,11 @@ class Battle {
   const MoveDef* calledMove(BattleCreature& user, const MoveDef& move, const Action& a);
   /** The last move anyone used, for Copycat. */
   std::optional<Id> lastMoveUsedId;
+  /** A foe holding Imprison knows this move too. */
+  bool imprisoned(const BattleCreature& c, const Id& moveId) const;
+  /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */
+  struct HealingWish { int side; int slot; bool restorePp; std::string message; };
+  std::vector<HealingWish> healingWishes;
   /** Someone in battle has Damp (seen through user's Mold Breaker); except doesn't count. */
   bool dampActive(const BattleCreature& user, const BattleCreature* except = nullptr) const;
   /** The user of a self-destructing move faints outright. */

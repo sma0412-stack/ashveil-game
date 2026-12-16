@@ -107,7 +107,7 @@ export type MoveEffect =
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
   /** Changes types: the target becomes `types` (Soak), or gains `addType` (Forest's Curse); copyTarget: the user takes the
    *  target's types (Reflect Type); fromFirstMove: the user becomes the type of its first move (Conversion). */
-  | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean }
+  | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean; resistTargetLast?: boolean }
   /** Cures the major status of every creature on the user's side, in the party too (Heal Bell). */
   | { type: "cureTeam"; message?: string }
   /** Raises one random stat of these that is not maxed by `amount` stages (Acupressure). */
@@ -137,6 +137,12 @@ export type MoveEffect =
   | { type: "transferStatus" }
   /** Takes PP from the target's last used move (Spite). */
   | { type: "reducePp"; amount: number }
+  /** The user faints; the next creature sent into its place that can use it is fully healed and cured (Healing Wish), PP too with `restorePp` (Lunar Dance). */
+  | { type: "healingWish"; restorePp?: boolean; message?: string }
+  /** Brings the first fainted party member back with `percent` of its max HP (Revival Blessing). */
+  | { type: "revive"; percent: number }
+  /** The two sides trade hazards and side conditions (Court Change). */
+  | { type: "swapSides" }
   /** User and target trade held items (Trick). */
   | { type: "swapItems" }
   /** The targets' held items are destroyed (Corrosive Gas). */
@@ -1125,6 +1131,8 @@ export interface PseudoDef {
   /** Base-power multipliers for moves of these types (Water Sport weakens Fire). */
   typePowerMultipliers?: Record<string, number>;
   /** Using its move again fails instead of ending it. */
+  /** No one can switch out while it lasts, Ghost types and Shed Shell aside (Fairy Lock). */
+  preventsSwitching?: boolean;
   noToggle?: boolean;
   stub?: boolean;
 }
@@ -1145,6 +1153,10 @@ export interface SideConditionDef {
   blocksStatDrops?: boolean;
   /** Moves can't land critical hits on this side (Lucky Chant). */
   blocksCrits?: boolean;
+  /** Blocks foes' protectable moves of a kind this turn: raised priority (Quick Guard), spread (Wide Guard), status (Crafty Shield). */
+  guards?: { priority?: boolean; spread?: boolean; status?: boolean };
+  /** No "ended" message when it runs out (one-turn guards). */
+  silentEnd?: boolean;
 }
 export interface FieldsFile {
   weather: WeatherDef[];
@@ -1229,6 +1241,8 @@ export interface VolatileDef {
   airborne?: boolean;
   /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
   powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean };
+  /** Foes can't use moves the holder also knows (Imprison). */
+  imprisons?: boolean;
   /** Moves of these types hit the holder despite these type immunities (Foresight: Normal and Fighting on Ghost). */
   negateImmunities?: Record<string, string[]>;
   /** The holder's raised evasion is ignored (Foresight). */

@@ -31,6 +31,7 @@
     { "id": "wonder-room", "name": "Wonder Room", "defaultTurns": 5, "swapsDefenses": true },
     { "id": "water-sport", "name": "Water Sport", "defaultTurns": 5, "typePowerMultipliers": { "Fire": 0.330078125 }, "noToggle": true },
     { "id": "mud-sport", "name": "Mud Sport", "defaultTurns": 5, "typePowerMultipliers": { "Electric": 0.330078125 }, "noToggle": true },
+    { "id": "fairy-lock", "name": "Fairy Lock", "defaultTurns": 2, "preventsSwitching": true, "noToggle": true },
     { "id": "gravity", "name": "Gravity", "defaultTurns": 5, "accuracyMultiplier": 1.6666666666666667, "groundsAll": true,
       "negateImmunities": { "Ground": ["Flying"] }, "disabledFlags": ["gravity"] }
   ],
@@ -48,7 +49,13 @@
     { "id": "mist", "name": "Mist", "defaultTurns": 5, "blocksStatDrops": true,
       "startMessage": "{name}'s team became shrouded in mist!" },
     { "id": "lucky-chant", "name": "Lucky Chant", "defaultTurns": 5, "blocksCrits": true,
-      "startMessage": "Lucky Chant shielded {name}'s team from critical hits!" }
+      "startMessage": "Lucky Chant shielded {name}'s team from critical hits!" },
+    { "id": "quick-guard", "name": "Quick Guard", "defaultTurns": 1, "guards": { "priority": true }, "silentEnd": true,
+      "startMessage": "Quick Guard protected {name}'s team!" },
+    { "id": "wide-guard", "name": "Wide Guard", "defaultTurns": 1, "guards": { "spread": true }, "silentEnd": true,
+      "startMessage": "Wide Guard protected {name}'s team!" },
+    { "id": "crafty-shield", "name": "Crafty Shield", "defaultTurns": 1, "guards": { "status": true }, "silentEnd": true,
+      "startMessage": "Crafty Shield protected {name}'s team!" }
   ],
   "volatiles": [
     {"id": "confusion", "name": "confusion", "startMessage": "{name} became confused!", "endMessage": "{name} snapped out of its confusion!", "duration": [2, 5], "countOnMove": true, "selfHit": {"chance": 0.33, "power": 40, "message": "{name} is confused!", "hitMessage": "It hurt itself in its confusion!"}, "shieldAs": "confusion", "passable": true},
@@ -87,6 +94,7 @@
     {"id": "octolock", "name": "Octolock", "startMessage": "{name} can no longer escape because of Octolock!", "endMessage": "", "trapsHolder": true, "endsWhenSourceLeaves": true, "residualStats": {"def": -1, "spd": -1}},
     {"id": "gastro-acid", "name": "Gastro Acid", "startMessage": "{name}'s Ability was suppressed!", "endMessage": "", "passable": true, "suppressesAbility": true},
     {"id": "electrify", "name": "Electrify", "startMessage": "{name}'s moves have been electrified!", "endMessage": "", "duration": 1, "forceMoveType": "Electric"},
+    {"id": "imprison", "name": "Imprison", "startMessage": "{name} sealed any moves its target shares with it!", "endMessage": "", "imprisons": true},
     {"id": "destiny-bond", "name": "Destiny Bond", "startMessage": "{name} is hoping to take its attacker down with it!", "endMessage": "", "endsOnOwnMove": true, "faintTakesAttacker": true},
     {"id": "curse", "name": "Curse", "startMessage": "{source} cut its own HP and laid a curse on {name}!", "endMessage": "", "passable": true, "residual": {"damagePercent": 0.25, "message": "{name} is afflicted by the curse!"}}
   ]
