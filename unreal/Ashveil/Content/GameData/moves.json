@@ -2040,7 +2040,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "fieldType",
+        "fallback": "Normal"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -3195,7 +3200,8 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s evasion by one stage.  Removes field effects from the enemy field."
+    "description": "Lowers the target’s evasion by one stage.  Removes field effects from the enemy field.",
+    "clearsOverlay": true
   },
   {
     "id": "destiny-bond",
@@ -7665,7 +7671,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "clearsOverlay": true
   },
   {
     "id": "icicle-crash",
@@ -9999,7 +10006,8 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Uses a move which depends upon the terrain."
+    "description": "Uses a move which depends upon the terrain.",
+    "naturePower": "tri-attack"
   },
   {
     "id": "natures-madness",
@@ -14606,7 +14614,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Ends the effect of Electric, Grassy, Misty, or Psychic Terrains. Fails if no Terrain is active. "
+    "description": "Ends the effect of Electric, Grassy, Misty, or Psychic Terrains. Fails if no Terrain is active. ",
+    "clearsOverlay": true
   },
   {
     "id": "steel-wing",
@@ -15915,12 +15924,7 @@
     ],
     "description": "If any terrain is active and the user is grounded, this moves power is doubled and changes type to match that terrains type.",
     "typeByField": {
-      "terrain": {
-        "electric-terrain": "Electric",
-        "grassy-terrain": "Grass",
-        "misty-terrain": "Fairy",
-        "psychic-terrain": "Psychic"
-      },
+      "natural": true,
       "groundedOnly": true,
       "powerMultiplier": 2
     }

@@ -330,3 +330,27 @@ describe("field-dependent moves and counters", () => {
     expect(c.terrain?.id).toBe("ember-confluence");
   });
 });
+
+describe("priority shields, pseudo lengths and inherited timers", () => {
+  it("a field can stop foes' priority moves against creatures that pass its filter", async () => {
+    const { b, me, foe, data } = await pair("2", "3", "still-test");
+    expect(b.priorityBlocked(me, foe, data.getMove("7"), "Normal")).toBe(true);
+    expect(b.log.at(-1)).toBe(`${foe.name} is shielded by the Test Stillness!`);
+    const air = await pair("2", "5", "still-test");
+    expect(air.b.priorityBlocked(air.me, air.foe, data.getMove("7"), "Normal")).toBe(false);
+  });
+  it("sets how long a battle-wide effect lasts when it starts here", async () => {
+    const { b } = await pair("2", "3", "still-test");
+    b.setPseudo("trick-warp", undefined);
+    expect(b.pseudo.get("trick-warp")).toBe(8);
+    b.setPseudo("heavy-gravity", undefined);
+    expect(b.pseudo.get("heavy-gravity")).toBe(5);
+  });
+  it("a transition can hand the new field the old one's remaining turns", async () => {
+    const { b, me } = await pair("3", "2", undefined, ["3"]);
+    b.setTerrain("prism-test");
+    b.terrain!.turns = 3;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } });
+    expect(b.terrain).toMatchObject({ id: "mire-test", turns: 3 });
+  });
+});

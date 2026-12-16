@@ -464,6 +464,13 @@ export class Battle {
       this.msg(`${target.name} is protected by the ${this.data.terrains.get(this.terrain.id)!.name}!`);
       return true;
     }
+    if (move.priority + this.priorityBonus(user, move) > 0) for (const p of this.fieldParts()) {
+      const ps = p.mods.priorityShield;
+      if (ps && this.creatureOk(target, ps)) {
+        this.msg((ps.message ?? "{name} is protected by the {field}!").replaceAll("{name}", target.name).replaceAll("{field}", p.field.name));
+        return true;
+      }
+    }
     for (const p of user.hooks.priority ?? []) {
       if (!p.blockedByTypes || !this.condOk(user, p) || !this.moveMatches(p, move, type)) continue;
       if (p.blockedByTypes.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return true; }
@@ -1390,7 +1397,7 @@ export class Battle {
       if (tr.to === null) {
         if (tr.from.isOverlay) { this.msg(`The ${tr.from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
         else if (this.terrain) this.endField();
-      } else this.setTerrain(tr.to, tr.turns, ft.user, true);
+      } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, ft.user, true);
       return;
     }
     const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
@@ -1477,7 +1484,9 @@ export class Battle {
     if (!def) return;
     if (toggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
     if (!allowRefresh && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
-    this.pseudo.set(id, turns ?? def.defaultTurns);
+    let fieldTurns: number | undefined;
+    for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
+    this.pseudo.set(id, turns ?? fieldTurns ?? def.defaultTurns);
     this.msg(`${def.name} took effect.`);
   }
 

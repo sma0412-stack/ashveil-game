@@ -1321,7 +1321,7 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
     if (to && to->is_null()) {
       if (ft.transitionFromOverlay) { msg("The " + str(get(ft.transitionField, "name")) + " disappeared."); overlay.reset(); }
       else if (terrain) endField();
-    } else if (to && to->is_string()) setTerrain(to->get<std::string>(), optInt(get(tr, "turns")), ft.user, true);
+    } else if (to && to->is_string()) setTerrain(to->get<std::string>(), truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), ft.user, true);
     return;
   }
   const json* combo = nullptr;
@@ -1387,7 +1387,9 @@ void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool
   std::string name = str(get(def, "name"));
   if (toggle && pseudo.has(id)) { pseudo.erase(id); msg(name + " ended."); return; }
   if (!allowRefresh && pseudo.has(id)) { msg(name + " is already in effect."); return; }
-  pseudo.set(id, turns ? *turns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
+  std::optional<int> fieldTurns;
+  for (const auto& p : fieldParts()) if (const json* pt = get(get(p.mods, "pseudoTurns"), id)) fieldTurns = static_cast<int>(pt->get<double>());
+  pseudo.set(id, turns ? *turns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
   msg(name + " took effect.");
 }
 
@@ -2815,6 +2817,14 @@ bool Battle::priorityBlocked(BattleCreature& user, BattleCreature& target, const
       return true;
     }
   }
+  if (move.priority + priorityBonus(user, move) > 0)
+    for (const auto& p : std::vector<FieldPart>(fieldParts()))
+      if (const json* ps = get(p.mods, "priorityShield"))
+        if (creatureOk(target, ps)) {
+          std::string m = get(ps, "message") ? str(get(ps, "message")) : std::string("{name} is protected by the {field}!");
+          msg(replaceAll(replaceAll(m, "{name}", target.name()), "{field}", str(get(p.field, "name"))));
+          return true;
+        }
   const json* list = get(user.hooks(), "priority");
   if (!list) return false;
   for (auto& p : *list) {

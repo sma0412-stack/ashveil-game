@@ -707,6 +707,10 @@ export interface FieldModifiers {
   onSwitchIn?: FieldRule[];
   /** Weather lasts this many turns when it starts on this field. */
   weatherTurns?: Record<Id, number>;
+  /** Battle-wide effects (Trick Room, Gravity) last this many turns when started here, unless the move sets its own. */
+  pseudoTurns?: Record<Id, number>;
+  /** Foes' moves with priority above 0 fail against creatures that pass this filter (Psychic Terrain). */
+  priorityShield?: CreatureFilter & { message?: string };
   /** Weather that can't start here ("all" for every kind), and weather that ends when the field starts. */
   blocksWeather?: Id[] | "all";
   endsWeather?: Id[];
@@ -729,7 +733,8 @@ export interface FieldModifiers {
   /** The added effect of a Secret Power style move here. */
   secretPower?: MoveEffect;
   /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
-  transitions?: (FieldFilter & { to: Id | null; turns?: number; message?: string } & FieldCounter)[];
+  /** keepTurns: the new field gets the turns the old one had left ("inherits its timer"). */
+  transitions?: (FieldFilter & { to: Id | null; turns?: number; keepTurns?: boolean; message?: string } & FieldCounter)[];
 }
 /**
  * A transition that needs several uses: each matching move adds `add` (default 1) to `counter`, and the

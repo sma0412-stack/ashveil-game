@@ -300,6 +300,14 @@
           ],
           "to": null,
           "message": "The wind scattered the prism!"
+        },
+        {
+          "moveIds": [
+            "3"
+          ],
+          "to": "mire-test",
+          "keepTurns": true,
+          "message": "Vines grew through the prism!"
         }
       ]
     },
@@ -315,7 +323,14 @@
       "blocksOverlays": [
         "prism-test"
       ],
-      "damageRoll": "min"
+      "damageRoll": "min",
+      "priorityShield": {
+        "grounded": true,
+        "message": "{name} is shielded by the {field}!"
+      },
+      "pseudoTurns": {
+        "trick-warp": 8
+      }
     }
   ],
   "hazards": [

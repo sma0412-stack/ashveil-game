@@ -2,6 +2,9 @@
  * Merges the hand-written battle data into the generated data files:
  *   data/ability_hooks.json    -> hooks of abilities.json (clears "stub")
  *   data/standard_fields.json  -> fields.json (weather, terrains, hazards, pseudo, sideConditions; upsert by id)
+ *   data/field_effects.json    -> fields.json (Rejuvenation-style fields and fieldCombos). Rules naming a
+ *                                 move, ability or item not in the data yet are dropped with a warning,
+ *                                 so the authored file can follow the wiki and fill in as data arrives.
  *   data/move_effects.json     -> moves.json (listed fields replace the move's own; clears "stub")
  *
  *   npx tsx tools/apply-battle-data.mts
@@ -44,6 +47,66 @@ for (const [kind, list] of Object.entries(std)) {
     if (i >= 0) fields[kind][i] = e; else fields[kind].push(e);
     nF++;
   }
+}
+// Rejuvenation-style fields, written from the wiki (docs/reference/rejuvenation-fields)
+const fe: { terrains?: Record<string, unknown>[]; fieldCombos?: Record<string, unknown>[] } | null = readOpt("field_effects.json");
+if (fe) {
+  const have = {
+    move: new Set((read("moves.json") as { id: string }[]).map((m) => m.id)),
+    ability: new Set(abilities.map((a) => a.id)),
+    item: new Set((read("items.json") as { id: string }[]).map((i) => i.id)),
+  };
+  let dropped = 0;
+  const note = (fid: string, what: string) => { dropped++; warn.push(`field_effects.json ${fid}: ${what}`); };
+  type O = Record<string, unknown>;
+  // trims a list of ids to known ones; false when a list that was given became empty (the rule can't match)
+  const trim = (o: O, key: string, kind: keyof typeof have, fid: string, mustKeep: boolean): boolean => {
+    const v = o[key];
+    if (!Array.isArray(v)) return true;
+    const kept = v.filter((id) => have[kind].has(id));
+    for (const id of v) if (!have[kind].has(id)) note(fid, `unknown ${kind} ${id} in ${key}`);
+    if (kept.length) { o[key] = kept; return true; }
+    delete o[key];
+    return !mustKeep;
+  };
+  const creatureOk = (c: unknown, fid: string): boolean => {
+    if (!c || typeof c !== "object") return true;
+    const o = c as O;
+    return trim(o, "abilities", "ability", fid, true) && trim(o, "exemptAbilities", "ability", fid, false)
+      && trim(o, "items", "item", fid, true) && trim(o, "exemptItems", "item", fid, false);
+  };
+  const filterOk = (r: O, fid: string): boolean =>
+    trim(r, "moveIds", "move", fid, true) && trim(r, "exceptMoveIds", "move", fid, false)
+    && creatureOk(r.user, fid) && creatureOk(r.target, fid) && creatureOk(r, fid) && creatureOk(r.creature, fid);
+  const keys = (o: O, key: string, kind: keyof typeof have, fid: string) => {
+    const m = o[key] as O | undefined;
+    if (!m) return;
+    for (const k of Object.keys(m)) if (!have[kind].has(k)) { note(fid, `unknown ${kind} ${k} in ${key}`); delete m[k]; }
+  };
+  const mods = (m: O | undefined, fid: string) => {
+    if (!m) return;
+    for (const k of ["powerMods", "subTypes", "failMoves", "transitions", "statMods", "statusImmunities", "endOfTurn", "onSwitchIn"]) {
+      if (Array.isArray(m[k])) m[k] = (m[k] as O[]).filter((r) => filterOk(r, fid));
+    }
+    for (const r of [...((m.endOfTurn as O[]) ?? []), ...((m.onSwitchIn as O[]) ?? [])]) keys(r, "abilityMultipliers", "ability", fid);
+    keys(m, "moveOverrides", "move", fid);
+    keys(m, "abilityOverrides", "ability", fid);
+    keys(m, "itemOverrides", "item", fid);
+    if (typeof m.naturePower === "string" && !have.move.has(m.naturePower)) { note(fid, `unknown move ${m.naturePower} in naturePower`); delete m.naturePower; }
+  };
+  for (const t of fe.terrains ?? []) {
+    const fid = String(t.id);
+    mods(t, fid);
+    mods(t.overlay as O | undefined, fid);
+    for (const ph of (t.phases as O[] | undefined) ?? []) mods(ph, fid);
+    fields.terrains ??= [];
+    const i = fields.terrains.findIndex((x) => x.id === t.id);
+    if (i >= 0) fields.terrains[i] = t as { id: string }; else fields.terrains.push(t as { id: string });
+    nF++;
+  }
+  const combos = (fe.fieldCombos ?? []).filter((c) => (c.moves as string[]).every((id) => have.move.has(id)) || (note("fieldCombos", `skipped ${(c.moves as string[]).join("+")}: a move is missing`), false));
+  (fields as unknown as O).fieldCombos = combos;
+  console.log(`field_effects.json: ${fe.terrains?.length ?? 0} fields, ${combos.length} combos, ${dropped} references to data not imported yet.`);
 }
 write("fields.json", fields);
 
