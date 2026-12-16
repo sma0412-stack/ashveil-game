@@ -96,7 +96,10 @@ Surface, Underwater, Murkwater Surface, Sky, Volcanic Top, Crystal Cavern, Dark 
 Corrupted Cave, Dragon's Den, Factory, Short-Circuit, City, Back Alley, Wasteland, Blessed, Haunted,
 Fairy Tale, Bewitched Woods, Inverse, Glitch, Mirror Arena, Starlight Arena, Beach, Infernal,
 Dimensional, Frozen Dimensional, New World, Flower Garden (its five stages are phases that moves and
-switch-in abilities step up and down) Colosseum, Concert Venue (hype stages) Big Top (High Striker power rolls) Chess Board (chess pieces as field roles) Deux Finalis (without Petrification) and Deep Earth (without weight doubling). Every field page saved from the wiki now has a field. Each field's `notes` list the wiki effects left out.
+switch-in abilities step up and down), Colosseum, Concert Venue (hype stages), Big Top (High Striker
+power rolls), Chess Board (chess pieces as field roles), Deux Finalis (without Petrification) and Deep
+Earth (without weight doubling). Every field page saved from the wiki now has a field. Each field's
+`notes` list the wiki effects left out.
 Not done yet: the seeds and Amplifield Rock; field-specific heal multipliers beyond the per-move overrides.
 
 ## Still missing
