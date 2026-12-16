@@ -673,6 +673,14 @@ export interface FieldRule {
   abilityMultipliers?: Record<Id, number>;
   /** Only while one of these weathers is active. */
   weather?: Id[];
+  /** Only creatures that `typeScaled` hits super effectively (Underwater: those weak to Water). */
+  weakOnly?: boolean;
+  /** Cures these major statuses (an eruption waking sleepers). */
+  cureStatuses?: MajorStatus[];
+  /** Removes these volatiles (Leech Seed burned away). */
+  removeVolatiles?: Id[];
+  /** Clears every entry hazard on both sides. The whole rule is skipped when there are none. */
+  clearHazards?: boolean;
 }
 /** The parts of a field that a phase can add on top of the base field. */
 export interface FieldModifiers {
@@ -759,7 +767,10 @@ export interface FieldChange {
   turns?: number;
   keepTurns?: boolean;
   message?: string;
-  rule?: FieldRule;
+  /** Applied to every active creature after the change, fastest first. */
+  rule?: FieldRule | FieldRule[];
+  /** The message is said when the move lands; the change and rules wait for the end of the turn (a volcano erupting). */
+  delayed?: boolean;
 }
 /**
  * A transition that needs several uses: each matching move adds `add` (default 1) to `counter`, and the
@@ -782,6 +793,8 @@ export interface FieldFilter extends MoveFilter {
   /** Exclude these moves even when the rest matches ("except Scald"). */
   exceptMoveIds?: Id[];
   notFlags?: string[];
+  /** The move's type is none of these ("physical moves, except Water-type ones"). */
+  notTypes?: string[];
   /** The move doesn't make contact. */
   noContact?: boolean;
   /** Priority above 0 ("positive") or below 0 ("negative"). */

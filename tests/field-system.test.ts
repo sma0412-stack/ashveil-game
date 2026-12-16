@@ -451,5 +451,34 @@ describe("weather that lasts", () => {
     b.endOfTurn();
     expect(b.terrain?.id).toBe("mire-test");
     expect(b.log).toContain("The rain softened the stillness into a mire.");
+  });  it("a delayed change waits for the end of the turn and happens once, with its rules", async () => {
+    const { b, me, foe } = await pair("3", "1", "prism-test", ["6"]);
+    b.sides[0].hazards.set("shards", 1);
+    foe.status = "slp";
+    foe.volatiles.set("confusion", 3);
+    me.volatiles.set("confusion", 3);
+    const target = { side: 1 as const, slot: 0 };
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
+    expect(b.log.filter((l) => l === "The prism is about to burst!").length).toBe(2);
+    expect(foe.status).toBe("slp");
+    // full HP, so the prism's heal for sleepers doesn't muddle the numbers
+    foe.hp = foe.maxHp;
+    const meHp = me.hp, foeHp = foe.hp;
+    b.endOfTurn();
+    // only the Fire creature is weak to Water: the Grass one takes nothing
+    expect(me.hp).toBe(meHp);
+    expect(foeHp - foe.hp).toBe(Math.floor(foe.maxHp * 0.25));
+    expect(b.log.filter((l) => l === `${foe.name} is caught in the burst!`).length).toBe(1);
+    expect(foe.status).toBe(null);
+    expect(b.log).toContain(`${foe.name} woke up in the burst!`);
+    expect(foe.volatiles.has("confusion") || me.volatiles.has("confusion")).toBe(false);
+    expect(b.log).toContain(`${me.name}'s confusion burned away!`);
+    expect(b.sides[0].hazards.size).toBe(0);
+    expect(b.log).toContain("The burst cleared the hazards!");
+    // nothing waits for the next turn, and with no hazards that rule says nothing
+    const n = b.log.length;
+    b.endOfTurn();
+    expect(b.log.slice(n).some((l) => l.includes("burst"))).toBe(false);
   });
 });

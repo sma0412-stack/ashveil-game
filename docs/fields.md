@@ -39,6 +39,7 @@ All move rules take a `FieldFilter`. Every key given must match:
 | `types`, `category`, `flags` | The move's type after every change, its category, any of its flags |
 | `moveIds`, `exceptMoveIds` | Only these moves / never these moves |
 | `notFlags`, `noContact` | None of these flags / the move doesn't make contact |
+| `notTypes` | The move's type is none of these |
 | `priority` | `"positive"` or `"negative"` |
 | `user`, `target` | A `CreatureFilter` on the user or the target |
 | `weather`, `noWeather` | Only in one of these weathers / only with no weather |
@@ -51,7 +52,8 @@ All move rules take a `FieldFilter`. Every key given must match:
 | `inverse` | Applied after `typeChart`: below 1 becomes 2, above 1 becomes 0.5. |
 | `failMoves` | The move fails after "X used Y!". `message` may use `{name}` and `{field}`. |
 | `moveOverrides` | Per move id: the listed move fields replace the move's own. |
-| `transitions` | The move changes the field: `to` a field id, or `null` to end the top field. |
+| `movePatches` | For every move that passes the filter (tested with the move's own type): `patch` replaces move fields, `addEffects` appends added effects. |
+| `transitions` | The move changes the field: `to` a field id, or `null` to end the top field. With `to` left out the field stays and only the message and `rule` happen. |
 | `secondaryChanceMultiplier` | Multiplies every added-effect chance. |
 | `damageRoll` | `"max"` or `"min"`: every damage roll is fixed. |
 
@@ -60,6 +62,17 @@ power (the wiki's Field_Effect page: "If a damaging move transforms a field into
 base power gets boosted by 1.3x"). The
 field changes after the move if it was used: on use for status moves, and only if it landed on
 someone for damaging moves. That timing is my reading of the wiki, not confirmed.
+
+A transition replaces the field outright: it never layers over a permanent field and never becomes an
+overlay. `keepTurns` gives the new field the turns the old one had left (the wiki's "inherits its
+timer"); `turns` sets them. `rule` is a `FieldRule`, or a list of them, applied to every active
+creature after the change, fastest first. With `delayed`, the message is said when the move lands
+and the change and rules wait for the end of the turn, after the field's own end-of-turn rules;
+several triggers in one turn make it happen once, and a field change in between cancels it (Volcanic
+Top's eruptions). A counted step prints `countMessage`.
+
+`weatherTransitions` change the field at the end of a turn while a weather is up, or once it has been
+up for `afterTurns` end-of-turns in a row (three turns of snow over a mountain).
 
 **Combos** (`fieldCombos` at the top level of `fields.json`): two moves used one after the other, any
 number of turns apart while the field doesn't change, create `field` for `turns` turns (a held item's
@@ -71,12 +84,13 @@ transition on the second move takes precedence over a combo.
 
 `CreatureFilter` keys: `types`, `notTypes`, `grounded`, `abilities`, `exemptAbilities`, `statuses`,
 `hpAtMost` (fraction of max HP), `volatiles`, `exemptVolatiles`, `items`, `exemptItems`, `boosted`
-(a stat stage above 0).
+(a stat stage above 0), `weather`.
 
 | Rule | Effect |
 | --- | --- |
 | `statMods` | Stat multipliers for creatures that pass the filter. |
 | `statusImmunities` | `blocks` lists major statuses and volatile ids (`"confusion"`) that can't be given. |
+| `priorityShield` | Foes' moves with priority above 0 fail against creatures that pass the filter; `message` may use `{name}` and `{field}`. |
 | `abilityOverrides` | Per ability id: these hooks replace the ability's hooks of the same name. `null` turns the ability off. |
 | `itemOverrides` | Per item id: these held-item fields replace the item's own. |
 | `onSwitchIn` | `FieldRule`s applied to each creature as it enters. |
@@ -84,7 +98,10 @@ transition on the second move takes precedence over a combo.
 
 A `FieldRule` may also take `creature` (a `CreatureFilter`), `typeScaled` (damage scaled by the
 effectiveness of a type against the creature, as with Stealth Rock) and `abilityMultipliers` (per
-ability id, multiply the amount; 0 skips it).
+ability id, multiply the amount; 0 skips it). More `FieldRule` keys: `weather` (only in these),
+`weakOnly` (only creatures `typeScaled` hits super effectively), `cureStatuses`, `removeVolatiles`,
+and `clearHazards` (both sides; the whole rule is skipped when there are none). A `message` with
+`{name}` is said for each creature the rule does something to, in place of the default lines.
 
 ## Rules on the battle
 
@@ -96,6 +113,8 @@ ability id, multiply the amount; 0 skips it).
 | `blocksFields` | No other field can be created, except by a boss (`force`). |
 | `blocksOverlays` | These overlays can't be laid on top. |
 | `pseudo` | Battle-wide effects (gravity, rooms) that count as active for as long as the field is. |
+| `pseudoTurns` | Battle-wide effects started here last this many turns, unless the move sets its own. |
+| `hazardMultipliers` | Entry hazard damage multipliers per hazard id. |
 
 ## Moves that read the field
 
@@ -115,7 +134,15 @@ and 2, needing 3). Only the use that completes the count gets the 1.3x boost. Co
 combos, start again whenever the field (not an overlay) changes, as the wiki's combo rule says.
 
 **Messages.** A `powerMods` entry with a `message` prints it once per move, the first time the move
-damages someone. A `moveOverrides` entry's `message` prints after "X used Y!".
+damages someone, and may use `{name}`, `{target}` and `{field}`. A `moveOverrides` entry's `message` prints after "X used Y!".
+
+## The Rejuvenation fields
+
+`data/field_effects.json` holds the fields written from the Rejuvenation wiki pages saved in
+`docs/reference/rejuvenation-fields/` (the user judged the wiki about 95% accurate). It is generated
+by a builder kept outside the repo and merged into `fields.json` by `tools/apply-battle-data.mts`,
+which drops references to moves, abilities, items and fields that aren't in the data yet, with a
+warning for each. Every field's `notes` list the wiki effects not written yet.
 
 ## Validation
 

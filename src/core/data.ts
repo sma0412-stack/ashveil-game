@@ -248,17 +248,18 @@ export class GameData {
           x.moveIds?.forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in ${what}`));
           x.exceptMoveIds?.forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in ${what}`));
           typeList(x.types, what);
+          typeList(x.notTypes, what);
         };
         m.powerMods?.forEach((x) => filt(x, "powerMods"));
         m.subTypes?.forEach((x) => { filt(x, "subTypes"); typeList([x.type], "subTypes"); });
         m.failMoves?.forEach((x) => filt(x, "failMoves"));
         m.movePatches?.forEach((x) => filt(x, "movePatches"));
         Object.keys(m.hazardMultipliers ?? {}).forEach((id) => chk(this.hazards.has(id), `${w}${where}: unknown hazard ${id} in hazardMultipliers`));
-        m.transitions?.forEach((x) => { filt(x, "transitions"); if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: transition to unknown field ${x.to}`); if (x.rule) rule(x.rule, `${where} transition`); });
+        m.transitions?.forEach((x) => { filt(x, "transitions"); if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: transition to unknown field ${x.to}`); for (const r of [x.rule ?? []].flat()) rule(r, `${where} transition`); });
         m.weatherTransitions?.forEach((x) => {
           x.weather.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTransitions`));
           if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: weather transition to unknown field ${x.to}`);
-          if (x.rule) rule(x.rule, `${where} weather transition`);
+          for (const r of [x.rule ?? []].flat()) rule(r, `${where} weather transition`);
         });
         Object.keys(m.moveOverrides ?? {}).forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in moveOverrides`));
         Object.keys(m.abilityOverrides ?? {}).forEach((id) => chk(this.abilities.has(id), `${w}${where}: unknown ability ${id} in abilityOverrides`));

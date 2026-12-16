@@ -1113,6 +1113,7 @@ bool Battle::fieldFilterOk(const json& f, const BattleCreature* user, const Batt
   if (const json* x = get(f, "exceptMoveIds")) if (jsonHas(x, move.id)) return false;
   if (!moveMatches(f, move, type)) return false;
   if (const json* x = get(f, "notFlags")) for (auto& fl : *x) if (move.hasFlag(fl.get<std::string>())) return false;
+  if (const json* x = get(f, "notTypes")) if (jsonHas(x, type)) return false;
   if (truthy(get(f, "noContact")) && move.hasFlag("contact")) return false;
   const std::string pr = str(get(f, "priority"));
   if (pr == "positive" && !(move.priority > 0)) return false;
@@ -1192,6 +1193,7 @@ const MoveDef& Battle::fieldMove(const MoveDef& move) const {
 void Battle::fieldChanged() {
   comboMoves.clear();
   fieldCounters.clear();
+  pendingFieldChanges.clear();
 }
 
 void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type) {
@@ -1326,6 +1328,15 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
           if (truthy(get(t, "countMessage"))) msg(replaceAll(str(get(t, "countMessage")), "{name}", ft.user->name()));
         }
   }
+  if (ft.transition && truthy(get(*ft.transition, "delayed"))) {
+    const json& tr = *ft.transition;
+    if (truthy(get(tr, "message"))) msg(replaceAll(str(get(tr, "message")), "{name}", ft.user->name()));
+    if (const json* c = get(tr, "counter")) fieldCounters.erase(c->get<std::string>());
+    bool queued = false;
+    for (auto& x : pendingFieldChanges) if (x.tr == ft.transition) queued = true;
+    if (!queued) pendingFieldChanges.push_back({ft.transition, ft.transitionFromOverlay, ft.transitionField});
+    return;
+  }
   if (ft.transition) {
     runTransition(*ft.transition, ft.transitionFromOverlay, ft.transitionField, ft.user);
     return;
@@ -1351,8 +1362,14 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
   setTerrain(cfield, cturns, ft.user);
 }
 
-void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromField, BattleCreature* user) {
-  if (truthy(get(tr, "message"))) msg(user ? replaceAll(str(get(tr, "message")), "{name}", user->name()) : str(get(tr, "message")));
+void Battle::runPendingFieldChanges() {
+  auto list = pendingFieldChanges;
+  pendingFieldChanges.clear();
+  for (auto& x : list) runTransition(*x.tr, x.fromOverlay, x.fromField, nullptr, true);
+}
+
+void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromField, BattleCreature* user, bool quiet) {
+  if (truthy(get(tr, "message")) && !quiet) msg(user ? replaceAll(str(get(tr, "message")), "{name}", user->name()) : str(get(tr, "message")));
   if (const json* c = get(tr, "counter")) fieldCounters.erase(c->get<std::string>());
   // get() hides null values, so read "to" directly: null ends the field, a string replaces it, missing keeps it
   const json* to = tr.is_object() && tr.contains("to") ? &tr["to"] : nullptr;
@@ -1363,7 +1380,9 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
   if (const json* rule = get(tr, "rule")) {
     auto order = allActive();
     std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
-    applyFieldRule(*rule, str(get(fromField, "name")), order);
+    const std::string fname = str(get(fromField, "name"));
+    if (rule->is_array()) for (auto& r : *rule) applyFieldRule(r, fname, order);
+    else applyFieldRule(*rule, fname, order);
   }
 }
 
@@ -1387,9 +1406,16 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
   if (const json* ws = get(rule, "weather")) if (!activeWeather() || !jsonHas(ws, activeWeather()->id)) return;
   const json* only = get(rule, "onlyTypes");
   bool grounded = truthy(get(rule, "groundedOnly"));
+  if (truthy(get(rule, "clearHazards"))) {
+    if (sides[0].hazards.empty() && sides[1].hazards.empty()) return;
+    sides[0].hazards.clear();
+    sides[1].hazards.clear();
+  }
   std::vector<BattleCreature*> covered;
   const json* cf = get(rule, "creature");
-  for (auto* c : order) if (!c->fainted() && (!only || has(*c, only)) && (!grounded || isGrounded(*c)) && creatureOk(*c, cf)) covered.push_back(c);
+  const bool weakOnly = truthy(get(rule, "weakOnly")) && truthy(get(rule, "typeScaled"));
+  for (auto* c : order) if (!c->fainted() && (!only || has(*c, only)) && (!grounded || isGrounded(*c)) && creatureOk(*c, cf)
+                            && (!weakOnly || effectiveness(str(get(rule, "typeScaled")), *c) > 1)) covered.push_back(c);
   const json* message = get(rule, "message");
   // a message naming the creature is said for each one affected, in place of the default lines
   const bool each = truthy(message) && message->get<std::string>().find("{name}") != std::string::npos;
@@ -1416,6 +1442,12 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
     if (auto b = get(rule, "boosts")) if (!exempt) { say(); boost(*c, *b); }
     const json* st = get(rule, "status");
     if (truthy(st) && !exempt && !c->status() && chance(rng, num(get(rule, "statusChance"), 100) / 100)) { say(); inflictStatus(*c, st->get<std::string>()); }
+    if (const json* cs = get(rule, "cureStatuses")) if (c->status() && jsonHas(cs, *c->status())) { say(); c->setStatus(std::nullopt); }
+    if (const json* rv = get(rule, "removeVolatiles")) {
+      bool any = false;
+      for (auto& v : *rv) any = c->volatiles.erase(v.get<std::string>()) || any;
+      if (any) say();
+    }
   }
 }
 
@@ -2627,6 +2659,7 @@ void Battle::endOfTurn() {
       }
     }
   }
+  runPendingFieldChanges();
   weatherTransition();
   for (auto* c : order) {
     if (c->fainted()) continue;

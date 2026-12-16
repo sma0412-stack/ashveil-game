@@ -3287,6 +3287,30 @@
           "keepTurns": true,
           "to": "cave-field",
           "message": "The ice melted away!"
+        },
+        {
+          "moveIds": [
+            "hydro-steam",
+            "matcha-gotcha",
+            "scald"
+          ],
+          "keepTurns": true,
+          "counter": "melt",
+          "needs": 2,
+          "countMessage": "Parts of the ice melted!",
+          "to": "water-surface-field",
+          "message": "The hot water melted the ice!"
+        },
+        {
+          "moveIds": [
+            "steam-eruption"
+          ],
+          "keepTurns": true,
+          "counter": "melt",
+          "add": 2,
+          "needs": 2,
+          "to": "water-surface-field",
+          "message": "The hot water melted the ice!"
         }
       ],
       "notes": [
@@ -3499,12 +3523,30 @@
       "transitions": [
         {
           "moveIds": [
+            "bounce",
+            "fly"
+          ],
+          "keepTurns": true,
+          "to": "sky-field",
+          "message": "The battle was taken to the skies!"
+        },
+        {
+          "moveIds": [
             "blizzard",
             "glaciate"
           ],
           "keepTurns": true,
           "to": "snowy-mountain-field",
           "message": "The mountain was covered in snow!"
+        },
+        {
+          "moveIds": [
+            "eruption",
+            "lava-plume"
+          ],
+          "keepTurns": true,
+          "to": "volcanic-top-field",
+          "message": "The mountain erupted!"
         }
       ],
       "weatherTransitions": [
@@ -3718,6 +3760,23 @@
           "keepTurns": true,
           "to": "mountain-field",
           "message": "The snow melted away!"
+        },
+        {
+          "moveIds": [
+            "bounce",
+            "fly"
+          ],
+          "keepTurns": true,
+          "to": "sky-field",
+          "message": "The battle was taken to the skies!"
+        },
+        {
+          "moveIds": [
+            "eruption"
+          ],
+          "keepTurns": true,
+          "to": "volcanic-top-field",
+          "message": "The mountain erupted!"
         }
       ],
       "weatherTransitions": [
@@ -3734,6 +3793,1538 @@
       "notes": [
         "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales,",
         "Aurora Veil without hail, Mimicry, the Telluric Seed."
+      ]
+    },
+    {
+      "id": "forest-field",
+      "name": "Forest Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The field is abound with trees.",
+      "naturalType": "Bug",
+      "naturePower": "wood-hammer",
+      "secretPower": {
+        "type": "status",
+        "status": "slp",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Grass"
+          ],
+          "multiplier": 1.5,
+          "message": "The forestry strengthened the attack!"
+        },
+        {
+          "types": [
+            "Bug"
+          ],
+          "category": "special",
+          "multiplier": 1.5,
+          "message": "The attack spread throughout the forest!"
+        },
+        {
+          "moveIds": [
+            "cut"
+          ],
+          "multiplier": 2,
+          "message": "A tree slammed down!"
+        },
+        {
+          "moveIds": [
+            "air-cutter",
+            "air-slash",
+            "breaking-swipe",
+            "fury-cutter",
+            "psycho-cut",
+            "slash"
+          ],
+          "multiplier": 1.5,
+          "message": "A tree slammed down!"
+        },
+        {
+          "moveIds": [
+            "attack-order"
+          ],
+          "multiplier": 1.5,
+          "message": "They're coming out of the woodwork!"
+        },
+        {
+          "moveIds": [
+            "branch-poke"
+          ],
+          "multiplier": 1.5,
+          "message": "Straight from the tree!"
+        },
+        {
+          "moveIds": [
+            "electroweb"
+          ],
+          "multiplier": 1.5,
+          "message": "Gossamer and arbor strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "grav-apple"
+          ],
+          "multiplier": 1.5,
+          "message": "The apple did not fall far from the tree!"
+        },
+        {
+          "moveIds": [
+            "muddy-water",
+            "surf"
+          ],
+          "multiplier": 0.5,
+          "message": "The forest softened the attack..."
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "cut",
+            "air-cutter",
+            "air-slash",
+            "breaking-swipe",
+            "fury-cutter",
+            "psycho-cut",
+            "slash"
+          ],
+          "type": "Grass"
+        }
+      ],
+      "abilityOverrides": {
+        "overgrow": {
+          "basePower": [
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "swarm": {
+          "basePower": [
+            {
+              "types": [
+                "Bug"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "leaf-guard": {
+          "statusImmunitiesWhen": [
+            {
+              "blocks": [
+                "brn",
+                "par",
+                "psn",
+                "tox",
+                "slp",
+                "frz"
+              ]
+            }
+          ]
+        },
+        "grass-pelt": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "effect-spore": {
+          "onContact": {
+            "statuses": [
+              "psn",
+              "par",
+              "slp"
+            ],
+            "chance": 60
+          }
+        },
+        "sap-sipper": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "defend-order": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "growth": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              }
+            }
+          ]
+        },
+        "jungle-healing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.33
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "surf"
+          ],
+          "keepTurns": true,
+          "counter": "marsh",
+          "needs": 3,
+          "countMessage": "The ground became waterlogged...",
+          "to": "swamp-field",
+          "message": "The forest became marshy!"
+        },
+        {
+          "moveIds": [
+            "muddy-water"
+          ],
+          "keepTurns": true,
+          "counter": "marsh",
+          "add": 2,
+          "needs": 3,
+          "countMessage": "The ground became waterlogged...",
+          "to": "swamp-field",
+          "message": "The forest became marshy!"
+        }
+      ],
+      "notes": [
+        "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's message,",
+        "Chloroblast's recoil, Forest's Curse adding a Curse, Heal Order, Infestation's 1/6, Ingrain's 1/8, Nature's Madness,",
+        "Silk Trap, Sticky Web's -2, Strength Sap's extra 30%, Mimicry, Shelter, the Telluric Seed. Growth's +2 may stack",
+        "with sun here, which the wiki says it shouldn't."
+      ]
+    },
+    {
+      "id": "water-surface-field",
+      "name": "Water Surface",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The water's surface is calm.",
+      "naturalType": "Water",
+      "naturePower": "whirlpool",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 1.5,
+          "message": "The water strengthened the attack!"
+        },
+        {
+          "types": [
+            "Electric"
+          ],
+          "target": {
+            "grounded": true
+          },
+          "multiplier": 1.5,
+          "message": "The water conducted the attack!"
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "target": {
+            "grounded": true
+          },
+          "multiplier": 0.5,
+          "message": "The water deluged the attack..."
+        },
+        {
+          "moveIds": [
+            "dive",
+            "whirlpool",
+            "muddy-water",
+            "octazooka",
+            "origin-pulse",
+            "surf",
+            "triple-dive"
+          ],
+          "multiplier": 1.2,
+          "message": "The attack rode the current!"
+        },
+        {
+          "moveIds": [
+            "sludge-wave"
+          ],
+          "multiplier": 1.2,
+          "message": "Poison spread through the water!"
+        }
+      ],
+      "failMoves": [
+        {
+          "types": [
+            "Ground"
+          ],
+          "exceptMoveIds": [
+            "shore-up"
+          ],
+          "message": "...But there was no solid ground to attack from!"
+        },
+        {
+          "moveIds": [
+            "spikes",
+            "toxic-spikes"
+          ],
+          "message": "...The spikes sank into the water and vanished!"
+        }
+      ],
+      "statMods": [
+        {
+          "grounded": true,
+          "notTypes": [
+            "Water"
+          ],
+          "exemptAbilities": [
+            "swift-swim"
+          ],
+          "stats": {
+            "spe": 0.75
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "hydration": {
+          "onResidual": [
+            {
+              "cureStatusChance": 100
+            }
+          ]
+        },
+        "swift-swim": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "torrent": {
+          "basePower": [
+            {
+              "types": [
+                "Water"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "dry-skin": {
+          "onResidual": [
+            {
+              "weather": [
+                "rain"
+              ],
+              "healPercent": 0.125
+            },
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "water-absorb": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "steam-engine": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "water-compaction": {
+          "onResidual": [
+            {
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
+        },
+        "water-veil": {
+          "statusImmunities": [
+            "brn",
+            "par",
+            "psn",
+            "tox",
+            "slp",
+            "frz"
+          ]
+        }
+      },
+      "moveOverrides": {
+        "dive": {
+          "charge": null
+        },
+        "shore-up": {
+          "type": "Water"
+        },
+        "wave-crash": {
+          "onHitEffects": [
+            {
+              "type": "recoil",
+              "percentOfDamage": 0.25
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "anchor-shot",
+            "dive",
+            "grav-apple",
+            "gravity",
+            "triple-dive"
+          ],
+          "keepTurns": true,
+          "to": "underwater-field",
+          "message": "The battle was pulled underwater!"
+        },
+        {
+          "moveIds": [
+            "sludge-wave"
+          ],
+          "keepTurns": true,
+          "counter": "pollute",
+          "needs": 2,
+          "to": "murkwater-surface-field",
+          "message": "The water was polluted!"
+        },
+        {
+          "moveIds": [
+            "blizzard",
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "to": "icy-field",
+          "message": "The water froze over!"
+        }
+      ],
+      "notes": [
+        "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
+        "Surge Surfer, Foam Spray, Propeller Tail, Gulp Missile, Aqua Ring's 1/8, Life Dew adding Aqua Ring, Splash, Take Heart,",
+        "Whirlpool's 1/6, Spikes already down vanishing on the next switch-in, Tar Shot washing off, Mimicry, Shelter,",
+        "the Elemental Seed. Wave Crash's recoil uses the wiki's 25%."
+      ]
+    },
+    {
+      "id": "underwater-field",
+      "name": "Underwater",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Blub blub...",
+      "naturalType": "Water",
+      "naturePower": "water-pulse",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "multiplier": 2,
+          "message": "The water super-conducted the attack!"
+        },
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 1.5,
+          "message": "The water strengthened the attack!"
+        },
+        {
+          "category": "physical",
+          "notTypes": [
+            "Water"
+          ],
+          "user": {
+            "notTypes": [
+              "Water"
+            ]
+          },
+          "multiplier": 0.5
+        },
+        {
+          "moveIds": [
+            "dragon-darts",
+            "anchor-shot"
+          ],
+          "multiplier": 2,
+          "message": "From the depths!"
+        },
+        {
+          "moveIds": [
+            "jet-punch",
+            "water-pulse"
+          ],
+          "multiplier": 1.5,
+          "message": "Jet-streamed!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Ground"
+          ],
+          "type": "Water"
+        },
+        {
+          "moveIds": [
+            "dragon-darts",
+            "grav-apple"
+          ],
+          "type": "Water"
+        }
+      ],
+      "typeChart": {
+        "Water": {
+          "Water": 1
+        }
+      },
+      "movePatches": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "patch": {
+            "accuracy": null
+          }
+        }
+      ],
+      "failMoves": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "message": "...But the attack was doused instantly!"
+        },
+        {
+          "moveIds": [
+            "spicy-extract"
+          ],
+          "message": "The extract washed away!"
+        },
+        {
+          "moveIds": [
+            "tar-shot"
+          ],
+          "message": "The tar washed off instantly!"
+        }
+      ],
+      "statMods": [
+        {
+          "notTypes": [
+            "Water"
+          ],
+          "exemptAbilities": [
+            "swift-swim"
+          ],
+          "stats": {
+            "spe": 0.5
+          }
+        }
+      ],
+      "blocksWeather": "all",
+      "endsWeather": [
+        "rain",
+        "sun",
+        "sandstorm",
+        "snow",
+        "hail"
+      ],
+      "blocksOverlays": [
+        "electric-terrain",
+        "grassy-terrain",
+        "misty-terrain",
+        "psychic-terrain"
+      ],
+      "endOfTurn": [
+        {
+          "damagePercent": 0.125,
+          "typeScaled": "Water",
+          "weakOnly": true,
+          "message": "{name} struggled in the water!",
+          "creature": {
+            "exemptAbilities": [
+              "dry-skin",
+              "magic-guard",
+              "storm-drain",
+              "swift-swim"
+            ]
+          },
+          "abilityMultipliers": {
+            "flame-body": 2,
+            "magma-armor": 2
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "hydration": {
+          "onResidual": [
+            {
+              "cureStatusChance": 100
+            }
+          ]
+        },
+        "swift-swim": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "torrent": {
+          "basePower": [
+            {
+              "types": [
+                "Water"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "dry-skin": {
+          "onResidual": [
+            {
+              "weather": [
+                "rain"
+              ],
+              "healPercent": 0.125
+            },
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "water-absorb": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "steam-engine": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "water-compaction": {
+          "onResidual": [
+            {
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
+        },
+        "water-veil": {
+          "statusImmunities": [
+            "brn",
+            "par",
+            "psn",
+            "tox",
+            "slp",
+            "frz"
+          ]
+        }
+      },
+      "moveOverrides": {
+        "dive": {
+          "charge": null
+        },
+        "wave-crash": {
+          "onHitEffects": [
+            {
+              "type": "recoil",
+              "percentOfDamage": 0.25
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "bounce",
+            "dive",
+            "fly",
+            "shore-up",
+            "triple-dive"
+          ],
+          "keepTurns": true,
+          "to": "water-surface-field",
+          "message": "The battle resurfaced!"
+        },
+        {
+          "moveIds": [
+            "sludge-wave"
+          ],
+          "keepTurns": true,
+          "counter": "pollute",
+          "needs": 2,
+          "add": 1,
+          "rule": {
+            "damagePercent": 1,
+            "exemptTypes": [
+              "Poison",
+              "Steel"
+            ],
+            "message": "{name} was overcome by the grime!"
+          },
+          "to": "murkwater-surface-field",
+          "message": "The grime sank beneath the battlers!"
+        }
+      ],
+      "notes": [
+        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Gulp Missile,",
+        "Aqua Ring's 1/8, Octolock's -2, Take Heart, Whirlpool's 1/6 and confusion, Tar Shot washing off at the end of the",
+        "turn, Shelter, the Elemental Seed. The wiki gives no per-creature line for the grime knocking out non-Poison,",
+        "non-Steel creatures; that message is made up."
+      ]
+    },
+    {
+      "id": "murkwater-surface-field",
+      "name": "Murkwater Surface",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The water is tainted...",
+      "naturalType": "Poison",
+      "naturePower": "sludge-wave",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 1.5,
+          "message": "The toxic water strengthened the attack!"
+        },
+        {
+          "types": [
+            "Poison"
+          ],
+          "multiplier": 1.5,
+          "message": "The toxic water strengthened the attack!"
+        },
+        {
+          "types": [
+            "Electric"
+          ],
+          "multiplier": 1.3,
+          "message": "The toxic water conducted the attack!"
+        },
+        {
+          "moveIds": [
+            "mud-bomb",
+            "mud-shot",
+            "mud-slap",
+            "thousand-waves"
+          ],
+          "multiplier": 1.5,
+          "message": "The toxic water strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "smack-down"
+          ],
+          "multiplier": 1.5,
+          "message": "The toxic water strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "acid",
+            "acid-spray",
+            "brine"
+          ],
+          "multiplier": 1.5,
+          "message": "Stinging!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Water"
+          ],
+          "type": "Poison"
+        },
+        {
+          "moveIds": [
+            "apple-acid",
+            "smack-down"
+          ],
+          "type": "Poison"
+        },
+        {
+          "moveIds": [
+            "sludge-wave"
+          ],
+          "type": "Water"
+        }
+      ],
+      "failMoves": [
+        {
+          "types": [
+            "Ground"
+          ],
+          "message": "...But there was no solid ground to attack from!"
+        },
+        {
+          "moveIds": [
+            "spikes",
+            "toxic-spikes"
+          ],
+          "message": "...The spikes sank into the water and vanished!"
+        }
+      ],
+      "statMods": [
+        {
+          "grounded": true,
+          "notTypes": [
+            "Water"
+          ],
+          "exemptAbilities": [
+            "swift-swim"
+          ],
+          "stats": {
+            "spe": 0.75
+          }
+        }
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "typeScaled": "Poison",
+          "damagePercent": 0.125,
+          "message": "{name} was hurt by the toxic water!",
+          "creature": {
+            "exemptAbilities": [
+              "immunity",
+              "magic-guard",
+              "poison-heal",
+              "toxic-boost",
+              "wonder-guard"
+            ]
+          },
+          "abilityMultipliers": {
+            "dry-skin": 2,
+            "flame-body": 2,
+            "magma-armor": 2,
+            "water-absorb": 2
+          }
+        },
+        {
+          "groundedOnly": true,
+          "onlyTypes": [
+            "Poison"
+          ],
+          "healPercent": 0.125,
+          "message": "{name} was healed by the poisoned water!",
+          "creature": {
+            "abilities": [
+              "dry-skin",
+              "water-absorb"
+            ]
+          }
+        },
+        {
+          "groundedOnly": true,
+          "healPercent": 0.125,
+          "message": "{name} was healed by the poisoned water!",
+          "creature": {
+            "abilities": [
+              "poison-heal"
+            ]
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "gooey": {
+          "onContact": {
+            "attackerStats": {
+              "spe": -2
+            }
+          }
+        },
+        "stench": {
+          "flinchChance": 20
+        },
+        "swift-swim": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "toxic-boost": {
+          "basePower": [
+            {
+              "category": "physical",
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "water-compaction": {
+          "onResidual": [
+            {
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "mud-bomb": {
+          "type": "Water"
+        },
+        "mud-shot": {
+          "type": "Water"
+        },
+        "mud-slap": {
+          "type": "Water"
+        },
+        "thousand-waves": {
+          "type": "Water"
+        },
+        "acid-armor": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "tar-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -1
+              },
+              "chance": 100
+            },
+            {
+              "type": "status",
+              "status": "psn"
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "purify"
+          ],
+          "keepTurns": true,
+          "to": "water-surface-field",
+          "message": "The attack cleared the waters!"
+        },
+        {
+          "moveIds": [
+            "whirlpool"
+          ],
+          "keepTurns": true,
+          "to": "water-surface-field",
+          "message": "The maelstrom flushed out the poison!"
+        },
+        {
+          "moveIds": [
+            "tidy-up"
+          ],
+          "keepTurns": true,
+          "counter": "tidy",
+          "needs": 2,
+          "countMessage": "Some sludge was tidied up!",
+          "to": "water-surface-field",
+          "message": "The attack cleared the waters!"
+        },
+        {
+          "moveIds": [
+            "blizzard",
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "to": "icy-field",
+          "message": "The toxic water froze over!"
+        }
+      ],
+      "notes": [
+        "Not done: Dive taking 4x field damage, Liquid Ooze doubled, Merciless and Schooling always on, Surge Surfer,",
+        "Mimicry, Barb Barrage and Venoshock doubling without a status, Life Dew poisoning, Shore Up and Water Compaction,",
+        "Venom Drench, Shelter, the Elemental Seed."
+      ]
+    },
+    {
+      "id": "sky-field",
+      "name": "Sky Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The sky is filled with clouds.",
+      "naturalType": "Flying",
+      "naturePower": "sky-attack",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Flying"
+          ],
+          "multiplier": 1.5,
+          "message": "The open air strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "dive",
+            "twister"
+          ],
+          "multiplier": 1.5,
+          "message": "The open skies strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "aeroblast",
+            "bleakwind-storm",
+            "dragon-ascent",
+            "dragon-darts",
+            "fairy-wind",
+            "flying-press",
+            "grav-apple",
+            "icy-wind",
+            "ominous-wind",
+            "silver-wind",
+            "steel-wing",
+            "thunder",
+            "thunderbolt",
+            "thunder-shock"
+          ],
+          "multiplier": 1.5,
+          "message": "The open skies strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "sandsear-storm",
+            "springtide-storm",
+            "wildbolt-storm"
+          ],
+          "multiplier": 1.3,
+          "message": "The open skies strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "dive",
+            "twister"
+          ],
+          "type": "Flying"
+        }
+      ],
+      "weatherTurns": {
+        "rain": 8,
+        "sun": 8,
+        "sandstorm": 8,
+        "snow": 8,
+        "hail": 8
+      },
+      "failMoves": [
+        {
+          "moveIds": [
+            "bulldoze",
+            "dig",
+            "earthquake",
+            "rototiller",
+            "spikes",
+            "sticky-web",
+            "toxic-spikes"
+          ],
+          "message": "But there is no solid ground!"
+        }
+      ],
+      "abilityOverrides": {
+        "aerilate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Flying",
+            "powerMultiplier": 1.5
+          }
+        },
+        "big-pecks": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "early-bird": {
+          "statusImmunities": [
+            "slp"
+          ]
+        },
+        "gale-wings": {
+          "priority": [
+            {
+              "types": [
+                "Flying"
+              ],
+              "amount": 1
+            }
+          ]
+        },
+        "levitate": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "long-reach": {
+          "noContact": true,
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "hurricane": {
+          "accuracy": null
+        },
+        "thunder": {
+          "accuracy": null
+        },
+        "bounce": {
+          "charge": null
+        },
+        "fly": {
+          "charge": null
+        },
+        "sky-attack": {
+          "charge": null
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "grav-apple",
+            "gravity",
+            "ingrain",
+            "smack-down",
+            "thousand-arrows"
+          ],
+          "keepTurns": true,
+          "to": "mountain-field",
+          "message": "The battle has been brought down to the mountains!"
+        }
+      ],
+      "notes": [
+        "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Long Reach and Bonemerang hitting Flying-types",
+        "super effectively, Flying Press ignoring resistances, Mirror Move's boosts, Tailwind lasting 8 turns and making",
+        "Strong Winds, Weather Ball in Strong Winds, Mimicry, Shelter, the Elemental Seed. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
+      ]
+    },
+    {
+      "id": "volcanic-top-field",
+      "name": "Volcanic Top",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The mountain could erupt any time!",
+      "naturalType": "Fire",
+      "naturePower": "eruption",
+      "secretPower": {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.5,
+          "message": "The attack was super-heated!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "multiplier": 1.5,
+          "message": "The mountain strengthened the attack!!"
+        },
+        {
+          "types": [
+            "Rock"
+          ],
+          "multiplier": 1.5
+        },
+        {
+          "types": [
+            "Water"
+          ],
+          "exceptMoveIds": [
+            "hydro-steam",
+            "scald",
+            "steam-eruption"
+          ],
+          "multiplier": 0.9,
+          "message": "The extreme heat softened the attack..."
+        },
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 0.5,
+          "message": "The extreme heat softened the attack..."
+        },
+        {
+          "moveIds": [
+            "clear-smog",
+            "gust",
+            "icy-wind",
+            "ominous-wind",
+            "precipice-blades",
+            "silver-wind",
+            "smog",
+            "twister"
+          ],
+          "multiplier": 1.5,
+          "message": "The field super-heated the attack!"
+        },
+        {
+          "moveIds": [
+            "thunder"
+          ],
+          "multiplier": 1.5,
+          "message": "The field powers up the attack!"
+        },
+        {
+          "moveIds": [
+            "hydro-steam",
+            "scald",
+            "steam-eruption"
+          ],
+          "multiplier": 1.5,
+          "message": "The field super-heated the attack!"
+        },
+        {
+          "moveIds": [
+            "eruption",
+            "heat-wave",
+            "lava-plume",
+            "magma-storm"
+          ],
+          "multiplier": 1.2,
+          "message": "The field powers up the flaming attacks!"
+        },
+        {
+          "moveIds": [
+            "hydro-pump",
+            "muddy-water",
+            "sparkling-aria",
+            "surf",
+            "water-spout"
+          ],
+          "multiplier": 0.5,
+          "message": "Steam shot up from the field!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Rock"
+          ],
+          "type": "Fire"
+        },
+        {
+          "moveIds": [
+            "clear-smog",
+            "gust",
+            "icy-wind",
+            "ominous-wind",
+            "precipice-blades",
+            "silver-wind",
+            "smog",
+            "twister"
+          ],
+          "type": "Fire"
+        },
+        {
+          "moveIds": [
+            "dig",
+            "dive",
+            "explosion",
+            "seismic-toss",
+            "self-destruct"
+          ],
+          "type": "Fire"
+        }
+      ],
+      "endsWeather": [
+        "hail",
+        "snow"
+      ],
+      "abilityOverrides": {
+        "long-reach": {
+          "noContact": true,
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "magma-armor": {
+          "onTryHit": {
+            "absorbType": "Fire"
+          }
+        },
+        "rocky-payload": {
+          "basePower": [
+            {
+              "types": [
+                "Rock"
+              ],
+              "multiplier": 2
+            }
+          ]
+        },
+        "steam-engine": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "thunder": {
+          "accuracy": null
+        },
+        "poison-gas": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "tox"
+            }
+          ]
+        },
+        "smokescreen": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "bounce",
+            "fly"
+          ],
+          "keepTurns": true,
+          "to": "sky-field",
+          "message": "The battle was taken to the skies!"
+        },
+        {
+          "moveIds": [
+            "blizzard",
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "to": "mountain-field",
+          "message": "The field cooled off!"
+        },
+        {
+          "moveIds": [
+            "hydro-pump",
+            "muddy-water",
+            "sparkling-aria",
+            "surf",
+            "water-spout",
+            "water-sport"
+          ],
+          "rule": {
+            "boosts": {
+              "acc": -1
+            }
+          }
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earth-power",
+            "earthquake",
+            "eruption",
+            "lava-plume",
+            "precipice-blades"
+          ],
+          "delayed": true,
+          "message": "The volcano is going to erupt!",
+          "rule": [
+            {
+              "damagePercent": 0.125,
+              "typeScaled": "Fire",
+              "exemptTypes": [
+                "Fire"
+              ],
+              "message": "{name} is hurt by the eruption!",
+              "creature": {
+                "exemptVolatiles": [
+                  "aqua-ring"
+                ],
+                "exemptAbilities": [
+                  "battle-armor",
+                  "blaze",
+                  "flame-body",
+                  "flare-boost",
+                  "flash-fire",
+                  "magic-guard",
+                  "magma-armor",
+                  "prism-armor",
+                  "shell-armor",
+                  "solid-rock",
+                  "sturdy",
+                  "water-bubble",
+                  "wonder-guard"
+                ]
+              },
+              "abilityMultipliers": {
+                "thick-fat": 0.5
+              }
+            },
+            {
+              "cureStatuses": [
+                "slp"
+              ],
+              "message": "{name} woke up due to the eruption!",
+              "creature": {
+                "exemptAbilities": [
+                  "soundproof"
+                ]
+              }
+            },
+            {
+              "clearHazards": true,
+              "message": "The eruption removed all hazards from the field!"
+            },
+            {
+              "removeVolatiles": [
+                "leech-seed"
+              ],
+              "message": "{name}'s Leech Seed burned away in the eruption!"
+            },
+            {
+              "boosts": {
+                "spa": 1
+              },
+              "creature": {
+                "abilities": [
+                  "flare-boost"
+                ]
+              }
+            },
+            {
+              "boosts": {
+                "def": 1,
+                "spd": 1
+              },
+              "creature": {
+                "abilities": [
+                  "magma-armor"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "Not done: Desolate Land erupting every turn, the \"immune to the eruption\" line, Wide Guard and Arenite Wall",
+        "blocking it, Tar Shot doubling it, Blaze and Flash Fire activating after it, Strong Winds and everything tied",
+        "to them (Gale Wings, Wind Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane, Ice Face melting, Burn Up",
+        "resetting, Raging Fury, Outrage, Petal Dance and Thrash ending after 1 turn, Stealth Rock dealing Fire damage,",
+        "Mimicry, Shelter, the Telluric Seed. The steam moves get both the 0.9x Water and the 0.5x steam changes here;",
+        "the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the wiki's."
       ]
     }
   ],

@@ -374,6 +374,37 @@
           "to": "mire-test",
           "keepTurns": true,
           "message": "Vines grew through the prism!"
+        },
+        {
+          "moveIds": [
+            "6"
+          ],
+          "delayed": true,
+          "message": "The prism is about to burst!",
+          "rule": [
+            {
+              "damagePercent": 0.125,
+              "typeScaled": "Water",
+              "weakOnly": true,
+              "message": "{name} is caught in the burst!"
+            },
+            {
+              "cureStatuses": [
+                "slp"
+              ],
+              "message": "{name} woke up in the burst!"
+            },
+            {
+              "removeVolatiles": [
+                "confusion"
+              ],
+              "message": "{name}'s confusion burned away!"
+            },
+            {
+              "clearHazards": true,
+              "message": "The burst cleared the hazards!"
+            }
+          ]
         }
       ],
       "weatherTransitions": [

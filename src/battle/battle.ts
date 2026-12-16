@@ -252,6 +252,8 @@ export class Battle {
   fieldCounters = new Map<Id, number>();
   /** How many end-of-turns in a row the current weather has been active (weatherTransitions afterTurns). */
   weatherAge: { id: Id; turns: number } | null = null;
+  /** Delayed field changes waiting for the end of the turn, each at most once. */
+  pendingFieldChanges: { tr: FieldChange & FieldCounter; from: FieldPart }[] = [];
   private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
@@ -1300,6 +1302,7 @@ export class Battle {
     if (f.exceptMoveIds && f.exceptMoveIds.includes(move.id)) return false;
     if (!this.moveMatches(f, move, type)) return false;
     if (f.notFlags && f.notFlags.some((x) => move.flags.includes(x))) return false;
+    if (f.notTypes && f.notTypes.includes(type)) return false;
     if (f.noContact && move.flags.includes("contact")) return false;
     if (f.priority === "positive" && !(move.priority > 0)) return false;
     if (f.priority === "negative" && !(move.priority < 0)) return false;
@@ -1371,15 +1374,24 @@ export class Battle {
     return m;
   }
   /** Changes the field as a transition says; `from` is the part (field, phase or overlay) it came from. */
-  runTransition(tr: FieldChange & FieldCounter, from: FieldPart, user?: BattleCreature) {
-    if (tr.message) this.msg(user ? tr.message.replaceAll("{name}", user.name) : tr.message);
+  runTransition(tr: FieldChange & FieldCounter, from: FieldPart, user?: BattleCreature, quiet = false) {
+    if (tr.message && !quiet) this.msg(user ? tr.message.replaceAll("{name}", user.name) : tr.message);
     if (tr.counter) this.fieldCounters.delete(tr.counter);
     if (tr.to === undefined) { /* the field stays */ }
     else if (tr.to === null) {
       if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
       else if (this.terrain) this.endField();
     } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
-    if (tr.rule) this.applyFieldRule(tr.rule, from.field.name, this.allActive().sort((a, b) => this.speed(b) - this.speed(a)));
+    if (tr.rule) {
+      const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
+      for (const r of Array.isArray(tr.rule) ? tr.rule : [tr.rule]) this.applyFieldRule(r, from.field.name, order);
+    }
+  }
+  /** At the end of a turn: the delayed field changes, in the order they were set off. */
+  runPendingFieldChanges() {
+    const list = this.pendingFieldChanges;
+    this.pendingFieldChanges = [];
+    for (const { tr, from } of list) this.runTransition(tr, from, undefined, true);
   }
   /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */
   weatherTransition() {
@@ -1404,7 +1416,7 @@ export class Battle {
     for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) {
       if (!this.fieldFilterOk(t, user, undefined, move, type)) continue;
       if (t.counter && (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1) < (t.needs ?? 1)) continue;
-      return { ...t, from: p };
+      return { ...t, from: p, src: t };
     }
     return null;
   }
@@ -1425,6 +1437,12 @@ export class Battle {
         this.fieldCounters.set(t.counter, (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1));
         if (t.countMessage) this.msg(t.countMessage.replaceAll("{name}", ft.user.name));
       }
+    }
+    if (tr && tr.delayed) {
+      if (tr.message) this.msg(tr.message.replaceAll("{name}", ft.user.name));
+      if (tr.counter) this.fieldCounters.delete(tr.counter);
+      if (!this.pendingFieldChanges.some((x) => x.tr === tr.src)) this.pendingFieldChanges.push({ tr: tr.src, from: tr.from });
+      return;
     }
     if (tr) {
       this.runTransition(tr, tr.from, ft.user);
@@ -1472,6 +1490,7 @@ export class Battle {
   fieldChanged() {
     this.comboMoves.clear();
     this.fieldCounters.clear();
+    this.pendingFieldChanges = [];
   }
   /** Ends the active field: a covered permanent field comes back, else there is none. The overlay stays. */
   endField() {
@@ -1488,7 +1507,12 @@ export class Battle {
   applyFieldRule(rule: FieldRule, fieldName: string, order: BattleCreature[]) {
     if (rule.weather && !(this.activeWeather && rule.weather.includes(this.activeWeather.id))) return;
     const has = (c: BattleCreature, ts?: string[]) => !!ts?.some((t) => c.types.includes(t));
-    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)) && this.creatureOk(c, rule.creature));
+    if (rule.clearHazards) {
+      if (!this.sides.some((s) => s.hazards.size > 0)) return;
+      for (const s of this.sides) s.hazards.clear();
+    }
+    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)) && this.creatureOk(c, rule.creature)
+      && (!rule.weakOnly || !rule.typeScaled || this.effectiveness(rule.typeScaled, c) > 1));
     // a message naming the creature is said for each one affected, in place of the default lines
     const each = !!rule.message?.includes("{name}");
     if (rule.message && !each) this.msg(rule.message);
@@ -1511,6 +1535,12 @@ export class Battle {
       }
       if (rule.boosts && !exempt) { say(); this.boost(c, rule.boosts); }
       if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) { say(); this.inflictStatus(c, rule.status); }
+      if (rule.cureStatuses && c.status && rule.cureStatuses.includes(c.status)) { say(); c.status = null; }
+      if (rule.removeVolatiles) {
+        let any = false;
+        for (const v of rule.removeVolatiles) any = c.volatiles.delete(v) || any;
+        if (any) say();
+      }
     }
   }
   /** Pseudo-weathers toggle: using one while active ends it (room-style). */
@@ -2761,6 +2791,7 @@ export class Battle {
         }
       }
     }
+    this.runPendingFieldChanges();
     this.weatherTransition();
     for (const c of order) {
       if (c.fainted) continue;
