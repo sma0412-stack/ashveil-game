@@ -81,6 +81,21 @@ const TEST_ITEMS = [
   { id: "t-rock", name: "Rock", category: "held", held: { flinchChance: 100 } },
   { id: "t-helmet", name: "Helmet", category: "held", held: { contactDamagePercent: 1 / 6 } },
   { id: "t-lens", name: "Lens", category: "held", held: { accuracyMultiplier: 1.1 } },
+  { id: "t-orb", name: "Orb", category: "held", held: { endOfTurnStatus: "brn" } },
+  { id: "t-band", name: "Band", category: "held", held: { surviveChance: 10 } },
+  { id: "t-bell", name: "Bell", category: "held", held: { healOnDamagePercent: 0.125 } },
+  { id: "t-powder", name: "Powder", category: "held", held: { evasionMultiplier: 0.9 } },
+  { id: "t-zoom", name: "Zoom", category: "held", held: { accuracyIfMovingLast: 1.2 } },
+  { id: "t-bulb", name: "Bulb", category: "held", held: { onHitStats: { types: ["Fire"], stats: { spa: 1 } } } },
+  { id: "t-kee", name: "Kee", category: "held", held: { berry: true, onHitStats: { categories: ["special"], stats: { spd: 1 } } } },
+  { id: "t-jab", name: "Jab", category: "held", held: { berry: true, retaliate: { category: "physical", percent: 0.125 } } },
+  { id: "t-claw", name: "Claw", category: "held", held: { quickChance: 20 } },
+  { id: "t-tail", name: "Tail", category: "held", held: { movesLast: true } },
+  { id: "t-gem", name: "Gem", category: "held", held: { typeGem: { type: "Fire", multiplier: 1.3 } } },
+  { id: "t-herb", name: "Herb", category: "held", held: { restoresLoweredStats: true } },
+  { id: "t-amulet", name: "Amulet", category: "held", held: { blocksFoeStatDrops: true } },
+  { id: "t-dice", name: "Dice", category: "held", held: { loadedDice: true } },
+  { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
 const reader: JsonReader = async (name) => {
@@ -188,5 +203,112 @@ describe("held items", () => {
     c.moveTypes = { "7": "Water" };
     const b = battle(data, [c], [mon(data, "3", 50)]);
     expect(b.resolveMoveType(active(b, 0), data.getMove("7")).type).toBe("Water");
+  });
+
+  it("status orb: the holder gets the status at the end of the turn, unless it already has one", () => {
+    const b = battle(data, [mon(data, "3", 50, { item: "t-orb" })], [mon(data, "1", 50, { item: "t-orb" })]);
+    active(b, 1).status = "par";
+    b.endOfTurn();
+    expect(active(b, 0).status).toBe("brn");
+    expect(active(b, 1).status).toBe("par");
+  });
+
+  it("survive chance: a lucky holder hangs on at 1 HP from a move, keeps the item", () => {
+    const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-band" })], {}, new ScriptedRng([0.05]));
+    const t = active(b, 1);
+    t.hp = 10;
+    b.applyDamage(t, 50, { source: active(b, 0), category: "physical" });
+    expect(t.hp).toBe(1);
+    expect(t.item).toBe("t-band");
+    b.applyDamage(t, 50); // indirect damage is not survived
+    expect(t.fainted).toBe(true);
+  });
+
+  it("heal on damage: the holder heals a share of what its move dealt", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["1"], item: "t-bell" })], [mon(data, "3", 80, { ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    me.hp = 1;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(me.hp).toBe(1 + Math.max(1, Math.floor((t.maxHp - t.hp) / 8)));
+  });
+
+  it("evasion and moving-last accuracy items", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-zoom" })], [mon(data, "3", 50, { item: "t-powder" })], {}, new ScriptedRng([0.85, 0.85]));
+    const me = active(b, 0), t = active(b, 1);
+    expect(b.accuracyCheck(me, t, 100)).toBe(true); // 85 < 90
+    t.movedThisTurn = true;
+    expect(b.accuracyCheck(me, t, 80)).toBe(true); // 80 * 1.2 * 0.9 = 86.4
+  });
+
+  it("on-hit stat items: by move type, and a berry by category", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["1", "7"] })], [mon(data, "4", 80, { item: "t-bulb", ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 1 });
+    expect(t.item).toBe("t-bulb");
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(t.boosts.spa).toBe(1);
+    expect(t.item).toBeNull();
+  });
+
+  it("retaliation berry: hurts a physical attacker, even if the holder faints", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["7"] })], [mon(data, "3", 50, { item: "t-jab", ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    const physical = data.getMove("7").category === "physical";
+    t.hp = 1;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(t.fainted).toBe(true);
+    expect(me.hp).toBe(physical ? me.maxHp - Math.floor(me.maxHp / 8) : me.maxHp);
+  });
+
+  it("quick and lagging items change the order within a priority bracket", () => {
+    // a slow holder of the quick item goes first when the roll succeeds
+    const b = battle(data, [mon(data, "1", 80, { moves: ["1"] })], [mon(data, "3", 5, { moves: ["3"], item: "t-claw" })], {}, new ScriptedRng([], 0.1));
+    b.runTurn([{ kind: "move", slot: 0, moveIndex: 0 }], [{ kind: "move", slot: 0, moveIndex: 0 }]);
+    expect(b.log.find((l) => l.includes(" used "))).toContain(active(b, 1).name);
+    const b2 = battle(data, [mon(data, "1", 80, { moves: ["1"], item: "t-tail" })], [mon(data, "3", 5, { moves: ["3"] })]);
+    b2.runTurn([{ kind: "move", slot: 0, moveIndex: 0 }], [{ kind: "move", slot: 0, moveIndex: 0 }]);
+    expect(b2.log.find((l) => l.includes(" used "))).toContain(active(b2, 1).name);
+  });
+
+  it("gem: boosts the first move of its type and is used up", () => {
+    const plain = battle(data, [mon(data, "1", 50, { moves: ["1"] })], [mon(data, "4", 80, { ability: "steady" })], {}, new ScriptedRng([], 0.5));
+    plain.useMove(active(plain, 0), { kind: "move", slot: 0, moveIndex: 0 });
+    const dPlain = active(plain, 1).maxHp - active(plain, 1).hp;
+    const b = battle(data, [mon(data, "1", 50, { moves: ["1"], item: "t-gem" })], [mon(data, "4", 80, { ability: "steady" })], {}, new ScriptedRng([], 0.5));
+    b.useMove(active(b, 0), { kind: "move", slot: 0, moveIndex: 0 });
+    expect(active(b, 0).item).toBeNull();
+    expect(active(b, 1).maxHp - active(b, 1).hp).toBeGreaterThan(dPlain);
+  });
+
+  it("stat items: lowered stats are restored once, foes can't lower an amulet holder's stats", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-herb" })], [mon(data, "3", 50, { item: "t-amulet" })]);
+    const me = active(b, 0), foe = active(b, 1);
+    b.boost(me, { atk: -2, spe: 1 }, foe);
+    expect(me.boosts.atk).toBe(0);
+    expect(me.boosts.spe).toBe(1);
+    expect(me.item).toBeNull();
+    b.boost(foe, { def: -1 }, me);
+    expect(foe.boosts.def).toBe(0);
+    b.boost(foe, { def: -1 }, foe); // its own drops still happen
+    expect(foe.boosts.def).toBe(-1);
+  });
+
+  it("loaded dice: 2-5 hit moves hit 4 or 5 times", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-dice" })], [mon(data, "3", 50)], {}, new ScriptedRng([0, 0.99]));
+    const me = active(b, 0);
+    expect(b.rollHits({ min: 2, max: 5 } as never, me).count).toBe(4);
+    expect(b.rollHits({ min: 2, max: 5 } as never, me).count).toBe(5);
+  });
+
+  it("flavour pinch berry: heals a third and confuses a holder whose nature lowers the stat", () => {
+    const minus = [...data.natures.values()].find((n) => n.minus === "atk")!;
+    const other = [...data.natures.values()].find((n) => n.minus !== "atk")!;
+    for (const [nat, confused] of [[minus, true], [other, false]] as const) {
+      const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-figy", nature: nat.id })]);
+      const t = active(b, 1);
+      b.applyDamage(t, t.maxHp - Math.floor(t.maxHp / 5));
+      expect(t.item).toBeNull();
+      expect(t.volatiles.has("confusion")).toBe(confused);
+    }
   });
 });

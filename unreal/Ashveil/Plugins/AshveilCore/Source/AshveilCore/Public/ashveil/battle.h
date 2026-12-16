@@ -269,7 +269,7 @@ class Battle {
   double applyDamage(BattleCreature& target, double amount, DamageOpts opts = {});
   const json* heldOf(const BattleCreature& c) const { return c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr; }
   std::string itemName(const std::optional<Id>& id) const;
-  void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
+  void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff, const std::string& type);
   void checkPinchHeal(BattleCreature& c);
   /** A held berry can be eaten now (no foe with Unnerve); non-berries always can be used. */
   bool canEatBerry(const BattleCreature& c) const;
@@ -415,6 +415,8 @@ class Battle {
   /** The field power roll for the move being used (randomPower); cleared when the move is done. */
   struct PowerRoll { const BattleCreature* user; Id moveId; double multiplier; };
   std::optional<PowerRoll> powerRoll;
+  /** A gem used up by the move being used; cleared when the move is done. */
+  std::optional<PowerRoll> gemBoost;
   void rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type);
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);

@@ -611,7 +611,7 @@ export interface ItemDef {
     /** Fraction of max HP lost at end of turn by holders not in endOfTurnHealTypes. */
     endOfTurnDamagePercent?: number;
     /** Consumed: heals healPercent of max HP (or a flat amount) once HP is at or below belowPercent. */
-    pinchHeal?: { belowPercent: number; healPercent?: number; amount?: number };
+    pinchHeal?: { belowPercent: number; healPercent?: number; amount?: number; confuseIfLowers?: StatKey };
     /** Consumed: stat stages once HP is at or below belowPercent (Liechi Berry). */
     pinchStats?: { belowPercent: number; stats: Partial<Record<BoostKey, number>> };
     /** The item is a berry: Unnerve, Gluttony, Ripen, Cheek Pouch, Harvest and Cud Chew care about this. */
@@ -631,6 +631,32 @@ export interface ItemDef {
     drainMultiplier?: number;
     /** Fraction of the attacker's max HP dealt to it when it hits the holder with a contact move. */
     contactDamagePercent?: number;
+    /** End of turn: the holder gets this major status if it can (Flame Orb, Toxic Orb). */
+    endOfTurnStatus?: MajorStatus;
+    /** Percent chance the holder survives a knock-out hit from a move with 1 HP (Focus Band). Not consumed. */
+    surviveChance?: number;
+    /** The holder heals this fraction of the damage its move dealt (Shell Bell). */
+    healOnDamagePercent?: number;
+    /** Multiplies the accuracy of moves aimed at the holder (Bright Powder). */
+    evasionMultiplier?: number;
+    /** Multiplies the holder's accuracy when its target has already moved this turn (Zoom Lens). */
+    accuracyIfMovingLast?: number;
+    /** Consumed: stat stages when hit by a damaging move of one of these categories or types (Kee Berry, Absorb Bulb). */
+    onHitStats?: { categories?: ("physical" | "special")[]; types?: string[]; stats: Partial<Record<BoostKey, number>> };
+    /** Consumed berry: an attacker whose move of this category hits the holder loses `percent` of its max HP (Jaboca). Works even if the holder faints. */
+    retaliate?: { category: "physical" | "special"; percent: number };
+    /** Percent chance the holder moves first in its priority bracket (Quick Claw). */
+    quickChance?: number;
+    /** The holder moves last in its priority bracket (Lagging Tail). */
+    movesLast?: boolean;
+    /** Consumed: the holder's first damaging move of this type gets this power multiplier (gems). */
+    typeGem?: { type: string; multiplier: number };
+    /** Consumed: lowered stat stages go back to 0 (White Herb). */
+    restoresLoweredStats?: boolean;
+    /** Foes can't lower the holder's stats (Clear Amulet). */
+    blocksFoeStatDrops?: boolean;
+    /** The holder's 2-5 hit moves hit 4 or 5 times (Loaded Dice). */
+    loadedDice?: boolean;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };

@@ -1609,5 +1609,419 @@
     "category": "key",
     "enablesTera": true,
     "description": "Lets one of your creatures Terastallize once in each battle."
+  },
+  {
+    "id": "flame-orb",
+    "name": "Flame Orb",
+    "category": "held",
+    "description": "Held: Inflicts Burn on the holder at the end of the turn. Activates after Burn damage would occur.",
+    "held": {
+      "endOfTurnStatus": "brn"
+    }
+  },
+  {
+    "id": "toxic-orb",
+    "name": "Toxic Orb",
+    "category": "held",
+    "description": "Held: Inflicts Toxic on the holder at the end of the turn. Activates after Poison damage would occur.",
+    "held": {
+      "endOfTurnStatus": "tox"
+    }
+  },
+  {
+    "id": "focus-band",
+    "name": "Focus Band",
+    "category": "held",
+    "description": "Held: Holder has 10% chance to survive attacks or self-inflicted damage at 1 HP.",
+    "held": {
+      "surviveChance": 10
+    }
+  },
+  {
+    "id": "shell-bell",
+    "name": "Shell Bell",
+    "category": "held",
+    "description": "Held: Holder receives 1/8 of the damage it deals when attacking.",
+    "held": {
+      "healOnDamagePercent": 0.125
+    }
+  },
+  {
+    "id": "bright-powder",
+    "name": "Bright Powder",
+    "category": "held",
+    "description": "Held: Increases the holder’s evasion by 1/9 (11 1/9%).",
+    "held": {
+      "evasionMultiplier": 0.9
+    }
+  },
+  {
+    "id": "zoom-lens",
+    "name": "Zoom Lens",
+    "category": "held",
+    "description": "Held: Provides a 1/5 (20%) boost in accuracy if the holder moves after the target.",
+    "held": {
+      "accuracyIfMovingLast": 1.2
+    }
+  },
+  {
+    "id": "razor-fang",
+    "name": "Razor Fang",
+    "category": "held",
+    "description": "Held: Damaging moves gain a 10% chance to make their target flinch. Held by a Gligar while levelling up: Holder evolves into Gliscor.",
+    "held": {
+      "flinchChance": 10
+    }
+  },
+  {
+    "id": "kee-berry",
+    "name": "Kee Berry",
+    "category": "held",
+    "description": "Held: When the holder is hit by a physical move, increases its Defense by one stage.",
+    "held": {
+      "berry": true,
+      "onHitStats": {
+        "categories": [
+          "physical"
+        ],
+        "stats": {
+          "def": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "maranga-berry",
+    "name": "Maranga Berry",
+    "category": "held",
+    "description": "Held: When the holder is hit by a special move, increases its Special Defense by one stage.",
+    "held": {
+      "berry": true,
+      "onHitStats": {
+        "categories": [
+          "special"
+        ],
+        "stats": {
+          "spd": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "absorb-bulb",
+    "name": "Absorb Bulb",
+    "category": "held",
+    "description": "Held: Raises the holder’s Special Attack by one stage when it takes Water-type damage.",
+    "held": {
+      "onHitStats": {
+        "types": [
+          "Water"
+        ],
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "cell-battery",
+    "name": "Cell Battery",
+    "category": "held",
+    "description": "Held: Raises the holder’s Attack by one stage when it takes Electric-type damage.",
+    "held": {
+      "onHitStats": {
+        "types": [
+          "Electric"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "luminous-moss",
+    "name": "Luminous Moss",
+    "category": "held",
+    "description": "Held: If the holder is hit by a damaging Water move, raises its Special Defense by one stage.",
+    "held": {
+      "onHitStats": {
+        "types": [
+          "Water"
+        ],
+        "stats": {
+          "spd": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "snowball",
+    "name": "Snowball",
+    "category": "held",
+    "description": "Held: If the holder is hit by a damaging Ice move, raises its Attack by one stage.",
+    "held": {
+      "onHitStats": {
+        "types": [
+          "Ice"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "jaboca-berry",
+    "name": "Jaboca Berry",
+    "category": "held",
+    "description": "Held: Consumed to deal 1/8 attacker’s max HP when holder is struck by a physical attack.",
+    "held": {
+      "berry": true,
+      "retaliate": {
+        "category": "physical",
+        "percent": 0.125
+      }
+    }
+  },
+  {
+    "id": "rowap-berry",
+    "name": "Rowap Berry",
+    "category": "held",
+    "description": "Held: Consumed to deal 1/8 attacker’s max HP when holder is struck by a special attack.",
+    "held": {
+      "berry": true,
+      "retaliate": {
+        "category": "special",
+        "percent": 0.125
+      }
+    }
+  },
+  {
+    "id": "quick-claw",
+    "name": "Quick Claw",
+    "category": "held",
+    "description": "Held: Holder has a 3/16 (18.75%) chance to move first.",
+    "held": {
+      "quickChance": 20
+    }
+  },
+  {
+    "id": "lagging-tail",
+    "name": "Lagging Tail",
+    "category": "held",
+    "description": "Held: Holder moves last in its priority bracket.",
+    "held": {
+      "movesLast": true
+    }
+  },
+  {
+    "id": "normal-gem",
+    "name": "Normal Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Normal-type move, the move has 1.5× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Normal",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "white-herb",
+    "name": "White Herb",
+    "category": "held",
+    "description": "Held: Resets all lowered stats to normal at end of turn. Consumed after use.",
+    "held": {
+      "restoresLoweredStats": true
+    }
+  },
+  {
+    "id": "clear-amulet",
+    "name": "Clear Amulet",
+    "category": "held",
+    "description": "",
+    "held": {
+      "blocksFoeStatDrops": true
+    }
+  },
+  {
+    "id": "loaded-dice",
+    "name": "Loaded Dice",
+    "category": "held",
+    "description": "",
+    "held": {
+      "loadedDice": true
+    }
+  },
+  {
+    "id": "figy-berry",
+    "name": "Figy Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to restore 1/3 max HP. Confuses a holder whose nature lowers Attack (it dislikes the spicy flavor).",
+    "held": {
+      "berry": true,
+      "pinchHeal": {
+        "belowPercent": 0.25,
+        "healPercent": 0.3333333333333333,
+        "confuseIfLowers": "atk"
+      }
+    }
+  },
+  {
+    "id": "wiki-berry",
+    "name": "Wiki Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to restore 1/3 max HP. Confuses a holder whose nature lowers Sp. Atk (it dislikes the dry flavor).",
+    "held": {
+      "berry": true,
+      "pinchHeal": {
+        "belowPercent": 0.25,
+        "healPercent": 0.3333333333333333,
+        "confuseIfLowers": "spa"
+      }
+    }
+  },
+  {
+    "id": "mago-berry",
+    "name": "Mago Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to restore 1/3 max HP. Confuses a holder whose nature lowers Speed (it dislikes the sweet flavor).",
+    "held": {
+      "berry": true,
+      "pinchHeal": {
+        "belowPercent": 0.25,
+        "healPercent": 0.3333333333333333,
+        "confuseIfLowers": "spe"
+      }
+    }
+  },
+  {
+    "id": "aguav-berry",
+    "name": "Aguav Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to restore 1/3 max HP. Confuses a holder whose nature lowers Sp. Def (it dislikes the bitter flavor).",
+    "held": {
+      "berry": true,
+      "pinchHeal": {
+        "belowPercent": 0.25,
+        "healPercent": 0.3333333333333333,
+        "confuseIfLowers": "spd"
+      }
+    }
+  },
+  {
+    "id": "iapapa-berry",
+    "name": "Iapapa Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to restore 1/3 max HP. Confuses a holder whose nature lowers Defense (it dislikes the sour flavor).",
+    "held": {
+      "berry": true,
+      "pinchHeal": {
+        "belowPercent": 0.25,
+        "healPercent": 0.3333333333333333,
+        "confuseIfLowers": "def"
+      }
+    }
+  },
+  {
+    "id": "sticky-barb",
+    "name": "Sticky Barb",
+    "category": "held",
+    "description": "Held: Holder takes 1/8 of its max HP at the end of each turn.",
+    "held": {
+      "endOfTurnDamagePercent": 0.125,
+      "endOfTurnHealTypes": []
+    }
+  },
+  {
+    "id": "power-weight",
+    "name": "Power Weight",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra HP effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "hp",
+        "bonus": 8
+      }
+    }
+  },
+  {
+    "id": "power-bracer",
+    "name": "Power Bracer",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra Attack effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "atk",
+        "bonus": 8
+      }
+    }
+  },
+  {
+    "id": "power-belt",
+    "name": "Power Belt",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra Defense effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "def",
+        "bonus": 8
+      }
+    }
+  },
+  {
+    "id": "power-lens",
+    "name": "Power Lens",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra Sp. Atk effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "spa",
+        "bonus": 8
+      }
+    }
+  },
+  {
+    "id": "power-band",
+    "name": "Power Band",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra Sp. Def effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "spd",
+        "bonus": 8
+      }
+    }
+  },
+  {
+    "id": "power-anklet",
+    "name": "Power Anklet",
+    "category": "held",
+    "description": "Held: Holder gains 8 extra Speed effort values from each defeated foe, but has halved Speed in battle.",
+    "held": {
+      "statMultipliers": {
+        "spe": 0.5
+      },
+      "evGain": {
+        "stat": "spe",
+        "bonus": 8
+      }
+    }
   }
 ]

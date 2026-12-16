@@ -322,6 +322,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     if (const json* pms = get(p.mods, "powerMods"))
       for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
   if (powerRoll && powerRoll->user == &user && powerRoll->moveId == move.id) power = std::max(1.0, modify(power, powerRoll->multiplier));
+  if (gemBoost && gemBoost->user == &user && gemBoost->moveId == move.id) power = std::max(1.0, modify(power, gemBoost->multiplier));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
   if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
@@ -474,6 +475,11 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     target.item.reset();
     msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
   }
+  const double sc = held ? num(get(heldOf(target), "surviveChance"), 0) : 0;
+  if (sc != 0 && opts.source && !opts.indirect && amt >= target.hp() && chance(rng, sc / 100)) {
+    amt = target.hp() - 1;
+    msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
+  }
   if (amt > 0) {
     target.damagedThisTurn = true;
     if (opts.source && !opts.indirect) target.hitBy.insert(opts.source);
@@ -513,7 +519,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   return dealt;
 }
 
-void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff) {
+void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff, const std::string& type) {
   const json* th = heldOf(target);
   std::string tName = itemName(target.item);
   if (truthy(get(th, "airborneUntilHit")) && !target.fainted()) { target.item.reset(); msg(target.name() + "'s " + tName + " popped!"); }
@@ -521,6 +527,20 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
     target.item.reset();
     msg(target.name() + "'s " + tName + " activated!");
     boost(target, *get(th, "superEffectiveStats"));
+  } else if (const json* oh = get(th, "onHitStats"); oh && !target.fainted() && move.category != "status"
+             && (!get(oh, "categories") || jsonHas(get(oh, "categories"), move.category))
+             && (!get(oh, "types") || jsonHas(get(oh, "types"), type)) && (!truthy(get(th, "berry")) || canEatBerry(target))) {
+    msg(target.name() + "'s " + tName + " activated!");
+    json st = (*oh)["stats"];
+    consumeItem(target);
+    boost(target, st);
+  }
+  if (const json* rt = get(th, "retaliate"); rt && move.category == str(get(rt, "category")) && !user.fainted()
+      && !truthy(get(user.hooks(), "magicGuard")) && canEatBerry(target)) {
+    const double pct = num(get(rt, "percent"), 0);
+    consumeItem(target);
+    msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
+    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * pct)), {true, nullptr});
   }
   if (truthy(get(th, "contactDamagePercent")) && makesContact(user, move) && !user.fainted()) {
     msg(user.name() + " was hurt by " + target.name() + "'s " + tName + "!");
@@ -551,8 +571,13 @@ void Battle::checkPinchHeal(BattleCreature& c) {
     double m = berryMult(c);
     const json* amt = get(h, "amount");
     consumeItem(c);
+    const std::string lowers = str(get(h, "confuseIfLowers"));
     heal(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(h, "healPercent")) * m);
     msg(c.name() + " restored HP using its " + name + "!");
+    if (!lowers.empty()) {
+      const NatureDef* nd = data.natures.find(c.ref->nature);
+      if (nd && nd->minus >= 0 && nd->minus == statIndex(lowers) && !c.volatiles.has("confusion")) addVolatile(c, c, "confusion", std::nullopt);
+    }
   } else if (ps && c.hp() <= c.maxHp() * pinchAt(c, get(ps, "belowPercent"))) {
     std::string name = itemName(c.item);
     double m = berryMult(c);
@@ -776,6 +801,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
       bool mist = false;
       for (const auto& [cid, ct] : sides[c.side].conditions) if (truthy(get(data.sideConditions.find(cid), "blocksStatDrops"))) mist = true;
       if (mist) { msg(c.name() + " is protected by the mist!"); continue; }
+      if (truthy(get(heldOf(c), "blocksFoeStatDrops"))) { msg(c.name() + "'s " + itemName(c.item) + " prevents its stats from being lowered!"); continue; }
     }
     if (v < 0 && source && source != &c) {
       const json* p = get(defHooks(source, c), "preventStatDrops");
@@ -799,6 +825,15 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
   }
   if (droppedByFoe && !c.fainted())
     if (auto sd = get(c.hooks(), "onStatDropped")) boost(c, (*sd)["stats"]);
+  if (!c.fainted() && truthy(get(heldOf(c), "restoresLoweredStats"))) {
+    bool lowered = false;
+    for (int i = 0; i < 7; i++) if (c.boosts[i] < 0) lowered = true;
+    if (lowered) {
+      msg(c.name() + " returned its lowered stats to normal using its " + itemName(c.item) + "!");
+      consumeItem(c);
+      for (int i = 0; i < 7; i++) if (c.boosts[i] < 0) c.boosts[i] = 0;
+    }
+  }
 }
 
 void Battle::onFaint(BattleCreature& c) {
@@ -1759,6 +1794,11 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       if (a.kind == Action::Switch || a.kind == Action::Run) prio = 7;
       else if (a.kind == Action::Item || a.kind == Action::Capture) prio = 6;
       else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) ? 0.1 : 0); }
+      if (const json* ih = heldOf(*c); a.kind == Action::Move && truthy(get(ih, "movesLast"))) prio -= 0.1;
+      else if (a.kind == Action::Move && truthy(get(ih, "quickChance")) && chance(rng, num(get(ih, "quickChance"), 0) / 100)) {
+        prio += 0.1;
+        msg(c->name() + "'s " + itemName(c->item) + " let it move first!");
+      }
       double spe = speed(*c);
       const json* pp = get(heldOf(*c), "pinchPriority");
       if (a.kind == Action::Move && pp && c->hp() <= c->maxHp() * pinchAt(*c, get(pp, "belowPercent")) && canEatBerry(*c)) {
@@ -1934,9 +1974,10 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); throw; }
   abilityIgnorer = nullptr;
   powerRoll.reset();
+  gemBoost.reset();
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
@@ -2084,6 +2125,12 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     return;
   }
   rollFieldPower(user, move, type);
+  if (const json* gem = get(heldOf(user), "typeGem"); gem && str(get(gem, "type")) == type && move.fixedDamage.is_null()) {
+    msg("The " + itemName(user.item) + " strengthened " + move.name + "'s power!");
+    const double gm = num(get(gem, "multiplier"), 1);
+    consumeItem(user);
+    gemBoost = PowerRoll{&user, move.id, gm};
+  }
 
   bool spread = format == "doubles" && targets.size() > 1;
   double totalDealt = 0;
@@ -2115,7 +2162,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
       else {
         totalDealt += applyDamage(target, *amount, {false, &user, move.category});
         afterDamagingHit(user, target, move, type, false);
-        afterHitItems(user, target, move, 1);
+        afterHitItems(user, target, move, 1, type);
       }
       if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
       if (!isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
@@ -2185,7 +2232,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
       totalDealt += dealt;
       landed++;
       afterDamagingHit(user, target, move, type, crit);
-      afterHitItems(user, target, move, r.eff);
+      afterHitItems(user, target, move, r.eff, type);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
@@ -2229,6 +2276,11 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   const json* held = heldOf(user);
   if (truthy(get(held, "recoilPercent")) && totalDealt > 0 && !user.fainted())
     applyDamage(user, jsFloor(user.maxHp() * num(get(held, "recoilPercent"), 0)), {true, nullptr});
+  const double hd = num(get(heldOf(user), "healOnDamagePercent"), 0);
+  if (hd != 0 && totalDealt > 0 && !user.fainted() && user.hp() < user.maxHp()) {
+    heal(user, std::max(1.0, jsFloor(totalDealt * hd)));
+    msg(user.name() + " restored a little HP using its " + itemName(user.item) + "!");
+  }
   finishSelfSwitch(user, a, move);
 }
 
@@ -2238,6 +2290,7 @@ Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const Battle
   if (mh->hits && *mh->hits) return {*mh->hits, false};
   int lo = mh->min.value_or(2), hi = mh->max.value_or(5);
   if (user && truthy(get(user->hooks(), "multiHitMax"))) return {hi, false};
+  if (user && lo == 2 && hi == 5 && truthy(get(heldOf(*user), "loadedDice"))) return {randInt(rng, 4, 5), false};
   if (lo == 2 && hi == 5) {  // 2 and 3 hits 35% each, 4 and 5 hits 15% each
     double r = rng.next();
     return {r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5, false};
@@ -2261,6 +2314,9 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   const int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
+  const double zl = num(get(heldOf(user), "accuracyIfMovingLast"), 0);
+  if (zl != 0 && &target != &user && target.movedThisTurn) acc *= zl;
+  acc *= num(get(heldOf(target), "evasionMultiplier"), 1);
   for (const auto& id : activePseudo()) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
   acc *= fieldMods().accuracyMultiplier;
   if (move) if (auto al = get(user.hooks(), "accuracy"))
@@ -2898,6 +2954,10 @@ void Battle::endOfTurn() {
         msg("[" + abilityName(*c) + "] " + c->name() + " restored its " + abilityName(*c) + "!");
       }
     berryUpkeep(*c);
+    if (const json* orb = get(heldOf(*c), "endOfTurnStatus"); orb && !c->fainted() && !c->status() && !statusImmune(*c, orb->get<std::string>(), nullptr)) {
+      msg(c->name() + "'s " + itemName(c->item) + " activated!");
+      inflictStatus(*c, orb->get<std::string>());
+    }
     if (!c->fainted()) c->activeTurns++;
     c->volatiles.erase("flinch");
     volatileResiduals(*c);
