@@ -248,6 +248,8 @@ export class Battle {
   private fieldTrigger: FieldTrigger | null = null;
   /** Moves from field combos used so far this battle. */
   comboMoves = new Set<Id>();
+  /** Progress of multi-use field transitions (FieldCounter), cleared when the field changes. */
+  fieldCounters = new Map<Id, number>();
   private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
@@ -662,7 +664,10 @@ export class Battle {
     let powerMult = 1;
     let ignoreTypeChart = false;
     const tf = move.typeByField;
-    if (tf) {
+    if (tf?.natural) {
+      const nt = this.naturalType();
+      if (nt && (!tf.groundedOnly || this.isGrounded(user))) { type = nt; powerMult *= tf.powerMultiplier ?? 1; }
+    } else if (tf) {
       const onField = (!tf.groundedOnly || this.isGrounded(user)) && ((this.overlay && tf.terrain?.[this.overlay.id]) || (this.terrain && tf.terrain?.[this.terrain.id]));
       const ft = (this.activeWeather && tf.weather?.[this.activeWeather.id]) || onField;
       if (ft) { type = ft; powerMult *= tf.powerMultiplier ?? 1; }
@@ -1192,6 +1197,7 @@ export class Battle {
     }
     if (this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
     this.terrain = this.newTerrainState(id, t);
+    this.fieldChanged();
     if (this.overlay && (def.blocksOverlays?.includes(this.overlay.id) || def.overlayable)) this.overlay = null;
     this.msg(`${def.name} spread across the battlefield.`);
     const ph = this.currentPhase();
@@ -1304,8 +1310,35 @@ export class Battle {
     return e;
   }
   /** The move as the active field changes it (moveOverrides), cached per field state. */
+  /** The active field's natural type: the overlay's first, then the phase's, then the field's. */
+  naturalType(): string | null {
+    const parts = this.fieldParts();
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; const t = p.mods.naturalType ?? (p.isOverlay ? p.field.naturalType : undefined); if (t) return t; }
+    return parts[0]?.field.naturalType ?? null;
+  }
+  /** The first field-set value of `key`, overlay first. */
+  topFieldValue<K extends "naturePower" | "secretPower">(key: K): FieldModifiers[K] | undefined {
+    const parts = this.fieldParts();
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; const v = p.mods[key] ?? (p.isOverlay ? p.field[key] : undefined); if (v !== undefined) return v; }
+    return undefined;
+  }
+  /** What a Nature Power style move turns into here. */
+  naturePowerMove(move: MoveDef): MoveDef {
+    const id = this.topFieldValue("naturePower") ?? move.naturePower!;
+    return this.fieldMove(this.data.getMove(this.data.moves.has(id) ? id : move.naturePower!));
+  }
   fieldMove(move: MoveDef): MoveDef {
     const parts = this.fieldParts();
+    const secret = move.secretPower ? this.topFieldValue("secretPower") : undefined;
+    if (secret) {
+      const key = `${this.partsKey()}|${move.id}|secret`;
+      let m = this.fieldMoveCache.get(key);
+      if (!m) { m = { ...this.fieldMoveNoSecret(move, parts), onHitEffects: [secret] }; this.fieldMoveCache.set(key, m); }
+      return m;
+    }
+    return this.fieldMoveNoSecret(move, parts);
+  }
+  private fieldMoveNoSecret(move: MoveDef, parts: FieldPart[]): MoveDef {
     if (!parts.some((p) => p.mods.moveOverrides?.[move.id])) return move;
     const key = `${this.partsKey()}|${move.id}`;
     let m = this.fieldMoveCache.get(key);
@@ -1319,14 +1352,39 @@ export class Battle {
     }
     return m;
   }
+  /** The messages of the field power changes that apply to this hit, one per field part. */
+  fieldPowerMessages(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string) {
+    for (const p of this.fieldParts()) {
+      const pm = (p.mods.powerMods ?? []).find((x) => x.message && this.fieldFilterOk(x, user, target, move, type));
+      if (pm) this.msg(pm.message!.replaceAll("{name}", user.name).replaceAll("{field}", p.field.name));
+    }
+  }
   /** The first field transition this move use triggers, if any. */
   fieldTransition(user: BattleCreature, move: MoveDef, type: string) {
-    for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) if (this.fieldFilterOk(t, user, undefined, move, type)) return { ...t, from: p };
+    for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) {
+      if (!this.fieldFilterOk(t, user, undefined, move, type)) continue;
+      if (t.counter && (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1) < (t.needs ?? 1)) continue;
+      return { ...t, from: p };
+    }
     return null;
   }
   /** After a move goes through: the field transition it triggers, then any field combo it completes. */
   afterMoveField(ft: FieldTrigger) {
+    if (ft.move.clearsOverlay && this.overlay) {
+      this.msg(`The ${this.data.terrains.get(this.overlay.id)?.name ?? "overlay"} was cleared away!`);
+      this.overlay = null;
+      this.fieldMoveCache.clear();
+    }
     const tr = ft.transition;
+    if (!tr) {
+      // moves that count toward a transition without reaching it yet: each counter once per use
+      const seen = new Set<Id>();
+      for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) {
+        if (!t.counter || seen.has(t.counter) || !this.fieldFilterOk(t, ft.user, undefined, ft.move, ft.type)) continue;
+        seen.add(t.counter);
+        this.fieldCounters.set(t.counter, (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1));
+      }
+    }
     if (tr) {
       if (tr.message) this.msg(tr.message.replaceAll("{name}", ft.user.name));
       if (tr.to === null) {
@@ -1337,11 +1395,18 @@ export class Battle {
     }
     const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
     if (!combo || this.fieldParts().some((p) => p.mods.blocksCombos)) return;
+    const turns = this.heldOf(ft.user)?.extendsTurns?.[combo.field] ?? combo.turns ?? 4;
+    if (this.terrain?.id === combo.field && this.terrain.turns > 0) {
+      // either move again while the field it made is up: its turns start over
+      this.terrain.turns = turns;
+      if (combo.refreshMessage) this.msg(combo.refreshMessage);
+      return;
+    }
     const other = combo.moves[0] === ft.move.id ? combo.moves[1] : combo.moves[0];
     if (!this.comboMoves.has(other)) { this.comboMoves.add(ft.move.id); return; }
     this.comboMoves.delete(other);
     if (combo.message) this.msg(combo.message);
-    this.setTerrain(combo.field, combo.turns ?? 4, ft.user);
+    this.setTerrain(combo.field, turns, ft.user);
   }
   /** A field that fixes the damage roll (always the highest or lowest) overrides the one rolled. */
   fieldRoll(roll: number): number {
@@ -1366,12 +1431,18 @@ export class Battle {
       this.weather = null;
     }
   }
+  /** The base field changed: half-done combos and transition counters start again. */
+  fieldChanged() {
+    this.comboMoves.clear();
+    this.fieldCounters.clear();
+  }
   /** Ends the active field: a covered permanent field comes back, else there is none. The overlay stays. */
   endField() {
     const def = this.terrain && this.data.terrains.get(this.terrain.id);
     this.msg(`${def?.name ?? "The field"} faded.`);
     this.terrain = this.fieldLayers.pop() ?? null;
     this.fieldMoveCache.clear();
+    this.fieldChanged();
     const back = this.terrain && this.data.terrains.get(this.terrain.id);
     if (back) { this.msg(`The ${back.name} returned.`); this.endBlockedWeather(); }
   }
@@ -1573,7 +1644,9 @@ export class Battle {
   moveFor(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
     if (!this.canUseMove(c, a.moveIndex).ok && this.validMoves(c).length === 0) return this.fallbackMove;
     const slot = c.ref.moves[a.moveIndex];
-    return slot ? this.fieldMove(this.data.getMove(slot.id)) : this.fallbackMove;
+    if (!slot) return this.fallbackMove;
+    const m = this.data.getMove(slot.id);
+    return m.naturePower ? this.naturePowerMove(m) : this.fieldMove(m);
   }
 
   /**
@@ -1712,7 +1785,7 @@ export class Battle {
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
-    if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = move.id;
+    if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
 
     // Z-crystal: single-use power-up, consumes the crystal
     let zPower: number | null = null;
@@ -1752,11 +1825,17 @@ export class Battle {
     }
     this.abilityIgnorer = move.ignoresAbility ? user : null;
     this.usingMove = { user, move, type };
+    const called = slot && slot.id !== move.id ? this.data.getMove(slot.id) : null;
+    if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
     for (const p of this.fieldParts()) {
       const fm = (p.mods.failMoves ?? []).find((f) => this.fieldFilterOk(f, user, undefined, move, type));
       if (fm) { this.msg((fm.message ?? "But it failed!").replaceAll("{name}", user.name).replaceAll("{field}", p.field.name)); return; }
+    }
+    for (const p of this.fieldParts()) {
+      const om = p.mods.moveOverrides?.[move.id]?.message;
+      if (om) this.msg(om.replaceAll("{name}", user.name).replaceAll("{field}", p.field.name));
     }
     this.fieldTrigger = { user, move, type, transition };
     // from Gen 5 the user faints the moment the move is used; the hits still use its stats
@@ -1794,6 +1873,7 @@ export class Battle {
     const onceDone = new Set<string>();
 
     let anyLanded = false;
+    let fieldMsgShown = false;
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
@@ -1867,6 +1947,7 @@ export class Battle {
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
+        if (!fieldMsgShown) { fieldMsgShown = true; this.fieldPowerMessages(user, target, move, type); }
         if (!subbed && this.resistBerryApplies(target, type, eff)) {
           this.msg(`The ${this.data.getItem(target.item!).name} weakened the damage to ${target.name}!`);
           this.consumeItem(target);
@@ -2344,6 +2425,14 @@ export class Battle {
           for (const c of this.allActive()) c.boosts = zeroBoosts();
           this.msg("All stat changes were eliminated!");
           break;
+        case "fieldType": {
+          if (once.has(key)) break; once.add(key);
+          const nt = this.naturalType() ?? e.fallback;
+          if (!nt || user.terastallized || (user.types.length === 1 && user.types[0] === nt)) { this.msg("But it failed!"); break; }
+          user.typeOverride = [nt];
+          this.msg(`${user.name} became the ${nt} type!`);
+          break;
+        }
         case "nothing":
           if (!once.has(key)) { once.add(key); this.msg("But nothing happened!"); }
           break;

@@ -133,6 +133,9 @@ MoveDef readMove(const json& e) {
   m.ignoresTargetBoosts = truthy(get(e, "ignoresTargetBoosts"));
   m.ignoresAbility = truthy(get(e, "ignoresAbility"));
   m.teraBlast = truthy(get(e, "teraBlast"));
+  m.clearsOverlay = truthy(get(e, "clearsOverlay"));
+  m.naturePower = str(get(e, "naturePower"));
+  m.secretPower = truthy(get(e, "secretPower"));
   m.extraType = str(get(e, "extraType"));
   m.raw = e;
   return m;

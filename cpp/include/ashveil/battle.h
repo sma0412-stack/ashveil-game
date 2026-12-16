@@ -216,6 +216,8 @@ class Battle {
   std::vector<Terrain> fieldLayers;
   /** Moves from field combos used so far this battle. */
   std::set<Id> comboMoves;
+  /** Progress of multi-use field transitions, cleared when the field changes. */
+  std::map<Id, double> fieldCounters;
   OrderedMap<int> pseudo;
   int turn = 0;
   std::vector<std::string> log;
@@ -334,7 +336,14 @@ class Battle {
   void endField();
   int fieldRoll(int roll) const;
   std::string fieldStatusShield(const BattleCreature& t, const std::string& s) const;
-  struct FieldTrigger { BattleCreature* user; Id moveId; std::string type; bool used = false; const json* transition = nullptr; bool transitionFromOverlay = false; const json* transitionField = nullptr; };
+  struct FieldTrigger { BattleCreature* user; Id moveId; std::string type; bool used = false; const json* transition = nullptr; bool transitionFromOverlay = false; const json* transitionField = nullptr; MoveDef move; };
+  void fieldChanged();
+  /** The field's natural type, overlay first; empty with none. */
+  std::string naturalType() const;
+  /** The first field-set value of key ("naturePower", "secretPower"), overlay first. */
+  const json* topFieldValue(const char* key) const;
+  const MoveDef& naturePowerMove(const MoveDef& move) const;
+  void fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type);
   std::optional<FieldTrigger> fieldTrigger;
   void afterMoveField(const FieldTrigger& ft);
   struct FieldMods {

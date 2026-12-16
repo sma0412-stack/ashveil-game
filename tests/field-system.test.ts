@@ -244,3 +244,89 @@ describe("field transitions and combos", () => {
     expect(errs).toContain("fieldCombos[1]: unknown move nope");
   });
 });
+
+describe("field-dependent moves and counters", () => {
+  const hit = { kind: "move" as const, slot: 0, moveIndex: 0, target: { side: 1 as const, slot: 0 } };
+  it("a natural-type move takes the field's type, the overlay's first, and keeps its own with no field", async () => {
+    const { b, me, data } = await pair("3", "2", "mire-test");
+    const mv = data.getMove("20");
+    expect(b.resolveMoveType(me, mv)).toMatchObject({ type: "Water", powerMult: 2 });
+    b.setTerrain("prism-test");
+    expect(b.resolveMoveType(me, mv).type).toBe("Air");
+    const plain = await pair("3", "2");
+    expect(plain.b.resolveMoveType(plain.me, mv)).toMatchObject({ type: "Normal", powerMult: 1 });
+  });
+  it("a field-type move turns the user into the field's natural type", async () => {
+    const { b, me } = await pair("3", "2", "mire-test", ["21"]);
+    b.useMove(me, hit);
+    expect(me.types).toEqual(["Water"]);
+    expect(b.log).toContain(`${me.name} became the Water type!`);
+  });
+  it("a Nature Power style move becomes the field's move, or its own fallback", async () => {
+    const { b, me, foe } = await pair("3", "1", "mire-test", ["22"]);
+    b.useMove(me, hit);
+    expect(b.log).toContain("Wild Call turned into Tide Jet!");
+    expect(b.log).toContain(`${me.name} used Tide Jet!`);
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+    expect(me.ref.moves[0].pp).toBe(me.ref.moves[0].maxPp - 1);
+    const plain = await pair("3", "1", undefined, ["22"]);
+    plain.b.useMove(plain.me, hit);
+    expect(plain.b.log).toContain("Wild Call turned into Quick Jab!");
+  });
+  it("a Secret Power style move uses the field's added effect", async () => {
+    const { b, me, data } = await pair("3", "2", "mire-test", ["23"]);
+    expect(b.moveFor(me, hit).onHitEffects).toEqual([{ type: "stat", target: "target", stats: { spe: -1 }, chance: 30 }]);
+    const plain = await pair("3", "2", undefined, ["23"]);
+    expect(plain.b.moveFor(plain.me, hit).onHitEffects).toEqual(data.getMove("23").onHitEffects);
+  });
+  it("an overlay-clearing move removes the overlay and leaves the field", async () => {
+    const { b, me } = await pair("5", "3", "mire-test", ["24"]);
+    b.setTerrain("prism-test");
+    b.useMove(me, hit);
+    expect(b.overlay).toBeNull();
+    expect(b.terrain?.id).toBe("mire-test");
+    expect(b.log).toContain("The Test Prism was cleared away!");
+  });
+  it("a counted transition needs enough uses, and only the use that completes it gets the boost", async () => {
+    const { b, me, data } = await pair("5", "3", "mire-test", ["17"]);
+    const mv = data.getMove("17");
+    expect(b.fieldTransition(me, mv, "Air")).toBeNull();
+    b.useMove(me, hit);
+    expect(b.terrain?.id).toBe("mire-test");
+    expect(b.fieldCounters.get("drain")).toBe(1);
+    expect(b.fieldTransition(me, mv, "Air")?.to).toBe("still-test");
+    b.useMove(me, hit);
+    expect(b.terrain?.id).toBe("still-test");
+    expect(b.log).toContain("The wind dried the mire out!");
+    expect(b.fieldCounters.size).toBe(0);
+  });
+  it("a move worth the whole count changes the field at once", async () => {
+    const { b, me } = await pair("2", "3", "mire-test", ["2"]);
+    b.useMove(me, hit);
+    expect(b.terrain?.id).toBe("still-test");
+  });
+  it("prints a field power message once when the move hits", async () => {
+    const { b, me } = await pair("2", "3", "prism-test", ["2"]);
+    b.setTerrain("mire-test", undefined, undefined, true);
+    const n = b.log.length;
+    b.fieldPowerMessages(me, active(b, 1), b.data.getMove("2"), "Water");
+    expect(b.log.slice(n)).toEqual(["The mire strengthened the attack!"]);
+  });
+  it("a combo move used again while its field is up refreshes the turns; a field change forgets half a combo", async () => {
+    const data = await fixtureData();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["1"], ability: "thorn-counter" })], [mon(data, "2", 50, { moves: ["2"], ability: "thorn-counter" })]);
+    const fire = active(b, 0), water = active(b, 1);
+    b.useMove(water, { kind: "move", slot: 0, moveIndex: 0, target: { side: 0, slot: 0 } });
+    b.useMove(fire, hit);
+    expect(b.terrain).toMatchObject({ id: "prism-test", turns: 4 });
+    b.terrain!.turns = 1;
+    b.useMove(fire, hit);
+    expect(b.terrain).toMatchObject({ id: "prism-test", turns: 4 });
+    expect(b.log).toContain("The prism shone brighter!");
+    const c = battle(data, [mon(data, "1", 50, { moves: ["1"], ability: "thorn-counter" })], [mon(data, "2", 50, { moves: ["2"], ability: "thorn-counter" })]);
+    c.useMove(active(c, 1), { kind: "move", slot: 0, moveIndex: 0, target: { side: 0, slot: 0 } });
+    c.setTerrain("ember-confluence");
+    c.useMove(active(c, 0), hit);
+    expect(c.terrain?.id).toBe("ember-confluence");
+  });
+});

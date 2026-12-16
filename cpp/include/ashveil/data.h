@@ -97,6 +97,9 @@ struct MoveDef {
   bool ignoresTargetBoosts = false;  // Sacred Sword
   bool ignoresAbility = false;       // Sunsteel Strike
   bool teraBlast = false;            // takes the Tera type once Terastallized
+  bool clearsOverlay = false;        // removes an overlay field after use
+  std::string naturePower;           // becomes the field's naturePower move; this id with none
+  bool secretPower = false;          // added effects come from the field's secretPower
   std::string extraType;             // Flying Press
   json raw;                          // the move's JSON as loaded (fields patch it to build their versions)
   bool hasFlag(const std::string& f) const { return contains(flags, f); }

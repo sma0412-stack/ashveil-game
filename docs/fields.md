@@ -61,8 +61,10 @@ base power gets boosted by 1.3x"). The
 field changes after the move if it was used: on use for status moves, and only if it landed on
 someone for damaging moves. That timing is my reading of the wiki, not confirmed.
 
-**Combos** (`fieldCombos` at the top level of `fields.json`): two moves used in the same turn, in
-either order, create `field` for `turns` turns. A field with `blocksCombos` stops them, and a
+**Combos** (`fieldCombos` at the top level of `fields.json`): two moves used one after the other, any
+number of turns apart while the field doesn't change, create `field` for `turns` turns (a held item's
+`extendsTurns` for that field wins, which is how the Amplifield Rock's 7 turns are written). Using
+either move while that field is up resets its turns and prints `refreshMessage`. A field with `blocksCombos` stops them, and a
 transition on the second move takes precedence over a combo.
 
 ## Rules on creatures
@@ -95,10 +97,25 @@ ability id, multiply the amount; 0 skips it).
 | `blocksOverlays` | These overlays can't be laid on top. |
 | `pseudo` | Battle-wide effects (gravity, rooms) that count as active for as long as the field is. |
 
-## Data only so far
+## Moves that read the field
 
-`naturalType`, `naturePower` and `secretPower` are read and validated but no move uses them yet
-(Camouflage, Mimicry, Nature Power, Secret Power).
+The field's natural type is the overlay's, then the phase's, then the field's own `naturalType`.
+
+| Move field | Effect |
+| --- | --- |
+| `typeByField.natural` | The move takes the natural type (Terrain Pulse); with no field it keeps its own type. `groundedOnly` and `powerMultiplier` work as for the weather and terrain maps. |
+| `fieldType` effect | The user becomes the natural type (Camouflage), or `fallback` with no field. Fails if it already is that single type or is Terastallized. |
+| `naturePower` | The move turns into the field's `naturePower` move, or this move id with no field. PP comes off the original slot, and a choice item locks the original slot. |
+| `secretPower` | The move's added effects become the field's `secretPower` effect, when the field has one. |
+| `clearsOverlay` | After use, any overlay is removed and the field under it stays (Defog, Ice Spinner, Steel Roller on the wiki). |
+
+**Counted transitions.** A transition with `counter`, `add` (default 1) and `needs` changes the field
+only once the uses add up ("Surf 3 times or Muddy Water twice" is two rules on one counter, adding 1
+and 2, needing 3). Only the use that completes the count gets the 1.3x boost. Counters, and half-made
+combos, start again whenever the field (not an overlay) changes, as the wiki's combo rule says.
+
+**Messages.** A `powerMods` entry with a `message` prints it once per move, the first time the move
+damages someone. A `moveOverrides` entry's `message` prints after "X used Y!".
 
 ## Validation
 

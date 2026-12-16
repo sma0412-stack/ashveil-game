@@ -389,7 +389,11 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (move.teraBlast && user.terastallized) type = *user.terastallized;
   double powerMult = 1;
   bool ignoreTypeChart = false;
-  if (const json* tf = move.typeByField.is_object() ? &move.typeByField : nullptr) {
+  const json* tfn = move.typeByField.is_object() ? &move.typeByField : nullptr;
+  if (tfn && truthy(get(tfn, "natural"))) {
+    std::string nt = naturalType();
+    if (!nt.empty() && (!truthy(get(tfn, "groundedOnly")) || isGrounded(user))) { type = nt; powerMult *= num(get(tfn, "powerMultiplier"), 1); }
+  } else if (const json* tf = tfn) {
     std::string ft;
     if (activeWeather()) if (const json* w = get(get(tf, "weather"), activeWeather()->id)) ft = w->get<std::string>();
     if (ft.empty() && (!truthy(get(tf, "groundedOnly")) || isGrounded(user))) {
@@ -1021,6 +1025,7 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   }
   if (terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
   terrain = newTerrainState(id, t);
+  fieldChanged();
   if (overlay && (jsonHas(get(def, "blocksOverlays"), overlay->id) || truthy(get(def, "overlayable")))) overlay.reset();
   msg(name + " spread across the battlefield.");
   if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
@@ -1128,20 +1133,63 @@ double Battle::typeCell(const std::string& atk, const std::string& def) const {
   return e;
 }
 
+std::string Battle::naturalType() const {
+  const auto& parts = fieldParts();
+  for (int i = static_cast<int>(parts.size()) - 1; i >= 0; i--) {
+    const auto& p = parts[i];
+    std::string t = str(get(p.mods, "naturalType"));
+    if (t.empty() && p.isOverlay) t = str(get(p.field, "naturalType"));
+    if (!t.empty()) return t;
+  }
+  return parts.empty() ? std::string() : str(get(parts[0].field, "naturalType"));
+}
+
+const json* Battle::topFieldValue(const char* key) const {
+  const auto& parts = fieldParts();
+  for (int i = static_cast<int>(parts.size()) - 1; i >= 0; i--) {
+    const auto& p = parts[i];
+    if (const json* v = get(p.mods, key)) return v;
+    if (p.isOverlay) if (const json* v = get(p.field, key)) return v;
+  }
+  return nullptr;
+}
+
+const MoveDef& Battle::naturePowerMove(const MoveDef& move) const {
+  const json* v = topFieldValue("naturePower");
+  Id id = v ? v->get<std::string>() : move.naturePower;
+  return fieldMove(data.getMove(data.moves.find(id) ? id : move.naturePower));
+}
+
 const MoveDef& Battle::fieldMove(const MoveDef& move) const {
   const auto& parts = fieldParts();
-  if (!partsCache_.anyMove) return move;
   bool any = false;
-  for (const auto& p : parts) if (get(get(p.mods, "moveOverrides"), move.id)) any = true;
-  if (!any) return move;
-  std::string key = partsKey() + "|" + move.id;
+  if (partsCache_.anyMove) for (const auto& p : parts) if (get(get(p.mods, "moveOverrides"), move.id)) any = true;
+  const json* secret = move.secretPower ? topFieldValue("secretPower") : nullptr;
+  if (!any && !secret) return move;
+  std::string key = partsKey() + "|" + move.id + (secret ? "|secret" : "");
   auto it = fieldMoveCache_.find(key);
   if (it != fieldMoveCache_.end()) return it->second;
   json raw = move.raw;
   for (const auto& p : parts)
     if (const json* o = get(get(p.mods, "moveOverrides"), move.id))
       for (auto& [k, v] : o->items()) if (k != "message") raw[k] = v;
+  if (secret) raw["onHitEffects"] = json::array({*secret});
   return fieldMoveCache_.emplace(key, readMove(raw)).first->second;
+}
+
+void Battle::fieldChanged() {
+  comboMoves.clear();
+  fieldCounters.clear();
+}
+
+void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type) {
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* pms = get(p.mods, "powerMods"))
+      for (auto& pm : *pms)
+        if (get(pm, "message") && fieldFilterOk(pm, &user, &target, move, type)) {
+          msg(replaceAll(replaceAll(str(get(pm, "message")), "{name}", user.name()), "{field}", str(get(p.field, "name"))));
+          break;
+        }
 }
 
 const json* Battle::fieldHooks(const Id& id) const {
@@ -1182,7 +1230,14 @@ const json* Battle::fieldHeld(const Id& id) const {
 Battle::Transition Battle::fieldTransition(const BattleCreature& user, const MoveDef& move, const std::string& type) const {
   for (const auto& p : fieldParts())
     if (const json* ts = get(p.mods, "transitions"))
-      for (auto& t : *ts) if (fieldFilterOk(t, &user, nullptr, move, type)) return {&t, &p};
+      for (auto& t : *ts) {
+        if (!fieldFilterOk(t, &user, nullptr, move, type)) continue;
+        if (const json* c = get(t, "counter")) {
+          auto it = fieldCounters.find(c->get<std::string>());
+          if ((it == fieldCounters.end() ? 0 : it->second) + num(get(t, "add"), 1) < num(get(t, "needs"), 1)) continue;
+        }
+        return {&t, &p};
+      }
   return {};
 }
 
@@ -1215,6 +1270,7 @@ void Battle::endField() {
   const json* def = terrain ? data.terrains.find(terrain->id) : nullptr;
   msg((def && get(def, "name") ? str(get(def, "name")) : std::string("The field")) + " faded.");
   if (!fieldLayers.empty()) { terrain = fieldLayers.back(); fieldLayers.pop_back(); } else terrain.reset();
+  fieldChanged();
   const json* back = terrain ? data.terrains.find(terrain->id) : nullptr;
   if (back) { msg("The " + str(get(back, "name")) + " returned."); endBlockedWeather(); }
 }
@@ -1239,6 +1295,24 @@ std::string Battle::fieldStatusShield(const BattleCreature& t, const std::string
 }
 
 void Battle::afterMoveField(const FieldTrigger& ft) {
+  if (ft.move.clearsOverlay && overlay) {
+    const json* od = data.terrains.find(overlay->id);
+    msg("The " + (od ? str(get(od, "name")) : std::string("overlay")) + " was cleared away!");
+    overlay.reset();
+  }
+  if (!ft.transition) {
+    std::set<Id> seen;
+    for (const auto& p : std::vector<FieldPart>(fieldParts()))
+      if (const json* ts = get(p.mods, "transitions"))
+        for (auto& t : *ts) {
+          const json* c = get(t, "counter");
+          if (!c) continue;
+          Id cid = c->get<std::string>();
+          if (seen.count(cid) || !fieldFilterOk(t, ft.user, nullptr, ft.move, ft.type)) continue;
+          seen.insert(cid);
+          fieldCounters[cid] += num(get(t, "add"), 1);
+        }
+  }
   if (ft.transition) {
     const json& tr = *ft.transition;
     if (truthy(get(tr, "message"))) msg(replaceAll(str(get(tr, "message")), "{name}", ft.user->name()));
@@ -1254,12 +1328,21 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
   for (auto& c : data.fieldCombos) if (jsonHas(get(c, "moves"), ft.moveId)) { combo = &c; break; }
   if (!combo) return;
   for (const auto& p : fieldParts()) if (truthy(get(p.mods, "blocksCombos"))) return;
+  const Id cfield = str(get(combo, "field"));
+  int cturns;
+  if (const json* ext = get(get(heldOf(*ft.user), "extendsTurns"), cfield)) cturns = static_cast<int>(ext->get<double>());
+  else cturns = get(combo, "turns") ? static_cast<int>(num(get(combo, "turns"), 4)) : 4;
+  if (terrain && terrain->id == cfield && terrain->turns > 0) {
+    terrain->turns = cturns;
+    if (truthy(get(combo, "refreshMessage"))) msg(str(get(combo, "refreshMessage")));
+    return;
+  }
   const json& mv = (*combo)["moves"];
   Id other = mv[0].get<std::string>() == ft.moveId ? mv[1].get<std::string>() : mv[0].get<std::string>();
   if (!comboMoves.count(other)) { comboMoves.insert(ft.moveId); return; }
   comboMoves.erase(other);
   if (truthy(get(combo, "message"))) msg(str(get(combo, "message")));
-  setTerrain(str(get(combo, "field")), get(combo, "turns") ? optInt(get(combo, "turns")) : std::optional<int>(4), ft.user);
+  setTerrain(cfield, cturns, ft.user);
 }
 
 void Battle::applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order) {
@@ -1404,7 +1487,8 @@ const MoveDef& Battle::fallbackMove() const {
 const MoveDef& Battle::moveFor(const BattleCreature& c, const Action& a) const {
   if (!canUseMove(c, a.moveIndex).ok && validMoves(c).empty()) return fallbackMove();
   if (a.moveIndex < 0 || a.moveIndex >= static_cast<int>(c.ref->moves.size())) return fallbackMove();
-  return fieldMove(data.getMove(c.ref->moves[a.moveIndex].id));
+  const MoveDef& m = data.getMove(c.ref->moves[a.moveIndex].id);
+  return m.naturePower.empty() ? fieldMove(m) : naturePowerMove(m);
 }
 
 void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1) {
@@ -1647,7 +1731,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   user.consecutiveUses = user.lastMoveId && *user.lastMoveId == move.id ? user.consecutiveUses + 1 : 0;
   user.lastMoveId = move.id;
-  if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = move.id;
+  if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = hasSlot ? user.ref->moves[a.moveIndex].id : move.id;
 
   // Z-crystal: single-use power-up, consumes the crystal
   std::optional<double> zPower;
@@ -1689,6 +1773,10 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     return;
   }
   abilityIgnorer = move.ignoresAbility ? &user : nullptr;
+  if (hasSlot && user.ref->moves[a.moveIndex].id != move.id) {
+    const MoveDef& called = data.getMove(user.ref->moves[a.moveIndex].id);
+    if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
+  }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* fms = get(p.mods, "failMoves"))
@@ -1698,7 +1786,10 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
           msg(replaceAll(replaceAll(m, "{name}", user.name()), "{field}", str(get(p.field, "name"))));
           return;
         }
-  fieldTrigger = FieldTrigger{&user, move.id, rt.type, false, transition.rule, transition.from && transition.from->isOverlay, transition.from ? transition.from->field : nullptr};
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* om = get(get(get(p.mods, "moveOverrides"), move.id), "message"))
+      msg(replaceAll(replaceAll(om->get<std::string>(), "{name}", user.name()), "{field}", str(get(p.field, "name"))));
+  fieldTrigger = FieldTrigger{&user, move.id, rt.type, false, transition.rule, transition.from && transition.from->isOverlay, transition.from ? transition.from->field : nullptr, move};
   // from Gen 5 the user faints the moment the move is used; the hits still use its stats
   const bool selfKO = move.userFaints == "always";
   if (selfKO) faintSelf(user);
@@ -1740,6 +1831,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   std::vector<int> onceDone;
 
   bool anyLanded = false;
+  bool fieldMsgShown = false;
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
@@ -1817,6 +1909,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
       int roll = fieldRoll(randInt(rng, 0, 15));
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
+      if (!fieldMsgShown) { fieldMsgShown = true; fieldPowerMessages(user, target, move, type); }
       if (!subbed && resistBerryApplies(target, type, r.eff)) {
         msg("The " + itemName(target.item) + " weakened the damage to " + target.name() + "!");
         consumeItem(target);
@@ -2158,6 +2251,14 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       for (auto* c : allActive()) c->boosts.fill(0);
       msg("All stat changes were eliminated!");
+    } else if (type == "fieldType") {
+      if (done()) continue;
+      mark();
+      std::string nt = naturalType();
+      if (nt.empty()) nt = str(get(e, "fallback"));
+      if (nt.empty() || user.terastallized || (user.types().size() == 1 && user.types()[0] == nt)) { msg("But it failed!"); continue; }
+      user.typeOverride = std::vector<std::string>{nt};
+      msg(user.name() + " became the " + nt + " type!");
     } else if (type == "nothing") {
       if (!done()) { mark(); msg("But nothing happened!"); }
     } else if (type == "selfSwitch") {

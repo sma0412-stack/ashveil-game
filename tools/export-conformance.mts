@@ -125,9 +125,9 @@ let berryPool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
-  const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch"]);
+  const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch", "fieldType"]);
   featurePool = [...data.moves.values()].filter((m) => m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
-    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne
+    || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne || m.clearsOverlay || m.naturePower || m.secretPower
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)))).map((m) => m.id);
   protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
   breakPool = [...data.moves.values()].filter((m) => m.breaksProtect).map((m) => m.id);

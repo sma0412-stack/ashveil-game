@@ -68,7 +68,8 @@
           "types": [
             "Water"
           ],
-          "multiplier": 1.5
+          "multiplier": 1.5,
+          "message": "The mire strengthened the attack!"
         },
         {
           "types": [
@@ -207,8 +208,37 @@
           ],
           "to": "ember-confluence",
           "message": "The heat boiled the mire away!"
+        },
+        {
+          "moveIds": [
+            "17"
+          ],
+          "to": "still-test",
+          "counter": "drain",
+          "add": 1,
+          "needs": 2,
+          "message": "The wind dried the mire out!"
+        },
+        {
+          "moveIds": [
+            "2"
+          ],
+          "to": "still-test",
+          "counter": "drain",
+          "add": 2,
+          "needs": 2,
+          "message": "The flood stilled the mire!"
         }
-      ]
+      ],
+      "naturePower": "2",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      }
     },
     {
       "id": "prism-test",
@@ -216,7 +246,7 @@
       "description": "Invented overlayable field, for tests.",
       "defaultTurns": 5,
       "overlayable": true,
-      "naturalType": "Normal",
+      "naturalType": "Air",
       "powerMods": [
         {
           "types": [
@@ -245,7 +275,8 @@
             "to": null,
             "message": "The wind scattered the prism!"
           }
-        ]
+        ],
+        "naturalType": "Air"
       },
       "secondaryChanceMultiplier": 2,
       "damageRoll": "max",
@@ -358,7 +389,8 @@
       ],
       "field": "prism-test",
       "turns": 4,
-      "message": "Fire and water made a prism of light!"
+      "message": "Fire and water made a prism of light!",
+      "refreshMessage": "The prism shone brighter!"
     }
   ]
 }
