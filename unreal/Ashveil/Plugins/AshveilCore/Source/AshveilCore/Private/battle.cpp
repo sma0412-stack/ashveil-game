@@ -1103,6 +1103,7 @@ bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
   if (const json* x = get(f, "weather")) if (!activeWeather() || !jsonHas(x, activeWeather()->id)) return false;
   if (const json* x = get(f, "abilities")) if (!jsonHas(x, c.ability)) return false;
   if (const json* x = get(f, "statuses")) if (!(c.status() && jsonHas(x, *c.status()))) return false;
+  if (truthy(get(f, "noStatus")) && c.status()) return false;
   if (const json* x = get(f, "hpAtMost")) if (x->is_number() && c.hp() > c.maxHp() * x->get<double>()) return false;
   if (const json* x = get(f, "volatiles")) { bool any = false; for (auto& v : *x) if (c.volatiles.has(v.get<std::string>())) any = true; if (!any) return false; }
   if (const json* x = get(f, "exemptVolatiles")) for (auto& v : *x) if (c.volatiles.has(v.get<std::string>())) return false;

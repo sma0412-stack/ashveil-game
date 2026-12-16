@@ -825,6 +825,8 @@ export interface CreatureFilter {
   exemptAbilities?: Id[];
   abilities?: Id[];
   statuses?: MajorStatus[];
+  /** Has no major status. */
+  noStatus?: boolean;
   /** HP at most this fraction of max HP. */
   hpAtMost?: number;
   /** Has one of these volatiles. */

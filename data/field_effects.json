@@ -6115,6 +6115,1230 @@
         "Scale Shot keeping Defense, Stealth Rock dealing Fire damage, Amulet Coin blocking status, Mimicry, Shelter,",
         "the Elemental Seed. Shed Skin here cures every turn with its usual message."
       ]
+    },
+    {
+      "id": "factory-field",
+      "name": "Factory Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Machines whir in the background.",
+      "naturalType": "Steel",
+      "naturePower": "gear-grind",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "multiplier": 1.2,
+          "message": "The attack took energy from the field!"
+        },
+        {
+          "moveIds": [
+            "double-iron-bash",
+            "flash-cannon",
+            "gear-grind",
+            "gyro-ball",
+            "magnet-bomb"
+          ],
+          "multiplier": 2,
+          "message": "ATTACK SEQUENCE INITIATE."
+        },
+        {
+          "moveIds": [
+            "spin-out",
+            "steamroller",
+            "techno-blast"
+          ],
+          "multiplier": 1.5,
+          "message": "ATTACK SEQUENCE UPDATE."
+        }
+      ],
+      "abilityOverrides": {
+        "galvanize": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Electric",
+            "powerMultiplier": 1.5
+          }
+        },
+        "steelworker": {
+          "basePower": [
+            {
+              "types": [
+                "Steel"
+              ],
+              "multiplier": 2
+            }
+          ]
+        },
+        "technician": {
+          "basePower": [
+            {
+              "maxPower": 80,
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "motor-drive": {
+          "onTryHit": {
+            "absorbType": "Electric",
+            "stats": {
+              "spe": 2
+            }
+          }
+        },
+        "light-metal": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "heavy-metal": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spe": -1
+            }
+          }
+        }
+      },
+      "moveOverrides": {
+        "autotomize": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 3
+              }
+            }
+          ]
+        },
+        "gear-up": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              }
+            }
+          ]
+        },
+        "iron-defense": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "metal-sound": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spd": -3
+              }
+            }
+          ]
+        },
+        "shift-gear": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spe": 2
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "aura-wheel",
+            "discharge",
+            "ion-deluge",
+            "overdrive",
+            "gigavolt-havoc"
+          ],
+          "keepTurns": true,
+          "to": "short-circuit-field",
+          "message": "The field shorted out!"
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "explosion",
+            "fissure",
+            "magnitude",
+            "self-destruct",
+            "tectonic-rage"
+          ],
+          "keepTurns": true,
+          "to": "short-circuit-field",
+          "message": "The field was broken!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "keepTurns": true,
+          "to": "short-circuit-field",
+          "message": "All the light was consumed!"
+        }
+      ],
+      "notes": [
+        "Not done: Defragment, Download's +2, Gulp Missile, Magnet Rise lasting 8 turns, Steel Beam's recoil,",
+        "Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. Light Metal and Heavy Metal show the stat messages,",
+        "not the wiki's."
+      ]
+    },
+    {
+      "id": "short-circuit-field",
+      "name": "Short-Circuit Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Bzzt!",
+      "naturalType": "Electric",
+      "naturePower": "discharge",
+      "secretPower": {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "multiplier": 1,
+          "cycle": "short-circuit",
+          "cycleMultipliers": [
+            0.8,
+            1.5,
+            0.5,
+            1.2,
+            2
+          ],
+          "cycleMessages": [
+            "Bzzt.",
+            "Bzzapp!",
+            "Bzt...",
+            "Bzap!",
+            "BZZZAPP!"
+          ]
+        },
+        {
+          "moveIds": [
+            "steel-beam"
+          ],
+          "multiplier": 1.667,
+          "message": "The attack picked up electricity!"
+        },
+        {
+          "moveIds": [
+            "flash-cannon",
+            "dazzling-gleam",
+            "lumina-crash"
+          ],
+          "multiplier": 1.5,
+          "message": "Blinding!"
+        },
+        {
+          "moveIds": [
+            "gear-grind",
+            "gyro-ball",
+            "magnet-bomb",
+            "muddy-water",
+            "surf",
+            "hydro-vortex"
+          ],
+          "multiplier": 1.5,
+          "message": "The attack picked up electricity!"
+        },
+        {
+          "moveIds": [
+            "phantom-force",
+            "dark-pulse",
+            "night-daze",
+            "night-slash",
+            "shadow-ball",
+            "shadow-bone",
+            "shadow-claw",
+            "shadow-force",
+            "shadow-punch",
+            "shadow-sneak"
+          ],
+          "multiplier": 1.3,
+          "message": "The darkness strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "multiplier": 0.5,
+          "message": "{name} couldn't consume much light..."
+        }
+      ],
+      "cycleSteps": [
+        {
+          "types": [
+            "Electric"
+          ],
+          "category": "physical",
+          "cycle": "short-circuit"
+        },
+        {
+          "types": [
+            "Electric"
+          ],
+          "category": "special",
+          "cycle": "short-circuit"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "steel-beam",
+            "flash-cannon",
+            "gear-grind",
+            "gyro-ball",
+            "magnet-bomb",
+            "muddy-water",
+            "surf"
+          ],
+          "type": "Electric"
+        },
+        {
+          "types": [
+            "Steel"
+          ],
+          "user": {
+            "abilities": [
+              "steelworker"
+            ]
+          },
+          "type": "Electric"
+        }
+      ],
+      "abilityOverrides": {
+        "galvanize": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Electric",
+            "powerMultiplier": 2
+          }
+        },
+        "static": {
+          "onContact": {
+            "statuses": [
+              "par"
+            ],
+            "chance": 60
+          }
+        },
+        "volt-absorb": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "plus": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spa": 1.5
+              }
+            }
+          ]
+        },
+        "minus": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spa": 1.5
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "phantom-force": {
+          "charge": null
+        },
+        "shadow-force": {
+          "charge": null
+        },
+        "metal-sound": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spd": -3
+              }
+            }
+          ]
+        },
+        "zap-cannon": {
+          "accuracy": 80
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "aura-wheel",
+            "charge-beam",
+            "discharge",
+            "ion-deluge",
+            "overdrive",
+            "parabolic-charge",
+            "wild-charge",
+            "gigavolt-havoc"
+          ],
+          "keepTurns": true,
+          "to": "factory-field",
+          "message": "SYSTEM ONLINE."
+        },
+        {
+          "moveIds": [
+            "tidy-up"
+          ],
+          "keepTurns": true,
+          "counter": "tidy",
+          "needs": 2,
+          "countMessage": "Some junk was cleaned up!",
+          "to": "factory-field",
+          "message": "SYSTEM ONLINE."
+        }
+      ],
+      "notes": [
+        "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which",
+        "roll a battle starts on (the first here) or that the rolls go in number order, both assumptions.",
+        "Not done: Lightning Rod, Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at",
+        "the 5th, Defragment, Download, Surge Surfer, Gulp Missile, Steel Beam knocking out its user, Flash's -2,",
+        "Magnet Rise lasting 8 turns, Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. The wiki gives several",
+        "messages for the 1.5x moves; which goes with which move is a guess."
+      ]
+    },
+    {
+      "id": "city-field",
+      "name": "City Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The streets are busy...",
+      "naturalType": "Normal",
+      "naturePower": "smog",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Normal"
+          ],
+          "category": "physical",
+          "multiplier": 1.5,
+          "message": "The hustle and bustle of the city!"
+        },
+        {
+          "types": [
+            "Bug"
+          ],
+          "multiplier": 1.3,
+          "message": "In the cracks and the walls!"
+        },
+        {
+          "types": [
+            "Poison"
+          ],
+          "multiplier": 1.3,
+          "message": "All kinds of pollution strengthened the attack!"
+        },
+        {
+          "types": [
+            "Steel"
+          ],
+          "multiplier": 1.3,
+          "message": "The right tool for the job!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "multiplier": 0.7,
+          "message": "This is no place for fairytales..."
+        },
+        {
+          "moveIds": [
+            "first-impression"
+          ],
+          "multiplier": 1.5,
+          "message": "An overwhelming first impression!"
+        },
+        {
+          "moveIds": [
+            "beat-up"
+          ],
+          "multiplier": 1.5,
+          "message": "A crowd is gathering!"
+        },
+        {
+          "moveIds": [
+            "pay-day"
+          ],
+          "multiplier": 1.5,
+          "message": "Working 9 to 5 for this!"
+        },
+        {
+          "moveIds": [
+            "smog"
+          ],
+          "multiplier": 1.5,
+          "message": "The city smog is suffocating!"
+        },
+        {
+          "moveIds": [
+            "steamroller"
+          ],
+          "multiplier": 1.5,
+          "message": "Careful on the street!"
+        },
+        {
+          "moveIds": [
+            "techno-blast"
+          ],
+          "multiplier": 1.5,
+          "message": "The power of science is amazing!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "first-impression"
+          ],
+          "type": "Normal"
+        }
+      ],
+      "abilityOverrides": {
+        "big-pecks": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "competitive": {
+          "onStatDropped": {
+            "stats": {
+              "spa": 3
+            }
+          }
+        },
+        "early-bird": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "hustle": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "atk": 1.75
+              }
+            }
+          ],
+          "accuracy": [
+            {
+              "category": "physical",
+              "multiplier": 0.67
+            }
+          ]
+        },
+        "pickup": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "stench": {
+          "flinchChance": 20
+        }
+      },
+      "moveOverrides": {
+        "autotomize": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 3
+              }
+            }
+          ]
+        },
+        "poison-gas": {
+          "accuracy": null,
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "tox"
+            }
+          ]
+        },
+        "smog": {
+          "accuracy": null,
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "tox",
+              "chance": 40
+            }
+          ]
+        },
+        "shift-gear": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "smokescreen": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "work-up": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "covet",
+            "pursuit",
+            "thief"
+          ],
+          "keepTurns": true,
+          "to": "back-alley-field",
+          "message": "The criminal ran into a backalley!"
+        }
+      ],
+      "notes": [
+        "Not done: Download's +2, Frisk lowering Special Defense, Corrosive Gas, Recycle's random boost, the Z-status",
+        "moves, Mimicry, Shelter, the Synthetic Seed. Switch-in boosts show the stat messages, not the wiki's."
+      ]
+    },
+    {
+      "id": "back-alley-field",
+      "name": "Back Alley",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Shifty eyes are all around...",
+      "naturalType": "Steel",
+      "naturePower": "beat-up",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "category": "physical",
+          "multiplier": 1.5,
+          "message": "Street rules!"
+        },
+        {
+          "types": [
+            "Bug"
+          ],
+          "multiplier": 1.3,
+          "message": "In the cracks and the walls!"
+        },
+        {
+          "types": [
+            "Poison"
+          ],
+          "multiplier": 1.3,
+          "message": "All kinds of pollution strengthened the attack!"
+        },
+        {
+          "types": [
+            "Steel"
+          ],
+          "multiplier": 1.3,
+          "message": "The right tool for the job!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "multiplier": 0.5,
+          "message": "This is no place for fairytales..."
+        },
+        {
+          "moveIds": [
+            "first-impression"
+          ],
+          "multiplier": 1.5,
+          "message": "An overwhelming first impression!"
+        },
+        {
+          "moveIds": [
+            "beat-up"
+          ],
+          "multiplier": 1.5,
+          "message": "A crowd is gathering!"
+        },
+        {
+          "moveIds": [
+            "pay-day",
+            "spectral-thief"
+          ],
+          "multiplier": 1.5,
+          "message": "Gotta make ends meet somehow..."
+        },
+        {
+          "moveIds": [
+            "smog"
+          ],
+          "multiplier": 1.5,
+          "message": "The city smog is suffocating!"
+        },
+        {
+          "moveIds": [
+            "steamroller",
+            "shadow-sneak"
+          ],
+          "multiplier": 1.5,
+          "message": "Careful on the street!"
+        },
+        {
+          "moveIds": [
+            "techno-blast"
+          ],
+          "multiplier": 1.5,
+          "message": "The power of science is amazing!"
+        },
+        {
+          "moveIds": [
+            "aerial-ace",
+            "air-cutter",
+            "air-slash",
+            "aqua-cutter",
+            "behemoth-blade",
+            "ceaseless-edge",
+            "cross-poison",
+            "cut",
+            "fury-cutter",
+            "leaf-blade",
+            "night-slash",
+            "psycho-cut",
+            "razor-leaf",
+            "razor-shell",
+            "sacred-sword",
+            "solar-blade",
+            "slash",
+            "stone-axe",
+            "x-scissor"
+          ],
+          "multiplier": 1.5,
+          "message": "A knife glints in the dark!"
+        },
+        {
+          "moveIds": [
+            "branch-poke",
+            "drill-peck",
+            "drill-run",
+            "false-surrender",
+            "fell-stinger",
+            "fury-attack",
+            "glacial-lance",
+            "horn-attack",
+            "horn-leech",
+            "megahorn",
+            "needle-arm",
+            "peck",
+            "pin-missile",
+            "pluck",
+            "poison-jab",
+            "poison-sting",
+            "twineedle",
+            "smart-strike"
+          ],
+          "multiplier": 1.5,
+          "message": "Better watch your back..."
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "first-impression"
+          ],
+          "type": "Dark"
+        }
+      ],
+      "abilityOverrides": {
+        "anticipation": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "forewarn": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "defiant": {
+          "onStatDropped": {
+            "stats": {
+              "atk": 3
+            }
+          }
+        },
+        "hustle": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "atk": 1.75
+              }
+            }
+          ],
+          "accuracy": [
+            {
+              "category": "physical",
+              "multiplier": 0.67
+            }
+          ]
+        },
+        "magician": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spa": 1
+            }
+          }
+        },
+        "merciless": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "pickpocket": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "stench": {
+          "flinchChance": 20
+        }
+      },
+      "moveOverrides": {
+        "fake-tears": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spd": -3
+              }
+            }
+          ]
+        },
+        "nasty-plot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 3
+              }
+            }
+          ]
+        },
+        "parting-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -2,
+                "spa": -2
+              }
+            },
+            {
+              "type": "selfSwitch"
+            }
+          ]
+        },
+        "poison-gas": {
+          "accuracy": null,
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "tox"
+            }
+          ]
+        },
+        "smog": {
+          "accuracy": null,
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "tox",
+              "chance": 40
+            }
+          ]
+        },
+        "smokescreen": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "snarl": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": -2
+              },
+              "chance": 100
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "boomburst",
+            "echoed-voice",
+            "hyper-voice",
+            "uproar"
+          ],
+          "keepTurns": true,
+          "to": "city-field",
+          "message": "Cops! Everyone scatter!"
+        }
+      ],
+      "notes": [
+        "Not done: healing from moves and held items cut by 33%, Download's +2, Frisk stealing, Corrosive Gas, Covet and",
+        "Thief doubling, Pursuit's Speed boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion,",
+        "Mimicry, Shelter, the Synthetic Seed. Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver",
+        "Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
+      ]
+    },
+    {
+      "id": "wasteland-field",
+      "name": "Wasteland",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The waste is watching...",
+      "naturalType": "Poison",
+      "naturePower": "gunk-shot",
+      "secretPower": {
+        "type": "status",
+        "status": "psn",
+        "statusOneOf": [
+          "brn",
+          "frz",
+          "par",
+          "psn"
+        ],
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "moveIds": [
+            "spit-up"
+          ],
+          "multiplier": 2,
+          "message": "BLEAAARGGGGH!"
+        },
+        {
+          "moveIds": [
+            "mud-bomb",
+            "mud-shot",
+            "mud-slap"
+          ],
+          "multiplier": 1.5,
+          "message": "The waste was added to the attack!"
+        },
+        {
+          "moveIds": [
+            "power-whip",
+            "vine-whip"
+          ],
+          "multiplier": 1.5,
+          "message": "The waste did it for the vine!"
+        },
+        {
+          "moveIds": [
+            "gunk-shot",
+            "octazooka",
+            "sludge",
+            "sludge-bomb",
+            "sludge-wave"
+          ],
+          "multiplier": 1.2,
+          "message": "The waste joined the attack!"
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "magnitude"
+          ],
+          "multiplier": 0.25,
+          "message": "Wibble-wibble wobble-wobb..."
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "mud-bomb",
+            "mud-shot",
+            "mud-slap"
+          ],
+          "type": "Poison"
+        }
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "healPercent": 0.125,
+          "message": "{name} was healed by the poison!",
+          "creature": {
+            "abilities": [
+              "poison-heal"
+            ],
+            "noStatus": true
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "effect-spore": {
+          "onContact": {
+            "statuses": [
+              "psn",
+              "par",
+              "slp"
+            ],
+            "chance": 60
+          }
+        },
+        "poison-point": {
+          "onContact": {
+            "statuses": [
+              "psn"
+            ],
+            "chance": 60
+          }
+        },
+        "stench": {
+          "flinchChance": 20
+        },
+        "toxic-boost": {
+          "basePower": [
+            {
+              "category": "physical",
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "gunk-shot": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "chance": 30
+            }
+          ]
+        },
+        "sludge": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "chance": 30
+            }
+          ]
+        },
+        "sludge-bomb": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "chance": 30
+            }
+          ]
+        },
+        "sludge-wave": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "chance": 10
+            }
+          ]
+        },
+        "octazooka": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "chance": 50
+            }
+          ]
+        },
+        "dire-claw": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "psn",
+                "par",
+                "slp"
+              ],
+              "chance": 100
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "tidy-up"
+          ],
+          "to": null,
+          "counter": "tidy",
+          "needs": 3,
+          "countMessage": "Some junk was tidied up!",
+          "message": "All tidied up!"
+        }
+      ],
+      "notes": [
+        "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message,",
+        "Poison and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and",
+        "Poison Heal holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning,",
+        "Liquid Ooze doubled, Barb Barrage and Venoshock doubling, Leech Seed's 1/4, Swallow, Venom Drench, Mimicry,",
+        "Shelter, the Telluric Seed. Poison Heal's heal here only reaches grounded holders without a status (a",
+        "poisoned holder already heals); Toxic Boost works on the ground and in the air here."
+      ]
     }
   ],
   "fieldCombos": [

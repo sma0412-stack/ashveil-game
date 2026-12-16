@@ -516,4 +516,10 @@ describe("weather that lasts", () => {
     b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target });
     expect(b.fieldRolls.get("spark")).toBe(2);
   });
+  it("a creature filter can ask for no major status", async () => {
+    const { b, me } = await pair("1", "3");
+    expect(b.creatureOk(me, { noStatus: true })).toBe(true);
+    me.status = "psn";
+    expect(b.creatureOk(me, { noStatus: true })).toBe(false);
+  });
 });

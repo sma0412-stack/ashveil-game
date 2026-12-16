@@ -1295,6 +1295,7 @@ export class Battle {
     if (f.exemptAbilities && f.exemptAbilities.includes(c.ability)) return false;
     if (f.abilities && !f.abilities.includes(c.ability)) return false;
     if (f.statuses && !(c.status && f.statuses.includes(c.status))) return false;
+    if (f.noStatus && c.status) return false;
     if (f.hpAtMost !== undefined && c.hp > c.maxHp * f.hpAtMost) return false;
     if (f.volatiles && !f.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (f.exemptVolatiles && f.exemptVolatiles.some((v) => c.volatiles.has(v))) return false;

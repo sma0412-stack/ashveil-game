@@ -84,7 +84,7 @@ transition on the second move takes precedence over a combo.
 
 `CreatureFilter` keys: `types`, `notTypes`, `grounded`, `abilities`, `exemptAbilities`, `statuses`,
 `hpAtMost` (fraction of max HP), `volatiles`, `exemptVolatiles`, `items`, `exemptItems`, `boosted`
-(a stat stage above 0), `weather`.
+(a stat stage above 0), `weather`, `noStatus`.
 
 | Rule | Effect |
 | --- | --- |
