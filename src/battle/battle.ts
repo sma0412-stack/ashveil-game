@@ -550,6 +550,7 @@ export class Battle {
     // type-boosting held items raise base power, as in the games
     if (held?.typeBoost && held.typeBoost.type === ctx.moveType) power = Math.max(1, modify(power, held.typeBoost.multiplier));
     if (held?.categoryBoost && held.categoryBoost.category === move.category) power = Math.max(1, modify(power, held.categoryBoost.multiplier));
+    if (held?.flagPower && move.flags.includes(held.flagPower.flag)) power = Math.max(1, modify(power, held.flagPower.multiplier));
     for (const bp of user.hooks.basePower ?? []) {
       if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
@@ -676,7 +677,7 @@ export class Battle {
     this.msg(`[${this.abilityName(c)}] ${c.name} ate its ${this.data.items.get(id)!.name} again!`);
     const m = this.berryMult(c);
     if (h.pinchHeal) this.heal(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
-    if (h.pinchStats) this.boost(c, Object.fromEntries(Object.entries(h.pinchStats.stats).map(([k, v]) => [k, v * m])));
+    if (h.pinchStats?.stats) this.boost(c, Object.fromEntries(Object.entries(h.pinchStats.stats).map(([k, v]) => [k, v * m])));
     const cure = h.curesStatus;
     if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status)))) { c.status = null; this.msg(`${c.name} was cured of its status!`); }
   }
@@ -833,6 +834,10 @@ export class Battle {
       target.item = null;
       this.msg(`${target.name}'s ${tName} activated!`);
       this.boost(target, th.superEffectiveStats);
+    } else if (th?.superEffectiveHeal && eff > 1 && !target.fainted && this.canEatBerry(target)) {
+      this.consumeItem(target);
+      this.heal(target, target.maxHp * th.superEffectiveHeal * this.berryMult(target));
+      this.msg(`${target.name} restored HP using its ${tName}!`);
     } else if (th?.onHitStats && !target.fainted && move.category !== "status"
       && (!th.onHitStats.categories || th.onHitStats.categories.includes(move.category))
       && (!th.onHitStats.types || th.onHitStats.types.includes(type)) && (!th.berry || this.canEatBerry(target))) {
@@ -853,7 +858,8 @@ export class Battle {
     const uh = this.heldOf(user);
     const flinchesAlready = (move.onHitEffects ?? []).some((e) => e.type === "volatile" && e.volatile === "flinch");
     const fc = Math.max(uh?.flinchChance ?? 0, user.hooks.flinchChance ?? 0);
-    if (fc && !flinchesAlready && !target.fainted && !target.hooks.volatileImmunities?.includes("flinch") && chance(this.rng, fc / 100)) {
+    if (fc && !flinchesAlready && !target.fainted && !target.hooks.volatileImmunities?.includes("flinch")
+      && !this.defHooks(user, target).blockSecondaries && !th?.blockSecondaries && chance(this.rng, fc / 100)) {
       target.volatiles.set("flinch", 1);
     }
   }
@@ -861,7 +867,7 @@ export class Battle {
   /** Consumable pinch heal (checked after HP drops). */
   checkPinchHeal(c: BattleCreature) {
     const held = this.heldOf(c);
-    const h = held?.pinchHeal, ps = held?.pinchStats;
+    const h = held?.pinchHeal, ps = held?.pinchStats, pv = held?.pinchVolatile;
     if (c.fainted || !this.canEatBerry(c)) return;
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
       const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
@@ -873,7 +879,16 @@ export class Battle {
       const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
       this.consumeItem(c);
       this.msg(`${c.name} used its ${name}!`);
-      this.boost(c, Object.fromEntries(Object.entries(ps.stats).map(([k, v]) => [k, v * m])));
+      if (ps.stats) this.boost(c, Object.fromEntries(Object.entries(ps.stats).map(([k, v]) => [k, v * m])));
+      if (ps.randomStat) {
+        const open = (["atk", "def", "spa", "spd", "spe"] as BoostKey[]).filter((k) => c.boosts[k] < 6);
+        if (open.length) this.boost(c, { [open[Math.floor(this.rng.next() * open.length)]]: ps.randomStat * m });
+      }
+    } else if (pv && c.hp <= c.maxHp * this.pinchAt(c, pv.belowPercent) && !c.volatiles.has(pv.volatile)) {
+      const name = this.data.items.get(c.item!)!.name;
+      this.consumeItem(c);
+      this.msg(`${c.name} used its ${name}!`);
+      this.addVolatile(c, c, pv.volatile);
     }
   }
   /** End of turn: berries come back (Harvest) or are eaten again (Cud Chew), and held items get a chance to react. */
@@ -1023,7 +1038,38 @@ export class Battle {
   }
 
   /** The move makes contact for this user (Long Reach turns contact off). */
-  makesContact(user: BattleCreature, move: MoveDef) { return move.flags.includes("contact") && !user.hooks.noContact; }
+  makesContact(user: BattleCreature, move: MoveDef) {
+    if (!move.flags.includes("contact") || user.hooks.noContact) return false;
+    const h = this.heldOf(user);
+    return !h?.noContact && !(h?.flagPower?.noContact && move.flags.includes(h.flagPower.flag));
+  }
+  /** Items that fire as soon as a field or pseudo-weather is up (terrain seeds, Room Service). */
+  activationItems() {
+    const fields = [this.terrain?.id, this.overlay?.id];
+    for (const c of this.allActive()) {
+      const w = this.heldOf(c)?.whenActive;
+      if (!w || !(w.fields?.some((f) => fields.includes(f)) || w.pseudo?.some((p) => this.pseudo.has(p)))) continue;
+      this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} activated!`);
+      this.consumeItem(c);
+      this.boost(c, w.stats);
+    }
+  }
+  /** Blunder Policy style: the holder's move missed on accuracy. */
+  missItem(user: BattleCreature) {
+    const st = this.heldOf(user)?.onMissStats;
+    if (!st || user.fainted) return;
+    this.msg(`${user.name}'s ${this.data.getItem(user.item!).name} activated!`);
+    this.consumeItem(user);
+    this.boost(user, st);
+  }
+  /** Throat Spray style: the holder used a move with the item's flag that hit. */
+  afterMoveItem(user: BattleCreature, move: MoveDef) {
+    const am = this.heldOf(user)?.afterMoveStats;
+    if (!am || user.fainted || !move.flags.includes(am.flag)) return;
+    this.msg(`${user.name}'s ${this.data.getItem(user.item!).name} activated!`);
+    this.consumeItem(user);
+    this.boost(user, am.stats);
+  }
 
   /** Set once start() has sent the leads out (field roles wait for it). */
   started = false;
@@ -1190,6 +1236,7 @@ export class Battle {
     this.checkThreshold(c); // two-way HP forms settle on entry
     this.runSwitchInAbility(c);
     if (!c.fainted) this.fieldSwitchIn(c);
+    this.activationItems();
     if (c.boss?.onEntry && !c.bossEntryDone) {
       c.bossEntryDone = true;
       this.applyBossEffect(c, c.boss.onEntry);
@@ -1861,9 +1908,10 @@ export class Battle {
         case "run": this.tryRun(c); break;
         case "move": c.moveActions++; this.useMove(c, a); break;
       }
+      this.activationItems();
       this.checkEnd();
     }
-    if (!this.ended) this.endOfTurn();
+    if (!this.ended) { this.endOfTurn(); this.activationItems(); }
     this.checkEnd();
     if (!this.ended) this.autoReplace(1);
     this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
@@ -2033,6 +2081,12 @@ export class Battle {
     const slot = user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
+    const leppa = this.heldOf(user)?.ppRestore;
+    if (leppa && slot && slot.pp === 0 && this.canEatBerry(user)) {
+      this.msg(`${user.name} restored ${move.name}'s PP using its ${this.data.getItem(user.item!).name}!`);
+      this.consumeItem(user);
+      slot.pp = Math.min(slot.maxPp, leppa);
+    }
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
@@ -2145,7 +2199,7 @@ export class Battle {
           const hit = user.hooks.noGuard || target.hooks.noGuard || this.rng.next() * 100 < 30 + user.ref.level - target.ref.level;
           if (!hit) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
         } else if (!isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
-          this.msg(`${user.name}'s attack missed ${target.name}!`); return;
+          this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return;
         }
         const amount = this.fixedDamageFor(user, target, move);
         if (amount === null || amount <= 0) { this.msg("But it failed!"); return; }
@@ -2165,7 +2219,7 @@ export class Battle {
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
-        this.msg(`${user.name}'s attack missed ${target.name}!`); return;
+        this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return;
       }
       // onTryHit: elemental absorb + reflect
       const th = this.defHooks(user, target).onTryHit;
@@ -2270,6 +2324,7 @@ export class Battle {
       this.heal(user, Math.max(1, Math.floor(totalDealt * hd)));
       this.msg(`${user.name} restored a little HP using its ${this.data.getItem(user.item!).name}!`);
     }
+    if (anyLanded) this.afterMoveItem(user, move);
     this.finishSelfSwitch(user, a, move);
   }
 
@@ -2587,8 +2642,8 @@ export class Battle {
   }
   /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
   flagImmune(target: BattleCreature, move: MoveDef): boolean {
-    const fi = this.data.typechart.flagImmunities;
-    if (!fi || !move.flags.some((f) => fi[f]?.some((t) => target.types.includes(t)))) return false;
+    const fi = this.data.typechart.flagImmunities, hi = this.heldOf(target)?.flagImmunities;
+    if (!move.flags.some((f) => fi?.[f]?.some((t) => target.types.includes(t)) || hi?.includes(f))) return false;
     this.msg(`It doesn't affect ${target.name}...`);
     return true;
   }
@@ -2619,8 +2674,10 @@ export class Battle {
     if (needsTarget) targets = targets.filter((t) => { if (!this.subBlocks(user, t, move)) return true; this.msg("But it failed!"); return false; });
     if (needsTarget && targets.length === 0) return;
     const hit = needsTarget ? targets.filter((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move)) : targets;
+    if (needsTarget && hit.length < targets.length) this.missItem(user);
     if (needsTarget && hit.length === 0) { this.msg(`${user.name}'s move missed!`); return; }
     this.applyEffects(user, move, hit, new Set(), 0);
+    if (!bounced && (hit.some((t) => t !== user) || !needsTarget)) this.afterMoveItem(user, move);
   }
 
   applyEffects(user: BattleCreature, move: MoveDef, targets: BattleCreature[], once: Set<string>, damageDealt: number) {
@@ -2630,7 +2687,7 @@ export class Battle {
       if (secondary && user.hooks.suppressSecondaries) continue;
       const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
-      const shielded = (t: BattleCreature) => secondary && t !== user && !!this.defHooks(user, t).blockSecondaries;
+      const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
       switch (e.type) {
         case "stat":
           if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
@@ -2969,7 +3026,7 @@ export class Battle {
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     if (w?.endOfTurnDamagePercent) {
       for (const c of order) {
-        if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t))) continue;
+        if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
         this.msg(`${c.name} is buffeted by the ${w.name}!`);
         this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)), { indirect: true });
       }

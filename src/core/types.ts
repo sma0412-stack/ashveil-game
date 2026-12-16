@@ -613,7 +613,7 @@ export interface ItemDef {
     /** Consumed: heals healPercent of max HP (or a flat amount) once HP is at or below belowPercent. */
     pinchHeal?: { belowPercent: number; healPercent?: number; amount?: number; confuseIfLowers?: StatKey };
     /** Consumed: stat stages once HP is at or below belowPercent (Liechi Berry). */
-    pinchStats?: { belowPercent: number; stats: Partial<Record<BoostKey, number>> };
+    pinchStats?: { belowPercent: number; stats?: Partial<Record<BoostKey, number>>; randomStat?: number };
     /** The item is a berry: Unnerve, Gluttony, Ripen, Cheek Pouch, Harvest and Cud Chew care about this. */
     berry?: boolean;
     /** Consumed: the holder moves first in its priority bracket once HP is at or below belowPercent. */
@@ -657,6 +657,28 @@ export interface ItemDef {
     blocksFoeStatDrops?: boolean;
     /** The holder's 2-5 hit moves hit 4 or 5 times (Loaded Dice). */
     loadedDice?: boolean;
+    /** Moves with any of these flags don't affect the holder (Safety Goggles: powder). */
+    flagImmunities?: string[];
+    /** The holder takes no weather damage (Safety Goggles). */
+    weatherImmune?: boolean;
+    /** Added effects of other creatures' moves don't affect the holder (Covert Cloak). */
+    blockSecondaries?: boolean;
+    /** The holder's moves don't make contact (Protective Pads). */
+    noContact?: boolean;
+    /** Power multiplier for the holder's moves with this flag; with noContact they don't make contact (Punching Glove). */
+    flagPower?: { flag: string; multiplier: number; noContact?: boolean };
+    /** Consumed: stat stages after the holder uses a move with this flag that hits (Throat Spray). */
+    afterMoveStats?: { flag: string; stats: Partial<Record<BoostKey, number>> };
+    /** Consumed: stat stages when the holder's move misses on accuracy (Blunder Policy). */
+    onMissStats?: Partial<Record<BoostKey, number>>;
+    /** Consumed: stat stages as soon as one of these fields or pseudo-weathers is active (terrain seeds, Room Service). */
+    whenActive?: { fields?: Id[]; pseudo?: Id[]; stats: Partial<Record<BoostKey, number>> };
+    /** Consumed: the holder gets this volatile once HP is at or below belowPercent (Lansat Berry). */
+    pinchVolatile?: { belowPercent: number; volatile: Id };
+    /** Consumed: heals this fraction of max HP when hit super effectively (Enigma Berry). */
+    superEffectiveHeal?: number;
+    /** Consumed: a move whose PP runs out gets this much back (Leppa Berry). */
+    ppRestore?: number;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };

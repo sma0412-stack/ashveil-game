@@ -667,7 +667,8 @@
     "category": "held",
     "held": {
       "skipCharge": true
-    }
+    },
+    "description": "Held: Consumed to let the holder use a two-turn move at once."
   },
   {
     "id": "occa-berry",
@@ -1819,7 +1820,7 @@
     "id": "normal-gem",
     "name": "Normal Gem",
     "category": "held",
-    "description": "Held: When the holder uses a damaging Normal-type move, the move has 1.5× power and this item is consumed.",
+    "description": "Held: When the holder uses a damaging Normal-type move, the move has 1.3× power and this item is consumed.",
     "held": {
       "typeGem": {
         "type": "Normal",
@@ -1840,7 +1841,7 @@
     "id": "clear-amulet",
     "name": "Clear Amulet",
     "category": "held",
-    "description": "",
+    "description": "Held: Other Pokémon can't lower the holder's stats.",
     "held": {
       "blocksFoeStatDrops": true
     }
@@ -1849,7 +1850,7 @@
     "id": "loaded-dice",
     "name": "Loaded Dice",
     "category": "held",
-    "description": "",
+    "description": "Held: The holder's moves that strike 2 to 5 times strike 4 or 5 times.",
     "held": {
       "loadedDice": true
     }
@@ -2022,6 +2023,404 @@
         "stat": "spe",
         "bonus": 8
       }
+    }
+  },
+  {
+    "id": "fire-gem",
+    "name": "Fire Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Fire-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Fire",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "water-gem",
+    "name": "Water Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Water-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Water",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "electric-gem",
+    "name": "Electric Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Electric-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Electric",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "grass-gem",
+    "name": "Grass Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Grass-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Grass",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "ice-gem",
+    "name": "Ice Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Ice-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Ice",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "fighting-gem",
+    "name": "Fighting Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Fighting-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Fighting",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "poison-gem",
+    "name": "Poison Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Poison-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Poison",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "ground-gem",
+    "name": "Ground Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Ground-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Ground",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "flying-gem",
+    "name": "Flying Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Flying-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Flying",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "psychic-gem",
+    "name": "Psychic Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Psychic-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Psychic",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "bug-gem",
+    "name": "Bug Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Bug-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Bug",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "rock-gem",
+    "name": "Rock Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Rock-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Rock",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "ghost-gem",
+    "name": "Ghost Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Ghost-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Ghost",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "dragon-gem",
+    "name": "Dragon Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Dragon-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Dragon",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "dark-gem",
+    "name": "Dark Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Dark-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Dark",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "steel-gem",
+    "name": "Steel Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Steel-type move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Steel",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "fairy-gem",
+    "name": "Fairy Gem",
+    "category": "held",
+    "description": "Held: When the holder uses a damaging Fairy move, the move has 1.3× power and this item is consumed.",
+    "held": {
+      "typeGem": {
+        "type": "Fairy",
+        "multiplier": 1.3
+      }
+    }
+  },
+  {
+    "id": "safety-goggles",
+    "name": "Safety Goggles",
+    "category": "held",
+    "description": "Held: Prevents damage from powder moves and the damage from Hail and Sandstorm.",
+    "held": {
+      "flagImmunities": [
+        "powder"
+      ],
+      "weatherImmune": true
+    }
+  },
+  {
+    "id": "covert-cloak",
+    "name": "Covert Cloak",
+    "category": "held",
+    "description": "Held: The holder is unaffected by the added effects of other Pokémon's moves.",
+    "held": {
+      "blockSecondaries": true
+    }
+  },
+  {
+    "id": "protective-pads",
+    "name": "Protective Pads",
+    "category": "held",
+    "description": "Held: Prevents side effects of contact moves used on the holder.",
+    "held": {
+      "noContact": true
+    }
+  },
+  {
+    "id": "punching-glove",
+    "name": "Punching Glove",
+    "category": "held",
+    "description": "Held: Holder's punching moves have 1.1x power and don't make contact.",
+    "held": {
+      "flagPower": {
+        "flag": "punch",
+        "multiplier": 1.1,
+        "noContact": true
+      }
+    }
+  },
+  {
+    "id": "throat-spray",
+    "name": "Throat Spray",
+    "category": "held",
+    "description": "Held: Consumed after the holder uses a sound move to raise its Sp. Atk by one stage.",
+    "held": {
+      "afterMoveStats": {
+        "flag": "sound",
+        "stats": {
+          "spa": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "blunder-policy",
+    "name": "Blunder Policy",
+    "category": "held",
+    "description": "Held: Consumed when the holder's move misses to sharply raise its Speed.",
+    "held": {
+      "onMissStats": {
+        "spe": 2
+      }
+    }
+  },
+  {
+    "id": "room-service",
+    "name": "Room Service",
+    "category": "held",
+    "description": "Held: Consumed when Trick Room starts to lower the holder's Speed by one stage.",
+    "held": {
+      "whenActive": {
+        "pseudo": [
+          "trick-room"
+        ],
+        "stats": {
+          "spe": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "electric-seed",
+    "name": "Electric Seed",
+    "category": "held",
+    "description": "Held: Consumed on Electric Terrain and raises the holder’s Defense by one stage.",
+    "held": {
+      "whenActive": {
+        "fields": [
+          "electric-terrain"
+        ],
+        "stats": {
+          "def": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "grassy-seed",
+    "name": "Grassy Seed",
+    "category": "held",
+    "description": "Held: Consumed on Grassy Terrain and raises the holder’s Defense by one stage.",
+    "held": {
+      "whenActive": {
+        "fields": [
+          "grassy-terrain"
+        ],
+        "stats": {
+          "def": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "misty-seed",
+    "name": "Misty Seed",
+    "category": "held",
+    "description": "Held: Consumed on Misty Terrain and raises the holder’s Special Defense by one stage.",
+    "held": {
+      "whenActive": {
+        "fields": [
+          "misty-terrain"
+        ],
+        "stats": {
+          "spd": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "psychic-seed",
+    "name": "Psychic Seed",
+    "category": "held",
+    "description": "Held: Consumed on Psychic Terrain and raises the holder’s Special Defense by one stage.",
+    "held": {
+      "whenActive": {
+        "fields": [
+          "psychic-terrain"
+        ],
+        "stats": {
+          "spd": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "lansat-berry",
+    "name": "Lansat Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to boost critical hit ratio by two stages.",
+    "held": {
+      "berry": true,
+      "pinchVolatile": {
+        "belowPercent": 0.25,
+        "volatile": "focus-energy"
+      }
+    }
+  },
+  {
+    "id": "starf-berry",
+    "name": "Starf Berry",
+    "category": "held",
+    "description": "Held: Consumed at 1/4 max HP to boost a random stat by two stages.",
+    "held": {
+      "berry": true,
+      "pinchStats": {
+        "belowPercent": 0.25,
+        "randomStat": 2
+      }
+    }
+  },
+  {
+    "id": "enigma-berry",
+    "name": "Enigma Berry",
+    "category": "held",
+    "description": "Held: Consumed when struck by a super-effective attack to restore 1/4 max HP.",
+    "held": {
+      "berry": true,
+      "superEffectiveHeal": 0.25
+    }
+  },
+  {
+    "id": "leppa-berry",
+    "name": "Leppa Berry",
+    "category": "held",
+    "description": "Held: Consumed when a move runs out of PP to restore its PP by 10.",
+    "held": {
+      "berry": true,
+      "ppRestore": 10
     }
   }
 ]

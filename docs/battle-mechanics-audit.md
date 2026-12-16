@@ -118,10 +118,20 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    (in the games it is used on the hit); Focus Band only rolls when a hit would knock the holder out, so the
    random numbers differ from Showdown's (the odds are the same); Sticky Barb never moves to an attacker;
    Loaded Dice does not change the accuracy rolls of moves like Population Bomb; White Herb fires right after
-   the stat change, not at the end of the action. Still to do: Throat Spray, Blunder Policy, Room Service, the
-   terrain seeds, Safety Goggles, Covert Cloak, Protective Pads, Punching Glove, Lansat, Starf, Micle, Enigma,
-   Leppa, and the switching items (Eject Button and Pack, Red Card, Shed Shell, binding items, Mirror Herb,
-   Booster Energy, Ability Shield, Utility Umbrella, Ring Target).
+   the stat change, not at the end of the action.
+
+   Batch 2 added 32 more: the other 17 type gems (1.3x, the Gen 6 and later value), Safety Goggles
+   (`flagImmunities`, `weatherImmune`), Covert Cloak (`blockSecondaries`; it and Shield Dust now also stop
+   King's Rock and Razor Fang flinches, which Showdown treats as added effects), Protective Pads (`noContact`),
+   Punching Glove (`flagPower`), Throat Spray (`afterMoveStats`), Blunder Policy (`onMissStats`), Room Service
+   and the four terrain seeds (`whenActive`, checked on entry and after every action), Lansat
+   (`pinchVolatile`, Focus Energy), Starf (`pinchStats.randomStat`), Enigma (`superEffectiveHeal`) and Leppa
+   (`ppRestore`). Known simplifications: the seeds only react to their own terrain; Rejuvenation gives them
+   other effects on many fields, which is still to do with the other field items. Blunder Policy also fires on
+   a status move that misses one of several targets. Cud Chew does not re-roll Starf's random stat. Leppa only
+   restores the move that just ran out. Still to do: Micle Berry (needs a one-move accuracy volatile), Custap
+   is done as `pinchPriority`, and the switching items (Eject Button and Pack, Red Card, Shed Shell, binding
+   items, Mirror Herb, Booster Energy, Ability Shield, Utility Umbrella, Ring Target).
 
    **TM/HM, egg and tutor moves: done.** `species.json` now has a `teachable` list per species
    (`{machine, egg, tutor}`), imported by `tools/import-learnsets.py` from the PokeAPI cache. Each species

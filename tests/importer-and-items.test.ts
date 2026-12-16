@@ -95,6 +95,17 @@ const TEST_ITEMS = [
   { id: "t-herb", name: "Herb", category: "held", held: { restoresLoweredStats: true } },
   { id: "t-amulet", name: "Amulet", category: "held", held: { blocksFoeStatDrops: true } },
   { id: "t-dice", name: "Dice", category: "held", held: { loadedDice: true } },
+  { id: "t-goggles", name: "Goggles", category: "held", held: { flagImmunities: ["powder"], weatherImmune: true } },
+  { id: "t-cloak", name: "Cloak", category: "held", held: { blockSecondaries: true } },
+  { id: "t-pads", name: "Pads", category: "held", held: { noContact: true } },
+  { id: "t-glove", name: "Glove", category: "held", held: { flagPower: { flag: "punch", multiplier: 1.1, noContact: true } } },
+  { id: "t-spray", name: "Spray", category: "held", held: { afterMoveStats: { flag: "sound", stats: { spa: 1 } } } },
+  { id: "t-blunder", name: "Blunder", category: "held", held: { onMissStats: { spe: 2 } } },
+  { id: "t-seed", name: "Seed", category: "held", held: { whenActive: { fields: ["t-field"], pseudo: ["trick-warp"], stats: { def: 1 } } } },
+  { id: "t-lansat", name: "Lansat", category: "held", held: { berry: true, pinchVolatile: { belowPercent: 0.25, volatile: "t-focus" } } },
+  { id: "t-starf", name: "Starf", category: "held", held: { berry: true, pinchStats: { belowPercent: 0.25, randomStat: 2 } } },
+  { id: "t-enigma", name: "Enigma", category: "held", held: { berry: true, superEffectiveHeal: 0.25 } },
+  { id: "t-leppa", name: "Leppa", category: "held", held: { berry: true, ppRestore: 10 } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
@@ -106,6 +117,14 @@ const reader: JsonReader = async (name) => {
   return v;
 };
 const data = await loadGameData(reader);
+const testMove = (m: Record<string, unknown>) => data.moves.set(m.id as string, { name: m.id, type: "Normal", category: "physical", power: 40, accuracy: 100, pp: 10,
+  priority: 0, target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], ...m } as never);
+testMove({ id: "t-powder", type: "Grass", category: "status", power: 0, flags: ["powder"], onHitEffects: [{ type: "status", status: "slp" }] });
+testMove({ id: "t-sound", category: "special", flags: ["sound"] });
+testMove({ id: "t-punch", flags: ["contact", "punch"] });
+testMove({ id: "t-wild", accuracy: 1 });
+testMove({ id: "t-shock", onHitEffects: [{ type: "status", status: "par", chance: 100 }] });
+data.volatiles.set("t-focus", { id: "t-focus", name: "Focus", critStage: 2 } as never);
 
 describe("held items", () => {
   it("lockMove: after the first move the holder can't pick another until it switches out", () => {
@@ -310,5 +329,73 @@ describe("held items", () => {
       expect(t.item).toBeNull();
       expect(t.volatiles.has("confusion")).toBe(confused);
     }
+  });
+
+  it("protective items: powder and weather immunity, blocked added effects", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-powder", "t-shock"] })], [mon(data, "3", 50, { item: "t-goggles", ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(t.status).toBeNull();
+    t.item = "t-cloak";
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 1 });
+    expect(t.status).toBeNull();
+    t.item = null;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 1 });
+    expect(t.status).toBe("par");
+  });
+
+  it("contact items: pads and a punching item stop contact, the glove also adds power", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-pads" })], [mon(data, "3", 50)]);
+    const me = active(b, 0);
+    expect(b.makesContact(me, data.getMove("7"))).toBe(false);
+    me.item = "t-glove";
+    expect(b.makesContact(me, data.getMove("7"))).toBe(true);
+    expect(b.makesContact(me, data.getMove("t-punch"))).toBe(false);
+    const dGlove = b.computeDamage(me, active(b, 1), data.getMove("t-punch"), { moveType: "Normal", power: 40, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
+    me.item = null;
+    const dBare = b.computeDamage(me, active(b, 1), data.getMove("t-punch"), { moveType: "Normal", power: 40, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
+    expect(dGlove).toBeGreaterThan(dBare);
+  });
+
+  it("move-triggered items: a sound move uses the spray, a miss uses the policy", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-sound", "t-wild"], item: "t-spray" })], [mon(data, "3", 80, { ability: "steady" })], {}, new ScriptedRng([], 0.5));
+    const me = active(b, 0);
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(me.boosts.spa).toBe(1);
+    expect(me.item).toBeNull();
+    me.item = "t-blunder";
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 1 });
+    expect(me.boosts.spe).toBe(2);
+    expect(me.item).toBeNull();
+  });
+
+  it("activation items fire once their field or pseudo-weather is up", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-seed" })], [mon(data, "3", 50, { item: "t-seed" })]);
+    b.activationItems();
+    expect(active(b, 0).item).toBe("t-seed");
+    b.pseudo.set("trick-warp", 5);
+    b.activationItems();
+    expect(active(b, 0).boosts.def).toBe(1);
+    expect(active(b, 1).item).toBeNull();
+  });
+
+  it("pinch berries that give a volatile or raise a random stat", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-lansat" })], [mon(data, "3", 50, { item: "t-starf" })], {}, new ScriptedRng([0.99], 0.5));
+    const me = active(b, 0), t = active(b, 1);
+    b.applyDamage(me, me.maxHp - 2);
+    expect(me.volatiles.has("t-focus")).toBe(true);
+    b.applyDamage(t, t.maxHp - 2);
+    expect(t.boosts.spe).toBe(2); // the last of the five stats for a roll of 0.99
+  });
+
+  it("super-effective healing berry and PP restoring berry", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["1"], item: "t-leppa" })], [mon(data, "3", 80, { item: "t-enigma", ability: "steady" })]);
+    const me = active(b, 0), t = active(b, 1);
+    me.ref.moves[0].pp = 1;
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0 });
+    expect(me.ref.moves[0].pp).toBe(10);
+    expect(me.item).toBeNull();
+    expect(t.item).toBeNull();
+    expect(b.log.some((l) => l.includes("restored HP using its Enigma"))).toBe(true);
   });
 });

@@ -294,7 +294,13 @@ class Battle {
   /** Applies stat stages from a JSON object ({"atk": 1, ...}) in its key order. */
   void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr, bool reflected = false);
   /** The move makes contact for this user (Long Reach turns contact off). */
-  bool makesContact(const BattleCreature& user, const MoveDef& move) const { return move.hasFlag("contact") && !truthy(get(user.hooks(), "noContact")); }
+  bool makesContact(const BattleCreature& user, const MoveDef& move) const;
+  /** Items that fire as soon as a field or pseudo-weather is up (terrain seeds, Room Service). */
+  void activationItems();
+  /** Blunder Policy style: the holder's move missed on accuracy. */
+  void missItem(BattleCreature& user);
+  /** Throat Spray style: the holder used a move with the item's flag that hit. */
+  void afterMoveItem(BattleCreature& user, const MoveDef& move);
   /** Raw stat (no stages or modifiers) that a highest-stat ability picks; ties go to the earlier stat. */
   int highestStat(const BattleCreature& c) const;
   void onFaint(BattleCreature& c);
