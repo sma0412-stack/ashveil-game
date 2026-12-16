@@ -671,6 +671,8 @@ export interface FieldRule {
   typeScaled?: string;
   /** Damage multipliers for creatures with these abilities (Infernal Field: Ice Body takes double). */
   abilityMultipliers?: Record<Id, number>;
+  /** Only while one of these weathers is active. */
+  weather?: Id[];
 }
 /** The parts of a field that a phase can add on top of the base field. */
 export interface FieldModifiers {
@@ -734,7 +736,21 @@ export interface FieldModifiers {
   secretPower?: MoveEffect;
   /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
   /** keepTurns: the new field gets the turns the old one had left ("inherits its timer"). */
-  transitions?: (FieldFilter & { to: Id | null; turns?: number; keepTurns?: boolean; message?: string } & FieldCounter)[];
+  transitions?: (FieldFilter & FieldChange & FieldCounter)[];
+  /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire). */
+  weatherTransitions?: (FieldChange & { weather: Id[] })[];
+}
+/**
+ * A change of field. `to: null` ends the field (or the overlay) and the one underneath returns.
+ * keepTurns: the new field gets the turns the old one had left. rule: applied to every active creature
+ * after the change (a combusting field hurting everyone).
+ */
+export interface FieldChange {
+  to: Id | null;
+  turns?: number;
+  keepTurns?: boolean;
+  message?: string;
+  rule?: FieldRule;
 }
 /**
  * A transition that needs several uses: each matching move adds `add` (default 1) to `counter`, and the

@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
+import type { FieldChange, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
@@ -1359,11 +1359,29 @@ export class Battle {
     }
     return m;
   }
+  /** Changes the field as a transition says; `from` is the part (field, phase or overlay) it came from. */
+  runTransition(tr: FieldChange, from: FieldPart, user?: BattleCreature) {
+    if (tr.message) this.msg(user ? tr.message.replaceAll("{name}", user.name) : tr.message);
+    if (tr.to === null) {
+      if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
+      else if (this.terrain) this.endField();
+    } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true);
+    if (tr.rule) this.applyFieldRule(tr.rule, from.field.name, this.allActive().sort((a, b) => this.speed(b) - this.speed(a)));
+  }
+  /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */
+  weatherTransition() {
+    const w = this.activeWeather?.id;
+    if (!w) return;
+    for (const p of this.fieldParts()) {
+      const tr = p.mods.weatherTransitions?.find((x) => x.weather.includes(w));
+      if (tr) { this.runTransition(tr, p); return; }
+    }
+  }
   /** The messages of the field power changes that apply to this hit, one per field part. */
   fieldPowerMessages(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) {
       const pm = (p.mods.powerMods ?? []).find((x) => x.message && this.fieldFilterOk(x, user, target, move, type));
-      if (pm) this.msg(pm.message!.replaceAll("{name}", user.name).replaceAll("{field}", p.field.name));
+      if (pm) this.msg(pm.message!.replaceAll("{name}", user.name).replaceAll("{target}", target.name).replaceAll("{field}", p.field.name));
     }
   }
   /** The first field transition this move use triggers, if any. */
@@ -1393,11 +1411,7 @@ export class Battle {
       }
     }
     if (tr) {
-      if (tr.message) this.msg(tr.message.replaceAll("{name}", ft.user.name));
-      if (tr.to === null) {
-        if (tr.from.isOverlay) { this.msg(`The ${tr.from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
-        else if (this.terrain) this.endField();
-      } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, ft.user, true);
+      this.runTransition(tr, tr.from, ft.user);
       return;
     }
     const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
@@ -1456,26 +1470,31 @@ export class Battle {
 
   /** Applies one field rule to every active creature it covers, fastest first. */
   applyFieldRule(rule: FieldRule, fieldName: string, order: BattleCreature[]) {
+    if (rule.weather && !(this.activeWeather && rule.weather.includes(this.activeWeather.id))) return;
     const has = (c: BattleCreature, ts?: string[]) => !!ts?.some((t) => c.types.includes(t));
     const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)) && this.creatureOk(c, rule.creature));
-    if (rule.message) this.msg(rule.message);
+    // a message naming the creature is said for each one affected, in place of the default lines
+    const each = !!rule.message?.includes("{name}");
+    if (rule.message && !each) this.msg(rule.message);
     for (const c of covered) {
       if (c.fainted) continue;
+      let said = false;
+      const say = () => { if (each && !said) { said = true; this.msg(rule.message!.replaceAll("{name}", c.name)); } };
       const exempt = has(c, rule.exemptTypes);
       if (rule.damagePercent && !exempt) {
         const pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
         if (pct > 0) {
-          if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
+          if (each) say(); else if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
           this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
           if (c.fainted) continue;
         }
       }
       if (rule.healPercent && (!rule.healTypes || has(c, rule.healTypes)) && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * rule.healPercent);
-        this.msg(`${c.name} was restored by the ${fieldName}.`);
+        if (each) say(); else this.msg(`${c.name} was restored by the ${fieldName}.`);
       }
-      if (rule.boosts && !exempt) this.boost(c, rule.boosts);
-      if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) this.inflictStatus(c, rule.status);
+      if (rule.boosts && !exempt) { say(); this.boost(c, rule.boosts); }
+      if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) { say(); this.inflictStatus(c, rule.status); }
     }
   }
   /** Pseudo-weathers toggle: using one while active ends it (room-style). */
@@ -2726,6 +2745,7 @@ export class Battle {
         }
       }
     }
+    this.weatherTransition();
     for (const c of order) {
       if (c.fainted) continue;
       const held = this.heldOf(c) ? this.data.items.get(c.item!) : undefined;

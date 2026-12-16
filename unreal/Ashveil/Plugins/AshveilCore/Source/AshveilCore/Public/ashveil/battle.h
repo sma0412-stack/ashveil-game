@@ -346,6 +346,8 @@ class Battle {
   void fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type);
   std::optional<FieldTrigger> fieldTrigger;
   void afterMoveField(const FieldTrigger& ft);
+  void runTransition(const json& tr, bool fromOverlay, const json* fromField, BattleCreature* user);
+  void weatherTransition();
   struct FieldMods {
     std::vector<const json*> typeMultipliers;
     std::vector<const json*> statModifiers;

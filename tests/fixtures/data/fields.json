@@ -193,6 +193,16 @@
           "abilityMultipliers": {
             "mirror-bloom": 0
           }
+        },
+        {
+          "weather": [
+            "downpour"
+          ],
+          "onlyTypes": [
+            "Fire"
+          ],
+          "damagePercent": 0.125,
+          "message": "{name} is drenched in the mire!"
         }
       ],
       "weatherTurns": {
@@ -207,7 +217,14 @@
             "1"
           ],
           "to": "ember-confluence",
-          "message": "The heat boiled the mire away!"
+          "message": "The heat boiled the mire away!",
+          "rule": {
+            "damagePercent": 0.25,
+            "exemptTypes": [
+              "Fire"
+            ],
+            "message": "{name} was scalded by the steam!"
+          }
         },
         {
           "moveIds": [
@@ -308,6 +325,15 @@
           "to": "mire-test",
           "keepTurns": true,
           "message": "Vines grew through the prism!"
+        }
+      ],
+      "weatherTransitions": [
+        {
+          "weather": [
+            "downpour"
+          ],
+          "to": null,
+          "message": "The rain washed the prism away!"
         }
       ]
     },

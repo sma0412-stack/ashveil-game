@@ -107,8 +107,9 @@ if (fe) {
   // transitions to fields that aren't written yet
   const known = new Set((fields.terrains ?? []).map((t) => t.id));
   const dropTo = (m: O | undefined, fid: string) => {
-    if (!m || !Array.isArray(m.transitions)) return;
-    m.transitions = (m.transitions as O[]).filter((r) => r.to === null || known.has(r.to as string) || (note(fid, `transition to unknown field ${r.to}`), false));
+    if (!m) return;
+    for (const k of ["transitions", "weatherTransitions"]) if (Array.isArray(m[k]))
+      m[k] = (m[k] as O[]).filter((r) => r.to === null || known.has(r.to as string) || (note(fid, `transition to unknown field ${r.to}`), false));
   };
   for (const t of fe.terrains ?? []) {
     dropTo(t, String(t.id)); dropTo(t.overlay as O | undefined, String(t.id));

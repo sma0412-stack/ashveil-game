@@ -354,3 +354,32 @@ describe("priority shields, pseudo lengths and inherited timers", () => {
     expect(b.terrain).toMatchObject({ id: "mire-test", turns: 3 });
   });
 });
+
+describe("weather transitions and rules that hit everyone", () => {
+  it("a field ends at the end of a turn while a listed weather is active", async () => {
+    const { b } = await pair("2", "3", "prism-test");
+    b.setWeather("downpour");
+    b.endOfTurn();
+    expect(b.terrain).toBeNull();
+    expect(b.log).toContain("The rain washed the prism away!");
+  });
+  it("a transition can carry a rule applied to every active creature", async () => {
+    const { b, me, foe } = await pair("1", "3", "mire-test", ["1"]);
+    const hp = me.hp; // the mire already hurt the Fire type on entry
+    b.useMove(me, { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } });
+    expect(b.log).toContain(`${foe.name} was scalded by the steam!`);
+    expect(b.log).not.toContain(`${me.name} was scalded by the steam!`);
+    expect(me.hp).toBe(hp);
+  });
+  it("an end-of-turn rule can need a weather, and a message naming the creature is said per creature", async () => {
+    const { b, me, foe } = await pair("1", "3", "mire-test");
+    b.endOfTurn();
+    expect(b.log).not.toContain(`${me.name} is drenched in the mire!`);
+    b.weather = { id: "downpour", turns: 5 };
+    const hp = me.hp;
+    b.endOfTurn();
+    expect(b.log).toContain(`${me.name} is drenched in the mire!`);
+    expect(me.hp).toBeLessThan(hp);
+    expect(b.log).not.toContain(`${foe.name} is drenched in the mire!`);
+  });
+});
