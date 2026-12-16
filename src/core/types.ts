@@ -121,7 +121,9 @@ export type MoveEffect =
   | { type: "nothing" }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
   | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
-  | { type: "drain"; percentOfDamage: number };
+  | { type: "drain"; percentOfDamage: number }
+  /** The user becomes the active field's natural type (`fallback` with no field). */
+  | { type: "fieldType"; fallback?: string };
 
 export interface MoveDef {
   id: Id;
@@ -159,7 +161,8 @@ export interface MoveDef {
   /** Hits airborne targets (Flying types for neutral damage, Levitate, Air Balloon) with a move whose type they'd be immune to (Thousand Arrows). */
   hitsAirborne?: boolean;
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
-  typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; groundedOnly?: boolean; powerMultiplier?: number };
+  /** natural: the active field's natural type (overlay first); otherwise the move keeps its own type. */
+  typeByField?: { weather?: Record<Id, string>; terrain?: Record<Id, string>; natural?: boolean; groundedOnly?: boolean; powerMultiplier?: number };
   /**
    * Base power worked out at the moment of the hit.
    * targetWeight: 20/40/60/80/100/120 at under 10/25/50/100/200 kg and above. weightRatio: user weight / target
@@ -202,6 +205,12 @@ export interface MoveDef {
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
    * and as Stellar has 100 power and lowers the user's Attack and Sp. Atk by 1 (Tera Blast). */
   teraBlast?: boolean;
+  /** Removes an overlay field (not the field under it) after it is used. */
+  clearsOverlay?: boolean;
+  /** Becomes the active field's `naturePower` move; this move id when there is no field or none is set. */
+  naturePower?: Id;
+  /** Its added effects are the active field's `secretPower` effect, when the field has one. */
+  secretPower?: boolean;
   /** Ignores the target's ability for this move only, as Mold Breaker does (Sunsteel Strike). */
   ignoresAbility?: boolean;
   /** A second type whose effectiveness multiplies the move's own (Flying Press). Immunities come from the main type only. */
@@ -720,7 +729,16 @@ export interface FieldModifiers {
   /** The added effect of a Secret Power style move here. */
   secretPower?: MoveEffect;
   /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
-  transitions?: (FieldFilter & { to: Id | null; turns?: number; message?: string })[];
+  transitions?: (FieldFilter & { to: Id | null; turns?: number; message?: string } & FieldCounter)[];
+}
+/**
+ * A transition that needs several uses: each matching move adds `add` (default 1) to `counter`, and the
+ * field changes when it reaches `needs`. Counters start again when the field changes.
+ */
+export interface FieldCounter {
+  counter?: Id;
+  add?: number;
+  needs?: number;
 }
 /**
  * Picks out moves for a field rule. Every field given must match. The MoveFilter keys test the move
@@ -856,7 +874,12 @@ export interface FieldsFile {
   sideConditions: SideConditionDef[];
   volatiles?: VolatileDef[];
   /** Two moves used in the same battle (in either order, by anyone) create a field. */
-  fieldCombos?: { moves: [Id, Id]; field: Id; turns?: number; message?: string }[];
+  /**
+   * Two moves used one after the other, any number of turns apart while the field doesn't change,
+   * create `field`. Using either again while it is active refreshes its turns (`refreshMessage`).
+   * A held item's `extendsTurns` for the field beats `turns`.
+   */
+  fieldCombos?: { moves: [Id, Id]; field: Id; turns?: number; message?: string; refreshMessage?: string }[];
 }
 
 /**
