@@ -590,3 +590,19 @@ describe("knock-out boosts", () => {
     expect(me.boosts[best]).toBe(1);
   });
 });
+
+describe("field start stage", () => {
+  it("a staged field can start partway up", async () => {
+    const data = await fixtureData();
+    const def = data.terrains.get("bloom-test")!;
+    def.startStage = 1;
+    try {
+      const { b } = await pair("3", "2", "bloom-test");
+      expect(b.terrain?.phase).toBe(1);
+      def.startStage = 9; // clamped to the last stage
+      b.setTerrain("prism-test");
+      b.setTerrain("bloom-test", undefined, undefined, true, true);
+      expect(b.terrain?.phase).toBe(2);
+    } finally { delete def.startStage; }
+  });
+});

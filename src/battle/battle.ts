@@ -1235,7 +1235,9 @@ export class Battle {
 
   private newTerrainState(id: Id, turns: number) {
     const def = this.data.terrains.get(id);
-    return def?.phases?.length ? { id, turns, phase: 0, phaseLeft: def.phases[0].turns } : { id, turns };
+    if (!def?.phases?.length) return { id, turns };
+    const i = Math.max(0, Math.min(def.phases.length - 1, def.startStage ?? 0));
+    return { id, turns, phase: i, phaseLeft: def.phases[i].turns };
   }
 
   /** The active phase of a cycling field, if any. */

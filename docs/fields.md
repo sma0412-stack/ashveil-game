@@ -30,7 +30,8 @@ timed field ends (turns run out, or a transition to `null`), the field underneat
 `switchInChanges` entry) with `stage: n` moves the field n phases up or down, stopping at the first
 and last; `toStage` sets it outright (0 is the first). A stage change that would leave the stage as it
 is doesn't fire at all, so its message isn't said. Transitions inside a phase only apply at that stage
-(Flower Garden burning down only from stage 3). `switchInChanges` are field changes set off when a
+(Flower Garden burning down only from stage 3). `startStage` on the field picks the phase it starts in
+(Concert Venue starts at Low Hype). `switchInChanges` are field changes set off when a
 creature passing `creature` comes in; `{ability}` in the message is its ability's name.
 
 **Overlays.** A field with `overlayable: true`, set while a non-overlayable field is active, becomes

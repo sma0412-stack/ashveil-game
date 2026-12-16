@@ -150,8 +150,11 @@ Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Cre
 Battle::Terrain Battle::newTerrainState(const Id& id, int turns) const {
   const json* def = data.terrains.find(id);
   const json* phases = get(def, "phases");
-  if (phases && phases->is_array() && !phases->empty())
-    return Terrain{id, turns, 0, optInt(get((*phases)[0], "turns"))};
+  if (phases && phases->is_array() && !phases->empty()) {
+    const int n = static_cast<int>(phases->size());
+    const int i = std::max(0, std::min(n - 1, static_cast<int>(num(get(def, "startStage"), 0))));
+    return Terrain{id, turns, i, optInt(get((*phases)[i], "turns"))};
+  }
   return Terrain{id, turns, std::nullopt, std::nullopt};
 }
 

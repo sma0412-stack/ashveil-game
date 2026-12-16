@@ -889,6 +889,8 @@ export interface TerrainDef extends FieldModifiers {
   /** What the field does as an overlay (missing: the full field). */
   overlay?: FieldModifiers;
   phases?: FieldPhase[];
+  /** The phase the field starts in (0 = the first). */
+  startStage?: number;
   events?: FieldEvent[];
   defaultTurns: number; // 0 = permanent
 }

@@ -11207,6 +11207,541 @@
         "The knock-out boost uses the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes",
         "with which list is a guess, and the Whirlwind message names the user (the wiki doesn't say who)."
       ]
+    },
+    {
+      "id": "concert-venue-field",
+      "name": "Concert Venue",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Let's get HYPED!",
+      "naturalType": "Normal",
+      "naturePower": "hyper-voice",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      },
+      "startStage": 1,
+      "powerMods": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 1.5,
+          "message": "Loud and clear!"
+        },
+        {
+          "moveIds": [
+            "acid",
+            "acid-spray"
+          ],
+          "multiplier": 1.5,
+          "message": "Face melting!"
+        },
+        {
+          "moveIds": [
+            "circle-throw",
+            "dragon-tail"
+          ],
+          "multiplier": 1.5,
+          "message": "MOSHPIT!!!"
+        },
+        {
+          "moveIds": [
+            "drum-beating"
+          ],
+          "multiplier": 1.5,
+          "message": "An amazing drum solo!"
+        },
+        {
+          "moveIds": [
+            "fake-out",
+            "first-impression"
+          ],
+          "multiplier": 1.5,
+          "message": "What an opening act!"
+        },
+        {
+          "moveIds": [
+            "rollout"
+          ],
+          "multiplier": 1.5,
+          "message": "Rock and roll!"
+        }
+      ],
+      "transitions": [
+        {
+          "moveIds": [
+            "explosion",
+            "self-destruct"
+          ],
+          "toStage": 3,
+          "message": "The audience cheers for the explosive finish!!"
+        },
+        {
+          "moveIds": [
+            "cold-truth",
+            "sheer-cold"
+          ],
+          "toStage": 0,
+          "message": "The freezing cold drives the audience away..."
+        },
+        {
+          "moveIds": [
+            "focus-energy",
+            "follow-me",
+            "laser-focus",
+            "lucky-chant",
+            "spotlight"
+          ],
+          "stage": 2,
+          "message": "The audience's full attention is on the stage!"
+        },
+        {
+          "moveIds": [
+            "aquabatics",
+            "dragon-dance",
+            "drum-beating",
+            "feather-dance",
+            "fiery-dance",
+            "first-impression",
+            "petal-dance",
+            "quiver-dance",
+            "revelation-dance",
+            "rollout",
+            "swagger",
+            "swords-dance",
+            "work-up"
+          ],
+          "stage": 1,
+          "message": "The stunning dance makes the audience go wild!"
+        },
+        {
+          "flags": [
+            "sound"
+          ],
+          "exceptMoveIds": [
+            "confide",
+            "eerie-spell",
+            "grass-whistle",
+            "heal-bell",
+            "perish-song",
+            "snore"
+          ],
+          "stage": 1,
+          "message": "The song is getting the audience hyped!"
+        },
+        {
+          "moveIds": [
+            "baby-doll-eyes",
+            "play-nice",
+            "tickle"
+          ],
+          "stage": -1,
+          "message": "The audience is not a fan of this friendly touchy-feely stuff..."
+        },
+        {
+          "moveIds": [
+            "embargo"
+          ],
+          "stage": -1,
+          "message": "The bar is closed and the crowd does NOT like it..."
+        },
+        {
+          "moveIds": [
+            "quash",
+            "slack-off",
+            "yawn"
+          ],
+          "stage": -1,
+          "message": "The crowd is booing, they want action!"
+        },
+        {
+          "moveIds": [
+            "throat-chop"
+          ],
+          "stage": -1,
+          "message": "The leadsingers voice fails..."
+        }
+      ],
+      "switchInChanges": [
+        {
+          "creature": {
+            "abilities": [
+              "galvanize",
+              "heavy-metal",
+              "plus",
+              "punk-rock",
+              "solid-rock"
+            ]
+          },
+          "stage": 1,
+          "message": "{name}'s {ability} is getting the crowd hyped!"
+        },
+        {
+          "creature": {
+            "abilities": [
+              "klutz",
+              "minus"
+            ]
+          },
+          "stage": -1,
+          "message": "The crowd is booing!"
+        }
+      ],
+      "abilityOverrides": {
+        "heavy-metal": {
+          "weightMultiplier": 2,
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "punk-rock": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.3
+            }
+          ],
+          "damageTaken": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 0.5
+            }
+          ],
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "rock-head": {
+          "noRecoil": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "solid-rock": {
+          "damageTaken": [
+            {
+              "superEffective": true,
+              "multiplier": 0.75
+            }
+          ],
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "soundproof": {
+          "onImmunity": {
+            "flags": [
+              "sound"
+            ]
+          },
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "technician": {
+          "basePower": [
+            {
+              "maxPower": 80,
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "acid-armor": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 3
+              }
+            }
+          ]
+        },
+        "growl": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -2
+              }
+            }
+          ]
+        },
+        "metal-sound": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spd": -3
+              }
+            }
+          ]
+        },
+        "howl": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2
+              }
+            }
+          ]
+        },
+        "roar": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2
+              }
+            }
+          ]
+        },
+        "parting-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -2,
+                "spa": -2
+              }
+            },
+            {
+              "type": "selfSwitch"
+            }
+          ]
+        },
+        "screech": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "def": -3
+              }
+            }
+          ]
+        },
+        "sing": {
+          "accuracy": 100
+        },
+        "work-up": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              }
+            }
+          ]
+        }
+      },
+      "phases": [
+        {
+          "id": "no-hype",
+          "name": "No Hype",
+          "damageRoll": "min",
+          "powerMods": [
+            {
+              "moveIds": [
+                "rage",
+                "thrash",
+                "frustration",
+                "outrage",
+                "stomping-tantrum"
+              ],
+              "multiplier": 1.5,
+              "message": "The outraged audience is rioting!"
+            }
+          ]
+        },
+        {
+          "id": "low-hype",
+          "name": "Low Hype",
+          "abilityOverrides": {
+            "emergency-exit": {
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            },
+            "run-away": {
+              "alwaysEscape": true,
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            }
+          },
+          "powerMods": [
+            {
+              "moveIds": [
+                "rage",
+                "thrash",
+                "frustration",
+                "outrage",
+                "stomping-tantrum"
+              ],
+              "multiplier": 1.5,
+              "message": "The outraged Audience is rioting!"
+            }
+          ]
+        },
+        {
+          "id": "hyped",
+          "name": "Hyped",
+          "abilityOverrides": {
+            "emergency-exit": {
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            },
+            "run-away": {
+              "alwaysEscape": true,
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            },
+            "rattled": {
+              "onDamagingHit": {
+                "types": [
+                  "Bug",
+                  "Ghost",
+                  "Dark"
+                ],
+                "stats": {
+                  "spe": 1
+                }
+              },
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 2
+                }
+              }
+            }
+          },
+          "statusImmunities": [
+            {
+              "blocks": [
+                "slp"
+              ]
+            }
+          ],
+          "endOfTurn": [
+            {
+              "creature": {
+                "statuses": [
+                  "slp"
+                ]
+              },
+              "damagePercent": 0.25,
+              "cureStatuses": [
+                "slp"
+              ],
+              "message": "The Concert's noise could wake up even the dead!"
+            }
+          ]
+        },
+        {
+          "id": "super-hyped",
+          "name": "Super Hyped!",
+          "damageRoll": "max",
+          "abilityOverrides": {
+            "emergency-exit": {
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            },
+            "run-away": {
+              "alwaysEscape": true,
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 1
+                }
+              }
+            },
+            "rattled": {
+              "onDamagingHit": {
+                "types": [
+                  "Bug",
+                  "Ghost",
+                  "Dark"
+                ],
+                "stats": {
+                  "spe": 1
+                }
+              },
+              "onSwitchIn": {
+                "selfStats": {
+                  "spe": 2
+                }
+              }
+            }
+          },
+          "statusImmunities": [
+            {
+              "blocks": [
+                "slp"
+              ]
+            }
+          ],
+          "endOfTurn": [
+            {
+              "creature": {
+                "statuses": [
+                  "slp"
+                ]
+              },
+              "damagePercent": 0.25,
+              "cureStatuses": [
+                "slp"
+              ],
+              "message": "The Concert's noise could wake up even the dead!"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say.",
+        "Not done: hype from critical hits, spread moves, missing, and Evasion or Accuracy changes; variable-power",
+        "moves at their lowest at No Hype and highest at Super Hyped!; the Metronome item effect at Super Hyped!;",
+        "Comatose taking 1/4; Clangorous Soul's +2 for half HP; Encore's 6 turns; Mimicry, Camouflage, Shelter,",
+        "Terrain Pulse; the Synthetic Seed; the custom switch-in messages. Which booing message goes with which move",
+        "is partly a guess. Sound moves on the except list still get the 1.5x boost."
+      ]
     }
   ],
   "fieldCombos": [
