@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldChange, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
+import type { FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
@@ -1070,6 +1070,7 @@ export class Battle {
       let pct = 0;
       if (def.kind === "typeScaled") pct = (def.basePercent ?? 0) * this.effectiveness(def.type ?? "", c);
       else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+      for (const p of this.fieldParts()) pct *= p.mods.hazardMultipliers?.[hz] ?? 1;
       const dmg = Math.floor(c.maxHp * pct);
       if (dmg > 0 && !c.hooks.magicGuard) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg, { indirect: true }); }
       if (c.fainted) return;
@@ -1288,6 +1289,7 @@ export class Battle {
     if (f.items && !(c.item && f.items.includes(c.item))) return false;
     if (f.exemptItems && c.item && f.exemptItems.includes(c.item)) return false;
     if (f.boosted && !(c.boosts[f.boosted] > 0)) return false;
+    if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
     return true;
   }
   /** A move use passes a field rule's filter. Target conditions fail when there is no target. */
@@ -1347,7 +1349,8 @@ export class Battle {
     return this.fieldMoveNoSecret(move, parts);
   }
   private fieldMoveNoSecret(move: MoveDef, parts: FieldPart[]): MoveDef {
-    if (!parts.some((p) => p.mods.moveOverrides?.[move.id])) return move;
+    const patched = (p: FieldPart) => p.mods.movePatches?.some((x) => this.fieldFilterOk(x, undefined, undefined, move, move.type));
+    if (!parts.some((p) => p.mods.moveOverrides?.[move.id] || patched(p))) return move;
     const key = `${this.partsKey()}|${move.id}`;
     let m = this.fieldMoveCache.get(key);
     if (!m) {
@@ -1356,14 +1359,21 @@ export class Battle {
         const o = p.mods.moveOverrides?.[move.id];
         if (o) { const { message: _m, ...rest } = o; Object.assign(m, rest); }
       }
+      for (const p of parts) for (const x of p.mods.movePatches ?? []) {
+        if (!this.fieldFilterOk(x, undefined, undefined, move, move.type)) continue;
+        if (x.patch) Object.assign(m, x.patch);
+        if (x.addEffects) m.onHitEffects = [...m.onHitEffects, ...x.addEffects];
+      }
       this.fieldMoveCache.set(key, m);
     }
     return m;
   }
   /** Changes the field as a transition says; `from` is the part (field, phase or overlay) it came from. */
-  runTransition(tr: FieldChange, from: FieldPart, user?: BattleCreature) {
+  runTransition(tr: FieldChange & FieldCounter, from: FieldPart, user?: BattleCreature) {
     if (tr.message) this.msg(user ? tr.message.replaceAll("{name}", user.name) : tr.message);
-    if (tr.to === null) {
+    if (tr.counter) this.fieldCounters.delete(tr.counter);
+    if (tr.to === undefined) { /* the field stays */ }
+    else if (tr.to === null) {
       if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
       else if (this.terrain) this.endField();
     } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
@@ -1409,6 +1419,7 @@ export class Battle {
         if (!t.counter || seen.has(t.counter) || !this.fieldFilterOk(t, ft.user, undefined, ft.move, ft.type)) continue;
         seen.add(t.counter);
         this.fieldCounters.set(t.counter, (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1));
+        if (t.countMessage) this.msg(t.countMessage.replaceAll("{name}", ft.user.name));
       }
     }
     if (tr) {
@@ -1846,7 +1857,7 @@ export class Battle {
     if (move.teraBlast && user.terastallized) move = this.teraBlastFor(user, move);
     // a damaging move that changes the field hits 1.3x harder
     const transition = this.fieldTransition(user, move, type);
-    if (transition && move.category !== "status") powerMult *= 1.3;
+    if (transition && transition.to !== undefined && move.category !== "status") powerMult *= 1.3;
     if (move.userFaints && this.dampActive(user)) {
       const holder = this.allActive().find((o) => !o.fainted && this.defHooks(user, o).preventsSelfKO)!;
       this.msg(`[${this.abilityName(holder)}] ${user.name} cannot use ${move.name}!`);

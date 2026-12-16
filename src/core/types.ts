@@ -709,6 +709,13 @@ export interface FieldModifiers {
   onSwitchIn?: FieldRule[];
   /** Weather lasts this many turns when it starts on this field. */
   weatherTurns?: Record<Id, number>;
+  /** Entry hazard damage multipliers (Stealth Rock doubled in a cave). */
+  hazardMultipliers?: Record<Id, number>;
+  /**
+   * Changes for every move that passes the filter (only the move keys and moveIds count; the move's own
+   * type is used): `patch` replaces move fields (Ground moves hitting airborne targets), `addEffects` adds effects.
+   */
+  movePatches?: (FieldFilter & { patch?: Partial<MoveDef>; addEffects?: MoveEffect[] })[];
   /** Battle-wide effects (Trick Room, Gravity) last this many turns when started here, unless the move sets its own. */
   pseudoTurns?: Record<Id, number>;
   /** Foes' moves with priority above 0 fail against creatures that pass this filter (Psychic Terrain). */
@@ -746,7 +753,8 @@ export interface FieldModifiers {
  * after the change (a combusting field hurting everyone).
  */
 export interface FieldChange {
-  to: Id | null;
+  /** Left out: the field stays and only the message and rule happen (a cave collapsing). */
+  to?: Id | null;
   turns?: number;
   keepTurns?: boolean;
   message?: string;
@@ -760,6 +768,8 @@ export interface FieldCounter {
   counter?: Id;
   add?: number;
   needs?: number;
+  /** Said when a use adds to the counter without reaching `needs`. */
+  countMessage?: string;
 }
 /**
  * Picks out moves for a field rule. Every field given must match. The MoveFilter keys test the move
@@ -801,6 +811,8 @@ export interface CreatureFilter {
   exemptItems?: Id[];
   /** Stat stage above 0 in this stat. */
   boosted?: BoostKey;
+  /** Only while one of these weathers is active. */
+  weather?: Id[];
 }
 /** A stage of a cycling field (e.g. High Tide). Phases run in order and loop. */
 export interface FieldPhase extends FieldModifiers {

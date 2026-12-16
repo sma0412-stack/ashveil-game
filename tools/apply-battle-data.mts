@@ -85,7 +85,7 @@ if (fe) {
   };
   const mods = (m: O | undefined, fid: string) => {
     if (!m) return;
-    for (const k of ["powerMods", "subTypes", "failMoves", "transitions", "statMods", "statusImmunities", "endOfTurn", "onSwitchIn"]) {
+    for (const k of ["powerMods", "subTypes", "failMoves", "movePatches", "transitions", "statMods", "statusImmunities", "endOfTurn", "onSwitchIn"]) {
       if (Array.isArray(m[k])) m[k] = (m[k] as O[]).filter((r) => filterOk(r, fid));
     }
     for (const r of [...((m.endOfTurn as O[]) ?? []), ...((m.onSwitchIn as O[]) ?? [])]) keys(r, "abilityMultipliers", "ability", fid);
@@ -109,7 +109,7 @@ if (fe) {
   const dropTo = (m: O | undefined, fid: string) => {
     if (!m) return;
     for (const k of ["transitions", "weatherTransitions"]) if (Array.isArray(m[k]))
-      m[k] = (m[k] as O[]).filter((r) => r.to === null || known.has(r.to as string) || (note(fid, `transition to unknown field ${r.to}`), false));
+      m[k] = (m[k] as O[]).filter((r) => r.to == null || known.has(r.to as string) || (note(fid, `transition to unknown field ${r.to}`), false));
   };
   for (const t of fe.terrains ?? []) {
     dropTo(t, String(t.id)); dropTo(t.overlay as O | undefined, String(t.id));

@@ -156,6 +156,17 @@
           "stats": {
             "spe": 0.75
           }
+        },
+        {
+          "weather": [
+            "downpour"
+          ],
+          "types": [
+            "Water"
+          ],
+          "stats": {
+            "def": 1.5
+          }
         }
       ],
       "statusImmunities": [
@@ -245,6 +256,19 @@
           "add": 2,
           "needs": 2,
           "message": "The flood stilled the mire!"
+        },
+        {
+          "moveIds": [
+            "4"
+          ],
+          "counter": "quake",
+          "needs": 2,
+          "countMessage": "The mire trembles...",
+          "message": "The mire swallowed everyone!",
+          "rule": {
+            "damagePercent": 0.25,
+            "message": "{name} sank into the mire!"
+          }
         }
       ],
       "naturePower": "2",
@@ -255,7 +279,32 @@
           "spe": -1
         },
         "chance": 30
-      }
+      },
+      "movePatches": [
+        {
+          "types": [
+            "Earth"
+          ],
+          "patch": {
+            "hitsAirborne": true
+          }
+        },
+        {
+          "flags": [
+            "contact"
+          ],
+          "priority": "positive",
+          "addEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "prism-test",
@@ -356,6 +405,9 @@
       },
       "pseudoTurns": {
         "trick-warp": 8
+      },
+      "hazardMultipliers": {
+        "shards": 2
       }
     }
   ],

@@ -71,7 +71,8 @@ describe("field rules for moves, abilities and items", () => {
     const { b, me } = await pair("4", "3", "mire-test", ["7"]);
     const mv = b.moveFor(me, { kind: "move", slot: 0, moveIndex: 0 });
     expect(mv.power).toBe(70);
-    expect(mv.onHitEffects).toHaveLength(1);
+    // the override's speed drop, then the mire's patch for contact priority moves
+    expect(mv.onHitEffects.map((e) => e.type)).toEqual(["stat", "stat"]);
     const off = await pair("4", "3", undefined, ["7"]);
     expect(off.b.moveFor(off.me, { kind: "move", slot: 0, moveIndex: 0 }).power).toBe(40);
   });
@@ -391,5 +392,52 @@ describe("transitions transform the field", () => {
     expect(b.terrain).toMatchObject({ id: "prism-test", turns: 5 });
     expect(b.fieldLayers).toEqual([]);
     expect(b.overlay).toBeNull(); // an overlayable field reached by a transition replaces, it doesn't overlay
+  });
+});
+
+describe("move patches, counted events, hazards and weather filters", () => {
+  const hit = { kind: "move" as const, slot: 0, moveIndex: 0, target: { side: 1 as const, slot: 0 } };
+  it("a patch reaches every move that passes the filter", async () => {
+    const { b, me, data } = await pair("4", "5", "mire-test", ["4", "7"]);
+    expect(b.moveFor(me, hit).hitsAirborne).toBe(true);
+    expect(data.getMove("4").hitsAirborne).toBeFalsy();
+    const jab = b.moveFor(me, { ...hit, moveIndex: 1 });
+    expect(jab.onHitEffects.at(-1)).toEqual({ type: "stat", target: "self", stats: { spe: 1 } });
+    const plain = await pair("4", "5", undefined, ["4"]);
+    expect(plain.b.moveFor(plain.me, hit).hitsAirborne).toBeFalsy();
+  });
+  it("a counted event without a new field keeps the field, says its count message, and resets", async () => {
+    const { b, me, foe } = await pair("4", "3", "mire-test", ["4"]);
+    b.useMove(me, hit);
+    expect(b.log).toContain("The mire trembles...");
+    expect(b.log).not.toContain("The mire swallowed everyone!");
+    const hp = foe.hp;
+    b.useMove(me, hit);
+    expect(b.log).toContain("The mire swallowed everyone!");
+    expect(b.log).toContain(`${foe.name} sank into the mire!`);
+    expect(foe.hp).toBeLessThan(hp);
+    expect(b.terrain?.id).toBe("mire-test");
+    expect(b.fieldCounters.has("quake")).toBe(false);
+  });
+  it("hazard damage can be multiplied by the field", async () => {
+    const data = await fixtureData();
+    const mk = (terrain?: string) => {
+      const b = battle(data, [mon(data, "2", 50, { ability: "thorn-counter" })], [mon(data, "3", 50, { ability: "thorn-counter" }), mon(data, "1", 50, { ability: "thorn-counter" })], { startTerrain: terrain });
+      b.sides[1].hazards.set("shards", 1);
+      const c = active(b, 1);
+      c.hp = c.maxHp;
+      b.onEntry(c);
+      return c.maxHp - c.hp;
+    };
+    const plain = mk(), doubled = mk("still-test");
+    expect(plain).toBeGreaterThan(0);
+    expect(doubled).toBeGreaterThanOrEqual(2 * plain);
+    expect(doubled).toBeLessThanOrEqual(2 * plain + 1);
+  });
+  it("creature filters can need a weather", async () => {
+    const { b, me } = await pair("2", "3", "mire-test");
+    const def = b.stat(me, "def");
+    b.weather = { id: "downpour", turns: 5 };
+    expect(b.stat(me, "def")).toBe(Math.floor(def * 1.5));
   });
 });

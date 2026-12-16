@@ -853,6 +853,7 @@ void Battle::onEntry(BattleCreature& c) {
         int idx = std::min(layers, static_cast<int>(lp->size())) - 1;
         pct = idx >= 0 && idx < static_cast<int>(lp->size()) ? (*lp)[idx].get<double>() : 0;
       }
+      for (const auto& p : fieldParts()) if (const json* hm = get(get(p.mods, "hazardMultipliers"), hz)) pct *= hm->get<double>();
       double dmg = jsFloor(c.maxHp() * pct);
       if (dmg > 0 && !truthy(get(c.hooks(), "magicGuard"))) { msg(c.name() + " was hurt by " + str(get(def, "name")) + "!"); applyDamage(c, dmg, {true, nullptr}); }
       if (c.fainted()) return;
@@ -1062,7 +1063,7 @@ const std::vector<Battle::FieldPart>& Battle::fieldParts() const {
   for (const auto& p : c.parts) {
     if (get(p.mods, "abilityOverrides")) c.anyAbility = true;
     if (get(p.mods, "itemOverrides")) c.anyItem = true;
-    if (get(p.mods, "moveOverrides")) c.anyMove = true;
+    if (get(p.mods, "moveOverrides") || get(p.mods, "movePatches")) c.anyMove = true;
   }
   return c.parts;
 }
@@ -1095,6 +1096,7 @@ bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
   if (const json* x = get(f, "notTypes")) if (anyType(x)) return false;
   if (const json* x = get(f, "grounded")) if (x->is_boolean() && isGrounded(c) != x->get<bool>()) return false;
   if (const json* x = get(f, "exemptAbilities")) if (jsonHas(x, c.ability)) return false;
+  if (const json* x = get(f, "weather")) if (!activeWeather() || !jsonHas(x, activeWeather()->id)) return false;
   if (const json* x = get(f, "abilities")) if (!jsonHas(x, c.ability)) return false;
   if (const json* x = get(f, "statuses")) if (!(c.status() && jsonHas(x, *c.status()))) return false;
   if (const json* x = get(f, "hpAtMost")) if (x->is_number() && c.hp() > c.maxHp() * x->get<double>()) return false;
@@ -1163,7 +1165,10 @@ const MoveDef& Battle::naturePowerMove(const MoveDef& move) const {
 const MoveDef& Battle::fieldMove(const MoveDef& move) const {
   const auto& parts = fieldParts();
   bool any = false;
-  if (partsCache_.anyMove) for (const auto& p : parts) if (get(get(p.mods, "moveOverrides"), move.id)) any = true;
+  if (partsCache_.anyMove) for (const auto& p : parts) {
+    if (get(get(p.mods, "moveOverrides"), move.id)) any = true;
+    if (const json* mp = get(p.mods, "movePatches")) for (auto& x : *mp) if (fieldFilterOk(x, nullptr, nullptr, move, move.type)) any = true;
+  }
   const json* secret = move.secretPower ? topFieldValue("secretPower") : nullptr;
   if (!any && !secret) return move;
   std::string key = partsKey() + "|" + move.id + (secret ? "|secret" : "");
@@ -1173,6 +1178,13 @@ const MoveDef& Battle::fieldMove(const MoveDef& move) const {
   for (const auto& p : parts)
     if (const json* o = get(get(p.mods, "moveOverrides"), move.id))
       for (auto& [k, v] : o->items()) if (k != "message") raw[k] = v;
+  for (const auto& p : parts)
+    if (const json* mp = get(p.mods, "movePatches"))
+      for (auto& x : *mp) {
+        if (!fieldFilterOk(x, nullptr, nullptr, move, move.type)) continue;
+        if (const json* pt = get(x, "patch")) for (auto& [k, v] : pt->items()) raw[k] = v;
+        if (const json* ae = get(x, "addEffects")) { if (!raw["onHitEffects"].is_array()) raw["onHitEffects"] = json::array(); for (auto& e : *ae) raw["onHitEffects"].push_back(e); }
+      }
   if (secret) raw["onHitEffects"] = json::array({*secret});
   return fieldMoveCache_.emplace(key, readMove(raw)).first->second;
 }
@@ -1311,6 +1323,7 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
           if (seen.count(cid) || !fieldFilterOk(t, ft.user, nullptr, ft.move, ft.type)) continue;
           seen.insert(cid);
           fieldCounters[cid] += num(get(t, "add"), 1);
+          if (truthy(get(t, "countMessage"))) msg(replaceAll(str(get(t, "countMessage")), "{name}", ft.user->name()));
         }
   }
   if (ft.transition) {
@@ -1340,7 +1353,8 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
 
 void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromField, BattleCreature* user) {
   if (truthy(get(tr, "message"))) msg(user ? replaceAll(str(get(tr, "message")), "{name}", user->name()) : str(get(tr, "message")));
-  // get() hides null values, so read "to" directly: null ends the field, a string replaces it
+  if (const json* c = get(tr, "counter")) fieldCounters.erase(c->get<std::string>());
+  // get() hides null values, so read "to" directly: null ends the field, a string replaces it, missing keeps it
   const json* to = tr.is_object() && tr.contains("to") ? &tr["to"] : nullptr;
   if (to && to->is_null()) {
     if (fromOverlay) { msg("The " + str(get(fromField, "name")) + " disappeared."); overlay.reset(); }
@@ -1788,7 +1802,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   ResolvedType rt = resolveMoveType(user, move);
   // a damaging move that changes the field hits 1.3x harder
   const Transition transition = fieldTransition(user, move, rt.type);
-  if (transition.rule && move.category != "status") rt.powerMult *= 1.3;
+  if (transition.rule && transition.rule->contains("to") && move.category != "status") rt.powerMult *= 1.3;
   if (!move.userFaints.empty() && dampActive(user)) {
     for (auto* o : allActive()) if (!o->fainted() && truthy(get(defHooks(&user, *o), "preventsSelfKO"))) {
       msg("[" + abilityName(*o) + "] " + user.name() + " cannot use " + move.name + "!");
