@@ -101,7 +101,7 @@ export interface MultiHitDef {
 
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string }
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[] }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
    *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
@@ -128,7 +128,15 @@ export type MoveEffect =
   | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
   | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
-  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition }
+  /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
+   *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
+  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
+  | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean }
+  /** Moves the user's major status to the target, curing the user (Psycho Shift). */
+  | { type: "transferStatus" }
+  /** Takes PP from the target's last used move (Spite). */
+  | { type: "reducePp"; amount: number }
   | { type: "setHazard"; hazard: Id; layers?: number }
   | { type: "setWeather"; weather: Id; turns?: number }
   | { type: "setTerrain"; terrain: Id; turns?: number }
@@ -1117,6 +1125,8 @@ export interface SideConditionDef {
   blocksStatus?: boolean;
   /** Stat drops caused by the other side are blocked. */
   blocksStatDrops?: boolean;
+  /** Moves can't land critical hits on this side (Lucky Chant). */
+  blocksCrits?: boolean;
 }
 export interface FieldsFile {
   weather: WeatherDef[];
@@ -1201,6 +1211,22 @@ export interface VolatileDef {
   airborne?: boolean;
   /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
   powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean };
+  /** Moves of these types hit the holder despite these type immunities (Foresight: Normal and Fighting on Ghost). */
+  negateImmunities?: Record<string, string[]>;
+  /** The holder's raised evasion is ignored (Foresight). */
+  ignoresEvasion?: boolean;
+  /** Moves aimed at the holder always hit (Telekinesis, Lock-On). */
+  sureHitAgainst?: boolean;
+  /** Stat changes applied to the holder at the end of each turn, credited to the source (Octolock). */
+  residualStats?: Partial<Record<BoostKey, number>>;
+  /** The holder's ability does nothing (Gastro Acid). Abilities marked cantBeReplaced refuse it. */
+  suppressesAbility?: boolean;
+  /** Ends when the holder next tries to use a move (Destiny Bond). */
+  endsOnOwnMove?: boolean;
+  /** If a foe's move knocks the holder out, that foe faints too (Destiny Bond). */
+  faintTakesAttacker?: boolean;
+  /** The holder's moves become this type (Electrify). */
+  forceMoveType?: string;
 }
 
 // ---------- typechart.json ----------

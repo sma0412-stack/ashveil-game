@@ -133,7 +133,10 @@ export class BattleCreature {
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.baseTypes; }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
-  get hooks(): AbilityHooks { return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {}; }
+  get hooks(): AbilityHooks {
+    for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
+    return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
+  }
   /** Set by the battle: the ability's hooks as the active field (and the creature's field role) changes them (undefined: unchanged). */
   hooksOverlay: ((ability: Id, c: BattleCreature) => AbilityHooks | undefined) | null = null;
   /** Sent out when the battle started (field roles). */
@@ -420,6 +423,7 @@ export class Battle {
         for (const id of this.activePseudo()) {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
+        if (this.hasVolatileWith(target, (d) => !!d.negateImmunities?.[moveType]?.includes(t))) e = 1;
         if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
         if (this.data.typechart.airborneTypes.includes(t) && (move?.hitsAirborne || this.hasVolatileWith(target, (d) => !!d.grounds) || this.heldOf(target)?.grounds)) e = 1;
         if (e === 0 && this.heldOf(target)?.noTypeImmunities) e = 1;
@@ -735,6 +739,7 @@ export class Battle {
         powerMult *= tr.powerMultiplier ?? 1;
       }
     }
+    for (const [v] of user.volatiles) { const f = this.data.volatiles.get(v)?.forceMoveType; if (f) type = f; }
     return { type, powerMult, ignoreTypeChart };
   }
 
@@ -790,7 +795,9 @@ export class Battle {
     target.hp = target.hp - amt;
     const dealt = before - target.hp;
     if (target.fainted) {
+      const takesDown = !!opts.source && !opts.indirect && opts.source.side !== target.side && this.hasVolatileWith(target, (d) => !!d.faintTakesAttacker);
       this.onFaint(target);
+      if (takesDown && !opts.source!.fainted) { this.msg(`${target.name} took its attacker down with it!`); this.faintSelf(opts.source!); }
       const src = opts.source;
       const ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
       if (src && ko?.stats) this.boost(src, ko.stats);
@@ -2132,6 +2139,7 @@ export class Battle {
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
+    for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; }
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
@@ -2460,6 +2468,7 @@ export class Battle {
 
   rollCrit(baseStage: number, user?: BattleCreature, target?: BattleCreature): boolean {
     if (target && this.defHooks(user, target).critImmune) return false;
+    if (target && [...this.sides[target.side].conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksCrits)) return false;
     let stage = baseStage + (user?.hooks.critStage ?? 0) + (user ? this.heldOf(user)?.critStage ?? 0 : 0);
     for (const [v] of user?.volatiles ?? []) stage += this.data.volatiles.get(v)?.critStage ?? 0;
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
@@ -2469,9 +2478,11 @@ export class Battle {
 
   accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null, move?: MoveDef): boolean {
     if (accuracy === null) return true;
+    if (this.hasVolatileWith(target, (d) => !!d.sureHitAgainst)) return true;
     if (user.hooks.noGuard || target.hooks.noGuard) return true;
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
-    const eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
+    let eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
+    if (eva > 0 && this.hasVolatileWith(target, (d) => !!d.ignoresEvasion)) eva = 0;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [v] of [...user.volatiles]) {
@@ -2522,8 +2533,9 @@ export class Battle {
       if (!def || c.fainted) continue;
       const src = c.volatileSource.get(v);
       if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
+      if (def.residualStats) this.boost(c, def.residualStats, src && src.c !== c ? src.c : undefined);
       const r = def.residual;
-      if (!r) continue;
+      if (!r || c.fainted) continue;
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
         const pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;
@@ -2812,6 +2824,9 @@ export class Battle {
       const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
+      const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
+      if (ut.userTypes && !ut.userTypes.some((x) => user.types.includes(x))) continue;
+      if (ut.notUserTypes?.some((x) => user.types.includes(x))) continue;
       switch (e.type) {
         case "stat":
           if (e.hpCost) {
@@ -2838,12 +2853,43 @@ export class Battle {
             else if (!t.status && !this.statusImmune(t, s, user)) this.inflictStatus(t, s, user);
           }
           break;
-        case "volatile":
-          for (const t of targets) {
+        case "volatile": {
+          const foe = e.toFoe ? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted) : undefined;
+          if (e.toFoe && !foe) { this.msg("But there was no target..."); break; }
+          for (const t of foe ? [foe] : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
+            const had = t.volatiles.has(e.volatile);
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
+            if (e.hpCost && !had && t.volatiles.has(e.volatile) && !user.fainted) {
+              const cost = Math.floor(user.maxHp * e.hpCost);
+              if (cost >= user.hp) this.faintSelf(user); else user.hp -= cost;
+            }
           }
           break;
+        }
+        case "cureStatus":
+          if (once.has(key)) break; once.add(key);
+          if (user.status && (!e.statuses || e.statuses.includes(user.status))) { user.status = null; this.msg(`${user.name}'s status returned to normal!`); }
+          else if (!e.quiet) this.msg("But it failed!");
+          break;
+        case "transferStatus": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0], s = user.status;
+          if (!t || t.fainted || !s || t.status || this.statusImmune(t, s, user)) { this.msg("But it failed!"); break; }
+          this.inflictStatus(t, s, user);
+          if (t.status) { user.status = null; this.msg(`${user.name}'s status returned to normal!`); }
+          break;
+        }
+        case "reducePp": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          const slot = t && !t.fainted && t.lastMoveId ? t.ref.moves.find((m) => m.id === t.lastMoveId) : undefined;
+          if (!slot || slot.pp <= 0) { this.msg("But it failed!"); break; }
+          const n = Math.min(e.amount, slot.pp);
+          slot.pp -= n;
+          this.msg(`It reduced the PP of ${t!.name}'s ${this.data.getMove(slot.id).name} by ${n}!`);
+          break;
+        }
         case "setAbility": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0];
@@ -3148,6 +3194,7 @@ export class Battle {
       if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
       if (def.needsNoStatus && t.status) { this.msg("But it failed!"); return; }
       if (def.airborne && this.forcedGrounded(t)) { this.msg("But it failed!"); return; }
+      if (def.suppressesAbility && (this.data.abilities.get(t.ability)?.hooks?.cantBeReplaced || this.heldOf(t)?.abilityShield)) { this.msg("But it failed!"); return; }
       if (def.protect || def.endure) {
         if (t.protectStreak > 0 && !chance(this.rng, Math.pow(1 / 3, t.protectStreak))) { t.protectStreak = 0; this.msg("But it failed!"); return; }
         t.protectStreak++;

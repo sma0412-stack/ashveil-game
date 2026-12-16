@@ -145,6 +145,30 @@ A second batch used new move effect types instead of move ids:
 - `splitStats`: Guard Split and Power Split. `swapStats`: Speed Swap and Power Trick (using Power Trick again
   swaps the stats back). Both last until the creature switches out. `splitHp`: Pain Split.
 
+A third batch, again through data fields:
+
+- Follow Me, Rage Powder and Spotlight set the `redirect` volatile that doubles redirection already read.
+  Rage Powder's "powder" exemptions (Grass types, Overcoat) are not modelled.
+- Foresight and Odor Sleuth: a volatile with `negateImmunities` (Normal and Fighting hit Ghost) and
+  `ignoresEvasion`. Lock-On and Mind Reader: a 2-turn `sureHitAgainst` volatile on the target. In the games
+  only the user's next move is sure to hit; here any move aimed at the target is, which only differs in
+  doubles. Telekinesis: 3 turns of `airborne` plus `sureHitAgainst` (OHKO moves are not excluded).
+- Octolock: traps, and `residualStats` lowers Defense and Sp. Def by 1 each turn, credited to the user (so
+  Defiant reacts). Gastro Acid: `suppressesAbility` empties the holder's hooks until it switches out
+  (Baton Pass passes it); abilities marked `cantBeReplaced` refuse it.
+- Electrify: `forceMoveType`. Destiny Bond: `faintTakesAttacker` until the holder next tries to move. It
+  does not yet fail when used twice in a row (Gen 7+ rule).
+- Curse: `userTypes` / `notUserTypes` filters on effects pick the branch. Non-Ghost users get -1 Speed,
+  +1 Attack, +1 Defense. Ghost users curse the first foe (`toFoe`) and pay half their max HP once it lands;
+  the curse takes 1/4 max HP each turn.
+- Magic Powder (`setTypes` Psychic), Refresh (`cureStatus` of poison, paralysis and burn), Take Heart (+1
+  Sp. Atk and Sp. Def, then cures), Psycho Shift (`transferStatus`), Spite (`reducePp` by 4, the Gen 4+
+  amount) and Lucky Chant (a side condition with `blocksCrits`, 5 turns).
+
+The conformance exporter now mixes all the new effect types into its feature move pool. Refresh, Take Heart
+and Psycho Shift still did not come up in the recorded battles (the user has to have a status first), so
+their C++ path is checked only by reading it against the TypeScript.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

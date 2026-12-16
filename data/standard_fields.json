@@ -42,7 +42,9 @@
     { "id": "safeguard", "name": "Safeguard", "defaultTurns": 5, "blocksStatus": true,
       "startMessage": "{name}'s team cloaked itself in a mystical veil!" },
     { "id": "mist", "name": "Mist", "defaultTurns": 5, "blocksStatDrops": true,
-      "startMessage": "{name}'s team became shrouded in mist!" }
+      "startMessage": "{name}'s team became shrouded in mist!" },
+    { "id": "lucky-chant", "name": "Lucky Chant", "defaultTurns": 5, "blocksCrits": true,
+      "startMessage": "Lucky Chant shielded {name}'s team from critical hits!" }
   ],
   "volatiles": [
     {"id": "confusion", "name": "confusion", "startMessage": "{name} became confused!", "endMessage": "{name} snapped out of its confusion!", "duration": [2, 5], "countOnMove": true, "selfHit": {"chance": 0.33, "power": 40, "message": "{name} is confused!", "hitMessage": "It hurt itself in its confusion!"}, "shieldAs": "confusion", "passable": true},
@@ -73,6 +75,15 @@
     {"id": "helping-hand", "name": "Helping Hand", "startMessage": "{source} is ready to help {name}!", "endMessage": "", "duration": 1, "powerBoost": {"multiplier": 1.5}},
     {"id": "laser-focus", "name": "Laser Focus", "startMessage": "{name} concentrated intensely!", "endMessage": "", "duration": 2, "critStage": 3},
     {"id": "magnet-rise", "name": "Magnet Rise", "startMessage": "{name} levitated with electromagnetism!", "endMessage": "{name}'s electromagnetism wore off!", "duration": 5, "airborne": true},
-    {"id": "magic-coat", "name": "Magic Coat", "startMessage": "{name} shrouded itself with Magic Coat!", "endMessage": "", "duration": 1, "reflectsStatusMoves": true}
+    {"id": "magic-coat", "name": "Magic Coat", "startMessage": "{name} shrouded itself with Magic Coat!", "endMessage": "", "duration": 1, "reflectsStatusMoves": true},
+    {"id": "redirect", "name": "Center of Attention", "startMessage": "{name} became the center of attention!", "endMessage": "", "duration": 1},
+    {"id": "foresight", "name": "Foresight", "startMessage": "{source} identified {name}!", "endMessage": "", "negateImmunities": {"Normal": ["Ghost"], "Fighting": ["Ghost"]}, "ignoresEvasion": true},
+    {"id": "lock-on", "name": "Lock-On", "startMessage": "{source} took aim at {name}!", "endMessage": "", "duration": 2, "sureHitAgainst": true},
+    {"id": "telekinesis", "name": "Telekinesis", "startMessage": "{name} was hurled into the air!", "endMessage": "{name} was freed from the telekinesis!", "duration": 3, "airborne": true, "sureHitAgainst": true},
+    {"id": "octolock", "name": "Octolock", "startMessage": "{name} can no longer escape because of Octolock!", "endMessage": "", "trapsHolder": true, "endsWhenSourceLeaves": true, "residualStats": {"def": -1, "spd": -1}},
+    {"id": "gastro-acid", "name": "Gastro Acid", "startMessage": "{name}'s Ability was suppressed!", "endMessage": "", "passable": true, "suppressesAbility": true},
+    {"id": "electrify", "name": "Electrify", "startMessage": "{name}'s moves have been electrified!", "endMessage": "", "duration": 1, "forceMoveType": "Electric"},
+    {"id": "destiny-bond", "name": "Destiny Bond", "startMessage": "{name} is hoping to take its attacker down with it!", "endMessage": "", "endsOnOwnMove": true, "faintTakesAttacker": true},
+    {"id": "curse", "name": "Curse", "startMessage": "{source} cut its own HP and laid a curse on {name}!", "endMessage": "", "passable": true, "residual": {"damagePercent": 0.25, "message": "{name} is afflicted by the curse!"}}
   ]
 }

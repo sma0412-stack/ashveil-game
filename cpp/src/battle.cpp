@@ -67,6 +67,8 @@ void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, 
 const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
 const std::vector<std::string>& BattleCreature::types() const { return terastallized && *terastallized != "Stellar" ? teraTypes_ : baseTypes(); }
 const json& BattleCreature::hooks() const {
+  static const json kNoHooks = json::object();
+  for (const auto& [v, n] : volatiles) if (truthy(get(data_->volatiles.find(v), "suppressesAbility"))) return kNoHooks;
   if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this))) return *h;
   return data_->hooksOf(ability);
 }
@@ -278,6 +280,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
     if (e == 0) {
       for (const auto& id : activePseudo())
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
+      for (const auto& [v, n] : target.volatiles) if (jsonHas(get(get(data.volatiles.find(v), "negateImmunities"), moveType), t)) e = 1;
       if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
       if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds") || truthy(get(heldOf(target), "grounds")))) e = 1;
       if (e == 0 && truthy(get(heldOf(target), "noTypeImmunities"))) e = 1;
@@ -455,6 +458,7 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
       powerMult *= num(get(tr, "powerMultiplier"), 1);
     }
   }
+  for (const auto& [v, n] : user.volatiles) if (const json* f = get(data.volatiles.find(v), "forceMoveType")) type = f->get<std::string>();
   return {type, powerMult, ignoreTypeChart};
 }
 
@@ -517,7 +521,9 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   target.setHp(target.hp() - amt);
   double dealt = before - target.hp();
   if (target.fainted()) {
+    const bool takesDown = opts.source && !opts.indirect && opts.source->side != target.side && hasVolatileWith(target, "faintTakesAttacker");
     onFaint(target);
+    if (takesDown && !opts.source->fainted()) { msg(target.name() + " took its attacker down with it!"); faintSelf(*opts.source); }
     BattleCreature* src = opts.source;
     if (src && src != &target && !src->fainted())
       if (auto ko = get(src->hooks(), "onKO")) {
@@ -2037,6 +2043,7 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
+  for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
   try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); throw; }
   abilityIgnorer = nullptr;
   powerRoll.reset();
@@ -2386,6 +2393,7 @@ Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const Battle
 
 bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCreature* target) {
   if (target && truthy(get(defHooks(user, *target), "critImmune"))) return false;
+  if (target) for (const auto& [id, n] : sides[target->side].conditions) if (truthy(get(data.sideConditions.find(id), "blocksCrits"))) return false;
   int stage = baseStage + (user ? static_cast<int>(num(get(user->hooks(), "critStage"), 0)) : 0) + (user ? static_cast<int>(num(get(heldOf(*user), "critStage"), 0)) : 0);
   if (user) for (const auto& [v, n] : user->volatiles) stage += static_cast<int>(num(get(data.volatiles.find(v), "critStage"), 0));
   if (target && user && target->status() && jsonHas(get(user->hooks(), "alwaysCritAgainst"), *target->status())) stage = 3;
@@ -2395,9 +2403,11 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
 
 bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move) {
   if (!accuracy) return true;
+  if (hasVolatileWith(target, "sureHitAgainst")) return true;
   if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
-  const int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
+  int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
+  if (eva > 0 && hasVolatileWith(target, "ignoresEvasion")) eva = 0;
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
   for (const auto& [v, n] : user.volatiles.snapshot()) {
@@ -2726,6 +2736,8 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     };
     auto shielded = [&](const BattleCreature* t) { return secondary && t != &user && (truthy(get(defHooks(&user, *t), "blockSecondaries")) || truthy(get(heldOf(*t), "blockSecondaries"))); };
     std::string type = str(get(e, "type"));
+    if (const json* ut = get(e, "userTypes")) { bool any = false; for (auto& x : *ut) if (user.hasType(x.get<std::string>())) any = true; if (!any) continue; }
+    if (const json* nt = get(e, "notUserTypes")) { bool any = false; for (auto& x : *nt) if (user.hasType(x.get<std::string>())) any = true; if (any) continue; }
     if (type == "stat" && num(get(e, "hpCost"), 0) > 0) {
       if (done()) continue;
       mark();
@@ -2757,10 +2769,47 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         else if (!t->status() && !statusImmune(*t, s, &user)) inflictStatus(*t, s, &user);
       }
     } else if (type == "volatile") {
-      for (auto* t : targets) {
-        if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
-        if (roll()) addVolatile(user, *t, str(get(e, "volatile")), optInt(get(e, "turns")));
+      std::vector<BattleCreature*> list = targets;
+      if (truthy(get(e, "toFoe"))) {
+        BattleCreature* foe = nullptr;
+        for (auto* f : foeSide(user).active) if (f && !f->fainted()) { foe = f; break; }
+        if (!foe) { msg("But there was no target..."); continue; }
+        list = {foe};
       }
+      const std::string vname = str(get(e, "volatile"));
+      const double hpCost = num(get(e, "hpCost"), 0);
+      for (auto* t : list) {
+        if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
+        const bool had = t->volatiles.has(vname);
+        if (roll()) addVolatile(user, *t, vname, optInt(get(e, "turns")));
+        if (hpCost > 0 && !had && t->volatiles.has(vname) && !user.fainted()) {
+          const int cost = static_cast<int>(std::floor(user.maxHp() * hpCost));
+          if (cost >= user.hp()) faintSelf(user); else user.setHp(user.hp() - cost);
+        }
+      }
+    } else if (type == "cureStatus") {
+      if (done()) continue;
+      mark();
+      if (user.status() && (!get(e, "statuses") || jsonHas(get(e, "statuses"), *user.status()))) { user.setStatus(std::nullopt); msg(user.name() + "'s status returned to normal!"); }
+      else if (!truthy(get(e, "quiet"))) msg("But it failed!");
+    } else if (type == "transferStatus") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      const std::optional<std::string> s = user.status();
+      if (!t || t->fainted() || !s || t->status() || statusImmune(*t, *s, &user)) { msg("But it failed!"); continue; }
+      inflictStatus(*t, *s, &user);
+      if (t->status()) { user.setStatus(std::nullopt); msg(user.name() + "'s status returned to normal!"); }
+    } else if (type == "reducePp") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      MoveSlot* slot = nullptr;
+      if (t && !t->fainted() && t->lastMoveId) for (auto& m : t->ref->moves) if (m.id == *t->lastMoveId) { slot = &m; break; }
+      if (!slot || slot->pp <= 0) { msg("But it failed!"); continue; }
+      const int n = std::min(static_cast<int>(num(get(e, "amount"), 0)), slot->pp);
+      slot->pp -= n;
+      msg("It reduced the PP of " + t->name() + "'s " + data.getMove(slot->id).name + " by " + std::to_string(n) + "!");
     } else if (type == "setAbility") {
       if (done()) continue;
       mark();
@@ -3073,6 +3122,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
     if (const json* sa = get(def, "shieldAs")) if (&t != &user) { std::string why = statusShield(t, sa->get<std::string>(), &user); if (!why.empty()) { msg(why); return; } }
     if (truthy(get(def, "needsNoStatus")) && t.status()) { msg("But it failed!"); return; }
+    if (truthy(get(def, "suppressesAbility")) && (truthy(get(get(data.abilities.find(t.ability), "hooks"), "cantBeReplaced")) || truthy(get(heldOf(t), "abilityShield")))) { msg("But it failed!"); return; }
     if (truthy(get(def, "airborne")) && forcedGrounded(t)) { msg("But it failed!"); return; }
     if (get(def, "protect") || truthy(get(def, "endure"))) {
       if (t.protectStreak > 0 && !chance(rng, std::pow(1.0 / 3, t.protectStreak))) { t.protectStreak = 0; msg("But it failed!"); return; }
@@ -3752,8 +3802,9 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (!def || c.fainted()) continue;
     const BattleCreature::VolatileSource* src = c.volatileSource.ptr(v);
     if (truthy(get(def, "endsWhenSourceLeaves")) && (!src || !src->c || src->c->fainted() || !src->c->isActive)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
+    if (const json* rs = get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     const json* r = get(def, "residual");
-    if (!r) continue;
+    if (!r || c.fainted()) continue;
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
       const json* vd = src && src->c && src->c != &c ? get(get(heldOf(*src->c), "volatileDamage"), v) : nullptr;
