@@ -5,7 +5,8 @@
  *
  * Each side gets six random species at level 100. Every creature has a random nature, a random ability
  * from its own ability list (hidden ability included), random EVs (510 in total, at most 252 in one stat,
- * in steps of 4), 31 in every IV, no held item, and four different moves picked at random from what its
+ * in steps of 4), 31 in every IV, a random held item with a battle effect (no two on one team, and a species item
+ * only on its own species; no Mega Stones or Z-Crystals), and four different moves picked at random from what its
  * species can legally know (level-up moves by its level, TM/HM, egg and tutor moves), with at least one
  * damaging move. The team listing says how each move is learned. Half the
  * battles start on a random field from data/field_effects.json. Both sides use the strongest AI. Mega, boss and
@@ -55,15 +56,31 @@ function randomMoves(data: GameData, speciesId: string, level: number): string[]
   return [first, ...rest];
 }
 
-function randomMon(data: GameData, pool: string[], level: number): Creature {
+/** Held items with a battle effect that this species can use (species items only on their own species). */
+function itemsFor(data: GameData, speciesId: string): string[] {
+  const sp = data.getSpecies(speciesId);
+  return heldPool.filter((id) => {
+    const only = data.items.get(id)!.held!.species;
+    return !only || only.some((x) => x === sp.id || x === sp.baseSpecies || (sp.baseDexId != null && x === String(sp.baseDexId)));
+  });
+}
+
+function randomMon(data: GameData, pool: string[], level: number, taken: Set<string>): Creature {
   for (;;) {
     const speciesId = pick(pool);
     const moves = randomMoves(data, speciesId, level);
     if (!moves) continue;
     const sp = data.getSpecies(speciesId);
     const abilities = [...new Set([...sp.abilities, ...(sp.hiddenAbility ? [sp.hiddenAbility] : [])])].filter((a) => data.abilities.has(a));
-    return createCreature(data, { speciesId, level, rng: R, moves, ability: abilities.length ? pick(abilities) : undefined, evs: randomEvs() });
+    const items = itemsFor(data, speciesId).filter((id) => !taken.has(id));
+    const item = items.length ? pick(items) : null;
+    if (item) taken.add(item);
+    return createCreature(data, { speciesId, level, rng: R, moves, ability: abilities.length ? pick(abilities) : undefined, evs: randomEvs(), item });
   }
+}
+function randomTeam(data: GameData, pool: string[], level: number): Creature[] {
+  const taken = new Set<string>();
+  return Array.from({ length: 6 }, () => randomMon(data, pool, level, taken));
 }
 
 function describe(data: GameData, c: Creature): string {
@@ -83,7 +100,7 @@ function describe(data: GameData, c: Creature): string {
     return `${d.name} (${d.type}, ${d.category}${d.power ? `, ${d.power}` : ""}; ${how(m.id)})`;
   });
   return [
-    `  ${sp.name} [${sp.types.join("/")}] Lv${c.level}  Ability: ${ab}  Nature: ${nat.name ?? c.nature}`,
+    `  ${sp.name} [${sp.types.join("/")}] Lv${c.level}  Ability: ${ab}  Nature: ${nat.name ?? c.nature}  Item: ${c.item ? data.items.get(c.item)?.name ?? c.item : "none"}`,
     `    EVs: ${evs}`,
     `    Stats: ${STATS.map((s) => `${STAT_LABEL[s]} ${st[s]}`).join(" / ")}`,
     `    Moves: ${moves.join(", ")}`,
@@ -91,17 +108,18 @@ function describe(data: GameData, c: Creature): string {
 }
 
 const data = await loadGameDataFromDir("data");
+const heldPool = [...data.items.values()].filter((i) => i.held && Object.keys(i.held).length && !i.stub && !i.megaStone && !i.zCrystal).map((i) => i.id);
 const fieldIds: string[] = JSON.parse(readFileSync("data/field_effects.json", "utf8")).terrains.map((t: { id: string }) => t.id).filter((id: string) => data.terrains.has(id));
 // species with a usable learnset, leaving out forms that only exist mid-battle or for bosses
 const BATTLE_ONLY = /mega|enraged|sorrowful|unleashed|schooled|amassed|-solo/;
 const pool = [...data.species.keys()].filter((id) => !BATTLE_ONLY.test(id) && randomMoves(data, id, 100) !== null);
 
 mkdirSync(OUT, { recursive: true });
-const summary: string[] = [`Random battles, seed ${SEED}: ${COUNT} battles, species pool ${pool.length}.`, ""];
+const summary: string[] = [`Random battles, seed ${SEED}: ${COUNT} battles, species pool ${pool.length}, held item pool ${heldPool.length}.`, ""];
 for (let n = 1; n <= COUNT; n++) {
   const level = 100;
-  const p0 = Array.from({ length: 6 }, () => randomMon(data, pool, level));
-  const p1 = Array.from({ length: 6 }, () => randomMon(data, pool, level));
+  const p0 = randomTeam(data, pool, level);
+  const p1 = randomTeam(data, pool, level);
   const field = R.next() < 0.5 && fieldIds.length ? pick(fieldIds) : undefined;
   // described before the battle: the winner's side gains EVs from the foes it knocks out
   const teams = ["Side A:", ...p0.map((c) => describe(data, c)), "", "Side B:", ...p1.map((c) => describe(data, c)), ""];
