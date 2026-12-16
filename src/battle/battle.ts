@@ -99,6 +99,8 @@ export class BattleCreature {
   proteanUsed = false;
   /** The last berry this creature ate (Harvest), and one waiting to be eaten again (Cud Chew). */
   lastBerry: Id | null = null;
+  /** The last item it used up, berry or not (Recycle). */
+  lastConsumed: Id | null = null;
   cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
@@ -364,7 +366,8 @@ export class Battle {
     if (ignoreBoost === "all") stage = 0;
     if (ignoreBoost === "positive" && stage > 0) stage = 0;
     if (ignoreBoost === "negative" && stage < 0) stage = 0;
-    let v = Math.floor(c.stats[key] * this.stageMult(stage));
+    const raw = (key === "def" || key === "spd") && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.swapsDefenses) ? c.stats[key === "def" ? "spd" : "def"] : c.stats[key];
+    let v = Math.floor(raw * this.stageMult(stage));
     for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
@@ -592,6 +595,7 @@ export class Battle {
     if (pr && pr.user === user && pr.moveId === move.id) power = Math.max(1, modify(power, pr.multiplier));
     const gb = this.gemBoost;
     if (gb && gb.user === user && gb.moveId === move.id) power = Math.max(1, modify(power, gb.multiplier));
+    for (const id of this.pseudo.keys()) { const m = this.data.pseudo.get(id)?.typePowerMultipliers?.[ctx.moveType]; if (m) power = Math.max(1, modify(power, m)); }
     const vb = this.volatileBoosts;
     if (vb && vb.user === user && vb.moveId === move.id) for (const m of vb.multipliers) power = Math.max(1, modify(power, m));
     // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
@@ -686,6 +690,7 @@ export class Battle {
     const id = c.item;
     const berry = !!this.heldOf(c)?.berry;
     c.item = null;
+    if (id) c.lastConsumed = id;
     if (!id || !berry) return;
     c.lastBerry = id;
     if (c.hooks.reuseBerry && !c.cudChew) c.cudChew = { item: id, turns: 2 };
@@ -816,6 +821,7 @@ export class Battle {
   }
 
   heldOf(c: BattleCreature) {
+    if (c.item && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
     const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
     if (h?.species) {
       const sp = c.species;
@@ -1876,8 +1882,8 @@ export class Battle {
   setPseudo(id: Id, turns: number | undefined, toggle = true, allowRefresh = true, source?: BattleCreature) {
     const def = this.data.pseudo.get(id);
     if (!def) return;
-    if (toggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
-    if (!allowRefresh && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
+    if (toggle && !def.noToggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
+    if ((!allowRefresh || def.noToggle) && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
     this.pseudo.set(id, turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);
@@ -2644,7 +2650,8 @@ export class Battle {
   itemRemovable(c: BattleCreature): boolean {
     if (!c.item) return false;
     const it = this.data.items.get(c.item);
-    return !!it && !it.megaStone && !it.zCrystal;
+    // an item tied to its holder's species (a Plate on its Multitype user) stays put
+    return !!it && !it.megaStone && !it.zCrystal && !this.heldOf(c)?.species;
   }
 
   variableBase(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
@@ -3011,6 +3018,31 @@ export class Battle {
           this.msg("The battlers shared their pain!");
           break;
         }
+        case "swapItems": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0];
+          const movable = (c: BattleCreature) => !c.item || this.itemRemovable(c);
+          if (!t || t.fainted || (!user.item && !t.item) || !movable(user) || !movable(t) || (t.item && t.hooks.stickyHold)) { this.msg("But it failed!"); break; }
+          [user.item, t.item] = [t.item, user.item];
+          this.msg(`${user.name} switched items with its target!`);
+          if (user.item) this.msg(`${user.name} obtained ${this.data.getItem(user.item).name}.`);
+          if (t.item) this.msg(`${t.name} obtained ${this.data.getItem(t.item).name}.`);
+          break;
+        }
+        case "removeItem":
+          for (const t of targets) {
+            if (t.fainted || !t.item || !this.itemRemovable(t) || t.hooks.stickyHold) continue;
+            this.msg(`${user.name} corroded ${t.name}'s ${this.data.getItem(t.item).name}!`);
+            t.item = null;
+          }
+          break;
+        case "restoreItem":
+          if (once.has(key)) break; once.add(key);
+          if (user.item || !user.lastConsumed) { this.msg("But it failed!"); break; }
+          user.item = user.lastConsumed;
+          user.lastConsumed = null;
+          this.msg(`${user.name} found one ${this.data.getItem(user.item).name}!`);
+          break;
         case "delayedHeal":
           for (const t of targets) {
             const slot = this.sides[t.side].active.indexOf(t);

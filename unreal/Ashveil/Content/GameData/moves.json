@@ -9037,7 +9037,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "magic-room"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror"
@@ -12232,7 +12237,11 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "restoreItem"
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -15632,7 +15641,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapItems"
+      }
+    ],
     "flags": [
       "allyanim",
       "failcopycat",
@@ -16809,7 +16822,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapItems"
+      }
+    ],
     "flags": [
       "allyanim",
       "failcopycat",
@@ -17384,7 +17401,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "water-sport"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"
@@ -17770,7 +17792,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "wonder-room"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror"
@@ -18691,7 +18718,11 @@
     "target": "allAdjacent",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "removeItem"
+      }
+    ],
     "flags": [
       "allyanim",
       "metronome",
@@ -18997,7 +19028,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "mud-sport"
+      }
+    ],
     "flags": [
       "metronome",
       "nonsky"

@@ -101,6 +101,7 @@ class BattleCreature {
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
   bool boosterActive = false;
   std::optional<Id> lastBerry;  // the last berry it ate (Harvest)
+  std::optional<Id> lastConsumed;  // the last item it used up, berry or not (Recycle)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
   int activeTurns = 0;     // turns that have ended since it came in (Slow Start)

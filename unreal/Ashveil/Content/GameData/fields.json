@@ -13028,6 +13028,36 @@
       "name": "Trick Room",
       "defaultTurns": 5,
       "reverseSpeedOrder": true
+    },
+    {
+      "id": "magic-room",
+      "name": "Magic Room",
+      "defaultTurns": 5,
+      "suppressesItems": true
+    },
+    {
+      "id": "wonder-room",
+      "name": "Wonder Room",
+      "defaultTurns": 5,
+      "swapsDefenses": true
+    },
+    {
+      "id": "water-sport",
+      "name": "Water Sport",
+      "defaultTurns": 5,
+      "typePowerMultipliers": {
+        "Fire": 0.330078125
+      },
+      "noToggle": true
+    },
+    {
+      "id": "mud-sport",
+      "name": "Mud Sport",
+      "defaultTurns": 5,
+      "typePowerMultipliers": {
+        "Electric": 0.330078125
+      },
+      "noToggle": true
     }
   ],
   "sideConditions": [

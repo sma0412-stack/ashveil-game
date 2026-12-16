@@ -137,6 +137,12 @@ export type MoveEffect =
   | { type: "transferStatus" }
   /** Takes PP from the target's last used move (Spite). */
   | { type: "reducePp"; amount: number }
+  /** User and target trade held items (Trick). */
+  | { type: "swapItems" }
+  /** The targets' held items are destroyed (Corrosive Gas). */
+  | { type: "removeItem" }
+  /** The user gets back the last item it used up (Recycle). */
+  | { type: "restoreItem" }
   | { type: "setHazard"; hazard: Id; layers?: number }
   | { type: "setWeather"; weather: Id; turns?: number }
   | { type: "setTerrain"; terrain: Id; turns?: number }
@@ -1108,6 +1114,14 @@ export interface PseudoDef {
   negateImmunities?: Record<string, string[]>;
   groundsAll?: boolean;
   disabledFlags?: string[];
+  /** Held items do nothing while it lasts (Magic Room). */
+  suppressesItems?: boolean;
+  /** Every creature's raw Defense and Sp. Def trade places (Wonder Room); stat stages stay put. */
+  swapsDefenses?: boolean;
+  /** Base-power multipliers for moves of these types (Water Sport weakens Fire). */
+  typePowerMultipliers?: Record<string, number>;
+  /** Using its move again fails instead of ending it. */
+  noToggle?: boolean;
   stub?: boolean;
 }
 export interface SideConditionDef {

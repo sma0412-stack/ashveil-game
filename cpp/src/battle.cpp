@@ -203,7 +203,9 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
   if (ignore == IgnoreBoost::All) stage = 0;
   if (ignore == IgnoreBoost::Positive && stage > 0) stage = 0;
   if (ignore == IgnoreBoost::Negative && stage < 0) stage = 0;
-  double v = jsFloor(c.stats[key] * stageMult(stage));
+  int rawKey = key;
+  if (key == DEF || key == SPD) for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "swapsDefenses"))) { rawKey = key == DEF ? SPD : DEF; break; }
+  double v = jsFloor(c.stats[rawKey] * stageMult(stage));
   for (const json* sm : fieldMods().statModifiers) {
     bool match = false;
     if (auto ts = get(sm, "types")) for (auto& t : *ts) if (c.hasType(t.get<std::string>())) { match = true; break; }
@@ -342,6 +344,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
       for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
   if (powerRoll && powerRoll->user == &user && powerRoll->moveId == move.id) power = std::max(1.0, modify(power, powerRoll->multiplier));
   if (gemBoost && gemBoost->user == &user && gemBoost->moveId == move.id) power = std::max(1.0, modify(power, gemBoost->multiplier));
+  for (const auto& [id, n] : pseudo) if (const json* m = get(get(data.pseudo.find(id), "typePowerMultipliers"), ctx.moveType)) power = std::max(1.0, modify(power, m->get<double>()));
   if (volatileBoosts && volatileBoosts->user == &user && volatileBoosts->moveId == move.id)
     for (double m : volatileBoosts->multipliers) power = std::max(1.0, modify(power, m));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
@@ -655,6 +658,7 @@ void Battle::consumeItem(BattleCreature& c) {
   std::optional<Id> id = c.item;
   bool berry = truthy(get(heldOf(c), "berry"));
   c.item.reset();
+  if (id) c.lastConsumed = id;
   if (!id || !berry) return;
   c.lastBerry = id;
   if (truthy(get(c.hooks(), "reuseBerry")) && !c.cudChew) c.cudChew = BattleCreature::CudChew{*id, 2};
@@ -1716,8 +1720,9 @@ void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool
   const json* def = data.pseudo.find(id);
   if (!def) return;
   std::string name = str(get(def, "name"));
-  if (toggle && pseudo.has(id)) { pseudo.erase(id); msg(name + " ended."); return; }
-  if (!allowRefresh && pseudo.has(id)) { msg(name + " is already in effect."); return; }
+  const bool noToggle = truthy(get(def, "noToggle"));
+  if (toggle && !noToggle && pseudo.has(id)) { pseudo.erase(id); msg(name + " ended."); return; }
+  if ((!allowRefresh || noToggle) && pseudo.has(id)) { msg(name + " is already in effect."); return; }
   std::optional<int> fieldTurns;
   for (const auto& p : fieldParts()) if (const json* pt = get(get(p.mods, "pseudoTurns"), id)) fieldTurns = static_cast<int>(pt->get<double>());
   std::optional<int> itemTurns;
@@ -2933,6 +2938,29 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const int avg = (user.hp() + t->hp()) / 2;
       user.setHp(avg); t->setHp(avg);
       msg("The battlers shared their pain!");
+    } else if (type == "swapItems") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      auto movable = [&](const BattleCreature& c) { return !c.item || itemRemovable(c); };
+      if (!t || t->fainted() || (!user.item && !t->item) || !movable(user) || !movable(*t) || (t->item && truthy(get(t->hooks(), "stickyHold")))) { msg("But it failed!"); continue; }
+      std::swap(user.item, t->item);
+      msg(user.name() + " switched items with its target!");
+      if (user.item) msg(user.name() + " obtained " + itemName(user.item) + ".");
+      if (t->item) msg(t->name() + " obtained " + itemName(t->item) + ".");
+    } else if (type == "removeItem") {
+      for (auto* t : targets) {
+        if (t->fainted() || !t->item || !itemRemovable(*t) || truthy(get(t->hooks(), "stickyHold"))) continue;
+        msg(user.name() + " corroded " + t->name() + "'s " + itemName(t->item) + "!");
+        t->item.reset();
+      }
+    } else if (type == "restoreItem") {
+      if (done()) continue;
+      mark();
+      if (user.item || !user.lastConsumed) { msg("But it failed!"); continue; }
+      user.item = user.lastConsumed;
+      user.lastConsumed.reset();
+      msg(user.name() + " found one " + itemName(user.item) + "!");
     } else if (type == "delayedHeal") {
       for (auto* t : targets) {
         int slot = -1;
@@ -3517,6 +3545,7 @@ const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& t
 }
 
 const json* Battle::heldOf(const BattleCreature& c) const {
+  if (c.item && pseudo.size()) for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "suppressesItems"))) return nullptr;
   const json* h = c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr;
   if (const json* sl = get(h, "species")) {
     const SpeciesDef& sp = c.species();
@@ -3712,7 +3741,8 @@ void Battle::stealItem(BattleCreature& taker, BattleCreature& from) {
 bool Battle::itemRemovable(const BattleCreature& c) const {
   if (!c.item) return false;
   const json* it = data.items.find(*c.item);
-  return it && !truthy(get(it, "megaStone")) && !truthy(get(it, "zCrystal"));
+  // an item tied to its holder's species (a Plate on its Multitype user) stays put
+  return it && !truthy(get(it, "megaStone")) && !truthy(get(it, "zCrystal")) && !get(heldOf(c), "species");
 }
 
 double Battle::variableBase(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {

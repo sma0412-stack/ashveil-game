@@ -169,6 +169,19 @@ The conformance exporter now mixes all the new effect types into its feature mov
 and Psycho Shift still did not come up in the recorded battles (the user has to have a status first), so
 their C++ path is checked only by reading it against the TypeScript.
 
+A fourth batch:
+
+- Pseudo-weather fields `suppressesItems` (Magic Room), `swapsDefenses` (Wonder Room: raw Defense and Sp. Def
+  trade places, stages stay), `typePowerMultipliers` (Water Sport and Mud Sport, 1352/4096 on Fire or
+  Electric base power for 5 turns; that is the Gen 6+ value as I remember it, worth checking) and
+  `noToggle` (using a Sport again fails instead of ending it). The rooms end early when used again, as in the
+  games. Magic Room here switches off every held-item effect, including ones the games keep working (I have
+  not checked which those are).
+- `swapItems` (Trick, Switcheroo), `removeItem` (Corrosive Gas) and `restoreItem` (Recycle: the last item the
+  creature used up, berry or not, kept across switches). Sticky Hold, Mega Stones, Z-Crystals and
+  species-tied items (`held.species` matching the holder) block removal. That last check is new, so Knock Off
+  no longer removes a Plate from its Multitype user either.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 
