@@ -12297,6 +12297,311 @@
         "rampage moves raising crits against the user, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed.",
         "My reading of 'canceled out by confusion': a confused target takes the 2x whatever its ability."
       ]
+    },
+    {
+      "id": "deux-finalis-field",
+      "name": "Deux Finalis",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Purifying mediums line the arena...",
+      "naturalType": "Rock",
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.5,
+          "message": "The darkness is here..."
+        },
+        {
+          "types": [
+            "Dragon"
+          ],
+          "multiplier": 1.5,
+          "message": "The legendary energy resonated with the attack!"
+        },
+        {
+          "types": [
+            "Normal"
+          ],
+          "multiplier": 1.5,
+          "message": "The purifying mediums merged with the attack!"
+        },
+        {
+          "types": [
+            "Rock"
+          ],
+          "target": {
+            "types": [
+              "Steel",
+              "Water"
+            ]
+          },
+          "multiplier": 1.5,
+          "message": "The salt wears away at what it touches!"
+        },
+        {
+          "types": [
+            "Water"
+          ],
+          "target": {
+            "hpAtMost": 0.5
+          },
+          "multiplier": 1.5,
+          "message": "Doused for the grand-finale!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "category": "special",
+          "multiplier": 1.5,
+          "message": "The purifying mediums merged with the attack!"
+        },
+        {
+          "moveIds": [
+            "doom-desire",
+            "oblivion-wing"
+          ],
+          "multiplier": 2,
+          "message": "All shall end..."
+        },
+        {
+          "moveIds": [
+            "salt-cure"
+          ],
+          "multiplier": 2,
+          "message": "The salt assimilated the target!"
+        },
+        {
+          "moveIds": [
+            "judgment"
+          ],
+          "multiplier": 1.5,
+          "message": "The Lord's judgment is swift and merciless!"
+        },
+        {
+          "moveIds": [
+            "hyperspace-fury",
+            "hyperspace-hole",
+            "spacial-rend",
+            "roar-of-time"
+          ],
+          "multiplier": 1.5,
+          "message": "The dimensions' barrier was torn apart!"
+        },
+        {
+          "moveIds": [
+            "dynamax-cannon",
+            "phantom-force",
+            "shadow-ball",
+            "shadow-claw",
+            "shadow-force",
+            "shadow-sneak"
+          ],
+          "multiplier": 1.5,
+          "message": "The distortion above strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "bitter-blade",
+            "bitter-malice",
+            "diamond-storm",
+            "flash-cannon",
+            "luster-purge",
+            "tera-starstorm"
+          ],
+          "multiplier": 1.5,
+          "message": "The purifying mediums merged with the attack!"
+        },
+        {
+          "moveIds": [
+            "dark-pulse",
+            "night-daze"
+          ],
+          "multiplier": 1.2,
+          "message": "The distortion above strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "brine"
+          ],
+          "multiplier": 1.2,
+          "message": "The purifying mediums merged with the attack!"
+        }
+      ],
+      "typeChart": {
+        "Fairy": {
+          "Fire": 1,
+          "Poison": 1,
+          "Steel": 1,
+          "Fighting": 1,
+          "Dragon": 1,
+          "Dark": 1
+        },
+        "Ghost": {
+          "Rock": 0.5
+        }
+      },
+      "statMods": [
+        {
+          "types": [
+            "Dark",
+            "Dragon",
+            "Normal"
+          ],
+          "stats": {
+            "def": 1.3,
+            "spd": 1.3
+          }
+        },
+        {
+          "abilities": [
+            "aura-break",
+            "dark-aura",
+            "fairy-aura",
+            "purifying-salt"
+          ],
+          "notTypes": [
+            "Dark",
+            "Dragon",
+            "Normal"
+          ],
+          "stats": {
+            "def": 1.3,
+            "spd": 1.3
+          }
+        }
+      ],
+      "switchInChanges": [],
+      "abilityOverrides": {
+        "marvel-scale": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "gluttony": {
+          "earlyPinchBerries": true,
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "purifying-salt": {
+          "damageTaken": [
+            {
+              "types": [
+                "Ghost"
+              ],
+              "multiplier": 0.5
+            }
+          ],
+          "statusImmunities": [
+            "brn",
+            "par",
+            "psn",
+            "slp",
+            "frz"
+          ],
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "chilling-neigh": {
+          "onKO": {
+            "stats": {
+              "atk": 2
+            }
+          }
+        },
+        "grim-neigh": {
+          "onKO": {
+            "stats": {
+              "spa": 2
+            }
+          }
+        },
+        "rattled": {
+          "onDamagingHit": {
+            "types": [
+              "Bug",
+              "Ghost",
+              "Dark"
+            ],
+            "stats": {
+              "spe": 1
+            }
+          },
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "unnerve": {
+          "blocksFoeBerries": true,
+          "onSwitchIn": {
+            "foeStats": {
+              "spe": -1
+            }
+          }
+        },
+        "pressure": {
+          "pressure": true,
+          "onSwitchIn": {
+            "foeStats": {
+              "def": -1,
+              "spd": -1
+            }
+          }
+        }
+      },
+      "moveOverrides": {
+        "dark-pulse": {
+          "accuracy": null
+        },
+        "dark-void": {
+          "accuracy": null
+        },
+        "diamond-storm": {
+          "accuracy": null
+        },
+        "night-daze": {
+          "accuracy": null
+        },
+        "ruination": {
+          "accuracy": 100
+        },
+        "clanging-scales": {
+          "onHitEffects": []
+        },
+        "phantom-force": {
+          "charge": null
+        },
+        "shadow-force": {
+          "charge": null
+        }
+      },
+      "notes": [
+        "Not done: Petrification (a Rejuvenation status the engine doesn't have) and everything that gives or reads it",
+        "(Secret Power, Glare, Bitter Blade, Bitter Malice, Freezing Glare, Oblivion Wing, Ruination, Perish Body, the",
+        "Ruin abilities, Fairy Aura), the defense boosts lapsing in rain or with Damp (they always apply here), the auras",
+        "only affecting their own side, Dark Aura's drain and accuracy, the Ruin abilities sparing allies, Soul Eater,",
+        "Soul-Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves against the Salt Form, Brine and",
+        "Smelling Salts always doubled, Scale Shot keeping its Defense, Clangorous Soul, Dragon Cheer, Judgment and",
+        "similar moves picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, Mimicry,",
+        "Camouflage, Shelter, Terrain Pulse, Amulet Coin, the Magical Seed, Soul Dew. The Primordial Sea change is written",
+        "as a switch-in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with",
+        "which boosted move is partly a guess."
+      ]
     }
   ],
   "hazards": [
