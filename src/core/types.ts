@@ -739,6 +739,8 @@ export interface FieldModifiers {
   endsWeather?: Id[];
   /** Other fields can't be created while this one is active ("Fields cannot be generated"). */
   blocksFields?: boolean;
+  /** Field changes set off when a creature passing `creature` comes in ("Drought grew the garden"); `{ability}` in the message is its ability. */
+  switchInChanges?: (FieldChange & { creature?: CreatureFilter })[];
   /** Field combos (two moves that make a field) don't work while this field is active. */
   blocksCombos?: boolean;
   /** Overlays that can't be put on top of this field. */
@@ -782,6 +784,12 @@ export interface FieldChange {
   rule?: FieldRule | FieldRule[];
   /** The message is said when the move lands; the change and rules wait for the end of the turn (a volcano erupting). */
   delayed?: boolean;
+  /**
+   * Moves the active field this many stages (its `phases`) up or down, stopping at the first and last;
+   * `toStage` sets the stage (0 = the first). A change that would leave the stage as it is doesn't fire.
+   */
+  stage?: number;
+  toStage?: number;
 }
 /**
  * A transition that needs several uses: each matching move adds `add` (default 1) to `counter`, and the
@@ -845,8 +853,8 @@ export interface CreatureFilter {
 export interface FieldPhase extends FieldModifiers {
   id: Id;
   name: string;
-  /** End-of-turn ticks this phase lasts before the next one starts. */
-  turns: number;
+  /** End-of-turn ticks this phase lasts before the next one starts. Left out: the phase stays until a field change moves the stage. */
+  turns?: number;
   /** Shown when the phase begins. */
   message?: string;
 }

@@ -1098,6 +1098,7 @@ export class Battle {
     }
     this.checkThreshold(c); // two-way HP forms settle on entry
     this.runSwitchInAbility(c);
+    if (!c.fainted) this.fieldSwitchIn(c);
     if (c.boss?.onEntry && !c.bossEntryDone) {
       c.bossEntryDone = true;
       this.applyBossEffect(c, c.boss.onEntry);
@@ -1397,14 +1398,38 @@ export class Battle {
   runTransition(tr: FieldChange & FieldCounter, from: FieldPart, user?: BattleCreature, quiet = false) {
     if (tr.message && !quiet) this.msg(user ? tr.message.replaceAll("{name}", user.name) : tr.message);
     if (tr.counter) this.fieldCounters.delete(tr.counter);
-    if (tr.to === undefined) { /* the field stays */ }
-    else if (tr.to === null) {
+    if (tr.to === undefined) {
+      const st = this.stageTarget(tr);
+      if (st !== null) {
+        const ph = this.data.terrains.get(this.terrain!.id)!.phases![st];
+        this.terrain!.phase = st;
+        this.terrain!.phaseLeft = ph.turns;
+        this.fieldMoveCache.clear();
+        if (ph.message) this.msg(ph.message);
+      }
+    } else if (tr.to === null) {
       if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
       else if (this.terrain) this.endField();
     } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
     if (tr.rule) {
       const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
       for (const r of Array.isArray(tr.rule) ? tr.rule : [tr.rule]) this.applyFieldRule(r, from.field.name, order);
+    }
+  }
+  /** The stage a `stage`/`toStage` field change would move the field to, or null when it wouldn't move. */
+  stageTarget(tr: FieldChange): number | null {
+    if (tr.stage === undefined && tr.toStage === undefined) return null;
+    const n = (this.terrain && this.data.terrains.get(this.terrain.id)?.phases?.length) || 0;
+    if (!n) return null;
+    const cur = this.terrain!.phase ?? 0;
+    const next = Math.max(0, Math.min(n - 1, tr.toStage ?? cur + tr.stage!));
+    return next === cur ? null : next;
+  }
+  /** A creature coming in: the first field switchInChanges entry it sets off, if any (an ability growing a garden). */
+  fieldSwitchIn(c: BattleCreature) {
+    for (const p of this.fieldParts()) {
+      const tr = p.mods.switchInChanges?.find((t) => (!t.creature || this.creatureOk(c, t.creature)) && (t.to !== undefined || this.stageTarget(t) !== null));
+      if (tr) { this.runTransition({ ...tr, message: tr.message?.replaceAll("{ability}", this.abilityName(c)) }, p, c); return; }
     }
   }
   /** At the end of a turn: the delayed field changes, in the order they were set off. */
@@ -1442,6 +1467,7 @@ export class Battle {
     for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) {
       if (!this.fieldFilterOk(t, user, undefined, move, type)) continue;
       if (t.counter && (this.fieldCounters.get(t.counter) ?? 0) + (t.add ?? 1) < (t.needs ?? 1)) continue;
+      if ((t.stage !== undefined || t.toStage !== undefined) && this.stageTarget(t) === null) continue;
       return { ...t, from: p, src: t };
     }
     return null;

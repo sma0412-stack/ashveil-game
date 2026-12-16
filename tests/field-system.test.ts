@@ -523,3 +523,59 @@ describe("weather that lasts", () => {
     expect(b.creatureOk(me, { noStatus: true })).toBe(false);
   });
 });
+
+describe("field stages", () => {
+  const go = (b: Awaited<ReturnType<typeof pair>>["b"], c: Awaited<ReturnType<typeof pair>>["me"], i = 0) =>
+    b.useMove(c, { kind: "move", slot: 0, moveIndex: i, target: { side: 1, slot: 0 } });
+  it("moves step the stage up and stop at the last one, saying nothing when it can't move", async () => {
+    const { b, me } = await pair("3", "2", "bloom-test", ["15"]);
+    expect(b.terrain?.phase).toBe(0);
+    go(b, me);
+    expect(b.terrain?.phase).toBe(1);
+    expect(b.log).toContain("It grew.");
+    go(b, me);
+    expect(b.terrain?.phase).toBe(2);
+    expect(b.log).toContain("It bloomed!");
+    const n = b.log.filter((l) => l === "It grew.").length;
+    go(b, me);
+    expect(b.terrain?.phase).toBe(2);
+    expect(b.log.filter((l) => l === "It grew.").length).toBe(n);
+  });
+  it("steps down, can be set outright, and a stage can carry its own changes", async () => {
+    const { b, me } = await pair("1", "2", "bloom-test", ["7", "20", "1"]);
+    go(b, me, 0);
+    expect(b.log).not.toContain("It was cut.");
+    b.terrain!.phase = 2;
+    go(b, me, 0);
+    expect(b.terrain?.phase).toBe(1);
+    b.terrain!.phase = 2;
+    go(b, me, 1);
+    expect(b.terrain?.phase).toBe(0);
+    go(b, me, 2); // the stage-3 burn doesn't exist at stage 1
+    expect(b.log).not.toContain("It burned.");
+    b.terrain!.phase = 2;
+    go(b, me, 2);
+    expect(b.terrain?.phase).toBe(0);
+    expect(b.log).toContain("It burned.");
+  });
+  it("a user filter picks a bigger step, and stages change the field's rules", async () => {
+    const data = await fixtureData();
+    const b = battle(data, [mon(data, "3", 50, { moves: ["15", "3"], ability: "steady" })], [mon(data, "2", 50, { ability: "thorn-counter" })], { startTerrain: "bloom-test" });
+    const me = active(b, 0), foe = active(b, 1);
+    const mv = data.getMove("3");
+    const doubled = b.computeDamage(me, foe, mv, ctx("Grass", 120)).damage;
+    b.terrain!.phase = 1; // the bud stage doubles Grass moves
+    expect(b.computeDamage(me, foe, mv, ctx("Grass", 60)).damage).toBe(doubled);
+    b.terrain!.phase = 0;
+    go(b, me);
+    expect(b.terrain?.phase).toBe(2);
+    expect(b.log).toContain("It grew a lot.");
+  });
+  it("an ability coming in can change the stage", async () => {
+    const data = await fixtureData();
+    const b = battle(data, [mon(data, "2", 50, { ability: "rain-call" })], [mon(data, "3", 50, { ability: "thorn-counter" })], { startTerrain: "bloom-test" });
+    expect(b.terrain?.phase).toBe(1);
+    const me = active(b, 0);
+    expect(b.log).toContain(`${me.name}'s ${data.abilities.get("rain-call")!.name} grew it.`);
+  });
+});

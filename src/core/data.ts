@@ -257,6 +257,7 @@ export class GameData {
         m.movePatches?.forEach((x) => filt(x, "movePatches"));
         m.cycleSteps?.forEach((x) => filt(x, "cycleSteps"));
         Object.keys(m.hazardMultipliers ?? {}).forEach((id) => chk(this.hazards.has(id), `${w}${where}: unknown hazard ${id} in hazardMultipliers`));
+        m.switchInChanges?.forEach((x) => { if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: switch-in change to unknown field ${x.to}`); for (const r of [x.rule ?? []].flat()) rule(r, `${where} switch-in change`); });
         m.transitions?.forEach((x) => { filt(x, "transitions"); if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: transition to unknown field ${x.to}`); for (const r of [x.rule ?? []].flat()) rule(r, `${where} transition`); });
         m.weatherTransitions?.forEach((x) => {
           x.weather.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTransitions`));
@@ -285,7 +286,7 @@ export class GameData {
       if (f.overlay) mods(f.overlay, " overlay");
       const phaseIds = new Set<string>();
       f.phases?.forEach((ph) => {
-        chk(ph.turns > 0, `${w}: phase ${ph.id} must last at least 1 turn`);
+        chk(ph.turns === undefined || ph.turns > 0, `${w}: phase ${ph.id} must last at least 1 turn`);
         chk(!phaseIds.has(ph.id), `${w}: duplicate phase ${ph.id}`);
         phaseIds.add(ph.id);
         mods(ph, ` phase ${ph.id}`);

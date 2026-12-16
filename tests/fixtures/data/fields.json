@@ -486,6 +486,91 @@
           "message": "The rain softened the stillness into a mire."
         }
       ]
+    },
+    {
+      "id": "bloom-test",
+      "name": "Bloom Test",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Invented: a field with stages that moves step up and down.",
+      "transitions": [
+        {
+          "moveIds": [
+            "15"
+          ],
+          "user": {
+            "abilities": [
+              "steady"
+            ]
+          },
+          "stage": 2,
+          "message": "It grew a lot."
+        },
+        {
+          "moveIds": [
+            "15"
+          ],
+          "stage": 1,
+          "message": "It grew."
+        },
+        {
+          "moveIds": [
+            "7"
+          ],
+          "stage": -1,
+          "message": "It was cut."
+        },
+        {
+          "moveIds": [
+            "20"
+          ],
+          "toStage": 0,
+          "message": "It was reset."
+        }
+      ],
+      "switchInChanges": [
+        {
+          "creature": {
+            "abilities": [
+              "rain-call"
+            ]
+          },
+          "stage": 1,
+          "message": "{name}'s {ability} grew it."
+        }
+      ],
+      "phases": [
+        {
+          "id": "sprout",
+          "name": "Sprout"
+        },
+        {
+          "id": "bud",
+          "name": "Bud",
+          "powerMods": [
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 2
+            }
+          ]
+        },
+        {
+          "id": "bloom",
+          "name": "Bloom",
+          "message": "It bloomed!",
+          "transitions": [
+            {
+              "moveIds": [
+                "1"
+              ],
+              "stage": -2,
+              "message": "It burned."
+            }
+          ]
+        }
+      ]
     }
   ],
   "hazards": [

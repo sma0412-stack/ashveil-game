@@ -361,6 +361,10 @@ class Battle {
   std::optional<FieldTrigger> fieldTrigger;
   void afterMoveField(const FieldTrigger& ft);
   void runTransition(const json& tr, bool fromOverlay, const json* fromField, BattleCreature* user, bool quiet = false);
+  /** The stage a `stage`/`toStage` field change would move the field to; nullopt when it wouldn't move. */
+  std::optional<int> stageTarget(const json& tr) const;
+  /** A creature coming in: the first field switchInChanges entry it sets off. */
+  void fieldSwitchIn(BattleCreature& c);
   /** Delayed field changes waiting for the end of the turn, each at most once. */
   struct PendingFieldChange { const json* tr; bool fromOverlay; const json* fromField; };
   std::vector<PendingFieldChange> pendingFieldChanges;

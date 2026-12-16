@@ -10038,6 +10038,853 @@
         "Nature's Madness, the Magical Seed, the field and weather messages. Gravity changes the field when the move is",
         "used, not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
       ]
+    },
+    {
+      "id": "flower-garden-field",
+      "name": "Flower Garden Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Seeds line the field.",
+      "naturalType": "Grass",
+      "naturePower": "growth",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "eva": -1
+        },
+        "chance": 30
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "bloom-doom",
+            "flower-shield",
+            "grassy-terrain",
+            "growth",
+            "ingrain",
+            "rain-dance",
+            "rototiller",
+            "sunny-day",
+            "water-sport"
+          ],
+          "user": {
+            "abilities": [
+              "ripen"
+            ]
+          },
+          "stage": 2,
+          "message": "The garden grew a little!"
+        },
+        {
+          "moveIds": [
+            "bloom-doom",
+            "flower-shield",
+            "grassy-terrain",
+            "growth",
+            "ingrain",
+            "rain-dance",
+            "rototiller",
+            "sunny-day",
+            "water-sport"
+          ],
+          "stage": 1,
+          "message": "The garden grew a little!"
+        },
+        {
+          "moveIds": [
+            "cut",
+            "x-scissor"
+          ],
+          "stage": -1,
+          "message": "The garden was cut down a bit!"
+        },
+        {
+          "moveIds": [
+            "acid-downpour"
+          ],
+          "toStage": 0,
+          "message": "The acid melted the bloom!"
+        }
+      ],
+      "switchInChanges": [
+        {
+          "creature": {
+            "abilities": [
+              "drought",
+              "drizzle",
+              "flower-gift",
+              "flower-veil"
+            ]
+          },
+          "stage": 1,
+          "message": "{name}'s {ability} grew the garden!"
+        }
+      ],
+      "abilityOverrides": {
+        "swarm": {
+          "basePower": [
+            {
+              "types": [
+                "Bug"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "growth": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              }
+            }
+          ]
+        },
+        "rototiller": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              },
+              "chance": 100
+            }
+          ]
+        }
+      },
+      "phases": [
+        {
+          "id": "stage-1",
+          "name": "Flower Garden stage 1"
+        },
+        {
+          "id": "stage-2",
+          "name": "Flower Garden stage 2",
+          "powerMods": [
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 1.1,
+              "message": "The garden's power boosted the attack!"
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "multiplier": 1.5,
+              "message": "{target} was cut down to size!"
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 2
+            }
+          ],
+          "abilityOverrides": {
+            "harvest": {
+              "regrowBerry": {
+                "chance": 100
+              }
+            },
+            "leaf-guard": {
+              "statusImmunitiesWhen": [
+                {
+                  "blocks": [
+                    "brn",
+                    "par",
+                    "psn",
+                    "tox",
+                    "slp",
+                    "frz"
+                  ]
+                }
+              ]
+            },
+            "overgrow": {
+              "basePower": [
+                {
+                  "types": [
+                    "Grass"
+                  ],
+                  "multiplier": 1.5,
+                  "hpAtMost": 0.66667
+                }
+              ]
+            }
+          },
+          "moveOverrides": {
+            "flower-shield": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": 1,
+                    "spd": 1
+                  },
+                  "chance": 100
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stage-3",
+          "name": "Flower Garden stage 3",
+          "powerMods": [
+            {
+              "types": [
+                "Bug"
+              ],
+              "multiplier": 1.5,
+              "message": "The attack infested the garden!"
+            },
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 1.5,
+              "message": "The nearby flowers caught flame!"
+            },
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 1.3,
+              "message": "The budding flowers boosted the attack!"
+            },
+            {
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 0.75
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "multiplier": 1.5,
+              "message": "{target} was cut down to size!"
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 2
+            },
+            {
+              "moveIds": [
+                "fleur-cannon",
+                "petal-blizzard",
+                "petal-dance"
+              ],
+              "multiplier": 1.2,
+              "message": "The fresh scent of flowers boosted the attack!"
+            }
+          ],
+          "abilityOverrides": {
+            "harvest": {
+              "regrowBerry": {
+                "chance": 100
+              }
+            },
+            "leaf-guard": {
+              "statusImmunitiesWhen": [
+                {
+                  "blocks": [
+                    "brn",
+                    "par",
+                    "psn",
+                    "tox",
+                    "slp",
+                    "frz"
+                  ]
+                }
+              ]
+            },
+            "flower-veil": {
+              "damageTaken": [
+                {
+                  "multiplier": 0.5
+                }
+              ]
+            },
+            "overgrow": {
+              "basePower": [
+                {
+                  "types": [
+                    "Grass"
+                  ],
+                  "multiplier": 1.6
+                }
+              ]
+            },
+            "swarm": {
+              "basePower": [
+                {
+                  "types": [
+                    "Bug"
+                  ],
+                  "multiplier": 1.8
+                }
+              ]
+            }
+          },
+          "moveOverrides": {
+            "flower-shield": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": 2,
+                    "spd": 2
+                  },
+                  "chance": 100
+                }
+              ]
+            },
+            "growth": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "self",
+                  "stats": {
+                    "atk": 3,
+                    "spa": 3
+                  }
+                }
+              ]
+            },
+            "floral-healing": {
+              "onHitEffects": [
+                {
+                  "type": "heal",
+                  "percent": 1
+                }
+              ]
+            },
+            "sweet-scent": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": -1,
+                    "spd": -1,
+                    "eva": -1
+                  }
+                }
+              ]
+            },
+            "poison-powder": {
+              "accuracy": 85
+            },
+            "sleep-powder": {
+              "accuracy": 85
+            },
+            "stun-spore": {
+              "accuracy": 85
+            }
+          },
+          "secretPower": {
+            "type": "stat",
+            "target": "target",
+            "stats": {
+              "def": -1,
+              "spd": -1,
+              "eva": -1
+            },
+            "chance": 30
+          },
+          "transitions": [
+            {
+              "moveIds": [
+                "eruption",
+                "fire-pledge",
+                "flame-burst",
+                "heat-wave",
+                "inferno-overdrive",
+                "lava-plume",
+                "mind-blown",
+                "searing-shot"
+              ],
+              "stage": -2,
+              "message": "The garden caught fire!"
+            }
+          ]
+        },
+        {
+          "id": "stage-4",
+          "name": "Flower Garden stage 4",
+          "powerMods": [
+            {
+              "types": [
+                "Bug"
+              ],
+              "multiplier": 2,
+              "message": "The attack infested the flowers!"
+            },
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 1.5,
+              "message": "The nearby flowers caught flame!"
+            },
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 1.5,
+              "message": "The blooming flowers boosted the attack!"
+            },
+            {
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 0.66
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "multiplier": 1.5,
+              "message": "{target} was cut down to size!"
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 2
+            },
+            {
+              "moveIds": [
+                "fleur-cannon",
+                "petal-blizzard",
+                "petal-dance"
+              ],
+              "multiplier": 1.5,
+              "message": "The vibrant aroma scent of flowers boosted the attack!"
+            }
+          ],
+          "abilityOverrides": {
+            "harvest": {
+              "regrowBerry": {
+                "chance": 100
+              }
+            },
+            "leaf-guard": {
+              "statusImmunitiesWhen": [
+                {
+                  "blocks": [
+                    "brn",
+                    "par",
+                    "psn",
+                    "tox",
+                    "slp",
+                    "frz"
+                  ]
+                }
+              ]
+            },
+            "flower-veil": {
+              "damageTaken": [
+                {
+                  "multiplier": 0.5
+                }
+              ]
+            },
+            "overgrow": {
+              "basePower": [
+                {
+                  "types": [
+                    "Grass"
+                  ],
+                  "multiplier": 1.8
+                }
+              ]
+            },
+            "swarm": {
+              "basePower": [
+                {
+                  "types": [
+                    "Bug"
+                  ],
+                  "multiplier": 1.8
+                }
+              ]
+            },
+            "chlorophyll": {
+              "statMultipliers": [
+                {
+                  "stats": {
+                    "spe": 2
+                  }
+                }
+              ]
+            }
+          },
+          "moveOverrides": {
+            "flower-shield": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": 2,
+                    "spd": 2
+                  },
+                  "chance": 100
+                }
+              ]
+            },
+            "growth": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "self",
+                  "stats": {
+                    "atk": 3,
+                    "spa": 3
+                  }
+                }
+              ]
+            },
+            "floral-healing": {
+              "onHitEffects": [
+                {
+                  "type": "heal",
+                  "percent": 1
+                }
+              ]
+            },
+            "sweet-scent": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": -2,
+                    "spd": -2,
+                    "eva": -2
+                  }
+                }
+              ]
+            },
+            "poison-powder": {
+              "accuracy": 85
+            },
+            "sleep-powder": {
+              "accuracy": 85
+            },
+            "stun-spore": {
+              "accuracy": 85
+            }
+          },
+          "typeChart": {
+            "Fire": {
+              "Grass": 1
+            },
+            "Ice": {
+              "Grass": 1
+            },
+            "Poison": {
+              "Grass": 1
+            },
+            "Flying": {
+              "Grass": 1
+            },
+            "Bug": {
+              "Grass": 1
+            }
+          },
+          "secretPower": {
+            "type": "stat",
+            "target": "target",
+            "stats": {
+              "def": -1,
+              "spd": -1,
+              "eva": -1
+            },
+            "chance": 30
+          },
+          "transitions": [
+            {
+              "moveIds": [
+                "eruption",
+                "fire-pledge",
+                "flame-burst",
+                "heat-wave",
+                "inferno-overdrive",
+                "lava-plume",
+                "mind-blown",
+                "searing-shot"
+              ],
+              "stage": -2,
+              "message": "The garden caught fire!"
+            }
+          ]
+        },
+        {
+          "id": "stage-5",
+          "name": "Flower Garden stage 5",
+          "powerMods": [
+            {
+              "types": [
+                "Bug"
+              ],
+              "multiplier": 2,
+              "message": "The attack infested the flowers!"
+            },
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 1.5,
+              "message": "The nearby flowers caught flame!"
+            },
+            {
+              "types": [
+                "Grass"
+              ],
+              "multiplier": 2,
+              "message": "The thriving flowers boosted the attack!"
+            },
+            {
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 0.5
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "multiplier": 1.5,
+              "message": "{target} was cut down to size!"
+            },
+            {
+              "moveIds": [
+                "cut"
+              ],
+              "target": {
+                "types": [
+                  "Grass"
+                ]
+              },
+              "multiplier": 2
+            },
+            {
+              "moveIds": [
+                "fleur-cannon",
+                "petal-blizzard",
+                "petal-dance"
+              ],
+              "multiplier": 1.5,
+              "message": "The vibrant aroma scent of flowers boosted the attack!"
+            }
+          ],
+          "abilityOverrides": {
+            "harvest": {
+              "regrowBerry": {
+                "chance": 100
+              }
+            },
+            "leaf-guard": {
+              "statusImmunitiesWhen": [
+                {
+                  "blocks": [
+                    "brn",
+                    "par",
+                    "psn",
+                    "tox",
+                    "slp",
+                    "frz"
+                  ]
+                }
+              ]
+            },
+            "flower-veil": {
+              "damageTaken": [
+                {
+                  "multiplier": 0.5
+                }
+              ]
+            },
+            "overgrow": {
+              "basePower": [
+                {
+                  "types": [
+                    "Grass"
+                  ],
+                  "multiplier": 2
+                }
+              ]
+            },
+            "swarm": {
+              "basePower": [
+                {
+                  "types": [
+                    "Bug"
+                  ],
+                  "multiplier": 2
+                }
+              ]
+            },
+            "chlorophyll": {
+              "statMultipliers": [
+                {
+                  "stats": {
+                    "spe": 2
+                  }
+                }
+              ]
+            }
+          },
+          "moveOverrides": {
+            "flower-shield": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": 2,
+                    "spd": 2
+                  },
+                  "chance": 100
+                }
+              ]
+            },
+            "growth": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "self",
+                  "stats": {
+                    "atk": 3,
+                    "spa": 3
+                  }
+                }
+              ]
+            },
+            "floral-healing": {
+              "onHitEffects": [
+                {
+                  "type": "heal",
+                  "percent": 1
+                }
+              ]
+            },
+            "sweet-scent": {
+              "onHitEffects": [
+                {
+                  "type": "stat",
+                  "target": "target",
+                  "stats": {
+                    "def": -3,
+                    "spd": -3,
+                    "eva": -3
+                  }
+                }
+              ]
+            },
+            "poison-powder": {
+              "accuracy": 85
+            },
+            "sleep-powder": {
+              "accuracy": 85
+            },
+            "stun-spore": {
+              "accuracy": 85
+            }
+          },
+          "typeChart": {
+            "Fire": {
+              "Grass": 1
+            },
+            "Ice": {
+              "Grass": 1
+            },
+            "Poison": {
+              "Grass": 1
+            },
+            "Flying": {
+              "Grass": 1
+            },
+            "Bug": {
+              "Grass": 1
+            }
+          },
+          "naturePower": "petal-blizzard",
+          "secretPower": {
+            "type": "stat",
+            "target": "target",
+            "stats": {
+              "def": -2,
+              "spd": -2,
+              "eva": -2
+            },
+            "chance": 30
+          },
+          "transitions": [
+            {
+              "moveIds": [
+                "eruption",
+                "fire-pledge",
+                "flame-burst",
+                "heat-wave",
+                "inferno-overdrive",
+                "lava-plume",
+                "mind-blown",
+                "searing-shot"
+              ],
+              "stage": -2,
+              "message": "The garden caught fire!"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The stages are the field's phases, moved by field changes (stage up and down) rather than by time.",
+        "Not done: Flower Gift (no effect in the engine yet), Mimicry, Camouflage, Shelter, Terrain Pulse, Rototiller",
+        "and Flower Shield also hitting the user whatever its type, Ingrain's 1/8 and 1/4 healing, Infestation's 1/6,",
+        "1/4 and 1/3 damage, Flower Veil also guarding Grass allies and its message, the stage-5 spread powders,",
+        "the Synthetic Seed. Cut's super effectiveness on Grass is written as a 2x power boost. The reduced damage to",
+        "Grass types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the same message.",
+        "Growth's sun boost is not separated: the field's stages replace it."
+      ]
     }
   ],
   "fieldCombos": [

@@ -151,7 +151,7 @@ Battle::Terrain Battle::newTerrainState(const Id& id, int turns) const {
   const json* def = data.terrains.find(id);
   const json* phases = get(def, "phases");
   if (phases && phases->is_array() && !phases->empty())
-    return Terrain{id, turns, 0, static_cast<int>(num(get((*phases)[0], "turns"), 0))};
+    return Terrain{id, turns, 0, optInt(get((*phases)[0], "turns"))};
   return Terrain{id, turns, std::nullopt, std::nullopt};
 }
 
@@ -882,6 +882,7 @@ void Battle::onEntry(BattleCreature& c) {
       }
   checkThreshold(c);  // two-way HP forms settle on entry
   runSwitchInAbility(c);
+  if (!c.fainted()) fieldSwitchIn(c);
   if (const json* oe = get(c.boss, "onEntry"); oe && !c.bossEntryDone) {
     c.bossEntryDone = true;
     applyBossEffect(c, *oe);
@@ -1290,6 +1291,7 @@ Battle::Transition Battle::fieldTransition(const BattleCreature& user, const Mov
           auto it = fieldCounters.find(c->get<std::string>());
           if ((it == fieldCounters.end() ? 0 : it->second) + num(get(t, "add"), 1) < num(get(t, "needs"), 1)) continue;
         }
+        if ((get(t, "stage") || get(t, "toStage")) && !stageTarget(t)) continue;
         return {&t, &p};
       }
   return {};
@@ -1423,7 +1425,15 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
   if (const json* c = get(tr, "counter")) fieldCounters.erase(c->get<std::string>());
   // get() hides null values, so read "to" directly: null ends the field, a string replaces it, missing keeps it
   const json* to = tr.is_object() && tr.contains("to") ? &tr["to"] : nullptr;
-  if (to && to->is_null()) {
+  if (!to) {
+    if (auto st = stageTarget(tr)) {
+      const json& ph = (*get(data.terrains.find(terrain->id), "phases"))[*st];
+      terrain->phase = *st;
+      terrain->phaseLeft = optInt(get(ph, "turns"));
+      fieldMoveCache_.clear();
+      if (truthy(get(ph, "message"))) msg(str(get(ph, "message")));
+    }
+  } else if (to->is_null()) {
     if (fromOverlay) { msg("The " + str(get(fromField, "name")) + " disappeared."); overlay.reset(); }
     else if (terrain) endField();
   } else if (to && to->is_string()) setTerrain(to->get<std::string>(), truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), user, true, true);
@@ -1434,6 +1444,34 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
     if (rule->is_array()) for (auto& r : *rule) applyFieldRule(r, fname, order);
     else applyFieldRule(*rule, fname, order);
   }
+}
+
+std::optional<int> Battle::stageTarget(const json& tr) const {
+  const json* step = get(tr, "stage");
+  const json* to = get(tr, "toStage");
+  if (!step && !to) return std::nullopt;
+  const json* phases = terrain ? get(data.terrains.find(terrain->id), "phases") : nullptr;
+  const int n = phases && phases->is_array() ? static_cast<int>(phases->size()) : 0;
+  if (!n) return std::nullopt;
+  const int cur = terrain->phase.value_or(0);
+  const int next = std::max(0, std::min(n - 1, to ? static_cast<int>(num(to, 0)) : cur + static_cast<int>(num(step, 0))));
+  if (next == cur) return std::nullopt;
+  return next;
+}
+
+void Battle::fieldSwitchIn(BattleCreature& c) {
+  for (const auto& p : fieldParts())
+    if (const json* list = get(p.mods, "switchInChanges"))
+      for (auto& t : *list) {
+        const json* f = get(t, "creature");
+        if (f && !creatureOk(c, f)) continue;
+        if (!(t.is_object() && t.contains("to")) && !stageTarget(t)) continue;
+        json copy = t;
+        if (const json* m = get(t, "message")) copy["message"] = replaceAll(str(m), "{ability}", abilityName(c));
+        const FieldPart part = p;
+        runTransition(copy, part.isOverlay, part.field, &c);
+        return;
+      }
 }
 
 void Battle::weatherTransition() {
@@ -2801,7 +2839,7 @@ void Battle::endOfTurn() {
     if (*terrain->phaseLeft <= 0) {
       terrain->phase = (terrain->phase.value_or(0) + 1) % static_cast<int>(phases->size());
       const json& ph = (*phases)[*terrain->phase];
-      terrain->phaseLeft = static_cast<int>(num(get(ph, "turns"), 0));
+      terrain->phaseLeft = optInt(get(ph, "turns"));
       msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
     }
   }
