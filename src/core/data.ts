@@ -50,6 +50,8 @@ export class GameData {
   pseudo: Map<Id, PseudoDef>;
   sideConditions: Map<Id, SideConditionDef>;
   volatiles: Map<Id, VolatileDef>;
+  /** Pairs of moves that create a field once both have been used (fields.json "fieldCombos"). */
+  fieldCombos: NonNullable<FieldsFile["fieldCombos"]>;
   maps: Map<Id, MapDef>;
   typechart: TypeChartFile;
   progression: ProgressionFile;
@@ -71,6 +73,7 @@ export class GameData {
     this.pseudo = indexById(f.pseudo ?? [], "fields.pseudo");
     this.sideConditions = indexById(f.sideConditions ?? [], "fields.sideConditions");
     this.volatiles = indexById(f.volatiles ?? [], "fields.volatiles");
+    this.fieldCombos = f.fieldCombos ?? [];
     this.typechart = raw.typechart as TypeChartFile;
     this.progression = raw.progression as ProgressionFile;
     this.world = raw.world as WorldFile;
@@ -240,12 +243,35 @@ export class GameData {
         m.statModifiers?.forEach((sm) => typeList(sm.types, "statModifiers"));
         m.endOfTurn?.forEach((r) => rule(r, `${where} endOfTurn`));
         m.moveTransforms?.forEach((tr) => { typeList([tr.toType], "moveTransforms"); if (tr.fromType) typeList([tr.fromType], "moveTransforms"); });
+        // the field effect system: every id a rule names must exist
+        const filt = (x: import("./types").FieldFilter, what: string) => {
+          x.moveIds?.forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in ${what}`));
+          x.exceptMoveIds?.forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in ${what}`));
+          typeList(x.types, what);
+        };
+        m.powerMods?.forEach((x) => filt(x, "powerMods"));
+        m.subTypes?.forEach((x) => { filt(x, "subTypes"); typeList([x.type], "subTypes"); });
+        m.failMoves?.forEach((x) => filt(x, "failMoves"));
+        m.transitions?.forEach((x) => { filt(x, "transitions"); if (x.to !== null) chk(this.terrains.has(x.to), `${w}${where}: transition to unknown field ${x.to}`); });
+        Object.keys(m.moveOverrides ?? {}).forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in moveOverrides`));
+        Object.keys(m.abilityOverrides ?? {}).forEach((id) => chk(this.abilities.has(id), `${w}${where}: unknown ability ${id} in abilityOverrides`));
+        Object.keys(m.itemOverrides ?? {}).forEach((id) => chk(this.items.has(id), `${w}${where}: unknown item ${id} in itemOverrides`));
+        m.pseudo?.forEach((id) => chk(this.pseudo.has(id), `${w}${where}: unknown pseudo ${id}`));
+        Object.keys(m.weatherTurns ?? {}).forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTurns`));
+        m.onSwitchIn?.forEach((r) => rule(r, `${where} onSwitchIn`));
+        Object.entries(m.typeChart ?? {}).forEach(([a, row]) => { typeList([a, ...Object.keys(row)], "typeChart"); });
+        if (m.naturalType) typeList([m.naturalType], "naturalType");
+        if (Array.isArray(m.blocksWeather)) m.blocksWeather.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in blocksWeather`));
+        m.endsWeather?.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in endsWeather`));
+        m.blocksOverlays?.forEach((id) => chk(this.terrains.has(id), `${w}${where}: unknown field ${id} in blocksOverlays`));
+        if (m.naturePower) chk(this.moves.has(m.naturePower), `${w}${where}: unknown naturePower move ${m.naturePower}`);
       };
       const rule = (r: import("./types").FieldRule, where: string) => {
         for (const k of ["onlyTypes", "exemptTypes", "healTypes"] as const) typeList(r[k], `${where} ${k}`);
         if (r.status) chk(["brn", "par", "psn", "tox", "slp", "frz"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
       };
       mods(f, "");
+      if (f.overlay) mods(f.overlay, " overlay");
       const phaseIds = new Set<string>();
       f.phases?.forEach((ph) => {
         chk(ph.turns > 0, `${w}: phase ${ph.id} must last at least 1 turn`);
@@ -259,6 +285,10 @@ export class GameData {
         rule(ev, ` event ${ev.id}`);
       });
     }
+    this.fieldCombos.forEach((c, i) => {
+      c.moves.forEach((id) => chk(this.moves.has(id), `fieldCombos[${i}]: unknown move ${id}`));
+      chk(this.terrains.has(c.field), `fieldCombos[${i}]: unknown field ${c.field}`);
+    });
     {
       const pr = this.progression;
       const seen = new Set<number>();

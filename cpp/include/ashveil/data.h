@@ -98,6 +98,7 @@ struct MoveDef {
   bool ignoresAbility = false;       // Sunsteel Strike
   bool teraBlast = false;            // takes the Tera type once Terastallized
   std::string extraType;             // Flying Press
+  json raw;                          // the move's JSON as loaded (fields patch it to build their versions)
   bool hasFlag(const std::string& f) const { return contains(flags, f); }
 };
 
@@ -165,10 +166,15 @@ class GameData {
   const json& hooksOf(const Id& abilityId) const;
   /** Held-item effects of an item, or nullptr. */
   const json* heldOf(const Id& itemId) const;
+  /** Pairs of moves that create a field once both have been used (fields.json "fieldCombos"). */
+  json fieldCombos = json::array();
 
  private:
   json emptyObject_ = json::object();
 };
+
+/** Reads one move definition (moves.json entry). */
+MoveDef readMove(const json& e);
 
 /** Follows baseSpecies links to the species that owns the forms. */
 Id rootSpecies(const GameData& d, const Id& id);

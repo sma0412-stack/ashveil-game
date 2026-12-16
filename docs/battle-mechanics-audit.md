@@ -77,6 +77,24 @@ Rejuvenation does not have Terastallization as far as I know; this follows Showd
 
 Not done: Tera Starstorm and Terapagos's forms, Tera Shell, Teraform Zero, Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
 
+## Field effects (December 2026, from the Rejuvenation wiki)
+
+The field engine is now general enough for Rejuvenation-style fields: power changes by any move or
+creature condition, added types, type chart patches and inversion, moves that fail, per-move,
+per-ability and per-item overrides, stat changes, status and volatile immunity, entry and end-of-turn
+effects, weather length and blocking, fields that block other fields, overlays on top of a permanent
+field, a stack of fields that return when a timed one ends, field-changing moves (with the wiki's 1.3x
+boost) and two-move combos. The schema is in `docs/fields.md`. The wiki is the only source; the user
+judged it about 95% accurate, and I have not seen Rejuvenation's code.
+
+Not confirmed, my interpretation: a field-changing damaging move changes the field only if it lands;
+`endsWeather` also stops that weather starting again on the field. Not done yet: the real fields
+themselves (only the four standard terrains and the 12 Confluence fields are authored), Nature Power,
+Secret Power, Camouflage and Mimicry reading the field, Amplifield Rock, the seeds, field-specific
+heal multipliers, and the fields with bespoke mechanics (Chess Board, Big Top, Concert Venue, Crystal
+Cavern's cycling colours, Cave collapse, Short-Circuit's rolls, Wasteland's hazards). Field power
+changes print no message yet, because the AI calls the damage formula to estimate damage.
+
 ## Still missing
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.

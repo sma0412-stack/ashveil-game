@@ -56,6 +56,235 @@
         }
       ],
       "defaultTurns": 0
+    },
+    {
+      "id": "mire-test",
+      "name": "Test Mire",
+      "description": "Invented field that uses most field-effect rules, for tests.",
+      "defaultTurns": 0,
+      "naturalType": "Water",
+      "powerMods": [
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 1.5
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "target": {
+            "grounded": true
+          },
+          "multiplier": 0.5
+        },
+        {
+          "category": "physical",
+          "user": {
+            "notTypes": [
+              "Water"
+            ]
+          },
+          "multiplier": 0.8
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Earth"
+          ],
+          "type": "Water"
+        }
+      ],
+      "typeChart": {
+        "Water": {
+          "Water": 1
+        }
+      },
+      "failMoves": [
+        {
+          "moveIds": [
+            "6"
+          ],
+          "message": "{name}'s attack sank into the {field}!"
+        }
+      ],
+      "moveOverrides": {
+        "7": {
+          "power": 70,
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -1
+              },
+              "chance": 30
+            }
+          ],
+          "message": "The mire clung to the attack!"
+        }
+      },
+      "abilityOverrides": {
+        "steady": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "rain-call": null
+      },
+      "itemOverrides": {
+        "regen-moss": {
+          "endOfTurnHealPercent": 0.125
+        }
+      },
+      "statMods": [
+        {
+          "grounded": true,
+          "notTypes": [
+            "Water"
+          ],
+          "exemptAbilities": [
+            "steady"
+          ],
+          "stats": {
+            "spe": 0.75
+          }
+        }
+      ],
+      "statusImmunities": [
+        {
+          "blocks": [
+            "brn",
+            "confusion"
+          ],
+          "types": [
+            "Water"
+          ],
+          "message": "{name} is soaked by the {field}!"
+        }
+      ],
+      "onSwitchIn": [
+        {
+          "damagePercent": 0.125,
+          "typeScaled": "Water",
+          "creature": {
+            "grounded": true,
+            "exemptItems": [
+              "last-thread"
+            ]
+          }
+        }
+      ],
+      "endOfTurn": [
+        {
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "damagePercent": 0.0625,
+          "abilityMultipliers": {
+            "mirror-bloom": 0
+          }
+        }
+      ],
+      "weatherTurns": {
+        "downpour": 8
+      },
+      "endsWeather": [
+        "sandgale"
+      ],
+      "transitions": [
+        {
+          "moveIds": [
+            "1"
+          ],
+          "to": "ember-confluence",
+          "message": "The heat boiled the mire away!"
+        }
+      ]
+    },
+    {
+      "id": "prism-test",
+      "name": "Test Prism",
+      "description": "Invented overlayable field, for tests.",
+      "defaultTurns": 5,
+      "overlayable": true,
+      "naturalType": "Normal",
+      "powerMods": [
+        {
+          "types": [
+            "Normal"
+          ],
+          "category": "special",
+          "multiplier": 1.5
+        }
+      ],
+      "overlay": {
+        "powerMods": [
+          {
+            "types": [
+              "Normal"
+            ],
+            "category": "special",
+            "multiplier": 1.3
+          }
+        ],
+        "secondaryChanceMultiplier": 2,
+        "transitions": [
+          {
+            "moveIds": [
+              "10"
+            ],
+            "to": null,
+            "message": "The wind scattered the prism!"
+          }
+        ]
+      },
+      "secondaryChanceMultiplier": 2,
+      "damageRoll": "max",
+      "pseudo": [
+        "heavy-gravity"
+      ],
+      "endOfTurn": [
+        {
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "healPercent": 0.0625
+        }
+      ],
+      "transitions": [
+        {
+          "moveIds": [
+            "10"
+          ],
+          "to": null,
+          "message": "The wind scattered the prism!"
+        }
+      ]
+    },
+    {
+      "id": "still-test",
+      "name": "Test Stillness",
+      "description": "Invented field that blocks changes, for tests.",
+      "defaultTurns": 0,
+      "inverse": true,
+      "blocksFields": true,
+      "blocksWeather": "all",
+      "blocksCombos": true,
+      "blocksOverlays": [
+        "prism-test"
+      ],
+      "damageRoll": "min"
     }
   ],
   "hazards": [
@@ -119,6 +348,17 @@
         "category": "physical",
         "multiplier": 0.5
       }
+    }
+  ],
+  "fieldCombos": [
+    {
+      "moves": [
+        "1",
+        "2"
+      ],
+      "field": "prism-test",
+      "turns": 4,
+      "message": "Fire and water made a prism of light!"
     }
   ]
 }

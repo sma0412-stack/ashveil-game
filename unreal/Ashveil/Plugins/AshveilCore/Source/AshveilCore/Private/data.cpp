@@ -82,6 +82,8 @@ SpeciesDef readSpecies(const json& e) {
   return s;
 }
 
+}  // namespace
+
 MoveDef readMove(const json& e) {
   MoveDef m;
   m.id = idOf(e.at("id"));
@@ -132,8 +134,11 @@ MoveDef readMove(const json& e) {
   m.ignoresAbility = truthy(get(e, "ignoresAbility"));
   m.teraBlast = truthy(get(e, "teraBlast"));
   m.extraType = str(get(e, "extraType"));
+  m.raw = e;
   return m;
 }
+
+namespace {
 
 void normMon(json& p) {
   p["speciesId"] = idOf(p.at("speciesId"));
@@ -211,6 +216,7 @@ GameData::GameData(const JsonReader& read) {
   indexJson(pseudo, get(fi, "pseudo"), "fields.pseudo");
   indexJson(sideConditions, get(fi, "sideConditions"), "fields.sideConditions");
   indexJson(volatiles, get(fi, "volatiles"), "fields.volatiles");
+  if (const json* fc = get(fi, "fieldCombos")) fieldCombos = *fc;
   typechart = std::move(tc);
   progression = std::move(pr);
   world = std::move(wo);

@@ -123,7 +123,10 @@ class BattleCreature {
   const std::vector<std::string>& baseTypes() const;
   std::string teraType() const;
   std::string name() const;
-  const json& hooks() const { return data_->hooksOf(ability); }
+  /** Its ability's hooks, as the active field changes them. */
+  const json& hooks() const;
+  /** Set by the battle so field ability overrides apply. */
+  const Battle* battle_ = nullptr;
   const SpeciesDef& species() const { return data_->getSpecies(formId); }
   int baseExp() const { return species().baseExp.value_or(60); }
   Id rootId() const { return rootSpecies(*data_, ref->speciesId); }
@@ -206,6 +209,13 @@ class Battle {
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
   const Weather* activeWeather() const;
   std::optional<Terrain> terrain;
+  /** A field laid over the active one; its `overlay` effects apply. */
+  struct Overlay { Id id; int turns; };
+  std::optional<Overlay> overlay;
+  /** Permanent fields covered by a timed one; the last comes back when the timed one ends. */
+  std::vector<Terrain> fieldLayers;
+  /** Moves from field combos used so far this battle. */
+  std::set<Id> comboMoves;
   OrderedMap<int> pseudo;
   int turn = 0;
   std::vector<std::string> log;
@@ -251,7 +261,7 @@ class Battle {
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;
   ResolvedType resolveMoveType(const BattleCreature& user, const MoveDef& move) const;
   double applyDamage(BattleCreature& target, double amount, DamageOpts opts = {});
-  const json* heldOf(const BattleCreature& c) const { return c.item && !truthy(get(c.hooks(), "klutz")) ? data.heldOf(*c.item) : nullptr; }
+  const json* heldOf(const BattleCreature& c) const { return c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr; }
   std::string itemName(const std::optional<Id>& id) const;
   void afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff);
   void checkPinchHeal(BattleCreature& c);
@@ -301,8 +311,32 @@ class Battle {
   bool resistBerryApplies(const BattleCreature& target, const std::string& moveType, double eff) const;
   /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
   int turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const;
-  void setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source = nullptr);
+  bool setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source = nullptr, bool force = false);
   const json* currentPhase() const;
+  /** One block of field effects: the field, its current phase, or an overlay. */
+  struct FieldPart { const json* mods; const json* field; bool grounded; bool isOverlay; };
+  const std::vector<FieldPart>& fieldParts() const;
+  std::string partsKey() const;
+  bool fieldIs(const json* ids) const;
+  bool fieldIs(const Id& id) const;
+  bool creatureOk(const BattleCreature& c, const json* f) const;
+  bool fieldFilterOk(const json& f, const BattleCreature* user, const BattleCreature* target, const MoveDef& move, const std::string& type) const;
+  double typeCell(const std::string& atk, const std::string& def) const;
+  const MoveDef& fieldMove(const MoveDef& move) const;
+  const json* fieldHooks(const Id& ability) const;
+  const json* fieldHeld(const Id& item) const;
+  /** The first field transition a move use triggers (rule and the part it came from), or nulls. */
+  struct Transition { const json* rule = nullptr; const FieldPart* from = nullptr; };
+  Transition fieldTransition(const BattleCreature& user, const MoveDef& move, const std::string& type) const;
+  std::vector<Id> activePseudo() const;
+  bool weatherBlocked(const Id& id) const;
+  void endBlockedWeather();
+  void endField();
+  int fieldRoll(int roll) const;
+  std::string fieldStatusShield(const BattleCreature& t, const std::string& s) const;
+  struct FieldTrigger { BattleCreature* user; Id moveId; std::string type; bool used = false; const json* transition = nullptr; bool transitionFromOverlay = false; const json* transitionField = nullptr; };
+  std::optional<FieldTrigger> fieldTrigger;
+  void afterMoveField(const FieldTrigger& ft);
   struct FieldMods {
     std::vector<const json*> typeMultipliers;
     std::vector<const json*> statModifiers;
@@ -416,6 +450,18 @@ class Battle {
  private:
   struct TerrainStateInit { int turns; };
   Terrain newTerrainState(const Id& id, int turns) const;
+  /** fieldParts() is read constantly (every ability hook lookup), so it is rebuilt only when the field state changes. */
+  struct PartsCache {
+    bool valid = false, hasT = false, hasO = false;
+    Id tId, oId;
+    int ph = -1;
+    std::vector<FieldPart> parts;
+    bool anyAbility = false, anyItem = false, anyMove = false;
+  };
+  mutable PartsCache partsCache_;
+  mutable std::map<std::string, MoveDef> fieldMoveCache_;
+  mutable std::map<std::string, json> fieldHooksCache_;
+  mutable std::map<std::string, json> fieldHeldCache_;
   void bossSideChange(Side& side, const json& ch);
   MoveDef fallback_;
 };

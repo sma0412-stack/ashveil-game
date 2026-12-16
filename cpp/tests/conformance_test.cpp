@@ -2,6 +2,7 @@
 // and checks the C++ core produces identical creatures, battle logs and end states.
 //
 //   conformance_test <repo root>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -120,6 +121,8 @@ int main(int argc, char** argv) {
     const json& ex = bc["expect"];
     const json& log = ex["log"];
     if (error.empty()) {
+      // CONF_DUMP=<battle number> prints that battle's whole C++ log, for tracking down a mismatch
+      if (const char* dump = std::getenv("CONF_DUMP")) if (std::atoi(dump) == index) for (size_t i = 0; i < b.log.size(); ++i) std::cout << i << ": " << b.log[i] << "\n";
       size_t n = std::max(log.size(), b.log.size());
       for (size_t i = 0; i < n; ++i) {
         std::string want = i < log.size() ? log[i].get<std::string>() : "<end>";

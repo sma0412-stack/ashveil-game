@@ -66,6 +66,10 @@ void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, 
 
 const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
 const std::vector<std::string>& BattleCreature::types() const { return terastallized && *terastallized != "Stellar" ? teraTypes_ : baseTypes(); }
+const json& BattleCreature::hooks() const {
+  if (battle_) if (const json* h = battle_->fieldHooks(ability)) return *h;
+  return data_->hooksOf(ability);
+}
 std::string BattleCreature::teraType() const { return ref->teraType ? *ref->teraType : data_->getSpecies(ref->speciesId).types[0]; }
 
 std::string BattleCreature::name() const { return (side == 1 ? "Foe " : "") + displayName(*data_, *ref); }
@@ -126,6 +130,7 @@ Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Cre
       sides[id].party.push_back(std::make_unique<BattleCreature>(d, (*parties[id])[i], id, static_cast<int>(i)));
   }
   sides[1].trainer = opts.foeTrainer;
+  for (auto& sd : sides) for (auto& c : sd.party) c->battle_ = this;
   for (size_t i = 0; i < sides[1].party.size(); ++i) {
     BattleCreature& c = *sides[1].party[i];
     const json* def = i < opts.foeBosses.size() ? opts.foeBosses[i] : nullptr;
@@ -186,6 +191,9 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
     if (auto ts = get(sm, "types")) for (auto& t : *ts) if (c.hasType(t.get<std::string>())) { match = true; break; }
     if (match) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
   }
+  for (const auto& p : fieldParts())
+    if (const json* sms = get(p.mods, "statMods"))
+      for (auto& sm : *sms) if (creatureOk(c, &sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
   const json* held = heldOf(c);
   if (!truthy(get(held, "onlyIfCanEvolve")) || !c.species().evolutions.empty()) v *= num(get(get(held, "statMultipliers"), STAT_NAMES[key]), 1);
   if (auto sms = get(c.hooks(), "statMultipliers"))
@@ -214,7 +222,7 @@ double Battle::speed(const BattleCreature& c) const {
 }
 
 bool Battle::forcedGrounded(const BattleCreature& c) const {
-  for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
+  for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
   return hasVolatileWith(c, "grounds");
 }
 bool Battle::isGrounded(const BattleCreature& c) const {
@@ -233,7 +241,7 @@ const Battle::Weather* Battle::activeWeather() const {
 }
 
 bool Battle::trickRoom() const {
-  for (const auto& [id, t] : pseudo) if (truthy(get(data.pseudo.find(id), "reverseSpeedOrder"))) return true;
+  for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "reverseSpeedOrder"))) return true;
   return false;
 }
 
@@ -241,17 +249,16 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
   if (moveType == "Stellar") return target.terastallized ? 2 : 1;
   const bool hitsAir = move && move->hitsAirborne;
-  const json* row = get(get(data.typechart, "chart"), moveType);
   // an item that makes the holder airborne gives the same immunity airborne types have
   if (truthy(get(heldOf(target), "airborneUntilHit")) && !isGrounded(target) && !hitsAir) {
     if (auto air = get(data.typechart, "airborneTypes"))
-      for (auto& a : *air) { const json* e = get(row, a.get<std::string>()); if (e && e->is_number() && e->get<double>() == 0) return 0; }
+      for (auto& a : *air) if (typeCell(moveType, a.get<std::string>()) == 0) return 0;
   }
   double m = 1;
   for (const auto& t : target.types()) {
-    double e = num(get(row, t), 1);
+    double e = typeCell(moveType, t);
     if (e == 0) {
-      for (const auto& [id, turns] : pseudo)
+      for (const auto& id : activePseudo())
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
       if (user && jsonHas(get(get(get(user->hooks(), "onModifyEffectiveness"), "negateImmunities"), moveType), t)) e = 1;
       if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds"))) e = 1;
@@ -259,10 +266,12 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
     m *= e;
   }
   // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
-  if (move && !move->extraType.empty() && m != 0) {
-    const json* row2 = get(get(data.typechart, "chart"), move->extraType);
-    for (const auto& t : target.types()) m *= num(get(row2, t), 1);
-  }
+  if (move && !move->extraType.empty() && m != 0) for (const auto& t : target.types()) m *= typeCell(move->extraType, t);
+  // types a field adds to the move work the same way
+  if (move && m != 0)
+    for (const auto& p : fieldParts())
+      if (const json* sts = get(p.mods, "subTypes"))
+        for (auto& st : *sts) if (fieldFilterOk(st, user, &target, *move, moveType)) for (const auto& t : target.types()) m *= typeCell(str(get(st, "type")), t);
   return m;
 }
 
@@ -300,6 +309,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     n = std::min(n, static_cast<int>(num(get(pfa, "max"), 0)));
     if (n > 0) power = std::max(1.0, modify(power, 1 + num(get(pfa, "step"), 0) * n));
   }
+  for (const auto& p : fieldParts())
+    if (const json* pms = get(p.mods, "powerMods"))
+      for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(pm, "multiplier"), 1)));
   // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
   if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(!move.variablePower.is_null() && (move.power == 0 || move.power == 150))
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
@@ -307,10 +319,10 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
   if (activeWeather()) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
+  for (const auto& p : fieldParts())
+    if (!p.grounded || isGrounded(user)) dmg = modify(dmg, num(get(get(p.mods, "typeMultipliers"), ctx.moveType), 1));
   if (terrain) {
     const json* tdef = data.terrains.find(terrain->id);
-    if (!truthy(get(tdef, "groundedAttackerOnly")) || isGrounded(user))
-      for (const json* tm : fieldMods().typeMultipliers) dmg = modify(dmg, num(get(tm, ctx.moveType), 1));
     const json* gt = get(get(tdef, "groundedTargetTypeMultipliers"), ctx.moveType);
     if (gt && gt->is_number() && isGrounded(target)) dmg = modify(dmg, gt->get<double>());
   }
@@ -380,8 +392,10 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (const json* tf = move.typeByField.is_object() ? &move.typeByField : nullptr) {
     std::string ft;
     if (activeWeather()) if (const json* w = get(get(tf, "weather"), activeWeather()->id)) ft = w->get<std::string>();
-    if (ft.empty() && terrain && (!truthy(get(tf, "groundedOnly")) || isGrounded(user)))
-      if (const json* t = get(get(tf, "terrain"), terrain->id)) ft = t->get<std::string>();
+    if (ft.empty() && (!truthy(get(tf, "groundedOnly")) || isGrounded(user))) {
+      if (overlay) if (const json* t = get(get(tf, "terrain"), overlay->id)) if (truthy(t)) ft = t->get<std::string>();
+      if (ft.empty() && terrain) if (const json* t = get(get(tf, "terrain"), terrain->id)) ft = t->get<std::string>();
+    }
     if (!ft.empty()) { type = ft; powerMult *= num(get(tf, "powerMultiplier"), 1); }
   }
   const json* mt = get(user.hooks(), "onModifyMoveType");
@@ -437,7 +451,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     msg(target.name() + " endured the hit!");
   }
   const json* held = target.item && heldOf(target) ? data.items.find(*target.item) : nullptr;
-  if (amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(get(held, "held"), "surviveAtFullHp"))) {
+  if (amt >= target.hp() && target.hp() == target.maxHp() && held && truthy(get(heldOf(target), "surviveAtFullHp"))) {
     amt = target.hp() - 1;
     target.item.reset();
     msg(target.name() + " hung on using its " + str(get(held, "name")) + "!");
@@ -551,7 +565,7 @@ void Battle::consumeItem(BattleCreature& c) {
 }
 
 void Battle::eatBerryAgain(BattleCreature& c, const Id& id) {
-  const json* h = get(data.items.find(id), "held");
+  const json* h = fieldHeld(id);
   if (!h || c.fainted()) return;
   msg("[" + abilityName(c) + "] " + c.name() + " ate its " + itemName(id) + " again!");
   double m = berryMult(c);
@@ -629,7 +643,7 @@ void Battle::applyBossEffect(BattleCreature& c, const json& e) {
   if (auto m = get(e, "message")) {
     if (truthy(m)) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", c.name()), "{1}", c.name()));
   }
-  if (auto t = get(e, "terrain")) if (truthy(t)) setTerrain(idOf(*t), optInt(get(e, "terrainTurns")));
+  if (auto t = get(e, "terrain")) if (truthy(t)) setTerrain(idOf(*t), optInt(get(e, "terrainTurns")), nullptr, true);
   if (auto bv = get(e, "bossVolatiles"))
     for (auto& v : *bv) { std::string name = str(get(v, "volatile")); c.volatiles.erase(name); addVolatile(c, c, name, optInt(get(v, "turns"))); }
   if (auto fv = get(e, "foeVolatiles"))
@@ -851,6 +865,12 @@ void Battle::onEntry(BattleCreature& c) {
       if (const json* bs = get(def, "boosts")) boost(c, *bs, setter);
     }
   }
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* rules = get(p.mods, "onSwitchIn"))
+      for (auto& rule : *rules) {
+        applyFieldRule(rule, str(get(p.field, "name")), {&c});
+        if (c.fainted()) return;
+      }
   checkThreshold(c);  // two-way HP forms settle on entry
   runSwitchInAbility(c);
   if (const json* oe = get(c.boss, "onEntry"); oe && !c.bossEntryDone) {
@@ -969,17 +989,43 @@ int Battle::turnsFor(const Id& id, std::optional<int> turns, const BattleCreatur
 void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCreature* source) {
   const json* def = data.weather.find(id);
   if (!def) return;
-  weather = Weather{id, turnsFor(id, turns, source, static_cast<int>(num(get(def, "defaultTurns"), 0)))};
+  if (weatherBlocked(id)) { msg("The " + str(get(def, "name")) + " couldn't start here!"); return; }
+  std::optional<int> fieldTurns;
+  for (const auto& p : fieldParts()) if (const json* wt = get(get(p.mods, "weatherTurns"), id)) fieldTurns = static_cast<int>(wt->get<double>());
+  int t;
+  if (turns) t = *turns;
+  else if (const json* ext = source ? get(get(heldOf(*source), "extendsTurns"), id) : nullptr) t = static_cast<int>(ext->get<double>());
+  else if (fieldTurns) t = *fieldTurns;
+  else t = static_cast<int>(num(get(def, "defaultTurns"), 0));
+  weather = Weather{id, t};
   msg(str(get(def, "name")) + " began.");
 }
 
-void Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source) {
+bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source, bool force) {
   const json* def = data.terrains.find(id);
-  if (!def) return;
+  if (!def) return false;
+  const json* cur = terrain ? data.terrains.find(terrain->id) : nullptr;
+  if (!force) for (const auto& p : fieldParts()) if (truthy(get(p.mods, "blocksFields"))) {
+    msg("The " + (cur ? str(get(cur, "name")) : std::string("field")) + " can't be changed!");
+    return false;
+  }
   int dt = static_cast<int>(num(get(def, "defaultTurns"), 0));
-  terrain = newTerrainState(id, turnsFor(id, turns, source, dt ? dt : -1));
-  msg(str(get(def, "name")) + " spread across the battlefield.");
+  int t = turnsFor(id, turns, source, dt ? dt : -1);
+  const std::string name = str(get(def, "name"));
+  if (truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
+    if (jsonHas(get(cur, "blocksOverlays"), id)) { msg("The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
+    overlay = Overlay{id, t};
+    msg(name + " spread across the battlefield.");
+    endBlockedWeather();
+    return true;
+  }
+  if (terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
+  terrain = newTerrainState(id, t);
+  if (overlay && (jsonHas(get(def, "blocksOverlays"), overlay->id) || truthy(get(def, "overlayable")))) overlay.reset();
+  msg(name + " spread across the battlefield.");
   if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
+  endBlockedWeather();
+  return true;
 }
 
 const json* Battle::currentPhase() const {
@@ -990,13 +1036,41 @@ const json* Battle::currentPhase() const {
   return &(*phases)[i];
 }
 
+const std::vector<Battle::FieldPart>& Battle::fieldParts() const {
+  PartsCache& c = partsCache_;
+  const bool hasT = terrain.has_value(), hasO = overlay.has_value();
+  const int ph = hasT ? terrain->phase.value_or(-1) : -1;
+  if (c.valid && c.hasT == hasT && c.hasO == hasO && c.ph == ph && (!hasT || c.tId == terrain->id) && (!hasO || c.oId == overlay->id)) return c.parts;
+  c.valid = true; c.hasT = hasT; c.hasO = hasO; c.ph = ph;
+  c.tId = hasT ? terrain->id : Id(); c.oId = hasO ? overlay->id : Id();
+  c.parts.clear();
+  if (const json* def = hasT ? data.terrains.find(terrain->id) : nullptr) {
+    bool g = truthy(get(def, "groundedAttackerOnly"));
+    c.parts.push_back({def, def, g, false});
+    if (const json* p = currentPhase()) c.parts.push_back({p, def, g, false});
+  }
+  if (const json* ov = hasO ? data.terrains.find(overlay->id) : nullptr) {
+    const json* block = get(ov, "overlay");
+    c.parts.push_back({block ? block : ov, ov, truthy(get(ov, "groundedAttackerOnly")), true});
+  }
+  c.anyAbility = c.anyItem = c.anyMove = false;
+  for (const auto& p : c.parts) {
+    if (get(p.mods, "abilityOverrides")) c.anyAbility = true;
+    if (get(p.mods, "itemOverrides")) c.anyItem = true;
+    if (get(p.mods, "moveOverrides")) c.anyMove = true;
+  }
+  return c.parts;
+}
+
+std::string Battle::partsKey() const {
+  return (terrain ? terrain->id : std::string("undefined")) + "|" + (terrain && terrain->phase ? std::to_string(*terrain->phase) : std::string("undefined")) + "|" +
+         (overlay ? overlay->id : std::string("undefined"));
+}
+
 Battle::FieldMods Battle::fieldMods() const {
   FieldMods m;
-  const json* def = terrain ? data.terrains.find(terrain->id) : nullptr;
-  std::vector<const json*> parts;
-  if (def) parts.push_back(def);
-  if (const json* ph = currentPhase()) parts.push_back(ph);
-  for (const json* p : parts) {
+  for (const auto& part : fieldParts()) {
+    const json* p = part.mods;
     m.typeMultipliers.push_back(get(p, "typeMultipliers"));
     if (auto sm = get(p, "statModifiers")) for (auto& x : *sm) m.statModifiers.push_back(&x);
     if (auto mt = get(p, "moveTransforms")) for (auto& x : *mt) m.moveTransforms.push_back(&x);
@@ -1004,6 +1078,188 @@ Battle::FieldMods Battle::fieldMods() const {
     m.accuracyMultiplier *= num(get(p, "accuracyMultiplier"), 1);
   }
   return m;
+}
+
+bool Battle::fieldIs(const json* ids) const { return (terrain && jsonHas(ids, terrain->id)) || (overlay && jsonHas(ids, overlay->id)); }
+bool Battle::fieldIs(const Id& id) const { return (terrain && terrain->id == id) || (overlay && overlay->id == id); }
+
+bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
+  if (!f) return true;
+  auto anyType = [&](const json* ts) { for (auto& t : *ts) if (c.hasType(t.get<std::string>())) return true; return false; };
+  if (const json* x = get(f, "types")) if (!anyType(x)) return false;
+  if (const json* x = get(f, "notTypes")) if (anyType(x)) return false;
+  if (const json* x = get(f, "grounded")) if (x->is_boolean() && isGrounded(c) != x->get<bool>()) return false;
+  if (const json* x = get(f, "exemptAbilities")) if (jsonHas(x, c.ability)) return false;
+  if (const json* x = get(f, "abilities")) if (!jsonHas(x, c.ability)) return false;
+  if (const json* x = get(f, "statuses")) if (!(c.status() && jsonHas(x, *c.status()))) return false;
+  if (const json* x = get(f, "hpAtMost")) if (x->is_number() && c.hp() > c.maxHp() * x->get<double>()) return false;
+  if (const json* x = get(f, "volatiles")) { bool any = false; for (auto& v : *x) if (c.volatiles.has(v.get<std::string>())) any = true; if (!any) return false; }
+  if (const json* x = get(f, "exemptVolatiles")) for (auto& v : *x) if (c.volatiles.has(v.get<std::string>())) return false;
+  if (const json* x = get(f, "items")) if (!(c.item && jsonHas(x, *c.item))) return false;
+  if (const json* x = get(f, "exemptItems")) if (c.item && jsonHas(x, *c.item)) return false;
+  if (const json* x = get(f, "boosted")) if (truthy(x) && !(c.boosts[boostIndex(x->get<std::string>())] > 0)) return false;
+  return true;
+}
+
+bool Battle::fieldFilterOk(const json& f, const BattleCreature* user, const BattleCreature* target, const MoveDef& move, const std::string& type) const {
+  if (const json* x = get(f, "moveIds")) if (!jsonHas(x, move.id)) return false;
+  if (const json* x = get(f, "exceptMoveIds")) if (jsonHas(x, move.id)) return false;
+  if (!moveMatches(f, move, type)) return false;
+  if (const json* x = get(f, "notFlags")) for (auto& fl : *x) if (move.hasFlag(fl.get<std::string>())) return false;
+  if (truthy(get(f, "noContact")) && move.hasFlag("contact")) return false;
+  const std::string pr = str(get(f, "priority"));
+  if (pr == "positive" && !(move.priority > 0)) return false;
+  if (pr == "negative" && !(move.priority < 0)) return false;
+  if (const json* w = get(f, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
+  if (truthy(get(f, "noWeather")) && activeWeather()) return false;
+  if (const json* u = get(f, "user")) if (!(user && creatureOk(*user, u))) return false;
+  if (const json* t = get(f, "target")) if (!(target && creatureOk(*target, t))) return false;
+  return true;
+}
+
+double Battle::typeCell(const std::string& atk, const std::string& def) const {
+  double e = num(get(get(get(data.typechart, "chart"), atk), def), 1);
+  bool inverse = false;
+  for (const auto& p : fieldParts()) {
+    if (const json* v = get(get(get(p.mods, "typeChart"), atk), def)) if (v->is_number()) e = v->get<double>();
+    if (truthy(get(p.mods, "inverse"))) inverse = true;
+  }
+  if (inverse) e = e < 1 ? 2 : e > 1 ? 0.5 : 1;
+  return e;
+}
+
+const MoveDef& Battle::fieldMove(const MoveDef& move) const {
+  const auto& parts = fieldParts();
+  if (!partsCache_.anyMove) return move;
+  bool any = false;
+  for (const auto& p : parts) if (get(get(p.mods, "moveOverrides"), move.id)) any = true;
+  if (!any) return move;
+  std::string key = partsKey() + "|" + move.id;
+  auto it = fieldMoveCache_.find(key);
+  if (it != fieldMoveCache_.end()) return it->second;
+  json raw = move.raw;
+  for (const auto& p : parts)
+    if (const json* o = get(get(p.mods, "moveOverrides"), move.id))
+      for (auto& [k, v] : o->items()) if (k != "message") raw[k] = v;
+  return fieldMoveCache_.emplace(key, readMove(raw)).first->second;
+}
+
+const json* Battle::fieldHooks(const Id& id) const {
+  const auto& parts = fieldParts();
+  if (!partsCache_.anyAbility) return nullptr;
+  bool any = false;
+  for (const auto& p : parts) if (const json* o = get(p.mods, "abilityOverrides")) if (o->is_object() && o->contains(id)) any = true;
+  if (!any) return nullptr;
+  std::string key = partsKey() + "|" + id;
+  auto it = fieldHooksCache_.find(key);
+  if (it != fieldHooksCache_.end()) return &it->second;
+  json h = data.hooksOf(id);
+  for (const auto& p : parts) {
+    const json* o = get(p.mods, "abilityOverrides");
+    if (!o || !o->is_object() || !o->contains(id)) continue;
+    const json& v = (*o)[id];
+    if (v.is_null()) h = json::object();
+    else for (auto& [k, x] : v.items()) h[k] = x;
+  }
+  return &fieldHooksCache_.emplace(key, std::move(h)).first->second;
+}
+
+const json* Battle::fieldHeld(const Id& id) const {
+  const json* base = data.heldOf(id);
+  const auto& parts = fieldParts();
+  if (!partsCache_.anyItem) return base;
+  bool any = false;
+  for (const auto& p : parts) if (get(get(p.mods, "itemOverrides"), id)) any = true;
+  if (!any) return base;
+  std::string key = partsKey() + "|" + id;
+  auto it = fieldHeldCache_.find(key);
+  if (it != fieldHeldCache_.end()) return &it->second;
+  json h = base ? *base : json::object();
+  for (const auto& p : parts) if (const json* o = get(get(p.mods, "itemOverrides"), id)) for (auto& [k, x] : o->items()) h[k] = x;
+  return &fieldHeldCache_.emplace(key, std::move(h)).first->second;
+}
+
+Battle::Transition Battle::fieldTransition(const BattleCreature& user, const MoveDef& move, const std::string& type) const {
+  for (const auto& p : fieldParts())
+    if (const json* ts = get(p.mods, "transitions"))
+      for (auto& t : *ts) if (fieldFilterOk(t, &user, nullptr, move, type)) return {&t, &p};
+  return {};
+}
+
+std::vector<Id> Battle::activePseudo() const {
+  std::vector<Id> ids;
+  for (const auto& [id, t] : pseudo) ids.push_back(id);
+  for (const auto& p : fieldParts())
+    if (const json* ps = get(p.mods, "pseudo")) for (auto& x : *ps) { Id id = x.get<std::string>(); if (!contains(ids, id)) ids.push_back(id); }
+  return ids;
+}
+
+bool Battle::weatherBlocked(const Id& id) const {
+  for (const auto& p : fieldParts()) {
+    const json* bw = get(p.mods, "blocksWeather");
+    if (bw && ((bw->is_string() && bw->get<std::string>() == "all") || (bw->is_array() && jsonHas(bw, id)))) return true;
+    if (jsonHas(get(p.mods, "endsWeather"), id)) return true;
+  }
+  return false;
+}
+
+void Battle::endBlockedWeather() {
+  if (weather && weatherBlocked(weather->id)) {
+    const json* w = data.weather.find(weather->id);
+    msg("The " + (w ? str(get(w, "name")) : std::string("weather")) + " stopped.");
+    weather.reset();
+  }
+}
+
+void Battle::endField() {
+  const json* def = terrain ? data.terrains.find(terrain->id) : nullptr;
+  msg((def && get(def, "name") ? str(get(def, "name")) : std::string("The field")) + " faded.");
+  if (!fieldLayers.empty()) { terrain = fieldLayers.back(); fieldLayers.pop_back(); } else terrain.reset();
+  const json* back = terrain ? data.terrains.find(terrain->id) : nullptr;
+  if (back) { msg("The " + str(get(back, "name")) + " returned."); endBlockedWeather(); }
+}
+
+int Battle::fieldRoll(int roll) const {
+  int r = roll;
+  for (const auto& p : fieldParts()) { std::string dr = str(get(p.mods, "damageRoll")); if (!dr.empty()) r = dr == "max" ? 15 : 0; }
+  return r;
+}
+
+std::string Battle::fieldStatusShield(const BattleCreature& t, const std::string& s) const {
+  for (const auto& p : fieldParts())
+    if (const json* sis = get(p.mods, "statusImmunities"))
+      for (auto& si : *sis) {
+        const json* sts = get(si, "blocks");
+        if ((jsonHas(sts, s) || (s == "tox" && jsonHas(sts, "psn"))) && creatureOk(t, &si)) {
+          std::string m = get(si, "message") ? str(get(si, "message")) : std::string("{name} is protected by the {field}!");
+          return replaceAll(replaceAll(m, "{name}", t.name()), "{field}", str(get(p.field, "name")));
+        }
+      }
+  return "";
+}
+
+void Battle::afterMoveField(const FieldTrigger& ft) {
+  if (ft.transition) {
+    const json& tr = *ft.transition;
+    if (truthy(get(tr, "message"))) msg(replaceAll(str(get(tr, "message")), "{name}", ft.user->name()));
+    // get() hides null values, so read "to" directly: null ends the field, a string replaces it
+    const json* to = tr.is_object() && tr.contains("to") ? &tr["to"] : nullptr;
+    if (to && to->is_null()) {
+      if (ft.transitionFromOverlay) { msg("The " + str(get(ft.transitionField, "name")) + " disappeared."); overlay.reset(); }
+      else if (terrain) endField();
+    } else if (to && to->is_string()) setTerrain(to->get<std::string>(), optInt(get(tr, "turns")), ft.user, true);
+    return;
+  }
+  const json* combo = nullptr;
+  for (auto& c : data.fieldCombos) if (jsonHas(get(c, "moves"), ft.moveId)) { combo = &c; break; }
+  if (!combo) return;
+  for (const auto& p : fieldParts()) if (truthy(get(p.mods, "blocksCombos"))) return;
+  const json& mv = (*combo)["moves"];
+  Id other = mv[0].get<std::string>() == ft.moveId ? mv[1].get<std::string>() : mv[0].get<std::string>();
+  if (!comboMoves.count(other)) { comboMoves.insert(ft.moveId); return; }
+  comboMoves.erase(other);
+  if (truthy(get(combo, "message"))) msg(str(get(combo, "message")));
+  setTerrain(str(get(combo, "field")), get(combo, "turns") ? optInt(get(combo, "turns")) : std::optional<int>(4), ft.user);
 }
 
 void Battle::applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order) {
@@ -1015,16 +1271,21 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
   const json* only = get(rule, "onlyTypes");
   bool grounded = truthy(get(rule, "groundedOnly"));
   std::vector<BattleCreature*> covered;
-  for (auto* c : order) if (!c->fainted() && (!only || has(*c, only)) && (!grounded || isGrounded(*c))) covered.push_back(c);
+  const json* cf = get(rule, "creature");
+  for (auto* c : order) if (!c->fainted() && (!only || has(*c, only)) && (!grounded || isGrounded(*c)) && creatureOk(*c, cf)) covered.push_back(c);
   const json* message = get(rule, "message");
   if (truthy(message)) msg(message->get<std::string>());
   for (auto* c : covered) {
     if (c->fainted()) continue;
     bool exempt = has(*c, get(rule, "exemptTypes"));
     if (truthy(get(rule, "damagePercent")) && !exempt) {
-      if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
-      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(rule, "damagePercent"), 0))), {true, nullptr});
-      if (c->fainted()) continue;
+      const std::string ts = str(get(rule, "typeScaled"));
+      const double pct = num(get(rule, "damagePercent"), 0) * (!ts.empty() ? effectiveness(ts, *c) : 1) * num(get(get(rule, "abilityMultipliers"), c->ability), 1);
+      if (pct > 0) {
+        if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
+        applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * pct)), {true, nullptr});
+        if (c->fainted()) continue;
+      }
     }
     const json* healTypes = get(rule, "healTypes");
     if (truthy(get(rule, "healPercent")) && (!healTypes || has(*c, healTypes)) && c->hp() < c->maxHp()) {
@@ -1068,7 +1329,7 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
     bool lockedUsable = std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.lockedMove && m.pp > 0; });
     if (lockedUsable) return {false, "locked in by its item"};
   }
-  for (const auto& [id, t] : pseudo) {
+  for (const auto& id : activePseudo()) {
     if (auto df = get(data.pseudo.find(id), "disabledFlags"))
       for (auto& f : *df) if (mv.hasFlag(f.get<std::string>())) return {false, "disabled by field"};
   }
@@ -1143,7 +1404,7 @@ const MoveDef& Battle::fallbackMove() const {
 const MoveDef& Battle::moveFor(const BattleCreature& c, const Action& a) const {
   if (!canUseMove(c, a.moveIndex).ok && validMoves(c).empty()) return fallbackMove();
   if (a.moveIndex < 0 || a.moveIndex >= static_cast<int>(c.ref->moves.size())) return fallbackMove();
-  return data.getMove(c.ref->moves[a.moveIndex].id);
+  return fieldMove(data.getMove(c.ref->moves[a.moveIndex].id));
 }
 
 void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1) {
@@ -1332,8 +1593,12 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
 }  // namespace
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
+  fieldTrigger.reset();
   try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; throw; }
   abilityIgnorer = nullptr;
+  std::optional<FieldTrigger> ft = std::move(fieldTrigger);
+  fieldTrigger.reset();
+  if (ft && ft->used) afterMoveField(*ft);
 }
 
 bool Battle::dampActive(const BattleCreature& user, const BattleCreature* except) const {
@@ -1412,6 +1677,10 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     }
   }
   if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
+  ResolvedType rt = resolveMoveType(user, move);
+  // a damaging move that changes the field hits 1.3x harder
+  const Transition transition = fieldTransition(user, move, rt.type);
+  if (transition.rule && move.category != "status") rt.powerMult *= 1.3;
   if (!move.userFaints.empty() && dampActive(user)) {
     for (auto* o : allActive()) if (!o->fainted() && truthy(get(defHooks(&user, *o), "preventsSelfKO"))) {
       msg("[" + abilityName(*o) + "] " + user.name() + " cannot use " + move.name + "!");
@@ -1421,11 +1690,19 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   }
   abilityIgnorer = move.ignoresAbility ? &user : nullptr;
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* fms = get(p.mods, "failMoves"))
+      for (auto& fm : *fms)
+        if (fieldFilterOk(fm, &user, nullptr, move, rt.type)) {
+          std::string m = get(fm, "message") ? str(get(fm, "message")) : std::string("But it failed!");
+          msg(replaceAll(replaceAll(m, "{name}", user.name()), "{field}", str(get(p.field, "name"))));
+          return;
+        }
+  fieldTrigger = FieldTrigger{&user, move.id, rt.type, false, transition.rule, transition.from && transition.from->isOverlay, transition.from ? transition.from->field : nullptr};
   // from Gen 5 the user faints the moment the move is used; the hits still use its stats
   const bool selfKO = move.userFaints == "always";
   if (selfKO) faintSelf(user);
 
-  ResolvedType rt = resolveMoveType(user, move);
   const std::string type = rt.type;
   if (truthy(get(user.hooks(), "protean")) && !user.proteanUsed && !user.terastallized && type != "???" && !(user.types().size() == 1 && user.types()[0] == type)) {
     user.typeOverride = std::vector<std::string>{type};
@@ -1444,7 +1721,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     auto it = t ? chosen.find(t) : chosen.end();
     if (!t || t->movedThisTurn || it == chosen.end() || it->second.kind != Action::Move || moveFor(*t, it->second).category == "status") { msg("But it failed!"); return; }
   }
-  if (move.category == "status") { applyStatusMove(user, move, targets, type); finishSelfSwitch(user, a, move); return; }
+  if (move.category == "status") { fieldTrigger->used = true; applyStatusMove(user, move, targets, type); finishSelfSwitch(user, a, move); return; }
   if (targets.empty()) { msg("But there was no target..."); return; }
   if (move.delayed.is_object() && !(zPower && *zPower != 0)) {
     BattleCreature* t = targets[0];
@@ -1537,7 +1814,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
       double basePower = variable + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
       double power = jsFloor(basePower * rt.powerMult * powerScale);
       bool crit = rollCrit(move.critRate, &user, &target);
-      int roll = randInt(rng, 0, 15);
+      int roll = fieldRoll(randInt(rng, 0, 15));
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
       if (!subbed && resistBerryApplies(target, type, r.eff)) {
@@ -1577,6 +1854,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   }
 
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
+  if (anyLanded) fieldTrigger->used = true;
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
   if (move.crashOnMiss > 0 && !anyLanded && !user.fainted()) {
@@ -1629,7 +1907,7 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   const int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
-  for (const auto& [id, t] : pseudo) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
+  for (const auto& id : activePseudo()) acc *= num(get(data.pseudo.find(id), "accuracyMultiplier"), 1);
   acc *= fieldMods().accuracyMultiplier;
   if (move) if (auto al = get(user.hooks(), "accuracy"))
     for (auto& a : *al) if (moveMatches(a, *move, move->type)) acc *= num(get(a, "multiplier"), 1);
@@ -1668,7 +1946,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     }
     if (const json* os = get(dh, "othersStats")) for (auto* o : allActive()) if (o != &target && !o->fainted()) boost(*o, *os, &target);
     if (const json* sw = get(dh, "setWeather")) { Id w = idOf(*sw); if (!(weather && weather->id == w)) setWeather(w, std::nullopt, &target); }
-    if (const json* st = get(dh, "setTerrain")) { Id t = idOf(*st); if (!(terrain && terrain->id == t)) setTerrain(t, std::nullopt, &target); }
+    if (const json* st = get(dh, "setTerrain")) { Id t = idOf(*st); if (!fieldIs(t)) setTerrain(t, std::nullopt, &target); }
     if (const json* sh = get(dh, "setHazardOnAttacker")) if (const json* hz = data.hazards.find(idOf(*sh))) {
       Side& side = sides[user.side];
       Id id = idOf(*sh);
@@ -1800,7 +2078,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     auto mark = [&] { once.push_back(i); };
     const bool secondary = move.category != "status" && e.contains("chance");
     if (secondary && truthy(get(user.hooks(), "suppressSecondaries"))) continue;
-    const double chanceMult = secondary ? num(get(user.hooks(), "secondaryChanceMultiplier"), 1) : 1;
+    double fieldSec = 1;
+    if (secondary) for (const auto& p : fieldParts()) fieldSec *= num(get(p.mods, "secondaryChanceMultiplier"), 1);
+    const double chanceMult = secondary ? num(get(user.hooks(), "secondaryChanceMultiplier"), 1) * fieldSec : 1;
     // `chance` missing = always; present = a percent roll
     auto roll = [&]() {
       if (!e.contains("chance")) return true;
@@ -1847,7 +2127,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       Id tid = idOf(e.at("terrain"));
-      if (terrain && terrain->id == tid) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")), &user);
+      if (fieldIs(tid)) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")), &user);
     } else if (type == "setPseudo") {
       if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns"))); }
     } else if (type == "setSideCondition") {
@@ -1936,7 +2216,7 @@ std::string Battle::statusShield(const BattleCreature& t, const std::string& s, 
     const json* td = data.terrains.find(terrain->id);
     if (jsonHas(get(td, "preventStatus"), s) && isGrounded(t)) return t.name() + " is protected by the " + str(get(td, "name")) + "!";
   }
-  return {};
+  return fieldStatusShield(t, s);
 }
 
 bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
@@ -1992,6 +2272,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (v != "flinch") msg("[" + abilityName(t) + "] " + t.name() + " is unaffected!");
     return;
   }
+  { std::string why = fieldStatusShield(t, v); if (!why.empty()) { msg(why); return; } }
   const json* def = data.volatiles.find(v);
   if (def) {
     if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
@@ -2165,7 +2446,7 @@ void Battle::landFutureAttacks() {
     if (!t || t->fainted()) continue;
     const MoveDef& move = data.getMove(f.moveId);
     msg(t->name() + " took the " + move.name + " attack!");
-    int roll = randInt(rng, 0, 15);
+    int roll = fieldRoll(randInt(rng, 0, 15));
     DamageResult r = computeDamage(*f.user, *t, move, {f.type, move.power, false, false, roll, false});
     if (r.eff == 0) { msg("It doesn't affect " + t->name() + "..."); continue; }
     if (r.eff > 1) msg("It's super effective!");
@@ -2189,9 +2470,10 @@ void Battle::endOfTurn() {
   }
   landFutureAttacks();
   const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
+  for (const auto& p : std::vector<FieldPart>(fieldParts()))
+    if (const json* rules = get(p.mods, "endOfTurn")) for (auto& rule : *rules) applyFieldRule(rule, str(get(p.field, "name")), order);
   if (terr) {
     std::string tname = str(get(terr, "name"));
-    for (const json* rule : fieldMods().endOfTurn) applyFieldRule(*rule, tname, order);
     const json* ph = currentPhase();
     std::string phaseId = ph ? str(get(ph, "id")) : "";
     if (auto evs = get(terr, "events")) {
@@ -2279,11 +2561,14 @@ void Battle::endOfTurn() {
   if (weather && weather->turns > 0) {
     if (--weather->turns == 0) { msg((w && get(w, "name") ? str(get(w, "name")) : std::string("The weather")) + " subsided."); weather.reset(); }
   }
-  if (terrain && terrain->turns > 0) {
-    if (--terrain->turns == 0) { msg((terr && get(terr, "name") ? str(get(terr, "name")) : std::string("The field")) + " faded."); terrain.reset(); }
+  if (overlay && overlay->turns > 0 && --overlay->turns == 0) {
+    const json* od = data.terrains.find(overlay->id);
+    msg((od && get(od, "name") ? str(get(od, "name")) : std::string("The overlay")) + " faded.");
+    overlay.reset();
   }
+  if (terrain && terrain->turns > 0 && --terrain->turns == 0) endField();
   const json* phases = get(terr, "phases");
-  if (terrain && phases && !phases->empty() && terrain->phaseLeft) {
+  if (terrain && terr && terrain->id == str(get(terr, "id")) && phases && !phases->empty() && terrain->phaseLeft) {
     terrain->phaseLeft = *terrain->phaseLeft - 1;
     if (*terrain->phaseLeft <= 0) {
       terrain->phase = (terrain->phase.value_or(0) + 1) % static_cast<int>(phases->size());
@@ -2359,7 +2644,7 @@ const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& t
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
   if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
-  if (const json* tr = get(k, "terrain")) if (!(terrain && jsonHas(tr, terrain->id))) return false;
+  if (const json* tr = get(k, "terrain")) if (!fieldIs(tr)) return false;
   if (const json* w = get(k, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
   if (const json* st = get(k, "statused")) if (st->is_boolean() && static_cast<bool>(c.status()) != st->get<bool>()) return false;
   if (const json* h = get(k, "hpAtMost")) if (h->is_number() && c.hp() > c.maxHp() * h->get<double>()) return false;

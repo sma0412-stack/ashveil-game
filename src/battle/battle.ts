@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldModifiers, HookCondition, MoveFilter, FieldPhase, FieldRule,
+import type { FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
@@ -129,7 +129,9 @@ export class BattleCreature {
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.baseTypes; }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
-  get hooks(): AbilityHooks { return this.data.abilities.get(this.ability)?.hooks ?? {}; }
+  get hooks(): AbilityHooks { return this.hooksOverlay?.(this.ability) ?? this.data.abilities.get(this.ability)?.hooks ?? {}; }
+  /** Set by the battle: the ability's hooks as the active field changes them (undefined: unchanged). */
+  hooksOverlay: ((ability: Id) => AbilityHooks | undefined) | null = null;
   get species() { return this.data.getSpecies(this.formId); }
   get baseExp() { return this.species.baseExp ?? 60; }
   /** Species that owns this creature's forms. */
@@ -222,6 +224,15 @@ export interface DamageContext {
   ignoreTypeChart: boolean;
 }
 
+/** One block of field effects: the field itself, its current phase, or an overlay. */
+interface FieldPart { mods: FieldModifiers; field: TerrainDef; grounded: boolean; isOverlay: boolean }
+
+/** A move being used, kept until it finishes so the field can react to it. */
+interface FieldTrigger {
+  user: BattleCreature; move: MoveDef; type: string; used?: boolean;
+  transition: ReturnType<Battle["fieldTransition"]>;
+}
+
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
@@ -229,6 +240,15 @@ export class Battle {
   futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number }[] = [];
   /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
   terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number } | null = null;
+  /** A field laid over the active one (terrain moves on top of another field); its `overlay` effects apply. */
+  overlay: { id: Id; turns: number } | null = null;
+  /** Permanent fields covered by a timed one; the last comes back when the timed one ends. */
+  fieldLayers: { id: Id; turns: number; phase?: number; phaseLeft?: number }[] = [];
+  /** The move being used, for the field changes that follow it (`used`: it went through). */
+  private fieldTrigger: FieldTrigger | null = null;
+  /** Moves from field combos used so far this battle. */
+  comboMoves = new Set<Id>();
+  private fieldMoveCache = new Map<string, MoveDef>();
   pseudo = new Map<Id, number>();
   turn = 0;
   log: string[] = [];
@@ -257,6 +277,7 @@ export class Battle {
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
+    for (const sd of this.sides) for (const c of sd.party) c.hooksOverlay = (id) => this.fieldHooks(id);
     this.sides[1].party.forEach((c, i) => {
       const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
       if (!def) return;
@@ -314,6 +335,7 @@ export class Battle {
     for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
+    for (const p of this.fieldParts()) for (const sm of p.mods.statMods ?? []) if (this.creatureOk(c, sm)) v *= sm.stats[key] ?? 1;
     const held = this.heldOf(c);
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
@@ -334,7 +356,7 @@ export class Battle {
 
   /** Pulled to the ground by Gravity or Smack Down, whatever its type, item or ability. */
   forcedGrounded(c: BattleCreature) {
-    for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.groundsAll) return true;
     return this.hasVolatileWith(c, (d) => !!d.grounds);
   }
   isGrounded(c: BattleCreature) {
@@ -348,7 +370,7 @@ export class Battle {
     return this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.weather : null;
   }
   get trickRoom() {
-    for (const [id] of this.pseudo) if (this.data.pseudo.get(id)?.reverseSpeedOrder) return true;
+    for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.reverseSpeedOrder) return true;
     return false;
   }
 
@@ -356,15 +378,14 @@ export class Battle {
   effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
     // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
     if (moveType === "Stellar") return target.terastallized ? 2 : 1;
-    const row = this.data.typechart.chart[moveType] ?? {};
     // an item that makes the holder airborne gives the same immunity airborne types have
     if (this.heldOf(target)?.airborneUntilHit && !this.isGrounded(target) && !move?.hitsAirborne
-        && this.data.typechart.airborneTypes.some((a) => row[a] === 0)) return 0;
+        && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
-      let e = row[t] ?? 1;
+      let e = this.typeCell(moveType, t);
       if (e === 0) {
-        for (const [id] of this.pseudo) {
+        for (const id of this.activePseudo()) {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
         }
         if (user?.hooks.onModifyEffectiveness?.negateImmunities[moveType]?.includes(t)) e = 1;
@@ -373,9 +394,12 @@ export class Battle {
       m *= e;
     }
     // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
-    if (move?.extraType && m !== 0) {
-      const row2 = this.data.typechart.chart[move.extraType] ?? {};
-      for (const t of target.types) m *= row2[t] ?? 1;
+    if (move?.extraType && m !== 0) for (const t of target.types) m *= this.typeCell(move.extraType, t);
+    // types a field adds to the move work the same way
+    if (move && m !== 0) {
+      for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
+        if (this.fieldFilterOk(st, user, target, move, moveType)) for (const t of target.types) m *= this.typeCell(st.type, t);
+      }
     }
     return m;
   }
@@ -393,7 +417,7 @@ export class Battle {
     if (k.fullHp && c.hp < c.maxHp) return false;
     if (k.itemLost !== undefined && (!!c.ref.item && !c.item) !== k.itemLost) return false;
     if (k.statuses && !(c.status && k.statuses.includes(c.status))) return false;
-    if (k.terrain && !(this.terrain && k.terrain.includes(this.terrain.id))) return false;
+    if (k.terrain && !this.fieldIs(k.terrain)) return false;
     if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (k.movesLast && !this.allActive().every((o) => o === c || o.fainted || o.movedThisTurn)) return false;
     if (k.activeTurnsBelow !== undefined && c.activeTurns >= k.activeTurnsBelow) return false;
@@ -513,6 +537,9 @@ export class Battle {
       const n = Math.min(pfa.max, this.sides[user.side].party.filter((p) => p.fainted).length);
       if (n > 0) power = Math.max(1, modify(power, 1 + pfa.step * n));
     }
+    for (const p of this.fieldParts()) for (const pm of p.mods.powerMods ?? []) {
+      if (this.fieldFilterOk(pm, user, target, move, ctx.moveType)) power = Math.max(1, modify(power, pm.multiplier));
+    }
     // a Terastallized user's weak moves of its Tera type (or a not yet boosted type, as Stellar) hit at 60 at least
     if (user.terastallized && power < 60 && move.priority <= 0 && !move.multiHit && !(move.variablePower && (move.power === 0 || move.power === 150))
         && (user.terastallized === "Stellar" ? !user.stellarBoosted.has(ctx.moveType) : user.types.includes(ctx.moveType))) power = 60;
@@ -521,10 +548,11 @@ export class Battle {
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
     if (this.activeWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
+    for (const p of this.fieldParts()) {
+      if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[ctx.moveType] ?? 1);
+    }
     if (this.terrain) {
-      const tdef = this.data.terrains.get(this.terrain.id);
-      if (!tdef?.groundedAttackerOnly || this.isGrounded(user)) for (const tm of this.fieldMods().typeMultipliers) dmg = modify(dmg, tm[ctx.moveType] ?? 1);
-      const gt = tdef?.groundedTargetTypeMultipliers?.[ctx.moveType];
+      const gt = this.data.terrains.get(this.terrain.id)?.groundedTargetTypeMultipliers?.[ctx.moveType];
       if (gt !== undefined && this.isGrounded(target)) dmg = modify(dmg, gt);
     }
     if (ctx.crit) dmg = tr(dmg * 1.5);
@@ -612,7 +640,7 @@ export class Battle {
   }
   /** The effect of eating a berry outside its normal trigger (Cud Chew). */
   eatBerryAgain(c: BattleCreature, id: Id) {
-    const h = this.data.items.get(id)?.held;
+    const h = this.fieldHeld(id);
     if (!h || c.fainted) return;
     this.msg(`[${this.abilityName(c)}] ${c.name} ate its ${this.data.items.get(id)!.name} again!`);
     const m = this.berryMult(c);
@@ -635,7 +663,8 @@ export class Battle {
     let ignoreTypeChart = false;
     const tf = move.typeByField;
     if (tf) {
-      const ft = (this.activeWeather && tf.weather?.[this.activeWeather.id]) || (this.terrain && (!tf.groundedOnly || this.isGrounded(user)) && tf.terrain?.[this.terrain.id]);
+      const onField = (!tf.groundedOnly || this.isGrounded(user)) && ((this.overlay && tf.terrain?.[this.overlay.id]) || (this.terrain && tf.terrain?.[this.terrain.id]));
+      const ft = (this.activeWeather && tf.weather?.[this.activeWeather.id]) || onField;
       if (ft) { type = ft; powerMult *= tf.powerMultiplier ?? 1; }
     }
     const mt = user.hooks.onModifyMoveType;
@@ -677,7 +706,7 @@ export class Battle {
       this.msg(`${target.name} endured the hit!`);
     }
     const held = this.heldOf(target) ? this.data.items.get(target.item!) : undefined;
-    if (amt >= target.hp && target.hp === target.maxHp && held?.held?.surviveAtFullHp) {
+    if (amt >= target.hp && target.hp === target.maxHp && held && this.heldOf(target)?.surviveAtFullHp) {
       amt = target.hp - 1;
       target.item = null;
       this.msg(`${target.name} hung on using its ${held.name}!`);
@@ -713,7 +742,38 @@ export class Battle {
     return dealt;
   }
 
-  heldOf(c: BattleCreature) { return c.item && !c.hooks.klutz ? this.data.items.get(c.item)?.held : undefined; }
+  heldOf(c: BattleCreature) { return c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined; }
+  /** An item's held effects as the active field changes them (itemOverrides). */
+  fieldHeld(id: Id): ItemDef["held"] {
+    const base = this.data.items.get(id)?.held;
+    const parts = this.fieldParts();
+    if (!parts.some((p) => p.mods.itemOverrides?.[id])) return base;
+    const key = `${this.partsKey()}|${id}`;
+    let h = this.fieldHeldCache.get(key);
+    if (!h) {
+      h = { ...(base ?? {}) };
+      for (const p of parts) Object.assign(h, p.mods.itemOverrides?.[id] ?? {});
+      this.fieldHeldCache.set(key, h);
+    }
+    return h;
+  }
+  /** An ability's hooks as the active field changes them (abilityOverrides; null turns it off), or undefined if unchanged. */
+  fieldHooks(id: Id): AbilityHooks | undefined {
+    const parts = this.fieldParts();
+    if (!parts.some((p) => p.mods.abilityOverrides && id in p.mods.abilityOverrides)) return undefined;
+    const key = `${this.partsKey()}|${id}`;
+    let h = this.fieldHooksCache.get(key);
+    if (!h) {
+      h = { ...(this.data.abilities.get(id)?.hooks ?? {}) };
+      for (const p of parts) {
+        const o = p.mods.abilityOverrides;
+        if (!o || !(id in o)) continue;
+        if (o[id] === null) h = {}; else Object.assign(h, o[id]);
+      }
+      this.fieldHooksCache.set(key, h);
+    }
+    return h;
+  }
 
   /** Held-item reactions to one damaging hit (both sides). */
   afterHitItems(user: BattleCreature, target: BattleCreature, move: MoveDef, eff: number) {
@@ -817,7 +877,7 @@ export class Battle {
     const foes = () => this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
     const own = () => this.ownSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
     if (e.message) this.msg(e.message.replace(/\{name\}|\{1\}/g, c.name));
-    if (e.terrain) this.setTerrain(e.terrain, e.terrainTurns);
+    if (e.terrain) this.setTerrain(e.terrain, e.terrainTurns, undefined, true);
     for (const v of e.bossVolatiles ?? []) { c.volatiles.delete(v.volatile); this.addVolatile(c, c, v.volatile, v.turns); }
     for (const v of e.foeVolatiles ?? []) for (const f of foes()) this.addVolatile(c, f, v.volatile, v.turns);
     if (e.form) {
@@ -1007,6 +1067,10 @@ export class Battle {
       if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
       if (def.boosts) this.boost(c, def.boosts, setter);
     }
+    for (const p of this.fieldParts()) for (const rule of p.mods.onSwitchIn ?? []) {
+      this.applyFieldRule(rule, p.field.name, [c]);
+      if (c.fainted) return;
+    }
     this.checkThreshold(c); // two-way HP forms settle on entry
     this.runSwitchInAbility(c);
     if (c.boss?.onEntry && !c.bossEntryDone) {
@@ -1101,16 +1165,39 @@ export class Battle {
   setWeather(id: Id, turns?: number, source?: BattleCreature) {
     const def = this.data.weather.get(id);
     if (!def) return;
-    this.weather = { id, turns: this.turnsFor(id, turns, source, def.defaultTurns) };
+    if (this.weatherBlocked(id)) { this.msg(`The ${def.name} couldn't start here!`); return; }
+    let fieldTurns: number | undefined;
+    for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
+    this.weather = { id, turns: turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
     this.msg(`${def.name} began.`);
   }
-  setTerrain(id: Id, turns?: number, source?: BattleCreature) {
+  /**
+   * Starts a field. An `overlayable` one set while a different, non-overlayable field is active goes on
+   * top of it as an overlay; otherwise it replaces the field, and a permanent field it covers for a
+   * limited time comes back afterwards. A field with `blocksFields` stops all of this unless `force`.
+   */
+  setTerrain(id: Id, turns?: number, source?: BattleCreature, force = false): boolean {
     const def = this.data.terrains.get(id);
-    if (!def) return;
-    this.terrain = this.newTerrainState(id, this.turnsFor(id, turns, source, def.defaultTurns || -1));
+    if (!def) return false;
+    const cur = this.terrain && this.data.terrains.get(this.terrain.id);
+    if (!force && this.fieldParts().some((p) => p.mods.blocksFields)) { this.msg(`The ${cur?.name ?? "field"} can't be changed!`); return false; }
+    const t = this.turnsFor(id, turns, source, def.defaultTurns || -1);
+    this.fieldMoveCache.clear();
+    if (def.overlayable && cur && !cur.overlayable && cur.id !== id) {
+      if (cur.blocksOverlays?.includes(id)) { this.msg(`The ${cur.name} kept the ${def.name} away!`); return false; }
+      this.overlay = { id, turns: t };
+      this.msg(`${def.name} spread across the battlefield.`);
+      this.endBlockedWeather();
+      return true;
+    }
+    if (this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
+    this.terrain = this.newTerrainState(id, t);
+    if (this.overlay && (def.blocksOverlays?.includes(this.overlay.id) || def.overlayable)) this.overlay = null;
     this.msg(`${def.name} spread across the battlefield.`);
     const ph = this.currentPhase();
     if (ph) this.msg(ph.message ?? `${ph.name} began.`);
+    this.endBlockedWeather();
+    return true;
   }
 
   private newTerrainState(id: Id, turns: number) {
@@ -1124,12 +1211,38 @@ export class Battle {
     return def?.phases?.[this.terrain!.phase ?? -1] ?? null;
   }
 
-  /** The active field's effects with the current phase layered on top (multipliers stack, lists concatenate). */
-  fieldMods() {
+  /**
+   * The active field's effect blocks: the field, its current phase, then an overlay (its `overlay`
+   * block, or the whole def if it has none). `grounded` is the owning field's groundedAttackerOnly.
+   */
+  fieldParts(): FieldPart[] {
+    const t = this.terrain, ph = t?.phase, o = this.overlay, c = this.partsCache;
+    if (c && c.t === t && c.ph === ph && c.o === o) return c.parts;
+    const parts = this.buildFieldParts();
+    this.partsCache = { t, ph, o, parts };
+    return parts;
+  }
+  /** Identifies the field state, for caches. */
+  partsKey() { return `${this.terrain?.id}|${this.terrain?.phase}|${this.overlay?.id}`; }
+  private partsCache: { t: Battle["terrain"]; ph: number | undefined; o: Battle["overlay"]; parts: FieldPart[] } | null = null;
+  private fieldHooksCache = new Map<string, AbilityHooks>();
+  private fieldHeldCache = new Map<string, NonNullable<ItemDef["held"]>>();
+  private buildFieldParts(): FieldPart[] {
+    const out: { mods: FieldModifiers; field: TerrainDef; grounded: boolean; isOverlay: boolean }[] = [];
     const def = this.terrain && this.data.terrains.get(this.terrain.id);
-    const parts: FieldModifiers[] = def ? [def] : [];
-    const ph = this.currentPhase();
-    if (ph) parts.push(ph);
+    if (def) {
+      out.push({ mods: def, field: def, grounded: !!def.groundedAttackerOnly, isOverlay: false });
+      const ph = this.currentPhase();
+      if (ph) out.push({ mods: ph, field: def, grounded: !!def.groundedAttackerOnly, isOverlay: false });
+    }
+    const ov = this.overlay && this.data.terrains.get(this.overlay.id);
+    if (ov) out.push({ mods: ov.overlay ?? ov, field: ov, grounded: !!ov.groundedAttackerOnly, isOverlay: true });
+    return out;
+  }
+
+  /** The active field's effects with the current phase and any overlay layered on top (multipliers stack, lists concatenate). */
+  fieldMods() {
+    const parts = this.fieldParts().map((p) => p.mods);
     return {
       typeMultipliers: parts.map((p) => p.typeMultipliers ?? {}),
       statModifiers: parts.flatMap((p) => p.statModifiers ?? []),
@@ -1139,18 +1252,145 @@ export class Battle {
     };
   }
 
+  /** The field (or overlay) id is one of these: hook conditions and typeByField read it. */
+  fieldIs(ids: Id[]): boolean {
+    return (!!this.terrain && ids.includes(this.terrain.id)) || (!!this.overlay && ids.includes(this.overlay.id));
+  }
+  /** The overlay's id if there is one, else the field's (Terrain Pulse style moves look at the top one). */
+  topFieldId(): Id | null { return this.overlay?.id ?? this.terrain?.id ?? null; }
+
+  /** A creature passes a field rule's creature filter. */
+  creatureOk(c: BattleCreature, f?: CreatureFilter): boolean {
+    if (!f) return true;
+    if (f.types && !f.types.some((t) => c.types.includes(t))) return false;
+    if (f.notTypes && f.notTypes.some((t) => c.types.includes(t))) return false;
+    if (f.grounded !== undefined && this.isGrounded(c) !== f.grounded) return false;
+    if (f.exemptAbilities && f.exemptAbilities.includes(c.ability)) return false;
+    if (f.abilities && !f.abilities.includes(c.ability)) return false;
+    if (f.statuses && !(c.status && f.statuses.includes(c.status))) return false;
+    if (f.hpAtMost !== undefined && c.hp > c.maxHp * f.hpAtMost) return false;
+    if (f.volatiles && !f.volatiles.some((v) => c.volatiles.has(v))) return false;
+    if (f.exemptVolatiles && f.exemptVolatiles.some((v) => c.volatiles.has(v))) return false;
+    if (f.items && !(c.item && f.items.includes(c.item))) return false;
+    if (f.exemptItems && c.item && f.exemptItems.includes(c.item)) return false;
+    if (f.boosted && !(c.boosts[f.boosted] > 0)) return false;
+    return true;
+  }
+  /** A move use passes a field rule's filter. Target conditions fail when there is no target. */
+  fieldFilterOk(f: FieldFilter, user: BattleCreature | undefined, target: BattleCreature | undefined, move: MoveDef, type: string): boolean {
+    if (f.moveIds && !f.moveIds.includes(move.id)) return false;
+    if (f.exceptMoveIds && f.exceptMoveIds.includes(move.id)) return false;
+    if (!this.moveMatches(f, move, type)) return false;
+    if (f.notFlags && f.notFlags.some((x) => move.flags.includes(x))) return false;
+    if (f.noContact && move.flags.includes("contact")) return false;
+    if (f.priority === "positive" && !(move.priority > 0)) return false;
+    if (f.priority === "negative" && !(move.priority < 0)) return false;
+    if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
+    if (f.noWeather && this.activeWeather) return false;
+    if (f.user && !(user && this.creatureOk(user, f.user))) return false;
+    if (f.target && !(target && this.creatureOk(target, f.target))) return false;
+    return true;
+  }
+  /** One type chart cell with the field's replacements and inversion applied. */
+  typeCell(atk: string, def: string): number {
+    let e = this.data.typechart.chart[atk]?.[def] ?? 1;
+    let inverse = false;
+    for (const p of this.fieldParts()) {
+      const v = p.mods.typeChart?.[atk]?.[def];
+      if (v !== undefined) e = v;
+      if (p.mods.inverse) inverse = true;
+    }
+    if (inverse) e = e < 1 ? 2 : e > 1 ? 0.5 : 1;
+    return e;
+  }
+  /** The move as the active field changes it (moveOverrides), cached per field state. */
+  fieldMove(move: MoveDef): MoveDef {
+    const parts = this.fieldParts();
+    if (!parts.some((p) => p.mods.moveOverrides?.[move.id])) return move;
+    const key = `${this.partsKey()}|${move.id}`;
+    let m = this.fieldMoveCache.get(key);
+    if (!m) {
+      m = { ...move };
+      for (const p of parts) {
+        const o = p.mods.moveOverrides?.[move.id];
+        if (o) { const { message: _m, ...rest } = o; Object.assign(m, rest); }
+      }
+      this.fieldMoveCache.set(key, m);
+    }
+    return m;
+  }
+  /** The first field transition this move use triggers, if any. */
+  fieldTransition(user: BattleCreature, move: MoveDef, type: string) {
+    for (const p of this.fieldParts()) for (const t of p.mods.transitions ?? []) if (this.fieldFilterOk(t, user, undefined, move, type)) return { ...t, from: p };
+    return null;
+  }
+  /** After a move goes through: the field transition it triggers, then any field combo it completes. */
+  afterMoveField(ft: FieldTrigger) {
+    const tr = ft.transition;
+    if (tr) {
+      if (tr.message) this.msg(tr.message.replaceAll("{name}", ft.user.name));
+      if (tr.to === null) {
+        if (tr.from.isOverlay) { this.msg(`The ${tr.from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
+        else if (this.terrain) this.endField();
+      } else this.setTerrain(tr.to, tr.turns, ft.user, true);
+      return;
+    }
+    const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
+    if (!combo || this.fieldParts().some((p) => p.mods.blocksCombos)) return;
+    const other = combo.moves[0] === ft.move.id ? combo.moves[1] : combo.moves[0];
+    if (!this.comboMoves.has(other)) { this.comboMoves.add(ft.move.id); return; }
+    this.comboMoves.delete(other);
+    if (combo.message) this.msg(combo.message);
+    this.setTerrain(combo.field, combo.turns ?? 4, ft.user);
+  }
+  /** A field that fixes the damage roll (always the highest or lowest) overrides the one rolled. */
+  fieldRoll(roll: number): number {
+    let r = roll;
+    for (const p of this.fieldParts()) if (p.mods.damageRoll) r = p.mods.damageRoll === "max" ? 15 : 0;
+    return r;
+  }
+  /** The battle-wide pseudo effects active now: those started by moves plus those a field keeps up. */
+  activePseudo(): Id[] {
+    const ids = [...this.pseudo.keys()];
+    for (const p of this.fieldParts()) for (const id of p.mods.pseudo ?? []) if (!ids.includes(id)) ids.push(id);
+    return ids;
+  }
+  /** A field blocks the weather from starting. */
+  weatherBlocked(id: Id): boolean {
+    return this.fieldParts().some((p) => p.mods.blocksWeather === "all" || p.mods.blocksWeather?.includes(id) || p.mods.endsWeather?.includes(id));
+  }
+  /** Ends a weather the new field doesn't allow. */
+  endBlockedWeather() {
+    if (this.weather && this.weatherBlocked(this.weather.id)) {
+      this.msg(`The ${this.data.weather.get(this.weather.id)?.name ?? "weather"} stopped.`);
+      this.weather = null;
+    }
+  }
+  /** Ends the active field: a covered permanent field comes back, else there is none. The overlay stays. */
+  endField() {
+    const def = this.terrain && this.data.terrains.get(this.terrain.id);
+    this.msg(`${def?.name ?? "The field"} faded.`);
+    this.terrain = this.fieldLayers.pop() ?? null;
+    this.fieldMoveCache.clear();
+    const back = this.terrain && this.data.terrains.get(this.terrain.id);
+    if (back) { this.msg(`The ${back.name} returned.`); this.endBlockedWeather(); }
+  }
+
   /** Applies one field rule to every active creature it covers, fastest first. */
   applyFieldRule(rule: FieldRule, fieldName: string, order: BattleCreature[]) {
     const has = (c: BattleCreature, ts?: string[]) => !!ts?.some((t) => c.types.includes(t));
-    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)));
+    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)) && this.creatureOk(c, rule.creature));
     if (rule.message) this.msg(rule.message);
     for (const c of covered) {
       if (c.fainted) continue;
       const exempt = has(c, rule.exemptTypes);
       if (rule.damagePercent && !exempt) {
-        if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * rule.damagePercent)), { indirect: true });
-        if (c.fainted) continue;
+        const pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
+        if (pct > 0) {
+          if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
+          this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
+          if (c.fainted) continue;
+        }
       }
       if (rule.healPercent && (!rule.healTypes || has(c, rule.healTypes)) && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * rule.healPercent);
@@ -1187,7 +1427,7 @@ export class Battle {
     if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       return { ok: false, reason: "locked in by its item" };
     }
-    for (const [id] of this.pseudo) {
+    for (const id of this.activePseudo()) {
       if (this.data.pseudo.get(id)?.disabledFlags?.some((f) => mv.flags.includes(f))) return { ok: false, reason: "disabled by field" };
     }
     return { ok: true };
@@ -1333,7 +1573,7 @@ export class Battle {
   moveFor(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
     if (!this.canUseMove(c, a.moveIndex).ok && this.validMoves(c).length === 0) return this.fallbackMove;
     const slot = c.ref.moves[a.moveIndex];
-    return slot ? this.data.getMove(slot.id) : this.fallbackMove;
+    return slot ? this.fieldMove(this.data.getMove(slot.id)) : this.fallbackMove;
   }
 
   /**
@@ -1414,7 +1654,11 @@ export class Battle {
   }
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    this.fieldTrigger = null;
     try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; }
+    const ft = this.fieldTrigger as FieldTrigger | null;
+    this.fieldTrigger = null;
+    if (ft?.used) this.afterMoveField(ft);
   }
 
   /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
@@ -1494,8 +1738,13 @@ export class Battle {
       }
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
-    const { type, powerMult, ignoreTypeChart } = this.resolveMoveType(user, move);
+    const resolved = this.resolveMoveType(user, move);
+    const { type, ignoreTypeChart } = resolved;
+    let powerMult = resolved.powerMult;
     if (move.teraBlast && user.terastallized) move = this.teraBlastFor(user, move);
+    // a damaging move that changes the field hits 1.3x harder
+    const transition = this.fieldTransition(user, move, type);
+    if (transition && move.category !== "status") powerMult *= 1.3;
     if (move.userFaints && this.dampActive(user)) {
       const holder = this.allActive().find((o) => !o.fainted && this.defHooks(user, o).preventsSelfKO)!;
       this.msg(`[${this.abilityName(holder)}] ${user.name} cannot use ${move.name}!`);
@@ -1505,6 +1754,11 @@ export class Battle {
     this.usingMove = { user, move, type };
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    for (const p of this.fieldParts()) {
+      const fm = (p.mods.failMoves ?? []).find((f) => this.fieldFilterOk(f, user, undefined, move, type));
+      if (fm) { this.msg((fm.message ?? "But it failed!").replaceAll("{name}", user.name).replaceAll("{field}", p.field.name)); return; }
+    }
+    this.fieldTrigger = { user, move, type, transition };
     // from Gen 5 the user faints the moment the move is used; the hits still use its stats
     const selfKO = move.userFaints === "always";
     if (selfKO) this.faintSelf(user);
@@ -1525,7 +1779,7 @@ export class Battle {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       if (!t || t.movedThisTurn || ta?.kind !== "move" || this.moveFor(t, ta).category === "status") { this.msg("But it failed!"); return; }
     }
-    if (move.category === "status") { this.applyStatusMove(user, move, targets, type); this.finishSelfSwitch(user, a, move); return; }
+    if (move.category === "status") { this.fieldTrigger.used = true; this.applyStatusMove(user, move, targets, type); this.finishSelfSwitch(user, a, move); return; }
     if (targets.length === 0) { this.msg("But there was no target..."); return; }
     if (move.delayed && !zPower) {
       const t = targets[0], slot = this.sides[t.side].active.indexOf(t);
@@ -1610,7 +1864,7 @@ export class Battle {
         const basePower = (zPower ?? variable) + (mh?.powerRampPerHit ?? 0) * i;
         const power = Math.floor(basePower * powerMult * powerScale);
         const crit = this.rollCrit(move.critRate, user, target);
-        const roll = randInt(this.rng, 0, 15);
+        const roll = this.fieldRoll(randInt(this.rng, 0, 15));
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (!subbed && this.resistBerryApplies(target, type, eff)) {
@@ -1648,6 +1902,7 @@ export class Battle {
     }
 
     if (user.terastallized === "Stellar" && anyLanded) user.stellarBoosted.add(type);
+    if (anyLanded) this.fieldTrigger.used = true;
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted) {
@@ -1701,7 +1956,7 @@ export class Battle {
     const eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
-    for (const [id] of this.pseudo) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
+    for (const id of this.activePseudo()) acc *= this.data.pseudo.get(id)?.accuracyMultiplier ?? 1;
     acc *= this.fieldMods().accuracyMultiplier;
     if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) acc *= a.multiplier;
     const wsk = this.defHooks(user, target).statusMoveAccuracy;
@@ -1925,7 +2180,7 @@ export class Battle {
       if (av && !user.fainted && !user.volatiles.has(av.id) && (av.chance === undefined || chance(this.rng, av.chance / 100))) this.addVolatile(target, user, av.id);
       if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
       if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
-      if (dh.setTerrain && this.terrain?.id !== dh.setTerrain) this.setTerrain(dh.setTerrain, undefined, target);
+      if (dh.setTerrain && !this.fieldIs([dh.setTerrain])) this.setTerrain(dh.setTerrain, undefined, target);
       const hz = dh.setHazardOnAttacker ? this.data.hazards.get(dh.setHazardOnAttacker) : undefined;
       if (hz) {
         const side = this.sides[user.side], cur = side.hazards.get(hz.id) ?? 0;
@@ -2023,7 +2278,7 @@ export class Battle {
       const key = `${i}`;
       const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
       if (secondary && user.hooks.suppressSecondaries) continue;
-      const chanceMult = secondary ? user.hooks.secondaryChanceMultiplier ?? 1 : 1;
+      const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && !!this.defHooks(user, t).blockSecondaries;
       switch (e.type) {
@@ -2062,7 +2317,7 @@ export class Battle {
           break;
         case "setTerrain":
           if (once.has(key)) break; once.add(key);
-          if (this.terrain?.id === e.terrain) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns, user);
+          if (this.fieldIs([e.terrain])) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns, user);
           break;
         case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns); } break;
         case "setSideCondition": {
@@ -2143,6 +2398,15 @@ export class Battle {
     }
     const td = this.terrain && this.data.terrains.get(this.terrain.id);
     if (td?.preventStatus?.includes(s) && this.isGrounded(t)) return `${t.name} is protected by the ${td.name}!`;
+    return this.fieldStatusShield(t, s);
+  }
+
+  /** A field rule keeps this creature from getting the status or volatile; returns the message. */
+  fieldStatusShield(t: BattleCreature, s: MajorStatus | Id): string | null {
+    for (const p of this.fieldParts()) for (const si of p.mods.statusImmunities ?? []) {
+      if ((si.blocks.includes(s) || (s === "tox" && si.blocks.includes("psn"))) && this.creatureOk(t, si))
+        return (si.message ?? "{name} is protected by the {field}!").replaceAll("{name}", t.name).replaceAll("{field}", p.field.name);
+    }
     return null;
   }
 
@@ -2197,6 +2461,7 @@ export class Battle {
       if (v !== "flinch") this.msg(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
       return;
     }
+    { const why = this.fieldStatusShield(t, v); if (why) { this.msg(why); return; } }
     const def = this.data.volatiles.get(v);
     if (def) {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.msg(`It doesn't affect ${t.name}...`); return; }
@@ -2332,7 +2597,7 @@ export class Battle {
       if (!t || t.fainted) continue;
       const move = this.data.getMove(f.moveId);
       this.msg(`${t.name} took the ${move.name} attack!`);
-      const roll = randInt(this.rng, 0, 15);
+      const roll = this.fieldRoll(randInt(this.rng, 0, 15));
       const { damage, eff } = this.computeDamage(f.user, t, move, { moveType: f.type, power: move.power, spread: false, crit: false, roll, ignoreTypeChart: false });
       if (eff === 0) { this.msg(`It doesn't affect ${t.name}...`); continue; }
       if (eff > 1) this.msg("It's super effective!");
@@ -2353,8 +2618,8 @@ export class Battle {
     }
     this.landFutureAttacks();
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
+    for (const p of this.fieldParts()) for (const rule of p.mods.endOfTurn ?? []) this.applyFieldRule(rule, p.field.name, order);
     if (terr) {
-      for (const rule of this.fieldMods().endOfTurn) this.applyFieldRule(rule, terr.name, order);
       const phaseId = this.currentPhase()?.id;
       for (const ev of terr.events ?? []) {
         const first = ev.firstTurn ?? ev.every;
@@ -2366,7 +2631,7 @@ export class Battle {
     for (const c of order) {
       if (c.fainted) continue;
       const held = this.heldOf(c) ? this.data.items.get(c.item!) : undefined;
-      const hh = held?.held;
+      const hh = held ? this.heldOf(c) : undefined;
       const healsThis = !hh?.endOfTurnHealTypes || hh.endOfTurnHealTypes.some((t) => c.types.includes(t));
       if (hh?.endOfTurnHealPercent && healsThis && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * hh.endOfTurnHealPercent);
@@ -2425,10 +2690,13 @@ export class Battle {
     if (this.weather && this.weather.turns > 0) {
       if (--this.weather.turns === 0) { this.msg(`${w?.name ?? "The weather"} subsided.`); this.weather = null; }
     }
-    if (this.terrain && this.terrain.turns > 0) {
-      if (--this.terrain.turns === 0) { this.msg(`${terr?.name ?? "The field"} faded.`); this.terrain = null; }
+    if (this.overlay && this.overlay.turns > 0 && --this.overlay.turns === 0) {
+      this.msg(`${this.data.terrains.get(this.overlay.id)?.name ?? "The overlay"} faded.`);
+      this.overlay = null;
+      this.fieldMoveCache.clear();
     }
-    if (this.terrain && terr?.phases?.length && this.terrain.phaseLeft !== undefined) {
+    if (this.terrain && this.terrain.turns > 0 && --this.terrain.turns === 0) this.endField();
+    if (this.terrain && this.terrain.id === terr?.id && terr.phases?.length && this.terrain.phaseLeft !== undefined) {
       if (--this.terrain.phaseLeft <= 0) {
         this.terrain.phase = ((this.terrain.phase ?? 0) + 1) % terr.phases.length;
         const ph = terr.phases[this.terrain.phase];

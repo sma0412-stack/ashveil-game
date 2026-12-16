@@ -656,6 +656,12 @@ export interface FieldRule {
   status?: MajorStatus;
   /** Percent chance (0-100) per creature that `status` is inflicted. Default 100. */
   statusChance?: number;
+  /** Further conditions on each creature (sleeping, exempt abilities, items...). */
+  creature?: CreatureFilter;
+  /** `damagePercent` is scaled by how effective this type is against the creature (Stealth Rock style). */
+  typeScaled?: string;
+  /** Damage multipliers for creatures with these abilities (Infernal Field: Ice Body takes double). */
+  abilityMultipliers?: Record<Id, number>;
 }
 /** The parts of a field that a phase can add on top of the base field. */
 export interface FieldModifiers {
@@ -666,6 +672,96 @@ export interface FieldModifiers {
   moveTransforms?: { fromType?: string; moveId?: Id; toType: string; powerMultiplier?: number }[];
   /** Multiplies the accuracy of every move used on this field. */
   accuracyMultiplier?: number;
+
+  // ---- the field effect system (modelled on Pokemon Rejuvenation's fields; see docs/fields.md) ----
+  /** Base power multipliers for moves that pass the filter ("Fire-type moves from grounded users: 1.5x"). */
+  powerMods?: (FieldFilter & { multiplier: number; message?: string })[];
+  /** Added types for moves that pass the filter: their effectiveness multiplies in, as with Flying Press. */
+  subTypes?: (FieldFilter & { type: string })[];
+  /** Type chart cells replaced while the field is active: attacking type -> defending type -> multiplier. */
+  typeChart?: Record<string, Record<string, number>>;
+  /** Weaknesses become resistances and resistances and immunities become weaknesses. */
+  inverse?: boolean;
+  /** Moves that fail when used ("Fire-type moves always fail"). The first match wins. */
+  failMoves?: (FieldFilter & { message?: string })[];
+  /** Per-move changes: the listed MoveDef fields replace the move's own while the field is active. */
+  moveOverrides?: Record<Id, Partial<MoveDef> & { message?: string }>;
+  /** Per-ability changes: these hooks replace the ability's hook keys of the same name; null turns the ability off. */
+  abilityOverrides?: Record<Id, AbilityHooks | null>;
+  /** Per-item changes: these held-item fields replace the item's own of the same name. */
+  itemOverrides?: Record<Id, Partial<NonNullable<ItemDef["held"]>>>;
+  /** Stat multipliers with conditions on the holder (grounded, airborne, exempt abilities...). */
+  statMods?: (CreatureFilter & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** Statuses that creatures passing the filter can't get. Volatile ids ("confusion") work too. */
+  statusImmunities?: (CreatureFilter & { blocks: (MajorStatus | Id)[]; message?: string })[];
+  /** Rules applied to each creature as it comes in (Corrosive Field's entry damage). */
+  onSwitchIn?: FieldRule[];
+  /** Weather lasts this many turns when it starts on this field. */
+  weatherTurns?: Record<Id, number>;
+  /** Weather that can't start here ("all" for every kind), and weather that ends when the field starts. */
+  blocksWeather?: Id[] | "all";
+  endsWeather?: Id[];
+  /** Other fields can't be created while this one is active ("Fields cannot be generated"). */
+  blocksFields?: boolean;
+  /** Field combos (two moves that make a field) don't work while this field is active. */
+  blocksCombos?: boolean;
+  /** Overlays that can't be put on top of this field. */
+  blocksOverlays?: Id[];
+  /** Every damage roll is the highest or the lowest. */
+  damageRoll?: "max" | "min";
+  /** Multiplies the chance of every added effect. */
+  secondaryChanceMultiplier?: number;
+  /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
+  pseudo?: Id[];
+  /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. */
+  naturalType?: string;
+  /** The move a Nature Power style move turns into here. */
+  naturePower?: Id;
+  /** The added effect of a Secret Power style move here. */
+  secretPower?: MoveEffect;
+  /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
+  transitions?: (FieldFilter & { to: Id | null; turns?: number; message?: string })[];
+}
+/**
+ * Picks out moves for a field rule. Every field given must match. The MoveFilter keys test the move
+ * (types: its type after every change; category; flags: any of them), the rest test who uses it and
+ * on whom.
+ */
+export interface FieldFilter extends MoveFilter {
+  moveIds?: Id[];
+  /** Exclude these moves even when the rest matches ("except Scald"). */
+  exceptMoveIds?: Id[];
+  notFlags?: string[];
+  /** The move doesn't make contact. */
+  noContact?: boolean;
+  /** Priority above 0 ("positive") or below 0 ("negative"). */
+  priority?: "positive" | "negative";
+  user?: CreatureFilter;
+  target?: CreatureFilter;
+  /** Only while one of these weathers is active / only while no weather is. */
+  weather?: Id[];
+  noWeather?: boolean;
+}
+/** Picks out creatures for a field rule. Every field given must match. */
+export interface CreatureFilter {
+  types?: string[];
+  notTypes?: string[];
+  grounded?: boolean;
+  /** Abilities that keep the creature out of the rule. */
+  exemptAbilities?: Id[];
+  abilities?: Id[];
+  statuses?: MajorStatus[];
+  /** HP at most this fraction of max HP. */
+  hpAtMost?: number;
+  /** Has one of these volatiles. */
+  volatiles?: Id[];
+  /** Doesn't have any of these volatiles. */
+  exemptVolatiles?: Id[];
+  /** Holds one of these items. */
+  items?: Id[];
+  exemptItems?: Id[];
+  /** Stat stage above 0 in this stat. */
+  boosted?: BoostKey;
 }
 /** A stage of a cycling field (e.g. High Tide). Phases run in order and loop. */
 export interface FieldPhase extends FieldModifiers {
@@ -698,6 +794,10 @@ export interface TerrainDef extends FieldModifiers {
   /** Grounded creatures are not hit by foes' moves with priority above 0. */
   blockPriority?: boolean;
   description?: string;
+  /** Set while another field is active, this one goes on top of it as an overlay instead of replacing it. */
+  overlayable?: boolean;
+  /** What the field does as an overlay (missing: the full field). */
+  overlay?: FieldModifiers;
   phases?: FieldPhase[];
   events?: FieldEvent[];
   defaultTurns: number; // 0 = permanent
@@ -755,6 +855,8 @@ export interface FieldsFile {
   pseudo: PseudoDef[];
   sideConditions: SideConditionDef[];
   volatiles?: VolatileDef[];
+  /** Two moves used in the same battle (in either order, by anyone) create a field. */
+  fieldCombos?: { moves: [Id, Id]; field: Id; turns?: number; message?: string }[];
 }
 
 /**
