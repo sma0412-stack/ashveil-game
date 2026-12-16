@@ -9142,6 +9142,14 @@
       "transitions": [
         {
           "moveIds": [
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "to": "dimensional-field",
+          "message": "The hellish landscape was doused of its fire!"
+        },
+        {
+          "moveIds": [
             "judgment",
             "origin-pulse",
             "purify"
@@ -9156,6 +9164,798 @@
         "1-turn count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep,",
         "Stealth Rock dealing Fire damage, Torment's 1/8, Tar Shot doubling the field damage, Mimicry, Shelter, the",
         "Elemental Seed. Switch-in boosts show the stat messages."
+      ]
+    },
+    {
+      "id": "dimensional-field",
+      "name": "Dimensional Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Darkness radiates.",
+      "naturalType": "Dark",
+      "naturePower": "dark-pulse",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.5,
+          "message": "The darkness is here..."
+        },
+        {
+          "types": [
+            "Ghost"
+          ],
+          "multiplier": 1.5,
+          "message": "The evil aura powered up the attack..."
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "multiplier": 0.5,
+          "message": "The evil aura depleted the attack!"
+        },
+        {
+          "moveIds": [
+            "dynamax-cannon",
+            "hyperspace-fury",
+            "hyperspace-hole",
+            "roar-of-time",
+            "shadow-force",
+            "spacial-rend"
+          ],
+          "multiplier": 1.5,
+          "message": "The attack has been corrupted!"
+        },
+        {
+          "moveIds": [
+            "bitter-blade",
+            "bitter-malice",
+            "outrage",
+            "raging-fury",
+            "stomping-tantrum",
+            "thrash"
+          ],
+          "multiplier": 1.5,
+          "message": "The rage continues!"
+        },
+        {
+          "moveIds": [
+            "dark-pulse",
+            "night-daze"
+          ],
+          "multiplier": 1.2,
+          "message": "The attack has been corrupted."
+        }
+      ],
+      "statMods": [
+        {
+          "types": [
+            "Ghost"
+          ],
+          "stats": {
+            "def": 1.5,
+            "spd": 1.5
+          }
+        }
+      ],
+      "endOfTurn": [
+        {
+          "damagePercent": 0.0625,
+          "creature": {
+            "statuses": [
+              "slp"
+            ]
+          },
+          "message": "{name}'s dream is corrupted by the dimension!"
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "teatime"
+          ]
+        }
+      ],
+      "abilityOverrides": {
+        "anger-point": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "justified": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "anger-shell": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1,
+              "spa": 1,
+              "spe": 1,
+              "def": -1,
+              "spd": -1
+            }
+          }
+        },
+        "berserk": {
+          "onHpThreshold": {
+            "threshold": 0.5,
+            "stats": {
+              "spa": 1
+            }
+          },
+          "onSwitchIn": {
+            "selfStats": {
+              "spa": 1
+            }
+          }
+        },
+        "pressure": {
+          "onSwitchIn": {
+            "foeStats": {
+              "def": -1,
+              "spd": -1
+            }
+          }
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "unnerve": {
+          "onSwitchIn": {
+            "foeStats": {
+              "spe": -1
+            }
+          }
+        },
+        "shadow-shield": {
+          "damageTaken": [
+            {
+              "multiplier": 0.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "dark-pulse": {
+          "accuracy": null
+        },
+        "night-daze": {
+          "accuracy": null
+        },
+        "dark-void": {
+          "accuracy": null
+        },
+        "phantom-force": {
+          "charge": null
+        },
+        "shadow-force": {
+          "charge": null
+        },
+        "quash": {
+          "priority": 1
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "blizzard",
+            "sheer-cold"
+          ],
+          "keepTurns": true,
+          "counter": "freeze",
+          "needs": 2,
+          "to": "frozen-dimensional-field",
+          "message": "The dimension froze up!"
+        },
+        {
+          "moveIds": [
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "counter": "freeze",
+          "add": 2,
+          "needs": 2,
+          "to": "frozen-dimensional-field",
+          "message": "The dimension froze up!"
+        },
+        {
+          "moveIds": [
+            "precipice-blades"
+          ],
+          "keepTurns": true,
+          "to": "infernal-field",
+          "message": "The field went up in flames!"
+        },
+        {
+          "moveIds": [
+            "purify",
+            "seed-flare"
+          ],
+          "to": null,
+          "message": "The dimension was purified!"
+        }
+      ],
+      "notes": [
+        "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
+        "Beast Boost's +2, the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body,",
+        "Pressure's 3 PP, Shadow Tag on Ghost-types, Soul Eater, charge turns costing 25% HP, Dragon Rage's 140, Embargo",
+        "trapping, Heal Block's 1/16, Obstruct blocking status moves, Ruination's petrification, Rage, Mimicry, Shelter,",
+        "the Magical Seed, Soul Dew. Switch-in boosts show the stat messages."
+      ]
+    },
+    {
+      "id": "frozen-dimensional-field",
+      "name": "Frozen Dimensional Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Hate and anger radiates.",
+      "naturalType": "Ice",
+      "naturePower": "ice-beam",
+      "secretPower": {
+        "type": "status",
+        "status": "frz",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.5,
+          "message": "The darkness is here!"
+        },
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 1.5,
+          "message": "The dimension mutated the ice!"
+        },
+        {
+          "types": [
+            "Ghost"
+          ],
+          "multiplier": 1.3,
+          "message": "The evil aura powered up the attack!"
+        },
+        {
+          "moveIds": [
+            "outrage",
+            "raging-fury",
+            "rage",
+            "roar-of-time",
+            "stomping-tantrum",
+            "thrash"
+          ],
+          "multiplier": 1.5,
+          "message": "The rage continues."
+        },
+        {
+          "moveIds": [
+            "bitter-blade",
+            "bitter-malice"
+          ],
+          "multiplier": 1.5,
+          "message": "The ice warped the attack."
+        },
+        {
+          "moveIds": [
+            "dark-pulse",
+            "hydro-pump",
+            "muddy-water",
+            "night-slash",
+            "surf",
+            "water-pulse",
+            "hyperspace-fury",
+            "hyperspace-hole"
+          ],
+          "multiplier": 1.2,
+          "message": "The ice warped the attack."
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "bitter-blade",
+            "bitter-malice",
+            "dark-pulse",
+            "hydro-pump",
+            "muddy-water",
+            "night-slash",
+            "surf",
+            "water-pulse"
+          ],
+          "type": "Ice"
+        }
+      ],
+      "statMods": [
+        {
+          "types": [
+            "Ghost"
+          ],
+          "stats": {
+            "def": 1.5,
+            "spd": 1.5
+          }
+        },
+        {
+          "types": [
+            "Ice"
+          ],
+          "stats": {
+            "def": 1.2,
+            "spd": 1.2
+          }
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "stats": {
+            "def": 0.8,
+            "spd": 0.8
+          }
+        }
+      ],
+      "weatherTurns": {
+        "hail": 8
+      },
+      "failMoves": [
+        {
+          "moveIds": [
+            "electric-terrain",
+            "grassy-terrain",
+            "gravity",
+            "magic-room",
+            "misty-terrain",
+            "psychic-terrain",
+            "trick-room",
+            "wonder-room"
+          ],
+          "message": "The frozen dimensions remain unchanged."
+        },
+        {
+          "moveIds": [
+            "court-change",
+            "teatime"
+          ]
+        }
+      ],
+      "abilityOverrides": {
+        "anger-point": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "justified": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1
+            }
+          }
+        },
+        "anger-shell": {
+          "onSwitchIn": {
+            "selfStats": {
+              "atk": 1,
+              "spa": 1,
+              "spe": 1,
+              "def": -1,
+              "spd": -1
+            }
+          }
+        },
+        "berserk": {
+          "onHpThreshold": {
+            "threshold": 0.5,
+            "stats": {
+              "spa": 1
+            }
+          },
+          "onSwitchIn": {
+            "selfStats": {
+              "spa": 1
+            }
+          }
+        },
+        "pressure": {
+          "onSwitchIn": {
+            "foeStats": {
+              "def": -1,
+              "spd": -1
+            }
+          }
+        },
+        "rattled": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "unnerve": {
+          "onSwitchIn": {
+            "foeStats": {
+              "spe": -1
+            }
+          }
+        },
+        "blaze": null,
+        "flame-body": null,
+        "flare-boost": null,
+        "flash-fire": null,
+        "magma-armor": null,
+        "solar-power": null,
+        "ice-body": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "slush-rush": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "snow-cloak": {
+          "evasion": [
+            {
+              "multiplier": 0.8
+            }
+          ]
+        },
+        "refrigerate": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Ice",
+            "powerMultiplier": 1.5
+          }
+        }
+      },
+      "moveOverrides": {
+        "dark-void": {
+          "accuracy": 100
+        },
+        "phantom-force": {
+          "charge": null
+        },
+        "shadow-force": {
+          "charge": null
+        },
+        "parting-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "spa": -1
+              }
+            },
+            {
+              "type": "selfSwitch"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -1
+              }
+            }
+          ]
+        },
+        "snarl": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spa": -2
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "quash": {
+          "priority": 1
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "eruption",
+            "lava-plume"
+          ],
+          "keepTurns": true,
+          "to": "dimensional-field",
+          "message": "The dimension thawed away!"
+        },
+        {
+          "moveIds": [
+            "flame-burst",
+            "heat-wave",
+            "incinerate",
+            "mind-blown",
+            "raging-fury",
+            "searing-shot"
+          ],
+          "keepTurns": true,
+          "counter": "thaw",
+          "needs": 2,
+          "to": "dimensional-field",
+          "message": "The dimension thawed away!"
+        },
+        {
+          "moveIds": [
+            "purify"
+          ],
+          "keepTurns": true,
+          "to": "icy-field",
+          "message": "The dimension was purified!"
+        }
+      ],
+      "notes": [
+        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Beast Boost,",
+        "the Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Aurora Veil without hail, Dragon",
+        "Rage's 140, Embargo trapping, Heal Block's binding damage, Power Trip's 40 per boost, Rage, Mimicry, Shelter,",
+        "the Elemental Seed, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
+      ]
+    },
+    {
+      "id": "new-world-field",
+      "name": "New World",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "From darkness, from stardust, from memories of eons past and visions yet to come...",
+      "naturePower": "spacial-rend",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1,
+          "def": -1,
+          "spa": -1,
+          "spd": -1,
+          "spe": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.5,
+          "message": "Infinity boosted the attack!"
+        },
+        {
+          "moveIds": [
+            "doom-desire"
+          ],
+          "multiplier": 4,
+          "message": "A star came crashing down on {target}!"
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "comet-punch",
+            "draco-meteor",
+            "future-sight",
+            "hyperspace-fury",
+            "hyperspace-hole",
+            "meteor-mash",
+            "moonblast",
+            "spacial-rend",
+            "swift",
+            "vacuum-wave"
+          ],
+          "multiplier": 2,
+          "message": "The astral energy boosted the attack!"
+        },
+        {
+          "moveIds": [
+            "aeroblast",
+            "aurora-beam",
+            "blue-flare",
+            "bolt-strike",
+            "core-enforcer",
+            "crush-grip",
+            "dazzling-gleam",
+            "diamond-storm",
+            "dragon-ascent",
+            "earth-power",
+            "eruption",
+            "flash-cannon",
+            "fleur-cannon",
+            "fusion-bolt",
+            "fusion-flare",
+            "judgment",
+            "lands-wrath",
+            "luster-purge",
+            "magma-storm",
+            "mind-blown",
+            "mist-ball",
+            "moongeist-beam",
+            "multi-attack",
+            "oblivion-wing",
+            "origin-pulse",
+            "photon-geyser",
+            "plasma-fists",
+            "power-gem",
+            "precipice-blades",
+            "prismatic-laser",
+            "psycho-boost",
+            "psystrike",
+            "relic-song",
+            "roar-of-time",
+            "sacred-fire",
+            "sacred-sword",
+            "searing-shot",
+            "secret-sword",
+            "seed-flare",
+            "shadow-force",
+            "spectral-thief",
+            "steam-eruption",
+            "sunsteel-strike",
+            "techno-blast",
+            "thousand-arrows",
+            "thousand-waves",
+            "v-create"
+          ],
+          "multiplier": 1.5,
+          "message": "The ethereal energy strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake"
+          ],
+          "multiplier": 0.25
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "doom-desire"
+          ],
+          "type": "Fire"
+        }
+      ],
+      "statMods": [
+        {
+          "grounded": true,
+          "stats": {
+            "spe": 0.75
+          }
+        },
+        {
+          "grounded": false,
+          "stats": {
+            "def": 0.9,
+            "spd": 0.9
+          }
+        }
+      ],
+      "blocksFields": true,
+      "blocksWeather": "all",
+      "endsWeather": [
+        "rain",
+        "sun",
+        "sandstorm",
+        "snow",
+        "hail"
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "fissure"
+          ]
+        }
+      ],
+      "pseudoTurns": {
+        "magic-room": 8,
+        "trick-room": 8,
+        "wonder-room": 8
+      },
+      "abilityOverrides": {
+        "shadow-shield": {
+          "damageTaken": [
+            {
+              "fullHp": true,
+              "multiplier": 0.5
+            },
+            {
+              "multiplier": 0.75
+            }
+          ]
+        },
+        "victory-star": {
+          "accuracy": [
+            {
+              "multiplier": 1.1
+            }
+          ],
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "cosmic-power": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "dark-void": {
+          "accuracy": 100
+        },
+        "moonlight": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.75
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "geomancy"
+          ],
+          "keepTurns": true,
+          "to": "starlight-arena-field",
+          "message": "The world was regenerated!"
+        },
+        {
+          "moveIds": [
+            "gravity"
+          ],
+          "keepTurns": true,
+          "to": "starlight-arena-field",
+          "message": "The world's matter reformed!"
+        }
+      ],
+      "notes": [
+        "Not done: the random types (Mimicry, Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is",
+        "set), Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, Lunar Dance and Lunar Blessing,",
+        "Nature's Madness, the Magical Seed, the field and weather messages. Gravity changes the field when the move is",
+        "used, not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
       ]
     }
   ],
