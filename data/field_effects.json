@@ -8218,6 +8218,995 @@
         "Prankster working on Dark-types, Forest's Curse, Magic Powder's sleep, Mimicry, Shelter, the Magical Seed.",
         "The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said per creature."
       ]
+    },
+    {
+      "id": "inverse-field",
+      "name": "Inverse Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "!trats elttaB",
+      "inverse": true,
+      "naturalType": "Normal",
+      "naturePower": "trick-room",
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      },
+      "notes": [
+        "Not done: Mimicry, Shelter, the Magical Seed."
+      ]
+    },
+    {
+      "id": "glitch-field",
+      "name": "Glitch Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "1n!taliz3 .b//////attl3",
+      "naturePower": "metronome",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Psychic"
+          ],
+          "multiplier": 1.2,
+          "message": ".0P pl$ nerf!-//"
+        }
+      ],
+      "moveTransforms": [
+        {
+          "fromType": "Fairy",
+          "toType": "Normal"
+        }
+      ],
+      "movePatches": [
+        {
+          "category": "special",
+          "types": [
+            "Normal",
+            "Fighting",
+            "Flying",
+            "Poison",
+            "Ground",
+            "Rock",
+            "Bug",
+            "Ghost",
+            "Steel",
+            "Fairy"
+          ],
+          "patch": {
+            "category": "physical"
+          }
+        },
+        {
+          "category": "physical",
+          "types": [
+            "Fire",
+            "Water",
+            "Grass",
+            "Electric",
+            "Psychic",
+            "Ice",
+            "Dragon",
+            "Dark"
+          ],
+          "patch": {
+            "category": "special"
+          }
+        }
+      ],
+      "typeChart": {
+        "Dragon": {
+          "Normal": 1,
+          "Fighting": 1,
+          "Flying": 1,
+          "Poison": 1,
+          "Ground": 1,
+          "Rock": 1,
+          "Bug": 1,
+          "Ghost": 1,
+          "Steel": 1,
+          "Fairy": 1,
+          "Fire": 1,
+          "Water": 1,
+          "Grass": 1,
+          "Electric": 1,
+          "Psychic": 1,
+          "Ice": 1,
+          "Dragon": 1,
+          "Dark": 1
+        },
+        "Bug": {
+          "Poison": 2
+        },
+        "Poison": {
+          "Bug": 2
+        },
+        "Ice": {
+          "Fire": 1
+        },
+        "Ghost": {
+          "Psychic": 0,
+          "Steel": 0.5
+        },
+        "Dark": {
+          "Steel": 0.5
+        }
+      },
+      "failMoves": [
+        {
+          "moveIds": [
+            "roar",
+            "whirlwind"
+          ],
+          "message": "ERROR! MOVE NOT FOUND!"
+        }
+      ],
+      "moveOverrides": {
+        "blizzard": {
+          "accuracy": 90
+        }
+      },
+      "notes": [
+        "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
+        "creature, the typeless ??? type (Camouflage, Terrain Pulse, Mimicry, RKS System, Quark Drive, Shelter), Download",
+        "raising both, recharge skipped on a knockout, Explosion halving Defense, Metronome's 70 power floor, Rage,",
+        "Rest through Sleep Talk, the Synthetic Seed, the Genesect drives. The category split uses each move's own type."
+      ]
+    },
+    {
+      "id": "mirror-arena-field",
+      "name": "Mirror Arena",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The arena is lined with mirrors.",
+      "naturalType": "Steel",
+      "naturePower": "mirror-shot",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "eva": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "moveIds": [
+            "mirror-shot"
+          ],
+          "multiplier": 2,
+          "message": "The mirrors strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "aurora-beam",
+            "signal-beam",
+            "flash-cannon",
+            "luster-purge",
+            "doom-desire",
+            "dazzling-gleam",
+            "techno-blast",
+            "prismatic-laser",
+            "photon-geyser"
+          ],
+          "multiplier": 1.5,
+          "message": "The reflected light was blinding!"
+        }
+      ],
+      "movePatches": [
+        {
+          "flags": [
+            "contact"
+          ],
+          "category": "physical",
+          "patch": {
+            "crashOnMiss": 0.25
+          }
+        },
+        {
+          "moveIds": [
+            "mirror-shot",
+            "aurora-beam",
+            "signal-beam",
+            "flash-cannon",
+            "luster-purge",
+            "doom-desire",
+            "dazzling-gleam",
+            "techno-blast",
+            "prismatic-laser",
+            "photon-geyser"
+          ],
+          "patch": {
+            "accuracy": null
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "illuminate": {
+          "onSwitchIn": {
+            "foeStats": {
+              "acc": -1
+            }
+          }
+        },
+        "sand-veil": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        },
+        "snow-cloak": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        },
+        "illusion": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        },
+        "tangled-feet": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        },
+        "magic-bounce": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        },
+        "color-change": {
+          "onSwitchIn": {
+            "selfStats": {
+              "eva": 1
+            }
+          }
+        }
+      },
+      "moveOverrides": {
+        "double-team": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "eva": 2
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "earthquake",
+            "bulldoze",
+            "boomburst",
+            "hyper-voice",
+            "magnitude",
+            "tectonic-rage"
+          ],
+          "to": null,
+          "message": "The mirror arena shattered!",
+          "rule": {
+            "damagePercent": 0.5
+          }
+        }
+      ],
+      "notes": [
+        "The description is made up; the wiki page has no quote. Not done: crit stages from accuracy and evasion",
+        "changes, missed special moves reflecting and hitting (and the 2x beams), Shell Armor, Battle Armor and Protect",
+        "sparing a missed contact move's recoil (it uses the engine's crash message), Magic Bounce's evasion on a bounce,",
+        "Mirror Coat and Mirror Move's boosts, Mirror Shot always lowering accuracy, Flash, Light Screen, Reflect and",
+        "Aurora Veil, Lax Incense and Bright Powder, the Synthetic Seed. Switch-in boosts show the stat messages."
+      ]
+    },
+    {
+      "id": "starlight-arena-field",
+      "name": "Starlight Arena",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Starlight fills the battlefield.",
+      "naturalType": "Dark",
+      "naturePower": "moonblast",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spd": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "noWeather": true,
+          "multiplier": 1.5,
+          "message": "The night sky boosted the attack!"
+        },
+        {
+          "types": [
+            "Psychic"
+          ],
+          "noWeather": true,
+          "multiplier": 1.5,
+          "message": "The astral energy boosted the attack!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "noWeather": true,
+          "multiplier": 1.3,
+          "message": "Starlight supercharged the attack!"
+        },
+        {
+          "moveIds": [
+            "doom-desire"
+          ],
+          "noWeather": true,
+          "multiplier": 4,
+          "message": "A star came crashing down!"
+        },
+        {
+          "moveIds": [
+            "black-hole-eclipse",
+            "comet-punch",
+            "draco-meteor",
+            "hyperspace-fury",
+            "hyperspace-hole",
+            "light-that-burns-the-sky",
+            "menacing-moonraze-maelstrom",
+            "meteor-assault",
+            "meteor-beam",
+            "meteor-mash",
+            "moongeist-beam",
+            "spacial-rend",
+            "searing-sunraze-smash",
+            "sunsteel-strike",
+            "swift"
+          ],
+          "noWeather": true,
+          "multiplier": 2,
+          "message": "The astral energy boosted the attack!"
+        },
+        {
+          "moveIds": [
+            "aurora-beam",
+            "dazzling-gleam",
+            "flash-cannon",
+            "luster-purge",
+            "mirror-beam",
+            "mirror-shot",
+            "moonblast",
+            "night-daze",
+            "night-slash",
+            "photon-geyser",
+            "prismatic-laser",
+            "signal-beam",
+            "techno-blast",
+            "solar-beam"
+          ],
+          "noWeather": true,
+          "multiplier": 1.5,
+          "message": "Starlight surged through the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "type": "Fairy"
+        },
+        {
+          "moveIds": [
+            "doom-desire"
+          ],
+          "type": "Fire"
+        },
+        {
+          "moveIds": [
+            "solar-beam",
+            "solar-blade"
+          ],
+          "type": "Fairy"
+        }
+      ],
+      "pseudoTurns": {
+        "magic-room": 8,
+        "trick-room": 8,
+        "wonder-room": 8
+      },
+      "abilityOverrides": {
+        "illuminate": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spa": 2
+            }
+          }
+        },
+        "marvel-scale": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "def": 1.5
+              }
+            }
+          ]
+        },
+        "shadow-shield": {
+          "damageTaken": [
+            {
+              "fullHp": true,
+              "multiplier": 0.5
+            },
+            {
+              "multiplier": 0.75
+            }
+          ]
+        },
+        "victory-star": {
+          "accuracy": [
+            {
+              "multiplier": 1.1
+            }
+          ],
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "cosmic-power": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "geomancy": {
+          "charge": null
+        },
+        "meteor-beam": {
+          "charge": null
+        },
+        "moonlight": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.75
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "to": null,
+          "message": "The cosmic light was consumed!"
+        }
+      ],
+      "notes": [
+        "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop).",
+        "Not done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star",
+        "boosting allies, Aurora Veil without hail, Flash, Healing Wish and Lunar Dance's boosts, Lunar Blessing,",
+        "Meteor Assault's recharge, Wish's 75%, Mimicry, Shelter, the Magical Seed. Room turns depend on the room data."
+      ]
+    },
+    {
+      "id": "beach-field",
+      "name": "Beach",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Focus and relax to the sound of crashing waves...",
+      "naturalType": "Ground",
+      "naturePower": "meditate",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "acc": -1
+        },
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "moveIds": [
+            "sand-tomb",
+            "mud-barrage",
+            "mud-bomb",
+            "mud-shot",
+            "mud-slap"
+          ],
+          "multiplier": 2,
+          "message": "Sand mixed into the attack!"
+        },
+        {
+          "moveIds": [
+            "strength"
+          ],
+          "multiplier": 1.5,
+          "message": "...And with pure focus!"
+        },
+        {
+          "moveIds": [
+            "crabhammer"
+          ],
+          "multiplier": 1.5,
+          "message": "Time for crab!"
+        },
+        {
+          "moveIds": [
+            "surf",
+            "muddy-water",
+            "wave-crash"
+          ],
+          "multiplier": 1.5,
+          "message": "Surf's up!"
+        },
+        {
+          "moveIds": [
+            "razor-shell",
+            "shell-side-arm",
+            "shell-trap"
+          ],
+          "multiplier": 1.5,
+          "message": "A shining shell on the beach!"
+        },
+        {
+          "moveIds": [
+            "lands-wrath",
+            "sandsear-storm",
+            "scorching-sands",
+            "thousand-waves"
+          ],
+          "multiplier": 1.5,
+          "message": "The sand strengthened the atttack!"
+        },
+        {
+          "moveIds": [
+            "brine",
+            "clangorous-soulblaze",
+            "hidden-power",
+            "smelling-salts"
+          ],
+          "multiplier": 1.5,
+          "message": "The salty sea strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "focus-blast",
+            "aura-sphere",
+            "focus-punch",
+            "stored-power",
+            "zen-headbutt"
+          ],
+          "multiplier": 1.3,
+          "message": "...And with full focus...!"
+        },
+        {
+          "moveIds": [
+            "psychic"
+          ],
+          "multiplier": 1.2,
+          "message": "...And with focus...!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "strength"
+          ],
+          "type": "Psychic"
+        }
+      ],
+      "weatherTurns": {
+        "sandstorm": 8
+      },
+      "statusImmunities": [
+        {
+          "types": [
+            "Fighting"
+          ],
+          "blocks": [
+            "confusion"
+          ],
+          "message": "{name} broke through the confusion!"
+        },
+        {
+          "abilities": [
+            "inner-focus"
+          ],
+          "blocks": [
+            "confusion"
+          ],
+          "message": "{name} broke through the confusion!"
+        }
+      ],
+      "abilityOverrides": {
+        "sand-force": {
+          "basePower": [
+            {
+              "types": [
+                "Rock",
+                "Ground",
+                "Steel"
+              ],
+              "multiplier": 1.3
+            }
+          ]
+        },
+        "sand-rush": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "sand-veil": {
+          "evasion": [
+            {
+              "multiplier": 0.8
+            }
+          ]
+        },
+        "water-compaction": {
+          "onDamagingHit": {
+            "types": [
+              "Water"
+            ],
+            "stats": {
+              "def": 2,
+              "spd": 2
+            }
+          }
+        }
+      },
+      "moveOverrides": {
+        "strength": {
+          "type": "Fighting"
+        },
+        "focus-blast": {
+          "accuracy": 90
+        },
+        "calm-mind": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "sand-attack": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "kinesis": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "shore-up": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 1
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "flags": [
+            "wind"
+          ],
+          "rule": {
+            "boosts": {
+              "acc": -1
+            }
+          },
+          "message": "The sand was stirred up from the ground!"
+        },
+        {
+          "moveIds": [
+            "air-slash",
+            "fire-spin",
+            "leaf-tornado"
+          ],
+          "rule": {
+            "boosts": {
+              "acc": -1
+            }
+          },
+          "message": "The sand was stirred up from the ground!"
+        }
+      ],
+      "notes": [
+        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Focus Energy's +3, Psych Up",
+        "curing, Sand Tomb's accuracy drops, Shell Bell, Mimicry, Shelter, the Telluric Seed. The wiki gives six messages",
+        "for the 1.5x moves; which goes with which is partly a guess."
+      ]
+    },
+    {
+      "id": "infernal-field",
+      "name": "Infernal Field",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "The souls of the damned burn on.",
+      "naturalType": "Fire",
+      "naturePower": "punishment",
+      "secretPower": {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      },
+      "powerMods": [
+        {
+          "types": [
+            "Dark"
+          ],
+          "multiplier": 1.5,
+          "message": "The infernal flames strengthened the attack!"
+        },
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.5,
+          "message": "The infernal flames strengthened the attack!"
+        },
+        {
+          "types": [
+            "Fairy"
+          ],
+          "exceptMoveIds": [
+            "spirit-break"
+          ],
+          "multiplier": 0.5,
+          "message": "The hellfire burnt out the attack!"
+        },
+        {
+          "types": [
+            "Water"
+          ],
+          "multiplier": 0.5,
+          "message": "The hellfire burnt out the attack!"
+        },
+        {
+          "moveIds": [
+            "punishment",
+            "smog",
+            "dream-eater"
+          ],
+          "multiplier": 2,
+          "message": "Hellish Suffering!"
+        },
+        {
+          "moveIds": [
+            "blast-burn",
+            "infernal-parade",
+            "inferno",
+            "inferno-overdrive",
+            "earth-power",
+            "precipice-blades",
+            "raging-fury"
+          ],
+          "multiplier": 1.5,
+          "message": "Infernal flames strengthened the attack!"
+        }
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Ground",
+            "Rock",
+            "Steel"
+          ],
+          "type": "Fire"
+        },
+        {
+          "moveIds": [
+            "aura-sphere",
+            "frustration",
+            "spirit-break"
+          ],
+          "type": "Dark"
+        }
+      ],
+      "typeChart": {
+        "Fire": {
+          "Ghost": 2
+        }
+      },
+      "endsWeather": [
+        "rain",
+        "hail"
+      ],
+      "endOfTurn": [
+        {
+          "groundedOnly": true,
+          "exemptTypes": [
+            "Fire"
+          ],
+          "typeScaled": "Fire",
+          "damagePercent": 0.125,
+          "message": "The Pokemon were burned by the field!",
+          "creature": {
+            "exemptVolatiles": [
+              "aqua-ring"
+            ],
+            "exemptAbilities": [
+              "flame-body",
+              "flare-boost",
+              "flash-fire",
+              "heatproof",
+              "magma-armor",
+              "water-bubble",
+              "water-veil"
+            ]
+          },
+          "abilityMultipliers": {
+            "fluffy": 2,
+            "grass-pelt": 2,
+            "ice-body": 2,
+            "leaf-guard": 2
+          }
+        }
+      ],
+      "abilityOverrides": {
+        "blaze": {
+          "basePower": [
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "flare-boost": {
+          "basePower": [
+            {
+              "category": "special",
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "desolate-land": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "flame-body": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "magma-armor": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          },
+          "onTryHit": {
+            "absorbType": "Fire"
+          }
+        },
+        "pastel-veil": null,
+        "steam-engine": {
+          "onResidual": [
+            {
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "dark-void": {
+          "accuracy": null
+        },
+        "inferno": {
+          "accuracy": null
+        },
+        "will-o-wisp": {
+          "accuracy": null
+        },
+        "nasty-plot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 3
+              }
+            }
+          ]
+        }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "glaciate"
+          ],
+          "keepTurns": true,
+          "to": "dimensional-field",
+          "message": "The hellish landscape was doused of its fire!"
+        },
+        {
+          "moveIds": [
+            "judgment",
+            "origin-pulse",
+            "purify"
+          ],
+          "keepTurns": true,
+          "to": "volcanic-top-field",
+          "message": "The hellish landscape was purified!"
+        }
+      ],
+      "notes": [
+        "Not done: Bad Dreams doubling and trapping, Flash Fire always on, Ice Face melting, Perish Body's trap and",
+        "1-turn count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep,",
+        "Stealth Rock dealing Fire damage, Torment's 1/8, Tar Shot doubling the field damage, Mimicry, Shelter, the",
+        "Elemental Seed. Switch-in boosts show the stat messages."
+      ]
     }
   ],
   "fieldCombos": [
