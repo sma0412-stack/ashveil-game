@@ -428,6 +428,12 @@ class Battle {
   std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
   void useMove(BattleCreature& user, const Action& a);
   void useMoveInner(BattleCreature& user, const Action& a);
+  /** The part of using a move after PP is paid; a move-calling move runs it with the move it called. */
+  void useMoveBody(BattleCreature& user, const Action& a, const MoveDef& move, bool continuing, bool hasSlot);
+  /** The move a move-calling move (Metronome, Sleep Talk, Copycat, Mirror Move, Assist) uses, or null. */
+  const MoveDef* calledMove(BattleCreature& user, const MoveDef& move, const Action& a);
+  /** The last move anyone used, for Copycat. */
+  std::optional<Id> lastMoveUsedId;
   /** Someone in battle has Damp (seen through user's Mold Breaker); except doesn't count. */
   bool dampActive(const BattleCreature& user, const BattleCreature* except = nullptr) const;
   /** The user of a self-destructing move faints outright. */

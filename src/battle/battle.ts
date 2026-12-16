@@ -2106,8 +2106,8 @@ export class Battle {
     // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
     if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
-      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); return false; }
-      c.status = null; this.msg(`${c.name} woke up!`);
+      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep) return false; }
+      else { c.status = null; this.msg(`${c.name} woke up!`); }
     }
     if (c.status === "frz") {
       if (move.flags.includes("defrost") || chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
@@ -2183,6 +2183,26 @@ export class Battle {
     this.onFaint(c);
   }
 
+  /** The last move anyone used, for Copycat. */
+  lastMoveUsedId: Id | null = null;
+  /** Picks the move a move-calling move (Metronome, Sleep Talk, Copycat, Mirror Move, Assist) uses, or null if there is none. */
+  calledMove(user: BattleCreature, move: MoveDef, a: Extract<Action, { kind: "move" }>): MoveDef | null {
+    const cm = move.callsMove!;
+    let pool: Id[] = [];
+    if (cm.from === "any") pool = [...this.data.moves.keys()].sort();
+    else if (cm.from === "ownMoves") pool = user.status === "slp" ? user.ref.moves.map((m) => m.id) : [];
+    else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user).flatMap((p) => p.ref.moves.map((m) => m.id));
+    else if (cm.from === "lastUsed") pool = this.lastMoveUsedId ? [this.lastMoveUsedId] : [];
+    else {
+      const t = a.target ? this.sides[a.target.side].active[a.target.slot] : this.foeSide(user).active.find((f) => f && !f.fainted);
+      pool = t && !t.fainted && t.lastMoveId ? [t.lastMoveId] : [];
+    }
+    const list = pool.filter((id) => this.data.moves.has(id)).map((id) => this.data.getMove(id)).filter((m) => m.id !== this.fallbackMove.id
+      && !m.callsMove && !m.charge && !m.rampage && !m.recharge
+      && (!cm.requireFlag || m.flags.includes(cm.requireFlag)) && (!cm.excludeFlag || !m.flags.includes(cm.excludeFlag)));
+    if (!list.length) return null;
+    return list.length === 1 ? list[0] : list[randInt(this.rng, 0, list.length - 1)];
+  }
   private useMoveInner(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.selfSwitch = null;
     let move = this.moveFor(user, a);
@@ -2211,6 +2231,15 @@ export class Battle {
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
+    if (move.callsMove) {
+      const called = this.calledMove(user, move, a);
+      this.msg(`${user.name} used ${move.name}!`);
+      if (!called) { this.msg("But it failed!"); this.lastMoveUsedId = move.id; return; }
+      if (move.callsMove.message) this.msg(move.callsMove.message.replace(/\{name\}/g, user.name).replace(/\{move\}/g, called.name));
+      move = called.naturePower ? this.naturePowerMove(called) : this.fieldMove(called);
+      a = { ...a, target: undefined };
+    }
+    this.lastMoveUsedId = move.id;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
 
     // Z-crystal: single-use power-up, consumes the crystal

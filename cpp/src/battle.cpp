@@ -1980,8 +1980,8 @@ namespace {
 bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
   if (c.volatiles.has("recharge")) { c.volatiles.erase("recharge"); b.msg(c.name() + " must recharge!"); return false; }
   if (c.hasStatus("slp")) {
-    if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); return false; }
-    c.setStatus(std::nullopt); b.msg(c.name() + " woke up!");
+    if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); if (!truthy(get(get(&move.raw, "callsMove"), "whileAsleep"))) return false; }
+    else { c.setStatus(std::nullopt); b.msg(c.name() + " woke up!"); }
   }
   if (c.hasStatus("frz")) {
     if (move.hasFlag("defrost") || chance(b.rng, 0.2)) { c.setStatus(std::nullopt); b.msg(c.name() + " thawed out!"); }
@@ -2115,7 +2115,53 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   user.consecutiveUses = user.lastMoveId && *user.lastMoveId == move.id ? user.consecutiveUses + 1 : 0;
   user.lastMoveId = move.id;
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = hasSlot ? user.ref->moves[a.moveIndex].id : move.id;
+  if (const json* cm = get(&move.raw, "callsMove")) {
+    const MoveDef* called = calledMove(user, move, a);
+    msg(user.name() + " used " + move.name + "!");
+    if (!called) { msg("But it failed!"); lastMoveUsedId = move.id; return; }
+    if (const json* m = get(cm, "message")) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", user.name()), "{move}", called->name));
+    const MoveDef& np = called->naturePower.empty() ? fieldMove(*called) : naturePowerMove(*called);
+    std::optional<MoveDef> tc;
+    if (np.teraBlast && user.terastallized) tc = teraBlastFor(user, np);
+    Action a2 = a;
+    a2.target.reset();
+    lastMoveUsedId = (tc ? *tc : np).id;
+    useMoveBody(user, a2, tc ? *tc : np, continuing, hasSlot);
+    return;
+  }
+  lastMoveUsedId = move.id;
+  useMoveBody(user, a, move, continuing, hasSlot);
+}
 
+const MoveDef* Battle::calledMove(BattleCreature& user, const MoveDef& move, const Action& a) {
+  const json* cm = get(&move.raw, "callsMove");
+  const std::string from = str(get(cm, "from"));
+  std::vector<Id> pool;
+  if (from == "any") { pool = data.moves.ids(); std::sort(pool.begin(), pool.end()); }
+  else if (from == "ownMoves") { if (user.hasStatus("slp")) for (const auto& m : user.ref->moves) pool.push_back(m.id); }
+  else if (from == "party") { for (const auto& p : sides[user.side].party) if (p.get() != &user) for (const auto& m : p->ref->moves) pool.push_back(m.id); }
+  else if (from == "lastUsed") { if (lastMoveUsedId) pool.push_back(*lastMoveUsedId); }
+  else {
+    BattleCreature* t = nullptr;
+    if (a.target) t = sides[a.target->side].active[a.target->slot];
+    else for (auto* f : foeSide(user).active) if (f && !f->fainted()) { t = f; break; }
+    if (t && !t->fainted() && t->lastMoveId) pool.push_back(*t->lastMoveId);
+  }
+  const std::string req = str(get(cm, "requireFlag")), excl = str(get(cm, "excludeFlag"));
+  std::vector<const MoveDef*> list;
+  for (const auto& id : pool) {
+    if (!data.moves.has(id)) continue;
+    const MoveDef& m = data.getMove(id);
+    if (m.id == fallbackMove().id || get(&m.raw, "callsMove") || m.charge.is_object() || m.rampage || m.recharge) continue;
+    if (!req.empty() && !m.hasFlag(req)) continue;
+    if (!excl.empty() && m.hasFlag(excl)) continue;
+    list.push_back(&m);
+  }
+  if (list.empty()) return nullptr;
+  return list.size() == 1 ? list[0] : list[randInt(rng, 0, static_cast<int>(list.size()) - 1)];
+}
+
+void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& move, bool continuing, bool hasSlot) {
   // Z-crystal: single-use power-up, consumes the crystal
   std::optional<double> zPower;
   if (a.z && canZ(user, move)) {

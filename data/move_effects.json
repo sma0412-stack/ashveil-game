@@ -1,6 +1,11 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "metronome": { "callsMove": { "from": "any", "requireFlag": "metronome", "message": "Waggling a finger let it use {move}!" } },
+  "sleep-talk": { "callsMove": { "from": "ownMoves", "excludeFlag": "nosleeptalk", "whileAsleep": true } },
+  "copycat": { "callsMove": { "from": "lastUsed", "excludeFlag": "failcopycat" } },
+  "mirror-move": { "callsMove": { "from": "targetLast", "requireFlag": "mirror" } },
+  "assist": { "callsMove": { "from": "party", "excludeFlag": "noassist" } },
   "magic-room": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "magic-room" }] },
   "wonder-room": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "wonder-room" }] },
   "water-sport": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "water-sport" }] },

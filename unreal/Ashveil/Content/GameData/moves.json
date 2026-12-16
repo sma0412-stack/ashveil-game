@@ -703,7 +703,11 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Randomly selects and uses one of the trainer’s other Pokémon’s moves."
+    "description": "Randomly selects and uses one of the trainer’s other Pokémon’s moves.",
+    "callsMove": {
+      "from": "party",
+      "excludeFlag": "noassist"
+    }
   },
   {
     "id": "assurance",
@@ -2641,7 +2645,11 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Uses the target’s last used move."
+    "description": "Uses the target’s last used move.",
+    "callsMove": {
+      "from": "lastUsed",
+      "excludeFlag": "failcopycat"
+    }
   },
   {
     "id": "core-enforcer",
@@ -9539,7 +9547,12 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Randomly selects and uses any move in the game."
+    "description": "Randomly selects and uses any move in the game.",
+    "callsMove": {
+      "from": "any",
+      "requireFlag": "metronome",
+      "message": "Waggling a finger let it use {move}!"
+    }
   },
   {
     "id": "mighty-cleave",
@@ -9730,7 +9743,11 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Uses the target’s last used move."
+    "description": "Uses the target’s last used move.",
+    "callsMove": {
+      "from": "targetLast",
+      "requireFlag": "mirror"
+    }
   },
   {
     "id": "mist",
@@ -13984,7 +14001,12 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Randomly uses one of the user’s other three moves.  Only works if the user is sleeping."
+    "description": "Randomly uses one of the user’s other three moves.  Only works if the user is sleeping.",
+    "callsMove": {
+      "from": "ownMoves",
+      "excludeFlag": "nosleeptalk",
+      "whileAsleep": true
+    }
   },
   {
     "id": "sludge",

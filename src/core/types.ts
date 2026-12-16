@@ -251,6 +251,10 @@ export interface MoveDef {
   /** Removes an overlay field (not the field under it) after it is used. */
   clearsOverlay?: boolean;
   /** Becomes the active field's `naturePower` move; this move id when there is no field or none is set. */
+  /** The move calls another move: a random one with `requireFlag` (Metronome), one of the user's own (Sleep Talk, usable
+   *  while asleep), the last move anyone used (Copycat), the target's last move (Mirror Move) or a party member's (Assist).
+   *  Moves with `excludeFlag`, two-turn, rampage, recharge and other move-calling moves are never picked. */
+  callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string };
   naturePower?: Id;
   /** Its added effects are the active field's `secretPower` effect, when the field has one. */
   secretPower?: boolean;

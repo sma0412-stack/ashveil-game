@@ -182,6 +182,15 @@ A fourth batch:
   species-tied items (`held.species` matching the holder) block removal. That last check is new, so Knock Off
   no longer removes a Plate from its Multitype user either.
 
+Move-calling moves use one `callsMove` field: Metronome (a random move with the `metronome` flag, chosen from
+the ids in sorted order so TypeScript and C++ pick the same one), Sleep Talk (one of the user's own moves,
+only while asleep; the sleep check now lets it through), Copycat (the last move anyone used), Mirror Move
+(the target's last move, if it has the `mirror` flag) and Assist (a party member's move, without `noassist`).
+The caller's PP is paid and its id is what Encore, Torment and similar see; the called move then runs
+against a default target. Simplifications: two-turn, rampage and recharge moves are never called (in the
+games Metronome can call Fly, for example), and Copycat and Mirror Move don't yet fail on every move the
+games exclude (Mirror Move uses the `mirror` flag; Copycat uses `failcopycat`).
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 
