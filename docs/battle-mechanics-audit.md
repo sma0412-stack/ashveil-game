@@ -99,6 +99,10 @@ changes print no message yet, because the AI calls the damage formula to estimat
 
 These are the gaps between this engine and Showdown, roughly in order of how much they matter in competitive play. All of them are real; none is fixed yet.
 
+0. **Still to implement (noted by the project owner, December 2026):** held items (only part of `items.json` has
+   working battle effects, and test battlers carry none), and egg, tutor and TM/HM moves (`species.json`
+   learnsets are level-up only, so a "legal" moveset today means level-up moves only).
+
 1. **Abilities.** 259 of 297 abilities now work: the 12 custom ones plus 247 standard abilities written in `data/ability_hooks.json` with generic hooks (see the README). That covers Intimidate, Levitate, Sturdy, Multiscale, Regenerator, Technician, Huge Power, Adaptability, the weather setters, the absorb abilities, the contact abilities, the -ate abilities, Prankster, Unaware, Mold Breaker, Magic Guard and most stat, status and damage modifiers. Simplifications in that set, each a known difference from the games:
    - Blaze, Torrent, Overgrow, Swarm, Thick Fat and similar are applied to base power or final damage instead of to the attack stat, so rounding can differ by a point.
    - Quick Feet doesn't cancel the paralysis speed drop. Speed Boost also fires on the turn the holder switched in.
