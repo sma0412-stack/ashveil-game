@@ -94,7 +94,7 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
   const c = createCreature(data, {
     speciesId, level, rng, moves: moves.length ? moves : undefined,
     ability: maybe(0.15) && featureAbilities.length ? pick(featureAbilities) : maybe(0.35) && abilityPool.length ? pick(abilityPool) : maybe(0.3) ? pick(sp.abilities) : undefined,
-    item: maybe(0.4) && heldPool.length ? pick(heldPool) : null,
+    item: maybe(0.08) && rareItemPool.length ? pick(rareItemPool) : maybe(0.4) && heldPool.length ? pick(heldPool) : null,
     evs: maybe(0.4) ? { hp: int(0, 252), atk: int(0, 252), spe: int(0, 252) } : undefined,
     ivs: maybe(0.3) ? { def: int(0, 31), spd: int(0, 31) } : undefined,
   });
@@ -122,6 +122,9 @@ let breakPool: string[] = [];
 const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat", "earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "blocksFoeBerries", "regrowBerry", "reuseBerry"];
 let featureAbilities: string[] = [];
 let berryPool: string[] = [];
+// held items whose effects rarely come up by chance, so the C++ port is exercised on them
+const RARE_ITEM_KEYS = ["copiesFoeBoosts", "sharesVolatiles", "whenActive", "afterMoveStats", "onMissStats", "volatileTurns", "volatileDamage", "abilityShield", "ignoresTrapping", "species", "retaliate", "superEffectiveHeal", "ppRestore", "pinchVolatile", "typeGem"];
+let rareItemPool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
@@ -136,6 +139,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     || ["giveAbility", "swapAbility", "bothVolatile", "stealItem"].some((k) => k in (a.hooks?.onContact ?? {})) || "attackerVolatile" in (a.hooks?.onDamagingHit ?? {})).map((a) => a.id);
   const items = [...data.items.values()];
   const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);
+  rareItemPool = items.filter((i) => RARE_ITEM_KEYS.some((k) => i.held && k in i.held)).map((i) => i.id);
   berryPool = items.filter((i) => i.held?.berry && (i.held.pinchHeal || i.held.pinchStats || i.held.curesStatus)).map((i) => i.id);
   const captureItems = items.filter((i) => i.capture).map((i) => i.id);
   const healItems = items.filter((i) => i.heal).map((i) => i.id);
