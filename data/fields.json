@@ -13566,6 +13566,27 @@
       "startMessage": "{name} sealed any moves its target shares with it!",
       "endMessage": "",
       "imprisons": true
+    },
+    {
+      "id": "grudge",
+      "name": "Grudge",
+      "startMessage": "{name} wants its target to bear a grudge!",
+      "endMessage": "",
+      "endsOnOwnMove": true,
+      "faintDrainsPp": true
+    },
+    {
+      "id": "dragon-cheer",
+      "name": "Dragon Cheer",
+      "startMessage": "{name} is getting pumped!",
+      "endMessage": "",
+      "critStage": 1,
+      "critStageIfTypes": {
+        "types": [
+          "Dragon"
+        ],
+        "stage": 2
+      }
     }
   ],
   "fieldCombos": [

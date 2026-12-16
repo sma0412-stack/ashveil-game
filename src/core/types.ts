@@ -130,7 +130,7 @@ export type MoveEffect =
   | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
-  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean }
   /** Moves the user's major status to the target, curing the user (Psycho Shift). */
@@ -143,6 +143,10 @@ export type MoveEffect =
   | { type: "revive"; percent: number }
   /** The two sides trade hazards and side conditions (Court Change). */
   | { type: "swapSides" }
+  /** Every creature on the field eats its held berry, whatever the berry's trigger (Teatime). */
+  | { type: "eatBerries"; message?: string }
+  /** The move's own slot becomes the target's last move, with that move's base PP. Until the user leaves the field, or for good with `permanent` (Mimic, Sketch). */
+  | { type: "copyMove"; permanent?: boolean }
   /** User and target trade held items (Trick). */
   | { type: "swapItems" }
   /** The targets' held items are destroyed (Corrosive Gas). */
@@ -236,6 +240,10 @@ export interface MoveDef {
   needsTargetAttacking?: boolean;
   /** Knocks the target's held item away for the rest of the battle. */
   removesTargetItem?: boolean;
+  /** On a hit, the user steals the target's berry and eats it at once (Bug Bite). */
+  eatsTargetBerry?: boolean;
+  /** On a hit, the target's held berry or type gem (whichever kinds are set) is destroyed (Incinerate). */
+  burnsTargetItem?: { berries?: boolean; gems?: boolean };
   /** The user must spend its next turn recharging after the move hits. */
   recharge?: boolean;
   /** Never misses when the user has one of these types (Toxic used by a Poison type). */
@@ -1257,6 +1265,10 @@ export interface VolatileDef {
   endsOnOwnMove?: boolean;
   /** If a foe's move knocks the holder out, that foe faints too (Destiny Bond). */
   faintTakesAttacker?: boolean;
+  /** If a foe's move knocks the holder out, that move loses all its PP (Grudge). */
+  faintDrainsPp?: boolean;
+  /** Replaces critStage for a holder of one of these types (Dragon Cheer). */
+  critStageIfTypes?: { types: string[]; stage: number };
   /** The holder's moves become this type (Electrify). */
   forceMoveType?: string;
 }

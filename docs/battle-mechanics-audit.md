@@ -209,6 +209,27 @@ Another batch:
   player choose; here it is always the first.
 - Court Change (`swapSides`): the sides trade hazards and side conditions.
 
+Berry, copy and grudge batch (December 2026). A new `applyBerry` gives a berry's effect whatever its usual
+trigger, and Cud Chew now uses it too, so a re-eaten berry also confuses, restores PP or cures confusion
+where the berry would.
+
+- Teatime (`eatBerries`): every active creature holding a berry eats it, in side order (not speed order).
+  It fails if no one can. I am not sure whether Unnerve stops it in the games; here it does.
+- Bug Bite and Pluck (`eatsTargetBerry`): after a hit the user takes and eats the target's berry. Sticky Hold
+  stops it. My understanding is that the games let the stealer eat it even when the target has Unnerve, and
+  that is what happens here, but double-check it. Cheek Pouch does not trigger for the stealer.
+- Incinerate (`burnsTargetItem`): destroys a held berry or type gem (Gen 6+ rule). Same conditions as Knock
+  Off, so it does nothing to a target it knocks out; I have not checked that against the games.
+- Grudge (`faintDrainsPp`, ends on the holder's next move): a foe's move that knocks the holder out drops to
+  0 PP. A move called through Metronome and the like is not in the attacker's moveset, so nothing is drained.
+- Dragon Cheer: a volatile given only to allies (`toAllies`; fails with no ally) with `critStageIfTypes`:
+  +1 crit stage, +2 for Dragon types, checked at the time of the attack. Whether Baton Pass passes it and
+  whether it fails alongside Focus Energy, I don't know; here it passes nothing and does not fail.
+- Mimic and Sketch (`copyMove`): the move's own slot becomes the target's last move with that move's base PP.
+  Mimic's copy is put back when the user leaves the field or the battle ends; Sketch's stays for good. Both
+  fail if the user already knows the move, and on `failmimic` / `nosketch` moves.
+- Kee and Maranga style berries (`onHitStats`) now scale with Ripen, as the stat berries already did.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

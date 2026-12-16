@@ -72,6 +72,10 @@ class BattleCreature {
   std::set<std::string> stellarBoosted;
   std::vector<std::string> teraTypes_;  // backing store for types() while Terastallized
   std::optional<std::vector<MoveSlot>> originalMoves;
+  /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
+  struct Mimicked { size_t index; MoveSlot slot; };
+  std::vector<Mimicked> mimicked;
+  void restoreMimicked();
   std::optional<Id> lastMoveId;
   std::optional<Id> lockedMove;
   int toxicCounter = 0;
@@ -287,6 +291,8 @@ class Battle {
   void consumeItem(BattleCreature& c);
   /** The effect of eating a berry outside its normal trigger (Cud Chew). */
   void eatBerryAgain(BattleCreature& c, const Id& id);
+  /** A berry's effect whatever its usual trigger (Cud Chew, Bug Bite, Teatime). */
+  void applyBerry(BattleCreature& c, const Id& id);
   /** End of turn: berries come back (Harvest) or are eaten again (Cud Chew), and held items get a chance to react. */
   void berryUpkeep(BattleCreature& c);
 
@@ -524,6 +530,8 @@ class Battle {
   /** Moody: a random stat that can still rise goes up 2, then a different one that can still fall goes down 1. */
   void moody(BattleCreature& c);
   void checkEnd();
+  /** Ends the battle and undoes battle-only changes to the creatures' lasting data (Mimic). */
+  void finish();
   std::vector<int> pendingReplacements(int side) const;
   std::vector<int> benchFor(int side) const;
   void replace(int side, int slot, int partyIndex);

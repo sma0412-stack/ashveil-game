@@ -1850,7 +1850,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If target has a berry, inflicts double damage and uses the berry."
+    "description": "If target has a berry, inflicts double damage and uses the berry.",
+    "eatsTargetBerry": true
   },
   {
     "id": "bug-buzz",
@@ -6647,7 +6648,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "grudge"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome"
@@ -7955,7 +7961,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Destroys the target’s held berry."
+    "description": "Destroys the target’s held berry.",
+    "burnsTargetItem": {
+      "berries": true,
+      "gems": true
+    }
   },
   {
     "id": "inferno",
@@ -9655,7 +9665,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "copyMove"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -11066,7 +11080,8 @@
       "mirror",
       "protect"
     ],
-    "description": "If target has a berry, inflicts double damage and uses the berry."
+    "description": "If target has a berry, inflicts double damage and uses the berry.",
+    "eatsTargetBerry": true
   },
   {
     "id": "poison-fang",
@@ -13803,7 +13818,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "copyMove",
+        "permanent": true
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -16127,7 +16147,12 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "eatBerries",
+        "message": "It's teatime! Everyone dug in to their Berries!"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome"
@@ -18824,7 +18849,13 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "dragon-cheer",
+        "toAllies": true
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",

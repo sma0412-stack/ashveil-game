@@ -74,6 +74,8 @@ export class BattleCreature {
   stellarBoosted = new Set<string>();
   /** Moveset before a boss effect replaced it, restored if the boss is caught. */
   originalMoves: Creature["moves"] | null = null;
+  /** Slots a temporary copy (Mimic) took over, to put back when the creature leaves the field or the battle ends. */
+  mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
@@ -158,8 +160,13 @@ export class BattleCreature {
     this.ref.hp = Math.max(1, Math.round(this.stats.hp * ratio));
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
   }
+  restoreMimicked() {
+    for (const m of this.mimicked.reverse()) this.ref.moves[m.index] = m.slot;
+    this.mimicked = [];
+  }
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
+    this.restoreMimicked();
     this.boosts = zeroBoosts();
     this.volatiles.clear();
     this.volatileSource.clear();
@@ -701,14 +708,35 @@ export class Battle {
   }
   /** The effect of eating a berry outside its normal trigger (Cud Chew). */
   eatBerryAgain(c: BattleCreature, id: Id) {
+    if (!this.fieldHeld(id) || c.fainted) return;
+    this.msg(`[${this.abilityName(c)}] ${c.name} ate its ${this.data.items.get(id)!.name} again!`);
+    this.applyBerry(c, id);
+  }
+  /** A berry's effect whatever its usual trigger: eaten again (Cud Chew), stolen (Bug Bite) or at Teatime. The caller prints what was eaten. */
+  applyBerry(c: BattleCreature, id: Id) {
     const h = this.fieldHeld(id);
     if (!h || c.fainted) return;
-    this.msg(`[${this.abilityName(c)}] ${c.name} ate its ${this.data.items.get(id)!.name} again!`);
     const m = this.berryMult(c);
-    if (h.pinchHeal) this.heal(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
-    if (h.pinchStats?.stats) this.boost(c, Object.fromEntries(Object.entries(h.pinchStats.stats).map(([k, v]) => [k, v * m])));
+    const scaled = (st: Partial<Record<BoostKey, number>>) => Object.fromEntries(Object.entries(st).map(([k, v]) => [k, v * m]));
+    if (h.pinchHeal) {
+      this.heal(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
+      if (h.pinchHeal.confuseIfLowers && this.data.natures.get(c.ref.nature)?.minus === h.pinchHeal.confuseIfLowers && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
+    }
+    if (h.superEffectiveHeal) this.heal(c, c.maxHp * h.superEffectiveHeal * m);
+    if (h.pinchStats?.stats) this.boost(c, scaled(h.pinchStats.stats));
+    if (h.pinchStats?.randomStat) {
+      const open = (["atk", "def", "spa", "spd", "spe"] as BoostKey[]).filter((k) => c.boosts[k] < 6);
+      if (open.length) this.boost(c, { [open[Math.floor(this.rng.next() * open.length)]]: h.pinchStats.randomStat * m });
+    }
+    if (h.onHitStats) this.boost(c, scaled(h.onHitStats.stats));
+    if (h.pinchVolatile && !c.volatiles.has(h.pinchVolatile.volatile)) this.addVolatile(c, c, h.pinchVolatile.volatile);
+    if (h.ppRestore) {
+      const slot = c.ref.moves.find((x) => x.pp === 0) ?? c.ref.moves.find((x) => x.pp < x.maxPp);
+      if (slot) { slot.pp = Math.min(slot.maxPp, slot.pp + h.ppRestore); this.msg(`${c.name} restored ${this.data.getMove(slot.id).name}'s PP!`); }
+    }
     const cure = h.curesStatus;
     if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status)))) { c.status = null; this.msg(`${c.name} was cured of its status!`); }
+    for (const v of h.curesVolatiles ?? []) if (c.volatiles.has(v)) this.endVolatile(c, v);
   }
 
   /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
@@ -803,6 +831,11 @@ export class Battle {
       const takesDown = !!opts.source && !opts.indirect && opts.source.side !== target.side && this.hasVolatileWith(target, (d) => !!d.faintTakesAttacker);
       this.onFaint(target);
       if (takesDown && !opts.source!.fainted) { this.msg(`${target.name} took its attacker down with it!`); this.faintSelf(opts.source!); }
+      const ft = this.fieldTrigger;
+      if (opts.source && !opts.indirect && opts.source.side !== target.side && ft?.user === opts.source && this.hasVolatileWith(target, (d) => !!d.faintDrainsPp)) {
+        const slot = opts.source.ref.moves.find((x) => x.id === ft.move.id);
+        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${opts.source.name}'s ${ft.move.name} lost all its PP due to the grudge!`); }
+      }
       const src = opts.source;
       const ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
       if (src && ko?.stats) this.boost(src, ko.stats);
@@ -883,8 +916,9 @@ export class Battle {
       && (!th.onHitStats.categories || th.onHitStats.categories.includes(move.category))
       && (!th.onHitStats.types || th.onHitStats.types.includes(type)) && (!th.berry || this.canEatBerry(target))) {
       this.msg(`${target.name}'s ${tName} activated!`);
+      const m = th.berry ? this.berryMult(target) : 1;
       this.consumeItem(target);
-      this.boost(target, th.onHitStats.stats);
+      this.boost(target, Object.fromEntries(Object.entries(th.onHitStats.stats).map(([k, v]) => [k, v * m])));
     }
     const rt = th?.retaliate;
     if (rt && move.category === rt.category && !user.fainted && !user.hooks.magicGuard && this.canEatBerry(target)) {
@@ -1144,7 +1178,7 @@ export class Battle {
         this.msg(`${h.name} held up its ${name} against ${drag.name}!`);
         this.consumeItem(h);
         if (drag.boss || drag.hooks.anchored || this.hasVolatileWith(drag, (d) => !!d.anchored)) continue;
-        if (this.opts.wild) { this.msg(`${drag.name} was blown away!`); this.fled = true; this.ended = true; return; }
+        if (this.opts.wild) { this.msg(`${drag.name} was blown away!`); this.fled = true; this.finish(); return; }
         const to = bench[randInt(this.rng, 0, bench.length - 1)];
         this.msg(`${drag.name} was dragged out!`);
         this.doSwitch(side, side.active.indexOf(drag), to);
@@ -1444,7 +1478,7 @@ export class Battle {
     if (this.sides[1 - user.side].party.every((c) => c.fainted)) return; // the battle is already won
     const side = this.sides[user.side], slot = side.active.indexOf(user);
     if (slot < 0) return;
-    if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.ended = true; return; }
+    if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.finish(); return; }
     const bench = this.benchFor(user.side);
     if (!bench.length) { if (move.category === "status") this.msg("But it failed!"); return; }
     const to = a.switchTo !== undefined && bench.includes(a.switchTo) ? a.switchTo : bench[0];
@@ -2456,6 +2490,17 @@ export class Battle {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
       }
+      const takeable = landed > 0 && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target) && !target.hooks.stickyHold;
+      const tHeld = takeable ? this.heldOf(target) : undefined;
+      if (tHeld?.berry && move.eatsTargetBerry) {
+        const id = target.item!;
+        this.msg(`${user.name} stole and ate ${target.name}'s ${this.data.getItem(id).name}!`);
+        target.item = null;
+        this.applyBerry(user, id);
+      } else if (tHeld && move.burnsTargetItem && ((tHeld.berry && move.burnsTargetItem.berries) || (tHeld.typeGem && move.burnsTargetItem.gems))) {
+        this.msg(`${target.name}'s ${this.data.getItem(target.item!).name} was burned up!`);
+        target.item = null;
+      }
       if (landed > 0 && !isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
     };
 
@@ -2519,7 +2564,10 @@ export class Battle {
     if (target && this.defHooks(user, target).critImmune) return false;
     if (target && [...this.sides[target.side].conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksCrits)) return false;
     let stage = baseStage + (user?.hooks.critStage ?? 0) + (user ? this.heldOf(user)?.critStage ?? 0 : 0);
-    for (const [v] of user?.volatiles ?? []) stage += this.data.volatiles.get(v)?.critStage ?? 0;
+    for (const [v] of user?.volatiles ?? []) {
+      const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;
+      stage += it && it.types.some((x) => user!.types.includes(x)) ? it.stage : vd?.critStage ?? 0;
+    }
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
@@ -2915,7 +2963,9 @@ export class Battle {
         case "volatile": {
           const foe = e.toFoe ? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted) : undefined;
           if (e.toFoe && !foe) { this.msg("But there was no target..."); break; }
-          for (const t of foe ? [foe] : targets) {
+          const allies = e.toAllies ? this.ownSide(user).active.filter((f): f is BattleCreature => !!f && !f.fainted && f !== user) : [];
+          if (e.toAllies && !allies.length) { this.msg("But it failed!"); break; }
+          for (const t of foe ? [foe] : e.toAllies ? allies : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
             const had = t.volatiles.has(e.volatile);
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
@@ -3090,6 +3140,30 @@ export class Battle {
           this.msg(`${p.name} was revived and is ready to fight again!`);
           break;
         }
+        case "eatBerries": {
+          if (once.has(key)) break; once.add(key);
+          const eaters = this.allActive().filter((c) => !c.fainted && !!c.item && !!this.heldOf(c)?.berry && this.canEatBerry(c));
+          if (!eaters.length) { this.msg("But it failed!"); break; }
+          if (e.message) this.msg(e.message);
+          for (const c of eaters) {
+            const id = c.item!;
+            this.msg(`${c.name} ate its ${this.data.getItem(id).name}!`);
+            this.consumeItem(c);
+            this.applyBerry(c, id);
+          }
+          break;
+        }
+        case "copyMove": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0], idx = user.ref.moves.findIndex((x) => x.id === move.id);
+          const id = t && !t.fainted ? t.lastMoveId : null;
+          const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
+          if (idx < 0 || !mv || mv.flags.includes(e.permanent ? "nosketch" : "failmimic") || user.ref.moves.some((x) => x.id === mv.id)) { this.msg("But it failed!"); break; }
+          if (!e.permanent) user.mimicked.push({ index: idx, slot: user.ref.moves[idx] });
+          user.ref.moves[idx] = { id: mv.id, pp: mv.pp, maxPp: mv.pp };
+          this.msg(e.permanent ? `${user.name} sketched ${mv.name}!` : `${user.name} learned ${mv.name}!`);
+          break;
+        }
         case "swapSides": {
           if (once.has(key)) break; once.add(key);
           const [a, b] = this.sides;
@@ -3192,7 +3266,7 @@ export class Battle {
           for (const t of targets) {
             if (t.fainted || t === user || this.ended) continue;
             if (t.boss || t.hooks.anchored || this.hasVolatileWith(t, (d) => !!d.anchored)) { this.msg("But it failed!"); continue; }
-            if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.ended = true; return; }
+            if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.finish(); return; }
             const side = this.sides[t.side];
             const bench = side.party.map((_, i) => i).filter((i) => !side.party[i].fainted && !side.party[i].isActive);
             if (!bench.length) { this.msg("But it failed!"); continue; }
@@ -3392,7 +3466,7 @@ export class Battle {
       target.resetOnSwitchOut();
       if (target.boss) this.releaseBoss(target);
       this.captured = target.ref;
-      this.ended = true; this.winner = 0;
+      this.finish(); this.winner = 0;
     } else this.msg("Oh no! It broke free!");
   }
   /** A caught boss keeps its level and nickname but loses battle-only boss changes. */
@@ -3414,7 +3488,7 @@ export class Battle {
     this.runAttempts++;
     const odds = foe ? Math.floor((this.speed(c) * 128) / Math.max(1, this.speed(foe))) + 30 * (this.runAttempts - 1) : 256;
     if (!foe || c.hooks.alwaysEscape || this.heldOf(c)?.alwaysEscape || this.speed(c) >= this.speed(foe) || odds > 255 || randInt(this.rng, 0, 255) < odds) {
-      this.msg("Got away safely!"); this.fled = true; this.ended = true;
+      this.msg("Got away safely!"); this.fled = true; this.finish();
     } else this.msg("Couldn't get away!");
   }
 
@@ -3574,12 +3648,17 @@ export class Battle {
   }
 
   // ------------------------------------------------------------------ fainting / end
+  /** Ends the battle and undoes battle-only changes to the creatures' lasting data (Mimic). */
+  finish() {
+    this.ended = true;
+    for (const side of this.sides) for (const c of side.party) c.restoreMimicked();
+  }
   checkEnd() {
     if (this.ended) return;
     const out0 = this.sides[0].party.every((c) => c.fainted);
     const out1 = this.sides[1].party.every((c) => c.fainted);
     if (out0 || out1) {
-      this.ended = true;
+      this.finish();
       this.winner = out1 && !out0 ? 0 : out0 && !out1 ? 1 : (this.sides[1].party.some((c) => c.fainted) ? 0 : 1);
       this.msg(this.winner === 0 ? "You won the battle!" : "You were defeated...");
     }
