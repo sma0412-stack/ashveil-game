@@ -346,7 +346,7 @@ export interface AbilityHooks {
   /** Multiplies the base power of the holder's moves that match (Technician, Iron Fist, Blaze...). */
   basePower?: (HookCondition & MoveFilter & { multiplier: number })[];
   /** Final multiplier on damage the holder deals (Tinted Lens, Sniper...). */
-  damageDealt?: (HookCondition & MoveFilter & { multiplier: number })[];
+  damageDealt?: (HookCondition & MoveFilter & { multiplier: number; /** Only against creatures with these field roles. */ targetRoles?: Id[] })[];
   /** Final multiplier on damage the holder takes (Multiscale, Filter, Thick Fat...). */
   damageTaken?: (HookCondition & MoveFilter & { multiplier: number })[];
   /** Replaces the 1.5x same-type bonus (Adaptability: 2). */
@@ -750,6 +750,8 @@ export interface FieldModifiers {
     rollUp?: { abilities: Id[]; below: number; low: number; high: number };
     tiers: { min?: number; multiplier: number; message?: string }[];
   })[];
+  /** Roles handed out to each team's creatures while this field is active (Chess Board's pieces); see FieldRole. */
+  roles?: FieldRole[];
   /** Knocking out a creature raises the attacker's stat that is the fallen one's highest raw stat by this many stages. */
   koBoost?: number;
   /** Field changes set off when a creature passing `creature` comes in ("Drought grew the garden"); `{ability}` in the message is its ability. */
@@ -861,6 +863,36 @@ export interface CreatureFilter {
   boosted?: BoostKey;
   /** Only while one of these weathers is active. */
   weather?: Id[];
+}
+/**
+ * A role a field gives some creatures of each team. Roles are handed out in list order, so an earlier role
+ * wins over a later one; each creature gets one at most. `match` lists alternatives: a creature passing any of
+ * them qualifies, and for a `single` role the first alternative that any team member passes picks the first
+ * such member. Roles are worked out once, when first needed after the battle starts.
+ */
+export interface FieldRole {
+  id: Id;
+  name: string;
+  match: RoleMatch[];
+  single?: boolean;
+  /** Said when the creature comes in; {name} is the creature. */
+  message?: string;
+  /** Stat stages it gets when it comes in. */
+  stats?: Partial<Record<BoostKey, number>>;
+  /** Added to its ability's hooks (lists join, other keys replace). */
+  hooks?: AbilityHooks;
+}
+export interface RoleMatch {
+  /** The last creature of the party. */
+  lastSlot?: boolean;
+  /** Sent out when the battle started. */
+  lead?: boolean;
+  abilities?: Id[];
+  items?: Id[];
+  /** The lowest max HP in the party (the first one on a tie). */
+  lowestMaxHp?: boolean;
+  /** Its highest raw stat is one of these. */
+  highestStat?: ("atk" | "def" | "spa" | "spd" | "spe")[];
 }
 /** A stage of a cycling field (e.g. High Tide). Phases run in order and loop. */
 export interface FieldPhase extends FieldModifiers {

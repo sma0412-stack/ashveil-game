@@ -611,6 +611,124 @@
           ]
         }
       ]
+    },
+    {
+      "id": "board-test",
+      "name": "Board Test",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Invented: every creature gets a role from its team slot, lead status, ability or stats.",
+      "roles": [
+        {
+          "id": "crown",
+          "name": "Crown",
+          "single": true,
+          "match": [
+            {
+              "lastSlot": true
+            }
+          ],
+          "message": "{name} took the crown!",
+          "stats": {
+            "def": 1,
+            "spd": 1
+          },
+          "hooks": {
+            "damageDealt": [
+              {
+                "multiplier": 1.5
+              }
+            ]
+          }
+        },
+        {
+          "id": "vanguard",
+          "name": "Vanguard",
+          "match": [
+            {
+              "lead": true
+            }
+          ],
+          "hooks": {
+            "sturdy": true
+          }
+        },
+        {
+          "id": "herald",
+          "name": "Herald",
+          "single": true,
+          "match": [
+            {
+              "abilities": [
+                "rain-call"
+              ]
+            },
+            {
+              "lowestMaxHp": true
+            }
+          ],
+          "hooks": {
+            "priority": [
+              {
+                "amount": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "tower",
+          "name": "Tower",
+          "match": [
+            {
+              "highestStat": [
+                "def",
+                "spd"
+              ]
+            }
+          ],
+          "stats": {
+            "def": 1,
+            "spd": 1
+          }
+        },
+        {
+          "id": "blade",
+          "name": "Blade",
+          "match": [
+            {
+              "highestStat": [
+                "atk",
+                "spa"
+              ]
+            }
+          ],
+          "stats": {
+            "atk": 1,
+            "spa": 1
+          }
+        },
+        {
+          "id": "rider",
+          "name": "Rider",
+          "match": [
+            {
+              "highestStat": [
+                "spe"
+              ]
+            }
+          ],
+          "hooks": {
+            "damageDealt": [
+              {
+                "multiplier": 3,
+                "targetRoles": [
+                  "crown"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "hazards": [

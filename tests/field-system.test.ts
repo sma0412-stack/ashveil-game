@@ -649,3 +649,61 @@ describe("field power rolls", () => {
     expect(b.powerRoll).toBeNull();
   });
 });
+
+describe("field roles", () => {
+  const team = async () => {
+    const data = await fixtureData();
+    const b = battle(data,
+      [mon(data, "1", 50, { ability: "thorn-counter" }), mon(data, "2", 50, { ability: "rain-call" }), mon(data, "3", 50, { ability: "thorn-counter" }), mon(data, "4", 50, { ability: "thorn-counter" })],
+      [mon(data, "5", 50, { ability: "thorn-counter" })], { startTerrain: "board-test" });
+    return { data, b };
+  };
+  it("are handed out in list order: slot, lead, ability, then highest stat", async () => {
+    const { b } = await team();
+    const [lead, second, third, last] = b.sides[0].party;
+    expect(b.roleOf(last)?.id).toBe("crown");
+    expect(b.roleOf(lead)?.id).toBe("vanguard");
+    expect(b.roleOf(second)?.id).toBe("herald");
+    const byStat: Record<string, string> = { def: "tower", spd: "tower", atk: "blade", spa: "blade", spe: "rider" };
+    expect(b.roleOf(third)?.id).toBe(byStat[b.highestStat(third)]);
+    // a lone creature is both last and lead: the earlier role wins
+    expect(b.roleOf(b.sides[1].party[0])?.id).toBe("crown");
+  });
+  it("say their message and give their stats on entry, and add hooks to the ability's", async () => {
+    const { b } = await team();
+    const foe = b.sides[1].party[0];
+    expect(b.log).toContain(`${foe.name} took the crown!`);
+    expect(foe.boosts.def).toBe(1);
+    const lead = b.sides[0].party[0];
+    expect(lead.hooks.sturdy).toBe(true);
+    const herald = b.sides[0].party[1];
+    expect(b.priorityBonus(herald, b.data.getMove("7"))).toBe(1);
+    // the ability's own hooks are still there
+    expect(herald.hooks.onSwitchIn).toEqual(b.data.abilities.get("rain-call")!.hooks.onSwitchIn);
+  });
+  it("can hit harder against a role, and are gone on another field", async () => {
+    const data = await fixtureData();
+    const def = data.terrains.get("board-test")!;
+    const saved = def.roles;
+    def.roles = [
+      { id: "crown", name: "Crown", single: true, match: [{ lastSlot: true }] },
+      { id: "rider", name: "Rider", match: [{ lead: true }], hooks: { damageDealt: [{ multiplier: 3, targetRoles: ["crown"] }] } },
+    ];
+    try {
+      const mk = () => battle(data, [mon(data, "1", 50, { ability: "thorn-counter" }), mon(data, "2", 50, { ability: "thorn-counter" })],
+        [mon(data, "3", 50, { ability: "thorn-counter" })], { startTerrain: "board-test" });
+      const b = mk();
+      const me = active(b, 0), foe = active(b, 1);
+      expect(b.roleOf(me)?.id).toBe("rider");
+      expect(b.roleOf(foe)?.id).toBe("crown");
+      const mv = data.getMove("1");
+      const boosted = b.computeDamage(me, foe, mv, ctx("Fire", 60)).damage;
+      b.setTerrain("mire-test", undefined, undefined, true);
+      expect(b.roleOf(me)).toBeNull();
+      b.setTerrain("board-test", undefined, undefined, true);
+      def.roles = [def.roles[0]]; // no rider any more
+      expect(b.roleOf(me)).toBeNull();
+      expect(boosted).toBeGreaterThan(b.computeDamage(me, foe, mv, ctx("Fire", 60)).damage * 2.5);
+    } finally { def.roles = saved; }
+  });
+});

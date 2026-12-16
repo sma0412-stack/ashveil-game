@@ -11958,6 +11958,345 @@
         "Spotlight, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed. Which message goes with which",
         "boosted move is partly a guess."
       ]
+    },
+    {
+      "id": "chess-board-field",
+      "name": "Chess Board",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "description": "Opening variation set.",
+      "naturalType": "Psychic",
+      "naturePower": "ancient-power",
+      "secretPower": {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 30
+      },
+      "roles": [
+        {
+          "id": "queen",
+          "name": "Queen",
+          "single": true,
+          "match": [
+            {
+              "lastSlot": true
+            }
+          ],
+          "message": "{name} became a Queen and was placed on the center of the board!",
+          "stats": {
+            "def": 1,
+            "spd": 1
+          },
+          "hooks": {
+            "damageDealt": [
+              {
+                "multiplier": 1.5
+              }
+            ]
+          }
+        },
+        {
+          "id": "pawn",
+          "name": "Pawn",
+          "match": [
+            {
+              "lead": true
+            }
+          ],
+          "message": "{name} became a Pawn and stormed up the board!",
+          "hooks": {
+            "sturdy": true
+          }
+        },
+        {
+          "id": "king",
+          "name": "King",
+          "single": true,
+          "match": [
+            {
+              "abilities": [
+                "supreme-overlord"
+              ]
+            },
+            {
+              "items": [
+                "kings-rock"
+              ]
+            },
+            {
+              "lowestMaxHp": true
+            }
+          ],
+          "message": "{name} became a King and exposed itself!",
+          "hooks": {
+            "priority": [
+              {
+                "amount": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "rook",
+          "name": "Rook",
+          "match": [
+            {
+              "highestStat": [
+                "def",
+                "spd"
+              ]
+            }
+          ],
+          "message": "{name} became a Rook and took the open file!",
+          "stats": {
+            "def": 1,
+            "spd": 1
+          }
+        },
+        {
+          "id": "bishop",
+          "name": "Bishop",
+          "match": [
+            {
+              "highestStat": [
+                "atk",
+                "spa"
+              ]
+            }
+          ],
+          "message": "{name} became a Bishop and took the diagonal!",
+          "stats": {
+            "atk": 1,
+            "spa": 1
+          }
+        },
+        {
+          "id": "knight",
+          "name": "Knight",
+          "match": [
+            {
+              "highestStat": [
+                "spe"
+              ]
+            }
+          ],
+          "message": "{name} became a Knight and readied its position!",
+          "hooks": {
+            "damageDealt": [
+              {
+                "multiplier": 3,
+                "targetRoles": [
+                  "queen"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "powerMods": [
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "multiplier": 1.5,
+          "message": "The chess piece slammed forward!"
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "target": {
+            "volatiles": [
+              "confusion"
+            ]
+          },
+          "multiplier": 2
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "target": {
+            "abilities": [
+              "defeatist",
+              "klutz",
+              "oblivious",
+              "simple",
+              "unaware"
+            ],
+            "exemptVolatiles": [
+              "confusion"
+            ]
+          },
+          "multiplier": 2
+        },
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "target": {
+            "abilities": [
+              "adaptability",
+              "anticipation",
+              "synchronize",
+              "telepathy"
+            ],
+            "exemptVolatiles": [
+              "confusion"
+            ]
+          },
+          "multiplier": 0.5
+        },
+        {
+          "moveIds": [
+            "fake-out",
+            "feint",
+            "feint-attack",
+            "first-impression",
+            "kowtow-cleave",
+            "shadow-sneak",
+            "smart-strike",
+            "sucker-punch",
+            "thunderclap"
+          ],
+          "multiplier": 1.5,
+          "message": "En passant!"
+        }
+      ],
+      "subTypes": [
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "type": "Rock"
+        }
+      ],
+      "failMoves": [
+        {
+          "moveIds": [
+            "ancient-power",
+            "psychic",
+            "strength"
+          ],
+          "user": {
+            "abilities": [
+              "klutz"
+            ]
+          },
+          "message": "It was too much of a klutz to move the chess piece."
+        }
+      ],
+      "pseudoTurns": {
+        "trick-room": 8
+      },
+      "abilityOverrides": {
+        "queenly-majesty": {
+          "blocksPriority": true,
+          "damageDealt": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "stall": {
+          "stall": true,
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
+        },
+        "gorilla-tactics": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "atk": 1.5
+              }
+            }
+          ],
+          "damageDealt": [
+            {
+              "multiplier": 1.2
+            }
+          ]
+        },
+        "reckless": {
+          "basePower": [
+            {
+              "recoil": true,
+              "multiplier": 1.2
+            }
+          ],
+          "damageDealt": [
+            {
+              "multiplier": 1.2
+            }
+          ]
+        }
+      },
+      "moveOverrides": {
+        "calm-mind": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "nasty-plot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 3
+              }
+            }
+          ]
+        },
+        "no-retreat": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "spa": 2,
+                "spe": 2,
+                "def": -1,
+                "spd": -1
+              },
+              "chance": 100
+            }
+          ]
+        }
+      },
+      "notes": [
+        "The pieces are field roles (roles), worked out once the battle starts; the message and stats come on every entry.",
+        "'Lowest max HP' is over the whole party. Not done: two teams on one side, King's priority moves working on",
+        "Psychic Terrain, Knight's spread bonus, Queenly Majesty not stacking with the Queen boost, Illusion, Merciless,",
+        "Stance Change, Competitive's HP scaling, Gorilla Tactics and Reckless raising crits against the user, Ally",
+        "Switch, False Surrender, King's Shield and Obstruct changes, Kowtow Cleave through protection, Poltergeist, the",
+        "rampage moves raising crits against the user, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed.",
+        "My reading of 'canceled out by confusion': a confused target takes the 2x whatever its ability."
+      ]
     }
   ],
   "hazards": [

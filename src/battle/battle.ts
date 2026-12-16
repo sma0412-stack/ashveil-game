@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
+import type { FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
@@ -129,9 +129,11 @@ export class BattleCreature {
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.baseTypes; }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
-  get hooks(): AbilityHooks { return this.hooksOverlay?.(this.ability) ?? this.data.abilities.get(this.ability)?.hooks ?? {}; }
-  /** Set by the battle: the ability's hooks as the active field changes them (undefined: unchanged). */
-  hooksOverlay: ((ability: Id) => AbilityHooks | undefined) | null = null;
+  get hooks(): AbilityHooks { return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {}; }
+  /** Set by the battle: the ability's hooks as the active field (and the creature's field role) changes them (undefined: unchanged). */
+  hooksOverlay: ((ability: Id, c: BattleCreature) => AbilityHooks | undefined) | null = null;
+  /** Sent out when the battle started (field roles). */
+  startedActive = false;
   get species() { return this.data.getSpecies(this.formId); }
   get baseExp() { return this.species.baseExp ?? 60; }
   /** Species that owns this creature's forms. */
@@ -289,7 +291,7 @@ export class Battle {
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
-    for (const sd of this.sides) for (const c of sd.party) c.hooksOverlay = (id) => this.fieldHooks(id);
+    for (const sd of this.sides) for (const c of sd.party) c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr));
     this.sides[1].party.forEach((c, i) => {
       const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
       if (!def) return;
@@ -318,7 +320,9 @@ export class Battle {
     for (const side of this.sides) {
       const healthy = side.party.filter((c) => !c.fainted);
       for (let s = 0; s < this.slotsPerSide; s++) side.active[s] = healthy[s] ?? null;
+      for (const c of side.active) if (c) c.startedActive = true;
     }
+    this.started = true;
     const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     for (const c of entrants) { c.isActive = true; this.msg(`${c.name} entered the battle.`); }
     for (const c of entrants) this.onEntry(c);
@@ -593,7 +597,9 @@ export class Battle {
     if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= this.berryMult(target) >= 2 ? 0.25 : 0.5;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     const hit = { eff, crit: ctx.crit };
-    for (const d of user.hooks.damageDealt ?? []) if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
+    for (const d of user.hooks.damageDealt ?? []) {
+      if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? ""))) final *= d.multiplier;
+    }
     for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
     const tAlly = this.allyOf(target);
     if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
@@ -789,10 +795,11 @@ export class Battle {
     return h;
   }
   /** An ability's hooks as the active field changes them (abilityOverrides; null turns it off), or undefined if unchanged. */
-  fieldHooks(id: Id): AbilityHooks | undefined {
+  fieldHooks(id: Id, role?: FieldRole | null): AbilityHooks | undefined {
     const parts = this.fieldParts();
-    if (!parts.some((p) => p.mods.abilityOverrides && id in p.mods.abilityOverrides)) return undefined;
-    const key = `${this.partsKey()}|${id}`;
+    const extra = role?.hooks;
+    if (!extra && !parts.some((p) => p.mods.abilityOverrides && id in p.mods.abilityOverrides)) return undefined;
+    const key = `${this.partsKey()}|${id}|${extra ? role!.id : ""}`;
     let h = this.fieldHooksCache.get(key);
     if (!h) {
       h = { ...(this.data.abilities.get(id)?.hooks ?? {}) };
@@ -800,6 +807,10 @@ export class Battle {
         const o = p.mods.abilityOverrides;
         if (!o || !(id in o)) continue;
         if (o[id] === null) h = {}; else Object.assign(h, o[id]);
+      }
+      if (extra) {
+        const r = h as Record<string, unknown>;
+        for (const [k, v] of Object.entries(extra)) r[k] = Array.isArray(v) && Array.isArray(r[k]) ? [...(r[k] as unknown[]), ...v] : v;
       }
       this.fieldHooksCache.set(key, h);
     }
@@ -994,6 +1005,45 @@ export class Battle {
   /** The move makes contact for this user (Long Reach turns contact off). */
   makesContact(user: BattleCreature, move: MoveDef) { return move.flags.includes("contact") && !user.hooks.noContact; }
 
+  /** Set once start() has sent the leads out (field roles wait for it). */
+  started = false;
+  private roleCache: { roles: FieldRole[]; bySide: Map<BattleCreature, FieldRole>[] } | null = null;
+  /** The active field's roles: the first field part that lists any. */
+  fieldRoles(): FieldRole[] | undefined {
+    for (const p of this.fieldParts()) if (p.mods.roles?.length) return p.mods.roles;
+    return undefined;
+  }
+  /** The creature's role under the active field, if it has one. */
+  roleOf(c: BattleCreature): FieldRole | null {
+    if (!this.started) return null;
+    const roles = this.fieldRoles();
+    if (!roles) return null;
+    if (this.roleCache?.roles !== roles) this.roleCache = { roles, bySide: this.sides.map((sd) => this.assignRoles(sd.party, roles)) };
+    return this.roleCache.bySide[c.side].get(c) ?? null;
+  }
+  private assignRoles(party: BattleCreature[], roles: FieldRole[]): Map<BattleCreature, FieldRole> {
+    const out = new Map<BattleCreature, FieldRole>();
+    for (const r of roles) for (const m of r.match) {
+      const hits = party.filter((c) => !out.has(c) && this.roleMatch(c, m, party));
+      for (const c of r.single ? hits.slice(0, 1) : hits) out.set(c, r);
+      if (r.single && hits.length) break;
+    }
+    return out;
+  }
+  private roleMatch(c: BattleCreature, m: RoleMatch, party: BattleCreature[]): boolean {
+    if (m.lastSlot && c.partyIndex !== party.length - 1) return false;
+    if (m.lead && !c.startedActive) return false;
+    if (m.abilities && !m.abilities.includes(c.ability)) return false;
+    if (m.items && !(c.item && m.items.includes(c.item))) return false;
+    if (m.lowestMaxHp) {
+      let low = party[0];
+      for (const o of party) if (o.maxHp < low.maxHp) low = o;
+      if (low !== c) return false;
+    }
+    if (m.highestStat && !m.highestStat.includes(this.highestStat(c))) return false;
+    return true;
+  }
+
   /** Raw stat (no stages or modifiers) that a highest-stat ability picks; ties go to the earlier stat. */
   highestStat(c: BattleCreature): "atk" | "def" | "spa" | "spd" | "spe" {
     let best: "atk" | "def" | "spa" | "spd" | "spe" = "atk";
@@ -1101,6 +1151,12 @@ export class Battle {
     }
     for (const p of this.fieldParts()) for (const rule of p.mods.onSwitchIn ?? []) {
       this.applyFieldRule(rule, p.field.name, [c]);
+      if (c.fainted) return;
+    }
+    const role = this.roleOf(c);
+    if (role) {
+      if (role.message) this.msg(role.message.replaceAll("{name}", c.name));
+      if (role.stats) this.boost(c, role.stats);
       if (c.fainted) return;
     }
     this.checkThreshold(c); // two-way HP forms settle on entry

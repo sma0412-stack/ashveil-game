@@ -124,6 +124,7 @@ and `clearHazards` (both sides; the whole rule is skipped when there are none). 
 | `pseudoTurns` | Battle-wide effects started here last this many turns, unless the move sets its own. |
 | `hazardMultipliers` | Entry hazard damage multipliers per hazard id. |
 | `randomPower` | A roll made once when a matching move is used: 1 to `sides` plus the user's `addBoost` stage, with `rollUp` abilities lifting the roll, picks a power tier (Big Top's High Striker). Never rolled for AI estimates. |
+| `roles` | Roles handed to each team's creatures (Chess Board's pieces): matched in list order by last party slot, lead, ability, item, lowest max HP or highest raw stat (`single` roles go to one creature). A role can say a message and give stats on entry and add hooks to the ability's; `damageDealt` hooks can name `targetRoles`. |
 | `koBoost` | Knocking out a creature raises the attacker's stat matching the fallen one's highest raw stat by this many stages (Colosseum). |
 
 ## Moves that read the field

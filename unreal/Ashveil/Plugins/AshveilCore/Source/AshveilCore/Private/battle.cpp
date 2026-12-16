@@ -67,7 +67,7 @@ void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, 
 const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
 const std::vector<std::string>& BattleCreature::types() const { return terastallized && *terastallized != "Stellar" ? teraTypes_ : baseTypes(); }
 const json& BattleCreature::hooks() const {
-  if (battle_) if (const json* h = battle_->fieldHooks(ability)) return *h;
+  if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this))) return *h;
   return data_->hooksOf(ability);
 }
 std::string BattleCreature::teraType() const { return ref->teraType ? *ref->teraType : data_->getSpecies(ref->speciesId).types[0]; }
@@ -164,7 +164,9 @@ void Battle::start() {
     for (auto& c : side.party) if (!c->fainted()) healthy.push_back(c.get());
     side.active.assign(slotsPerSide(), nullptr);
     for (int s = 0; s < slotsPerSide(); ++s) side.active[s] = s < static_cast<int>(healthy.size()) ? healthy[s] : nullptr;
+    for (auto* c : side.active) if (c) c->startedActive = true;
   }
+  started = true;
   auto entrants = allActive();
   std::stable_sort(entrants.begin(), entrants.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   for (auto* c : entrants) { c->isActive = true; msg(c->name() + " entered the battle."); }
@@ -354,7 +356,11 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (truthy(dm)) fin *= dm->get<double>();
   HitInfo hit{eff, ctx.crit};
   if (auto dd = get(user.hooks(), "damageDealt"))
-    for (auto& d : *dd) if (condOk(user, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
+    for (auto& d : *dd) {
+      if (!condOk(user, d) || !moveMatches(d, move, ctx.moveType, &hit)) continue;
+      if (const json* tr = get(d, "targetRoles")) { const json* role = roleOf(target); if (!jsonHas(tr, role ? str(get(role, "id")) : std::string())) continue; }
+      fin *= num(get(d, "multiplier"), 1);
+    }
   if (auto dt = get(tHooks, "damageTaken"))
     for (auto& d : *dt) if (condOk(target, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
   if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
@@ -889,6 +895,11 @@ void Battle::onEntry(BattleCreature& c) {
         applyFieldRule(rule, str(get(p.field, "name")), {&c});
         if (c.fainted()) return;
       }
+  if (const json* role = roleOf(c)) {
+    if (truthy(get(role, "message"))) msg(replaceAll(str(get(role, "message")), "{name}", c.name()));
+    if (const json* st = get(role, "stats")) boost(c, *st);
+    if (c.fainted()) return;
+  }
   checkThreshold(c);  // two-way HP forms settle on entry
   runSwitchInAbility(c);
   if (!c.fainted()) fieldSwitchIn(c);
@@ -1256,13 +1267,14 @@ void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature
         }
 }
 
-const json* Battle::fieldHooks(const Id& id) const {
+const json* Battle::fieldHooks(const Id& id, const json* role) const {
   const auto& parts = fieldParts();
-  if (!partsCache_.anyAbility) return nullptr;
-  bool any = false;
-  for (const auto& p : parts) if (const json* o = get(p.mods, "abilityOverrides")) if (o->is_object() && o->contains(id)) any = true;
+  const json* extra = get(role, "hooks");
+  bool any = extra != nullptr;
+  if (partsCache_.anyAbility)
+    for (const auto& p : parts) if (const json* o = get(p.mods, "abilityOverrides")) if (o->is_object() && o->contains(id)) any = true;
   if (!any) return nullptr;
-  std::string key = partsKey() + "|" + id;
+  std::string key = partsKey() + "|" + id + "|" + (extra ? str(get(role, "id")) : std::string());
   auto it = fieldHooksCache_.find(key);
   if (it != fieldHooksCache_.end()) return &it->second;
   json h = data.hooksOf(id);
@@ -1273,7 +1285,59 @@ const json* Battle::fieldHooks(const Id& id) const {
     if (v.is_null()) h = json::object();
     else for (auto& [k, x] : v.items()) h[k] = x;
   }
+  if (extra && extra->is_object())
+    for (auto& [k, x] : extra->items()) {
+      if (x.is_array() && h.contains(k) && h[k].is_array()) for (auto& e : x) h[k].push_back(e);
+      else h[k] = x;
+    }
   return &fieldHooksCache_.emplace(key, std::move(h)).first->second;
+}
+
+const json* Battle::fieldRoles() const {
+  for (const auto& p : fieldParts())
+    if (const json* r = get(p.mods, "roles")) if (r->is_array() && !r->empty()) return r;
+  return nullptr;
+}
+
+bool Battle::roleMatch(const BattleCreature& c, const json& m, const std::vector<std::unique_ptr<BattleCreature>>& party) const {
+  if (truthy(get(m, "lastSlot")) && c.partyIndex != static_cast<int>(party.size()) - 1) return false;
+  if (truthy(get(m, "lead")) && !c.startedActive) return false;
+  if (const json* a = get(m, "abilities")) if (!jsonHas(a, c.ability)) return false;
+  if (const json* it = get(m, "items")) if (!c.item || !jsonHas(it, *c.item)) return false;
+  if (truthy(get(m, "lowestMaxHp"))) {
+    const BattleCreature* low = party[0].get();
+    for (const auto& o : party) if (o->maxHp() < low->maxHp()) low = o.get();
+    if (low != &c) return false;
+  }
+  if (const json* hs = get(m, "highestStat")) if (!jsonHas(hs, STAT_NAMES[highestStat(c)])) return false;
+  return true;
+}
+
+const json* Battle::roleOf(const BattleCreature& c) const {
+  if (!started) return nullptr;
+  const json* roles = fieldRoles();
+  if (!roles) return nullptr;
+  if (roleCacheRoles_ != roles) {
+    roleCacheRoles_ = roles;
+    roleCacheBySide_.assign(2, {});
+    for (size_t si = 0; si < 2; ++si) {
+      auto& out = roleCacheBySide_[si];
+      const auto& party = sides[si].party;
+      for (const auto& r : *roles) {
+        const json* match = get(r, "match");
+        if (!match) continue;
+        const bool single = truthy(get(r, "single"));
+        for (const auto& m : *match) {
+          std::vector<const BattleCreature*> hits;
+          for (const auto& pc : party) if (!out.count(pc.get()) && roleMatch(*pc, m, party)) hits.push_back(pc.get());
+          for (size_t i = 0; i < hits.size() && (!single || i < 1); ++i) out[hits[i]] = &r;
+          if (single && !hits.empty()) break;
+        }
+      }
+    }
+  }
+  auto it = roleCacheBySide_[c.side].find(&c);
+  return it == roleCacheBySide_[c.side].end() ? nullptr : it->second;
 }
 
 const json* Battle::fieldHeld(const Id& id) const {

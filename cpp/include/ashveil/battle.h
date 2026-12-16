@@ -74,6 +74,8 @@ class BattleCreature {
   std::optional<Id> lockedMove;
   int toxicCounter = 0;
   bool isActive = false;
+  /** Sent out when the battle started (field roles). */
+  bool startedActive = false;
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   std::set<int> facedBy;
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
@@ -327,7 +329,12 @@ class Battle {
   bool fieldFilterOk(const json& f, const BattleCreature* user, const BattleCreature* target, const MoveDef& move, const std::string& type) const;
   double typeCell(const std::string& atk, const std::string& def) const;
   const MoveDef& fieldMove(const MoveDef& move) const;
-  const json* fieldHooks(const Id& ability) const;
+  const json* fieldHooks(const Id& ability, const json* role = nullptr) const;
+  /** The active field's roles (the first field part that lists any), or nullptr. */
+  const json* fieldRoles() const;
+  /** The creature's FieldRole under the active field, or nullptr. */
+  const json* roleOf(const BattleCreature& c) const;
+  bool started = false;
   const json* fieldHeld(const Id& item) const;
   /** The first field transition a move use triggers (rule and the part it came from), or nulls. */
   struct Transition { const json* rule = nullptr; const FieldPart* from = nullptr; };
@@ -498,6 +505,9 @@ class Battle {
   mutable PartsCache partsCache_;
   mutable std::map<std::string, MoveDef> fieldMoveCache_;
   mutable std::map<std::string, json> fieldHooksCache_;
+  mutable const json* roleCacheRoles_ = nullptr;
+  mutable std::vector<std::map<const BattleCreature*, const json*>> roleCacheBySide_;
+  bool roleMatch(const BattleCreature& c, const json& m, const std::vector<std::unique_ptr<BattleCreature>>& party) const;
   mutable std::map<std::string, json> fieldHeldCache_;
   void bossSideChange(Side& side, const json& ch);
   MoveDef fallback_;
