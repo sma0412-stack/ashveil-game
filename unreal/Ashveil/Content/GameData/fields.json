@@ -13345,6 +13345,13 @@
       "startMessage": "{name} boosted the accuracy of its next move!",
       "endMessage": "",
       "nextAccuracyMultiplier": 1.2
+    },
+    {
+      "id": "heavier",
+      "name": "Heavier",
+      "startMessage": "{name} became heavier!",
+      "endMessage": "",
+      "weightMultiplier": 2
     }
   ],
   "fieldCombos": [

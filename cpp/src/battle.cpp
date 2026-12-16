@@ -171,7 +171,10 @@ void Battle::start() {
   auto entrants = allActive();
   std::stable_sort(entrants.begin(), entrants.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   for (auto* c : entrants) { c->isActive = true; msg(c->name() + " entered the battle."); }
-  for (auto* c : entrants) onEntry(*c);
+  // creatures already out at the start did not switch in, so hazards laid now (a field seed) wait for later switch-ins
+  openingEntries = true;
+  try { for (auto* c : entrants) onEntry(*c); } catch (...) { openingEntries = false; throw; }
+  openingEntries = false;
   runEjects();
 }
 
@@ -934,7 +937,7 @@ void Battle::onEntry(BattleCreature& c) {
   if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.typeOverride = std::vector<std::string>{it->get<std::string>()};
   noteMatchups();
   Side& side = ownSide(c);
-  if (!truthy(get(heldOf(c), "hazardImmune"))) {
+  if (!truthy(get(heldOf(c), "hazardImmune")) && !openingEntries) {
     for (const auto& [hz, layers] : side.hazards.snapshot()) {
       const json* def = data.hazards.find(hz);
       if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c))) continue;
@@ -1694,7 +1697,7 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
   }
 }
 
-void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool allowRefresh) {
+void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool allowRefresh, const BattleCreature* source) {
   const json* def = data.pseudo.find(id);
   if (!def) return;
   std::string name = str(get(def, "name"));
@@ -1702,7 +1705,9 @@ void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool
   if (!allowRefresh && pseudo.has(id)) { msg(name + " is already in effect."); return; }
   std::optional<int> fieldTurns;
   for (const auto& p : fieldParts()) if (const json* pt = get(get(p.mods, "pseudoTurns"), id)) fieldTurns = static_cast<int>(pt->get<double>());
-  pseudo.set(id, turns ? *turns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
+  std::optional<int> itemTurns;
+  if (source) if (const json* et = get(get(heldOf(*source), "extendsTurns"), id)) itemTurns = static_cast<int>(et->get<double>());
+  pseudo.set(id, turns ? *turns : itemTurns ? *itemTurns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
   msg(name + " took effect.");
 }
 
@@ -2486,6 +2491,40 @@ bool Battle::makesContact(const BattleCreature& user, const MoveDef& move) const
   return !truthy(get(h, "noContact")) && !(fp && truthy(get(fp, "noContact")) && move.hasFlag(str(get(fp, "flag"))));
 }
 
+void Battle::useFieldSeed(BattleCreature& c, const json& s) {
+  const std::string name = itemName(c.item);
+  msg(c.name() + "'s " + name + " activated!");
+  consumeItem(c);
+  if (const json* r = get(&s, "rule")) applyFieldRule(*r, name, {&c});
+  if (const json* ts = get(&s, "types"); ts && !c.fainted()) {
+    std::vector<std::string> t;
+    std::string joined;
+    for (const auto& x : *ts) { t.push_back(x.get<std::string>()); joined += (joined.empty() ? "" : "/") + x.get<std::string>(); }
+    c.typeOverride = t;
+    msg(c.name() + " became " + joined + " type!");
+  }
+  if (const json* ab = get(&s, "ability"); ab && !c.fainted()) { c.ability = ab->get<std::string>(); msg(c.name() + "'s ability became " + abilityName(c) + "!"); }
+  if (const json* ms = get(&s, "moves"))
+    for (const auto& id : *ms) if (!c.fainted() && data.moves.has(id.get<std::string>())) { std::vector<int> once; applyEffects(c, data.getMove(id.get<std::string>()), {&c}, once, 0); }
+  if (const json* ef = get(&s, "effects"); ef && !ef->empty() && !c.fainted()) {
+    MoveDef m = fallbackMove();
+    m.id = "field-seed";
+    m.category = "status";
+    m.onHitEffects = *ef;
+    std::vector<int> once;
+    applyEffects(c, m, {&c}, once, 0);
+  }
+  if (const json* hz = get(&s, "hazardsBothSides"))
+    for (const auto& h : *hz) {
+      const std::string hid = h.get<std::string>();
+      const json* def = data.hazards.find(hid);
+      if (!def) continue;
+      for (auto& side : sides) if (!side.hazards.has(hid)) side.hazards.set(hid, 1);
+      msg(str(get(def, "name")) + " was laid on both sides!");
+    }
+  if (truthy(get(&s, "recharge")) && !c.fainted()) c.volatiles.set("recharge", -1);
+}
+
 void Battle::queueEject(const PendingEject& e) {
   for (const auto& p : pendingEjects) if (p.holder == e.holder) return;
   pendingEjects.push_back(e);
@@ -2537,6 +2576,12 @@ void Battle::activationItems() {
       msg(c->name() + " used its " + itemName(c->item) + " to activate its " + abilityName(*c) + "!");
       consumeItem(*c);
       c->boosterActive = true;
+    }
+    if (const json* fs = get(heldOf(*c), "fieldSeeds")) {
+      const json* seed = nullptr;
+      if (terrain) seed = get(fs, terrain->id);
+      if (!seed && overlay) seed = get(fs, overlay->id);
+      if (seed) { json copy = *seed; useFieldSeed(*c, copy); continue; }
     }
     const json* w = get(heldOf(*c), "whenActive");
     if (!w) continue;
@@ -2700,7 +2745,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       Id tid = idOf(e.at("terrain"));
       if (fieldIs(tid)) msg("But it failed!"); else setTerrain(tid, optInt(get(e, "turns")), &user);
     } else if (type == "setPseudo") {
-      if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns"))); }
+      if (!done()) { mark(); setPseudo(idOf(e.at("pseudo")), optInt(get(e, "turns")), true, true, &user); }
     } else if (type == "setSideCondition") {
       if (done()) continue;
       mark();
@@ -3392,6 +3437,7 @@ void Battle::switchOutAbility(BattleCreature& c) {
 double Battle::weightOf(const BattleCreature& c) const {
   const SpeciesDef& sp = c.species();
   double m = num(get(c.hooks(), "weightMultiplier"), 1) * num(get(heldOf(c), "weightMultiplier"), 1);
+  for (const auto& [v, n] : c.volatiles.snapshot()) m *= num(get(data.volatiles.find(v), "weightMultiplier"), 1);
   if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg * m;
   if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg * m;
   return 1 * m;

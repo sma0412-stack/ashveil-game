@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule,
+import type { FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
@@ -328,9 +328,12 @@ export class Battle {
     this.started = true;
     const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     for (const c of entrants) { c.isActive = true; this.msg(`${c.name} entered the battle.`); }
-    for (const c of entrants) this.onEntry(c);
+    // creatures already out when the battle begins did not switch in, so hazards laid now (a field seed) wait for later switch-ins
+    this.openingEntries = true;
+    try { for (const c of entrants) this.onEntry(c); } finally { this.openingEntries = false; }
     this.runEjects();
   }
+  openingEntries = false;
 
   allActive(): BattleCreature[] {
     return this.sides.flatMap((s) => s.active.filter((c): c is BattleCreature => !!c && !c.fainted));
@@ -1071,12 +1074,33 @@ export class Battle {
         this.consumeItem(c);
         c.boosterActive = true;
       }
+      const fs = this.heldOf(c)?.fieldSeeds;
+      const seedField = fs && [this.terrain?.id, this.overlay?.id].find((f) => f && fs[f]);
+      if (seedField) { this.useFieldSeed(c, fs[seedField]); continue; }
       const w = this.heldOf(c)?.whenActive;
       if (!w || !(w.fields?.some((f) => fields.includes(f)) || w.pseudo?.some((p) => this.pseudo.has(p)))) continue;
       this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} activated!`);
       this.consumeItem(c);
       this.boost(c, w.stats);
     }
+  }
+  /** A field seed (Rejuvenation) goes off: it is used up and its effect for this field is applied to the holder. */
+  useFieldSeed(c: BattleCreature, s: FieldSeedEffect) {
+    const name = this.data.getItem(c.item!).name;
+    this.msg(`${c.name}'s ${name} activated!`);
+    this.consumeItem(c);
+    if (s.rule) this.applyFieldRule(s.rule, name, [c]);
+    if (s.types && !c.fainted) { c.typeOverride = [...s.types]; this.msg(`${c.name} became ${s.types.join("/")} type!`); }
+    if (s.ability && !c.fainted) { c.ability = s.ability; this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
+    for (const id of s.moves ?? []) if (!c.fainted && this.data.moves.has(id)) this.applyEffects(c, this.data.getMove(id), [c], new Set(), 0);
+    if (s.effects?.length && !c.fainted) this.applyEffects(c, { ...this.fallbackMove, id: "field-seed", category: "status", onHitEffects: s.effects }, [c], new Set(), 0);
+    for (const h of s.hazardsBothSides ?? []) {
+      const def = this.data.hazards.get(h);
+      if (!def) continue;
+      for (const side of this.sides) if (!side.hazards.has(h)) side.hazards.set(h, 1);
+      this.msg(`${def.name} was laid on both sides!`);
+    }
+    if (s.recharge && !c.fainted) c.volatiles.set("recharge", -1);
   }
   /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
   pendingEjects: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature }[] = [];
@@ -1272,7 +1296,7 @@ export class Battle {
     if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.typeOverride = [it]; }
     this.noteMatchups();
     const side = this.ownSide(c);
-    for (const [hz, layers] of this.heldOf(c)?.hazardImmune ? [] : side.hazards) {
+    for (const [hz, layers] of this.heldOf(c)?.hazardImmune || this.openingEntries ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
       if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
       if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
@@ -1831,14 +1855,14 @@ export class Battle {
     }
   }
   /** Pseudo-weathers toggle: using one while active ends it (room-style). */
-  setPseudo(id: Id, turns: number | undefined, toggle = true, allowRefresh = true) {
+  setPseudo(id: Id, turns: number | undefined, toggle = true, allowRefresh = true, source?: BattleCreature) {
     const def = this.data.pseudo.get(id);
     if (!def) return;
     if (toggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
     if (!allowRefresh && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
-    this.pseudo.set(id, turns ?? fieldTurns ?? def.defaultTurns);
+    this.pseudo.set(id, turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);
     this.msg(`${def.name} took effect.`);
   }
 
@@ -2553,7 +2577,8 @@ export class Battle {
   /** Weight in kg; a custom form without one uses its base dex species. */
   weightOf(c: BattleCreature): number {
     const sp = c.species;
-    const m = (c.hooks.weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
+    let m = (c.hooks.weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
+    for (const [v] of c.volatiles) m *= this.data.volatiles.get(v)?.weightMultiplier ?? 1;
     if (sp.weightKg) return sp.weightKg * m;
     const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
     return (base?.weightKg ?? 1) * m;
@@ -2805,7 +2830,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           if (this.fieldIs([e.terrain])) this.msg("But it failed!"); else this.setTerrain(e.terrain, e.turns, user);
           break;
-        case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns); } break;
+        case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns, true, true, user); } break;
         case "setSideCondition": {
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;

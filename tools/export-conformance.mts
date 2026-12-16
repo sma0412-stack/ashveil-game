@@ -123,7 +123,7 @@ const RARE_HOOKS = ["reflectsStatusMoves", "drainHurts", "onFainted", "moody", "
 let featureAbilities: string[] = [];
 let berryPool: string[] = [];
 // held items whose effects rarely come up by chance, so the C++ port is exercised on them
-const RARE_ITEM_KEYS = ["copiesFoeBoosts", "sharesVolatiles", "whenActive", "afterMoveStats", "onMissStats", "volatileTurns", "volatileDamage", "abilityShield", "ignoresTrapping", "species", "retaliate", "superEffectiveHeal", "ppRestore", "pinchVolatile", "typeGem"];
+const RARE_ITEM_KEYS = ["copiesFoeBoosts", "sharesVolatiles", "whenActive", "afterMoveStats", "onMissStats", "volatileTurns", "volatileDamage", "abilityShield", "ignoresTrapping", "species", "retaliate", "superEffectiveHeal", "ppRestore", "pinchVolatile", "typeGem", "fieldSeeds", "extendsTurns"];
 let rareItemPool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));

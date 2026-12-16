@@ -717,10 +717,30 @@ export interface ItemDef {
     boostsHighestStat?: boolean;
     /** The type that typeFromItem moves and abilities take from this item (Plates, Memories, Drives). */
     itemType?: string;
+    /** Consumed: what the item does when the holder is out on one of these fields (Rejuvenation's seeds), by field id. */
+    fieldSeeds?: Record<Id, FieldSeedEffect>;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };
   stub?: boolean;
+}
+
+/** One field's effect of a field seed on its holder. */
+export interface FieldSeedEffect {
+  /** Stats, status, damage and so on, applied to the holder alone (a field rule; `message` is shown first). */
+  rule?: FieldRule;
+  /** These moves' effects are applied to the holder, as if it used them on itself (Ingrain, King's Shield, Trick Room). */
+  moves?: Id[];
+  /** Further move effects applied to the holder. */
+  effects?: MoveEffect[];
+  /** The holder's type becomes these. */
+  types?: string[];
+  /** The holder's ability becomes this. */
+  ability?: Id;
+  /** The holder must recharge on its next turn. */
+  recharge?: boolean;
+  /** These hazards are laid on both sides. */
+  hazardsBothSides?: Id[];
 }
 
 // ---------- fields.json ----------
@@ -1096,6 +1116,8 @@ export interface VolatileDef {
   name: string;
   /** Multiplies the holder's next accuracy check, then ends (Micle Berry). */
   nextAccuracyMultiplier?: number;
+  /** Multiplies the holder's weight while it lasts. */
+  weightMultiplier?: number;
   startMessage?: string;
   /** Said when it ends; "" says nothing. Default "{name}'s {volatile} wore off." */
   endMessage?: string;

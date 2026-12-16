@@ -67,6 +67,7 @@
     {"id": "encore", "name": "Encore", "startMessage": "{name} received an encore!", "endMessage": "{name}'s encore ended!", "duration": 3, "locksLastMove": true},
     {"id": "perish-song", "name": "Perish Song", "startMessage": "", "endMessage": "", "duration": 4, "faintOnEnd": true, "countdownMessage": "{name}'s perish count fell to {n}.", "passable": true},
     {"id": "taunt", "name": "Taunt", "startMessage": "{name} fell for the taunt!", "endMessage": "{name} shook off the taunt!"},
-    {"id": "micle-aim", "name": "Micle Berry", "startMessage": "{name} boosted the accuracy of its next move!", "endMessage": "", "nextAccuracyMultiplier": 1.2}
+    {"id": "micle-aim", "name": "Micle Berry", "startMessage": "{name} boosted the accuracy of its next move!", "endMessage": "", "nextAccuracyMultiplier": 1.2},
+    {"id": "heavier", "name": "Heavier", "startMessage": "{name} became heavier!", "endMessage": "", "weightMultiplier": 2}
   ]
 }

@@ -3364,5 +3364,543 @@
         "amount": 20
       }
     }
+  },
+  {
+    "id": "elemental-seed",
+    "name": "Elemental Seed",
+    "category": "held",
+    "description": "Held: Used up when the holder is on certain fields, giving an effect that depends on the field.",
+    "held": {
+      "fieldSeeds": {
+        "electric-terrain": {
+          "rule": {
+            "boosts": {
+              "spe": 1
+            }
+          }
+        },
+        "grassy-terrain": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "moves": [
+            "ingrain"
+          ]
+        },
+        "misty-terrain": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "wish"
+          ]
+        },
+        "volcanic-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "spa": 1,
+              "spe": 1
+            }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "bound",
+              "turns": 4
+            }
+          ]
+        },
+        "corrosive-mist-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "spa": 1
+            },
+            "status": "tox"
+          }
+        },
+        "icy-field": {
+          "rule": {
+            "boosts": {
+              "spe": 2
+            },
+            "damagePercent": 0.125
+          }
+        },
+        "water-surface-field": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "aqua-ring"
+          ]
+        },
+        "underwater-field": {
+          "rule": {
+            "boosts": {
+              "spe": 1
+            }
+          },
+          "types": [
+            "Water"
+          ]
+        },
+        "murkwater-surface-field": {
+          "rule": {
+            "boosts": {
+              "spe": 1
+            },
+            "status": "psn"
+          },
+          "moves": [
+            "aqua-ring"
+          ]
+        },
+        "dragons-den-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          }
+        },
+        "frozen-dimensional-field": {
+          "rule": {
+            "boosts": {
+              "spe": 2
+            }
+          },
+          "moves": [
+            "torment"
+          ]
+        },
+        "sky-field": {
+          "rule": {
+            "boosts": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "infernal-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "spa": 1
+            }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "trapped"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "magical-seed",
+    "name": "Magical Seed",
+    "category": "held",
+    "description": "Held: Used up when the holder is on certain fields, giving an effect that depends on the field.",
+    "held": {
+      "fieldSeeds": {
+        "dark-crystal-cavern-field": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "magic-coat"
+          ]
+        },
+        "rainbow-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "wish"
+          ]
+        },
+        "crystal-cavern-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "magic-coat"
+          ]
+        },
+        "blessed-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "magic-coat"
+          ]
+        },
+        "fairy-tale-field": {
+          "moves": [
+            "kings-shield"
+          ]
+        },
+        "starlight-arena-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "wish"
+          ]
+        },
+        "new-world-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "def": 1,
+              "spa": 1,
+              "spd": 1,
+              "spe": 1
+            }
+          },
+          "recharge": true
+        },
+        "inverse-field": {
+          "types": [
+            "Normal"
+          ],
+          "ability": "normalize"
+        },
+        "dimensional-field": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "moves": [
+            "trick-room"
+          ]
+        },
+        "haunted-field": {
+          "rule": {
+            "boosts": {
+              "def": 1,
+              "spd": 1
+            },
+            "status": "brn"
+          }
+        },
+        "bewitched-woods-field": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "ingrain"
+          ]
+        },
+        "deux-finalis-field": {
+          "rule": {
+            "boosts": {
+              "def": 1,
+              "spd": 1,
+              "spe": 1
+            }
+          },
+          "moves": [
+            "perish-song"
+          ]
+        },
+        "psychic-terrain": {
+          "rule": {
+            "boosts": {
+              "spa": 2
+            }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "synthetic-seed",
+    "name": "Synthetic Seed",
+    "category": "held",
+    "description": "Held: Used up when the holder is on certain fields, giving an effect that depends on the field.",
+    "held": {
+      "fieldSeeds": {
+        "chess-board-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "magic-coat"
+          ]
+        },
+        "big-top-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1
+            }
+          },
+          "moves": [
+            "helping-hand"
+          ]
+        },
+        "factory-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "laser-focus"
+          ]
+        },
+        "short-circuit-field": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "magnet-rise"
+          ]
+        },
+        "glitch-field": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "types": [
+            "???"
+          ]
+        },
+        "flower-garden-field": {
+          "rule": {
+            "boosts": {
+              "spd": 1
+            }
+          },
+          "moves": [
+            "ingrain"
+          ]
+        },
+        "corrupted-cave": {
+          "rule": {
+            "boosts": {
+              "def": 2
+            },
+            "status": "tox"
+          }
+        },
+        "colosseum-field": {
+          "rule": {
+            "boosts": {
+              "atk": 2
+            }
+          },
+          "moves": [
+            "taunt"
+          ]
+        },
+        "concert-venue-field": {
+          "rule": {
+            "boosts": {
+              "spa": 1
+            }
+          },
+          "moves": [
+            "helping-hand"
+          ]
+        },
+        "back-alley-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "acc": 1
+            }
+          }
+        },
+        "city-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "acc": 1
+            }
+          }
+        },
+        "mirror-arena-field": {
+          "rule": {
+            "boosts": {
+              "eva": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "telluric-seed",
+    "name": "Telluric Seed",
+    "category": "held",
+    "description": "Held: Used up when the holder is on certain fields, giving an effect that depends on the field.",
+    "held": {
+      "fieldSeeds": {
+        "swamp-field": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "ability": "clear-body"
+        },
+        "corrosive-field": {
+          "moves": [
+            "baneful-bunker"
+          ]
+        },
+        "desert-field": {
+          "rule": {
+            "boosts": {
+              "def": 1,
+              "spd": 1,
+              "spe": 1
+            }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "bound",
+              "turns": 4
+            }
+          ]
+        },
+        "rocky-field": {
+          "rule": {
+            "boosts": {
+              "def": 1,
+              "spd": 1
+            },
+            "damagePercent": 0.125,
+            "typeScaled": "Rock"
+          }
+        },
+        "forest-field": {
+          "moves": [
+            "spiky-shield"
+          ]
+        },
+        "volcanic-top-field": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "moves": [
+            "shell-trap"
+          ]
+        },
+        "wasteland-field": {
+          "rule": {
+            "boosts": {
+              "atk": 1,
+              "spa": 1
+            }
+          },
+          "hazardsBothSides": [
+            "stealth-rock"
+          ]
+        },
+        "beach-field": {
+          "moves": [
+            "focus-energy"
+          ]
+        },
+        "cave-field": {
+          "rule": {
+            "boosts": {
+              "def": 2
+            },
+            "damagePercent": 0.125,
+            "typeScaled": "Rock"
+          }
+        },
+        "mountain-field": {
+          "rule": {
+            "boosts": {
+              "atk": 2,
+              "acc": -1
+            }
+          }
+        },
+        "snowy-mountain-field": {
+          "rule": {
+            "boosts": {
+              "spa": 2,
+              "acc": -1
+            }
+          }
+        },
+        "deep-earth-field": {
+          "rule": {
+            "boosts": {
+              "def": 1
+            }
+          },
+          "effects": [
+            {
+              "type": "volatile",
+              "volatile": "heavier"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "amplifield-rock",
+    "name": "Amplifield Rock",
+    "category": "held",
+    "description": "Held: Terrains, some fields and rooms the holder creates last 8 turns (7 for fields made by Pledge combinations).",
+    "held": {
+      "extendsTurns": {
+        "electric-terrain": 8,
+        "grassy-terrain": 8,
+        "misty-terrain": 8,
+        "psychic-terrain": 8,
+        "glitch-field": 8,
+        "swamp-field": 7,
+        "volcanic-field": 7,
+        "rainbow-field": 7,
+        "trick-room": 8,
+        "gravity": 8,
+        "magic-room": 8,
+        "wonder-room": 8
+      }
+    }
   }
 ]

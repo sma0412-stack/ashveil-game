@@ -123,6 +123,11 @@ const TEST_ITEMS = [
   { id: "t-booster", name: "Booster", category: "held", held: { boostsHighestStat: true } },
   { id: "t-micle", name: "Micle", category: "held", held: { berry: true, pinchVolatile: { belowPercent: 0.25, volatile: "t-aim" } } },
   { id: "t-tablet", name: "Tablet", category: "held", held: { itemType: "Water" } },
+  { id: "t-fseed", name: "FSeed", category: "held", held: { fieldSeeds: {
+    "t-field": { rule: { boosts: { def: 1 }, status: "psn" }, moves: ["15"], types: ["Earth"], effects: [{ type: "volatile", volatile: "t-heavy" }], recharge: true, hazardsBothSides: ["shards"] },
+  } } },
+  { id: "t-fseed2", name: "FSeed2", category: "held", held: { fieldSeeds: { "still-test": { hazardsBothSides: ["shards"] } } } },
+  { id: "t-amp", name: "Amp", category: "held", held: { extendsTurns: { "trick-warp": 8 } } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
 const base = fsReader(FIXTURE_DIR);
@@ -144,6 +149,7 @@ testMove({ id: "t-wild", accuracy: 1 });
 testMove({ id: "t-shock", onHitEffects: [{ type: "status", status: "par", chance: 100 }] });
 data.volatiles.set("t-bind", { id: "t-bind", name: "Bind", duration: [4, 5], trapsHolder: true, residual: { damagePercent: 0.125 } } as never);
 data.volatiles.set("t-aim", { id: "t-aim", name: "Aim", nextAccuracyMultiplier: 1.2 } as never);
+data.volatiles.set("t-heavy", { id: "t-heavy", name: "Heavy", startMessage: "", weightMultiplier: 2 } as never);
 data.volatiles.set("t-focus", { id: "t-focus", name: "Focus", critStage: 2 } as never);
 
 describe("held items", () => {
@@ -548,5 +554,36 @@ describe("held items", () => {
     expect(me.types).toEqual(["Water"]);
     me.item = null;
     expect(b.resolveMoveType(me, data.getMove("t-judge")).type).toBe("Normal");
+  });
+
+  it("field seed: only on its field, applies every part of its effect to the holder", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-fseed" })], [mon(data, "3", 50)]);
+    const me = active(b, 0), w = b.weightOf(me);
+    b.activationItems();
+    expect(me.item).toBe("t-fseed");
+    b.terrain = { id: "t-field", turns: 5 };
+    b.activationItems();
+    expect(me.item).toBeNull();
+    expect(me.boosts.def).toBe(3); // 1 from the rule, 2 from the move
+    expect(me.status).toBe("psn");
+    expect(me.types).toEqual(["Earth"]);
+    expect(b.weightOf(me)).toBe(w * 2);
+    expect(me.volatiles.has("recharge")).toBe(true);
+    expect(b.sides[0].hazards.has("shards") && b.sides[1].hazards.has("shards")).toBe(true);
+  });
+
+  it("hazards a field seed lays at the start of a battle wait for later switch-ins", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-fseed2" })], [mon(data, "3", 50), mon(data, "4", 50)], { startTerrain: "still-test" });
+    const foe = active(b, 1);
+    expect(b.sides[1].hazards.has("shards")).toBe(true);
+    expect(foe.hp).toBe(foe.maxHp);
+    b.doSwitch(b.sides[1], 0, 1);
+    expect(active(b, 1).hp).toBeLessThan(active(b, 1).maxHp);
+  });
+
+  it("an item can extend the pseudo-weather its holder starts", () => {
+    const b = battle(data, [mon(data, "1", 50, { moves: ["8"], item: "t-amp" })], [mon(data, "3", 50)]);
+    b.useMove(active(b, 0), { kind: "move", slot: 0, moveIndex: 0 });
+    expect(b.pseudo.get("trick-warp")).toBe(8);
   });
 });

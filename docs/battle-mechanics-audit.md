@@ -161,6 +161,31 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    no Plate, Memory or Drive forms in the data, so only the type changes; Judgment reads the item through
    Klutz-style suppression as other items do (in the games it does not); the item can still be knocked off.
 
+   Rejuvenation's field items are in too. The Elemental, Magical, Synthetic and Telluric Seeds carry a
+   `fieldSeeds` table keyed by field id; on entry (or when their field appears) the seed is used up and its
+   entry for the current field is applied: stat stages and statuses through the normal field-rule path, a
+   list of moves whose effects land on the holder, extra effects (Fire Spin and Sand Tomb as `bound` for 4
+   turns, confusion, the trapping volatile), a type or ability change, hazards on both sides, or a forced
+   recharge. Deep Earth's "doubled weight" is a new `heavier` volatile with `weightMultiplier: 2`. The base
+   field is checked before an overlay. The per-field effects come from the field pages saved in
+   `docs/reference/rejuvenation-fields/`, which give exact stages; where the seed pages are vaguer, the field
+   page wins. Amplifield Rock is an `extendsTurns` table: terrains and Glitch Field 8 turns, the Pledge
+   fields (Swamp, Volcanic, Rainbow) 7, and the rooms and Gravity 8. Topsy-Turvy no longer makes Inverse
+   Field in v13.5.6, so the rock does not list it.
+
+   Gaps in the seeds, all waiting on something else: Charge, Magic Coat, Wish, Helping Hand, Laser Focus,
+   Magnet Rise and Shell Trap still have no effect as moves (backlog), so the seeds that apply them give only
+   their stat boost for now, and the Electric Terrain seed leaves out Charge rather than use the move's
+   Sp. Def boost. Dragon's Den's "Flash Fire boost" is skipped because the engine has no Flash Fire state
+   that an item can switch on. Flower Garden's "the seed grows the garden" is not done. A King's, Spiky or
+   Baneful shield from a seed protects through the first turn and then ends (checked by running it). I
+   believe Rejuvenation does the same but have not confirmed it in the game's code.
+
+   Hazards a creature lays when the battle starts (the Wasteland seed) no longer hurt the creatures already
+   out: they did not switch in. This matches the mainline games, where nobody takes hazard damage on the
+   opening send-out. Wasteland's own "hazards are consumed at the end of the turn" rule is a separate item
+   I have not re-checked here.
+
    Held items still without a battle effect: the Red and Blue Orbs and the Rusted Sword and Shield (they need
    Primal and Crowned forms, which the species data does not have), the Gen 2 berries and bows (obsolete
    duplicates of later items), and items that only matter outside battle (EV berries, sweets, bottle caps,

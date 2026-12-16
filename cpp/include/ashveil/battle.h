@@ -302,6 +302,7 @@ class Battle {
   /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
   struct PendingEject { BattleCreature* holder; BattleCreature* drag; BattleCreature* by; };
   std::vector<PendingEject> pendingEjects;
+  bool openingEntries = false;
   void queueEject(const PendingEject& e);
   /** Carries out the waiting item switches, in the order they were triggered. */
   void runEjects();
@@ -400,7 +401,9 @@ class Battle {
   };
   FieldMods fieldMods() const;
   void applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order);
-  void setPseudo(const Id& id, std::optional<int> turns, bool toggle = true, bool allowRefresh = true);
+  void setPseudo(const Id& id, std::optional<int> turns, bool toggle = true, bool allowRefresh = true, const BattleCreature* source = nullptr);
+  /** A field seed (Rejuvenation) goes off: it is used up and its effect for this field is applied to the holder. */
+  void useFieldSeed(BattleCreature& c, const json& s);
 
   // actions
   std::vector<int> validMoves(const BattleCreature& c) const;
