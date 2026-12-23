@@ -633,6 +633,14 @@ its `hazardTypes` hazards, `volatileResiduals` and `volatileTurns` volatiles and
 plus a switch so hazards land). On the two check seeds that gives recorded C++ cases for the field Stealth Rock types
 (22), Ingrain and Aqua Ring on the poison fields (44) and Aurora Veil without hail, all matching.
 
+Gulp Missile works now (hook `gulpMissile`). After Surf or Dive the holder catches something: a fish above half HP,
+otherwise a sparking creature. The next damaging hit it takes, unless it is underground or underwater at the time,
+spits the catch at the attacker for 1/4 of the attacker's max HP, then lowers its Defense (fish) or paralyzes it
+(sparking creature), as in Showdown. The form change isn't in the data, so the catch is a flag on the creature and
+the catch messages are my own wording. One difference from Showdown: the catch happens when Surf is used, even if it
+then misses everything, where Showdown waits for the hit. The six Rejuvenation fields that fix the catch do so
+through `abilityOverrides`; on the Underwater Field the fish deals Water-type damage scaled by effectiveness.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

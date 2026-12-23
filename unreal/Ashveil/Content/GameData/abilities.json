@@ -921,7 +921,28 @@
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "gulpMissile": {
+        "moves": [
+          "surf",
+          "dive"
+        ],
+        "catches": [
+          {
+            "minHpPercent": 0.5,
+            "damagePercent": 0.25,
+            "stats": {
+              "def": -1
+            },
+            "catchMessage": "{name} caught a fish in its mouth!"
+          },
+          {
+            "damagePercent": 0.25,
+            "status": "par",
+            "catchMessage": "{name} caught a sparking creature in its mouth!"
+          }
+        ]
+      }
     }
   },
   {

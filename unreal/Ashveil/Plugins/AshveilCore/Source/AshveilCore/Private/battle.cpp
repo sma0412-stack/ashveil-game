@@ -118,6 +118,7 @@ void BattleCreature::resetOnSwitchOut() {
   restoreMimicked();
   illusionOf = nullptr;
   typeGuard.reset();
+  gulpCatch.reset();
   altMode = false;
   if (weatherTyped) { weatherTyped = false; typeOverride.reset(); }
   stored.reset();
@@ -2760,6 +2761,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     std::string m = str(get(ch, "message"));
     for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
     m = replaceAll(m, "{target}", carried ? carried->name() : std::string());
+    takeGulpCatch(user, move);
     msg(m);
     if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
     bool inWeather = activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id);
@@ -2830,6 +2832,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
   }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  if (!continuing) takeGulpCatch(user, move);
   if (activeCombo && activeCombo->user == &user) if (const json* cb = get(&move.raw, "combo")) msg(str(get(cb, "comboMessage")));
   precedingMove = lastAnnounced;
   lastAnnounced = Announced{move.id, turn};
@@ -3329,9 +3332,42 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   return rng.next() * 100 < jsFloor(acc);
 }
 
+void Battle::takeGulpCatch(BattleCreature& user, const MoveDef& move) {
+  const json* g = get(user.hooks(), "gulpMissile");
+  if (!g || user.gulpCatch || !jsonHas(get(g, "moves"), move.id)) return;
+  const json* cs = get(g, "catches");
+  if (!cs) return;
+  for (const auto& x : *cs) {
+    const json* mh = get(&x, "minHpPercent");
+    if (mh && !(user.hp() > user.maxHp() * mh->get<double>())) continue;
+    user.gulpCatch = x;
+    if (const json* cm = get(&x, "catchMessage")) msg(replaceAll(cm->get<std::string>(), "{name}", user.name()));
+    return;
+  }
+}
+
+void Battle::spitGulpCatch(BattleCreature& user, BattleCreature& target) {
+  if (!target.gulpCatch || user.fainted() || !user.isActive || (target.locked && !target.locked->invulnerable.empty())) return;
+  const json g = *target.gulpCatch;
+  target.gulpCatch.reset();
+  double pct = num(get(&g, "damagePercent"), 0);
+  if (const json* dt = get(&g, "damageType")) pct *= effectiveness(dt->get<std::string>(), user);
+  if (!truthy(get(user.hooks(), "magicGuard")) && pct > 0) {
+    msg("[" + abilityName(target) + "] " + user.name() + " was hurt!");
+    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * pct)), {true, nullptr});
+  }
+  if (user.fainted()) return;
+  if (const json* st = get(&g, "stats")) boost(user, *st, &target);
+  if (const json* s = get(&g, "status")) {
+    std::string status = s->get<std::string>();
+    if (!user.status() && statusShield(user, status, &target).empty() && !statusImmune(user, status, &target)) inflictStatus(user, status, &target);
+  }
+}
+
 void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType, bool crit) {
   if (!target.fainted()) breakIllusion(target);
   contactAbility(user, target, move);
+  spitGulpCatch(user, target);
   if (crit && !target.fainted()) if (const json* oc = get(target.hooks(), "onCritTaken")) boost(target, *get(oc, "stats"));
   const json* hd = get(user.hooks(), "onHitDealt");
   if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || makesContact(user, move)) && chance(rng, num(get(hd, "chance"), 0) / 100)) {

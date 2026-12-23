@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
+import type { GulpCatch, FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, friendshipOf, gainEvs, gainExp } from "../core/creature";
@@ -181,6 +181,8 @@ export class BattleCreature {
   carriedMove: Id = "";
   /** Commander: the ally this creature is inside, and the ally inside this creature. */
   commanding: BattleCreature | null = null;
+  /** Gulp Missile: what the creature is holding in its mouth. */
+  gulpCatch: GulpCatch | null = null;
   /** Shelter: damage from moves of this type is multiplied until the creature switches out. */
   typeGuard: { type: string; multiplier: number } | null = null;
   commandedBy: BattleCreature | null = null;
@@ -230,6 +232,7 @@ export class BattleCreature {
     this.restoreMimicked();
     this.illusionOf = null;
     this.typeGuard = null;
+    this.gulpCatch = null;
     this.altMode = false;
     if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
     this.stored = null;
@@ -2842,6 +2845,7 @@ export class Battle {
           return;
         }
       }
+      this.takeGulpCatch(user, move);
       this.msg(ch.message.replaceAll("{name}", user.name).replaceAll("{target}", carried?.name ?? ""));
       if (ch.selfStats) this.boost(user, ch.selfStats);
       const inWeather = !!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id);
@@ -2909,6 +2913,7 @@ export class Battle {
     const called = slot && slot.id !== move.id ? this.data.getMove(slot.id) : null;
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
+    if (!continuing) this.takeGulpCatch(user, move);
     this.usingMove = null;
     if (this.activeCombo?.user === user && move.combo) this.msg(move.combo.comboMessage);
     this.precedingMove = this.lastAnnounced;
@@ -3587,9 +3592,33 @@ export class Battle {
     return null;
   }
 
+  /** Gulp Missile: one of its moves makes the holder catch something (if its mouth is empty). */
+  takeGulpCatch(user: BattleCreature, move: MoveDef) {
+    const g = user.hooks.gulpMissile;
+    if (!g || user.gulpCatch || !g.moves.includes(move.id)) return;
+    const pick = g.catches.find((x) => x.minHpPercent === undefined || user.hp > user.maxHp * x.minHpPercent);
+    if (!pick) return;
+    user.gulpCatch = pick;
+    if (pick.catchMessage) this.msg(pick.catchMessage.replaceAll("{name}", user.name));
+  }
+  /** Gulp Missile: the holder was hit, so it spits its catch at the attacker. */
+  spitGulpCatch(user: BattleCreature, target: BattleCreature) {
+    const g = target.gulpCatch;
+    if (!g || user.fainted || !user.isActive || target.locked?.invulnerable) return;
+    target.gulpCatch = null;
+    const pct = g.damagePercent * (g.damageType ? this.effectiveness(g.damageType, user) : 1);
+    if (!user.hooks.magicGuard && pct > 0) {
+      this.msg(`[${this.abilityName(target)}] ${user.name} was hurt!`);
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * pct)), { indirect: true });
+    }
+    if (user.fainted) return;
+    if (g.stats) this.boost(user, g.stats, target);
+    if (g.status && !user.status && !this.statusShield(user, g.status, target) && !this.statusImmune(user, g.status, target)) this.inflictStatus(user, g.status, target);
+  }
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType = move.type, crit = false) {
     if (!target.fainted) this.breakIllusion(target);
     this.contactAbility(user, target, move);
+    this.spitGulpCatch(user, target);
     if (crit && target.hooks.onCritTaken && !target.fainted) this.boost(target, target.hooks.onCritTaken.stats);
     const hd = user.hooks.onHitDealt;
     if (hd && !target.fainted && (!hd.contactOnly || this.makesContact(user, move)) && chance(this.rng, hd.chance / 100)) {

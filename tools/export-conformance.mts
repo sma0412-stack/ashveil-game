@@ -119,7 +119,7 @@ let featurePool: string[] = [];
 let protectPool: string[] = [];
 let breakPool: string[] = [];
 // abilities using hooks that rarely come up by chance, picked by hook key so the C++ port is exercised on them
-const RARE_HOOKS = ["reflectsStatusMoves", "naturalFieldType", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat", "earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "blocksFoeBerries", "regrowBerry", "reuseBerry"];
+const RARE_HOOKS = ["reflectsStatusMoves", "naturalFieldType", "gulpMissile", "drainHurts", "onFainted", "moody", "trapsFoes", "protean", "truant", "suppressesWeather", "becomeHitType", "ruin", "pressure", "powerPerFaintedAlly", "statusMoveAccuracy", "blocksPriority", "contactIgnoresProtect", "onKO", "stealsOnHit", "decoy", "stall", "allyBasePower", "allyDamageTaken", "statusImmunitiesWhen", "aura", "auraBreak", "noContact", "ignoresRedirection", "mirrorStats", "onAnyFaint", "inheritsAllyAbility", "healsAllyStatusChance", "boostHighestStat", "earlyPinchBerries", "berryEffectMultiplier", "berryHealBonus", "blocksFoeBerries", "regrowBerry", "reuseBerry"];
 let featureAbilities: string[] = [];
 let berryPool: string[] = [];
 // held items whose effects rarely come up by chance, so the C++ port is exercised on them
@@ -252,6 +252,12 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         }
         if (!sc.wild && !sc.script && p0.length > 1) sc.script = [{ turn: int(2, 4), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
       }
+    }
+    // Gulp Missile holders need one of their catching moves
+    for (const c of [...p0, ...p1]) {
+      const g = data.abilities.get(c.ability)?.hooks.gulpMissile;
+      const ms = g?.moves.filter((m) => data.moves.has(m)) ?? [];
+      if (ms.length && !c.moves.some((x) => ms.includes(x.id))) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id: pick(ms), pp: 10, maxPp: 10 });
     }
     const start0 = p0.map(strip), start1 = p1.map(strip);
     const result = runBattle(data, p0, p1, sc);

@@ -204,7 +204,7 @@
   "shields-down": { "cantBeCopied": true, "cantBeReplaced": true },
   "flower-gift": { "allyStatMultipliers": [{ "weather": ["sun"], "stats": { "atk": 1.5, "spd": 1.5 } }], "cantBeCopied": true },
   "forecast": { "weatherTypes": { "sun": ["Fire"], "rain": ["Water"], "snow": ["Ice"], "hail": ["Ice"] }, "cantBeCopied": true },
-  "gulp-missile": { "cantBeCopied": true, "cantBeReplaced": true },
+  "gulp-missile": { "cantBeCopied": true, "cantBeReplaced": true, "gulpMissile": {"moves": ["surf", "dive"], "catches": [{"minHpPercent": 0.5, "damagePercent": 0.25, "stats": {"def": -1}, "catchMessage": "{name} caught a fish in its mouth!"}, {"damagePercent": 0.25, "status": "par", "catchMessage": "{name} caught a sparking creature in its mouth!"}]} },
   "hunger-switch": { "alternatesMode": true, "cantBeCopied": true },
   "neutralizing-gas": { "neutralizesAbilities": true, "cantBeCopied": true },
   "zero-to-hero": { "cantBeCopied": true, "cantBeReplaced": true },

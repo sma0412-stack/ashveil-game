@@ -67,6 +67,7 @@ class BattleCreature {
   bool koBoosted = false;
   BattleCreature* carriedBy = nullptr;  // the creature holding this one in the air (Sky Drop)
   Id carriedMove;
+  std::optional<json> gulpCatch;  // Gulp Missile: what the creature is holding in its mouth
   struct TypeGuard { std::string type; double multiplier = 1; };
   std::optional<TypeGuard> typeGuard;  // Shelter: damage from this type is multiplied until switch-out
   BattleCreature* commanding = nullptr;   // Commander: the ally this creature is inside
@@ -573,6 +574,8 @@ class Battle {
   bool rollCrit(int baseStage, const BattleCreature* user = nullptr, const BattleCreature* target = nullptr);
   bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move = nullptr);
   void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType, bool crit);
+  void takeGulpCatch(BattleCreature& user, const MoveDef& move);
+  void spitGulpCatch(BattleCreature& user, BattleCreature& target);
   bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user = nullptr);
 
   // generic ability hooks (data/ability_hooks.json)

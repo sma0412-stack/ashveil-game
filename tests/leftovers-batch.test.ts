@@ -216,3 +216,28 @@ describe("field hazard types", () => {
     expect(b.log.join("\n")).toContain("was hurt by hot shards!");
   });
 });
+
+describe("gulp missile", () => {
+  it("catches on its move and spits the catch at the next attacker", async () => {
+    const data = await load();
+    data.moves.set("t-dunk", { id: "t-dunk", name: "t-dunk", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+      target: "self", critRate: 0, flags: [], onHitEffects: [] } as never);
+    data.moves.set("t-jab", { id: "t-jab", name: "t-jab", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, flags: [], onHitEffects: [] } as never);
+    data.abilities.set("t-gulp", { id: "t-gulp", name: "Gulp", description: "", hooks: { gulpMissile: { moves: ["t-dunk"], catches: [
+      { minHpPercent: 0.5, damagePercent: 0.25, stats: { def: -1 }, catchMessage: "{name} caught one!" }, { damagePercent: 0.25, status: "par" }] } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-dunk"], ability: "t-gulp" })], [mon(data, "2", 50, { moves: ["t-jab"] })]);
+    b.weather = null;
+    const me = active(b, 0), foe = active(b, 1);
+    b.useMove(me, mv(0));
+    expect(me.gulpCatch?.stats).toEqual({ def: -1 });
+    const hp = foe.hp;
+    b.useMove(foe, mv(0));
+    expect(foe.hp).toBe(hp - Math.floor(foe.maxHp * 0.25));
+    expect(foe.boosts.def).toBe(-1);
+    expect(me.gulpCatch).toBeNull();
+    me.hp = Math.floor(me.maxHp / 2);
+    b.useMove(me, mv(0));
+    expect(me.gulpCatch?.status).toBe("par");
+  });
+});

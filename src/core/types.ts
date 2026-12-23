@@ -441,6 +441,14 @@ export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" |
 
 /** "tox" is badly poisoned: damage grows by 1/16 of max HP each turn. */
 export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
+export interface GulpCatch {
+  minHpPercent?: number;
+  damagePercent: number;
+  damageType?: string;
+  stats?: Partial<Record<BoostKey, number>>;
+  status?: MajorStatus;
+  catchMessage?: string;
+}
 
 // ---------- abilities.json ----------
 export interface AbilityHooks {
@@ -595,6 +603,11 @@ export interface AbilityHooks {
   };
   /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the holder had (lastHp). */
   onFainted?: { damagePercent?: number; contactOnly?: boolean; lastHp?: boolean };
+  /** Gulp Missile: using one of `moves` makes the holder catch the first catch whose HP threshold it is above
+   *  (hp > maxHp * minHpPercent; no threshold always matches). The next damaging hit it takes spits the catch at the
+   *  attacker: damagePercent of the attacker's max HP (scaled by damageType's effectiveness when given), then the
+   *  stat changes or status. */
+  gulpMissile?: { moves: Id[]; catches: GulpCatch[] };
   /** Draining moves and Leech Seed hurt the drainer instead of healing it (Liquid Ooze). */
   drainHurts?: boolean;
   /** Status moves aimed at the holder have at most this accuracy (Wonder Skin). */

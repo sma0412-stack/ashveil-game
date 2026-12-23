@@ -186,7 +186,22 @@
             }
           ]
         },
-        "comatose": null
+        "comatose": null,
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "status": "par",
+                "catchMessage": "{name} caught a sparking creature in its mouth!"
+              }
+            ]
+          }
+        }
       },
       "moveOverrides": {
         "charge": {
@@ -351,8 +366,8 @@
       "notes": [
         "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types, Electro Shot skipping its charge,",
         "Electrify adding the Electric type, Magnetic Flux's bigger boosts, electrified Spikes, Mud Sport disabling the",
-        "field, Tectonic Rage ending it (Z-moves aren't in the data), Gulp Missile, Cell Battery. Volt Absorb's end-of-turn",
-        "heal prints no message."
+        "field, Tectonic Rage ending it (Z-moves aren't in the data), Cell Battery. Volt Absorb's end-of-turn heal prints no",
+        "message."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -1476,6 +1491,23 @@
               }
             }
           ]
+        },
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "stats": {
+                  "def": -1
+                },
+                "catchMessage": "{name} caught a fish in its mouth!"
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -1530,8 +1562,8 @@
       },
       "notes": [
         "Not done: draining moves lowering a random stat, Attack Order and String Shot lowering a random stat, trapping",
-        "moves lowering a random stat each turn, Roar's message, Gulp Missile, Water Compaction only while grounded, the",
-        "Speed-drop message (the stat message shows instead). Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
+        "moves lowering a random stat each turn, Roar's message, Water Compaction only while grounded, the Speed-drop",
+        "message (the stat message shows instead). Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -4128,6 +4160,23 @@
             "slp",
             "frz"
           ]
+        },
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "stats": {
+                  "def": -1
+                },
+                "catchMessage": "{name} caught a fish in its mouth!"
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -4193,8 +4242,8 @@
       ],
       "notes": [
         "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
-        "Surge Surfer, Foam Spray, Propeller Tail, Gulp Missile, Life Dew adding Aqua Ring, Splash, Take Heart, Spikes",
-        "already down vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Surge Surfer, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Take Heart, Spikes already down",
+        "vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -4441,6 +4490,24 @@
             "slp",
             "frz"
           ]
+        },
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "stats": {
+                  "def": -1
+                },
+                "catchMessage": "{name} caught a fish in its mouth!",
+                "damageType": "Water"
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -4510,9 +4577,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Gulp Missile,",
-        "Octolock's -2, Take Heart, Whirlpool's confusion, Tar Shot washing off at the end of the turn. The wiki gives no",
-        "per-creature line for the grime knocking out non-Poison, non-Steel creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Octolock's -2, Take",
+        "Heart, Whirlpool's confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for",
+        "the grime knocking out non-Poison, non-Steel creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -6382,6 +6449,21 @@
               "spe": -1
             }
           }
+        },
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "status": "par",
+                "catchMessage": "{name} caught a sparking creature in its mouth!"
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -6480,8 +6562,8 @@
         }
       ],
       "notes": [
-        "Not done: Defragment, Download's +2, Gulp Missile, Steel Beam's recoil, Super U.M.D. Move. Light Metal and Heavy",
-        "Metal show the stat messages, not the wiki's."
+        "Not done: Defragment, Download's +2, Steel Beam's recoil, Super U.M.D. Move. Light Metal and Heavy Metal show the",
+        "stat messages, not the wiki's."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -6657,6 +6739,21 @@
               }
             }
           ]
+        },
+        "gulp-missile": {
+          "gulpMissile": {
+            "moves": [
+              "surf",
+              "dive"
+            ],
+            "catches": [
+              {
+                "damagePercent": 0.25,
+                "status": "par",
+                "catchMessage": "{name} caught a sparking creature in its mouth!"
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -6713,8 +6810,8 @@
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
         "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Lightning Rod,",
         "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment,",
-        "Download, Surge Surfer, Gulp Missile, Steel Beam knocking out its user, Flash's -2, Super U.M.D. Move. The wiki",
-        "gives several messages for the 1.5x moves; which goes with which move is a guess."
+        "Download, Surge Surfer, Steel Beam knocking out its user, Flash's -2, Super U.M.D. Move. The wiki gives several",
+        "messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
