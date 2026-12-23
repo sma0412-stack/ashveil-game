@@ -642,8 +642,10 @@ then misses everything, where Showdown waits for the hit. The six Rejuvenation f
 through `abilityOverrides`; on the Underwater Field the fish deals Water-type damage scaled by effectiveness.
 
 Three mainline moves were missing their costs in the data: Clangorous Soul now costs 33% of max HP (it fails at or below
-that, as in Showdown), Fillet Away costs 50%, and Chloroblast recoils for 50% of max HP. Chloroblast here only recoils
-when it hits, like Steel Beam and Mind Blown in this engine; in Showdown all three recoil even on a miss.
+that, as in Showdown), Fillet Away costs 50%, and Chloroblast recoils for 50% of max HP. Chloroblast, Steel Beam and Mind Blown
+recoil only when they deal damage, which is what the installed Showdown does too (its applyRecoilDamage runs only
+when the move did damage). I think the actual games make them recoil even on a miss or into Protect, but I'm not
+sure; check Bulbapedia or a cartridge before changing it.
 
 A batch of field move changes, all data through `moveOverrides`, from the wiki lines: Flash -2 accuracy (Dark Crystal
 Cavern, Short-Circuit, New World, Starlight Arena); Venom Drench without poison and Barb Barrage and Venoshock always
