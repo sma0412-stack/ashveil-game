@@ -680,7 +680,7 @@ export class Battle {
   allyGuardFor(t: BattleCreature, source?: BattleCreature): BattleCreature | undefined {
     if (!source || source === t) return undefined;
     return this.ownSide(t).active.find((g): g is BattleCreature => !!g && !g.fainted && !!this.defHooks(source, g).allyGuard
-      && this.defHooks(source, g).allyGuard!.types.some((ty) => t.types.includes(ty)));
+      && (!this.defHooks(source, g).allyGuard!.types || this.defHooks(source, g).allyGuard!.types!.some((ty) => t.types.includes(ty))));
   }
   /** One of these terrain or overlay field ids is up. */
   terrainUp(ids: Id[]): boolean {

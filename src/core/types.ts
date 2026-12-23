@@ -533,7 +533,8 @@ export interface AbilityHooks {
   /** When a foe's stat stage rises, the holder raises the same stats by the same amount (Opportunist). */
   copyFoeBoosts?: boolean;
   /** The holder and its allies of these types can't have stats lowered or get a status from others (Flower Veil). */
-  allyGuard?: { types: string[] };
+  /** Left without types: guards allies of any type (Flower Veil on a bewitched woods). */
+  allyGuard?: { types?: string[] };
   /** Single-target damaging moves hit twice; the second hit's damage is multiplied by this (Parental Bond). */
   parentalBond?: number;
   /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */

@@ -816,3 +816,15 @@ describe("crit and effectiveness hooks", () => {
     expect(g.effectiveness("Stone", foe, me, hit)).toBe(2 * g.effectiveness("Stone", foe, active(b, 0), hit));
   });
 });
+
+describe("allyGuard without types", () => {
+  it("guards allies of any type", async () => {
+    const data = await load();
+    data.abilities.set("t-veil", { id: "t-veil", name: "Veil", description: "", hooks: { allyGuard: {} } } as never);
+    data.abilities.set("t-veil2", { id: "t-veil2", name: "Veil2", description: "", hooks: { allyGuard: { types: ["Stone"] } } } as never);
+    for (const [ab, guarded] of [["t-veil", true], ["t-veil2", false]] as const) {
+      const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, { ability: ab })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+      expect(!!b.allyGuardFor(active(b, 0, 0), active(b, 1, 0))).toBe(guarded);
+    }
+  });
+});

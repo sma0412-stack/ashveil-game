@@ -391,7 +391,9 @@ const BattleCreature* Battle::allyGuardFor(const BattleCreature& t, const Battle
     if (!g || g->fainted()) continue;
     const json* ag = get(defHooks(source, *g), "allyGuard");
     if (!ag) continue;
-    for (const auto& ty : *get(ag, "types")) if (t.hasType(ty.get<std::string>())) return g;
+    const json* tys = get(ag, "types");
+    if (!tys) return g;
+    for (const auto& ty : *tys) if (t.hasType(ty.get<std::string>())) return g;
   }
   return nullptr;
 }

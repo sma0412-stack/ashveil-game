@@ -809,9 +809,13 @@ crosses half, from any cause, not only from a foe's hit), Rattled and Wimp Out t
 (`quickDrawCrit`), Skill Link boosts multi-hit moves 1.2x (MoveFilter `multiHit`). Sky: Long Reach's damaging moves
 are super effective on Flying types (hook `effectivenessOverride`, applied to every type of move, as the wiki
 words it). Rainbow: Wonder Skin makes status moves aimed at the holder always miss (it can't tell a "beneficial"
-status move from another, so a helpful one from an ally would miss too, but ally-targeted moves skip the check when
-the user targets itself only). Big Top: Chilly Reception's snow lasts 8 turns (without the wiki's "Boo! Get off the
+status move from another, so a helpful status move from an ally misses too; only moves the user aims at itself are
+spared). Big Top: Chilly Reception's snow lasts 8 turns (without the wiki's "Boo! Get off the
 stage!" line), Victory Dance gives +2 to each stat, Costar also raises Attack and Special Attack.
+
+Bewitched Woods: Prankster works on Dark types, Flower Veil guards allies of every type (allyGuard without
+`types`), Flower Gift is always on. Fairy Tale: Strange Steam always confuses, Power of Alchemy raises Defense and
+Special Defense on entry and Stance Change raises Defense on entry (its stat swaps between forms are not done).
 
 I have not checked whether Heal Block stops a pending Wish here.
 

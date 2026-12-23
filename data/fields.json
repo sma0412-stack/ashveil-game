@@ -9512,6 +9512,21 @@
               "multiplier": 2
             }
           ]
+        },
+        "power-of-alchemy": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
+        "stance-change": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -9685,11 +9700,20 @@
               "message": "{name} woke up!"
             }
           ]
+        },
+        "strange-steam": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "confusion",
+              "chance": 100
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
-        "Healing Wish's boosts, King's Shield, Strange Steam. Switch-in boosts show the stat messages, not the wiki's."
+        "Not done: Fairy Aura skipping accuracy checks, Soul Heart's Special Defense, Stance Change's stat swaps between",
+        "forms, Healing Wish's boosts, King's Shield. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -9833,6 +9857,27 @@
           "neutralizesWeaknessOf": [
             "Fairy"
           ]
+        },
+        "prankster": {
+          "priority": [
+            {
+              "category": "status",
+              "amount": 1
+            }
+          ]
+        },
+        "flower-veil": {
+          "allyGuard": {}
+        },
+        "flower-gift": {
+          "allyStatMultipliers": [
+            {
+              "stats": {
+                "atk": 1.5,
+                "spd": 1.5
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -9916,8 +9961,8 @@
         }
       ],
       "notes": [
-        "Not done: Flower Gift always on, Flower Veil covering every type, Prankster working on Dark-types. The wiki's",
-        "healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said per creature."
+        " The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said",
+        "per creature."
       ]
     },
     {
