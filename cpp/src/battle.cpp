@@ -432,7 +432,10 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
   else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
-  if (activeWeather() && !truthy(get(heldOf(target), "ignoresWeather"))) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
+  if (activeWeather() && !truthy(get(heldOf(target), "ignoresWeather"))) {
+    const json* ov = get(get(&move.raw, "weatherMultiplierOverride"), activeWeather()->id);
+    dmg = modify(dmg, ov ? ov->get<double>() : num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
+  }
   for (const auto& p : fieldParts())
     if (!p.grounded || isGrounded(user)) dmg = modify(dmg, num(get(get(p.mods, "typeMultipliers"), ctx.moveType), 1));
   if (terrain) {
@@ -467,6 +470,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     }
   if (auto dt = get(tHooks, "damageTaken"))
     for (auto& d : *dt) if (condOk(target, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
+  for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
   if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
   if (!ctx.crit) {
     for (const auto& [id, t] : sides[target.side].conditions) {
@@ -508,6 +512,12 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (truthy(get(&move.raw, "naturalGift"))) if (const json* t = get(get(usableItem(user), "naturalGift"), "type")) type = t->get<std::string>();
   if (move.teraBlast && user.terastallized) type = *user.terastallized;
   if (const json* tm = get(&move.raw, "typeByUserMode")) type = (*tm)[user.altMode ? 1 : 0].get<std::string>();
+  if (const json* ti = get(&move.raw, "typeFromIvs"); ti && ti->is_array() && ti->size() == 16) {
+    const auto& iv = user.ref->ivs;
+    int bits = 0, i = 0;
+    for (int k : {HP, ATK, DEF, SPE, SPA, SPD}) bits += (static_cast<int>(iv[k]) % 2) << i++;
+    type = (*ti)[static_cast<size_t>(jsFloor(bits * 15.0 / 63))].get<std::string>();
+  }
   if (truthy(get(&move.raw, "typeFromUser"))) {
     const auto& ts = user.types();
     type = user.terastallized && *user.terastallized != "Stellar" ? *user.terastallized : ts.empty() ? std::string("???") : ts[0];
@@ -1053,6 +1063,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
       msg(c.name() + "'s " + statLabel(k) + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
     }
     if (c.boosts[i] < before) c.loweredTurn = turn;
+    if (c.boosts[i] > before) c.raisedTurn = turn;
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
     if (c.boosts[i] > before) gained[k] = num(get(&gained, k), 0) + (c.boosts[i] - before);
     if (c.boosts[i] < before && !c.fainted() && truthy(get(heldOf(c), "ejectOnStatDrop"))) queueEject({&c, nullptr, nullptr});
@@ -2711,6 +2722,13 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
   }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  precedingMove = lastAnnounced;
+  lastAnnounced = Announced{move.id, turn};
+  chanceBoost = 1;
+  if (const json* pc = get(&move.raw, "powerChance"); pc && chance(rng, num(get(pc, "chance"), 0) / 100)) {
+    chanceBoost = num(get(pc, "multiplier"), 1);
+    msg(replaceAll(str(get(pc, "message")), "{name}", user.name()));
+  }
   if (const json* wb = get(rawWeatherDef(), "blocksMoveTypes"); wb && move.category != "status" && jsonHas(get(wb, "types"), rt.type)) { msg(str(get(wb, "message"))); return; }
   if (move.hasFlag("snatch") && !snatching) {
     BattleCreature* thief = nullptr;
@@ -2873,6 +2891,13 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       for (const auto& ty : target.types()) if (user.hasType(ty)) shared = true;
       if (!shared) { msg("It doesn't affect " + target.name() + "..."); return; }
     }
+    if (const json* ha = get(&move.raw, "healsAllies"); ha && target.side == user.side && &target != &user) {
+      if (target.hp() >= target.maxHp() || hasVolatileWith(target, "blocksHealing")) { msg("But it failed!"); return; }
+      heal(target, target.maxHp() * ha->get<double>());
+      msg(target.name() + "'s HP was restored.");
+      anyLanded = true;
+      return;
+    }
     const bool subbed = subBlocks(user, target, move);
     if (move.fixedDamage.is_object() && !(zPower && *zPower != 0)) {
       const std::string kind = str(get(move.fixedDamage, "kind"));
@@ -2990,6 +3015,11 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
+    if (const json* da = get(&move.raw, "damagesTargetAllies"); landed > 0 && da) for (auto* pal : sides[target.side].active) {
+      if (!pal || pal == &target || pal == &user || pal->fainted()) continue;
+      msg("The bursting flame hit " + pal->name() + "!");
+      applyDamage(*pal, std::max(1.0, jsFloor(pal->maxHp() * da->get<double>())), {true, nullptr});
+    }
     if (const json* sm = get(&move.raw, "scattersMoney"); sm && landed > 0) { if (user.side == 0) moneyScattered += sm->get<double>() * user.ref->level; msg("Coins were scattered everywhere!"); }
     if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target) && !truthy(get(target.hooks(), "stickyHold"))) {
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
@@ -3460,10 +3490,14 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
   if (!bounced && hitOther) afterMoveItem(user, move);
 }
 
-void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& targets, std::vector<int>& once, double damageDealt) {
+void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& allTargets, std::vector<int>& once, double damageDealt) {
   int i = -1;
   for (const auto& e : move.onHitEffects) {
     ++i;
+    const bool ifRaised = truthy(get(&e, "ifTargetRaisedThisTurn")), ifMoved = truthy(get(&e, "ifTargetMoved"));
+    std::vector<BattleCreature*> targets;
+    for (auto* t : allTargets) if ((!ifRaised || t->raisedTurn == turn) && (!ifMoved || t->movedThisTurn)) targets.push_back(t);
+    if ((ifRaised || ifMoved) && targets.empty()) continue;
     auto done = [&] { return std::find(once.begin(), once.end(), i) != once.end(); };
     auto mark = [&] { once.push_back(i); };
     const bool secondary = move.category != "status" && e.contains("chance");
@@ -4744,6 +4778,8 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
   if (truthy(get(&move.raw, "hitsSwitchingTarget")) && pursued == &target) p *= 2;
   if (truthy(get(&move.raw, "chainsWithAllies")) && chained.count(&user)) p *= 2;
+  if (get(&move.raw, "powerChance")) p *= chanceBoost;
+  if (const json* pp = get(&move.raw, "powerIfPrecededBy"); pp && precedingMove && precedingMove->turn == turn && jsonHas(get(pp, "moves"), precedingMove->id)) p *= num(get(pp, "multiplier"), 1);
   if (calledBoost) p *= *calledBoost;
   if (truthy(get(&move.raw, "flingsItem"))) p = num(get(get(usableItem(user), "fling"), "power"), p);
   if (truthy(get(&move.raw, "naturalGift"))) p = num(get(get(usableItem(user), "naturalGift"), "power"), p);
@@ -4915,7 +4951,12 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
       const json* vd = src && src->c && src->c != &c ? get(get(heldOf(*src->c), "volatileDamage"), v) : nullptr;
-      const double pct = vd ? vd->get<double>() : num(get(r, "damagePercent"), 0);
+      double pct = vd ? vd->get<double>() : num(get(r, "damagePercent"), 0);
+      if (const json* tm = get(r, "typeMultiplier")) {
+        bool has = false;
+        for (const auto& t : *get(tm, "types")) if (c.hasType(t.get<std::string>())) has = true;
+        if (has) pct *= num(get(tm, "multiplier"), 1);
+      }
       double dealt = applyDamage(c, std::max(1.0, jsFloor(c.maxHp() * pct)), {true, nullptr});
       BattleCreature* healer = nullptr;
       if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];

@@ -2734,7 +2734,13 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "gastro-acid",
+        "ifTargetMoved": true
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -5215,7 +5221,12 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerChance": {
+      "chance": 30,
+      "multiplier": 2,
+      "message": "{name} is going all out for this attack!"
+    }
   },
   {
     "id": "fiery-dance",
@@ -5556,7 +5567,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Deals splash damage to Pokémon next to the target."
+    "description": "Deals splash damage to Pokémon next to the target.",
+    "damagesTargetAllies": 0.0625
   },
   {
     "id": "flame-charge",
@@ -6303,7 +6315,13 @@
       "mirror",
       "protect"
     ],
-    "description": "With Fusion Flare, inflicts double damage."
+    "description": "With Fusion Flare, inflicts double damage.",
+    "powerIfPrecededBy": {
+      "moves": [
+        "fusion-flare"
+      ],
+      "multiplier": 2
+    }
   },
   {
     "id": "fusion-flare",
@@ -6324,7 +6342,13 @@
       "mirror",
       "protect"
     ],
-    "description": "With Fusion Bolt, inflicts double damage."
+    "description": "With Fusion Bolt, inflicts double damage.",
+    "powerIfPrecededBy": {
+      "moves": [
+        "fusion-bolt"
+      ],
+      "multiplier": 2
+    }
   },
   {
     "id": "future-sight",
@@ -6575,7 +6599,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "glaive-rush",
+        "toSelf": true
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -7434,7 +7464,25 @@
       "mirror",
       "protect"
     ],
-    "description": "Power and type depend upon user’s IVs.  Power can range from 30 to 70."
+    "description": "Power and type depend upon user’s IVs.  Power can range from 30 to 70.",
+    "typeFromIvs": [
+      "Fighting",
+      "Flying",
+      "Poison",
+      "Ground",
+      "Rock",
+      "Bug",
+      "Ghost",
+      "Steel",
+      "Fire",
+      "Water",
+      "Grass",
+      "Electric",
+      "Psychic",
+      "Ice",
+      "Dragon",
+      "Dark"
+    ]
   },
   {
     "id": "high-horsepower",
@@ -7682,7 +7730,10 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "weatherMultiplierOverride": {
+      "sun": 1.5
+    }
   },
   {
     "id": "hyper-beam",
@@ -11456,7 +11507,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Damages opponents, but heals allies for 50% of their max HP."
+    "description": "Damages opponents, but heals allies for 50% of their max HP.",
+    "healsAllies": 0.5
   },
   {
     "id": "population-bomb",
@@ -11861,7 +11913,16 @@
       "protect",
       "slicing"
     ],
-    "description": ""
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "electric-terrain"
+        ],
+        "multiplier": 1.5
+      }
+    ]
   },
   {
     "id": "psych-up",
@@ -13302,7 +13363,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "salt-cure"
+      }
+    ],
     "flags": [
       "mirror",
       "protect"
@@ -14602,7 +14668,8 @@
     "flags": [
       "metronome",
       "mirror",
-      "protect"
+      "protect",
+      "snipe"
     ],
     "description": "The user ignores the effects of opposing Pokémon's moves and Abilities that draw in moves, allowing this move to hit the chosen target."
   },
@@ -14860,7 +14927,10 @@
       "protect",
       "sound"
     ],
-    "description": "Cures the target of burns."
+    "description": "Cures the target of burns.",
+    "curesTargetStatus": [
+      "brn"
+    ]
   },
   {
     "id": "spectral-thief",
@@ -16367,7 +16437,20 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "cureStatus",
+        "quiet": true
+      },
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1,
+          "spd": 1
+        }
+      }
+    ],
     "flags": [
       "metronome",
       "snatch"
@@ -16691,7 +16774,12 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
     "flags": [
       "mirror",
       "nonsky",
@@ -19053,7 +19141,14 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 100,
+        "ifTargetRaisedThisTurn": true
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -19128,7 +19223,8 @@
       {
         "type": "status",
         "status": "brn",
-        "chance": 100
+        "chance": 100,
+        "ifTargetRaisedThisTurn": true
       }
     ],
     "flags": [

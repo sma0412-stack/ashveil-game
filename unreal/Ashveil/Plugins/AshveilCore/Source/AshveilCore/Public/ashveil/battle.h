@@ -121,6 +121,7 @@ class BattleCreature {
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
   int timesHit = 0;
   int loweredTurn = -1;
+  int raisedTurn = -1;
   int failedTurn = -1;   // the turn this creature's move last failed (Stomping Tantrum)  // the turn a stat stage last went down (Lash Out)
   /** Moves used since it came in (Last Resort). */
   std::set<Id> movesUsed;
@@ -516,6 +517,9 @@ class Battle {
   bool dancing = false;
   std::set<const BattleCreature*> chained;  // pulled forward by an ally's chainsWithAllies move this turn (Round)
   bool snatching = false;
+  double chanceBoost = 1;  // Fickle Beam's roll for the current use
+  struct Announced { Id id; int turn; };
+  std::optional<Announced> precedingMove, lastAnnounced;  // Fusion Flare and Bolt
   struct TurnRetype { int turn; std::string from, to; };
   std::vector<TurnRetype> turnRetypes;  // type changes for the rest of a turn (Ion Deluge)
   double moneyScattered = 0;            // Pay Day money from the player's moves

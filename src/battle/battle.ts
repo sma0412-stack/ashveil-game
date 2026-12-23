@@ -91,6 +91,7 @@ export class BattleCreature {
   failedTurn = -1;
   /** The turn a stat stage of this creature last went down (Lash Out). */
   loweredTurn = -1;
+  raisedTurn = -1;
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
   timesHit = 0;
   /** Moves used since it came in (Last Resort). */
@@ -765,7 +766,8 @@ export class Battle {
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
     else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
-    if (this.activeWeather && !this.heldOf(target)?.ignoresWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
+    if (this.activeWeather && !this.heldOf(target)?.ignoresWeather)
+      dmg = modify(dmg, move.weatherMultiplierOverride?.[this.activeWeather.id] ?? this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
     for (const p of this.fieldParts()) {
       if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[ctx.moveType] ?? 1);
     }
@@ -792,6 +794,7 @@ export class Battle {
       if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? ""))) final *= d.multiplier;
     }
     for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
+    for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
     const tAlly = this.allyOf(target);
     if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
     if (!ctx.crit) {
@@ -906,6 +909,11 @@ export class Battle {
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (move.teraBlast && user.terastallized) type = user.terastallized;
     if (move.typeByUserMode) type = move.typeByUserMode[user.altMode ? 1 : 0];
+    if (move.typeFromIvs?.length === 16) {
+      const iv = user.ref.ivs;
+      const bits = (["hp", "atk", "def", "spe", "spa", "spd"] as const).reduce((n, k, i) => n + ((iv[k] % 2) << i), 0);
+      type = move.typeFromIvs[Math.floor((bits * 15) / 63)];
+    }
     if (move.typeFromUser) type = user.terastallized && user.terastallized !== "Stellar" ? user.terastallized : user.types[0] ?? "???";
     let powerMult = 1;
     let ignoreTypeChart = false;
@@ -1487,6 +1495,7 @@ export class Battle {
       if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before) c.loweredTurn = this.turn;
+      if (c.boosts[k] > before) c.raisedTurn = this.turn;
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
       if (c.boosts[k] < before && !c.fainted && this.heldOf(c)?.ejectOnStatDrop) this.queueEject({ holder: c });
@@ -2567,6 +2576,11 @@ export class Battle {
   /** Creatures pulled forward by an ally's chainsWithAllies move this turn (Round). */
   chained = new Set<BattleCreature>();
   snatching = false;
+  /** Fickle Beam's roll for the current use. */
+  chanceBoost = 1;
+  /** The move announced before the current one, and on which turn (Fusion Flare and Bolt). */
+  precedingMove: { id: Id; turn: number } | null = null;
+  lastAnnounced: { id: Id; turn: number } | null = null;
   /** Type changes that last for the rest of a turn (Ion Deluge). */
   turnRetypes: { turn: number; from: string; to: string }[] = [];
   /** Money scattered by the player's moves (Pay Day), and the prize multiplier (Happy Hour), for the game to pay out. */
@@ -2798,6 +2812,13 @@ export class Battle {
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    this.precedingMove = this.lastAnnounced;
+    this.lastAnnounced = { id: move.id, turn: this.turn };
+    this.chanceBoost = 1;
+    if (move.powerChance && chance(this.rng, move.powerChance.chance / 100)) {
+      this.chanceBoost = move.powerChance.multiplier;
+      this.msg(move.powerChance.message.replaceAll("{name}", user.name));
+    }
     const wb = this.rawWeatherDef?.blocksMoveTypes;
     if (wb && move.category !== "status" && wb.types.includes(type)) { this.msg(wb.message); return; }
     if (move.flags.includes("snatch") && !this.snatching) {
@@ -2924,6 +2945,13 @@ export class Battle {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
       if (move.needsSharedType && !target.types.some((t) => user.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
+      if (move.healsAllies && target.side === user.side && target !== user) {
+        if (target.hp >= target.maxHp || this.hasVolatileWith(target, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); return; }
+        this.heal(target, target.maxHp * move.healsAllies);
+        this.msg(`${target.name}'s HP was restored.`);
+        anyLanded = true;
+        return;
+      }
       const subbed = this.subBlocks(user, target, move);
       if (move.fixedDamage && !zPower) {
         const fd = move.fixedDamage;
@@ -3031,6 +3059,11 @@ export class Battle {
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0) anyLanded = true;
+      if (landed > 0 && move.damagesTargetAllies) for (const pal of this.ownSide(target).active) {
+        if (!pal || pal === target || pal === user || pal.fainted) continue;
+        this.msg(`The bursting flame hit ${pal.name}!`);
+        this.applyDamage(pal, Math.max(1, Math.floor(pal.maxHp * move.damagesTargetAllies)), { indirect: true });
+      }
       if (landed > 0 && move.scattersMoney) { if (user.side === 0) this.moneyScattered += move.scattersMoney * user.ref.level; this.msg("Coins were scattered everywhere!"); }
       if (landed > 0 && move.removesTargetItem && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target) && !target.hooks.stickyHold) {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
@@ -3220,7 +3253,8 @@ export class Battle {
       if (!r || c.fainted) continue;
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
-        const pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;
+        let pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;
+        if (r.typeMultiplier?.types.some((t) => c.types.includes(t))) pct *= r.typeMultiplier.multiplier;
         const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
         if (healer && !healer.fainted && dealt > 0) {
@@ -3312,6 +3346,8 @@ export class Battle {
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
     if (this.calledBoost) p *= this.calledBoost;
     if (move.chainsWithAllies && this.chained.has(user)) p *= 2;
+    if (move.powerChance) p *= this.chanceBoost;
+    if (move.powerIfPrecededBy && this.precedingMove?.turn === this.turn && move.powerIfPrecededBy.moves.includes(this.precedingMove.id)) p *= move.powerIfPrecededBy.multiplier;
     if (move.hitsSwitchingTarget && this.pursued === target) p *= 2;
     if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
     if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
@@ -3549,9 +3585,12 @@ export class Battle {
     if (!bounced && (hit.some((t) => t !== user) || !needsTarget)) this.afterMoveItem(user, move);
   }
 
-  applyEffects(user: BattleCreature, move: MoveDef, targets: BattleCreature[], once: Set<string>, damageDealt: number) {
+  applyEffects(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number) {
     for (const [i, e] of (move.onHitEffects ?? []).entries()) {
       const key = `${i}`;
+      const tf = e as { ifTargetRaisedThisTurn?: boolean; ifTargetMoved?: boolean };
+      const targets = allTargets.filter((t) => (!tf.ifTargetRaisedThisTurn || t.raisedTurn === this.turn) && (!tf.ifTargetMoved || t.movedThisTurn));
+      if ((tf.ifTargetRaisedThisTurn || tf.ifTargetMoved) && !targets.length) continue;
       const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
       if (secondary && user.hooks.suppressSecondaries) continue;
       const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) : 1;

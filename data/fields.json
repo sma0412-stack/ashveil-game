@@ -14011,6 +14011,32 @@
       "endMessage": "",
       "duration": 1,
       "snatches": true
+    },
+    {
+      "id": "glaive-rush",
+      "name": "Glaive Rush",
+      "startMessage": "",
+      "endMessage": "",
+      "endsOnOwnMove": true,
+      "sureHitAgainst": true,
+      "damageTakenMultiplier": 2
+    },
+    {
+      "id": "salt-cure",
+      "name": "Salt Cure",
+      "startMessage": "{name} is being salt cured!",
+      "endMessage": "",
+      "residual": {
+        "damagePercent": 0.125,
+        "message": "{name} is hurt by Salt Cure!",
+        "typeMultiplier": {
+          "types": [
+            "Water",
+            "Steel"
+          ],
+          "multiplier": 2
+        }
+      }
     }
   ],
   "fieldCombos": [

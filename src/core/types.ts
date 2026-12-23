@@ -99,6 +99,7 @@ export interface MultiHitDef {
   powerRampPerHit?: number;
 }
 
+/** Every effect also takes ifTargetRaisedThisTurn (Burning Jealousy, Alluring Voice) and ifTargetMoved (Core Enforcer): it only applies to targets that pass. */
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[] }
@@ -269,6 +270,18 @@ export interface MoveDef {
   powerPerFaintedAlly?: number;
   /** Major statuses the hit cures on the target (Smelling Salts, Wake-Up Slap). */
   curesTargetStatus?: MajorStatus[];
+  /** The weather's damage multiplier for this move, per weather, in place of the weather's own (Hydro Steam in sun). */
+  weatherMultiplierOverride?: Record<Id, number>;
+  /** Percent chance, rolled once per use, that the move's power is multiplied (Fickle Beam). */
+  powerChance?: { chance: number; multiplier: number; message: string };
+  /** Power multiplier when the move used just before it this turn was one of these (Fusion Flare, Fusion Bolt). */
+  powerIfPrecededBy?: { moves: Id[]; multiplier: number };
+  /** The move's type comes from the user's IVs: an index into this 16-type list (Hidden Power). */
+  typeFromIvs?: string[];
+  /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). */
+  healsAllies?: number;
+  /** Each hit also takes this fraction of max HP from the target's allies (Flame Burst). */
+  damagesTargetAllies?: number;
   /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
   usesUpType?: { message: string };
   /** Throws the user's item: power, status and volatile from the item's `fling` data; the item is lost and a berry is eaten by the target (Fling). */
@@ -1401,7 +1414,8 @@ export interface VolatileDef {
   /** On each move attempt: said first, then a chance to hit itself instead with a typeless physical hit. */
   selfHit?: { chance: number; power: number; message?: string; hitMessage?: string };
   /** End of turn: lose or gain a share of max HP. drainToSource heals whoever stands where the setter stood. */
-  residual?: { damagePercent?: number; healPercent?: number; drainToSource?: boolean; message?: string };
+  /** typeMultiplier: damagePercent is multiplied for holders of these types (Salt Cure on Water and Steel). */
+  residual?: { damagePercent?: number; healPercent?: number; drainToSource?: boolean; message?: string; typeMultiplier?: { types: string[]; multiplier: number } };
   /** Holders of these types can't get it. */
   immuneTypes?: string[];
   /** Safeguard and terrains that stop status also stop this (checked as `shieldAs`). */
@@ -1482,6 +1496,8 @@ export interface VolatileDef {
   vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
   /** If the holder tries a move of this type, the move fails and the holder loses damagePercent of its max HP (Powder). */
   blowsUpOnType?: { type: string; damagePercent: number; message?: string };
+  /** Damage the holder takes is multiplied by this (Glaive Rush). */
+  damageTakenMultiplier?: number;
   /** The next snatch-flagged move another creature uses this turn is used by the holder instead (Snatch). */
   snatches?: boolean;
   /** A foe whose move makes contact with the holder gets this status (Beak Blast). */

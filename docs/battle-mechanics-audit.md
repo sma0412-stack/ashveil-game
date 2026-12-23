@@ -517,6 +517,21 @@ also shows a message, which this does not; Teraform Zero in Showdown is blocked 
 Primal weather setters re-entering while it is already up do nothing, and a Cloud Nine holder suppresses primal
 weather here as it does in Showdown, as far as I know.
 
+Seventeen damaging moves that had no special behaviour (`tests/moves-batch-e.test.ts`). Fixed: Burning Jealousy
+used to burn every target; it now only burns targets whose stats rose this turn (new effect filter
+`ifTargetRaisedThisTurn`, also used by Alluring Voice). Core Enforcer suppresses the ability only of targets that
+already moved (`ifTargetMoved`). New move fields: `weatherMultiplierOverride` (Hydro Steam: 1.5x in sun instead of
+0.5x), `powerChance` (Fickle Beam, 30% for double power, rolled once per use right after the "used" line),
+`powerIfPrecededBy` (Fusion Flare and Bolt: doubled when the move announced just before it this turn was the
+partner; Showdown requires that move to have succeeded, which this does not check), `typeFromIvs` (Hidden
+Power, Gen 3 to 7 formula; power stays 60), `healsAllies` (Pollen Puff heals an ally by half instead of hitting it),
+`damagesTargetAllies` (Flame Burst, 1/16 to the target's allies). Volatiles: Glaive Rush (the user takes double
+damage and can't be missed until it next moves; `damageTakenMultiplier`), Salt Cure (1/8 a turn, 1/4 for Water and
+Steel; `residual.typeMultiplier`). Also Psyblade (1.5x on Electric Terrain), Sparkling Aria (cures burn on
+targets it hits), Thousand Waves (traps), Take Heart (cures status, +1 Sp. Atk and Sp. Def) and Snipe Shot
+(ignores redirection). Not done: Order Up (needs Commander), Ivy Cudgel's type by mask (no mask items in the data),
+Tera Starstorm, and Hydro Steam ignoring the attacker's Utility Umbrella.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
