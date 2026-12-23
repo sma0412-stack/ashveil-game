@@ -86,6 +86,7 @@
     {"id": "helping-hand", "name": "Helping Hand", "startMessage": "{source} is ready to help {name}!", "endMessage": "", "duration": 1, "powerBoost": {"multiplier": 1.5}},
     {"id": "beak-blast", "name": "Beak Blast", "startMessage": "", "endMessage": "", "duration": 1, "endsOnOwnMove": true, "contactStatus": "brn"},
     {"id": "shell-trap", "name": "Shell Trap", "startMessage": "", "endMessage": "", "duration": 1, "springsOnHit": {"categories": ["physical"]}},
+    {"id": "defense-curl", "name": "Defense Curl", "startMessage": "", "endMessage": ""},
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},

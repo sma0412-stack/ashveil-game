@@ -318,6 +318,12 @@ export interface MoveDef {
   hitsInvulnerable?: string[];
   /** Locks the user in for 2 to 3 turns, then confuses it (Outrage style). */
   rampage?: boolean;
+  /**
+   * The user is locked into this move for `turns` uses in all (no confusion after). A miss ends it.
+   * doublesEachTurn: power doubles with each use, and doubles again while the user has `doubledByVolatile` (Rollout).
+   * blocksSleep: while any creature is locked into it, nobody can fall asleep and sleepers wake (Uproar).
+   */
+  lockTurns?: { turns: number; doublesEachTurn?: boolean; doubledByVolatile?: string; blocksSleep?: boolean; startMessage?: string; continueMessage?: string; endMessage?: string };
 }
 
 /** Per-target condition for an on-hit effect. */

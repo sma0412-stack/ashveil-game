@@ -3262,6 +3262,10 @@
         "stats": {
           "def": 1
         }
+      },
+      {
+        "type": "volatile",
+        "volatile": "defense-curl"
       }
     ],
     "flags": [
@@ -12915,7 +12919,12 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "Power doubles every turn this move is used in succession after the first, resetting after five turns."
+    "description": "Power doubles every turn this move is used in succession after the first, resetting after five turns.",
+    "lockTurns": {
+      "turns": 5,
+      "doublesEachTurn": true,
+      "doubledByVolatile": "defense-curl"
+    }
   },
   {
     "id": "roost",
@@ -17283,7 +17292,14 @@
       "protect",
       "sound"
     ],
-    "description": "Forced to use this move for several turns.  Pokémon cannot fall asleep in that time."
+    "description": "Forced to use this move for several turns.  Pokémon cannot fall asleep in that time.",
+    "lockTurns": {
+      "turns": 3,
+      "blocksSleep": true,
+      "startMessage": "{name} caused an uproar!",
+      "continueMessage": "{name} is making an uproar!",
+      "endMessage": "{name} calmed down."
+    }
   },
   {
     "id": "v-create",

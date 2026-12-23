@@ -129,7 +129,7 @@ export class BattleCreature {
   /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
   lastHit: { amount: number; category: "physical" | "special" | "status"; from: BattleCreature } | null = null;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
-  locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string } | null = null;
+  locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string; hits?: number } | null = null;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -2619,6 +2619,19 @@ export class Battle {
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
     }
     if (move.recharge && totalDealt > 0 && !user.fainted) user.volatiles.set("recharge", -1);
+    const lt = move.lockTurns;
+    if (lt && !user.fainted) {
+      const say = (m?: string) => { if (m) this.msg(m.replace(/\{name\}/g, user.name)); };
+      if (!anyLanded) user.locked = null;
+      else if (!continuing) {
+        if (lt.turns > 1) user.locked = { moveId: move.id, kind: "rampage", turns: lt.turns - 1, target: a.target, hits: 1 };
+        say(lt.startMessage);
+      } else if (user.locked) {
+        user.locked.hits = (user.locked.hits ?? 1) + 1;
+        if (--user.locked.turns <= 0) { user.locked = null; say(lt.endMessage); } else say(lt.continueMessage);
+      }
+      if (lt.blocksSleep && user.locked) this.wakeForUproar();
+    }
     if (move.rampage && !user.fainted) {
       if (!anyLanded) user.locked = null; // a miss or a blocked hit ends the rampage without confusion
       else if (!continuing) user.locked = { moveId: move.id, kind: "rampage", turns: randInt(this.rng, 2, 3) - 1, target: a.target };
@@ -2822,6 +2835,11 @@ export class Battle {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    const lt = move.lockTurns;
+    if (lt?.doublesEachTurn) {
+      p *= 2 ** (user.locked?.moveId === move.id ? user.locked.hits ?? 0 : 0);
+      if (lt.doubledByVolatile && user.volatiles.has(lt.doubledByVolatile)) p *= 2;
+    }
     if (move.randomPower && this.rolledPower?.power !== undefined) p = this.rolledPower.power;
     if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
     const cp = move.consecutivePower;
@@ -3469,7 +3487,15 @@ export class Battle {
     return null;
   }
 
+  /** Someone is locked into a move that keeps everyone awake (Uproar). */
+  uproarActive(): boolean {
+    return this.allActive().some((c) => !c.fainted && !!c.locked && !!this.data.moves.get(c.locked.moveId)?.lockTurns?.blocksSleep);
+  }
+  wakeForUproar() {
+    for (const c of this.allActive()) if (!c.fainted && c.status === "slp") { c.status = null; this.msg(`${c.name} woke up in the uproar!`); }
+  }
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
+    if (s === "slp" && this.uproarActive()) return true;
     if (this.statusShield(t, s, source)) return true;
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;

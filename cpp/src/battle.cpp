@@ -2580,6 +2580,19 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
   }
   if (move.recharge && totalDealt > 0 && !user.fainted()) user.volatiles.set("recharge", -1);
+  if (const json* lt = get(&move.raw, "lockTurns"); lt && !user.fainted()) {
+    auto say = [&](const char* key) { if (const json* m = get(lt, key)) msg(replaceAll(m->get<std::string>(), "{name}", user.name())); };
+    if (!anyLanded) user.locked.reset();
+    else if (!continuing) {
+      const int turns = static_cast<int>(num(get(lt, "turns"), 1));
+      if (turns > 1) user.locked = BattleCreature::Locked{move.id, "rampage", turns - 1, a.target, "", 1};
+      say("startMessage");
+    } else if (user.locked) {
+      user.locked->hits = (user.locked->hits ? user.locked->hits : 1) + 1;
+      if (--user.locked->turns <= 0) { user.locked.reset(); say("endMessage"); } else say("continueMessage");
+    }
+    if (truthy(get(lt, "blocksSleep")) && user.locked) wakeForUproar();
+  }
   if (move.rampage && !user.fainted()) {
     if (!anyLanded) user.locked.reset();  // a miss or a blocked hit ends the rampage without confusion
     else if (!continuing) user.locked = BattleCreature::Locked{move.id, "rampage", randInt(rng, 2, 3) - 1, a.target, ""};
@@ -3434,7 +3447,17 @@ std::string Battle::statusShield(const BattleCreature& t, const std::string& s, 
   return fieldStatusShield(t, s);
 }
 
+bool Battle::uproarActive() const {
+  for (auto* c : allActive()) if (!c->fainted() && c->locked) if (const MoveDef* m = data.moves.find(c->locked->moveId)) if (truthy(get(get(&m->raw, "lockTurns"), "blocksSleep"))) return true;
+  return false;
+}
+
+void Battle::wakeForUproar() {
+  for (auto* c : allActive()) if (!c->fainted() && c->hasStatus("slp")) { c->setStatus(std::nullopt); msg(c->name() + " woke up in the uproar!"); }
+}
+
 bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
+  if (s == "slp" && uproarActive()) return true;
   if (!statusShield(t, s, source).empty()) return true;
   if (const json* ab = get(defHooks(source, t), "statusImmunities"))
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
@@ -4062,6 +4085,11 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
+  if (const json* lt = get(&move.raw, "lockTurns"); lt && truthy(get(lt, "doublesEachTurn"))) {
+    p *= std::pow(2.0, user.locked && user.locked->moveId == move.id ? user.locked->hits : 0);
+    const std::string dv = str(get(lt, "doubledByVolatile"));
+    if (!dv.empty() && user.volatiles.has(dv)) p *= 2;
+  }
   if (get(&move.raw, "randomPower") && rolledPower) if (const json* rp = get(&*rolledPower, "power")) p = rp->get<double>();
   if (const json* pt = get(&move.raw, "powerPerTimesHit")) p = std::min(num(get(pt, "max"), 0), p + num(get(pt, "step"), 0) * user.timesHit);
   if (const json* cp = get(&move.raw, "consecutivePower"))

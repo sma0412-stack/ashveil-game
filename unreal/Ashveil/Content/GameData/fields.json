@@ -13618,6 +13618,12 @@
           "physical"
         ]
       }
+    },
+    {
+      "id": "defense-curl",
+      "name": "Defense Curl",
+      "startMessage": "",
+      "endMessage": ""
     }
   ],
   "fieldCombos": [

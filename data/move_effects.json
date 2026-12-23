@@ -1,6 +1,9 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "rollout": { "lockTurns": { "turns": 5, "doublesEachTurn": true, "doubledByVolatile": "defense-curl" } },
+  "uproar": { "lockTurns": { "turns": 3, "blocksSleep": true, "startMessage": "{name} caused an uproar!", "continueMessage": "{name} is making an uproar!", "endMessage": "{name} calmed down." } },
+  "defense-curl": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 1 } }, { "type": "volatile", "volatile": "defense-curl" }] },
   "stockpile": { "onHitEffects": [{ "type": "stockpile", "max": 3, "stats": { "def": 1, "spd": 1 } }] },
   "spit-up": { "stockpilePower": 100, "needsStockpile": true },
   "swallow": { "needsStockpile": true, "onHitEffects": [{ "type": "releaseStockpile", "heals": [0.25, 0.5, 1] }] },

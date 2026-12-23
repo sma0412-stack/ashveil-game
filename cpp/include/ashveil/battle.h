@@ -128,7 +128,7 @@ class BattleCreature {
   struct LastHit { double amount; std::string category; BattleCreature* from; };
   std::optional<LastHit> lastHit;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
-  struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; };
+  struct Locked { Id moveId; std::string kind; int turns = 0; std::optional<SlotRef> target; std::string invulnerable; int hits = 0; };
   std::optional<Locked> locked;
   Creature* ref;
   int side;
@@ -484,6 +484,9 @@ class Battle {
   std::optional<json> rolledPower;
   /** The stockpile goes, and with it the stat stages it gave. */
   void releaseStockpile(BattleCreature& c);
+  /** Someone is locked into a move that keeps everyone awake (Uproar). */
+  bool uproarActive() const;
+  void wakeForUproar();
   void rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type);
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);

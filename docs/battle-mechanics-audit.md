@@ -289,6 +289,18 @@ Stockpile batch (December 2026).
 - Not done: Fling and Natural Gift need per-item data (fling power, berry type and power) that
   items.json does not have yet.
 
+Locked-move batch (December 2026). `lockTurns` locks the user into a move for a set number of uses, with
+no confusion afterwards; a miss ends it early. It reuses the rampage lock, so later uses cost no PP and
+the user's choice is overridden.
+
+- Rollout: 5 uses, power doubling each use (30, 60, 120, 240, 480), doubled again after Defense Curl
+  (which now leaves a silent `defense-curl` marker volatile until the user switches out). Ice Ball is not
+  in moves.json, so it is not wired up.
+- Uproar: 3 uses. While anyone is in an uproar, no one can fall asleep (Rest fails too) and sleeping
+  creatures on the field wake when it starts and on each later use. Soundproof does not protect from
+  the wake-up here; I don't know if it should.
+- Not done: Bide.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
