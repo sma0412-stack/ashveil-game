@@ -569,6 +569,12 @@ export interface AbilityHooks {
   commander?: { partnerSpecies: Id[]; partnerStats: Partial<Record<BoostKey, number>>; message: string };
   /** Percent chance that the holder's damaging move goes first in its priority bracket (Quick Draw). */
   quickDraw?: number;
+  /** A Quick Draw that activates also makes that move a critical hit. */
+  quickDrawCrit?: boolean;
+  /** Every hit against the holder is a critical hit, unless the holder is crit-immune (Rattled on a colosseum). */
+  takesCrits?: boolean;
+  /** The holder's damaging moves get these effectiveness values against these types (Long Reach vs Flying on a sky field). */
+  effectivenessOverride?: Record<string, number>;
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
   resistAllAtFullHp?: boolean;
   /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
@@ -902,6 +908,8 @@ export interface MoveFilter {
   maxPower?: number;
   /** The move's own priority is at least this (a field's Propeller Tail); priority gained elsewhere doesn't count. */
   minPriority?: number;
+  /** Only multi-hit moves (Skill Link on a colosseum). */
+  multiHit?: boolean;
   /** The move has recoil (Reckless). */
   recoil?: boolean;
   /** The move has an added effect with a chance (Sheer Force). */

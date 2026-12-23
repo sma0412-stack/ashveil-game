@@ -803,6 +803,16 @@ which can differ by 1 from a straight 1/32). Electric Terrain: Slow Start ends a
 of "counts down twice as fast"). Grassy Terrain becomes a Desert Field at the end of a turn with Desolate Land's sun
 (the wiki has it change as the ability activates).
 
+Colosseum: Emergency Exit raises Speed by 2 at half HP instead of switching (onHpThreshold; it fires each time HP
+crosses half, from any cause, not only from a foe's hit), Rattled and Wimp Out take a critical hit from every attack
+(hook `takesCrits`; Wimp Out still switches out), Quick Draw's move is a critical hit when it activates
+(`quickDrawCrit`), Skill Link boosts multi-hit moves 1.2x (MoveFilter `multiHit`). Sky: Long Reach's damaging moves
+are super effective on Flying types (hook `effectivenessOverride`, applied to every type of move, as the wiki
+words it). Rainbow: Wonder Skin makes status moves aimed at the holder always miss (it can't tell a "beneficial"
+status move from another, so a helpful one from an ally would miss too, but ally-targeted moves skip the check when
+the user targets itself only). Big Top: Chilly Reception's snow lasts 8 turns (without the wiki's "Boo! Get off the
+stage!" line), Victory Dance gives +2 to each stat, Costar also raises Attack and Special Attack.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

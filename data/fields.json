@@ -2777,7 +2777,10 @@
             }
           }
         },
-        "bad-dreams": null
+        "bad-dreams": null,
+        "wonder-skin": {
+          "statusMoveAccuracy": 0
+        }
       },
       "moveOverrides": {
         "solar-beam": {
@@ -2910,8 +2913,8 @@
       },
       "notes": [
         "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's random",
-        "boost, Pastel Veil, Wonder Skin dodging status moves, Meditate (not in the move data), the overlay made when sun",
-        "replaces rain (or the reverse). Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
+        "boost, Pastel Veil, Meditate (not in the move data), the overlay made when sun replaces rain (or the reverse). Made",
+        "by the Fire Pledge and Water Pledge combo (fieldCombos)."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -6038,7 +6041,10 @@
             {
               "multiplier": 1.5
             }
-          ]
+          ],
+          "effectivenessOverride": {
+            "Flying": 2
+          }
         }
       },
       "moveOverrides": {
@@ -6081,9 +6087,9 @@
         }
       ],
       "notes": [
-        "Not done: Long Reach hitting Flying-types super effectively, Cloud Nine ending the weather, Lunar Idol and Solar",
-        "Idol, Flying Press ignoring resistances, Mirror Move's boosts, Tailwind lasting 8 turns and making Strong Winds,",
-        "Weather Ball in Strong Winds. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
+        "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Flying Press ignoring resistances, Mirror",
+        "Move's boosts, Tailwind lasting 8 turns and making Strong Winds, Weather Ball in Strong Winds. The Big Pecks and",
+        "Levitate boosts show the stat message, not the wiki's."
       ]
     },
     {
@@ -13068,6 +13074,32 @@
             "onlySuperEffective": true
           },
           "magicGuard": true
+        },
+        "emergency-exit": {
+          "switchOutBelow": null,
+          "onHpThreshold": {
+            "threshold": 0.5,
+            "stats": {
+              "spe": 2
+            }
+          }
+        },
+        "rattled": {
+          "takesCrits": true
+        },
+        "wimp-out": {
+          "takesCrits": true
+        },
+        "quick-draw": {
+          "quickDrawCrit": true
+        },
+        "skill-link": {
+          "basePower": [
+            {
+              "multiHit": true,
+              "multiplier": 1.2
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -13160,11 +13192,10 @@
       },
       "notes": [
         "Not done: switching in attack order, forced switches failing for other moves and items (Dragon Tail and Circle",
-        "Throw don't force switches in the engine yet), Emergency Exit's Speed boost, Quick Draw, Rattled and Wimp Out",
-        "taking critical hits, Skill Link's 1.2x, Stalwart's message, King's Shield's -2/-2 and Spiky Shield's double",
-        "damage, the custom switch-in messages. The knock-out boost uses the fallen creature's highest raw stat. Which of",
-        "'For Glory!' and 'For Honor!' goes with which list is a guess, and the Whirlwind message names the user (the wiki",
-        "doesn't say who)."
+        "Throw don't force switches in the engine yet).2x, Stalwart's message, King's Shield's -2/-2 and Spiky Shield's",
+        "double damage, the custom switch-in messages. The knock-out boost uses the fallen creature's highest raw stat.",
+        "Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and the Whirlwind message names the user",
+        "(the wiki doesn't say who)."
       ]
     },
     {
@@ -13947,6 +13978,15 @@
               "multiplier": 0.5
             }
           ]
+        },
+        "costar": {
+          "onSwitchIn": {
+            "copyAllyBoosts": true,
+            "selfStats": {
+              "atk": 1,
+              "spa": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -14062,12 +14102,37 @@
         "acrobatics": {
           "power": 110,
           "powerBoost": null
+        },
+        "chilly-reception": {
+          "onHitEffects": [
+            {
+              "type": "setWeather",
+              "weather": "snow",
+              "turns": 8
+            },
+            {
+              "type": "selfSwitch"
+            }
+          ]
+        },
+        "victory-dance": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
-        "done: the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics, Chilly Reception's 8 turns of snow",
-        "and message, Lunar Dance, Victory Dance, Spotlight. Which message goes with which boosted move is partly a guess."
+        "done: Chilly Reception's \"Boo! Get off the stage!\" message, the money bonus, Dancer, Zero to Hero's Helping Hand,",
+        "Aquabatics, Lunar Dance, Spotlight. Which message goes with which boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6

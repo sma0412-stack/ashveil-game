@@ -782,3 +782,37 @@ describe("random drops and field-scaled weather and burn damage", () => {
     expect(lost(true, true)).toBe(Math.floor(lost(false, true) * 0.5));
   });
 });
+
+describe("crit and effectiveness hooks", () => {
+  it("takesCrits makes every hit on the holder critical unless crit-immune", async () => {
+    const data = await load();
+    data.abilities.set("t-shy", { id: "t-shy", name: "Shy", description: "", hooks: { takesCrits: true } } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: "t-shy" })]);
+    expect(b.rollCrit(0, active(b, 0), active(b, 1))).toBe(true);
+    data.abilities.set("t-shy2", { id: "t-shy2", name: "Shy2", description: "", hooks: { takesCrits: true, critImmune: true } } as never);
+    const g = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: "t-shy2" })]);
+    expect(g.rollCrit(0, active(g, 0), active(g, 1))).toBe(false);
+  });
+  it("quickDrawCrit crits on the turn Quick Draw fired", async () => {
+    const data = await load();
+    data.abilities.set("t-draw", { id: "t-draw", name: "Draw", description: "", hooks: { quickDraw: 30, quickDrawCrit: true } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-draw" })], [mon(data, "2", 50, {})]);
+    const me = active(b, 0);
+    me.quickDrawTurn = b.turn;
+    expect(b.rollCrit(0, me, active(b, 1))).toBe(true);
+  });
+  it("MoveFilter multiHit and the effectivenessOverride hook", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const single = { power: 50, multiHit: null, flags: [], category: "physical", priority: 0, type: "Normal" } as unknown as MoveDef;
+    const multi = { ...single, multiHit: { min: 2, max: 5 } } as unknown as MoveDef;
+    expect(b.moveMatches({ multiHit: true }, single, "Normal")).toBe(false);
+    expect(b.moveMatches({ multiHit: true }, multi, "Normal")).toBe(true);
+    data.abilities.set("t-reach", { id: "t-reach", name: "Reach", description: "", hooks: { effectivenessOverride: { Water: 2 } } } as never);
+    const g = battle(data, [mon(data, "1", 50, { ability: "t-reach" })], [mon(data, "2", 50, {})]);
+    const me = active(g, 0), foe = active(g, 1);
+    expect(foe.types).toContain("Water");
+    const hit = { ...single, type: "Stone" } as MoveDef;
+    expect(g.effectiveness("Stone", foe, me, hit)).toBe(2 * g.effectiveness("Stone", foe, active(b, 0), hit));
+  });
+});

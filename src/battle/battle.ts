@@ -136,6 +136,8 @@ export class BattleCreature {
   cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
+  /** The turn Quick Draw last activated. */
+  quickDrawTurn = -1;
   /** Burn Up on a field that rekindles it: the type override to go back to at the end of the turn. */
   typeRestore: { types: string[] | null } | null = null;
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
@@ -545,7 +547,7 @@ export class Battle {
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
-      let e = move?.effectivenessOverride?.[t] ?? this.typeCell(moveType, t);
+      let e = move?.effectivenessOverride?.[t] ?? (move && move.category !== "status" ? user?.hooks.effectivenessOverride?.[t] : undefined) ?? this.typeCell(moveType, t);
       if (e === 0) {
         for (const id of this.activePseudo()) {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
@@ -606,6 +608,7 @@ export class Battle {
     if (f.category && f.category !== move.category) return false;
     if (f.maxPower !== undefined && move.power > f.maxPower) return false;
     if (f.minPriority !== undefined && move.priority < f.minPriority) return false;
+    if (f.multiHit && !move.multiHit) return false;
     if (f.recoil && !this.hasRecoil(move)) return false;
     if (f.secondary && !this.hasSecondary(move)) return false;
     if (f.healing && !move.flags.includes("heal")) return false;
@@ -2484,6 +2487,7 @@ export class Battle {
           this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} let it move first!`);
         } else if (a.kind === "move" && c.hooks.quickDraw && this.moveFor(c, a).category !== "status" && chance(this.rng, c.hooks.quickDraw / 100)) {
           prio += 0.1;
+          c.quickDrawTurn = this.turn;
           this.msg(`[${this.abilityName(c)}] ${c.name} can act faster than normal!`);
         }
         let spe = this.speed(c);
@@ -3364,6 +3368,8 @@ export class Battle {
   rollCrit(baseStage: number, user?: BattleCreature, target?: BattleCreature): boolean {
     if (target && this.defHooks(user, target).critImmune) return false;
     if (target && [...this.sides[target.side].conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksCrits)) return false;
+    if (target && this.defHooks(user, target).takesCrits) return true;
+    if (user?.hooks.quickDrawCrit && user.quickDrawTurn === this.turn) return true;
     let stage = baseStage + (user?.hooks.critStage ?? 0) + (user ? this.heldOf(user)?.critStage ?? 0 : 0);
     for (const [v] of user?.volatiles ?? []) {
       const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;

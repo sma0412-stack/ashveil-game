@@ -79,6 +79,7 @@ class BattleCreature {
   bool heroAnnounced = false;
   bool entryFormAnnounced = false;  // an entry form's message has been shown this battle
   bool weatherTyped = false;
+  int quickDrawTurn = -1;  // the turn Quick Draw last activated
   // Burn Up on a field that rekindles it: the type override to go back to at the end of the turn
   std::optional<std::optional<std::vector<std::string>>> typeRestore;       // its types were set by weatherTypes (Forecast)
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */

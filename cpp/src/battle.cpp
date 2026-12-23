@@ -346,6 +346,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   double m = 1;
   for (const auto& t : target.types()) {
     const json* ov = move ? get(get(&move->raw, "effectivenessOverride"), t) : nullptr;
+    if (!ov && move && move->category != "status" && user) ov = get(get(user->hooks(), "effectivenessOverride"), t);
     double e = ov ? ov->get<double>() : typeCell(moveType, t);
     if (e == 0) {
       for (const auto& id : activePseudo())
@@ -683,7 +684,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   } else {
     if (struck) for (const auto& [v, n] : target.volatiles.snapshot()) if (const json* bw = get(data.volatiles.find(v), "boostWhenHit")) boost(target, *bw);
     checkThreshold(target); checkPinchHeal(target);
-    if (const json* so = get(target.hooks(), "switchOutBelow")) {
+    if (const json* so = get(target.hooks(), "switchOutBelow"); truthy(so)) {
       const double f = target.maxHp() * so->get<double>();
       if (struck && opts.source->side != target.side && before > f && target.hp() <= f) queueEject({&target, nullptr, opts.source, true});
     }
@@ -2238,6 +2239,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
         msg(c->name() + "'s " + itemName(c->item) + " let it move first!");
       } else if (a.kind == Action::Move && truthy(get(c->hooks(), "quickDraw")) && moveFor(*c, a).category != "status" && chance(rng, num(get(c->hooks(), "quickDraw"), 0) / 100)) {
         prio += 0.1;
+        c->quickDrawTurn = turn;
         msg("[" + abilityName(*c) + "] " + c->name() + " can act faster than normal!");
       }
       double spe = speed(*c);
@@ -3338,6 +3340,8 @@ Battle::Hits Battle::rollHits(const std::optional<MultiHitDef>& mh, const Battle
 bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCreature* target) {
   if (target && truthy(get(defHooks(user, *target), "critImmune"))) return false;
   if (target) for (const auto& [id, n] : sides[target->side].conditions) if (truthy(get(data.sideConditions.find(id), "blocksCrits"))) return false;
+  if (target && truthy(get(defHooks(user, *target), "takesCrits"))) return true;
+  if (user && truthy(get(user->hooks(), "quickDrawCrit")) && user->quickDrawTurn == turn) return true;
   int stage = baseStage + (user ? static_cast<int>(num(get(user->hooks(), "critStage"), 0)) : 0) + (user ? static_cast<int>(num(get(heldOf(*user), "critStage"), 0)) : 0);
   if (user) for (const auto& [v, n] : user->volatiles) {
     const json* vd = data.volatiles.find(v);
@@ -5010,6 +5014,7 @@ bool Battle::moveMatches(const json& f, const MoveDef& move, const std::string& 
   if (const json* cat = get(f, "category")) if (truthy(cat) && cat->get<std::string>() != move.category) return false;
   if (const json* mp = get(f, "maxPower")) if (mp->is_number() && move.power > mp->get<double>()) return false;
   if (const json* np = get(f, "minPriority")) if (np->is_number() && move.priority < np->get<double>()) return false;
+  if (truthy(get(f, "multiHit")) && !move.multiHit) return false;
   if (truthy(get(f, "recoil")) && !hasRecoil(move)) return false;
   if (truthy(get(f, "secondary")) && !hasSecondary(move)) return false;
   if (truthy(get(f, "healing")) && !move.hasFlag("heal")) return false;
