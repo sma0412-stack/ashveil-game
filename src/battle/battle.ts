@@ -3375,7 +3375,7 @@ export class Battle {
           const side = this.foeSide(user);
           const def = this.data.hazards.get(e.hazard)!;
           const cur = side.hazards.get(e.hazard) ?? 0;
-          if (cur >= def.maxLayers) { this.msg(`${def.name} can't be stacked any higher.`); break; }
+          if (cur >= def.maxLayers) { if (move.category === "status") this.msg(`${def.name} can't be stacked any higher.`); break; }
           side.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1)));
           this.msg(`${def.name} scattered around the opposing side!`);
           break;
@@ -3430,11 +3430,12 @@ export class Battle {
         case "forceSwitch":
           for (const t of targets) {
             if (t.fainted || t === user || this.ended) continue;
-            if (t.boss || t.hooks.anchored || this.hasVolatileWith(t, (d) => !!d.anchored)) { this.msg("But it failed!"); continue; }
+            const quiet = move.category !== "status";
+            if (t.boss || t.hooks.anchored || this.hasVolatileWith(t, (d) => !!d.anchored)) { if (!quiet) this.msg("But it failed!"); continue; }
             if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.finish(); return; }
             const side = this.sides[t.side];
             const bench = side.party.map((_, i) => i).filter((i) => !side.party[i].fainted && !side.party[i].isActive);
-            if (!bench.length) { this.msg("But it failed!"); continue; }
+            if (!bench.length) { if (!quiet) this.msg("But it failed!"); continue; }
             const pickIdx = bench[randInt(this.rng, 0, bench.length - 1)];
             this.msg(`${t.name} was dragged out!`);
             this.doSwitch(side, side.active.indexOf(t), pickIdx);

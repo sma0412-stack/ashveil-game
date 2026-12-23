@@ -3335,7 +3335,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const json& def = data.hazards.find(hz) ? *data.hazards.find(hz) : throw std::runtime_error("Unknown hazard " + hz);
       int max = static_cast<int>(num(get(def, "maxLayers"), 1));
       int cur = side.hazards.ptr(hz) ? *side.hazards.ptr(hz) : 0;
-      if (cur >= max) { msg(str(get(def, "name")) + " can't be stacked any higher."); continue; }
+      if (cur >= max) { if (move.category == "status") msg(str(get(def, "name")) + " can't be stacked any higher."); continue; }
       side.hazards.set(hz, std::min(max, cur + static_cast<int>(num(get(e, "layers"), 1))));
       msg(str(get(def, "name")) + " scattered around the opposing side!");
     } else if (type == "setWeather") {
@@ -3393,12 +3393,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "forceSwitch") {
       for (auto* t : targets) {
         if (t->fainted() || t == &user || ended) continue;
-        if (t->boss || truthy(get(t->hooks(), "anchored")) || hasVolatileWith(*t, "anchored")) { msg("But it failed!"); continue; }
+        if (t->boss || truthy(get(t->hooks(), "anchored")) || hasVolatileWith(*t, "anchored")) { if (move.category == "status") msg("But it failed!"); continue; }
         if (opts.wild) { msg(t->name() + " was blown away!"); fled = true; finish(); return; }
         Side& sd = sides[t->side];
         std::vector<int> bench;
         for (int k = 0; k < static_cast<int>(sd.party.size()); ++k) if (!sd.party[k]->fainted() && !sd.party[k]->isActive) bench.push_back(k);
-        if (bench.empty()) { msg("But it failed!"); continue; }
+        if (bench.empty()) { if (move.category == "status") msg("But it failed!"); continue; }
         int pickIdx = bench[randInt(rng, 0, static_cast<int>(bench.size()) - 1)];
         msg(t->name() + " was dragged out!");
         int slot = -1;

@@ -404,6 +404,13 @@
         },
         {
           "moveIds": [
+            "magnet-bomb"
+          ],
+          "multiplier": 2,
+          "message": "The attack powered-up!"
+        },
+        {
+          "moveIds": [
             "explosion",
             "hurricane",
             "muddy-water",
@@ -622,6 +629,13 @@
           },
           {
             "moveIds": [
+              "magnet-bomb"
+            ],
+            "multiplier": 2,
+            "message": "The attack powered-up!"
+          },
+          {
+            "moveIds": [
               "explosion",
               "hurricane",
               "muddy-water",
@@ -774,6 +788,7 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
+            "magnitude",
             "muddy-water",
             "surf"
           ],
@@ -1029,7 +1044,8 @@
             "silver-wind",
             "smog",
             "springtide-storm",
-            "steam-eruption"
+            "steam-eruption",
+            "strange-steam"
           ],
           "multiplier": 1.5,
           "message": "The mist's energy strengthened the attack!"
@@ -1241,7 +1257,8 @@
               "silver-wind",
               "smog",
               "springtide-storm",
-              "steam-eruption"
+              "steam-eruption",
+              "strange-steam"
             ],
             "multiplier": 1.5,
             "message": "The mist's energy strengthened the attack!"
@@ -1355,7 +1372,8 @@
             "magical-leaf",
             "mind-blown",
             "moonblast",
-            "mystical-fire"
+            "mystical-fire",
+            "secret-power"
           ],
           "multiplier": 1.5,
           "message": "The psychic energy strengthened the attack!"
@@ -1544,7 +1562,8 @@
               "magical-leaf",
               "mind-blown",
               "moonblast",
-              "mystical-fire"
+              "mystical-fire",
+              "secret-power"
             ],
             "multiplier": 1.5,
             "message": "The psychic energy strengthened the attack!"
@@ -1655,7 +1674,8 @@
         {
           "moveIds": [
             "bulldoze",
-            "earthquake"
+            "earthquake",
+            "magnitude"
           ],
           "multiplier": 0.25,
           "message": "The attack dissipated in the soggy ground..."
@@ -1887,6 +1907,13 @@
           ],
           "multiplier": 1.5,
           "message": "{target} was knocked into the flames!"
+        },
+        {
+          "moveIds": [
+            "infernal-parade"
+          ],
+          "multiplier": 1.5,
+          "message": "The flames spread from the attack!"
         }
       ],
       "subTypes": [
@@ -2103,6 +2130,7 @@
             "fire-pledge",
             "fleur-cannon",
             "grass-pledge",
+            "heart-stamp",
             "hidden-power",
             "judgment",
             "lumina-crash",
@@ -2112,6 +2140,7 @@
             "prismatic-laser",
             "relic-song",
             "sacred-fire",
+            "secret-power",
             "silver-wind",
             "solar-beam",
             "solar-blade",
@@ -2153,7 +2182,13 @@
           "message": "{name} recovered health in its peaceful sleep!"
         }
       ],
-      "failMoves": [],
+      "failMoves": [
+        {
+          "moveIds": [
+            "nightmare"
+          ]
+        }
+      ],
       "abilityOverrides": {
         "marvel-scale": {
           "statMultipliers": [
@@ -2210,6 +2245,13 @@
               "percent": 0.5
             }
           ]
+        },
+        "sonic-boom": {
+          "fixedDamage": {
+            "kind": "amount",
+            "value": 140
+          },
+          "message": "It's a Sonic Rainboom!"
         }
       },
       "transitions": [
@@ -2263,6 +2305,7 @@
               "fire-pledge",
               "fleur-cannon",
               "grass-pledge",
+              "heart-stamp",
               "hidden-power",
               "judgment",
               "lumina-crash",
@@ -2272,6 +2315,7 @@
               "prismatic-laser",
               "relic-song",
               "sacred-fire",
+              "secret-power",
               "silver-wind",
               "solar-beam",
               "solar-blade",
@@ -2320,7 +2364,8 @@
           "moveIds": [
             "acid",
             "acid-spray",
-            "grass-knot"
+            "grass-knot",
+            "snap-trap"
           ],
           "multiplier": 2,
           "message": "The corrosion strengthened the attack!"
@@ -2520,6 +2565,7 @@
         {
           "moveIds": [
             "apple-acid",
+            "bubble",
             "bubble-beam",
             "sparkling-aria",
             "misty-explosion"
@@ -2548,6 +2594,7 @@
         {
           "moveIds": [
             "apple-acid",
+            "bubble",
             "bubble-beam",
             "sparkling-aria",
             "misty-explosion",
@@ -2804,12 +2851,14 @@
         },
         {
           "moveIds": [
+            "bone-club",
             "bone-rush",
             "bonemerang",
             "burn-up",
             "dig",
             "heat-wave",
             "hydro-steam",
+            "needle-arm",
             "pin-missile",
             "sand-tomb",
             "sandsear-storm",
@@ -3028,7 +3077,14 @@
           }
         }
       ],
-      "failMoves": [],
+      "failMoves": [
+        {
+          "moveIds": [
+            "sky-drop"
+          ],
+          "message": "The cave's low ceiling makes flying high impossible..."
+        }
+      ],
       "hazardMultipliers": {
         "stealth-rock": 2
       },
@@ -3057,7 +3113,8 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
-            "fissure"
+            "fissure",
+            "magnitude"
           ],
           "counter": "collapse",
           "needs": 2,
@@ -3250,10 +3307,12 @@
           "exceptMoveIds": [
             "defense-curl",
             "feint",
+            "ice-ball",
             "ice-spinner",
             "lunge",
             "rollout",
-            "spin-out"
+            "spin-out",
+            "steamroller"
           ],
           "addEffects": [
             {
@@ -3269,10 +3328,12 @@
           "moveIds": [
             "defense-curl",
             "feint",
+            "ice-ball",
             "ice-spinner",
             "lunge",
             "rollout",
-            "spin-out"
+            "spin-out",
+            "steamroller"
           ],
           "addEffects": [
             {
@@ -3427,6 +3488,7 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
+            "magnitude",
             "rock-climb",
             "strength"
           ],
@@ -3446,6 +3508,7 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
+            "magnitude",
             "rock-climb",
             "strength"
           ],
@@ -3563,6 +3626,7 @@
           "moveIds": [
             "fairy-wind",
             "icy-wind",
+            "mountain-gale",
             "ominous-wind",
             "razor-wind",
             "silver-wind",
@@ -3612,7 +3676,8 @@
         {
           "moveIds": [
             "blizzard",
-            "glaciate"
+            "glaciate",
+            "mountain-gale"
           ],
           "keepTurns": true,
           "to": "snowy-mountain-field",
@@ -3716,6 +3781,7 @@
         {
           "moveIds": [
             "fairy-wind",
+            "mountain-gale",
             "ominous-wind",
             "razor-wind",
             "silver-wind",
@@ -4585,6 +4651,7 @@
             "dive",
             "fly",
             "shore-up",
+            "sky-drop",
             "triple-dive"
           ],
           "keepTurns": true,
@@ -4940,6 +5007,7 @@
             "bleakwind-storm",
             "dragon-ascent",
             "dragon-darts",
+            "esper-wing",
             "fairy-wind",
             "flying-press",
             "grav-apple",
@@ -4947,6 +5015,7 @@
             "ominous-wind",
             "razor-wind",
             "silver-wind",
+            "sky-uppercut",
             "steel-wing",
             "thunder",
             "thunderbolt",
@@ -4987,6 +5056,7 @@
             "bulldoze",
             "dig",
             "earthquake",
+            "magnitude",
             "rototiller",
             "spikes",
             "sticky-web",
@@ -5169,6 +5239,13 @@
         },
         {
           "moveIds": [
+            "infernal-parade"
+          ],
+          "multiplier": 1.5,
+          "message": "The field powers up the flaming attacks!"
+        },
+        {
+          "moveIds": [
             "eruption",
             "heat-wave",
             "lava-plume",
@@ -5215,7 +5292,9 @@
           "moveIds": [
             "dig",
             "dive",
+            "egg-bomb",
             "explosion",
+            "magnet-bomb",
             "seismic-toss",
             "self-destruct"
           ],
@@ -5326,6 +5405,7 @@
             "earthquake",
             "eruption",
             "lava-plume",
+            "magnitude",
             "precipice-blades"
           ],
           "delayed": true,
@@ -5474,6 +5554,7 @@
             "dazzling-gleam",
             "doom-desire",
             "flash-cannon",
+            "mirror-shot",
             "moongeist-beam",
             "photon-geyser",
             "signal-beam",
@@ -5543,7 +5624,8 @@
           "moveIds": [
             "bulldoze",
             "earthquake",
-            "fissure"
+            "fissure",
+            "magnitude"
           ],
           "keepTurns": true,
           "counter": "crack",
@@ -5600,6 +5682,7 @@
             "flash-cannon",
             "lumina-crash",
             "luster-purge",
+            "mirror-shot",
             "moongeist-beam",
             "photon-geyser",
             "power-gem",
@@ -6299,7 +6382,8 @@
             "double-iron-bash",
             "flash-cannon",
             "gear-grind",
-            "gyro-ball"
+            "gyro-ball",
+            "magnet-bomb"
           ],
           "multiplier": 2,
           "message": "ATTACK SEQUENCE INITIATE."
@@ -6307,6 +6391,7 @@
         {
           "moveIds": [
             "spin-out",
+            "steamroller",
             "techno-blast"
           ],
           "multiplier": 1.5,
@@ -6429,6 +6514,7 @@
           "moveIds": [
             "aura-wheel",
             "discharge",
+            "ion-deluge",
             "overdrive"
           ],
           "keepTurns": true,
@@ -6441,6 +6527,7 @@
             "earthquake",
             "explosion",
             "fissure",
+            "magnitude",
             "self-destruct"
           ],
           "keepTurns": true,
@@ -6509,6 +6596,7 @@
           "moveIds": [
             "gear-grind",
             "gyro-ball",
+            "magnet-bomb",
             "muddy-water",
             "surf"
           ],
@@ -6555,6 +6643,7 @@
             "flash-cannon",
             "gear-grind",
             "gyro-ball",
+            "magnet-bomb",
             "muddy-water",
             "surf"
           ],
@@ -6644,6 +6733,7 @@
             "aura-wheel",
             "charge-beam",
             "discharge",
+            "ion-deluge",
             "overdrive",
             "parabolic-charge",
             "wild-charge"
@@ -6750,6 +6840,13 @@
           ],
           "multiplier": 1.5,
           "message": "The city smog is suffocating!"
+        },
+        {
+          "moveIds": [
+            "steamroller"
+          ],
+          "multiplier": 1.5,
+          "message": "Careful on the street!"
         },
         {
           "moveIds": [
@@ -6987,6 +7084,7 @@
         },
         {
           "moveIds": [
+            "steamroller",
             "shadow-sneak"
           ],
           "multiplier": 1.5,
@@ -7005,6 +7103,8 @@
             "air-cutter",
             "air-slash",
             "aqua-cutter",
+            "behemoth-blade",
+            "ceaseless-edge",
             "cross-poison",
             "cut",
             "fury-cutter",
@@ -7030,9 +7130,11 @@
             "false-surrender",
             "fell-stinger",
             "fury-attack",
+            "glacial-lance",
             "horn-attack",
             "horn-leech",
             "megahorn",
+            "needle-arm",
             "peck",
             "pin-missile",
             "pluck",
@@ -7283,7 +7385,8 @@
         {
           "moveIds": [
             "bulldoze",
-            "earthquake"
+            "earthquake",
+            "magnitude"
           ],
           "multiplier": 0.25,
           "message": "Wibble-wibble wobble-wobb..."
@@ -7546,11 +7649,14 @@
         {
           "moveIds": [
             "aeroblast",
+            "behemoth-bash",
+            "behemoth-blade",
             "crush-grip",
             "diamond-storm",
             "dragon-ascent",
             "doom-desire",
             "dynamax-cannon",
+            "eternabeam",
             "fleur-cannon",
             "hyperspace-hole",
             "lands-wrath",
@@ -7676,6 +7782,7 @@
         },
         {
           "moveIds": [
+            "bone-club",
             "bone-rush",
             "bonemerang"
           ],
@@ -7843,7 +7950,8 @@
         },
         {
           "moveIds": [
-            "dazzling-gleam"
+            "dazzling-gleam",
+            "flash"
           ],
           "to": null,
           "message": "The evil spirits have been forced back!"
@@ -7924,6 +8032,7 @@
           "moveIds": [
             "ancient-power",
             "armor-cannon",
+            "eerie-spell",
             "fleur-cannon",
             "magical-leaf",
             "moongeist-beam",
@@ -7933,6 +8042,13 @@
           ],
           "multiplier": 1.5,
           "message": "The magical energy strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "behemoth-bash"
+          ],
+          "multiplier": 1.5,
+          "message": "The shield strikes true!"
         }
       ],
       "subTypes": [
@@ -8450,6 +8566,7 @@
       "typeMultipliers": {},
       "description": "The arena is lined with mirrors.",
       "naturalType": "Steel",
+      "naturePower": "mirror-shot",
       "secretPower": {
         "type": "stat",
         "target": "target",
@@ -8459,6 +8576,13 @@
         "chance": 30
       },
       "powerMods": [
+        {
+          "moveIds": [
+            "mirror-shot"
+          ],
+          "multiplier": 2,
+          "message": "The mirrors strengthened the attack!"
+        },
         {
           "moveIds": [
             "aurora-beam",
@@ -8487,6 +8611,7 @@
         },
         {
           "moveIds": [
+            "mirror-shot",
             "aurora-beam",
             "signal-beam",
             "flash-cannon",
@@ -8572,7 +8697,8 @@
             "earthquake",
             "bulldoze",
             "boomburst",
-            "hyper-voice"
+            "hyper-voice",
+            "magnitude"
           ],
           "to": null,
           "message": "The mirror arena shattered!",
@@ -8662,6 +8788,7 @@
             "dazzling-gleam",
             "flash-cannon",
             "luster-purge",
+            "mirror-shot",
             "moonblast",
             "night-daze",
             "night-slash",
@@ -8786,6 +8913,7 @@
       "typeMultipliers": {},
       "description": "Focus and relax to the sound of crashing waves...",
       "naturalType": "Ground",
+      "naturePower": "meditate",
       "secretPower": {
         "type": "stat",
         "target": "target",
@@ -8831,6 +8959,7 @@
         {
           "moveIds": [
             "razor-shell",
+            "shell-side-arm",
             "shell-trap"
           ],
           "multiplier": 1.5,
@@ -9035,6 +9164,7 @@
       "typeMultipliers": {},
       "description": "The souls of the damned burn on.",
       "naturalType": "Fire",
+      "naturePower": "punishment",
       "secretPower": {
         "type": "status",
         "status": "brn",
@@ -9074,6 +9204,7 @@
         },
         {
           "moveIds": [
+            "punishment",
             "smog",
             "dream-eater"
           ],
@@ -9083,6 +9214,7 @@
         {
           "moveIds": [
             "blast-burn",
+            "infernal-parade",
             "inferno",
             "earth-power",
             "precipice-blades",
@@ -9285,6 +9417,7 @@
         {
           "moveIds": [
             "dynamax-cannon",
+            "eternabeam",
             "hyperspace-fury",
             "hyperspace-hole",
             "roar-of-time",
@@ -9298,11 +9431,14 @@
           "moveIds": [
             "bitter-blade",
             "bitter-malice",
+            "fiery-wrath",
+            "freezing-glare",
             "lash-out",
             "outrage",
             "raging-fury",
             "stomping-tantrum",
-            "thrash"
+            "thrash",
+            "thunderous-kick"
           ],
           "multiplier": 1.5,
           "message": "The rage continues!"
@@ -9449,7 +9585,9 @@
         },
         {
           "moveIds": [
-            "glaciate"
+            "freeze-shock",
+            "glaciate",
+            "ice-burn"
           ],
           "keepTurns": true,
           "counter": "freeze",
@@ -9520,6 +9658,8 @@
         },
         {
           "moveIds": [
+            "fiery-wrath",
+            "freezing-glare",
             "lash-out",
             "outrage",
             "raging-fury",
@@ -9726,6 +9866,12 @@
         "dark-void": {
           "accuracy": 100
         },
+        "freeze-shock": {
+          "charge": null
+        },
+        "ice-burn": {
+          "charge": null
+        },
         "phantom-force": {
           "charge": null
         },
@@ -9880,13 +10026,16 @@
             "eruption",
             "flash-cannon",
             "fleur-cannon",
+            "freeze-shock",
             "fusion-bolt",
             "fusion-flare",
+            "ice-burn",
             "judgment",
             "lands-wrath",
             "luster-purge",
             "magma-storm",
             "mind-blown",
+            "mirror-shot",
             "mist-ball",
             "moongeist-beam",
             "multi-attack",
@@ -9922,6 +10071,7 @@
         {
           "moveIds": [
             "bulldoze",
+            "magnitude",
             "earthquake"
           ],
           "multiplier": 0.25
@@ -10940,6 +11090,7 @@
         {
           "moveIds": [
             "bone-rush",
+            "bone-club",
             "bonemerang",
             "brutal-swing",
             "bullet-punch",
@@ -10951,11 +11102,13 @@
             "meteor-mash",
             "night-slash",
             "payback",
+            "punishment",
             "psycho-cut",
             "sacred-sword",
             "secret-sword",
             "smack-down",
             "smart-strike",
+            "steamroller",
             "submission",
             "vine-whip"
           ],
@@ -11315,6 +11468,7 @@
           ],
           "exceptMoveIds": [
             "confide",
+            "eerie-spell",
             "grass-whistle",
             "heal-bell",
             "perish-song",
@@ -11331,6 +11485,13 @@
           ],
           "stage": -1,
           "message": "The audience is not a fan of this friendly touchy-feely stuff..."
+        },
+        {
+          "moveIds": [
+            "embargo"
+          ],
+          "stage": -1,
+          "message": "The bar is closed and the crowd does NOT like it..."
         },
         {
           "moveIds": [
@@ -11793,6 +11954,7 @@
         },
         {
           "moveIds": [
+            "behemoth-bash",
             "blaze-kick",
             "body-slam",
             "bounce",
@@ -11817,9 +11979,11 @@
             "icicle-crash",
             "iron-tail",
             "ivy-cudgel",
+            "magnitude",
             "meteor-mash",
             "mighty-cleave",
             "pound",
+            "sky-drop",
             "slam",
             "smack-down",
             "stomp",
@@ -12199,8 +12363,16 @@
       "powerMods": [
         {
           "moveIds": [
+            "barrage"
+          ],
+          "multiplier": 2,
+          "message": "The chess piece slammed forward!"
+        },
+        {
+          "moveIds": [
             "ancient-power",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "multiplier": 1.5,
@@ -12209,7 +12381,9 @@
         {
           "moveIds": [
             "ancient-power",
+            "barrage",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "target": {
@@ -12222,7 +12396,9 @@
         {
           "moveIds": [
             "ancient-power",
+            "barrage",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "target": {
@@ -12242,7 +12418,9 @@
         {
           "moveIds": [
             "ancient-power",
+            "barrage",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "target": {
@@ -12279,7 +12457,9 @@
         {
           "moveIds": [
             "ancient-power",
+            "barrage",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "type": "Rock"
@@ -12289,7 +12469,9 @@
         {
           "moveIds": [
             "ancient-power",
+            "barrage",
             "psychic",
+            "secret-power",
             "strength"
           ],
           "user": {
@@ -12463,6 +12645,7 @@
         {
           "moveIds": [
             "doom-desire",
+            "light-of-ruin",
             "oblivion-wing"
           ],
           "multiplier": 2,
@@ -12495,6 +12678,7 @@
         {
           "moveIds": [
             "dynamax-cannon",
+            "eternabeam",
             "phantom-force",
             "shadow-ball",
             "shadow-claw",
@@ -12742,6 +12926,7 @@
             "heat-crash",
             "heavy-slam",
             "icicle-crash",
+            "steamroller",
             "stomp"
           ],
           "multiplier": 1.5,
@@ -12803,6 +12988,13 @@
           ],
           "multiplier": 2,
           "message": "The power of the earth is utterly overwhelming!"
+        },
+        {
+          "moveIds": [
+            "magnet-bomb"
+          ],
+          "multiplier": 2,
+          "message": "The magnetic field is strengthened!"
         },
         {
           "moveIds": [
@@ -13624,6 +13816,18 @@
       "name": "Defense Curl",
       "startMessage": "",
       "endMessage": ""
+    },
+    {
+      "id": "miracle-eye",
+      "name": "Miracle Eye",
+      "startMessage": "{name} was identified!",
+      "endMessage": "",
+      "negateImmunities": {
+        "Psychic": [
+          "Dark"
+        ]
+      },
+      "ignoresEvasion": true
     }
   ],
   "fieldCombos": [

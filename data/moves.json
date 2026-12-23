@@ -2265,7 +2265,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ],
     "flags": [
       "contact",
       "failcopycat",
@@ -4024,7 +4028,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ],
     "flags": [
       "contact",
       "failcopycat",
@@ -15205,7 +15213,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "stealth-rock"
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -19631,5 +19644,1888 @@
       "protect"
     ],
     "description": "With Grass Pledge, halves opposing Pokémon’s Speed for four turns."
+  },
+  {
+    "id": "astral-barrage",
+    "name": "Astral Barrage",
+    "type": "Ghost",
+    "category": "special",
+    "power": 120,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts regular damage with no additional effect."
+  },
+  {
+    "id": "barrage",
+    "name": "Barrage",
+    "type": "Normal",
+    "category": "physical",
+    "power": 15,
+    "accuracy": 85,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "min": 2,
+      "max": 5
+    },
+    "onHitEffects": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Hits 2-5 times in one turn."
+  },
+  {
+    "id": "behemoth-bash",
+    "name": "Behemoth Bash",
+    "type": "Steel",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failmimic",
+      "mirror",
+      "protect"
+    ],
+    "description": "Deals twice the damage if the target is Dynamaxed."
+  },
+  {
+    "id": "behemoth-blade",
+    "name": "Behemoth Blade",
+    "type": "Steel",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "failcopycat",
+      "failmimic",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
+    "description": "Deals twice the damage if the target is Dynamaxed."
+  },
+  {
+    "id": "bestow",
+    "name": "Bestow",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "allyanim",
+      "bypasssub",
+      "failcopycat",
+      "mirror",
+      "noassist"
+    ],
+    "description": "Gives the user’s held item to the target."
+  },
+  {
+    "id": "blazing-torque",
+    "name": "Blazing Torque",
+    "type": "Fire",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "blood-moon",
+    "name": "Blood Moon",
+    "type": "Normal",
+    "category": "special",
+    "power": 140,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "cantusetwice",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "bone-club",
+    "name": "Bone Club",
+    "type": "Ground",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 85,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "bubble",
+    "name": "Bubble",
+    "type": "Water",
+    "category": "special",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 30,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to lower the target’s Speed by one stage."
+  },
+  {
+    "id": "ceaseless-edge",
+    "name": "Ceaseless Edge",
+    "type": "Dark",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 90,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "spikes"
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "slicing"
+    ],
+    "description": ""
+  },
+  {
+    "id": "celebrate",
+    "name": "Celebrate",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 40,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failcopycat",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
+    "description": "Does nothing."
+  },
+  {
+    "id": "chilly-reception",
+    "name": "Chilly Reception",
+    "type": "Ice",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "snow"
+      },
+      {
+        "type": "selfSwitch"
+      }
+    ],
+    "flags": [],
+    "description": "",
+    "preTurn": {
+      "message": "{name} is preparing to tell a chillingly bad joke!"
+    }
+  },
+  {
+    "id": "chip-away",
+    "name": "Chip Away",
+    "type": "Normal",
+    "category": "physical",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Ignores the target’s stat modifiers.",
+    "ignoresTargetBoosts": true
+  },
+  {
+    "id": "combat-torque",
+    "name": "Combat Torque",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "constrict",
+    "name": "Constrict",
+    "type": "Normal",
+    "category": "physical",
+    "power": 10,
+    "accuracy": 100,
+    "pp": 35,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to lower the target’s Speed by one stage."
+  },
+  {
+    "id": "dragon-rage",
+    "name": "Dragon Rage",
+    "type": "Dragon",
+    "category": "special",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts 40 points of damage.",
+    "fixedDamage": {
+      "kind": "amount",
+      "value": 40
+    }
+  },
+  {
+    "id": "eerie-spell",
+    "name": "Eerie Spell",
+    "type": "Psychic",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "reducePp",
+        "amount": 3
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "sound"
+    ],
+    "description": "The target loses 3 PP from the last move it used."
+  },
+  {
+    "id": "egg-bomb",
+    "name": "Egg Bomb",
+    "type": "Normal",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 75,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts regular damage with no additional effect."
+  },
+  {
+    "id": "embargo",
+    "name": "Embargo",
+    "type": "Dark",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Target cannot use held items."
+  },
+  {
+    "id": "esper-wing",
+    "name": "Esper Wing",
+    "type": "Psychic",
+    "category": "special",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 1,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "eternabeam",
+    "name": "Eternabeam",
+    "type": "Dragon",
+    "category": "special",
+    "power": 160,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect",
+      "recharge"
+    ],
+    "description": "User foregoes its next turn to recharge.",
+    "recharge": true
+  },
+  {
+    "id": "fiery-wrath",
+    "name": "Fiery Wrath",
+    "type": "Dark",
+    "category": "special",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 20
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "flash",
+    "name": "Flash",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "acc": -1
+        }
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Lowers the target’s accuracy by one stage."
+  },
+  {
+    "id": "freeze-shock",
+    "name": "Freeze Shock",
+    "type": "Ice",
+    "category": "physical",
+    "power": 140,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "charge",
+      "failinstruct",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "Requires a turn to charge before attacking.  Has a chance to paralyze the target.",
+    "charge": {
+      "message": "{name} became cloaked in a freezing light!"
+    }
+  },
+  {
+    "id": "freezing-glare",
+    "name": "Freezing Glare",
+    "type": "Psychic",
+    "category": "special",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "frz",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to freeze the target."
+  },
+  {
+    "id": "glacial-lance",
+    "name": "Glacial Lance",
+    "type": "Ice",
+    "category": "physical",
+    "power": 120,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts regular damage with no additional effect."
+  },
+  {
+    "id": "happy-hour",
+    "name": "Happy Hour",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 30,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome"
+    ],
+    "description": "Doubles prize money."
+  },
+  {
+    "id": "heal-block",
+    "name": "Heal Block",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Prevents target from restoring its HP for five turns."
+  },
+  {
+    "id": "heal-order",
+    "name": "Heal Order",
+    "type": "Bug",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5
+      }
+    ],
+    "flags": [
+      "heal",
+      "metronome",
+      "snatch"
+    ],
+    "description": "Heals the user by half its max HP."
+  },
+  {
+    "id": "heart-stamp",
+    "name": "Heart Stamp",
+    "type": "Psychic",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 25,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "hold-back",
+    "name": "Hold Back",
+    "type": "Normal",
+    "category": "physical",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 40,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Cannot lower the target’s HP below 1."
+  },
+  {
+    "id": "hold-hands",
+    "name": "Hold Hands",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 40,
+    "priority": 0,
+    "target": "ally",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bypasssub",
+      "failcopycat",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosleeptalk"
+    ],
+    "description": "Does nothing."
+  },
+  {
+    "id": "ice-ball",
+    "name": "Ice Ball",
+    "type": "Ice",
+    "category": "physical",
+    "power": 30,
+    "accuracy": 90,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bullet",
+      "contact",
+      "failinstruct",
+      "metronome",
+      "mirror",
+      "noparentalbond",
+      "protect"
+    ],
+    "description": "Power doubles every turn this move is used in succession after the first, resetting after five turns.",
+    "lockTurns": {
+      "turns": 5,
+      "doublesEachTurn": true,
+      "doubledByVolatile": "defense-curl"
+    }
+  },
+  {
+    "id": "ice-burn",
+    "name": "Ice Burn",
+    "type": "Ice",
+    "category": "special",
+    "power": 140,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "charge",
+      "failinstruct",
+      "mirror",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "Requires a turn to charge before attacking.  Has a chance to burn the target.",
+    "charge": {
+      "message": "{name} became cloaked in freezing air!"
+    }
+  },
+  {
+    "id": "infernal-parade",
+    "name": "Infernal Parade",
+    "type": "Ghost",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "multiplier": 2
+      }
+    ]
+  },
+  {
+    "id": "ion-deluge",
+    "name": "Ion Deluge",
+    "type": "Electric",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 25,
+    "priority": 1,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome"
+    ],
+    "description": "Changes all Normal moves to Electric moves for the rest of the turn."
+  },
+  {
+    "id": "jump-kick",
+    "name": "Jump Kick",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 95,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "gravity",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "If the user misses, it takes half the damage it would have inflicted in recoil.",
+    "crashOnMiss": 0.5
+  },
+  {
+    "id": "karate-chop",
+    "name": "Karate Chop",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 25,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 1,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has an increased chance for a critical hit."
+  },
+  {
+    "id": "light-of-ruin",
+    "name": "Light of Ruin",
+    "type": "Fairy",
+    "category": "special",
+    "power": 140,
+    "accuracy": 90,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfDamage": 0.5
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "User receives 1/2 the damage inflicted in recoil."
+  },
+  {
+    "id": "magical-torque",
+    "name": "Magical Torque",
+    "type": "Fairy",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "magnet-bomb",
+    "name": "Magnet Bomb",
+    "type": "Steel",
+    "category": "physical",
+    "power": 60,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bullet",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Never misses."
+  },
+  {
+    "id": "magnitude",
+    "name": "Magnitude",
+    "type": "Ground",
+    "category": "physical",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 30,
+    "priority": 0,
+    "target": "allAdjacent",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "nonsky",
+      "protect"
+    ],
+    "description": "Power varies randomly from 10 to 150.",
+    "randomPower": [
+      {
+        "weight": 5,
+        "power": 10
+      },
+      {
+        "weight": 10,
+        "power": 30
+      },
+      {
+        "weight": 20,
+        "power": 50
+      },
+      {
+        "weight": 30,
+        "power": 70
+      },
+      {
+        "weight": 20,
+        "power": 90
+      },
+      {
+        "weight": 10,
+        "power": 110
+      },
+      {
+        "weight": 5,
+        "power": 150
+      }
+    ],
+    "hitsInvulnerable": [
+      "ground"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "ground"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  {
+    "id": "mat-block",
+    "name": "Mat Block",
+    "type": "Fighting",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "allySide",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failcopycat",
+      "noassist",
+      "nonsky",
+      "snatch"
+    ],
+    "description": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out."
+  },
+  {
+    "id": "meditate",
+    "name": "Meditate",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 40,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1
+        }
+      }
+    ],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
+    "description": "Raises the user’s Attack by one stage."
+  },
+  {
+    "id": "miracle-eye",
+    "name": "Miracle Eye",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 40,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "miracle-eye"
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Forces the target to have no evasion, and allows it to be hit by Psychic moves even if it’s Dark."
+  },
+  {
+    "id": "mirror-shot",
+    "name": "Mirror Shot",
+    "type": "Steel",
+    "category": "special",
+    "power": 65,
+    "accuracy": 85,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "acc": -1
+        },
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to lower the target’s accuracy by one stage."
+  },
+  {
+    "id": "mountain-gale",
+    "name": "Mountain Gale",
+    "type": "Ice",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 85,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "needle-arm",
+    "name": "Needle Arm",
+    "type": "Grass",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "nightmare",
+    "name": "Nightmare",
+    "type": "Ghost",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Target loses 1/4 its max HP every turn as long as it’s asleep."
+  },
+  {
+    "id": "noxious-torque",
+    "name": "Noxious Torque",
+    "type": "Poison",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "powder",
+    "name": "Powder",
+    "type": "Bug",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 1,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "bypasssub",
+      "metronome",
+      "mirror",
+      "powder",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Explodes if the target uses a Fire move this turn, damaging it for 1/4 its max HP and preventing the move."
+  },
+  {
+    "id": "power-shift",
+    "name": "Power Shift",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "own": [
+          "atk",
+          "def"
+        ],
+        "message": "{name} switched its Attack and Defense!"
+      }
+    ],
+    "flags": [
+      "snatch"
+    ],
+    "description": ""
+  },
+  {
+    "id": "psywave",
+    "name": "Psywave",
+    "type": "Psychic",
+    "category": "special",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts damage between 50% and 150% of the user’s level."
+  },
+  {
+    "id": "punishment",
+    "name": "Punishment",
+    "type": "Dark",
+    "category": "physical",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Power increases against targets with more raised stats, up to a maximum of 200."
+  },
+  {
+    "id": "rolling-kick",
+    "name": "Rolling Kick",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 85,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "secret-power",
+    "name": "Secret Power",
+    "type": "Normal",
+    "category": "physical",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to inflict a status effect which depends upon the terrain."
+  },
+  {
+    "id": "shell-side-arm",
+    "name": "Shell Side Arm",
+    "type": "Poison",
+    "category": "special",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 20
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to poison the target. This switches categories between physical and special, depending on which would deal more damage to the target."
+  },
+  {
+    "id": "shelter",
+    "name": "Shelter",
+    "type": "Steel",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        }
+      }
+    ],
+    "flags": [
+      "metronome",
+      "snatch"
+    ],
+    "description": ""
+  },
+  {
+    "id": "sky-drop",
+    "name": "Sky Drop",
+    "type": "Flying",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "charge",
+      "contact",
+      "distance",
+      "failinstruct",
+      "gravity",
+      "metronome",
+      "mirror",
+      "noassist",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "Carries the target high into the air, dodging all attacks against either, and drops it next turn."
+  },
+  {
+    "id": "sky-uppercut",
+    "name": "Sky Uppercut",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 85,
+    "accuracy": 90,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "punch"
+    ],
+    "description": "Inflicts regular damage and can hit Bounce and Fly users.",
+    "hitsInvulnerable": [
+      "air"
+    ]
+  },
+  {
+    "id": "snap-trap",
+    "name": "Snap Trap",
+    "type": "Grass",
+    "category": "physical",
+    "power": 35,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound",
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
+    "description": "Prevents the target from fleeing and inflicts damage for 2-5 turns."
+  },
+  {
+    "id": "sonic-boom",
+    "name": "Sonic Boom",
+    "type": "Normal",
+    "category": "special",
+    "power": 0,
+    "accuracy": 90,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Inflicts 20 points of damage.",
+    "fixedDamage": {
+      "kind": "amount",
+      "value": 20
+    }
+  },
+  {
+    "id": "spider-web",
+    "name": "Spider Web",
+    "type": "Bug",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "Prevents the target from leaving battle."
+  },
+  {
+    "id": "spike-cannon",
+    "name": "Spike Cannon",
+    "type": "Normal",
+    "category": "physical",
+    "power": 20,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "min": 2,
+      "max": 5
+    },
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Hits 2-5 times in one turn."
+  },
+  {
+    "id": "steamroller",
+    "name": "Steamroller",
+    "type": "Bug",
+    "category": "physical",
+    "power": 65,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "minimize",
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to make the target flinch."
+  },
+  {
+    "id": "strange-steam",
+    "name": "Strange Steam",
+    "type": "Fairy",
+    "category": "special",
+    "power": 90,
+    "accuracy": 95,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 20
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Has a chance to confuse the target."
+  },
+  {
+    "id": "surging-strikes",
+    "name": "Surging Strikes",
+    "type": "Water",
+    "category": "physical",
+    "power": 25,
+    "accuracy": 100,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 6,
+    "multiHit": {
+      "hits": 3
+    },
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect",
+      "punch"
+    ],
+    "description": "Hits three times. Always scores a critical hit."
+  },
+  {
+    "id": "thunderous-kick",
+    "name": "Thunderous Kick",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
+    "description": "Lowers the target’s Defense by one stage after inflicting damage."
+  },
+  {
+    "id": "triple-arrows",
+    "name": "Triple Arrows",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 1,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 50
+      },
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": ""
+  },
+  {
+    "id": "trump-card",
+    "name": "Trump Card",
+    "type": "Normal",
+    "category": "special",
+    "power": 0,
+    "accuracy": null,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "Power increases when this move has less PP, up to a maximum of 200."
+  },
+  {
+    "id": "victory-dance",
+    "name": "Victory Dance",
+    "type": "Fighting",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 10,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spe": 1
+        }
+      }
+    ],
+    "flags": [
+      "dance",
+      "metronome",
+      "snatch"
+    ],
+    "description": ""
+  },
+  {
+    "id": "volt-tackle",
+    "name": "Volt Tackle",
+    "type": "Electric",
+    "category": "physical",
+    "power": 120,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 10
+      },
+      {
+        "type": "recoil",
+        "percentOfDamage": 0.33
+      }
+    ],
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "User takes 1/3 the damage inflicted in recoil.  Has a chance to paralyze the target."
+  },
+  {
+    "id": "wicked-torque",
+    "name": "Wicked Torque",
+    "type": "Dark",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "slp",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmefirst",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": ""
   }
 ]

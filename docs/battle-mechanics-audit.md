@@ -301,6 +301,33 @@ the user's choice is overridden.
   the wake-up here; I don't know if it should.
 - Not done: Bide.
 
+Missing-move import (December 2026). Comparing moves.json with Showdown's move list showed 91 moves
+absent; 73 were fetched through the usual pipeline (`fetch_1025_species.py --extras-only --mirror
+--moves ...`, then `import-move-flags.mts` and `backfill-move-ailments.py --mirror`). Left out: the 16
+Hidden Power type variants (Showdown's per-type entries), Struggle (the engine's fallback move) and Vise
+Grip (already present as `vice-grip`). No existing move entry changed. fields.json picked up field
+references to moves that now exist (Magnet Bomb, Magnitude and others).
+
+Wired up with existing fields: Sonic Boom and Dragon Rage (fixed 20 and 40), Jump Kick (crash), Freeze
+Shock and Ice Burn (charge), Eternabeam (recharge), Sky Uppercut (hits Fly users), Chip Away (ignores
+boosts), Ice Ball (like Rollout), Magnitude (weighted 10 to 150, the usual 5/10/20/30/20/10/5 percent
+split, and double against Dig users; the "Magnitude N!" line is not shown), Miracle Eye (a volatile like
+Foresight for Psychic on Dark), Spider Web (trap), Eerie Spell (-3 PP), Triple Arrows, Mountain Gale,
+Esper Wing, Infernal Parade, Victory Dance, Shelter, Power Shift (swaps the user's Attack and Defense),
+Chilly Reception (snow, then switch), the five torque moves' added effects, Ceaseless Edge (Spikes) and
+Stone Axe (Stealth Rock). Older moves fixed at the same time: Dragon Tail and Circle Throw now drag the
+target out. A damaging move that can't drag anyone out or add a hazard layer no longer prints a failure
+line.
+
+A second comparison lists moves Showdown implements in code whose entry here is still plain: 159, some of
+them false positives. Still to do from that list, among others: Psywave, Trump Card, Punishment, Hold Back
+and False Swipe, Embargo, Heal Block, Nightmare, Powder, Mat Block, Bestow, Ion Deluge, Sky Drop, Shell
+Side Arm, Secret Power, Blood Moon and Gigaton Hammer, Rapid Spin and Defog hazard clearing, Brick Break
+and Psychic Fangs, Freeze-Dry, Minimize doubling, weather-dependent healing (Moonlight and the like),
+Growth and Blizzard in weather, Roost, Snore, Covet and Thief, Fell Stinger, Return and Frustration,
+Triple Kick and Triple Axel, Stomping Tantrum, Pursuit, Round, the Pledges, Transform, Ally Switch,
+Shed Tail, Doodle, Snatch, Me First and Bide.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
