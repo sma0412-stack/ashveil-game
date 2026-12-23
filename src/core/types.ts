@@ -660,7 +660,7 @@ export interface AbilityHooks {
   /** When the holder switches out (not when it faints). */
   onSwitchOut?: { healPercent?: number; cureStatus?: boolean };
   /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
-  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number })[];
+  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number; message?: string })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */

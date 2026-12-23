@@ -308,3 +308,17 @@ describe("grounded hook condition", () => {
     expect(b.stat(me, "spe")).toBeLessThan(fast);
   });
 });
+
+describe("residual heal message", () => {
+  it("uses the entry's message", async () => {
+    const data = await load();
+    data.abilities.set("t-soak", { id: "t-soak", name: "t-soak", description: "", hooks: { onResidual: [{ healPercent: 0.125, statused: false, message: "{name} soaked it up!" }] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-soak" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    me.hp = 1;
+    b.endOfTurn();
+    expect(me.hp).toBe(1 + Math.floor(me.maxHp / 8));
+    expect(b.log.join("\n")).toContain(`${me.name} soaked it up!`);
+  });
+});

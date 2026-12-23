@@ -4680,7 +4680,11 @@ void Battle::endOfTurn() {
     if (auto res = get(c->hooks(), "onResidual")) {
       for (auto& r : *res) {
         if (c->fainted() || !condOk(*c, r)) continue;
-        if (truthy(get(r, "healPercent")) && c->hp() < c->maxHp()) { heal(*c, c->maxHp() * frac(get(r, "healPercent"))); msg("[" + abilityName(*c) + "] " + c->name() + " restored HP."); }
+        if (truthy(get(r, "healPercent")) && c->hp() < c->maxHp()) {
+          heal(*c, c->maxHp() * frac(get(r, "healPercent")));
+          const json* rm = get(r, "message");
+          msg(rm && rm->is_string() ? replaceAll(rm->get<std::string>(), "{name}", c->name()) : "[" + abilityName(*c) + "] " + c->name() + " restored HP.");
+        }
         if (truthy(get(r, "cureStatusChance")) && c->status() && chance(rng, num(get(r, "cureStatusChance"), 0) / 100)) {
           c->setStatus(std::nullopt);
           msg("[" + abilityName(*c) + "] " + c->name() + " cured its status!");

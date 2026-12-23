@@ -2277,6 +2277,16 @@
               "grounded": true
             }
           ]
+        },
+        "poison-heal": {
+          "onResidual": [
+            {
+              "healPercent": 0.125,
+              "statused": false,
+              "grounded": true,
+              "message": "{name} was healed by the poison!"
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -2349,9 +2359,8 @@
         }
       ],
       "notes": [
-        "Not done: Merciless, Poison Heal only while grounded, Toxic Chain poisoning Poison and Steel types, Toxic Spikes",
-        "not absorbed by Poison types, Venom Drench without status and the Zangoose Crest. Corrosion keeps its own effect",
-        "too."
+        "Not done: Merciless, Toxic Chain poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types and",
+        "the Zangoose Crest. Corrosion keeps its own effect too."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -2496,6 +2505,15 @@
         },
         "dry-skin": {
           "onResidual": []
+        },
+        "poison-heal": {
+          "onResidual": [
+            {
+              "healPercent": 0.125,
+              "statused": false,
+              "message": "{name} was healed by the poison!"
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4967,6 +4985,15 @@
               }
             }
           ]
+        },
+        "poison-heal": {
+          "onResidual": [
+            {
+              "healPercent": 0.125,
+              "grounded": true,
+              "message": "{name} was healed by the poisoned water!"
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -6162,6 +6189,14 @@
         },
         "liquid-ooze": {
           "drainHurts": 2
+        },
+        "poison-heal": {
+          "onResidual": [
+            {
+              "healPercent": 0.125,
+              "message": "{name} was healed in the corruption!"
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -7795,6 +7830,16 @@
         },
         "liquid-ooze": {
           "drainHurts": 2
+        },
+        "poison-heal": {
+          "onResidual": [
+            {
+              "healPercent": 0.125,
+              "statused": false,
+              "grounded": true,
+              "message": "{name} was healed by the poison!"
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -7924,9 +7969,8 @@
       "notes": [
         "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message, Poison",
         "and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and Poison Heal",
-        "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Swallow. Poison",
-        "Heal's heal here only reaches grounded holders without a status (a poisoned holder already heals); Toxic Boost",
-        "works on the ground and in the air here."
+        "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Swallow.; Toxic",
+        "Boost works on the ground and in the air here."
       ],
       "volatileResiduals": {
         "leech-seed": {

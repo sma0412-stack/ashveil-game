@@ -693,6 +693,14 @@ because its page does not mention grounding for them.
 Merciless "activated" on the poison fields is not done: I'm not sure whether it means every hit is a critical hit.
 The exporter's field rig now also hands out abilities that the starting field overrides.
 
+Poison Heal on the poison fields. Where the wiki says it is "activated" (Corrosive Field and Wasteland, grounded
+only; Corrosive Mist, with no grounding mentioned) it heals 1/8 at the end of the turn when the holder has no status,
+which is my reading of "activated": a poisoned holder already heals through the normal effect, so I did not let it
+heal twice. In the Corrupted Cave and on the Murkwater Surface (grounded only) the wiki says it heals 1/8
+"additionally", so it heals on top of the normal poison heal. Residual ability entries can now carry their own
+`message`, used for the wiki's messages here. I am not sure whether a burned or paralysed holder should also get the
+"activated" heal; here it does not.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

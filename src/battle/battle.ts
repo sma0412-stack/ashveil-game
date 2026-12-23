@@ -4623,7 +4623,7 @@ export class Battle {
       }
       for (const r of c.hooks.onResidual ?? []) {
         if (c.fainted || !this.condOk(c, r)) continue;
-        if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`); }
+        if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }
         if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`); }
         if (r.stats) this.boost(c, r.stats);
       }
