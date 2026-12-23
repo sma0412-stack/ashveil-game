@@ -2328,7 +2328,15 @@
     "description": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "onHpThreshold": {
+        "threshold": 0.25,
+        "aboveForm": "school",
+        "belowForm": "base",
+        "atEndOfTurn": true,
+        "onEntry": true,
+        "minLevel": 20
+      }
     }
   },
   {
@@ -2463,7 +2471,27 @@
     "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "aboveForm": "base",
+        "belowForm": "red",
+        "atEndOfTurn": true,
+        "onEntry": true
+      },
+      "statusImmunitiesWhen": [
+        {
+          "inForm": "base",
+          "blocks": [
+            "brn",
+            "par",
+            "slp",
+            "frz",
+            "psn",
+            "tox"
+          ]
+        }
+      ]
     }
   },
   {
@@ -3388,7 +3416,13 @@
     "description": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "aboveForm": "base",
+        "belowForm": "zen",
+        "atEndOfTurn": true
+      }
     }
   },
   {
@@ -3774,7 +3808,8 @@
     "hooks": {
       "onHpThreshold": {
         "threshold": 0.5,
-        "formChange": "complete"
+        "formChange": "complete",
+        "atEndOfTurn": true
       },
       "cantBeCopied": true,
       "cantBeReplaced": true

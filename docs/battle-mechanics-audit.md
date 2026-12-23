@@ -736,6 +736,20 @@ Intimidate, which here is only Intimidate itself); Rattled raises Speed by 1 whe
 `onIntimidated`); Heatproof halves burn damage (hook `burnDamageMultiplier`; below 32 max HP the halved damage rounds
 to 0 and nothing is taken, which I believe matches Showdown but did not test against it).
 
+HP-based form abilities. Twelve battle-only forms were fetched from PokeAPI (School Wishiwashi, Zen and Galar Zen
+Darmanitan, Core Minior, Blade Aegislash, Busted Mimikyu, Noice Eiscue, Hangry Morpeko, Hero Palafin, Complete
+Zygarde, Gulping and Gorging Cramorant). Schooling (25%, level 20 and up), Zen Mode (50%), Shields Down (50%, with
+status immunity in Meteor form through the new hook condition `inForm`) and Power Construct (50%) now change form.
+As in Showdown, they are checked at the end of each turn, and Schooling and Shields Down also on entry
+(`onHpThreshold.atEndOfTurn`, `onEntry`, `minLevel`). Form keys are now looked up from the creature's own species
+first, so Galar Darmanitan goes to Galar Zen and back to Galar Standard, and "base" means the form it came in as.
+Known differences: Power Construct keeps the HP fraction instead of keeping the damage taken and raising max HP;
+Shields Down doesn't block Yawn; the form-change messages are generic ("changed into ..."). The other new forms
+(Blade, Busted, Noice, Hangry, Hero, Gulping, Gorging) are in the data but not yet wired to their abilities, and
+battle sprites for all twelve fall back to whatever the UI does for a missing sprite. On the Water Surface,
+Underwater and Murkwater Surface, Schooling holds the School form at any HP and level; the Water Surface's "when
+grounded" is not applied to it.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

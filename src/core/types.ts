@@ -642,6 +642,11 @@ export interface AbilityHooks {
     belowForm?: Id;
     stats?: Partial<Record<BoostKey, number>>;
     once?: boolean;
+    /** Checked only at the end of each turn (and on entry if onEntry), not the moment HP changes (Zen Mode). */
+    atEndOfTurn?: boolean;
+    onEntry?: boolean;
+    /** Holders below this level never change (Schooling). */
+    minLevel?: number;
   };
   onBeforeMove?: {
     /** Swap between two forms depending on the move about to be used. Species ids or form keys. */
@@ -821,6 +826,8 @@ export interface AbilityHooks {
 }
 /** Conditions for generic ability hooks; every condition given must hold. */
 export interface HookCondition {
+  /** The holder is in this form (a form key, e.g. "base"). */
+  inForm?: Id;
   /** The holder is (true) or isn't (false) on the ground. */
   grounded?: boolean;
   /** The active weather is one of these. */

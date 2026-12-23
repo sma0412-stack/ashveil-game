@@ -4734,6 +4734,15 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "schooling": {
+          "onHpThreshold": {
+            "threshold": 0.25,
+            "aboveForm": "school",
+            "belowForm": "school",
+            "atEndOfTurn": true,
+            "onEntry": true
+          }
         }
       },
       "moveOverrides": {
@@ -4802,8 +4811,8 @@
         }
       ],
       "notes": [
-        "Not done: Dig failing on its first turn, Schooling, Foam Spray, Life Dew adding Aqua Ring, Splash, Spikes already",
-        "down vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Not done: Dig failing on its first turn, Foam Spray, Life Dew adding Aqua Ring, Splash, Spikes already down",
+        "vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5075,6 +5084,15 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "schooling": {
+          "onHpThreshold": {
+            "threshold": 0.25,
+            "aboveForm": "school",
+            "belowForm": "school",
+            "atEndOfTurn": true,
+            "onEntry": true
+          }
         }
       },
       "moveOverrides": {
@@ -5141,9 +5159,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Schooling, Whirlpool's confusion, Tar Shot",
-        "washing off at the end of the turn. The wiki gives no per-creature line for the grime knocking out non-Poison, non-",
-        "Steel creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Whirlpool's confusion, Tar Shot washing off at",
+        "the end of the turn. The wiki gives no per-creature line for the grime knocking out non-Poison, non- Steel",
+        "creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5390,6 +5408,15 @@
         },
         "merciless": {
           "alwaysCrit": true
+        },
+        "schooling": {
+          "onHpThreshold": {
+            "threshold": 0.25,
+            "aboveForm": "school",
+            "belowForm": "school",
+            "atEndOfTurn": true,
+            "onEntry": true
+          }
         }
       },
       "moveOverrides": {
@@ -5496,7 +5523,7 @@
         }
       ],
       "notes": [
-        "Not done: Dive taking 4x field damage, Schooling always on, Shore Up and Water Compaction."
+        "Not done: Dive taking 4x field damage, Shore Up and Water Compaction."
       ]
     },
     {

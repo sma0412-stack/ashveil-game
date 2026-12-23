@@ -177,7 +177,13 @@ class BattleCreature {
   const SpeciesDef& species() const { return data_->getSpecies(formId); }
   int baseExp() const { return species().baseExp.value_or(60); }
   Id rootId() const { return rootSpecies(*data_, ref->speciesId); }
-  std::optional<Id> resolveForm(const Id& key) const { return resolveFormKey(*data_, rootId(), key); }
+  /** A form key, looked up from the creature's own species first, so a regional form finds its own forms. */
+  std::optional<Id> resolveForm(const Id& key) const {
+    const Id& own = ref->speciesId;
+    if (key == "base") return data_->species.has(own) ? std::optional<Id>(own) : resolveFormKey(*data_, rootId(), key);
+    for (Id id = own; id.find('-') != Id::npos; id = id.substr(0, id.rfind('-'))) if (data_->species.has(id + "-" + key)) return id + "-" + key;
+    return resolveFormKey(*data_, rootId(), key);
+  }
   bool hasType(const std::string& t) const { return contains(types(), t); }
 
   /** Changes species form, keeping the HP percentage. */
@@ -356,7 +362,7 @@ class Battle {
   void applyBossEffect(BattleCreature& c, const json& e);
 
   void heal(BattleCreature& c, double amount);
-  void checkThreshold(BattleCreature& c);
+  void checkThreshold(BattleCreature& c, int when = 0);  // 0 HP change, 1 entry, 2 end of turn
   /** Applies stat stages from a JSON object ({"atk": 1, ...}) in its key order. */
   void boost(BattleCreature& c, const json& stats, const BattleCreature* source = nullptr, bool reflected = false);
   /** The move makes contact for this user (Long Reach turns contact off). */

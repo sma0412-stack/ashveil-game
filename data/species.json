@@ -80009,7 +80009,9 @@
     ],
     "evolutions": [],
     "altForms": [
-      "555-galar-standard"
+      "555-galar-standard",
+      "555-zen",
+      "555-galar-zen"
     ],
     "catchRate": 60,
     "baseExp": 168,
@@ -97608,7 +97610,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "681-blade"
+    ],
     "catchRate": 45,
     "baseExp": 234,
     "weightKg": 53,
@@ -102928,7 +102932,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "718-complete"
+    ],
     "catchRate": 3,
     "baseExp": 270,
     "weightKg": 305,
@@ -106787,7 +106793,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "746-school"
+    ],
     "catchRate": 60,
     "baseExp": 61,
     "weightKg": 0.3,
@@ -110518,7 +110526,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "774-red"
+    ],
     "catchRate": 30,
     "baseExp": 154,
     "weightKg": 40,
@@ -111076,7 +111086,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "778-busted"
+    ],
     "catchRate": 45,
     "baseExp": 167,
     "weightKg": 0.7,
@@ -119711,7 +119723,10 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "845-gulping",
+      "845-gorging"
+    ],
     "catchRate": 45,
     "baseExp": 166,
     "weightKg": 18,
@@ -123752,7 +123767,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "875-noice"
+    ],
     "catchRate": 60,
     "baseExp": 165,
     "weightKg": 89,
@@ -124005,7 +124022,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "877-hangry"
+    ],
     "catchRate": 180,
     "baseExp": 153,
     "weightKg": 3,
@@ -135863,7 +135882,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "964-hero"
+    ],
     "catchRate": 45,
     "baseExp": 160,
     "weightKg": 60.2,
@@ -148011,5 +148032,1074 @@
     "evYield": {
       "spe": 3
     }
+  },
+  {
+    "id": "746-school",
+    "baseDexId": 746,
+    "name": "Wishiwashi (School)",
+    "types": [
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "atk": 140,
+      "def": 130,
+      "spa": 140,
+      "spd": 135,
+      "spe": 30
+    },
+    "abilities": [
+      "schooling"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "growl"
+      },
+      {
+        "level": 1,
+        "move": "water-gun"
+      },
+      {
+        "level": 4,
+        "move": "helping-hand"
+      },
+      {
+        "level": 8,
+        "move": "beat-up"
+      },
+      {
+        "level": 12,
+        "move": "brine"
+      },
+      {
+        "level": 16,
+        "move": "tearful-look"
+      },
+      {
+        "level": 20,
+        "move": "dive"
+      },
+      {
+        "level": 24,
+        "move": "soak"
+      },
+      {
+        "level": 28,
+        "move": "uproar"
+      },
+      {
+        "level": 32,
+        "move": "aqua-tail"
+      },
+      {
+        "level": 36,
+        "move": "aqua-ring"
+      },
+      {
+        "level": 40,
+        "move": "endeavor"
+      },
+      {
+        "level": 44,
+        "move": "hydro-pump"
+      },
+      {
+        "level": 48,
+        "move": "double-edge"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 217,
+    "weightKg": 78.6,
+    "baseSpecies": "746"
+  },
+  {
+    "id": "555-zen",
+    "baseDexId": 555,
+    "name": "Darmanitan (Zen)",
+    "types": [
+      "Fire",
+      "Psychic"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 30,
+      "def": 105,
+      "spa": 140,
+      "spd": 105,
+      "spe": 55
+    },
+    "abilities": [
+      "sheer-force"
+    ],
+    "hiddenAbility": "zen-mode",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "ember"
+      },
+      {
+        "level": 1,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 1,
+        "move": "taunt"
+      },
+      {
+        "level": 12,
+        "move": "incinerate"
+      },
+      {
+        "level": 16,
+        "move": "work-up"
+      },
+      {
+        "level": 20,
+        "move": "fire-fang"
+      },
+      {
+        "level": 24,
+        "move": "headbutt"
+      },
+      {
+        "level": 28,
+        "move": "fire-punch"
+      },
+      {
+        "level": 32,
+        "move": "uproar"
+      },
+      {
+        "level": 38,
+        "move": "belly-drum"
+      },
+      {
+        "level": 44,
+        "move": "flare-blitz"
+      },
+      {
+        "level": 50,
+        "move": "thrash"
+      },
+      {
+        "level": 56,
+        "move": "superpower"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 189,
+    "weightKg": 92.9,
+    "baseSpecies": "555"
+  },
+  {
+    "id": "555-galar-zen",
+    "baseDexId": 555,
+    "name": "Darmanitan (Galar Zen)",
+    "types": [
+      "Ice",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 105,
+      "atk": 160,
+      "def": 55,
+      "spa": 30,
+      "spd": 55,
+      "spe": 135
+    },
+    "abilities": [
+      "gorilla-tactics"
+    ],
+    "hiddenAbility": "zen-mode",
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "icicle-crash"
+      },
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "icicle-crash"
+      },
+      {
+        "level": 1,
+        "move": "powder-snow"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 1,
+        "move": "taunt"
+      },
+      {
+        "level": 12,
+        "move": "avalanche"
+      },
+      {
+        "level": 16,
+        "move": "work-up"
+      },
+      {
+        "level": 20,
+        "move": "ice-fang"
+      },
+      {
+        "level": 24,
+        "move": "headbutt"
+      },
+      {
+        "level": 28,
+        "move": "ice-punch"
+      },
+      {
+        "level": 32,
+        "move": "uproar"
+      },
+      {
+        "level": 38,
+        "move": "belly-drum"
+      },
+      {
+        "level": 44,
+        "move": "blizzard"
+      },
+      {
+        "level": 50,
+        "move": "thrash"
+      },
+      {
+        "level": 56,
+        "move": "superpower"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 189,
+    "weightKg": 120.0,
+    "baseSpecies": "555"
+  },
+  {
+    "id": "774-red",
+    "baseDexId": 774,
+    "name": "Minior (Red)",
+    "types": [
+      "Rock",
+      "Flying"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 100,
+      "def": 60,
+      "spa": 100,
+      "spd": 60,
+      "spe": 120
+    },
+    "abilities": [
+      "shields-down"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 3,
+        "move": "defense-curl"
+      },
+      {
+        "level": 8,
+        "move": "rollout"
+      },
+      {
+        "level": 10,
+        "move": "confuse-ray"
+      },
+      {
+        "level": 15,
+        "move": "swift"
+      },
+      {
+        "level": 17,
+        "move": "ancient-power"
+      },
+      {
+        "level": 22,
+        "move": "self-destruct"
+      },
+      {
+        "level": 24,
+        "move": "stealth-rock"
+      },
+      {
+        "level": 29,
+        "move": "take-down"
+      },
+      {
+        "level": 31,
+        "move": "rock-polish"
+      },
+      {
+        "level": 36,
+        "move": "cosmic-power"
+      },
+      {
+        "level": 38,
+        "move": "power-gem"
+      },
+      {
+        "level": 43,
+        "move": "double-edge"
+      },
+      {
+        "level": 45,
+        "move": "shell-smash"
+      },
+      {
+        "level": 50,
+        "move": "explosion"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 30,
+    "baseExp": 175,
+    "weightKg": 0.3,
+    "baseSpecies": "774"
+  },
+  {
+    "id": "681-blade",
+    "baseDexId": 681,
+    "name": "Aegislash (Blade)",
+    "types": [
+      "Steel",
+      "Ghost"
+    ],
+    "baseStats": {
+      "hp": 60,
+      "atk": 140,
+      "def": 50,
+      "spa": 140,
+      "spd": 50,
+      "spe": 60
+    },
+    "abilities": [
+      "stance-change"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "kings-shield"
+      },
+      {
+        "level": 1,
+        "move": "aerial-ace"
+      },
+      {
+        "level": 1,
+        "move": "autotomize"
+      },
+      {
+        "level": 1,
+        "move": "fury-cutter"
+      },
+      {
+        "level": 1,
+        "move": "head-smash"
+      },
+      {
+        "level": 1,
+        "move": "iron-defense"
+      },
+      {
+        "level": 1,
+        "move": "iron-head"
+      },
+      {
+        "level": 1,
+        "move": "kings-shield"
+      },
+      {
+        "level": 1,
+        "move": "metal-sound"
+      },
+      {
+        "level": 1,
+        "move": "night-slash"
+      },
+      {
+        "level": 1,
+        "move": "power-trick"
+      },
+      {
+        "level": 1,
+        "move": "retaliate"
+      },
+      {
+        "level": 1,
+        "move": "sacred-sword"
+      },
+      {
+        "level": 1,
+        "move": "shadow-sneak"
+      },
+      {
+        "level": 1,
+        "move": "slash"
+      },
+      {
+        "level": 1,
+        "move": "swords-dance"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 250,
+    "weightKg": 53.0,
+    "baseSpecies": "681"
+  },
+  {
+    "id": "778-busted",
+    "baseDexId": 778,
+    "name": "Mimikyu (Busted)",
+    "types": [
+      "Ghost",
+      "Fairy"
+    ],
+    "baseStats": {
+      "hp": 55,
+      "atk": 90,
+      "def": 80,
+      "spa": 50,
+      "spd": 105,
+      "spe": 96
+    },
+    "abilities": [
+      "disguise"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "astonish"
+      },
+      {
+        "level": 1,
+        "move": "copycat"
+      },
+      {
+        "level": 1,
+        "move": "scratch"
+      },
+      {
+        "level": 1,
+        "move": "splash"
+      },
+      {
+        "level": 1,
+        "move": "wood-hammer"
+      },
+      {
+        "level": 6,
+        "move": "shadow-sneak"
+      },
+      {
+        "level": 12,
+        "move": "double-team"
+      },
+      {
+        "level": 18,
+        "move": "baby-doll-eyes"
+      },
+      {
+        "level": 24,
+        "move": "mimic"
+      },
+      {
+        "level": 30,
+        "move": "hone-claws"
+      },
+      {
+        "level": 36,
+        "move": "slash"
+      },
+      {
+        "level": 42,
+        "move": "shadow-claw"
+      },
+      {
+        "level": 48,
+        "move": "charm"
+      },
+      {
+        "level": 54,
+        "move": "play-rough"
+      },
+      {
+        "level": 60,
+        "move": "pain-split"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 167,
+    "weightKg": 0.7,
+    "baseSpecies": "778"
+  },
+  {
+    "id": "875-noice",
+    "baseDexId": 875,
+    "name": "Eiscue (Noice)",
+    "types": [
+      "Ice"
+    ],
+    "baseStats": {
+      "hp": 75,
+      "atk": 80,
+      "def": 70,
+      "spa": 65,
+      "spd": 50,
+      "spe": 130
+    },
+    "abilities": [
+      "ice-face"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "powder-snow"
+      },
+      {
+        "level": 1,
+        "move": "tackle"
+      },
+      {
+        "level": 6,
+        "move": "mist"
+      },
+      {
+        "level": 12,
+        "move": "weather-ball"
+      },
+      {
+        "level": 18,
+        "move": "icy-wind"
+      },
+      {
+        "level": 24,
+        "move": "headbutt"
+      },
+      {
+        "level": 30,
+        "move": "amnesia"
+      },
+      {
+        "level": 36,
+        "move": "freeze-dry"
+      },
+      {
+        "level": 42,
+        "move": "snowscape"
+      },
+      {
+        "level": 48,
+        "move": "aurora-veil"
+      },
+      {
+        "level": 54,
+        "move": "surf"
+      },
+      {
+        "level": 60,
+        "move": "blizzard"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 60,
+    "baseExp": 165,
+    "weightKg": 89.0,
+    "baseSpecies": "875"
+  },
+  {
+    "id": "877-hangry",
+    "baseDexId": 877,
+    "name": "Morpeko (Hangry)",
+    "types": [
+      "Electric",
+      "Dark"
+    ],
+    "baseStats": {
+      "hp": 58,
+      "atk": 95,
+      "def": 58,
+      "spa": 70,
+      "spd": 58,
+      "spe": 97
+    },
+    "abilities": [
+      "hunger-switch"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "tail-whip"
+      },
+      {
+        "level": 1,
+        "move": "thunder-shock"
+      },
+      {
+        "level": 5,
+        "move": "leer"
+      },
+      {
+        "level": 10,
+        "move": "power-trip"
+      },
+      {
+        "level": 15,
+        "move": "quick-attack"
+      },
+      {
+        "level": 20,
+        "move": "flatter"
+      },
+      {
+        "level": 25,
+        "move": "bite"
+      },
+      {
+        "level": 30,
+        "move": "spark"
+      },
+      {
+        "level": 35,
+        "move": "torment"
+      },
+      {
+        "level": 40,
+        "move": "agility"
+      },
+      {
+        "level": 45,
+        "move": "bullet-seed"
+      },
+      {
+        "level": 50,
+        "move": "crunch"
+      },
+      {
+        "level": 55,
+        "move": "aura-wheel"
+      },
+      {
+        "level": 60,
+        "move": "thrash"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 180,
+    "baseExp": 153,
+    "weightKg": 3.0,
+    "baseSpecies": "877"
+  },
+  {
+    "id": "964-hero",
+    "baseDexId": 964,
+    "name": "Palafin (Hero)",
+    "types": [
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 160,
+      "def": 97,
+      "spa": 106,
+      "spd": 87,
+      "spe": 100
+    },
+    "abilities": [
+      "zero-to-hero"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 0,
+        "move": "flip-turn"
+      },
+      {
+        "level": 1,
+        "move": "jet-punch"
+      },
+      {
+        "level": 1,
+        "move": "supersonic"
+      },
+      {
+        "level": 1,
+        "move": "water-gun"
+      },
+      {
+        "level": 7,
+        "move": "astonish"
+      },
+      {
+        "level": 10,
+        "move": "focus-energy"
+      },
+      {
+        "level": 13,
+        "move": "aqua-jet"
+      },
+      {
+        "level": 17,
+        "move": "double-hit"
+      },
+      {
+        "level": 21,
+        "move": "dive"
+      },
+      {
+        "level": 25,
+        "move": "charm"
+      },
+      {
+        "level": 29,
+        "move": "acrobatics"
+      },
+      {
+        "level": 34,
+        "move": "encore"
+      },
+      {
+        "level": 39,
+        "move": "aqua-tail"
+      },
+      {
+        "level": 44,
+        "move": "mist"
+      },
+      {
+        "level": 50,
+        "move": "hydro-pump"
+      },
+      {
+        "level": 55,
+        "move": "focus-punch"
+      },
+      {
+        "level": 61,
+        "move": "wave-crash"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 160,
+    "weightKg": 97.4,
+    "baseSpecies": "964"
+  },
+  {
+    "id": "718-complete",
+    "baseDexId": 718,
+    "name": "Zygarde (Complete)",
+    "types": [
+      "Dragon",
+      "Ground"
+    ],
+    "baseStats": {
+      "hp": 216,
+      "atk": 100,
+      "def": 121,
+      "spa": 91,
+      "spd": 95,
+      "spe": 85
+    },
+    "abilities": [
+      "power-construct"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "bind"
+      },
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "bulldoze"
+      },
+      {
+        "level": 1,
+        "move": "core-enforcer"
+      },
+      {
+        "level": 1,
+        "move": "dragon-breath"
+      },
+      {
+        "level": 1,
+        "move": "thousand-arrows"
+      },
+      {
+        "level": 1,
+        "move": "thousand-waves"
+      },
+      {
+        "level": 8,
+        "move": "haze"
+      },
+      {
+        "level": 16,
+        "move": "dig"
+      },
+      {
+        "level": 24,
+        "move": "safeguard"
+      },
+      {
+        "level": 32,
+        "move": "crunch"
+      },
+      {
+        "level": 40,
+        "move": "dragon-pulse"
+      },
+      {
+        "level": 48,
+        "move": "lands-wrath"
+      },
+      {
+        "level": 56,
+        "move": "glare"
+      },
+      {
+        "level": 64,
+        "move": "sandstorm"
+      },
+      {
+        "level": 72,
+        "move": "coil"
+      },
+      {
+        "level": 80,
+        "move": "earthquake"
+      },
+      {
+        "level": 88,
+        "move": "outrage"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 354,
+    "weightKg": 610.0,
+    "baseSpecies": "718"
+  },
+  {
+    "id": "845-gulping",
+    "baseDexId": 845,
+    "name": "Cramorant (Gulping)",
+    "types": [
+      "Flying",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 85,
+      "def": 55,
+      "spa": 85,
+      "spd": 95,
+      "spe": 85
+    },
+    "abilities": [
+      "gulp-missile"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "peck"
+      },
+      {
+        "level": 1,
+        "move": "spit-up"
+      },
+      {
+        "level": 1,
+        "move": "stockpile"
+      },
+      {
+        "level": 1,
+        "move": "swallow"
+      },
+      {
+        "level": 7,
+        "move": "water-gun"
+      },
+      {
+        "level": 14,
+        "move": "fury-attack"
+      },
+      {
+        "level": 21,
+        "move": "pluck"
+      },
+      {
+        "level": 28,
+        "move": "dive"
+      },
+      {
+        "level": 35,
+        "move": "drill-peck"
+      },
+      {
+        "level": 42,
+        "move": "amnesia"
+      },
+      {
+        "level": 49,
+        "move": "thrash"
+      },
+      {
+        "level": 56,
+        "move": "hydro-pump"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 166,
+    "weightKg": 18.0,
+    "baseSpecies": "845"
+  },
+  {
+    "id": "845-gorging",
+    "baseDexId": 845,
+    "name": "Cramorant (Gorging)",
+    "types": [
+      "Flying",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "atk": 85,
+      "def": 55,
+      "spa": 85,
+      "spd": 95,
+      "spe": 85
+    },
+    "abilities": [
+      "gulp-missile"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "peck"
+      },
+      {
+        "level": 1,
+        "move": "spit-up"
+      },
+      {
+        "level": 1,
+        "move": "stockpile"
+      },
+      {
+        "level": 1,
+        "move": "swallow"
+      },
+      {
+        "level": 7,
+        "move": "water-gun"
+      },
+      {
+        "level": 14,
+        "move": "fury-attack"
+      },
+      {
+        "level": 21,
+        "move": "pluck"
+      },
+      {
+        "level": 28,
+        "move": "dive"
+      },
+      {
+        "level": 35,
+        "move": "drill-peck"
+      },
+      {
+        "level": 42,
+        "move": "amnesia"
+      },
+      {
+        "level": 49,
+        "move": "thrash"
+      },
+      {
+        "level": 56,
+        "move": "hydro-pump"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 45,
+    "baseExp": 166,
+    "weightKg": 18.0,
+    "baseSpecies": "845"
   }
 ]

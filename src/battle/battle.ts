@@ -210,7 +210,13 @@ export class BattleCreature {
   /** Species that owns this creature's forms. */
   get rootId() { return rootSpecies(this.data.species, this.ref.speciesId); }
   /** Resolves a form key ("unleashed", "base") or species id for this creature. */
-  resolveForm(key: Id): Id | null { return resolveFormKey(this.data.species, this.rootId, key); }
+  /** A form key, looked up from the creature's own species first, so a regional form finds its own forms. */
+  resolveForm(key: Id): Id | null {
+    const own = this.ref.speciesId;
+    if (key === "base") return this.data.species.has(own) ? own : resolveFormKey(this.data.species, this.rootId, key);
+    for (let id = own; id.includes("-"); id = id.slice(0, id.lastIndexOf("-"))) if (this.data.species.has(`${id}-${key}`)) return `${id}-${key}`;
+    return resolveFormKey(this.data.species, this.rootId, key);
+  }
 
   /** Changes species form, keeping the HP percentage. */
   changeForm(formId: Id, adoptAbility: boolean) {
@@ -563,6 +569,7 @@ export class Battle {
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
     if (k.grounded !== undefined && this.isGrounded(c) !== k.grounded) return false;
+    if (k.inForm !== undefined && c.resolveForm(k.inForm) !== c.formId) return false;
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
     if (k.fullHp && c.hp < c.maxHp) return false;
@@ -1311,9 +1318,12 @@ export class Battle {
     this.checkThreshold(c);
   }
 
-  checkThreshold(c: BattleCreature) {
+  /** when: "hp" as HP changes, "entry" on switch-in, "turnEnd" at the end of the turn. */
+  checkThreshold(c: BattleCreature, when: "hp" | "entry" | "turnEnd" = "hp") {
     const th = c.hooks.onHpThreshold;
     if (!th || c.fainted || c.megaEvolved) return;
+    if (th.atEndOfTurn ? !(when === "turnEnd" || (when === "entry" && th.onEntry)) : when === "turnEnd") return;
+    if (th.minLevel !== undefined && c.ref.level < th.minLevel) return;
     const abName = this.data.abilities.get(c.ability)?.name ?? c.ability;
     if (th.aboveForm || th.belowForm) {
       // two-way: the form always tracks which side of the threshold HP is on
@@ -1647,7 +1657,7 @@ export class Battle {
       if (role.stats) this.boost(c, role.stats);
       if (c.fainted) return;
     }
-    this.checkThreshold(c); // two-way HP forms settle on entry
+    this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
     this.runSwitchInAbility(c);
     if (!c.fainted) this.fieldSwitchIn(c);
     this.activationItems();
@@ -4653,6 +4663,7 @@ export class Battle {
         if (r.stats) this.boost(c, r.stats);
         if (r.volatile && !c.fainted && !c.volatiles.has(r.volatile)) this.addVolatile(c, c, r.volatile);
       }
+      this.checkThreshold(c, "turnEnd");
       if (c.hooks.moody && !c.fainted) this.moody(c);
       if (c.hooks.picksUpItems && !c.fainted && !c.item) {
         const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.turn);

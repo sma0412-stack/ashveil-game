@@ -1001,9 +1001,11 @@ void Battle::heal(BattleCreature& c, double amount) {
   checkThreshold(c);
 }
 
-void Battle::checkThreshold(BattleCreature& c) {
+void Battle::checkThreshold(BattleCreature& c, int when) {
   const json* th = get(c.hooks(), "onHpThreshold");
   if (!th || c.fainted() || c.megaEvolved) return;
+  if (truthy(get(th, "atEndOfTurn")) ? !(when == 2 || (when == 1 && truthy(get(th, "onEntry")))) : when == 2) return;
+  if (const json* ml = get(th, "minLevel")) if (c.ref->level < ml->get<double>()) return;
   const json* abDef = data.abilities.find(c.ability);
   std::string abName = abDef && get(abDef, "name") ? str(get(abDef, "name")) : c.ability;
   double threshold = num(get(th, "threshold"), 0);
@@ -1232,7 +1234,7 @@ void Battle::onEntry(BattleCreature& c) {
     if (const json* st = get(role, "stats")) boost(c, *st);
     if (c.fainted()) return;
   }
-  checkThreshold(c);  // two-way HP forms settle on entry
+  checkThreshold(c, 1);  // two-way HP forms settle on entry
   runSwitchInAbility(c);
   if (!c.fainted()) fieldSwitchIn(c);
   activationItems();
@@ -4719,6 +4721,7 @@ void Battle::endOfTurn() {
         if (const json* rv = get(r, "volatile")) if (!c->fainted() && !c->volatiles.has(rv->get<std::string>())) addVolatile(*c, *c, rv->get<std::string>(), std::nullopt);
       }
     }
+    checkThreshold(*c, 2);
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
     if (truthy(get(c->hooks(), "fetchesFailedBall")) && !c->fainted() && !c->item && c->side == 0 && failedBall && !ballFetched) {
       c->item = failedBall; ballFetched = true;
@@ -4886,6 +4889,7 @@ const json* Battle::heldOf(const BattleCreature& c) const {
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
   if (const json* g = get(k, "grounded")) if (g->is_boolean() && isGrounded(c) != g->get<bool>()) return false;
+  if (const json* f = get(k, "inForm")) if (c.resolveForm(f->get<std::string>()) != std::optional<Id>(c.formId)) return false;
   if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
   if (const json* tr = get(k, "terrain")) if (!fieldIs(tr)) return false;
   if (const json* w = get(k, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;

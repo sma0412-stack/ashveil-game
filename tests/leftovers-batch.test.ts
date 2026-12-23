@@ -441,3 +441,43 @@ describe("intimidate immunity, onIntimidated and burn damage multiplier", () => 
     expect(hp - me.hp).toBe(Math.floor(Math.max(1, Math.floor(me.maxHp / 16)) * 0.5));
   });
 });
+
+describe("end-of-turn HP forms, minLevel, regional form keys and inForm", () => {
+  const addForms = (data: Awaited<ReturnType<typeof load>>) => {
+    const base = data.species.get("1")!;
+    for (const [id, bs] of [["1-calm", "1"], ["1-region", "1"], ["1-region-calm", "1"]] as const)
+      data.species.set(id, { ...base, id, name: `${base.name} ${id}`, baseSpecies: bs, baseStats: { ...base.baseStats, def: base.baseStats.def + 40 } } as never);
+    data.abilities.set("t-mood", { id: "t-mood", name: "t-mood", description: "", hooks: {
+      onHpThreshold: { threshold: 0.5, aboveForm: "base", belowForm: "calm", atEndOfTurn: true, minLevel: 20 },
+      statusImmunitiesWhen: [{ inForm: "calm", blocks: ["par"] }] } } as never);
+  };
+  it("changes only at the end of the turn and respects minLevel", async () => {
+    const data = await load(); addForms(data);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-mood" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    b.applyDamage(me, me.hp - 1);
+    expect(me.formId).toBe("1");
+    b.endOfTurn();
+    expect(me.formId).toBe("1-calm");
+    const low = battle(data, [mon(data, "1", 10, { moves: ["t-wait"], ability: "t-mood" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    low.weather = null;
+    const lm = active(low, 0);
+    b.applyDamage(lm, lm.hp - 1);
+    low.endOfTurn();
+    expect(lm.formId).toBe("1");
+  });
+  it("finds a regional form's own forms and checks inForm", async () => {
+    const data = await load(); addForms(data);
+    const b = battle(data, [mon(data, "1-region", 50, { moves: ["t-wait"], ability: "t-mood" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    expect(me.resolveForm("calm")).toBe("1-region-calm");
+    expect(me.resolveForm("base")).toBe("1-region");
+    expect(b.condOk(me, { inForm: "calm" })).toBe(false);
+    b.applyDamage(me, me.hp - 1);
+    b.endOfTurn();
+    expect(me.formId).toBe("1-region-calm");
+    expect(b.condOk(me, { inForm: "calm" })).toBe(true);
+  });
+});
