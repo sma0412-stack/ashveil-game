@@ -444,6 +444,22 @@ stats through `foeStats`, which covers Intimidate. Flower Veil also blocks the h
 being statused by a foe's ability (Synchronize, Effect Spore), which I believe matches Showdown but did not
 test.
 
+Abilities, batch B (`tests/abilities-batch-b.test.ts`). Parental Bond (`parentalBond`: single-target
+damaging moves that are not multi-hit, charging, future or flagged `noparentalbond` hit twice; the second
+hit's damage is multiplied by 0.25 where the spread modifier goes, as in Showdown). Emergency Exit and Wimp
+Out (`switchOutBelow`): when a foe's move takes the holder from above half to half or below, it switches
+out after that move, into the first healthy bench member (the player does not get to choose yet, the same
+as Eject Button here); a wild holder flees and the battle ends. Showdown also triggers it from hazard and
+end-of-turn damage, which is not done. Mycelium Might (`statusMovesLast`, `statusMovesIgnoreAbilities`).
+Neutralizing Gas (`neutralizesAbilities`): while it is on the field every other creature's ability is
+switched off except those marked `cantBeReplaced` or holding an Ability Shield; when it leaves or faints,
+the others' entry abilities run again, fastest first, after any replacement has come in. Showdown gives the
+gas a switch-in priority so it goes before other entry abilities on the same turn; here it uses normal
+speed order, so a faster foe's Intimidate can still land at the start of battle. Symbiosis
+(`passesItemToAlly`) hands the holder's item over at the end of the move in which the ally used its item up,
+not immediately as Showdown does. Pickup (`picksUpItems`) takes an item another creature used up this turn
+at the end of the turn, in battle only; the after-battle item find is not done.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

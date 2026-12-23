@@ -129,6 +129,8 @@ export class BattleCreature {
   lastBerry: Id | null = null;
   /** The last item it used up, berry or not (Recycle). */
   lastConsumed: Id | null = null;
+  /** The turn lastConsumed was used up (Pickup). */
+  itemUsedTurn = -1;
   cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
@@ -173,10 +175,13 @@ export class BattleCreature {
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
   get hooks(): AbilityHooks {
     for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
+    if (this.gassed?.(this)) return {};
     return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
   }
   /** Set by the battle: the ability's hooks as the active field (and the creature's field role) changes them (undefined: unchanged). */
   hooksOverlay: ((ability: Id, c: BattleCreature) => AbilityHooks | undefined) | null = null;
+  /** Set by the battle: true while another creature's neutralizesAbilities ability is on the field. */
+  gassed: ((c: BattleCreature) => boolean) | null = null;
   /** Sent out when the battle started (field roles). */
   startedActive = false;
   get species() { return this.data.getSpecies(this.formId); }
@@ -287,6 +292,8 @@ export interface DamageContext {
   /** 0..15, added to 85 to form the random factor. 15 = max damage. */
   roll: number;
   ignoreTypeChart: boolean;
+  /** A follow-up hit's damage multiplier (Parental Bond), applied where the spread modifier would be. */
+  bondMultiplier?: number;
 }
 
 /** One block of field effects: the field itself, its current phase, or an overlay. */
@@ -359,7 +366,7 @@ export class Battle {
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
-    for (const sd of this.sides) for (const c of sd.party) c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr));
+    for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr)); c.gassed = (cr) => this.abilityNeutralized(cr); }
     this.sides[1].party.forEach((c, i) => {
       const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
       if (!def) return;
@@ -538,6 +545,25 @@ export class Battle {
     if (f.crit && !hit?.crit) return false;
     return true;
   }
+  /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
+  abilityNeutralized(c: BattleCreature): boolean {
+    const raw = (x: BattleCreature) => this.data.abilities.get(x.ability)?.hooks;
+    if (raw(c)?.cantBeReplaced || (c.item && this.fieldHeld(c.item)?.abilityShield)) return false;
+    for (const s of this.sides) for (const o of s.active) if (o && o !== c && !o.fainted && raw(o)?.neutralizesAbilities && !this.hasVolatileWith(o, (d) => !!d.suppressesAbility)) return true;
+    return false;
+  }
+  /** A creature with neutralizesAbilities is leaving: if no other one is left, returns the creatures whose abilities start working again. */
+  gasLeaving(c: BattleCreature): BattleCreature[] {
+    if (!this.data.abilities.get(c.ability)?.hooks?.neutralizesAbilities || this.hasVolatileWith(c, (d) => !!d.suppressesAbility)) return [];
+    const others = this.allActive().filter((o) => o !== c && !o.fainted);
+    if (others.some((o) => this.data.abilities.get(o.ability)?.hooks?.neutralizesAbilities)) return [];
+    this.msg(`The effects of ${c.name}'s ${this.abilityName(c)} wore off!`);
+    return others;
+  }
+  /** Entry abilities run again once the gas is gone, fastest first. */
+  restartAbilities(list: BattleCreature[]) {
+    for (const o of list.filter((x) => !x.fainted && x.isActive).sort((a, b) => this.speed(b) - this.speed(a))) this.runSwitchInAbility(o);
+  }
   /** The target-dependent parts of a power hook (Rivalry, Stakeout). */
   vsTargetOk(user: BattleCreature, target: BattleCreature, k: HookCondition): boolean {
     if (k.vsGender) {
@@ -680,6 +706,7 @@ export class Battle {
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
     if (ctx.spread) dmg = modify(dmg, 0.75);
+    else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
     if (this.activeWeather && !this.heldOf(target)?.ignoresWeather) dmg = modify(dmg, this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
     for (const p of this.fieldParts()) {
       if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[ctx.moveType] ?? 1);
@@ -765,7 +792,8 @@ export class Battle {
     const id = c.item;
     const berry = !!this.heldOf(c)?.berry;
     c.item = null;
-    if (id) c.lastConsumed = id;
+    if (id) { c.lastConsumed = id; c.itemUsedTurn = this.turn; }
+    if (id && this.allyOf(c)?.hooks.passesItemToAlly && !this.symbiosisQueue.includes(c)) this.symbiosisQueue.push(c);
     if (!id || !berry) return;
     c.lastBerry = id;
     c.ateBerry = true;
@@ -933,6 +961,8 @@ export class Battle {
     } else {
       if (struck) for (const v of [...target.volatiles.keys()]) { const bw = this.data.volatiles.get(v)?.boostWhenHit; if (bw) this.boost(target, bw); }
       this.checkThreshold(target); this.checkPinchHeal(target);
+      const so = target.hooks.switchOutBelow;
+      if (so && struck && opts.source!.side !== target.side && before > target.maxHp * so && target.hp <= target.maxHp * so) this.queueEject({ holder: target, by: opts.source, ability: true });
     }
     return dealt;
   }
@@ -1261,14 +1291,24 @@ export class Battle {
     if (s.recharge && !c.fainted) c.volatiles.set("recharge", -1);
   }
   /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
-  pendingEjects: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature }[] = [];
-  queueEject(e: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature }) {
+  pendingEjects: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature; ability?: boolean }[] = [];
+  queueEject(e: { holder: BattleCreature; drag?: BattleCreature; by?: BattleCreature; ability?: boolean }) {
     if (!this.pendingEjects.some((p) => p.holder === e.holder)) this.pendingEjects.push(e);
   }
   /** Carries out the waiting item switches, in the order they were triggered. */
   runEjects() {
     while (this.pendingEjects.length) {
-      const { holder: h, drag } = this.pendingEjects.shift()!;
+      const { holder: h, drag, ability } = this.pendingEjects.shift()!;
+      if (ability) {
+        if (this.ended || h.fainted || !h.isActive) continue;
+        if (this.opts.wild && h.side === 1) { this.msg(`[${this.abilityName(h)}] ${h.name} fled!`); this.fled = true; this.finish(); return; }
+        const bench = this.benchFor(h.side);
+        if (!bench.length) continue;
+        this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
+        const side = this.sides[h.side];
+        this.doSwitch(side, side.active.indexOf(h), bench[0]);
+        continue;
+      }
       if (this.ended || h.fainted || !h.isActive || !h.item) continue;
       const held = this.heldOf(h), name = this.data.getItem(h.item).name;
       if (drag) {
@@ -1413,6 +1453,7 @@ export class Battle {
 
   onFaint(c: BattleCreature) {
     this.msg(`${c.name} fainted!`);
+    this.restartAbilities(this.gasLeaving(c));
     c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
@@ -1513,6 +1554,7 @@ export class Battle {
   }
 
   runSwitchInAbility(c: BattleCreature) {
+    if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     const si = c.hooks.onSwitchIn;
     if (!si) return;
@@ -1622,6 +1664,7 @@ export class Battle {
       vols: [...out.volatiles].filter(([v]) => passes(v)),
       src: [...out.volatileSource].filter(([v]) => passes(v)),
     } : null;
+    const restart = out ? this.gasLeaving(out) : [];
     if (out) { this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
     side.active[slot] = incoming;
     this.msg(`${incoming.name} was sent out!`);
@@ -1632,6 +1675,7 @@ export class Battle {
       if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
     }
     this.onEntry(incoming);
+    this.restartAbilities(restart);
   }
 
   /** Carries out a pending selfSwitch for `user` after its move. */
@@ -1888,6 +1932,17 @@ export class Battle {
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
   /** Power multiplier a move-calling move gives the move it calls (Me First). */
   calledBoost: number | null = null;
+  /** Creatures that used up an item while an ally with passesItemToAlly stood by (Symbiosis), handled after the move. */
+  symbiosisQueue: BattleCreature[] = [];
+  runSymbiosis() {
+    while (this.symbiosisQueue.length) {
+      const c = this.symbiosisQueue.shift()!;
+      const g = this.allyOf(c);
+      if (!g || g.fainted || c.fainted || c.item || !g.item || !g.hooks.passesItemToAlly || !this.itemRemovable(g)) continue;
+      c.item = g.item; g.item = null;
+      this.msg(`[${this.abilityName(g)}] ${g.name} shared its ${this.data.getItem(c.item).name} with ${c.name}!`);
+    }
+  }
   /** Set while an Opportunist-style copy is being applied, so copies don't chain. */
   copyingBoosts = false;
   /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
@@ -2222,7 +2277,7 @@ export class Battle {
         let prio = 0;
         if (a.kind === "switch" || a.kind === "run") prio = 7;
         else if (a.kind === "item" || a.kind === "capture") prio = 6;
-        else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv) - (c.hooks.stall ? 0.1 : 0); }
+        else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv) - (c.hooks.stall || (c.hooks.statusMovesLast && mv.category === "status") ? 0.1 : 0); }
         const ih = this.heldOf(c);
         if (a.kind === "move" && ih?.movesLast) prio -= 0.1;
         else if (a.kind === "move" && ih?.quickChance && chance(this.rng, ih.quickChance / 100)) {
@@ -2410,6 +2465,7 @@ export class Battle {
       this.consumeItem(user);
       slot.pp = Math.min(slot.maxPp, leppa);
     }
+    this.runSymbiosis();
     this.runEjects();
   }
 
@@ -2597,7 +2653,7 @@ export class Battle {
       this.msg(`[${this.abilityName(holder)}] ${user.name} cannot use ${move.name}!`);
       return;
     }
-    this.abilityIgnorer = move.ignoresAbility ? user : null;
+    this.abilityIgnorer = move.ignoresAbility || (move.category === "status" && user.hooks.statusMovesIgnoreAbilities) ? user : null;
     this.usingMove = { user, move, type };
     const called = slot && slot.id !== move.id ? this.data.getMove(slot.id) : null;
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
@@ -2747,7 +2803,10 @@ export class Battle {
         return;
       }
       const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : [];
-      const hits = move.partyHits ? { count: party.length, perHit: false } : this.rollHits(mh, user);
+      const pb = user.hooks.parentalBond;
+      const bond = !!pb && !mh && !move.partyHits && !spread && !zPower && !move.charge
+        && !["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f));
+      const hits = move.partyHits ? { count: party.length, perHit: false } : bond ? { count: 2, perHit: false } : this.rollHits(mh, user);
       let landed = 0;
       for (let i = 0; i < hits.count; i++) {
         if (target.fainted || (user.fainted && !selfKO)) break;
@@ -2770,7 +2829,7 @@ export class Battle {
         const power = Math.floor(basePower * powerMult * powerScale);
         const crit = this.rollCrit(move.critRate, user, target);
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
-        const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart });
+        const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart, bondMultiplier: bond && i > 0 ? pb : undefined });
         // a damage calculation that used the field's cycling type moves it on
         if (this.cycleUsed) { this.fieldCycle++; this.cycleUsed = false; }
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
@@ -2838,7 +2897,7 @@ export class Battle {
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.stockpilePower) this.releaseStockpile(user);
-    if ((move.flingsItem || move.naturalGift) && user.item) { user.lastConsumed = user.item; user.item = null; }
+    if ((move.flingsItem || move.naturalGift) && user.item) { user.lastConsumed = user.item; user.itemUsedTurn = this.turn; user.item = null; }
     this.moveLanded = anyLanded;
     if (move.usesUpType && anyLanded && !user.fainted) {
       const left = user.baseTypes.filter((t) => t !== type);
@@ -4117,6 +4176,14 @@ export class Battle {
         if (r.stats) this.boost(c, r.stats);
       }
       if (c.hooks.moody && !c.fainted) this.moody(c);
+      if (c.hooks.picksUpItems && !c.fainted && !c.item) {
+        const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.turn);
+        if (from.length) {
+          const o = from.length === 1 ? from[0] : from[randInt(this.rng, 0, from.length - 1)];
+          c.item = o.lastConsumed; o.lastConsumed = null;
+          this.msg(`[${this.abilityName(c)}] ${c.name} found one ${this.data.getItem(c.item!).name}!`);
+        }
+      }
       const bd = c.hooks.damagesSleepingFoes;
       if (bd && !c.fainted) for (const f of this.foeSide(c).active) {
         if (!f || f.fainted || f.status !== "slp" || f.hooks.magicGuard) continue;

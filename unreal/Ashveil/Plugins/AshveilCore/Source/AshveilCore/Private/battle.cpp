@@ -83,6 +83,7 @@ const std::vector<std::string>& BattleCreature::types() const {
 const json& BattleCreature::hooks() const {
   static const json kNoHooks = json::object();
   for (const auto& [v, n] : volatiles) if (truthy(get(data_->volatiles.find(v), "suppressesAbility"))) return kNoHooks;
+  if (battle_ && battle_->abilityNeutralized(*this)) return kNoHooks;
   if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this))) return *h;
   return data_->hooksOf(ability);
 }
@@ -402,6 +403,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
 
   if (ctx.spread) dmg = modify(dmg, 0.75);
+  else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
   if (activeWeather() && !truthy(get(heldOf(target), "ignoresWeather"))) dmg = modify(dmg, num(get(get(data.weather.find(activeWeather()->id), "typeMultipliers"), ctx.moveType), 1));
   for (const auto& p : fieldParts())
     if (!p.grounded || isGrounded(user)) dmg = modify(dmg, num(get(get(p.mods, "typeMultipliers"), ctx.moveType), 1));
@@ -619,6 +621,10 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   } else {
     if (struck) for (const auto& [v, n] : target.volatiles.snapshot()) if (const json* bw = get(data.volatiles.find(v), "boostWhenHit")) boost(target, *bw);
     checkThreshold(target); checkPinchHeal(target);
+    if (const json* so = get(target.hooks(), "switchOutBelow")) {
+      const double f = target.maxHp() * so->get<double>();
+      if (struck && opts.source->side != target.side && before > f && target.hp() <= f) queueEject({&target, nullptr, opts.source, true});
+    }
   }
   return dealt;
 }
@@ -750,7 +756,8 @@ void Battle::consumeItem(BattleCreature& c) {
   std::optional<Id> id = c.item;
   bool berry = truthy(get(heldOf(c), "berry"));
   c.item.reset();
-  if (id) c.lastConsumed = id;
+  if (id) { c.lastConsumed = id; c.itemUsedTurn = turn; }
+  if (id) if (BattleCreature* g = allyOf(c); g && truthy(get(g->hooks(), "passesItemToAlly")) && std::find(symbiosisQueue.begin(), symbiosisQueue.end(), &c) == symbiosisQueue.end()) symbiosisQueue.push_back(&c);
   if (!id || !berry) return;
   c.lastBerry = id;
   c.ateBerry = true;
@@ -1045,6 +1052,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
 
 void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
+  restartAbilities(gasLeaving(c));
   c.terastallized.reset();
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
@@ -1169,6 +1177,7 @@ void Battle::onEntry(BattleCreature& c) {
 }
 
 void Battle::runSwitchInAbility(BattleCreature& c) {
+  if (truthy(get(c.hooks(), "neutralizesAbilities"))) msg("[" + abilityName(c) + "] A strange gas filled the area!");
   if (truthy(get(c.hooks(), "suppressesWeather")) && weather) msg("[" + abilityName(c) + "] The effects of the weather disappeared.");
   const json* si = get(c.hooks(), "onSwitchIn");
   if (!si) return;
@@ -1279,6 +1288,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
     for (const auto& [v, n] : out->volatiles) if (passable(v)) keptVols.emplace_back(v, n);
     for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
   }
+  std::vector<BattleCreature*> restart = out ? gasLeaving(*out) : std::vector<BattleCreature*>{};
   if (out) { switchOutAbility(*out); out->resetOnSwitchOut(); msg(out->name() + " was withdrawn."); }
   side.active[slot] = incoming;
   msg(incoming->name() + " was sent out!");
@@ -1289,6 +1299,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
     if (incoming->volatiles.has("substitute")) incoming->substituteHp = keptSub;
   }
   onEntry(*incoming);
+  restartAbilities(restart);
 }
 
 void Battle::finishSelfSwitch(BattleCreature& user, const Action& a, const MoveDef& move) {
@@ -2066,7 +2077,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       double prio = 0;
       if (a.kind == Action::Switch || a.kind == Action::Run) prio = 7;
       else if (a.kind == Action::Item || a.kind == Action::Capture) prio = 6;
-      else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) ? 0.1 : 0); }
+      else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) || (truthy(get(c->hooks(), "statusMovesLast")) && mv.category == "status") ? 0.1 : 0); }
       if (const json* ih = heldOf(*c); a.kind == Action::Move && truthy(get(ih, "movesLast"))) prio -= 0.1;
       else if (a.kind == Action::Move && truthy(get(ih, "quickChance")) && chance(rng, num(get(ih, "quickChance"), 0) / 100)) {
         prio += 0.1;
@@ -2351,7 +2362,43 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
     consumeItem(user);
     s.pp = std::min(s.maxPp, static_cast<int>(leppa));
   }
+  runSymbiosis();
   runEjects();
+}
+
+void Battle::runSymbiosis() {
+  while (!symbiosisQueue.empty()) {
+    BattleCreature* c = symbiosisQueue.front();
+    symbiosisQueue.erase(symbiosisQueue.begin());
+    BattleCreature* g = allyOf(*c);
+    if (!g || g->fainted() || c->fainted() || c->item || !g->item || !truthy(get(g->hooks(), "passesItemToAlly")) || !itemRemovable(*g)) continue;
+    c->item = g->item; g->item.reset();
+    msg("[" + abilityName(*g) + "] " + g->name() + " shared its " + itemName(c->item) + " with " + c->name() + "!");
+  }
+}
+
+bool Battle::abilityNeutralized(const BattleCreature& c) const {
+  auto raw = [&](const BattleCreature& x) -> const json& { return data.hooksOf(x.ability); };
+  if (truthy(get(&raw(c), "cantBeReplaced")) || (c.item && truthy(get(fieldHeld(*c.item), "abilityShield")))) return false;
+  for (const auto& sd : sides) for (auto* o : sd.active)
+    if (o && o != &c && !o->fainted() && truthy(get(&raw(*o), "neutralizesAbilities")) && !hasVolatileWith(*o, "suppressesAbility")) return true;
+  return false;
+}
+
+std::vector<BattleCreature*> Battle::gasLeaving(BattleCreature& c) {
+  if (!truthy(get(&data.hooksOf(c.ability), "neutralizesAbilities")) || hasVolatileWith(c, "suppressesAbility")) return {};
+  std::vector<BattleCreature*> others;
+  for (auto* o : allActive()) if (o != &c && !o->fainted()) others.push_back(o);
+  for (auto* o : others) if (truthy(get(&data.hooksOf(o->ability), "neutralizesAbilities"))) return {};
+  msg("The effects of " + c.name() + "'s " + abilityName(c) + " wore off!");
+  return others;
+}
+
+void Battle::restartAbilities(std::vector<BattleCreature*> list) {
+  std::vector<BattleCreature*> l;
+  for (auto* x : list) if (!x->fainted() && x->isActive) l.push_back(x);
+  std::stable_sort(l.begin(), l.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) < speed(*a); });
+  for (auto* o : l) runSwitchInAbility(*o);
 }
 
 bool Battle::dampActive(const BattleCreature& user, const BattleCreature* except) const {
@@ -2518,7 +2565,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
     return;
   }
-  abilityIgnorer = move.ignoresAbility ? &user : nullptr;
+  abilityIgnorer = move.ignoresAbility || (move.category == "status" && truthy(get(user.hooks(), "statusMovesIgnoreAbilities"))) ? &user : nullptr;
   if (hasSlot && user.ref->moves[a.moveIndex].id != move.id) {
     const MoveDef& called = data.getMove(user.ref->moves[a.moveIndex].id);
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
@@ -2697,7 +2744,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     const json* ph = get(&move.raw, "partyHits");
     std::vector<BattleCreature*> party;
     if (ph) for (auto& m : sides[user.side].party) if (m.get() == &user || (!m->fainted() && !m->status())) party.push_back(m.get());
-    Hits hits = ph ? Hits{static_cast<int>(party.size()), false} : rollHits(mh, &user);
+    const double pb = num(get(user.hooks(), "parentalBond"), 0);
+    const bool bond = pb != 0 && !mh && !ph && !spread && !zPower && !get(&move.raw, "charge")
+      && !move.hasFlag("noparentalbond") && !move.hasFlag("charge") && !move.hasFlag("futuremove");
+    Hits hits = ph ? Hits{static_cast<int>(party.size()), false} : bond ? Hits{2, false} : rollHits(mh, &user);
     int landed = 0;
     for (int i = 0; i < hits.count; ++i) {
       if (target.fainted() || (user.fainted() && !selfKO)) break;
@@ -2723,7 +2773,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       double power = jsFloor(basePower * rt.powerMult * powerScale);
       bool crit = rollCrit(move.critRate, &user, &target);
       int roll = fieldRoll(randInt(rng, 0, 15));
-      DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart});
+      DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart, bond && i > 0 ? pb : 0});
       // a damage calculation that used the field's cycling type moves it on
       if (cycleUsed) { fieldCycle++; cycleUsed = false; }
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
@@ -2795,7 +2845,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
   if (get(&move.raw, "stockpilePower")) releaseStockpile(user);
-  if ((truthy(get(&move.raw, "flingsItem")) || truthy(get(&move.raw, "naturalGift"))) && user.item) { user.lastConsumed = user.item; user.item.reset(); }
+  if ((truthy(get(&move.raw, "flingsItem")) || truthy(get(&move.raw, "naturalGift"))) && user.item) { user.lastConsumed = user.item; user.itemUsedTurn = turn; user.item.reset(); }
   moveLanded = anyLanded;
   if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
     std::vector<std::string> left;
@@ -3049,6 +3099,18 @@ void Battle::runEjects() {
     PendingEject e = pendingEjects.front();
     pendingEjects.erase(pendingEjects.begin());
     BattleCreature* h = e.holder;
+    if (e.ability) {
+      if (ended || h->fainted() || !h->isActive) continue;
+      if (opts.wild && h->side == 1) { msg("[" + abilityName(*h) + "] " + h->name() + " fled!"); fled = true; finish(); return; }
+      std::vector<int> bench = benchFor(h->side);
+      if (bench.empty()) continue;
+      msg("[" + abilityName(*h) + "] " + h->name() + " retreated!");
+      Side& sd = sides[h->side];
+      int slot = -1;
+      for (int k = 0; k < static_cast<int>(sd.active.size()); ++k) if (sd.active[k] == h) slot = k;
+      doSwitch(sd, slot, bench[0]);
+      continue;
+    }
     if (ended || h->fainted() || !h->isActive || !h->item) continue;
     const json* held = heldOf(*h);
     const std::string name = itemName(h->item);
@@ -4127,6 +4189,15 @@ void Battle::endOfTurn() {
       }
     }
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
+    if (truthy(get(c->hooks(), "picksUpItems")) && !c->fainted() && !c->item) {
+      std::vector<BattleCreature*> from;
+      for (auto* o : allActive()) if (o != c && o->lastConsumed && o->itemUsedTurn == turn) from.push_back(o);
+      if (!from.empty()) {
+        BattleCreature* o = from.size() == 1 ? from[0] : from[randInt(rng, 0, static_cast<int>(from.size()) - 1)];
+        c->item = o->lastConsumed; o->lastConsumed.reset();
+        msg("[" + abilityName(*c) + "] " + c->name() + " found one " + itemName(c->item) + "!");
+      }
+    }
     if (const json* bd = get(c->hooks(), "damagesSleepingFoes"); bd && !c->fainted()) for (auto* f : sides[1 - c->side].active) {
       if (!f || f->fainted() || !f->hasStatus("slp") || truthy(get(f->hooks(), "magicGuard"))) continue;
       msg("[" + abilityName(*c) + "] " + f->name() + " is tormented!");

@@ -128,6 +128,7 @@ class BattleCreature {
   int stockpile = 0;
   std::map<std::string, int> stockpileGains;
   std::optional<Id> lastConsumed;  // the last item it used up, berry or not (Recycle)
+  int itemUsedTurn = -1;           // the turn lastConsumed was used up (Pickup)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
   int activeTurns = 0;     // turns that have ended since it came in (Slow Start)
@@ -213,6 +214,7 @@ struct DamageContext {
   bool crit = false;
   int roll = 15;  // 0..15, added to 85 for the random factor
   bool ignoreTypeChart = false;
+  double bondMultiplier = 0;  // a follow-up hit's damage multiplier (Parental Bond); 0 = none
 };
 struct DamageResult { double damage; double eff; };
 struct ResolvedType { std::string type; double powerMult; bool ignoreTypeChart; };
@@ -342,7 +344,7 @@ class Battle {
   /** Items that fire as soon as a field or pseudo-weather is up (terrain seeds, Room Service). */
   void activationItems();
   /** Switches waiting for the current action to finish: Eject Button / Pack holders, and Red Card victims. */
-  struct PendingEject { BattleCreature* holder; BattleCreature* drag; BattleCreature* by; };
+  struct PendingEject { BattleCreature* holder; BattleCreature* drag; BattleCreature* by; bool ability = false; };
   std::vector<PendingEject> pendingEjects;
   bool openingEntries = false;
   void queueEject(const PendingEject& e);
@@ -500,6 +502,11 @@ class Battle {
   std::optional<json> rolledPower;
   BattleCreature* pursued = nullptr;
   BattleCreature* currentMoveUser = nullptr;  // whose move is running right now
+  std::vector<BattleCreature*> symbiosisQueue;  // used up an item beside an ally with passesItemToAlly
+  void runSymbiosis();
+  bool abilityNeutralized(const BattleCreature& c) const;
+  std::vector<BattleCreature*> gasLeaving(BattleCreature& c);
+  void restartAbilities(std::vector<BattleCreature*> list);
   bool copyingBoosts = false;                 // an Opportunist-style copy is being applied
   bool vsTargetOk(const BattleCreature& user, const BattleCreature& target, const json& k) const;
   const BattleCreature* allyGuardFor(const BattleCreature& t, const BattleCreature* source) const;

@@ -618,8 +618,9 @@
     "id": "emergency-exit",
     "name": "Emergency Exit",
     "description": "This Pokémon automatically switches out when its HP drops below half.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "switchOutBelow": 0.5
+    }
   },
   {
     "id": "fairy-aura",
@@ -1574,8 +1575,10 @@
     "id": "mycelium-might",
     "name": "Mycelium Might",
     "description": "Status moves go last, but are not affected by the opponent's ability.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "statusMovesLast": true,
+      "statusMovesIgnoreAbilities": true
+    }
   },
   {
     "id": "natural-cure",
@@ -1592,9 +1595,9 @@
     "name": "Neutralizing Gas",
     "description": "Neutralizes abilities of all Pokémon in battle.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "neutralizesAbilities": true
+    }
   },
   {
     "id": "no-guard",
@@ -1696,8 +1699,9 @@
     "id": "parental-bond",
     "name": "Parental Bond",
     "description": "Lets the bearer hit twice with damaging moves.  The second hit has half power.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "parentalBond": 0.25
+    }
   },
   {
     "id": "perish-body",
@@ -1723,8 +1727,9 @@
     "id": "pickup",
     "name": "Pickup",
     "description": "Picks up other Pokémon's used and Flung held items.  May also pick up an item after battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "picksUpItems": true
+    }
   },
   {
     "id": "pixilate",
@@ -2798,8 +2803,9 @@
     "id": "symbiosis",
     "name": "Symbiosis",
     "description": "Passes the bearer's held item to an ally when the ally uses up its item.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "passesItemToAlly": true
+    }
   },
   {
     "id": "synchronize",
@@ -3235,8 +3241,9 @@
     "id": "wimp-out",
     "name": "Wimp Out",
     "description": "This Pokémon automatically switches out when its HP drops below half.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "switchOutBelow": 0.5
+    }
   },
   {
     "id": "wind-power",

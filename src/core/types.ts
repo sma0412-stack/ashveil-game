@@ -434,6 +434,20 @@ export interface AbilityHooks {
   copyFoeBoosts?: boolean;
   /** The holder and its allies of these types can't have stats lowered or get a status from others (Flower Veil). */
   allyGuard?: { types: string[] };
+  /** Single-target damaging moves hit twice; the second hit's damage is multiplied by this (Parental Bond). */
+  parentalBond?: number;
+  /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */
+  switchOutBelow?: number;
+  /** The holder's status moves go last in their priority bracket (Mycelium Might). */
+  statusMovesLast?: boolean;
+  /** The holder's status moves ignore the target's ability (Mycelium Might). */
+  statusMovesIgnoreAbilities?: boolean;
+  /** While the holder is on the field, every other creature's ability does nothing (Neutralizing Gas). */
+  neutralizesAbilities?: boolean;
+  /** When an ally uses up its item, the holder gives it its own (Symbiosis). */
+  passesItemToAlly?: boolean;
+  /** End of turn, with no item: picks up an item another creature used up this turn (Pickup). */
+  picksUpItems?: boolean;
   /** End of turn: sleeping foes lose this fraction of max HP (Bad Dreams). */
   damagesSleepingFoes?: number;
   /** After the holder poisons a target with a move, the target also gets this volatile (Poison Puppeteer). */
