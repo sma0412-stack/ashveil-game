@@ -634,6 +634,10 @@
               "stats": {
                 "spd": 2
               }
+            },
+            {
+              "type": "volatile",
+              "volatile": "charge"
             }
           ]
         },
@@ -1634,6 +1638,10 @@
         "mind-reader": {
           "onHitEffects": [
             {
+              "type": "volatile",
+              "volatile": "lock-on"
+            },
+            {
               "type": "stat",
               "target": "self",
               "stats": {
@@ -1644,6 +1652,9 @@
         },
         "psych-up": {
           "onHitEffects": [
+            {
+              "type": "copyBoosts"
+            },
             {
               "type": "stat",
               "target": "self",
@@ -1719,9 +1730,8 @@
       },
       "notes": [
         "Not done: Magician's accuracy drop, Zen Mode always on, Esper Wing, Meditate, Miracle Eye and Telekinesis (not in",
-        "the move data), Shattered Psyche confusing. Mind Reader and Psych Up have no effect of their own in the data yet,",
-        "so here they only raise Sp. Atk. The wiki's Anticipation and Forewarn boosts replace those abilities' own (stub)",
-        "effects here."
+        "the move data), Shattered Psyche confusing. The wiki's Anticipation and Forewarn boosts replace those abilities'",
+        "own (stub) effects here."
       ]
     },
     {

@@ -661,7 +661,11 @@ fields); Spite 6 PP and Curse costing 25% for Ghost-types (Haunted); Chloroblast
 Writing these turned up four existing overrides with mistakes, now fixed: Strength Sap on the Bewitched Woods had lost
 its healing, Floral Healing at 100% healed the user instead of the target (Grassy, Fairy Tale, Flower Garden stages
 3 to 5), Clangorous Soul on Dragon's Den cost no HP, and Tar Shot in the Corrupted Cave and Murkwater Surface had lost
-its Fire weakness.
+its Fire weakness. A check of every override that drops one of the move's own effects found three more: Charge on
+Electric Terrain had lost its charging (it now gives +2 Sp. Def and still charges), and Mind Reader and Psych Up on
+Psychic Terrain only raised Sp. Atk (they now also lock on and copy stat changes, as the wiki's "additionally" says).
+The other six drops are what the wiki asks for (Wild Charge without recoil, Octazooka without its accuracy drop,
+Roar raising Attack instead, Clanging Scales keeping Defense, Magnet Rise giving Speed instead of levitating).
 
 I have not checked whether Heal Block stops a pending Wish here.
 
