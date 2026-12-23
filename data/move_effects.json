@@ -1,6 +1,9 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "clangorous-soul": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 }, "hpCost": 0.33 }] },
+  "fillet-away": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 2, "spa": 2, "spe": 2 }, "hpCost": 0.5 }] },
+  "chloroblast": { "onHitEffects": [{ "type": "recoil", "percentOfMaxHp": 0.5 }] },
   "twineedle": { "secondaryPerHit": true },
   "double-iron-bash": { "secondaryPerHit": true },
   "order-up": { "commandedStats": { "atk": 1 } },

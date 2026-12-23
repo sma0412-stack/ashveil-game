@@ -248,6 +248,20 @@
         },
         "wild-charge": {
           "onHitEffects": []
+        },
+        "electrify": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "electrify"
+            },
+            {
+              "type": "setTypes",
+              "types": [
+                "Electric"
+              ]
+            }
+          ]
         }
       },
       "overlay": {
@@ -365,9 +379,8 @@
       },
       "notes": [
         "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types, Electro Shot skipping its charge,",
-        "Electrify adding the Electric type, Magnetic Flux's bigger boosts, electrified Spikes, Mud Sport disabling the",
-        "field, Tectonic Rage ending it (Z-moves aren't in the data), Cell Battery. Volt Absorb's end-of-turn heal prints no",
-        "message."
+        "Magnetic Flux's bigger boosts, electrified Spikes, Mud Sport disabling the field, Tectonic Rage ending it (Z-moves",
+        "aren't in the data), Cell Battery. Volt Absorb's end-of-turn heal prints no message."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -537,7 +550,8 @@
           "onHitEffects": [
             {
               "type": "heal",
-              "percent": 1
+              "percent": 1,
+              "target": "target"
             }
           ]
         },
@@ -567,6 +581,21 @@
             {
               "type": "heal",
               "percent": 0.75
+            }
+          ]
+        },
+        "worry-seed": {
+          "onHitEffects": [
+            {
+              "type": "setAbility",
+              "ability": "insomnia"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              }
             }
           ]
         }
@@ -645,9 +674,9 @@
         ]
       },
       "notes": [
-        "Not done: Wildfire, Grassy Glide's priority, Razor Wind skipping its charge, Leech Seed's 30% extra recovery, Worry",
-        "Seed's Attack drop, Big Root's 60%, Desolate Land turning it into a Desert Field, healing skipping creatures in the",
-        "air or underground, and the 8 turns it lasts when laid over a Forest or Bewitched Woods field."
+        "Not done: Wildfire, Grassy Glide's priority, Razor Wind skipping its charge, Leech Seed's 30% extra recovery, Big",
+        "Root's 60%, Desolate Land turning it into a Desert Field, healing skipping creatures in the air or underground, and",
+        "the 8 turns it lasts when laid over a Forest or Bewitched Woods field."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -2281,6 +2310,19 @@
               "status": "psn"
             }
           ]
+        },
+        "venom-drench": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "spa": -1,
+                "spe": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -2501,6 +2543,19 @@
               "status": "psn"
             }
           ]
+        },
+        "venom-drench": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "spa": -1,
+                "spe": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -2573,10 +2628,10 @@
         }
       ],
       "notes": [
-        "Not done: Neutralizing Gas stopping the poisoning, Merciless, Toxic Chain, Corrosive Gas lowering stats, Venom",
-        "Drench, Damp stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP, creatures in",
-        "the air or underground being safe from it and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki",
-        "gives it a poison effect instead)."
+        "Not done: Neutralizing Gas stopping the poisoning, Merciless, Toxic Chain, Corrosive Gas lowering stats, Damp",
+        "stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP, creatures in the air or",
+        "underground being safe from it and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki gives it a",
+        "poison effect instead)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -3199,6 +3254,19 @@
               "chance": 10
             }
           ]
+        },
+        "matcha-gotcha": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "brn",
+              "chance": 20
+            },
+            {
+              "type": "drain",
+              "percentOfDamage": 0.65
+            }
+          ]
         }
       },
       "transitions": [
@@ -3247,9 +3315,9 @@
         }
       ],
       "notes": [
-        "Not done: burn damage halved, Ice Scales, Matcha Gotcha's 65% drain, quakes laying Spikes on both sides, melting",
-        "back to the Water Surface or Murkwater Surface underneath instead of the fields named here, breaking through to a",
-        "water layer underneath. Speed boosts show the stat message, not the wiki's."
+        "Not done: burn damage halved, Ice Scales, quakes laying Spikes on both sides, melting back to the Water Surface or",
+        "Murkwater Surface underneath instead of the fields named here, breaking through to a water layer underneath. Speed",
+        "boosts show the stat message, not the wiki's."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -3943,6 +4011,40 @@
               "percent": 0.33
             }
           ]
+        },
+        "natures-madness": {
+          "fixedDamage": {
+            "kind": "targetHpFraction",
+            "value": 0.75
+          }
+        },
+        "forests-curse": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "addType": "Grass"
+            },
+            {
+              "type": "volatile",
+              "volatile": "curse"
+            }
+          ]
+        },
+        "heal-order": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.66
+            }
+          ]
+        },
+        "chloroblast": {
+          "onHitEffects": [
+            {
+              "type": "recoil",
+              "percentOfMaxHp": 0.25
+            }
+          ]
         }
       },
       "transitions": [
@@ -3972,8 +4074,8 @@
       ],
       "notes": [
         "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's",
-        "message, Chloroblast's recoil, Forest's Curse adding a Curse, Heal Order, Nature's Madness, Silk Trap, Sticky Web's",
-        "-2, Strength Sap's extra 30%. Growth's +2 may stack with sun here, which the wiki says it shouldn't."
+        "message, Silk Trap, Sticky Web's -2, Strength Sap's extra 30%. Growth's +2 may stack with sun here, which the wiki",
+        "says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -4193,6 +4295,22 @@
               "percentOfDamage": 0.25
             }
           ]
+        },
+        "take-heart": {
+          "onHitEffects": [
+            {
+              "type": "cureStatus",
+              "quiet": true
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spd": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -4242,8 +4360,8 @@
       ],
       "notes": [
         "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
-        "Surge Surfer, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Take Heart, Spikes already down",
-        "vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Surge Surfer, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Spikes already down vanishing on the",
+        "next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -4521,6 +4639,22 @@
               "percentOfDamage": 0.25
             }
           ]
+        },
+        "take-heart": {
+          "onHitEffects": [
+            {
+              "type": "cureStatus",
+              "quiet": true
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spd": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -4577,9 +4711,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Octolock's -2, Take",
-        "Heart, Whirlpool's confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for",
-        "the grime knocking out non-Poison, non-Steel creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Octolock's -2,",
+        "Whirlpool's confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for the",
+        "grime knocking out non-Poison, non-Steel creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -4833,14 +4967,38 @@
               "target": "target",
               "stats": {
                 "spe": -1
-              },
-              "chance": 100
+              }
+            },
+            {
+              "type": "volatile",
+              "volatile": "tar-shot"
             },
             {
               "type": "status",
               "status": "psn"
             }
           ]
+        },
+        "venom-drench": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "spa": -1,
+                "spe": -1
+              }
+            }
+          ]
+        },
+        "barb-barrage": {
+          "power": 120,
+          "powerBoost": []
+        },
+        "venoshock": {
+          "power": 130,
+          "powerBoost": []
         }
       },
       "transitions": [
@@ -4883,8 +5041,8 @@
         }
       ],
       "notes": [
-        "Not done: Dive taking 4x field damage, Liquid Ooze doubled, Merciless and Schooling always on, Surge Surfer, Barb",
-        "Barrage and Venoshock doubling without a status, Life Dew poisoning, Shore Up and Water Compaction, Venom Drench."
+        "Not done: Dive taking 4x field damage, Liquid Ooze doubled, Merciless and Schooling always on, Surge Surfer, Shore",
+        "Up and Water Compaction."
       ]
     },
     {
@@ -5762,6 +5920,17 @@
               "percent": 0.25
             }
           ]
+        },
+        "flash": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
         }
       },
       "weatherTransitions": [
@@ -5775,9 +5944,9 @@
         }
       ],
       "notes": [
-        "Not done: changing back from Crystal Cavern once the sun is gone, Flash's -2. The wiki lists four messages for the",
-        "1.5x moves without saying which goes with which; the light and darkness split here is a guess. Moonlight, Morning",
-        "Sun and Synthesis may still be changed by weather on top of these amounts."
+        "Not done: changing back from Crystal Cavern once the sun is gone. The wiki lists four messages for the 1.5x moves",
+        "without saying which goes with which; the light and darkness split here is a guess. Moonlight, Morning Sun and",
+        "Synthesis may still be changed by weather on top of these amounts."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -5965,8 +6134,11 @@
               "target": "target",
               "stats": {
                 "spe": -1
-              },
-              "chance": 100
+              }
+            },
+            {
+              "type": "volatile",
+              "volatile": "tar-shot"
             },
             {
               "type": "status",
@@ -6282,7 +6454,7 @@
                 "spd": 2,
                 "spe": 2
               },
-              "chance": 100
+              "hpCost": 0.5
             }
           ]
         },
@@ -6336,8 +6508,8 @@
       ],
       "notes": [
         "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Good as Gold and Multiscale negating weaknesses,",
-        "Shed Skin's heal and stat changes, Clangorous Soul costing 50% HP, Fickle Beam at 50%, Scale Shot keeping Defense,",
-        "Amulet Coin blocking status. Shed Skin here cures every turn with its usual message."
+        "Shed Skin's heal and stat changes, Fickle Beam at 50%, Scale Shot keeping Defense, Amulet Coin blocking status.",
+        "Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -6776,6 +6948,17 @@
         },
         "zap-cannon": {
           "accuracy": 80
+        },
+        "flash": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -6810,8 +6993,8 @@
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
         "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Lightning Rod,",
         "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment,",
-        "Download, Surge Surfer, Steel Beam knocking out its user, Flash's -2, Super U.M.D. Move. The wiki gives several",
-        "messages for the 1.5x moves; which goes with which move is a guess."
+        "Download, Surge Surfer, Steel Beam knocking out its user, Super U.M.D. Move. The wiki gives several messages for",
+        "the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -7038,6 +7221,24 @@
               }
             }
           ]
+        },
+        "corrosive-gas": {
+          "onHitEffects": [
+            {
+              "type": "removeItem"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "def": -1,
+                "spa": -1,
+                "spd": -1,
+                "spe": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -7053,8 +7254,8 @@
         }
       ],
       "notes": [
-        "Not done: Download's +2, Frisk lowering Special Defense, Corrosive Gas, Recycle's random boost, the Z-status moves.",
-        "Switch-in boosts show the stat messages, not the wiki's."
+        "Not done: Download's +2, Frisk lowering Special Defense, Recycle's random boost, the Z-status moves. Switch-in",
+        "boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -7359,6 +7560,24 @@
               "chance": 100
             }
           ]
+        },
+        "corrosive-gas": {
+          "onHitEffects": [
+            {
+              "type": "removeItem"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "def": -1,
+                "spa": -1,
+                "spd": -1,
+                "spe": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -7375,10 +7594,10 @@
         }
       ],
       "notes": [
-        "Not done: healing from moves and held items cut by 33%, Download's +2, Frisk stealing, Corrosive Gas, Covet and",
-        "Thief doubling, Pursuit's Speed boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion.",
-        "Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the",
-        "data. Switch-in boosts show the stat messages, not the wiki's."
+        "Not done: healing from moves and held items cut by 33%, Download's +2, Frisk stealing, Covet and Thief doubling,",
+        "Pursuit's Speed boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash",
+        "and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts",
+        "show the stat messages, not the wiki's."
       ]
     },
     {
@@ -7589,6 +7808,27 @@
               "chance": 100
             }
           ]
+        },
+        "venom-drench": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1,
+                "spa": -1,
+                "spe": -1
+              }
+            }
+          ]
+        },
+        "barb-barrage": {
+          "power": 120,
+          "powerBoost": []
+        },
+        "venoshock": {
+          "power": 130,
+          "powerBoost": []
         }
       },
       "transitions": [
@@ -7607,10 +7847,14 @@
         "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message, Poison",
         "and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and Poison Heal",
         "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Liquid Ooze",
-        "doubled, Barb Barrage and Venoshock doubling, Leech Seed's 1/4, Swallow, Venom Drench. Poison Heal's heal here only",
-        "reaches grounded holders without a status (a poisoned holder already heals); Toxic Boost works on the ground and in",
-        "the air here."
-      ]
+        "doubled, Swallow. Poison Heal's heal here only reaches grounded holders without a status (a poisoned holder already",
+        "heals); Toxic Boost works on the ground and in the air here."
+      ],
+      "volatileResiduals": {
+        "leech-seed": {
+          "damagePercent": 0.25
+        }
+      }
     },
     {
       "id": "blessed-field",
@@ -7791,6 +8035,27 @@
               "percent": 0.75
             }
           ]
+        },
+        "natures-madness": {
+          "fixedDamage": {
+            "kind": "targetHpFraction",
+            "value": 0.66
+          }
+        },
+        "miracle-eye": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "miracle-eye"
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -7816,8 +8081,8 @@
         }
       ],
       "notes": [
-        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn,",
-        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively."
+        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn, Spirit",
+        "Break hitting Ghost-types super effectively."
       ]
     },
     {
@@ -8008,6 +8273,53 @@
               "chance": 20
             }
           ]
+        },
+        "magic-powder": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "types": [
+                "Psychic"
+              ]
+            },
+            {
+              "type": "status",
+              "status": "slp"
+            }
+          ]
+        },
+        "spite": {
+          "onHitEffects": [
+            {
+              "type": "reducePp",
+              "amount": 6
+            }
+          ]
+        },
+        "curse": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": -1,
+                "atk": 1,
+                "def": 1
+              },
+              "notUserTypes": [
+                "Ghost"
+              ]
+            },
+            {
+              "type": "volatile",
+              "volatile": "curse",
+              "toFoe": true,
+              "hpCost": 0.25,
+              "userTypes": [
+                "Ghost"
+              ]
+            }
+          ]
         }
       },
       "transitions": [
@@ -8033,9 +8345,9 @@
       ],
       "notes": [
         "Not done: Cursed Body always working on fainting, Perish Body trapping, Resuscitation, Shadow Tag frisking, Soul",
-        "Eater, Curse's 25% for Ghost-types, Fire Spin's spread, Infernal Parade doubling, Magic Powder's sleep, Night Shade",
-        "at 1.5x level, Nightmare's 1/3, Spite's 6 PP, Spirit Break hitting Ghost-types super effectively, Secret Power's",
-        "Curse. The wiki gives four messages for the 1.5x moves; which goes with which is partly a guess."
+        "Eater, Fire Spin's spread, Infernal Parade doubling, Night Shade at 1.5x level, Spirit Break hitting Ghost-types",
+        "super effectively, Secret Power's Curse. The wiki gives four messages for the 1.5x moves; which goes with which is",
+        "partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
@@ -8043,6 +8355,9 @@
           "moves": [
             "fire-spin"
           ]
+        },
+        "nightmare": {
+          "damagePercent": 0.3333333333333333
         }
       }
     },
@@ -8275,7 +8590,8 @@
           "onHitEffects": [
             {
               "type": "heal",
-              "percent": 1
+              "percent": 1,
+              "target": "target"
             }
           ]
         },
@@ -8311,13 +8627,86 @@
               "percent": 0.75
             }
           ]
+        },
+        "miracle-eye": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "miracle-eye"
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2
+              }
+            }
+          ]
+        },
+        "forests-curse": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "addType": "Grass"
+            },
+            {
+              "type": "volatile",
+              "volatile": "curse"
+            }
+          ]
+        },
+        "magic-powder": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "types": [
+                "Psychic",
+                "Fairy"
+              ]
+            }
+          ]
+        },
+        "crafty-shield": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "crafty-shield"
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 1,
+                "spd": 1
+              }
+            }
+          ]
+        },
+        "flower-shield": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "def": 1
+              },
+              "chance": 100
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 1,
+                "spd": 1
+              }
+            }
+          ]
         }
       },
       "notes": [
         "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
-        "Crafty Shield and Flower Shield's boosts, Draining Kiss and Sweet Kiss curing sleep, Forest's Curse, Healing Wish's",
-        "boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam. Switch-in boosts show the stat messages, not the",
-        "wiki's."
+        "Draining Kiss and Sweet Kiss curing sleep, Healing Wish's boosts, King's Shield, Strange Steam. Switch-in boosts",
+        "show the stat messages, not the wiki's."
       ]
     },
     {
@@ -8483,12 +8872,15 @@
         "strength-sap": {
           "onHitEffects": [
             {
+              "type": "healByTargetStat",
+              "stat": "atk"
+            },
+            {
               "type": "stat",
               "target": "target",
               "stats": {
                 "atk": -1
-              },
-              "chance": 100
+              }
             },
             {
               "type": "stat",
@@ -8496,6 +8888,32 @@
               "stats": {
                 "spa": -1
               }
+            }
+          ]
+        },
+        "forests-curse": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "addType": "Grass"
+            },
+            {
+              "type": "volatile",
+              "volatile": "curse"
+            }
+          ]
+        },
+        "magic-powder": {
+          "onHitEffects": [
+            {
+              "type": "setTypes",
+              "types": [
+                "Psychic"
+              ]
+            },
+            {
+              "type": "status",
+              "status": "slp"
             }
           ]
         }
@@ -8512,8 +8930,8 @@
       ],
       "notes": [
         "Not done: Flower Gift always on, Flower Veil covering every type, Pastel Veil negating Fairy weaknesses, Prankster",
-        "working on Dark-types, Forest's Curse, Magic Powder's sleep. The wiki's healing line names no creature (\"The woods",
-        "healed the grass Pokémon on the field.\"); this one is said per creature."
+        "working on Dark-types. The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the",
+        "field.\"); this one is said per creature."
       ]
     },
     {
@@ -9012,6 +9430,17 @@
               "percent": 0.75
             }
           ]
+        },
+        "flash": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -9252,6 +9681,16 @@
               "percent": 1
             }
           ]
+        },
+        "psych-up": {
+          "onHitEffects": [
+            {
+              "type": "copyBoosts"
+            },
+            {
+              "type": "cureStatus"
+            }
+          ]
         }
       },
       "transitions": [
@@ -9281,9 +9720,9 @@
         }
       ],
       "notes": [
-        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Focus Energy's +3, Psych Up curing,",
-        "Sand Tomb's accuracy drops, Shell Bell. The wiki gives six messages for the 1.5x moves; which goes with which is",
-        "partly a guess."
+        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Focus Energy's +3, Sand Tomb's",
+        "accuracy drops, Shell Bell. The wiki gives six messages for the 1.5x moves; which goes with which is partly a",
+        "guess."
       ]
     },
     {
@@ -9713,6 +10152,12 @@
         },
         "quash": {
           "priority": 1
+        },
+        "dragon-rage": {
+          "fixedDamage": {
+            "kind": "amount",
+            "value": 140
+          }
         }
       },
       "transitions": [
@@ -9761,10 +10206,15 @@
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
         "Beast Boost's +2, the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body,",
-        "Pressure's 3 PP, Shadow Tag on Ghost-types, Soul Eater, charge turns costing 25% HP, Dragon Rage's 140, Embargo",
-        "trapping, Heal Block's 1/16, Obstruct blocking status moves, Ruination's petrification, Rage, Soul Dew. Switch-in",
-        "boosts show the stat messages."
-      ]
+        "Pressure's 3 PP, Shadow Tag on Ghost-types, Soul Eater, charge turns costing 25% HP, Embargo trapping, Obstruct",
+        "blocking status moves, Ruination's petrification, Rage, Soul Dew. Switch-in boosts show the stat messages."
+      ],
+      "volatileResiduals": {
+        "heal-block": {
+          "damagePercent": 0.0625,
+          "message": "{name} is hurt by its Heal Block!"
+        }
+      }
     },
     {
       "id": "frozen-dimensional-field",
@@ -10060,6 +10510,12 @@
         },
         "quash": {
           "priority": 1
+        },
+        "dragon-rage": {
+          "fixedDamage": {
+            "kind": "amount",
+            "value": 140
+          }
         }
       },
       "transitions": [
@@ -10101,13 +10557,18 @@
       ],
       "notes": [
         "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Beast Boost, the",
-        "Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Dragon Rage's 140, Embargo trapping, Heal",
-        "Block's binding damage, Power Trip's 40 per boost, Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is",
-        "added after its switch effect."
+        "Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Embargo trapping, Power Trip's 40 per",
+        "boost, Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
-      ]
+      ],
+      "volatileResiduals": {
+        "heal-block": {
+          "damagePercent": 0.125,
+          "message": "{name} is hurt by its Heal Block!"
+        }
+      }
     },
     {
       "id": "new-world-field",
@@ -10330,6 +10791,23 @@
               "percent": 0.75
             }
           ]
+        },
+        "flash": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -2
+              }
+            }
+          ]
+        },
+        "natures-madness": {
+          "fixedDamage": {
+            "kind": "targetHpFraction",
+            "value": 0.75
+          }
         }
       },
       "transitions": [
@@ -10352,9 +10830,9 @@
       ],
       "notes": [
         "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set),",
-        "Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, Lunar Dance and Lunar Blessing, Nature's",
-        "Madness, the field and weather messages. Gravity changes the field when the move is used, not \"while Gravity is",
-        "active\". The wiki gives several messages for the boosted moves; one is used each."
+        "Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, Lunar Dance and Lunar Blessing, the field and",
+        "weather messages. Gravity changes the field when the move is used, not \"while Gravity is active\". The wiki gives",
+        "several messages for the boosted moves; one is used each."
       ],
       "guardType": "Dark"
     },
@@ -10706,7 +11184,8 @@
               "onHitEffects": [
                 {
                   "type": "heal",
-                  "percent": 1
+                  "percent": 1,
+                  "target": "target"
                 }
               ]
             },
@@ -10919,7 +11398,8 @@
               "onHitEffects": [
                 {
                   "type": "heal",
-                  "percent": 1
+                  "percent": 1,
+                  "target": "target"
                 }
               ]
             },
@@ -11149,7 +11629,8 @@
               "onHitEffects": [
                 {
                   "type": "heal",
-                  "percent": 1
+                  "percent": 1,
+                  "target": "target"
                 }
               ]
             },
@@ -11915,6 +12396,22 @@
               }
             }
           ]
+        },
+        "clangorous-soul": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "hpCost": 0.5
+            }
+          ]
         }
       },
       "phases": [
@@ -12094,8 +12591,8 @@
         "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say. Not",
         "done: hype from critical hits, spread moves, missing, and Evasion or Accuracy changes; variable-power moves at",
         "their lowest at No Hype and highest at Super Hyped!; the Metronome item effect at Super Hyped!; Comatose taking",
-        "1/4; Clangorous Soul's +2 for half HP; the custom switch-in messages. Which booing message goes with which move is",
-        "partly a guess. Sound moves on the except list still get the 1.5x boost."
+        "1/4; the custom switch-in messages. Which booing message goes with which move is partly a guess. Sound moves on the",
+        "except list still get the 1.5x boost."
       ],
       "volatileTurns": {
         "encore": 6
@@ -12426,13 +12923,29 @@
         },
         "sing": {
           "accuracy": 100
+        },
+        "clangorous-soul": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              },
+              "hpCost": 0.5
+            }
+          ]
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
         "done: Acrobatics always doubling, the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics, Chilly",
-        "Reception's 8 turns of snow and message, Lunar Dance, Victory Dance, Clangorous Soul, Spotlight. Which message goes",
-        "with which boosted move is partly a guess."
+        "Reception's 8 turns of snow and message, Lunar Dance, Victory Dance, Spotlight. Which message goes with which",
+        "boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6
@@ -13126,6 +13639,22 @@
         },
         "shadow-force": {
           "charge": null
+        },
+        "clangorous-soul": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              },
+              "hpCost": 0.25
+            }
+          ]
         }
       },
       "notes": [
@@ -13134,10 +13663,10 @@
         "abilities, Fairy Aura), the defense boosts lapsing in rain or with Damp (they always apply here), the auras only",
         "affecting their own side, Dark Aura's drain and accuracy, the Ruin abilities sparing allies, Soul Eater, Soul-",
         "Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves against the Salt Form, Brine and Smelling",
-        "Salts always doubled, Scale Shot keeping its Defense, Clangorous Soul, Dragon Cheer, Judgment and similar moves",
-        "picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, Amulet Coin, Soul Dew. The",
-        "Primordial Sea change is written as a switch-in change. The As One forms' neighs aren't separate abilities in the",
-        "data. Which message goes with which boosted move is partly a guess."
+        "Salts always doubled, Scale Shot keeping its Defense, Dragon Cheer, Judgment and similar moves picking their",
+        "category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, Amulet Coin, Soul Dew. The Primordial Sea",
+        "change is written as a switch-in change. The As One forms' neighs aren't separate abilities in the data. Which",
+        "message goes with which boosted move is partly a guess."
       ]
     },
     {

@@ -2395,7 +2395,7 @@
           "spd": 1,
           "spe": 1
         },
-        "chance": 100
+        "hpCost": 0.33
       }
     ],
     "flags": [
@@ -5280,7 +5280,8 @@
           "atk": 2,
           "spa": 2,
           "spe": 2
-        }
+        },
+        "hpCost": 0.5
       }
     ],
     "flags": [
@@ -18779,7 +18780,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",

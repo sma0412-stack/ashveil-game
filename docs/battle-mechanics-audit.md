@@ -641,6 +641,28 @@ the catch messages are my own wording. One difference from Showdown: the catch h
 then misses everything, where Showdown waits for the hit. The six Rejuvenation fields that fix the catch do so
 through `abilityOverrides`; on the Underwater Field the fish deals Water-type damage scaled by effectiveness.
 
+Three mainline moves were missing their costs in the data: Clangorous Soul now costs 33% of max HP (it fails at or below
+that, as in Showdown), Fillet Away costs 50%, and Chloroblast recoils for 50% of max HP. Chloroblast here only recoils
+when it hits, like Steel Beam and Mind Blown in this engine; in Showdown all three recoil even on a miss.
+
+A batch of field move changes, all data through `moveOverrides`, from the wiki lines: Flash -2 accuracy (Dark Crystal
+Cavern, Short-Circuit, New World, Starlight Arena); Venom Drench without poison and Barb Barrage and Venoshock always
+doubled (the four poison fields); Take Heart +2/+2 (Water Surface, Underwater); Nature's Madness 75% (Forest, Grassy,
+New World) and 66% (Blessed); Miracle Eye +2 Sp. Atk (Blessed, Fairy Tale); Forest's Curse adding a Curse (Fairy Tale,
+Bewitched Woods, Forest); Corrosive Gas lowering every stat (City, Back Alley); Magic Powder putting the target to sleep
+(Bewitched Woods, Haunted) or making it Psychic/Fairy (Fairy Tale); Psych Up curing status (Beach); Worry Seed -1
+Attack (Grassy); Heal Order 66% (Forest); Matcha Gotcha 65% drain (Icy); Crafty Shield and Flower Shield +1 Def/Sp. Def
+for the user (Fairy Tale); Clangorous Soul +2 everything for 50% HP (Big Top, Concert Venue, Dragon's Den) and 1/4 HP
+(Deux Finalis); Electrify making the target Electric-type (Electric Terrain); Dragon Rage 140 (both Dimensional
+fields); Spite 6 PP and Curse costing 25% for Ghost-types (Haunted); Chloroblast 25% recoil (Forest). Through
+`volatileResiduals`: Leech Seed 1/4 (Wasteland), Nightmare 1/3 (Haunted), Heal Block 1/16 (Dimensional) and 1/8
+(Frozen Dimensional; the wiki says "like a binding move"). The Heal Block damage message is my own wording.
+
+Writing these turned up four existing overrides with mistakes, now fixed: Strength Sap on the Bewitched Woods had lost
+its healing, Floral Healing at 100% healed the user instead of the target (Grassy, Fairy Tale, Flower Garden stages
+3 to 5), Clangorous Soul on Dragon's Den cost no HP, and Tar Shot in the Corrupted Cave and Murkwater Surface had lost
+its Fire weakness.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
