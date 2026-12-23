@@ -508,6 +508,8 @@ class Battle {
   struct ExternalMove { BattleCreature* user; const MoveDef* move; };
   std::optional<ExternalMove> externalMove;  // a move used without a slot (Dancer), read once by useMoveInner
   bool dancing = false;
+  std::set<const BattleCreature*> chained;  // pulled forward by an ally's chainsWithAllies move this turn (Round)
+  bool snatching = false;
   struct TurnRetype { int turn; std::string from, to; };
   std::vector<TurnRetype> turnRetypes;  // type changes for the rest of a turn (Ion Deluge)
   double moneyScattered = 0;            // Pay Day money from the player's moves

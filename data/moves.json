@@ -13190,7 +13190,8 @@
       "protect",
       "sound"
     ],
-    "description": "Has double power if it’s used more than once per turn."
+    "description": "Has double power if it’s used more than once per turn.",
+    "chainsWithAllies": true
   },
   {
     "id": "ruination",
@@ -17019,7 +17020,9 @@
       },
       {
         "type": "clearHazards",
-        "sides": "both"
+        "sides": "both",
+        "removesSubstitutes": true,
+        "message": "Tidying up complete!"
       }
     ],
     "flags": [],
@@ -19801,7 +19804,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "snatch"
+      }
+    ],
     "flags": [
       "bypasssub",
       "failcopycat",

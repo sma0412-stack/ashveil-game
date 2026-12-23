@@ -181,7 +181,8 @@ export type MoveEffect =
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
   | { type: "cureTarget"; healUser?: number }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
-  | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[] }
+  /** removesSubstitutes: every creature on the field loses its substitute (Tidy Up); message is shown at the end. */
+  | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[]; removesSubstitutes?: boolean; message?: string }
   /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
   | { type: "rest" }
   /** Every active creature's stat stages go back to 0. */
@@ -282,6 +283,8 @@ export interface MoveDef {
   storesDamage?: { turns: number; multiplier: number };
   /** Fails unless the user has a party member it could switch to (Shed Tail). */
   needsBench?: boolean;
+  /** Allies that chose the same move this turn act right after the user, at double power (Round). */
+  chainsWithAllies?: boolean;
   /** Each hit scatters this many times the user's level in money, collected after a battle the player doesn't lose (Pay Day). */
   scattersMoney?: number;
   /** The move takes the user's primary type (its Tera type once Terastallized) (Revelation Dance). */
@@ -1454,6 +1457,8 @@ export interface VolatileDef {
   vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
   /** If the holder tries a move of this type, the move fails and the holder loses damagePercent of its max HP (Powder). */
   blowsUpOnType?: { type: string; damagePercent: number; message?: string };
+  /** The next snatch-flagged move another creature uses this turn is used by the holder instead (Snatch). */
+  snatches?: boolean;
   /** A foe whose move makes contact with the holder gets this status (Beak Blast). */
   contactStatus?: MajorStatus;
   /** When a foe's move of one of these categories hurts the holder, the holder's action this turn comes next (Shell Trap). */

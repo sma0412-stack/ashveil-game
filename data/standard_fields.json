@@ -98,6 +98,7 @@
     {"id": "nightmare", "name": "Nightmare", "startMessage": "{name} began having a nightmare!", "endMessage": "", "needsStatus": "slp", "residual": {"damagePercent": 0.25, "message": "{name} is locked in a nightmare!"}},
     {"id": "roost", "name": "Roost", "startMessage": "", "endMessage": "", "duration": 1, "losesTypes": ["Flying"], "typeIfNoneLeft": "Normal"},
     {"id": "powder", "name": "Powder", "startMessage": "{name} is covered in powder!", "endMessage": "", "duration": 1, "blowsUpOnType": {"type": "Fire", "damagePercent": 0.25, "message": "When the flame touched the powder on {name}, it exploded!"}},
+    {"id": "snatch", "name": "Snatch", "startMessage": "{name} waits for a target to make a move!", "endMessage": "", "duration": 1, "snatches": true},
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},

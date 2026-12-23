@@ -2523,6 +2523,9 @@ export class Battle {
     const cs = this.categoryShift;
     return cs && cs.user === user && cs.moveId === move.id ? cs.category : move.category;
   }
+  /** Creatures pulled forward by an ally's chainsWithAllies move this turn (Round). */
+  chained = new Set<BattleCreature>();
+  snatching = false;
   /** Type changes that last for the rest of a turn (Ion Deluge). */
   turnRetypes: { turn: number; from: string; to: string }[] = [];
   /** Money scattered by the player's moves (Pay Day), and the prize multiplier (Happy Hour), for the game to pay out. */
@@ -2754,6 +2757,28 @@ export class Battle {
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    if (move.flags.includes("snatch") && !this.snatching) {
+      const thief = this.allActive().find((o) => o !== user && !o.fainted && this.hasVolatileWith(o, (d) => !!d.snatches));
+      if (thief) {
+        for (const [v] of [...thief.volatiles]) if (this.data.volatiles.get(v)?.snatches) { thief.volatiles.delete(v); thief.volatileSource.delete(v); }
+        this.msg(`${thief.name} snatched ${user.name}'s move!`);
+        this.snatching = true;
+        this.externalMove = { user: thief, move: this.data.getMove(move.id) };
+        try { this.useMove(thief, { kind: "move", slot: this.sides[thief.side].active.indexOf(thief), moveIndex: -1 }); }
+        finally { this.snatching = false; this.externalMove = null; }
+        return;
+      }
+    }
+    if (move.chainsWithAllies && this.turnQueue) {
+      const q = this.turnQueue, pulled: TurnEntry[] = [];
+      for (let i = this.turnPos + 1; i < q.length; i++) {
+        const e = q[i];
+        if (e.c.side !== user.side || e.c === user || e.c.fainted || e.a.kind !== "move" || this.moveFor(e.c, e.a).id !== move.id) continue;
+        pulled.push(e); q.splice(i, 1); i--;
+      }
+      q.splice(this.turnPos + 1, 0, ...pulled);
+      for (const e of pulled) this.chained.add(e.c);
+    }
     for (const [v] of user.volatiles) {
       const bu = this.data.volatiles.get(v)?.blowsUpOnType;
       if (!bu || bu.type !== type) continue;
@@ -3243,6 +3268,7 @@ export class Battle {
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
     if (this.calledBoost) p *= this.calledBoost;
+    if (move.chainsWithAllies && this.chained.has(user)) p *= 2;
     if (move.hitsSwitchingTarget && this.pursued === target) p *= 2;
     if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
     if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
@@ -3723,6 +3749,12 @@ export class Battle {
             if (side.conditions.delete(id)) this.msg(`${foe.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`);
           }
           for (const v of e.volatiles ?? []) if (user.volatiles.has(v)) { user.volatiles.delete(v); user.volatileSource.delete(v); this.msg(`${user.name} was freed from ${this.data.volatiles.get(v)?.name ?? v}!`); }
+          if (e.removesSubstitutes) for (const c of this.allActive()) for (const [v] of [...c.volatiles]) {
+            if (!this.data.volatiles.get(v)?.substitute) continue;
+            c.volatiles.delete(v); c.volatileSource.delete(v); c.substituteHp = 0;
+            this.msg(`${c.name}'s substitute faded!`);
+          }
+          if (e.message) this.msg(e.message.replaceAll("{name}", user.name));
           break;
         }
         case "turnOrder": {
@@ -4257,6 +4289,7 @@ export class Battle {
   }
 
   endOfTurn() {
+    this.chained.clear();
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     if (w?.endOfTurnDamagePercent) {

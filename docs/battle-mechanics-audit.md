@@ -493,6 +493,12 @@ first-turn-only side guard against damaging moves) and Powder (a one-turn volati
 and costs a quarter of max HP). Not done: Powder's exception in heavy rain. Raging Bull's type change is not
 possible yet because the Paldean Tauros forms are not in the species data.
 
+Round, Snatch and Tidy Up (`tests/round-snatch-tidy.test.ts`). Round (`chainsWithAllies`): allies who chose
+the same move this turn are moved to act right after the user and get double power, as in Showdown, where
+only the pulled-forward users are doubled. Snatch (a one-turn `snatches` volatile): the next snatch-flagged
+move anyone else uses this turn is used by the snatcher instead, without PP, and the original user's move
+does nothing. Tidy Up now also removes every substitute on the field and says "Tidying up complete!".
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -2666,6 +2666,33 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
   }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  if (move.hasFlag("snatch") && !snatching) {
+    BattleCreature* thief = nullptr;
+    for (auto* o : allActive()) if (o != &user && !o->fainted() && hasVolatileWith(*o, "snatches")) { thief = o; break; }
+    if (thief) {
+      for (const auto& [v, n] : thief->volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "snatches"))) { thief->volatiles.erase(v); thief->volatileSource.erase(v); }
+      msg(thief->name() + " snatched " + user.name() + "'s move!");
+      snatching = true;
+      externalMove = ExternalMove{thief, &data.getMove(move.id)};
+      int slot = -1;
+      for (int k = 0; k < static_cast<int>(sides[thief->side].active.size()); ++k) if (sides[thief->side].active[k] == thief) slot = k;
+      Action ta; ta.kind = Action::Move; ta.slot = slot; ta.moveIndex = -1;
+      try { useMove(*thief, ta); } catch (...) { snatching = false; externalMove.reset(); throw; }
+      snatching = false; externalMove.reset();
+      return;
+    }
+  }
+  if (truthy(get(&move.raw, "chainsWithAllies")) && turnQueue) {
+    auto& q = *turnQueue;
+    std::vector<TurnEntry> pulled;
+    for (size_t i = static_cast<size_t>(turnPos + 1); i < q.size(); ++i) {
+      TurnEntry& e = q[i];
+      if (e.side != user.side || e.c == &user || e.c->fainted() || e.a.kind != Action::Move || moveFor(*e.c, e.a).id != move.id) continue;
+      pulled.push_back(e); q.erase(q.begin() + static_cast<long>(i)); --i;
+    }
+    q.insert(q.begin() + (turnPos + 1), pulled.begin(), pulled.end());
+    for (auto& e : pulled) chained.insert(e.c);
+  }
   for (const auto& [v, n] : user.volatiles.snapshot()) {
     const json* bu = get(data.volatiles.find(v), "blowsUpOnType");
     if (!bu || str(get(bu, "type")) != rt.type) continue;
@@ -3673,6 +3700,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         const std::string v = vj.get<std::string>();
         if (user.volatiles.has(v)) { user.volatiles.erase(v); user.volatileSource.erase(v); msg(user.name() + " was freed from " + str(get(data.volatiles.find(v), "name"), v) + "!"); }
       }
+      if (truthy(get(e, "removesSubstitutes"))) for (auto* c : allActive()) for (const auto& [v, n] : c->volatiles.snapshot()) {
+        if (!get(data.volatiles.find(v), "substitute")) continue;
+        c->volatiles.erase(v); c->volatileSource.erase(v); c->substituteHp = 0;
+        msg(c->name() + "'s substitute faded!");
+      }
+      if (const json* m = get(e, "message")) msg(replaceAll(m->get<std::string>(), "{name}", user.name()));
     } else if (type == "turnOrder") {
       if (done()) continue;
       mark();
@@ -4264,6 +4297,7 @@ void Battle::landFutureAttacks() {
 }
 
 void Battle::endOfTurn() {
+  chained.clear();
   auto order = allActive();
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   const json* w = activeWeather() ? data.weather.find(activeWeather()->id) : nullptr;
@@ -4659,6 +4693,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
   if (truthy(get(&move.raw, "hitsSwitchingTarget")) && pursued == &target) p *= 2;
+  if (truthy(get(&move.raw, "chainsWithAllies")) && chained.count(&user)) p *= 2;
   if (calledBoost) p *= *calledBoost;
   if (truthy(get(&move.raw, "flingsItem"))) p = num(get(get(usableItem(user), "fling"), "power"), p);
   if (truthy(get(&move.raw, "naturalGift"))) p = num(get(get(usableItem(user), "naturalGift"), "power"), p);
