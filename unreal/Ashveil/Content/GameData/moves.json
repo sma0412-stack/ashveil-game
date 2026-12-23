@@ -15355,7 +15355,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Has double power if the user’s last move failed."
+    "description": "Has double power if the user’s last move failed.",
+    "powerBoost": [
+      {
+        "when": "userFailedLastTurn",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "stone-axe",
@@ -19832,7 +19838,13 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "userFailedLastTurn",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "triple-axel",

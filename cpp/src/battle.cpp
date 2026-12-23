@@ -2169,15 +2169,37 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
       }
 }
 
+void Battle::noteMoveFailure(BattleCreature& user, size_t logStart) {
+  const std::string used = user.name() + " used ";
+  size_t i = logStart;
+  while (i < log.size() && log[i].rfind(used, 0) != 0) i++;
+  if (i >= log.size()) return;
+  bool failed = moveLanded.has_value() && !*moveLanded;
+  if (!moveLanded) {
+    const std::string missed = user.name() + "'s attack missed";
+    const std::string prot = " protected itself!";
+    for (size_t j = i + 1; j < log.size() && !failed; j++) {
+      const std::string& l = log[j];
+      failed = l == "But it failed!" || l == "But there was no target..." || l.rfind(missed, 0) == 0
+        || (l.size() >= prot.size() && l.compare(l.size() - prot.size(), prot.size(), prot) == 0) || l.rfind("It doesn't affect", 0) == 0;
+    }
+  }
+  moveLanded.reset();
+  if (failed) user.failedTurn = turn;
+}
+
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
   for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
+  const size_t logStart = log.size();
+  moveLanded.reset();
   try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); throw; }
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
   volatileBoosts.reset();
   rolledPower.reset();
+  noteMoveFailure(user, logStart);
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
@@ -2596,6 +2618,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
   if (get(&move.raw, "stockpilePower")) releaseStockpile(user);
+  moveLanded = anyLanded;
   if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
     std::vector<std::string> left;
     for (const auto& t : user.baseTypes()) if (t != type) left.push_back(t);
@@ -4219,6 +4242,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "weather" ? activeWeather() && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), activeWeather()->id))
         : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1
         : w == "userLoweredThisTurn" ? user.loweredTurn == turn
+        : w == "userFailedLastTurn" ? user.failedTurn >= 0 && user.failedTurn == turn - 1
         : w == "terrain" ? terrainUp(get(pb, "terrains")) && (!get(pb, "grounded") || isGrounded(str(get(pb, "grounded")) == "user" ? user : target))
         : w == "superEffective" ? effectiveness(resolveMoveType(user, move).type, target, &user, &move) > 1 : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));

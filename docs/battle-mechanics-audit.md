@@ -358,8 +358,12 @@ counts; Showdown counts times fainted), and variable power from the target's rai
 60 + 20 each, at most 200) and from PP left (Trump Card, after the PP for this use is spent). Data only:
 Hard Press, Steel Beam and Mind Blown (half max HP; mainline also costs the HP on a miss, which is not
 done), Meteor Beam and Razor Wind charge turns, Spirit Shackle and Anchor Shot trap, Jaw Lock traps both
-sides. Still not done here: Stomping Tantrum and Temper Flare (need "the user's last move failed"
-tracking) and Psywave (random damage that the no-randomness damage preview cannot express).
+sides. Stomping Tantrum and Temper Flare double after the user's move failed on the previous turn
+(powerBoost `userFailedLastTurn`). "Failed" means a damaging move that hit nothing, or, for other moves,
+a failure, miss, protection or immunity line after the "used" line. That last part reads the battle log,
+which is a heuristic: a status move whose effect silently did nothing is not counted, and being unable
+to move (sleep, flinch) is not a failure, matching Showdown as far as I know. Still not done: Psywave
+(random damage that the no-randomness damage preview cannot express).
 
 Blocking-volatile batch (`tests/volatile-blocks-batch.test.ts`). New volatile fields: `disablesFlags`
 (Throat Chop blocks sound moves for 2 turns, Heal Block blocks moves with the heal flag for 5),

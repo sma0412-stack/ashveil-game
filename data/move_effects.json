@@ -1,6 +1,8 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "temper-flare": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
+  "stomping-tantrum": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
   "venom-drench": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1, "spe": -1 }, "ifTargetStatus": ["psn", "tox"] }] },
   "clear-smog": { "onHitEffects": [{ "type": "clearAllBoosts", "targetOnly": true }] },
   "strength-sap": { "onHitEffects": [{ "type": "healByTargetStat", "stat": "atk" }, { "type": "stat", "target": "target", "stats": { "atk": -1 } }] },

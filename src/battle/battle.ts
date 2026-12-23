@@ -80,6 +80,8 @@ export class BattleCreature {
   mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
   /** Hits in a row with one move (Fury Cutter). */
   moveStreak: { id: Id; n: number } | null = null;
+  /** The turn this creature's move last failed: missed, was blocked or did nothing (Stomping Tantrum). */
+  failedTurn = -1;
   /** The turn a stat stage of this creature last went down (Lash Out). */
   loweredTurn = -1;
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
@@ -1787,6 +1789,8 @@ export class Battle {
   volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
+  /** Whether the damaging move being used hit anything; null until its hits are worked out. */
+  moveLanded: boolean | null = null;
   /** Rolls the first matching randomPower entry for a damaging move as it is used. */
   rollFieldPower(user: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) for (const r of p.mods.randomPower ?? []) {
@@ -2281,7 +2285,10 @@ export class Battle {
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
     for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
+    const logStart = this.log.length;
+    this.moveLanded = null;
     try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; }
+    this.noteMoveFailure(user, logStart);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -2293,6 +2300,23 @@ export class Battle {
       slot.pp = Math.min(slot.maxPp, leppa);
     }
     this.runEjects();
+  }
+
+  /** Marks the user's move as failed this turn: a damaging move that hit nothing, or a failure line after "X used Y!". */
+  noteMoveFailure(user: BattleCreature, logStart: number) {
+    const used = `${user.name} used `;
+    let i = logStart;
+    while (i < this.log.length && !this.log[i].startsWith(used)) i++;
+    if (i >= this.log.length) return;
+    let failed = this.moveLanded === false;
+    if (this.moveLanded === null) {
+      for (let j = i + 1; j < this.log.length && !failed; j++) {
+        const l = this.log[j];
+        failed = l === "But it failed!" || l === "But there was no target..." || l.startsWith(`${user.name}'s attack missed`) || l.endsWith(" protected itself!") || l.startsWith("It doesn't affect");
+      }
+    }
+    this.moveLanded = null;
+    if (failed) user.failedTurn = this.turn;
   }
 
   /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
@@ -2650,6 +2674,7 @@ export class Battle {
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.stockpilePower) this.releaseStockpile(user);
+    this.moveLanded = anyLanded;
     if (move.usesUpType && anyLanded && !user.fainted) {
       const left = user.baseTypes.filter((t) => t !== type);
       user.typeOverride = left.length ? left : ["???"];
@@ -2908,6 +2933,7 @@ export class Battle {
         : pb.when === "weather" ? !!this.activeWeather && (!pb.weathers || pb.weathers.includes(this.activeWeather.id))
         : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1
         : pb.when === "userLoweredThisTurn" ? user.loweredTurn === this.turn
+        : pb.when === "userFailedLastTurn" ? user.failedTurn >= 0 && user.failedTurn === this.turn - 1
         : pb.when === "terrain" ? this.terrainUp(pb.terrains ?? []) && (!pb.grounded || this.isGrounded(pb.grounded === "user" ? user : target))
         : pb.when === "superEffective" ? this.effectiveness(this.resolveMoveType(user, move).type, target, user, move) > 1 : false;
       if (ok) p = modify(p, pb.multiplier);

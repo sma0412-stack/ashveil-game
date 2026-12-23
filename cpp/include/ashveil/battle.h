@@ -110,7 +110,8 @@ class BattleCreature {
   std::optional<Streak> moveStreak;
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
   int timesHit = 0;
-  int loweredTurn = -1;  // the turn a stat stage last went down (Lash Out)
+  int loweredTurn = -1;
+  int failedTurn = -1;   // the turn this creature's move last failed (Stomping Tantrum)  // the turn a stat stage last went down (Lash Out)
   /** Moves used since it came in (Last Resort). */
   std::set<Id> movesUsed;
   /** Has eaten a berry this battle (Belch). */
@@ -457,6 +458,7 @@ class Battle {
   BattleCreature* redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target);
   std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
   void useMove(BattleCreature& user, const Action& a);
+  void noteMoveFailure(BattleCreature& user, size_t logStart);
   void useMoveInner(BattleCreature& user, const Action& a);
   /** The part of using a move after PP is paid; a move-calling move runs it with the move it called. */
   void useMoveBody(BattleCreature& user, const Action& a, const MoveDef& move, bool continuing, bool hasSlot);
@@ -486,6 +488,7 @@ class Battle {
   std::optional<VolatileBoosts> volatileBoosts;
   /** The outcome a randomPower move picked for this use (Present). */
   std::optional<json> rolledPower;
+  std::optional<bool> moveLanded;  // whether the damaging move in use hit anything; unset until worked out
   /** The stockpile goes, and with it the stat stages it gave. */
   void releaseStockpile(BattleCreature& c);
   /** Someone is locked into a move that keeps everyone awake (Uproar). */

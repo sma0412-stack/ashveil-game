@@ -20,6 +20,7 @@ const MOVES: Partial<MoveDef>[] = [
   hit("t-mourn", { power: 50, powerPerFaintedAlly: 50 }),
   hit("t-punish", { power: 0, variablePower: { kind: "targetBoosts", max: 200 } }),
   hit("t-trump", { power: 0, variablePower: { kind: "ppLeft" } }),
+  hit("t-tantrum", { powerBoost: [{ when: "userFailedLastTurn", multiplier: 2 }] }),
 ];
 
 async function duel(foe = "3", opts: Record<string, unknown> = {}) {
@@ -97,5 +98,17 @@ describe("conditional move rules", () => {
     expect(b.basePowerFor(me, foe, data.getMove("t-punish"))).toBe(120);
     me.ref.moves.push({ id: "t-trump", pp: 1, maxPp: 5 });
     expect(b.basePowerFor(me, foe, data.getMove("t-trump"))).toBe(80);
+  });
+
+  it("power doubles after the user's move failed on the previous turn", async () => {
+    const { b, me, foe, data } = await duel();
+    use(b, "t-haunt"); // fails: the target holds nothing
+    expect(me.failedTurn).toBe(b.turn);
+    expect(b.basePowerFor(me, foe, data.getMove("t-tantrum"))).toBe(40);
+    b.turn++;
+    expect(b.basePowerFor(me, foe, data.getMove("t-tantrum"))).toBe(80);
+    use(b, "t-tantrum");
+    b.turn++;
+    expect(b.basePowerFor(me, foe, data.getMove("t-tantrum"))).toBe(40);
   });
 });

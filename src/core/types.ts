@@ -244,7 +244,7 @@ export interface MoveDef {
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
     | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn"
-    | "userLoweredThisTurn" | "terrain" | "superEffective";
+    | "userLoweredThisTurn" | "terrain" | "superEffective" | "userFailedLastTurn";
     statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[];
     /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; multiplier: number }[];
   /** Priority added while one of these terrains is up and the user is grounded (Grassy Glide). */
