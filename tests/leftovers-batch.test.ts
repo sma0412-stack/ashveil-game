@@ -363,3 +363,22 @@ describe("neutralizesWeaknessOf, pressure count and minPriority", () => {
     expect(b.moveMatches({ minPriority: 2 }, data.moves.get("t-jab")!, "Normal")).toBe(false);
   });
 });
+
+describe("field volatileResiduals stats", () => {
+  it("replaces the volatile's residual stat changes", async () => {
+    const data = await load();
+    data.volatiles.set("t-squeeze", { id: "t-squeeze", name: "Squeeze", startMessage: "", endMessage: "", residualStats: { def: -1 } } as never);
+    const tid = [...data.terrains.keys()][0];
+    const t = data.terrains.get(tid)!;
+    (t as { volatileResiduals?: unknown }).volatileResiduals = { "t-squeeze": { stats: { def: -2, spd: -2 } } };
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.addVolatile(me, me, "t-squeeze");
+    b.volatileResiduals(me);
+    expect(me.boosts.def).toBe(-1);
+    b.setTerrain(tid, 0, undefined, true, true);
+    b.volatileResiduals(me);
+    expect(me.boosts.def).toBe(-3);
+    expect(me.boosts.spd).toBe(-2);
+  });
+});

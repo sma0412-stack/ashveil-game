@@ -5201,7 +5201,6 @@ void Battle::volatileResiduals(BattleCreature& c) {
     const BattleCreature::VolatileSource* src = c.volatileSource.ptr(v);
     if (truthy(get(def, "endsWhenSourceLeaves")) && (!src || !src->c || src->c->fainted() || !src->c->isActive)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
     if (const json* ns = get(def, "needsStatus"); ns && c.status() != std::optional<std::string>(ns->get<std::string>())) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
-    if (const json* rs = get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     const json* r = get(def, "residual");
     json patched;
     for (const auto& p : fieldParts()) {
@@ -5219,6 +5218,7 @@ void Battle::volatileResiduals(BattleCreature& c) {
       for (auto it = o->begin(); it != o->end(); ++it) patched[it.key()] = it.value();
       r = &patched;
     }
+    if (const json* rs = r && get(r, "stats") ? get(r, "stats") : get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     if (!r || c.fainted()) continue;
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));

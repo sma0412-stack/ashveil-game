@@ -5123,9 +5123,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Schooling, Octolock's -2, Whirlpool's",
-        "confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for the grime knocking",
-        "out non-Poison, non-Steel creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Schooling, Whirlpool's confusion, Tar Shot",
+        "washing off at the end of the turn. The wiki gives no per-creature line for the grime knocking out non-Poison, non-",
+        "Steel creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5136,6 +5136,12 @@
           "moves": [
             "whirlpool"
           ]
+        },
+        "octolock": {
+          "stats": {
+            "def": -2,
+            "spd": -2
+          }
         }
       }
     },

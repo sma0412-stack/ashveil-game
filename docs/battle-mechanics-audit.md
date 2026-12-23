@@ -715,6 +715,9 @@ resistances; Mold Breaker ignores it); Propeller Tail boosts moves with their ow
 the Water Surface and Underwater (new move filter `minPriority`, which looks at the move's own priority, so priority
 from Gale Wings or Grassy Glide's field bonus doesn't count, as the wiki says).
 
+Octolock lowers Defense and Sp. Def by 2 each turn Underwater: a field's `volatileResiduals` entry can now carry
+`stats`, which replaces the volatile's own `residualStats`.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

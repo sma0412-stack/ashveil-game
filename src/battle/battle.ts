@@ -3384,7 +3384,6 @@ export class Battle {
       const src = c.volatileSource.get(v);
       if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
       if (def.needsStatus && c.status !== def.needsStatus) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
-      if (def.residualStats) this.boost(c, def.residualStats, src && src.c !== c ? src.c : undefined);
       let r = def.residual;
       for (const p of this.fieldParts()) {
         const o = p.mods.volatileResiduals?.[v];
@@ -3393,6 +3392,8 @@ export class Battle {
           r = { ...(r ?? {}), ...rest } as typeof r;
         }
       }
+      const rstats = (r as { stats?: Partial<Record<BoostKey, number>> } | undefined)?.stats ?? def.residualStats;
+      if (rstats) this.boost(c, rstats, src && src.c !== c ? src.c : undefined);
       if (!r || c.fainted) continue;
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
