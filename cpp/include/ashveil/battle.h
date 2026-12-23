@@ -75,6 +75,8 @@ class BattleCreature {
   std::optional<Id> repeatGuard;  // a failsIfRepeated volatile still up when this move began (Destiny Bond)  // a once-per-battle onKO boost has been used (Battle Bond)
   Creature* illusionOf = nullptr;  // the party member it is disguised as (Illusion)
   bool altMode = false;            // second of its alternatesMode modes (Hunger Switch)
+  bool heroic = false;             // took its heroForm on switching out (Zero to Hero)
+  bool heroAnnounced = false;
   bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   bool rawStatsChanged = false;

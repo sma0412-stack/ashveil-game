@@ -555,6 +555,10 @@ export interface AbilityHooks {
   allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
   alternatesMode?: boolean;
+  /** The form worn while in the second alternatesMode mode (Hunger Switch's Hangry form). */
+  altModeForm?: Id;
+  /** Switching out turns the holder into this form for the rest of the battle; message on its next entry (Zero to Hero). */
+  heroForm?: { form: Id; message: string };
   /** End of turn, with no item: takes the first ball that failed to catch this battle (Ball Fetch). */
   fetchesFailedBall?: boolean;
   /** After a battle the holder may come back holding one of these, if it holds nothing. chance, or chancePerTenLevels times

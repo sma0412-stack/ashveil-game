@@ -1071,7 +1071,8 @@
     "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
     "hooks": {
       "cantBeCopied": true,
-      "alternatesMode": true
+      "alternatesMode": true,
+      "altModeForm": "hangry"
     }
   },
   {
@@ -3442,7 +3443,11 @@
     "description": "Transforms into its Hero Form when switching out.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "heroForm": {
+        "form": "hero",
+        "message": "{name} underwent a heroic transformation!"
+      }
     }
   },
   {

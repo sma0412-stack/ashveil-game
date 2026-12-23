@@ -192,6 +192,9 @@ export class BattleCreature {
   illusionOf: Creature | null = null;
   /** In the second of its alternatesMode modes (Hunger Switch). */
   altMode = false;
+  /** Took its heroForm on switching out (Zero to Hero); heroAnnounced once the message has shown. */
+  heroic = false;
+  heroAnnounced = false;
   /** Its types were set by weatherTypes (Forecast). */
   weatherTyped = false;
   get hooks(): AbilityHooks {
@@ -233,6 +236,11 @@ export class BattleCreature {
   }
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
+    const hf = this.hooks.heroForm;
+    if (hf && !this.heroic && !this.fainted && !this.transformed) {
+      const h = this.resolveForm(hf.form);
+      if (h && h !== this.formId) { this.heroic = true; this.heroAnnounced = false; }
+    }
     if (this.commandedBy) { this.commandedBy.commanding = null; this.commandedBy = null; }
     if (this.commanding) { this.commanding.commandedBy = null; this.commanding = null; }
     this.restoreMimicked();
@@ -1660,6 +1668,11 @@ export class Battle {
     }
     this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
     if (c.decoyUsed) this.decoyForm(c);
+    if (c.heroic && c.hooks.heroForm && !c.megaEvolved) {
+      const h = c.resolveForm(c.hooks.heroForm.form);
+      if (h && h !== c.formId) c.changeForm(h, false);
+      if (!c.heroAnnounced) { c.heroAnnounced = true; this.msg(`[${this.abilityName(c)}] ${c.hooks.heroForm.message.replaceAll("{name}", c.name)}`); }
+    }
     this.runSwitchInAbility(c);
     if (!c.fainted) this.fieldSwitchIn(c);
     this.activationItems();
@@ -4686,7 +4699,11 @@ export class Battle {
         c.item = this.failedBall; this.ballFetched = true;
         this.msg(`[${this.abilityName(c)}] ${c.name} found a ${this.data.getItem(c.item).name}!`);
       }
-      if (c.hooks.alternatesMode && !c.fainted && !c.terastallized) c.altMode = !c.altMode;
+      if (c.hooks.alternatesMode && !c.fainted && !c.terastallized) {
+        c.altMode = !c.altMode;
+        const mf = c.hooks.altModeForm ? c.resolveForm(c.altMode ? c.hooks.altModeForm : "base") : null;
+        if (mf && mf !== c.formId && !c.megaEvolved) c.changeForm(mf, false);
+      }
       const bd = c.hooks.damagesSleepingFoes;
       if (bd && !c.fainted) for (const f of this.foeSide(c).active) {
         if (!f || f.fainted || f.status !== "slp" || f.hooks.magicGuard) continue;

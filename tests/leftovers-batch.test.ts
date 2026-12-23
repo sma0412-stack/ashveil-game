@@ -518,3 +518,28 @@ describe("decoy brokenForm", () => {
     expect(foe.formId).toBe("1-cracked");
   });
 });
+
+describe("altModeForm and heroForm", () => {
+  it("follows the mode and turns heroic after switching out", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    for (const id of ["1-hungry", "1-champ"]) data.species.set(id, { ...base, id, name: id, baseSpecies: "1" } as never);
+    data.abilities.set("t-moody2", { id: "t-moody2", name: "t-moody2", description: "", hooks: { alternatesMode: true, altModeForm: "hungry" } } as never);
+    data.abilities.set("t-champ", { id: "t-champ", name: "t-champ", description: "", hooks: { heroForm: { form: "champ", message: "{name} rose up!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-moody2" })], [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-champ" })]);
+    b.weather = null;
+    const me = active(b, 0), foe = active(b, 1);
+    b.endOfTurn();
+    expect(me.formId).toBe("1-hungry");
+    b.endOfTurn();
+    expect(me.formId).toBe("1");
+    foe.resetOnSwitchOut();
+    b.onEntry(foe);
+    expect(foe.formId).toBe("1-champ");
+    expect(b.log.join("\n")).toContain(`${foe.name} rose up!`);
+    foe.resetOnSwitchOut();
+    b.onEntry(foe);
+    expect(foe.formId).toBe("1-champ");
+    expect(b.log.filter((l) => l.includes("rose up!")).length).toBe(1);
+  });
+});

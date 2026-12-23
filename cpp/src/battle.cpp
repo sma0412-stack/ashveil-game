@@ -113,6 +113,10 @@ void BattleCreature::restoreMimicked() {
 }
 
 void BattleCreature::resetOnSwitchOut() {
+  if (const json* hf = get(hooks(), "heroForm"); hf && !heroic && !fainted() && !transformed) {
+    auto h = resolveForm(str(get(hf, "form")));
+    if (h && *h != formId) { heroic = true; heroAnnounced = false; }
+  }
   if (commandedBy) { commandedBy->commanding = nullptr; commandedBy = nullptr; }
   if (commanding) { commanding->commandedBy = nullptr; commanding = nullptr; }
   restoreMimicked();
@@ -1237,6 +1241,11 @@ void Battle::onEntry(BattleCreature& c) {
   }
   checkThreshold(c, 1);  // two-way HP forms settle on entry
   if (c.decoyUsed) decoyForm(c);
+  if (const json* hf = get(c.hooks(), "heroForm"); hf && c.heroic && !c.megaEvolved) {
+    auto h = c.resolveForm(str(get(hf, "form")));
+    if (h && *h != c.formId) c.changeForm(*h, false);
+    if (!c.heroAnnounced) { c.heroAnnounced = true; msg("[" + abilityName(c) + "] " + replaceAll(str(get(hf, "message")), "{name}", c.name())); }
+  }
   runSwitchInAbility(c);
   if (!c.fainted()) fieldSwitchIn(c);
   activationItems();
@@ -4738,7 +4747,13 @@ void Battle::endOfTurn() {
       c->item = failedBall; ballFetched = true;
       msg("[" + abilityName(*c) + "] " + c->name() + " found a " + itemName(c->item) + "!");
     }
-    if (truthy(get(c->hooks(), "alternatesMode")) && !c->fainted() && !c->terastallized) c->altMode = !c->altMode;
+    if (truthy(get(c->hooks(), "alternatesMode")) && !c->fainted() && !c->terastallized) {
+      c->altMode = !c->altMode;
+      if (const json* amf = get(c->hooks(), "altModeForm")) {
+        auto mf = c->resolveForm(c->altMode ? amf->get<std::string>() : std::string("base"));
+        if (mf && *mf != c->formId && !c->megaEvolved) c->changeForm(*mf, false);
+      }
+    }
     if (truthy(get(c->hooks(), "picksUpItems")) && !c->fainted() && !c->item) {
       std::vector<BattleCreature*> from;
       for (auto* o : allActive()) if (o != c && o->lastConsumed && o->itemUsedTurn == turn) from.push_back(o);
