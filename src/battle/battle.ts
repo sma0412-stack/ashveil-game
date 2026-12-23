@@ -2,7 +2,7 @@ import type { GameData } from "../core/data";
 import type { FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
-import { type Creature, calcStats, displayName, evYieldOf, gainEvs, gainExp } from "../core/creature";
+import { type Creature, calcStats, displayName, evYieldOf, friendshipOf, gainEvs, gainExp } from "../core/creature";
 import { type Rng, chance, randInt } from "../core/rng";
 import { frac, resolveFormKey, rootSpecies } from "../core/forms";
 
@@ -452,7 +452,7 @@ export class Battle {
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
     let m = 1;
     for (const t of target.types) {
-      let e = this.typeCell(moveType, t);
+      let e = move?.effectivenessOverride?.[t] ?? this.typeCell(moveType, t);
       if (e === 0) {
         for (const id of this.activePseudo()) {
           if (this.data.pseudo.get(id)?.negateImmunities?.[moveType]?.includes(t)) e = 1;
@@ -2513,6 +2513,10 @@ export class Battle {
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
         this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return;
       }
+      if (move.breaksScreens) {
+        const side = this.sides[target.side];
+        for (const id of move.breaksScreens) if (side.conditions.delete(id)) this.msg(`The ${this.data.sideConditions.get(id)?.name ?? id} protecting ${target.name}'s team shattered!`);
+      }
       if (move.randomPower && this.rolledPower?.healPercent !== undefined) {
         if (target.hp >= target.maxHp) this.msg("But it failed!");
         else { this.heal(target, target.maxHp * this.rolledPower.healPercent); this.msg(`${target.name} regained health!`); }
@@ -2570,7 +2574,7 @@ export class Battle {
         if (i === 0 && eff < 1) this.msg("It's not very effective...");
         if (subbed && target.substituteHp > 0) { totalDealt += this.hitSubstitute(target, damage); landed++; continue; }
         if (subbed) break; // the substitute already broke on an earlier hit
-        const dealt = this.applyDamage(target, damage, { source: user, category: move.category });
+        const dealt = this.applyDamage(target, move.leavesOneHp ? Math.min(damage, target.hp - 1) : damage, { source: user, category: move.category });
         if (target.status === "frz" && type === "Fire" && !target.fainted) { target.status = null; this.msg(`${target.name} thawed out!`); }
         totalDealt += dealt;
         landed++;
@@ -2584,6 +2588,8 @@ export class Battle {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
       }
+      if (landed > 0 && move.koStats && target.fainted && !user.fainted) this.boost(user, move.koStats);
+      if (landed > 0 && move.stealsTargetItem && !subbed && !user.fainted && !target.fainted && !user.item) this.stealItem(user, target);
       const takeable = landed > 0 && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target) && !target.hooks.stickyHold;
       const tHeld = takeable ? this.heldOf(target) : undefined;
       if (tHeld?.berry && move.eatsTargetBerry) {
@@ -2684,7 +2690,10 @@ export class Battle {
   }
 
   accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null, move?: MoveDef): boolean {
+    const wa = move?.weatherAccuracy, w = this.activeWeather?.id;
+    if (wa && w && w in wa) accuracy = wa[w];
     if (accuracy === null) return true;
+    if (move && this.hasVolatileWith(target, (d) => !!d.vulnerableToFlag?.sureHit && move.flags.includes(d.vulnerableToFlag.flag))) return true;
     if (this.hasVolatileWith(target, (d) => !!d.sureHitAgainst)) return true;
     if (user.hooks.noGuard || target.hooks.noGuard) return true;
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
@@ -2835,6 +2844,10 @@ export class Battle {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    for (const v of target.volatiles.keys()) {
+      const vf = this.data.volatiles.get(v)?.vulnerableToFlag;
+      if (vf?.powerMultiplier && move.flags.includes(vf.flag)) p *= vf.powerMultiplier;
+    }
     const lt = move.lockTurns;
     if (lt?.doublesEachTurn) {
       p *= 2 ** (user.locked?.moveId === move.id ? user.locked.hits ?? 0 : 0);
@@ -2892,6 +2905,8 @@ export class Battle {
         return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
       }
       case "targetHpHigh": return Math.max(1, Math.floor(((vp.max ?? 120) * target.hp) / target.maxHp));
+      case "friendship": return Math.max(1, Math.floor((friendshipOf(user.ref) * 10) / 25));
+      case "unfriendship": return Math.max(1, Math.floor(((255 - friendshipOf(user.ref)) * 10) / 25));
       case "userHpHigh": return Math.max(1, Math.floor(((vp.max ?? 150) * user.hp) / user.maxHp));
       case "slowerIsStronger": return Math.min(150, Math.floor((25 * this.speed(target)) / Math.max(1, this.speed(user))) + 1);
       case "fasterIsStronger": {
@@ -3069,7 +3084,10 @@ export class Battle {
             } else this.boost(user, e.stats);
             break;
           }
-          if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
+          if (e.doubledInWeather && this.activeWeather && e.doubledInWeather.includes(this.activeWeather.id)) {
+            if (!once.has(key)) this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])));
+            once.add(key);
+          } else if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
           else for (const t of targets) if (!t.fainted && !shielded(t) && roll(e.chance)) this.boost(t, e.stats, user);
           break;
         case "status":
@@ -3261,6 +3279,22 @@ export class Battle {
           this.msg(`${p.name} was revived and is ready to fight again!`);
           break;
         }
+        case "clearHazards": {
+          if (once.has(key)) break; once.add(key);
+          const foe = targets.find((t) => t.side !== user.side) ?? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted);
+          const sides: [Side, string][] = [[this.ownSide(user), user.name]];
+          if (e.sides === "both") sides.push([this.foeSide(user), foe?.name ?? "the foe"]);
+          for (const [side, who] of sides) for (const [id] of [...side.hazards]) {
+            side.hazards.delete(id);
+            this.msg(`The ${this.data.hazards.get(id)?.name ?? id} around ${who}'s team disappeared!`);
+          }
+          if (foe) for (const id of e.conditions ?? []) {
+            const side = this.sides[foe.side];
+            if (side.conditions.delete(id)) this.msg(`${foe.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`);
+          }
+          for (const v of e.volatiles ?? []) if (user.volatiles.has(v)) { user.volatiles.delete(v); user.volatileSource.delete(v); this.msg(`${user.name} was freed from ${this.data.volatiles.get(v)?.name ?? v}!`); }
+          break;
+        }
         case "turnOrder": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0], q = this.turnQueue;
@@ -3444,7 +3478,11 @@ export class Battle {
         case "heal":
           if (once.has(key)) break; once.add(key);
           if (move.category === "status" && user.hp >= user.maxHp) { this.msg(`${user.name}'s HP is full!`); break; }
-          this.heal(user, user.maxHp * e.percent);
+          {
+            const w = this.activeWeather?.id;
+            const pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
+            this.heal(user, user.maxHp * pct);
+          }
           break;
         case "recoil": {
           if (once.has(key)) break;

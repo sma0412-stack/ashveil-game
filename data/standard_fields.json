@@ -88,6 +88,7 @@
     {"id": "shell-trap", "name": "Shell Trap", "startMessage": "", "endMessage": "", "duration": 1, "springsOnHit": {"categories": ["physical"]}},
     {"id": "defense-curl", "name": "Defense Curl", "startMessage": "", "endMessage": ""},
     {"id": "miracle-eye", "name": "Miracle Eye", "startMessage": "{name} was identified!", "endMessage": "", "negateImmunities": {"Psychic": ["Dark"]}, "ignoresEvasion": true},
+    {"id": "minimize", "name": "Minimize", "startMessage": "", "endMessage": "", "vulnerableToFlag": {"flag": "minimize", "powerMultiplier": 2, "sureHit": true}},
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},

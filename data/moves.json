@@ -1383,7 +1383,10 @@
       "protect",
       "wind"
     ],
-    "description": ""
+    "description": "",
+    "weatherAccuracy": {
+      "rain": null
+    }
   },
   {
     "id": "blizzard",
@@ -1410,7 +1413,11 @@
       "protect",
       "wind"
     ],
-    "description": "Has a chance to freeze the target."
+    "description": "Has a chance to freeze the target.",
+    "weatherAccuracy": {
+      "hail": null,
+      "snow": null
+    }
   },
   {
     "id": "block",
@@ -1768,7 +1775,12 @@
       "mirror",
       "protect"
     ],
-    "description": "Destroys Reflect and Light Screen."
+    "description": "Destroys Reflect and Light Screen.",
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
   },
   {
     "id": "brine",
@@ -2852,7 +2864,8 @@
       "noassist",
       "protect"
     ],
-    "description": "Takes the target’s item."
+    "description": "Takes the target’s item.",
+    "stealsTargetItem": true
   },
   {
     "id": "crabhammer",
@@ -3297,6 +3310,17 @@
         "stats": {
           "eva": -1
         }
+      },
+      {
+        "type": "clearHazards",
+        "sides": "both",
+        "conditions": [
+          "reflect",
+          "light-screen",
+          "aurora-veil",
+          "safeguard",
+          "mist"
+        ]
       }
     ],
     "flags": [
@@ -5013,7 +5037,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Cannot lower the target’s HP below 1."
+    "description": "Cannot lower the target’s HP below 1.",
+    "leavesOneHp": true
   },
   {
     "id": "feather-dance",
@@ -5109,7 +5134,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Raises the user’s Attack by two stages if it KOs the target."
+    "description": "Raises the user’s Attack by two stages if it KOs the target.",
+    "koStats": {
+      "atk": 3
+    }
   },
   {
     "id": "fickle-beam",
@@ -6095,7 +6123,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Super-effective against Water."
+    "description": "Super-effective against Water.",
+    "effectivenessOverride": {
+      "Water": 2
+    }
   },
   {
     "id": "frost-breath",
@@ -6667,7 +6698,10 @@
         "stats": {
           "atk": 1,
           "spa": 1
-        }
+        },
+        "doubledInWeather": [
+          "sun"
+        ]
       }
     ],
     "flags": [
@@ -7539,7 +7573,11 @@
     "description": "Has a chance to confuse the target.",
     "hitsInvulnerable": [
       "air"
-    ]
+    ],
+    "weatherAccuracy": {
+      "rain": null,
+      "sun": 50
+    }
   },
   {
     "id": "hydro-pump",
@@ -9791,6 +9829,10 @@
         "stats": {
           "eva": 2
         }
+      },
+      {
+        "type": "volatile",
+        "volatile": "minimize"
       }
     ],
     "flags": [
@@ -9993,7 +10035,11 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
       }
     ],
     "flags": [
@@ -10018,7 +10064,11 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
       }
     ],
     "flags": [
@@ -10045,6 +10095,14 @@
         "type": "status",
         "status": "psn",
         "chance": 100
+      },
+      {
+        "type": "clearHazards",
+        "sides": "own",
+        "volatiles": [
+          "bound",
+          "leech-seed"
+        ]
       }
     ],
     "flags": [
@@ -11789,7 +11847,12 @@
       "mirror",
       "protect"
     ],
-    "description": "Destroys Reflect and Light Screen."
+    "description": "Destroys Reflect and Light Screen.",
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
   },
   {
     "id": "psychic-terrain",
@@ -12232,7 +12295,12 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
   },
   {
     "id": "raging-fury",
@@ -12297,6 +12365,14 @@
           "spe": 1
         },
         "chance": 100
+      },
+      {
+        "type": "clearHazards",
+        "sides": "own",
+        "volatiles": [
+          "bound",
+          "leech-seed"
+        ]
       }
     ],
     "flags": [
@@ -13206,7 +13282,10 @@
       "protect",
       "wind"
     ],
-    "description": ""
+    "description": "",
+    "weatherAccuracy": {
+      "rain": null
+    }
   },
   {
     "id": "sandstorm",
@@ -13778,7 +13857,10 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "weather": {
+          "sandstorm": 0.667
+        }
       }
     ],
     "flags": [
@@ -15920,7 +16002,11 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
       }
     ],
     "flags": [
@@ -16427,7 +16513,8 @@
       "noassist",
       "protect"
     ],
-    "description": "Takes the target’s item."
+    "description": "Takes the target’s item.",
+    "stealsTargetItem": true
   },
   {
     "id": "thousand-arrows",
@@ -16546,7 +16633,11 @@
     "description": "Has a chance to paralyze the target.",
     "hitsInvulnerable": [
       "air"
-    ]
+    ],
+    "weatherAccuracy": {
+      "rain": null,
+      "sun": 50
+    }
   },
   {
     "id": "thunder-cage",
@@ -16784,6 +16875,10 @@
           "atk": 1,
           "spe": 1
         }
+      },
+      {
+        "type": "clearHazards",
+        "sides": "both"
       }
     ],
     "flags": [],
@@ -17129,7 +17224,9 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": {
-      "hits": 3
+      "hits": 3,
+      "perHitAccuracy": true,
+      "powerRampPerHit": 10
     },
     "onHitEffects": [],
     "flags": [
@@ -17896,7 +17993,10 @@
       "protect",
       "wind"
     ],
-    "description": ""
+    "description": "",
+    "weatherAccuracy": {
+      "rain": null
+    }
   },
   {
     "id": "will-o-wisp",
@@ -19041,7 +19141,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases as happiness decreases, up to a maximum of 102."
+    "description": "Power increases as happiness decreases, up to a maximum of 102.",
+    "variablePower": {
+      "kind": "unfriendship"
+    }
   },
   {
     "id": "grass-pledge",
@@ -19364,7 +19467,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases with happiness, up to a maximum of 102."
+    "description": "Power increases with happiness, up to a maximum of 102.",
+    "variablePower": {
+      "kind": "friendship"
+    }
   },
   {
     "id": "rock-climb",
@@ -19591,7 +19697,9 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": {
-      "hits": 3
+      "hits": 3,
+      "perHitAccuracy": true,
+      "powerRampPerHit": 20
     },
     "onHitEffects": [],
     "flags": [
@@ -20405,7 +20513,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Cannot lower the target’s HP below 1."
+    "description": "Cannot lower the target’s HP below 1.",
+    "leavesOneHp": true
   },
   {
     "id": "hold-hands",

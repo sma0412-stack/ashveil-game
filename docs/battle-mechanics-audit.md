@@ -328,6 +328,24 @@ Growth and Blizzard in weather, Roost, Snore, Covet and Thief, Fell Stinger, Ret
 Triple Kick and Triple Axel, Stomping Tantrum, Pursuit, Round, the Pledges, Transform, Ally Switch,
 Shed Tail, Doodle, Snatch, Me First and Bide.
 
+Audit follow-up batch. New generic fields, each with an invented-data test in
+`tests/move-hooks-batch.test.ts`: a `clearHazards` effect (Rapid Spin and Mortal Spin clear the user's
+side and free it from binding and Leech Seed; Defog clears both sides plus the target side's screens,
+Safeguard and Mist; Tidy Up clears both sides; Tidy Up should also remove Substitutes, which it does not
+yet), `breaksScreens` (Brick Break, Psychic Fangs, Raging Bull; Raging Bull's type change by form is not
+done), `leavesOneHp` (False Swipe, Hold Back), `effectivenessOverride` (Freeze-Dry on Water),
+weather-dependent heal fractions (Moonlight, Morning Sun and Synthesis heal 2/3 in sun and 1/4 in any
+other weather; Shore Up 2/3 in sandstorm), `doubledInWeather` on stat effects (Growth in sun),
+`weatherAccuracy` (Thunder and Hurricane never miss in rain and drop to 50 in sun; Blizzard never misses
+in hail or snow; the three Hisuian storm moves never miss in rain), friendship-based power (Return,
+Frustration: friendship times 10 / 25), `stealsTargetItem` (Thief, Covet), `koStats` (Fell Stinger +3
+Attack) and a `vulnerableToFlag` volatile set by Minimize (moves with the minimize flag deal double
+damage and never miss). Triple Kick and Triple Axel now roll accuracy per hit and ramp 10/20/30 and
+20/40/60. Things to double-check: the 2/3 heal is stored as 0.667, which rounds like mainline for
+normal HP totals but I have not compared every value; the sun accuracy of 50 for Thunder and Hurricane is
+from memory of the mainline rule. All of these read `activeWeather`, so a weather-suppressing
+ability (Cloud Nine) turns them off.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

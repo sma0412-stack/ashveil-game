@@ -101,7 +101,7 @@ export interface MultiHitDef {
 
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[] }
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[] }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
    *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
@@ -166,7 +166,10 @@ export type MoveEffect =
   | { type: "setTerrain"; terrain: Id; turns?: number }
   | { type: "setPseudo"; pseudo: Id; turns?: number }
   | { type: "setSideCondition"; condition: Id; turns?: number }
-  | { type: "heal"; percent: number }
+  /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
+  | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number }
+  /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
+  | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[] }
   /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
   | { type: "rest" }
   /** Every active creature's stat stages go back to 0. */
@@ -229,7 +232,7 @@ export interface MoveDef {
    * targetHpHigh: `max` (default 120) times the target's HP share. userHpHigh: `max` (default 150) times the user's HP share (Eruption). slowerIsStronger: 25 x target speed / user
    * speed + 1, at most 150. fasterIsStronger: user speed / target speed of 4+, 3, 2, 1, less gives 150/120/80/60/40.
    */
-  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "userHpHigh" | "slowerIsStronger" | "fasterIsStronger"; max?: number };
+  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "userHpHigh" | "slowerIsStronger" | "fasterIsStronger" | "friendship" | "unfriendship"; max?: number };
   /**
    * Base power multipliers that apply when their condition holds. targetStatus / userStatus: has a major status
    * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
@@ -262,6 +265,18 @@ export interface MoveDef {
   failsIfHit?: { message: string };
   /** Fails, with this message, unless a springsOnHit volatile on the user went off this turn (Shell Trap). */
   needsSprung?: { message: string };
+  /** These side conditions on the target's side are broken before the hit lands (Brick Break). */
+  breaksScreens?: Id[];
+  /** Never knocks the target out: leaves it at 1 HP at least (False Swipe). */
+  leavesOneHp?: boolean;
+  /** Effectiveness against these defending types, whatever the chart says (Freeze-Dry: Water 2). */
+  effectivenessOverride?: Record<string, number>;
+  /** Accuracy in these weathers; null means it can't miss (Thunder in rain, Blizzard in snow). */
+  weatherAccuracy?: Record<Id, number | null>;
+  /** On a hit, a user holding nothing takes the target's item (Thief). */
+  stealsTargetItem?: boolean;
+  /** Stat changes for the user when this move knocks the target out (Fell Stinger). */
+  koStats?: Partial<Record<BoostKey, number>>;
   /** Power is this times the user's stockpile count; the stockpile is then released (Spit Up). */
   stockpilePower?: number;
   /** Fails unless the user has stockpiled (Spit Up, Swallow). */
@@ -1307,6 +1322,8 @@ export interface VolatileDef {
   faintTakesAttacker?: boolean;
   /** If a foe's move knocks the holder out, that move loses all its PP (Grudge). */
   faintDrainsPp?: boolean;
+  /** Moves with this flag hit the holder with `powerMultiplier` and/or can't miss it (Minimize). */
+  vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
   /** A foe whose move makes contact with the holder gets this status (Beak Blast). */
   contactStatus?: MajorStatus;
   /** When a foe's move of one of these categories hurts the holder, the holder's action this turn comes next (Shell Trap). */

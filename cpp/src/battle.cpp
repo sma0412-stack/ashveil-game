@@ -288,7 +288,8 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   }
   double m = 1;
   for (const auto& t : target.types()) {
-    double e = typeCell(moveType, t);
+    const json* ov = move ? get(get(&move->raw, "effectivenessOverride"), t) : nullptr;
+    double e = ov ? ov->get<double>() : typeCell(moveType, t);
     if (e == 0) {
       for (const auto& id : activePseudo())
         if (jsonHas(get(get(data.pseudo.find(id), "negateImmunities"), moveType), t)) e = 1;
@@ -2466,6 +2467,11 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       missItem(user);
       return;
     }
+    if (const json* bs = get(&move.raw, "breaksScreens")) {
+      Side& side = sides[target.side];
+      for (const auto& id : *bs) if (side.conditions.erase(id.get<std::string>()))
+        msg("The " + str(get(data.sideConditions.find(id.get<std::string>()), "name"), id.get<std::string>()) + " protecting " + target.name() + "'s team shattered!");
+    }
     if (get(&move.raw, "randomPower") && rolledPower && get(&*rolledPower, "healPercent")) {
       if (target.hp() >= target.maxHp()) msg("But it failed!");
       else { heal(target, target.maxHp() * num(get(&*rolledPower, "healPercent"), 0)); msg(target.name() + " regained health!"); }
@@ -2528,7 +2534,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       if (i == 0 && r.eff < 1) msg("It's not very effective...");
       if (subbed && target.substituteHp > 0) { totalDealt += hitSubstitute(target, r.damage); landed++; continue; }
       if (subbed) break;  // the substitute already broke on an earlier hit
-      double dealt = applyDamage(target, r.damage, {false, &user, move.category});
+      double dealt = applyDamage(target, truthy(get(&move.raw, "leavesOneHp")) ? std::min(r.damage, static_cast<double>(target.hp() - 1)) : r.damage, {false, &user, move.category});
       if (target.hasStatus("frz") && type == "Fire" && !target.fainted()) { target.setStatus(std::nullopt); msg(target.name() + " thawed out!"); }
       totalDealt += dealt;
       landed++;
@@ -2542,6 +2548,8 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
       target.item.reset();
     }
+    if (landed > 0 && target.fainted() && !user.fainted()) if (const json* ks = get(&move.raw, "koStats")) boost(user, *ks);
+    if (landed > 0 && truthy(get(&move.raw, "stealsTargetItem")) && !subbed && !user.fainted() && !target.fainted() && !user.item) stealItem(user, target);
     const bool takeable = landed > 0 && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target) && !truthy(get(target.hooks(), "stickyHold"));
     const json* tHeld = takeable ? heldOf(target) : nullptr;
     const json* burns = get(&move.raw, "burnsTargetItem");
@@ -2647,7 +2655,15 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
 }
 
 bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move) {
+  if (move && activeWeather()) if (const json* wa = get(&move->raw, "weatherAccuracy")) {
+    auto it = wa->find(activeWeather()->id);
+    if (it != wa->end()) accuracy = it->is_null() ? std::nullopt : std::optional<double>(it->get<double>());
+  }
   if (!accuracy) return true;
+  if (move) for (const auto& [v, n] : target.volatiles) {
+    const json* vf = get(data.volatiles.find(v), "vulnerableToFlag");
+    if (vf && truthy(get(vf, "sureHit")) && move->hasFlag(str(get(vf, "flag")))) return true;
+  }
   if (hasVolatileWith(target, "sureHitAgainst")) return true;
   if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
@@ -3001,7 +3017,11 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       } else boost(user, stats);
     } else if (type == "stat") {
       const json& stats = e["stats"];
-      if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
+      const json* dw = get(e, "doubledInWeather");
+      if (dw && activeWeather() && jsonHas(dw, activeWeather()->id)) {
+        if (!done()) { json st = json::object(); for (auto& [k, v] : stats.items()) st[k] = v.get<double>() * 2; boost(user, st); }
+        mark();
+      } else if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
       else for (auto* t : targets) if (!t->fainted() && !shielded(t) && roll()) boost(*t, stats, &user);
     } else if (type == "status") {
       const json* oneOf = get(e, "statusOneOf");
@@ -3210,6 +3230,26 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!p) { msg("But it failed!"); continue; }
       p->setHp(std::max(1.0, std::floor(p->maxHp() * num(get(e, "percent"), 0))));
       msg(p->name() + " was revived and is ready to fight again!");
+    } else if (type == "clearHazards") {
+      if (done()) continue;
+      mark();
+      BattleCreature* foe = nullptr;
+      for (auto* t : targets) if (t->side != user.side) { foe = t; break; }
+      if (!foe) for (auto* f : foeSide(user).active) if (f && !f->fainted()) { foe = f; break; }
+      std::vector<std::pair<Side*, std::string>> list{{&ownSide(user), user.name()}};
+      if (str(get(e, "sides")) == "both") list.push_back({&foeSide(user), foe ? foe->name() : std::string("the foe")});
+      for (auto& [side, who] : list) for (const auto& [id, n] : side->hazards.snapshot()) {
+        side->hazards.erase(id);
+        msg("The " + str(get(data.hazards.find(id), "name"), id) + " around " + who + "'s team disappeared!");
+      }
+      if (foe) if (const json* cs = get(e, "conditions")) for (const auto& c : *cs) {
+        const std::string id = c.get<std::string>();
+        if (sides[foe->side].conditions.erase(id)) msg(foe->name() + "'s team's " + str(get(data.sideConditions.find(id), "name"), id) + " wore off!");
+      }
+      if (const json* vs = get(e, "volatiles")) for (const auto& vj : *vs) {
+        const std::string v = vj.get<std::string>();
+        if (user.volatiles.has(v)) { user.volatiles.erase(v); user.volatileSource.erase(v); msg(user.name() + " was freed from " + str(get(data.volatiles.find(v), "name"), v) + "!"); }
+      }
     } else if (type == "turnOrder") {
       if (done()) continue;
       mark();
@@ -3409,7 +3449,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       if (move.category == "status" && user.hp() >= user.maxHp()) { msg(user.name() + "'s HP is full!"); continue; }
-      heal(user, user.maxHp() * num(get(e, "percent"), 0));
+      double pct = num(get(e, "percent"), 0);
+      if (const Weather* w = activeWeather()) {
+        if (const json* wp = get(get(e, "weather"), w->id)) pct = wp->get<double>();
+        else if (const json* ow = get(e, "otherWeather")) pct = ow->get<double>();
+      }
+      heal(user, user.maxHp() * pct);
     } else if (type == "recoil") {
       if (done()) continue;
       bool ofMax = truthy(get(e, "percentOfMaxHp"));
@@ -4085,6 +4130,10 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
+  for (const auto& [v, n] : target.volatiles) {
+    const json* vf = get(data.volatiles.find(v), "vulnerableToFlag");
+    if (vf && num(get(vf, "powerMultiplier"), 0) != 0 && move.hasFlag(str(get(vf, "flag")))) p *= num(get(vf, "powerMultiplier"), 1);
+  }
   if (const json* lt = get(&move.raw, "lockTurns"); lt && truthy(get(lt, "doublesEachTurn"))) {
     p *= std::pow(2.0, user.locked && user.locked->moveId == move.id ? user.locked->hits : 0);
     const std::string dv = str(get(lt, "doubledByVolatile"));
@@ -4144,6 +4193,8 @@ double Battle::variableBase(const BattleCreature& user, const BattleCreature& ta
     return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
   }
   if (kind == "targetHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 120) * target.hp()) / target.maxHp()));
+  if (kind == "friendship") return std::max(1.0, jsFloor((friendshipOf(*user.ref) * 10) / 25.0));
+  if (kind == "unfriendship") return std::max(1.0, jsFloor(((255 - friendshipOf(*user.ref)) * 10) / 25.0));
   if (kind == "userHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 150) * user.hp()) / user.maxHp()));
   if (kind == "slowerIsStronger") return std::min(150.0, jsFloor((25 * speed(target)) / std::max(1.0, speed(user))) + 1);
   if (kind == "fasterIsStronger") {

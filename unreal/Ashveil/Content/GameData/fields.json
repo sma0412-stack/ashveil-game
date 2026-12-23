@@ -13828,6 +13828,17 @@
         ]
       },
       "ignoresEvasion": true
+    },
+    {
+      "id": "minimize",
+      "name": "Minimize",
+      "startMessage": "",
+      "endMessage": "",
+      "vulnerableToFlag": {
+        "flag": "minimize",
+        "powerMultiplier": 2,
+        "sureHit": true
+      }
     }
   ],
   "fieldCombos": [
