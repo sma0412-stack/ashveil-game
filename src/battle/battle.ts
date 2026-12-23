@@ -622,7 +622,8 @@ export class Battle {
       if (c.fainted || c.terastallized) continue;
       const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
       const want = (wt && this.activeWeather ? wt[this.activeWeather.id] : undefined)
-        ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined);
+        ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined)
+        ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : undefined))(this.naturalType()) : undefined);
       if (want) {
         if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
         c.typeOverride = [...want]; c.weatherTyped = true;

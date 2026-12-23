@@ -604,6 +604,10 @@ and Infestation (Forest) deal 1/6. Flower Garden's stages are field parts too, s
 stages 3, 4 and 5, and Ingrain heals 1/8 at stages 2 and 3 and 1/4 at stages 4 and 5. A Binding Band still sets its
 own amount, which wins over the field; I don't know how Rejuvenation combines the two.
 
+Mimicry now takes the active field's natural type on every field (hook `naturalFieldType`, read through the same
+`naturalType()` that Camouflage and Terrain Pulse use), not only on the four mainline terrains. Fields whose natural
+type is random or typeless (New World, Glitch) still have their own notes about that.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

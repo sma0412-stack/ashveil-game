@@ -3351,7 +3351,7 @@
       ],
       "notes": [
         "Not done: Endure, Stalwart and Sturdy surviving the collapse at 1 HP, creatures in the air or underground being",
-        "safe from it, Mimicry, the Telluric Seed. Fly and Bounce skip their charge turn here."
+        "safe from it, the Telluric Seed. Fly and Bounce skip their charge turn here."
       ]
     },
     {
@@ -3835,7 +3835,7 @@
       ],
       "notes": [
         "Not done: everything tied to Strong Winds (not a weather here), Tailwind lasting 6 turns and making Strong Winds,",
-        "Mimicry, the Telluric Seed. Snow counts as the wiki's hail."
+        "the Telluric Seed. Snow counts as the wiki's hail."
       ]
     },
     {
@@ -4067,7 +4067,7 @@
       ],
       "notes": [
         "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales,",
-        "Aurora Veil without hail, Mimicry, the Telluric Seed."
+        "Aurora Veil without hail, the Telluric Seed."
       ]
     },
     {
@@ -4293,7 +4293,7 @@
       "notes": [
         "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's message,",
         "Chloroblast's recoil, Forest's Curse adding a Curse, Heal Order, Nature's Madness,",
-        "Silk Trap, Sticky Web's -2, Strength Sap's extra 30%, Mimicry, Shelter, the Telluric Seed. Growth's +2 may stack",
+        "Silk Trap, Sticky Web's -2, Strength Sap's extra 30%, Shelter, the Telluric Seed. Growth's +2 may stack",
         "with sun here, which the wiki says it shouldn't."
       ],
       "volatileResiduals": {
@@ -4534,7 +4534,7 @@
       "notes": [
         "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
         "Surge Surfer, Foam Spray, Propeller Tail, Gulp Missile, Life Dew adding Aqua Ring, Splash, Take Heart,",
-        "Spikes already down vanishing on the next switch-in, Tar Shot washing off, Mimicry, Shelter,",
+        "Spikes already down vanishing on the next switch-in, Tar Shot washing off, Shelter,",
         "the Elemental Seed. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
@@ -5134,7 +5134,7 @@
       ],
       "notes": [
         "Not done: Dive taking 4x field damage, Liquid Ooze doubled, Merciless and Schooling always on, Surge Surfer,",
-        "Mimicry, Barb Barrage and Venoshock doubling without a status, Life Dew poisoning, Shore Up and Water Compaction,",
+        "Barb Barrage and Venoshock doubling without a status, Life Dew poisoning, Shore Up and Water Compaction,",
         "Venom Drench, Shelter, the Elemental Seed."
       ]
     },
@@ -5316,7 +5316,7 @@
       "notes": [
         "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Long Reach and Bonemerang hitting Flying-types",
         "super effectively, Flying Press ignoring resistances, Mirror Move's boosts, Tailwind lasting 8 turns and making",
-        "Strong Winds, Weather Ball in Strong Winds, Mimicry, Shelter, the Elemental Seed. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
+        "Strong Winds, Weather Ball in Strong Winds, Shelter, the Elemental Seed. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
       ]
     },
     {
@@ -5658,7 +5658,7 @@
         "blocking it, Tar Shot doubling it, Blaze and Flash Fire activating after it, Strong Winds and everything tied",
         "to them (Gale Wings, Wind Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane, Ice Face melting, Burn Up",
         "resetting, Raging Fury, Outrage, Petal Dance and Thrash ending after 1 turn, Stealth Rock dealing Fire damage,",
-        "Mimicry, Shelter, the Telluric Seed. The steam moves get both the 0.9x Water and the 0.5x steam changes here;",
+        "Shelter, the Telluric Seed. The steam moves get both the 0.9x Water and the 0.5x steam changes here;",
         "the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the wiki's."
       ]
     },
@@ -5803,7 +5803,7 @@
       ],
       "notes": [
         "Not done: Secret Power's random Burn, Freeze, Sleep or Confusion, Stealth Rock dealing crystal-type damage,",
-        "Aurora Veil without hail, Mimicry, Shelter, the Magical Seed. The crystal type moves on after every damage",
+        "Aurora Veil without hail, Shelter, the Magical Seed. The crystal type moves on after every damage",
         "calculation that used it, including Terrain Pulse reading it. The wiki gives two messages for the change to",
         "Dark Crystal Cavern; the first is used for every move."
       ]
@@ -5980,7 +5980,7 @@
       ],
       "notes": [
         "Not done: changing back from Crystal Cavern once the sun is gone, Aurora Veil without hail, Flash's -2,",
-        "Mimicry, Shelter, the Magical Seed. The wiki lists four messages for the 1.5x moves without saying which goes",
+        "Shelter, the Magical Seed. The wiki lists four messages for the 1.5x moves without saying which goes",
         "with which; the light and darkness split here is a guess. Moonlight, Morning Sun and Synthesis may still be",
         "changed by weather on top of these amounts."
       ]
@@ -6223,7 +6223,7 @@
       ],
       "notes": [
         "Not done: Liquid Ooze doubled, Stealth Rock dealing Poison damage,",
-        "Black Sludge doubled, Mimicry, Shelter, the Synthetic Seed. The field's poisoning uses the usual status line.",
+        "Black Sludge doubled, Shelter, the Synthetic Seed. The field's poisoning uses the usual status line.",
         "The 50% blast when the cave combusts hits after the field has changed, with the old field's name.",
         "The Ingrain damage amount (1/16) and its message are taken from the Corrosive Field; the wiki gives neither for this field."
       ],
@@ -6528,7 +6528,7 @@
       "notes": [
         "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Good as Gold and Multiscale negating weaknesses,",
         "Shed Skin's heal and stat changes, Clangorous Soul costing 50% HP, Fickle Beam at 50%, ",
-        "Scale Shot keeping Defense, Stealth Rock dealing Fire damage, Amulet Coin blocking status, Mimicry, Shelter,",
+        "Scale Shot keeping Defense, Stealth Rock dealing Fire damage, Amulet Coin blocking status, Shelter,",
         "the Elemental Seed. Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
@@ -6724,7 +6724,7 @@
       ],
       "notes": [
         "Not done: Defragment, Download's +2, Gulp Missile, Steel Beam's recoil,",
-        "Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. Light Metal and Heavy Metal show the stat messages,",
+        "Super U.M.D. Move, Shelter, the Synthetic Seed. Light Metal and Heavy Metal show the stat messages,",
         "not the wiki's."
       ],
       "volatileTurns": {
@@ -6949,7 +6949,7 @@
         "roll a battle starts on (the first here) or that the rolls go in number order, both assumptions.",
         "Not done: Lightning Rod, Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at",
         "the 5th, Defragment, Download, Surge Surfer, Gulp Missile, Steel Beam knocking out its user, Flash's -2,",
-        "Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. The wiki gives several",
+        "Super U.M.D. Move, Shelter, the Synthetic Seed. The wiki gives several",
         "messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
@@ -7193,7 +7193,7 @@
       ],
       "notes": [
         "Not done: Download's +2, Frisk lowering Special Defense, Corrosive Gas, Recycle's random boost, the Z-status",
-        "moves, Mimicry, Shelter, the Synthetic Seed. Switch-in boosts show the stat messages, not the wiki's."
+        "moves, Shelter, the Synthetic Seed. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -7516,7 +7516,7 @@
       "notes": [
         "Not done: healing from moves and held items cut by 33%, Download's +2, Frisk stealing, Corrosive Gas, Covet and",
         "Thief doubling, Pursuit's Speed boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion,",
-        "Mimicry, Shelter, the Synthetic Seed. Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver",
+        "Shelter, the Synthetic Seed. Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver",
         "Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
@@ -7746,7 +7746,7 @@
         "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message,",
         "Poison and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and",
         "Poison Heal holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning,",
-        "Liquid Ooze doubled, Barb Barrage and Venoshock doubling, Leech Seed's 1/4, Swallow, Venom Drench, Mimicry,",
+        "Liquid Ooze doubled, Barb Barrage and Venoshock doubling, Leech Seed's 1/4, Swallow, Venom Drench, ",
         "Shelter, the Telluric Seed. Poison Heal's heal here only reaches grounded holders without a status (a",
         "poisoned holder already heals); Toxic Boost works on the ground and in the air here."
       ]
@@ -7945,7 +7945,7 @@
       ],
       "notes": [
         "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn,",
-        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively, Mimicry,",
+        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively, ",
         "Shelter, the Magical Seed."
       ]
     },
@@ -8164,7 +8164,7 @@
         "Not done: Cursed Body always working on fainting, Perish Body trapping, Resuscitation, Shadow Tag frisking,",
         "Soul Eater, Curse's 25% for Ghost-types, Fire Spin's spread, Infernal Parade",
         "doubling, Magic Powder's sleep, Night Shade at 1.5x level, Nightmare's 1/3, Spite's 6 PP, Spirit Break hitting",
-        "Ghost-types super effectively, Secret Power's Curse, Mimicry, Shelter, the Magical Seed. The wiki gives four",
+        "Ghost-types super effectively, Secret Power's Curse, Shelter, the Magical Seed. The wiki gives four",
         "messages for the 1.5x moves; which goes with which is partly a guess."
       ],
       "volatileResiduals": {
@@ -8444,7 +8444,7 @@
       "notes": [
         "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
         "Crafty Shield and Flower Shield's boosts, Draining Kiss and Sweet Kiss curing sleep, Forest's Curse, Healing",
-        "Wish's boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam, Mimicry, Shelter, the",
+        "Wish's boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam, Shelter, the",
         "Magical Seed. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
@@ -8639,7 +8639,7 @@
       ],
       "notes": [
         "Not done: Flower Gift always on, Flower Veil covering every type, Pastel Veil negating Fairy weaknesses,",
-        "Prankster working on Dark-types, Forest's Curse, Magic Powder's sleep, Mimicry, Shelter, the Magical Seed.",
+        "Prankster working on Dark-types, Forest's Curse, Magic Powder's sleep, Shelter, the Magical Seed.",
         "The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said per creature."
       ]
     },
@@ -8658,7 +8658,7 @@
         "chance": 30
       },
       "notes": [
-        "Not done: Mimicry, Shelter, the Magical Seed."
+        "Not done: Shelter, the Magical Seed."
       ]
     },
     {
@@ -8781,7 +8781,7 @@
       },
       "notes": [
         "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
-        "creature, the typeless ??? type (Camouflage, Terrain Pulse, Mimicry, RKS System, Quark Drive, Shelter), Download",
+        "creature, the typeless ??? type (Camouflage, Terrain Pulse, RKS System, Quark Drive, Shelter), Download",
         "raising both, recharge skipped on a knockout, Explosion halving Defense, Metronome's 70 power floor, Rage,",
         "Rest through Sleep Talk, the Synthetic Seed, the Genesect drives. The category split uses each move's own type."
       ]
@@ -9139,7 +9139,7 @@
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop).",
         "Not done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star",
         "boosting allies, Aurora Veil without hail, Flash, Healing Wish and Lunar Dance's boosts, Lunar Blessing,",
-        "Meteor Assault's recharge, Mimicry, Shelter, the Magical Seed. Room turns depend on the room data."
+        "Meteor Assault's recharge, Shelter, the Magical Seed. Room turns depend on the room data."
       ]
     },
     {
@@ -9389,7 +9389,7 @@
       ],
       "notes": [
         "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Focus Energy's +3, Psych Up",
-        "curing, Sand Tomb's accuracy drops, Shell Bell, Mimicry, Shelter, the Telluric Seed. The wiki gives six messages",
+        "curing, Sand Tomb's accuracy drops, Shell Bell, Shelter, the Telluric Seed. The wiki gives six messages",
         "for the 1.5x moves; which goes with which is partly a guess."
       ]
     },
@@ -9620,7 +9620,7 @@
       "notes": [
         "Not done: Bad Dreams doubling and trapping, Flash Fire always on, Ice Face melting, Perish Body's trap and",
         "1-turn count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep,",
-        "Stealth Rock dealing Fire damage, Torment's 1/8, Tar Shot doubling the field damage, Mimicry, Shelter, the",
+        "Stealth Rock dealing Fire damage, Torment's 1/8, Tar Shot doubling the field damage, Shelter, the",
         "Elemental Seed. Switch-in boosts show the stat messages."
       ]
     },
@@ -9862,7 +9862,7 @@
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
         "Beast Boost's +2, the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body,",
         "Pressure's 3 PP, Shadow Tag on Ghost-types, Soul Eater, charge turns costing 25% HP, Dragon Rage's 140, Embargo",
-        "trapping, Heal Block's 1/16, Obstruct blocking status moves, Ruination's petrification, Rage, Mimicry, Shelter,",
+        "trapping, Heal Block's 1/16, Obstruct blocking status moves, Ruination's petrification, Rage, Shelter,",
         "the Magical Seed, Soul Dew. Switch-in boosts show the stat messages."
       ]
     },
@@ -10200,7 +10200,7 @@
       "notes": [
         "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Beast Boost,",
         "the Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Aurora Veil without hail, Dragon",
-        "Rage's 140, Embargo trapping, Heal Block's binding damage, Power Trip's 40 per boost, Rage, Mimicry, Shelter,",
+        "Rage's 140, Embargo trapping, Heal Block's binding damage, Power Trip's 40 per boost, Rage, Shelter,",
         "the Elemental Seed, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
       ]
     },
@@ -10438,7 +10438,7 @@
         }
       ],
       "notes": [
-        "Not done: the random types (Mimicry, Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is",
+        "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is",
         "set), Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, Lunar Dance and Lunar Blessing,",
         "Nature's Madness, the Magical Seed, the field and weather messages. Gravity changes the field when the move is",
         "used, not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
@@ -11309,7 +11309,7 @@
       ],
       "notes": [
         "The stages are the field's phases, moved by field changes (stage up and down) rather than by time.",
-        "Not done: Flower Gift (no effect in the engine yet), Mimicry, Camouflage, Shelter, Terrain Pulse, Rototiller",
+        "Not done: Flower Gift (no effect in the engine yet), Camouflage, Shelter, Terrain Pulse, Rototiller",
         "and Flower Shield also hitting the user whatever its type, ",
         "Flower Veil also guarding Grass allies and its message, the stage-5 spread powders,",
         "the Synthetic Seed. Cut's super effectiveness on Grass is written as a 2x power boost. The reduced damage to",
@@ -11634,7 +11634,7 @@
         "Not done: switching in attack order, forced switches failing for other moves and items (Dragon Tail and Circle",
         "Throw don't force switches in the engine yet), Emergency Exit's Speed boost, Quick Draw, Rattled and Wimp Out",
         "taking critical hits, Skill Link's 1.2x, Stalwart's message, King's Shield's -2/-2 and Spiky Shield's double",
-        "damage, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed, the custom switch-in messages.",
+        "damage, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed, the custom switch-in messages.",
         "The knock-out boost uses the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes",
         "with which list is a guess, and the Whirlwind message names the user (the wiki doesn't say who)."
       ]
@@ -12167,7 +12167,7 @@
         "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say.",
         "Not done: hype from critical hits, spread moves, missing, and Evasion or Accuracy changes; variable-power",
         "moves at their lowest at No Hype and highest at Super Hyped!; the Metronome item effect at Super Hyped!;",
-        "Comatose taking 1/4; Clangorous Soul's +2 for half HP; Mimicry, Camouflage, Shelter,",
+        "Comatose taking 1/4; Clangorous Soul's +2 for half HP; Camouflage, Shelter,",
         "Terrain Pulse; the Synthetic Seed; the custom switch-in messages. Which booing message goes with which move",
         "is partly a guess. Sound moves on the except list still get the 1.5x boost."
       ],
@@ -12505,7 +12505,7 @@
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits.",
         "Not done: Acrobatics always doubling, the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics,",
         "Chilly Reception's 8 turns of snow and message, Lunar Dance, Victory Dance, Clangorous Soul,",
-        "Spotlight, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed. Which message goes with which",
+        "Spotlight, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed. Which message goes with which",
         "boosted move is partly a guess."
       ],
       "volatileTurns": {
@@ -12866,7 +12866,7 @@
         "Psychic Terrain, Knight's spread bonus, Queenly Majesty not stacking with the Queen boost, Illusion, Merciless,",
         "Stance Change, Competitive's HP scaling, Gorilla Tactics and Reckless raising crits against the user, Ally",
         "Switch, False Surrender, King's Shield and Obstruct changes, Kowtow Cleave through protection, Poltergeist, the",
-        "rampage moves raising crits against the user, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed.",
+        "rampage moves raising crits against the user, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed.",
         "My reading of 'canceled out by confusion': a confused target takes the 2x whatever its ability."
       ]
     },
@@ -13185,7 +13185,7 @@
         "only affecting their own side, Dark Aura's drain and accuracy, the Ruin abilities sparing allies, Soul Eater,",
         "Soul-Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves against the Salt Form, Brine and",
         "Smelling Salts always doubled, Scale Shot keeping its Defense, Clangorous Soul, Dragon Cheer, Judgment and",
-        "similar moves picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, Mimicry,",
+        "similar moves picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, ",
         "Camouflage, Shelter, Terrain Pulse, Amulet Coin, the Magical Seed, Soul Dew. The Primordial Sea change is written",
         "as a switch-in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with",
         "which boosted move is partly a guess."
@@ -13446,7 +13446,7 @@
         "Not done: weight doubled (and every weight-based move and ability), Contrary, Gravity Control, Magnet Pull,",
         "Oblivious and Unaware levitating, Power Construct, Pressure's 3 PP, Slow Start's halving still applying or",
         "not (it is removed here), Gravity becoming a damaging move, Psywave, Rototiller, Seismic Toss's 1.5x,",
-        "Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron Ball, Magnet), Mimicry, Camouflage,",
+        "Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron Ball, Magnet), Camouflage,",
         "Shelter, Terrain Pulse, Burmy. The positive-priority penalty applies to the move's base priority only."
       ]
     }

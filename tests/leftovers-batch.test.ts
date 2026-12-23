@@ -152,3 +152,15 @@ describe("field volatile residuals by move", () => {
     expect(run("t-hug")).toBeCloseTo(0.125, 1);
   });
 });
+
+describe("natural field type", () => {
+  it("gives a naturalFieldType holder the field's natural type", async () => {
+    const data = await load();
+    data.abilities.set("t-copycolor", { id: "t-copycolor", name: "Copycolor", description: "", hooks: { naturalFieldType: true } } as never);
+    data.terrains.set("t-glow", { id: "t-glow", name: "Glow", defaultTurns: 0, typeMultipliers: {}, naturalType: "Fire" } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-copycolor" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    b.setTerrain("t-glow", 0, undefined, true, true);
+    expect(active(b, 0).types).toEqual(["Fire"]);
+  });
+});

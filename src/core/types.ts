@@ -512,6 +512,8 @@ export interface AbilityHooks {
   ignoresEvasion?: boolean;
   /** The holder's types while each terrain is up (Mimicry); weatherTypes wins if both apply. */
   terrainTypes?: Record<Id, string[]>;
+  /** With no weatherTypes or terrainTypes match, the holder takes the active field's natural type (Mimicry). */
+  naturalFieldType?: boolean;
   /** The holder and its allies can't get these statuses (Pastel Veil). */
   allyStatusImmunities?: MajorStatus[];
   /**

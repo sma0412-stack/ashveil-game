@@ -3689,20 +3689,7 @@
     "name": "Mimicry",
     "description": "Its type changes to match the terrain.",
     "hooks": {
-      "terrainTypes": {
-        "electric-terrain": [
-          "Electric"
-        ],
-        "grassy-terrain": [
-          "Grass"
-        ],
-        "misty-terrain": [
-          "Fairy"
-        ],
-        "psychic-terrain": [
-          "Psychic"
-        ]
-      }
+      "naturalFieldType": true
     }
   },
   {

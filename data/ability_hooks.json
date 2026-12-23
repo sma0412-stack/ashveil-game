@@ -270,7 +270,7 @@
   "embody-aspect-hearthflame": { "onTerastallize": { "selfStats": { "atk": 1 } }, "cantBeCopied": true, "cantBeReplaced": true },
   "embody-aspect-teal": { "onTerastallize": { "selfStats": { "spe": 1 } }, "cantBeCopied": true, "cantBeReplaced": true },
   "embody-aspect-wellspring": { "onTerastallize": { "selfStats": { "spd": 1 } }, "cantBeCopied": true, "cantBeReplaced": true },
-  "mimicry": { "terrainTypes": { "electric-terrain": ["Electric"], "grassy-terrain": ["Grass"], "misty-terrain": ["Fairy"], "psychic-terrain": ["Psychic"] } },
+  "mimicry": { "naturalFieldType": true },
   "minds-eye": { "onModifyEffectiveness": { "negateImmunities": { "Normal": ["Ghost"], "Fighting": ["Ghost"] } }, "preventStatDrops": ["acc"], "ignoresEvasion": true },
   "neuroforce": { "damageDealt": [{ "superEffective": true, "multiplier": 1.25 }] },
   "pastel-veil": { "allyStatusImmunities": ["psn", "tox"] },

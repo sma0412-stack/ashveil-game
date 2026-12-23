@@ -2539,6 +2539,11 @@ void Battle::syncWeatherTypes() {
     const json* want = wt && activeWeather() ? get(wt, activeWeather()->id) : nullptr;
     if (!want) if (const json* tt = get(c->hooks(), "terrainTypes"))
       for (auto it = tt->begin(); it != tt->end(); ++it) { json ids = json::array({it.key()}); if (terrainUp(&ids)) { want = &*it; break; } }
+    json natural;
+    if (!want && truthy(get(c->hooks(), "naturalFieldType"))) {
+      std::string nt = naturalType();
+      if (!nt.empty()) { natural = json::array({nt}); want = &natural; }
+    }
     if (want) {
       std::vector<std::string> w;
       for (const auto& t : *want) w.push_back(t.get<std::string>());
