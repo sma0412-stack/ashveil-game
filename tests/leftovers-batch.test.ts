@@ -183,3 +183,36 @@ describe("field type guard", () => {
     expect(me.typeGuard).toBeNull();
   });
 });
+
+describe("fields that waive a weather requirement", () => {
+  it("lets a weather-bound side condition be set without the weather", async () => {
+    const data = await load();
+    data.sideConditions.set("t-shimmer", { id: "t-shimmer", name: "Shimmer", defaultTurns: 5, requiresWeather: ["t-frost"], startMessage: "" } as never);
+    data.moves.set("t-veil", { id: "t-veil", name: "t-veil", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+      target: "self", critRate: 0, flags: [], onHitEffects: [{ type: "setSideCondition", condition: "t-shimmer" }] } as never);
+    data.terrains.set("t-prism", { id: "t-prism", name: "Prism", defaultTurns: 0, typeMultipliers: {}, waivesWeatherFor: ["t-shimmer"] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-veil"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(b.sides[0].conditions.has("t-shimmer")).toBe(false);
+    b.setTerrain("t-prism", 0, undefined, true, true);
+    b.useMove(me, mv(0));
+    expect(b.sides[0].conditions.has("t-shimmer")).toBe(true);
+  });
+});
+
+describe("field hazard types", () => {
+  it("makes a type-scaled hazard use the field's type and message", async () => {
+    const data = await load();
+    data.hazards.set("t-shards", { id: "t-shards", name: "Shards", kind: "typeScaled", type: "Normal", basePercent: 0.125 } as never);
+    data.terrains.set("t-kiln", { id: "t-kiln", name: "Kiln", defaultTurns: 0, typeMultipliers: {},
+      hazardTypes: { "t-shards": { type: "Fire", message: "{name} was hurt by hot shards!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] }), mon(data, "2", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    b.setTerrain("t-kiln", 0, undefined, true, true);
+    b.sides[0].hazards.set("t-shards", 1);
+    b.onEntry(active(b, 0));
+    expect(b.log.join("\n")).toContain("was hurt by hot shards!");
+  });
+});

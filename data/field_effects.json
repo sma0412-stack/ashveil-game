@@ -2064,9 +2064,11 @@
       },
       "notes": [
         "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's random",
-        "boost, Pastel Veil, Wonder Skin dodging status moves, Aurora Veil without hail, Meditate (not in the move data),",
-        "the overlay made when sun replaces rain (or the reverse). Made by the Fire Pledge and Water Pledge combo",
-        "(fieldCombos)."
+        "boost, Pastel Veil, Wonder Skin dodging status moves, Meditate (not in the move data), the overlay made when sun",
+        "replaces rain (or the reverse). Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -3213,9 +3215,12 @@
         }
       ],
       "notes": [
-        "Not done: burn damage halved, Ice Scales, Aurora Veil without hail, Matcha Gotcha's 65% drain, quakes laying Spikes",
-        "on both sides, melting back to the Water Surface or Murkwater Surface underneath instead of the fields named here,",
-        "breaking through to a water layer underneath. Speed boosts show the stat message, not the wiki's."
+        "Not done: burn damage halved, Ice Scales, Matcha Gotcha's 65% drain, quakes laying Spikes on both sides, melting",
+        "back to the Water Surface or Murkwater Surface underneath instead of the fields named here, breaking through to a",
+        "water layer underneath. Speed boosts show the stat message, not the wiki's."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -3705,8 +3710,10 @@
         }
       ],
       "notes": [
-        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales, Aurora Veil",
-        "without hail."
+        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -5341,10 +5348,16 @@
         "Not done: Desolate Land erupting every turn, the \"immune to the eruption\" line, Wide Guard and Arenite Wall",
         "blocking it, Tar Shot doubling it, Blaze and Flash Fire activating after it, Strong Winds and everything tied to",
         "them (Gale Wings, Wind Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane, Ice Face melting, Burn Up resetting,",
-        "Raging Fury, Outrage, Petal Dance and Thrash ending after 1 turn, Stealth Rock dealing Fire damage. The steam moves",
-        "get both the 0.9x Water and the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers",
-        "accuracy through the stat message, not the wiki's."
-      ]
+        "Raging Fury, Outrage, Petal Dance and Thrash ending after 1 turn. The steam moves get both the 0.9x Water and the",
+        "0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message,",
+        "not the wiki's."
+      ],
+      "hazardTypes": {
+        "stealth-rock": {
+          "type": "Fire",
+          "message": "{name} was hurt by the molten stealth rocks!"
+        }
+      }
     },
     {
       "id": "crystal-cavern-field",
@@ -5500,10 +5513,19 @@
         }
       ],
       "notes": [
-        "Not done: Secret Power's random Burn, Freeze, Sleep or Confusion, Stealth Rock dealing crystal-type damage, Aurora",
-        "Veil without hail. The crystal type moves on after every damage calculation that used it, including Terrain Pulse",
-        "reading it. The wiki gives two messages for the change to Dark Crystal Cavern; the first is used for every move."
-      ]
+        "Not done: Secret Power's random Burn, Freeze, Sleep or Confusion. The crystal type moves on after every damage",
+        "calculation that used it, including Terrain Pulse reading it. The wiki gives two messages for the change to Dark",
+        "Crystal Cavern; the first is used for every move."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
+      ],
+      "hazardTypes": {
+        "stealth-rock": {
+          "type": "cycle",
+          "message": "{name} was hurt by the crystalized stealth rocks!"
+        }
+      }
     },
     {
       "id": "dark-crystal-cavern-field",
@@ -5686,9 +5708,12 @@
         }
       ],
       "notes": [
-        "Not done: changing back from Crystal Cavern once the sun is gone, Aurora Veil without hail, Flash's -2. The wiki",
-        "lists four messages for the 1.5x moves without saying which goes with which; the light and darkness split here is a",
-        "guess. Moonlight, Morning Sun and Synthesis may still be changed by weather on top of these amounts."
+        "Not done: changing back from Crystal Cavern once the sun is gone, Flash's -2. The wiki lists four messages for the",
+        "1.5x moves without saying which goes with which; the light and darkness split here is a guess. Moonlight, Morning",
+        "Sun and Synthesis may still be changed by weather on top of these amounts."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -5929,10 +5954,9 @@
         }
       ],
       "notes": [
-        "Not done: Liquid Ooze doubled, Stealth Rock dealing Poison damage, Black Sludge doubled. The field's poisoning uses",
-        "the usual status line. The 50% blast when the cave combusts hits after the field has changed, with the old field's",
-        "name. The Ingrain damage amount (1/16) and its message are taken from the Corrosive Field; the wiki gives neither",
-        "for this field."
+        "Not done: Liquid Ooze doubled, Black Sludge doubled. The field's poisoning uses the usual status line. The 50%",
+        "blast when the cave combusts hits after the field has changed, with the old field's name. The Ingrain damage amount",
+        "(1/16) and its message are taken from the Corrosive Field; the wiki gives neither for this field."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -5943,6 +5967,12 @@
             "Poison",
             "Steel"
           ]
+        }
+      },
+      "hazardTypes": {
+        "stealth-rock": {
+          "type": "Poison",
+          "message": "{name} was hurt by the corrupted stealth rocks!"
         }
       }
     },
@@ -6240,8 +6270,7 @@
       "notes": [
         "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Good as Gold and Multiscale negating weaknesses,",
         "Shed Skin's heal and stat changes, Clangorous Soul costing 50% HP, Fickle Beam at 50%, Scale Shot keeping Defense,",
-        "Stealth Rock dealing Fire damage, Amulet Coin blocking status. Shed Skin here cures every turn with its usual",
-        "message."
+        "Amulet Coin blocking status. Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -6249,6 +6278,12 @@
           "moves": [
             "magma-storm"
           ]
+        }
+      },
+      "hazardTypes": {
+        "stealth-rock": {
+          "type": "Fire",
+          "message": "{name} was hurt by the molten stealth rocks!"
         }
       }
     },
@@ -8680,6 +8715,9 @@
         "missed contact move's recoil (it uses the engine's crash message), Magic Bounce's evasion on a bounce, Mirror Coat",
         "and Mirror Move's boosts, Mirror Shot always lowering accuracy, Flash, Light Screen, Reflect and Aurora Veil, Lax",
         "Incense and Bright Powder. Switch-in boosts show the stat messages."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -8891,8 +8929,11 @@
       "notes": [
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Not",
         "done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star boosting",
-        "allies, Aurora Veil without hail, Flash, Healing Wish and Lunar Dance's boosts, Lunar Blessing, Meteor Assault's",
-        "recharge. Room turns depend on the room data."
+        "allies, Flash, Healing Wish and Lunar Dance's boosts, Lunar Blessing, Meteor Assault's recharge. Room turns depend",
+        "on the room data."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {
@@ -9375,9 +9416,15 @@
       ],
       "notes": [
         "Not done: Bad Dreams doubling and trapping, Flash Fire always on, Ice Face melting, Perish Body's trap and 1-turn",
-        "count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep, Stealth Rock",
-        "dealing Fire damage, Torment's 1/8, Tar Shot doubling the field damage. Switch-in boosts show the stat messages."
-      ]
+        "count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep, Torment's 1/8, Tar",
+        "Shot doubling the field damage. Switch-in boosts show the stat messages."
+      ],
+      "hazardTypes": {
+        "stealth-rock": {
+          "type": "Fire",
+          "message": "{name} was hurt by the molten stealth rocks!"
+        }
+      }
     },
     {
       "id": "dimensional-field",
@@ -9957,9 +10004,12 @@
       ],
       "notes": [
         "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Beast Boost, the",
-        "Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Aurora Veil without hail, Dragon Rage's",
-        "140, Embargo trapping, Heal Block's binding damage, Power Trip's 40 per boost, Rage, Soul Dew, Never-Melt Ice.",
-        "Parting Shot's Speed drop is added after its switch effect."
+        "Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Dragon Rage's 140, Embargo trapping, Heal",
+        "Block's binding damage, Power Trip's 40 per boost, Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is",
+        "added after its switch effect."
+      ],
+      "waivesWeatherFor": [
+        "aurora-veil"
       ]
     },
     {

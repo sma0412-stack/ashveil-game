@@ -1612,12 +1612,18 @@ export class Battle {
         this.msg(`${c.name} absorbed the ${def.name}!`);
         continue;
       }
-      let pct = 0;
-      if (def.kind === "typeScaled") pct = (def.basePercent ?? 0) * this.effectiveness(def.type ?? "", c);
-      else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+      let pct = 0, hurtMsg = `${c.name} was hurt by ${def.name}!`;
+      if (def.kind === "typeScaled") {
+        let ht = def.type ?? "";
+        for (const p of this.fieldParts()) {
+          const o = p.mods.hazardTypes?.[hz];
+          if (o) { ht = this.cycleResolve(o.type) ?? ht; if (o.message) hurtMsg = o.message.replaceAll("{name}", c.name); }
+        }
+        pct = (def.basePercent ?? 0) * this.effectiveness(ht, c);
+      } else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
       for (const p of this.fieldParts()) pct *= p.mods.hazardMultipliers?.[hz] ?? 1;
       const dmg = Math.floor(c.maxHp * pct);
-      if (dmg > 0 && !c.hooks.magicGuard) { this.msg(`${c.name} was hurt by ${def.name}!`); this.applyDamage(c, dmg, { indirect: true }); }
+      if (dmg > 0 && !c.hooks.magicGuard) { this.msg(hurtMsg); this.applyDamage(c, dmg, { indirect: true }); }
       if (c.fainted) return;
       const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
@@ -4128,7 +4134,8 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.activeWeather?.id ?? ""))) { this.msg("But it failed!"); break; }
+          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.activeWeather?.id ?? "")
+            && !this.fieldParts().some((p) => p.mods.waivesWeatherFor?.includes(e.condition)))) { this.msg("But it failed!"); break; }
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
           if ((def.speedMultiplier ?? 1) > 1) {

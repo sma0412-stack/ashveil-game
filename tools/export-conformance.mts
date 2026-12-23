@@ -228,6 +228,31 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         side[0].ability = ab.id;
       }
     }
+    // a field's own rules for hazards, volatiles and side conditions need the moves that trigger them, which random
+    // teams rarely carry: on such a field, now and then hand those moves out (and a switch, so hazards land)
+    if (sc.startTerrain && maybe(0.6)) {
+      const f = data.terrains.get(sc.startTerrain)!;
+      const parts = [f, ...(f.phases ?? [])];
+      const wanted: string[] = [];
+      const setting = (pred: (e: { type: string; [k: string]: unknown }) => boolean) =>
+        [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => pred(e as never))).map((m) => m.id);
+      for (const p of parts) {
+        for (const hz of Object.keys(p.hazardTypes ?? {})) wanted.push(...setting((e) => e.type === "setHazard" && e.hazard === hz).slice(0, 1));
+        for (const [v, o] of Object.entries(p.volatileResiduals ?? {})) {
+          const ms = o.moves?.length ? o.moves.filter((m) => data.moves.has(m)) : setting((e) => e.type === "volatile" && e.volatile === v);
+          if (ms.length) wanted.push(pick(ms));
+        }
+        for (const v of Object.keys(p.volatileTurns ?? {})) { const ms = setting((e) => e.type === "volatile" && e.volatile === v); if (ms.length) wanted.push(pick(ms)); }
+        for (const sc2 of p.waivesWeatherFor ?? []) { const ms = setting((e) => e.type === "setSideCondition" && e.condition === sc2); if (ms.length) wanted.push(pick(ms)); }
+      }
+      if (wanted.length) {
+        for (const c of [p0[0], p1[0]]) {
+          const m = pick(wanted);
+          if (!c.moves.some((x) => x.id === m)) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id: m, pp: 10, maxPp: 10 });
+        }
+        if (!sc.wild && !sc.script && p0.length > 1) sc.script = [{ turn: int(2, 4), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
+      }
+    }
     const start0 = p0.map(strip), start1 = p1.map(strip);
     const result = runBattle(data, p0, p1, sc);
     out.battles.push({ ...sc, p0: start0, p1: start1, expect: result });

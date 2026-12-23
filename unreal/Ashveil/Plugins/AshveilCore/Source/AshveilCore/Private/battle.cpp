@@ -1189,14 +1189,22 @@ void Battle::onEntry(BattleCreature& c) {
         }
       }
       double pct = 0;
-      if (str(get(def, "kind")) == "typeScaled") pct = num(get(def, "basePercent"), 0) * effectiveness(str(get(def, "type")), c);
-      else if (auto lp = get(def, "layerPercents")) {
+      std::string hurtMsg = c.name() + " was hurt by " + str(get(def, "name")) + "!";
+      if (str(get(def, "kind")) == "typeScaled") {
+        std::string ht = str(get(def, "type"));
+        for (const auto& p : fieldParts()) if (const json* o = get(get(p.mods, "hazardTypes"), hz)) {
+          std::string r = cycleResolve(str(get(o, "type")));
+          if (!r.empty()) ht = r;
+          if (const json* m = get(o, "message")) hurtMsg = replaceAll(m->get<std::string>(), "{name}", c.name());
+        }
+        pct = num(get(def, "basePercent"), 0) * effectiveness(ht, c);
+      } else if (auto lp = get(def, "layerPercents")) {
         int idx = std::min(layers, static_cast<int>(lp->size())) - 1;
         pct = idx >= 0 && idx < static_cast<int>(lp->size()) ? (*lp)[idx].get<double>() : 0;
       }
       for (const auto& p : fieldParts()) if (const json* hm = get(get(p.mods, "hazardMultipliers"), hz)) pct *= hm->get<double>();
       double dmg = jsFloor(c.maxHp() * pct);
-      if (dmg > 0 && !truthy(get(c.hooks(), "magicGuard"))) { msg(c.name() + " was hurt by " + str(get(def, "name")) + "!"); applyDamage(c, dmg, {true, nullptr}); }
+      if (dmg > 0 && !truthy(get(c.hooks(), "magicGuard"))) { msg(hurtMsg); applyDamage(c, dmg, {true, nullptr}); }
       if (c.fainted()) return;
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
       BattleCreature* setter = nullptr;
@@ -4104,7 +4112,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!def) throw std::runtime_error("Unknown side condition " + cid);
       Side& side = ownSide(user);
       bool weatherOk = true;
-      if (const json* rw = get(def, "requiresWeather")) weatherOk = jsonHas(rw, activeWeather() ? activeWeather()->id : std::string());
+      if (const json* rw = get(def, "requiresWeather")) {
+        weatherOk = jsonHas(rw, activeWeather() ? activeWeather()->id : std::string());
+        for (const auto& p : fieldParts()) if (jsonHas(get(p.mods, "waivesWeatherFor"), cid)) weatherOk = true;
+      }
       if (side.conditions.has(cid) || !weatherOk) { msg("But it failed!"); continue; }
       side.conditions.set(cid, turnsFor(cid, optInt(get(e, "turns")), &user, static_cast<int>(num(get(def, "defaultTurns"), 0))));
       const json* sm = get(def, "startMessage");

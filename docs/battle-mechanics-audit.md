@@ -591,7 +591,7 @@ Field and in the Corrupted Cave, and Aqua Ring hurts for 1/16 in Corrosive Mist.
 Terrain and the Rainbow, Fairy Tale, Blessed and Starlight Arena fields (data only, through `moveOverrides`). One
 of these is a guess: the wiki gives no amount or message for the Corrupted Cave's Ingrain, so I used the Corrosive
 Field's. Flower Garden's
-staged Ingrain amounts (1/8, then 1/4) are not done. No recorded C++ case covers `volatileResiduals` yet; only the Vitest test does.
+staged Ingrain amounts (1/8, then 1/4) are not done.
 
 Field durations: the `volatileTurns` field mod sets how long a volatile lasts while the field is up. Magnet Rise lasts 8
 turns on Electric Terrain and the Factory and Short-Circuit fields, and Encore lasts 6 on the Big Top and Concert
@@ -621,6 +621,17 @@ shown for it. Shelter is in 13 recorded C++ cases across the two check seeds.
 Glitch Field's natural type is now "???", the engine's typeless type, so Camouflage, Terrain Pulse, Mimicry and Shelter
 use it as the wiki says. The field notes no longer list the seeds, or Camouflage and Terrain Pulse on fields that have a
 natural type, because those already worked; the notes were older than the code.
+
+Aurora Veil can be set without hail or snow on the eight fields whose pages say so (field mod `waivesWeatherFor`). Mirror
+Arena's extra 8 turns and evasion boost for it are still not done. Stealth Rock now deals Fire-type damage on the
+Volcanic Top, Dragon's Den and Infernal fields, Poison-type in the Corrupted Cave and the current crystal type in the
+Crystal Cavern, each with the wiki's message (field mod `hazardTypes`). Reading the crystal type for Stealth Rock does
+not move it on to the next type; I don't know whether it should.
+
+The conformance exporter now arms battles that start on a field with that field's own triggers (the moves that set
+its `hazardTypes` hazards, `volatileResiduals` and `volatileTurns` volatiles and `waivesWeatherFor` side conditions,
+plus a switch so hazards land). On the two check seeds that gives recorded C++ cases for the field Stealth Rock types
+(22), Ingrain and Aqua Ring on the poison fields (44) and Aurora Veil without hail, all matching.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

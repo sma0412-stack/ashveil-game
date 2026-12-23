@@ -1131,6 +1131,8 @@ export interface FieldModifiers {
   weatherTurns?: Record<Id, number>;
   /** Entry hazard damage multipliers (Stealth Rock doubled in a cave). */
   hazardMultipliers?: Record<Id, number>;
+  /** Type-scaled hazards that use another type here ("cycle" for the field's cycling type), with their own message. */
+  hazardTypes?: Record<Id, { type: string; message?: string }>;
   /**
    * Changes for every move that passes the filter (only the move keys and moveIds count; the move's own
    * type is used): `patch` replaces move fields (Ground moves hitting airborne targets), `addEffects` adds effects.
@@ -1178,6 +1180,8 @@ export interface FieldModifiers {
   volatileTurns?: Record<Id, number>;
   /** The type fieldTypeGuard effects (Shelter) guard against on this field, when it isn't the natural type. */
   guardType?: string;
+  /** Side conditions that can be set here whatever the weather (Aurora Veil on icy and crystal fields). */
+  waivesWeatherFor?: Id[];
   /** failsIfRepeated volatiles (Destiny Bond) can be set again on the next move (Haunted Field). */
   allowsRepeats?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
