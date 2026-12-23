@@ -114,3 +114,19 @@ describe("field volatile residuals", () => {
     expect(b.log.join("\n")).toContain("drank something sour!");
   });
 });
+
+describe("field volatile turns", () => {
+  it("sets a volatile's length from the field", async () => {
+    const data = await load();
+    data.volatiles.set("t-float", { id: "t-float", name: "Float", startMessage: "", endMessage: "", duration: 5 } as never);
+    data.terrains.set("t-long", { id: "t-long", name: "Long", defaultTurns: 0, typeMultipliers: {}, volatileTurns: { "t-float": 8 } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.addVolatile(me, me, "t-float");
+    expect(me.volatiles.get("t-float")).toBe(5);
+    me.volatiles.delete("t-float");
+    b.setTerrain("t-long", 0, undefined, true, true);
+    b.addVolatile(me, me, "t-float");
+    expect(me.volatiles.get("t-float")).toBe(8);
+  });
+});

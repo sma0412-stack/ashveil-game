@@ -1168,6 +1168,8 @@ export interface FieldModifiers {
   /** Changes a volatile's end-of-turn residual while this field is up (Aqua Ring healing 1/8, Ingrain hurting).
    *  The listed keys replace the volatile's own; creatures of exceptTypes keep the normal residual. */
   volatileResiduals?: Record<Id, { healPercent?: number; damagePercent?: number; message?: string; exceptTypes?: string[] }>;
+  /** Volatiles that last this many turns while this field is up (Magnet Rise 8, Encore 6). */
+  volatileTurns?: Record<Id, number>;
   /** failsIfRepeated volatiles (Destiny Bond) can be set again on the next move (Haunted Field). */
   allowsRepeats?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */

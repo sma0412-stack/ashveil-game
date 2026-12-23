@@ -771,11 +771,14 @@
       },
       "notes": [
         "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types,",
-        "Magnet Rise lasting 8 turns, Electro Shot skipping its charge, Electrify adding the Electric type,",
+        "Electro Shot skipping its charge, Electrify adding the Electric type,",
         "Magnetic Flux's bigger boosts, Thunder Cage's 1/6 damage, electrified Spikes, Mud Sport disabling the field,",
         "Tectonic Rage ending it (Z-moves aren't in the data), Gulp Missile, Cell Battery and the Elemental Seed.",
         "Volt Absorb's end-of-turn heal prints no message."
-      ]
+      ],
+      "volatileTurns": {
+        "magnet-rise": 8
+      }
     },
     {
       "id": "grassy-terrain",
@@ -6670,10 +6673,13 @@
         }
       ],
       "notes": [
-        "Not done: Defragment, Download's +2, Gulp Missile, Magnet Rise lasting 8 turns, Steel Beam's recoil,",
+        "Not done: Defragment, Download's +2, Gulp Missile, Steel Beam's recoil,",
         "Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. Light Metal and Heavy Metal show the stat messages,",
         "not the wiki's."
-      ]
+      ],
+      "volatileTurns": {
+        "magnet-rise": 8
+      }
     },
     {
       "id": "short-circuit-field",
@@ -6893,9 +6899,12 @@
         "roll a battle starts on (the first here) or that the rolls go in number order, both assumptions.",
         "Not done: Lightning Rod, Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at",
         "the 5th, Defragment, Download, Surge Surfer, Gulp Missile, Steel Beam knocking out its user, Flash's -2,",
-        "Magnet Rise lasting 8 turns, Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. The wiki gives several",
+        "Super U.M.D. Move, Mimicry, Shelter, the Synthetic Seed. The wiki gives several",
         "messages for the 1.5x moves; which goes with which move is a guess."
-      ]
+      ],
+      "volatileTurns": {
+        "magnet-rise": 8
+      }
     },
     {
       "id": "city-field",
@@ -12062,10 +12071,13 @@
         "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say.",
         "Not done: hype from critical hits, spread moves, missing, and Evasion or Accuracy changes; variable-power",
         "moves at their lowest at No Hype and highest at Super Hyped!; the Metronome item effect at Super Hyped!;",
-        "Comatose taking 1/4; Clangorous Soul's +2 for half HP; Encore's 6 turns; Mimicry, Camouflage, Shelter,",
+        "Comatose taking 1/4; Clangorous Soul's +2 for half HP; Mimicry, Camouflage, Shelter,",
         "Terrain Pulse; the Synthetic Seed; the custom switch-in messages. Which booing message goes with which move",
         "is partly a guess. Sound moves on the except list still get the 1.5x boost."
-      ]
+      ],
+      "volatileTurns": {
+        "encore": 6
+      }
     },
     {
       "id": "big-top-field",
@@ -12396,10 +12408,13 @@
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits.",
         "Not done: Acrobatics always doubling, the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics,",
-        "Chilly Reception's 8 turns of snow and message, Encore's 6 turns, Lunar Dance, Victory Dance, Clangorous Soul,",
+        "Chilly Reception's 8 turns of snow and message, Lunar Dance, Victory Dance, Clangorous Soul,",
         "Spotlight, Mimicry, Camouflage, Shelter, Terrain Pulse, the Synthetic Seed. Which message goes with which",
         "boosted move is partly a guess."
-      ]
+      ],
+      "volatileTurns": {
+        "encore": 6
+      }
     },
     {
       "id": "chess-board-field",

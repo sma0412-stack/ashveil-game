@@ -593,6 +593,10 @@ of these is a guess: the wiki gives no amount or message for the Corrupted Cave'
 Field's. Flower Garden's
 staged Ingrain amounts (1/8, then 1/4) are not done. No recorded C++ case covers `volatileResiduals` yet; only the Vitest test does.
 
+Field durations: the `volatileTurns` field mod sets how long a volatile lasts while the field is up. Magnet Rise lasts 8
+turns on Electric Terrain and the Factory and Short-Circuit fields, and Encore lasts 6 on the Big Top and Concert
+Venue. A held item's `volatileTurns` (set by the user) still wins over the field.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

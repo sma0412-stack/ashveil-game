@@ -4358,8 +4358,11 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
   }
   int n = -1;
   const json* vt = &t != &user ? get(get(heldOf(user), "volatileTurns"), v) : nullptr;
+  const json* ft = nullptr;
+  for (const auto& p : fieldParts()) if (const json* x = get(get(p.mods, "volatileTurns"), v)) ft = x;
   if (turns) n = *turns;
   else if (vt) n = vt->get<int>();
+  else if (ft) n = ft->get<int>();
   else if (const json* d = get(def, "duration")) {
     if (d->is_array()) n = randInt(rng, (*d)[0].get<int>(), (*d)[1].get<int>());
     else if (d->is_number()) n = d->get<int>();
