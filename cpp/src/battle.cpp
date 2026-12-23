@@ -296,7 +296,24 @@ bool Battle::isGrounded(const BattleCreature& c) const {
 const Battle::Weather* Battle::activeWeather() const {
   if (!weather) return nullptr;
   for (auto* c : allActive()) if (!c->fainted() && truthy(get(c->hooks(), "suppressesWeather"))) return nullptr;
+  if (const json* as = get(data.weather.find(weather->id), "countsAs")) { weatherView_ = {as->get<std::string>(), weather->turns}; return &weatherView_; }
   return &*weather;
+}
+
+const json* Battle::rawWeatherDef() const {
+  if (!weather) return nullptr;
+  for (auto* c : allActive()) if (!c->fainted() && truthy(get(c->hooks(), "suppressesWeather"))) return nullptr;
+  return data.weather.find(weather->id);
+}
+
+void Battle::primalCheck(const BattleCreature* leaving) {
+  const json* def = weather ? data.weather.find(weather->id) : nullptr;
+  if (!truthy(get(def, "primal"))) return;
+  const std::string id = weather->id;
+  for (auto* c : allActive()) if (c != leaving && !c->fainted() && str(get(get(c->hooks(), "onSwitchIn"), "setWeather")) == id) return;
+  msg(get(def, "endMessage") ? str(get(def, "endMessage")) : "The " + str(get(def, "name")) + " ended.");
+  weather.reset();
+  syncWeatherTypes();
 }
 
 bool Battle::trickRoom() const {
@@ -325,6 +342,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
       if (jsonHas(get(data.typechart, "airborneTypes"), t) && (hitsAir || hasVolatileWith(target, "grounds") || truthy(get(heldOf(target), "grounds")))) e = 1;
       if (e == 0 && truthy(get(heldOf(target), "noTypeImmunities"))) e = 1;
     }
+    if (e > 1 && move && move->category != "status" && jsonHas(get(rawWeatherDef(), "neutralizesWeaknessOf"), t)) e = 1;
     m *= e;
   }
   // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
@@ -339,6 +357,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
           const std::string sub = cycleResolve(str(get(st, "type")));
           if (!sub.empty()) for (const auto& t : target.types()) m *= typeCell(sub, t);
         }
+  if (m != 0 && move && move->category != "status" && target.hp() >= target.maxHp() && truthy(get(defHooks(user, target), "resistAllAtFullHp"))) m = 0.5;
   return m;
 }
 
@@ -619,7 +638,8 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     }
     BattleCreature* src = opts.source;
     if (src && src != &target && !src->fainted())
-      if (auto ko = get(src->hooks(), "onKO")) {
+      if (auto ko = get(src->hooks(), "onKO"); ko && !(truthy(get(ko, "once")) && src->koBoosted)) {
+        if (truthy(get(ko, "once"))) src->koBoosted = true;
         if (auto st = get(ko, "stats")) boost(*src, *st);
         if (auto hs = get(ko, "highestStat")) {
           int best = ATK;
@@ -1068,6 +1088,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
 void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
   restartAbilities(gasLeaving(c));
+  primalCheck(&c);
   c.terastallized.reset();
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
@@ -1256,6 +1277,14 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
       msg("[" + abilityName(c) + "] " + c.name() + " was alerted to " + pick.second->name() + "'s " + pick.first->name + "!");
     }
   }
+  if (truthy(get(si, "clearAllyBoosts"))) for (auto* pal : ownSide(c).active) {
+    if (!pal || pal == &c || pal->fainted()) continue;
+    bool any = false;
+    for (int v : pal->boosts) if (v != 0) any = true;
+    if (!any) continue;
+    for (int& v : pal->boosts) v = 0;
+    msg("[" + abilityName(c) + "] " + pal->name() + "'s stat changes were removed!");
+  }
   if (truthy(get(si, "copyAllyBoosts"))) {
     BattleCreature* pal = allyOf(c);
     bool any = false;
@@ -1305,6 +1334,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
     for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
   }
   std::vector<BattleCreature*> restart = out ? gasLeaving(*out) : std::vector<BattleCreature*>{};
+  if (out) primalCheck(out);
   if (out) { const std::string outName = out->name(); switchOutAbility(*out); out->resetOnSwitchOut(); msg(outName + " was withdrawn."); }
   side.active[slot] = incoming;
   disguise(*incoming);
@@ -1350,6 +1380,9 @@ int Battle::turnsFor(const Id& id, std::optional<int> turns, const BattleCreatur
 void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCreature* source) {
   const json* def = data.weather.find(id);
   if (!def) return;
+  const json* cur = weather ? data.weather.find(weather->id) : nullptr;
+  if (truthy(get(cur, "primal")) && !truthy(get(def, "primal"))) { msg(get(cur, "blockMessage") ? str(get(cur, "blockMessage")) : "But it failed!"); return; }
+  if (truthy(get(cur, "primal")) && weather->id == id) return;
   if (weatherBlocked(id)) { msg("The " + str(get(def, "name")) + " couldn't start here!"); return; }
   std::optional<int> fieldTurns;
   for (const auto& p : fieldParts()) if (const json* wt = get(get(p.mods, "weatherTurns"), id)) fieldTurns = static_cast<int>(wt->get<double>());
@@ -1379,6 +1412,7 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
     overlay = Overlay{id, t};
     msg(name + " spread across the battlefield.");
     endBlockedWeather();
+    syncWeatherTypes();
     return true;
   }
   if (!replace && terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
@@ -1388,6 +1422,7 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   msg(name + " spread across the battlefield.");
   if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
   endBlockedWeather();
+  syncWeatherTypes();
   return true;
 }
 
@@ -2009,6 +2044,11 @@ void Battle::terastallize(BattleCreature& c) {
   c.teraTypes_ = {*c.terastallized};
   ownSide(c).teraUsed = true;
   msg(c.name() + " Terastallized into the " + *c.terastallized + " type!");
+  const json* ot = get(c.hooks(), "onTerastallize");
+  if (truthy(get(ot, "clearWeather")) && weather) { weather.reset(); msg("[" + abilityName(c) + "] The weather disappeared!"); }
+  if (truthy(get(ot, "clearTerrain")) && terrain) endField();
+  if (const json* ss = get(ot, "selfStats")) boost(c, *ss);
+  syncWeatherTypes();
 }
 
 MoveDef Battle::teraBlastFor(const BattleCreature& user, const MoveDef& move) const {
@@ -2100,6 +2140,9 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       else if (a.kind == Action::Move && truthy(get(ih, "quickChance")) && chance(rng, num(get(ih, "quickChance"), 0) / 100)) {
         prio += 0.1;
         msg(c->name() + "'s " + itemName(c->item) + " let it move first!");
+      } else if (a.kind == Action::Move && truthy(get(c->hooks(), "quickDraw")) && moveFor(*c, a).category != "status" && chance(rng, num(get(c->hooks(), "quickDraw"), 0) / 100)) {
+        prio += 0.1;
+        msg("[" + abilityName(*c) + "] " + c->name() + " can act faster than normal!");
       }
       double spe = speed(*c);
       const json* pp = get(heldOf(*c), "pinchPriority");
@@ -2428,6 +2471,8 @@ void Battle::syncWeatherTypes() {
     if (c->fainted() || c->terastallized) continue;
     const json* wt = get(c->hooks(), "weatherTypes");
     const json* want = wt && activeWeather() ? get(wt, activeWeather()->id) : nullptr;
+    if (!want) if (const json* tt = get(c->hooks(), "terrainTypes"))
+      for (auto it = tt->begin(); it != tt->end(); ++it) { json ids = json::array({it.key()}); if (terrainUp(&ids)) { want = &*it; break; } }
     if (want) {
       std::vector<std::string> w;
       for (const auto& t : *want) w.push_back(t.get<std::string>());
@@ -2666,6 +2711,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
   }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  if (const json* wb = get(rawWeatherDef(), "blocksMoveTypes"); wb && move.category != "status" && jsonHas(get(wb, "types"), rt.type)) { msg(str(get(wb, "message"))); return; }
   if (move.hasFlag("snatch") && !snatching) {
     BattleCreature* thief = nullptr;
     for (auto* o : allActive()) if (o != &user && !o->fainted() && hasVolatileWith(*o, "snatches")) { thief = o; break; }
@@ -3089,7 +3135,7 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
   int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
-  if (eva > 0 && hasVolatileWith(target, "ignoresEvasion")) eva = 0;
+  if (eva > 0 && (hasVolatileWith(target, "ignoresEvasion") || truthy(get(user.hooks(), "ignoresEvasion")))) eva = 0;
   double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
   for (const auto& [v, n] : user.volatiles.snapshot()) {
@@ -4033,6 +4079,9 @@ void Battle::wakeForUproar() {
 bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
   if (s == "slp" && uproarActive()) return true;
   if (allyGuardFor(t, source)) return true;
+  for (auto* g : sides[t.side].active) if (g && !g->fainted())
+    if (const json* ai = get(defHooks(source, *g), "allyStatusImmunities"))
+      for (const auto& x : *ai) if (x.get<std::string>() == s || (s == "tox" && x.get<std::string>() == "psn")) return true;
   if (!statusShield(t, s, source).empty()) return true;
   if (const json* ab = get(defHooks(source, t), "statusImmunities"))
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
@@ -4445,6 +4494,7 @@ void Battle::endOfTurn() {
       msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
     }
   }
+  syncWeatherTypes();
 }
 
 void Battle::finish() {

@@ -1276,7 +1276,8 @@
     "hooks": {
       "preventStatDrops": [
         "acc"
-      ]
+      ],
+      "ignoresEvasion": true
     }
   },
   {
@@ -3525,6 +3526,297 @@
           }
         }
       ]
+    }
+  },
+  {
+    "id": "as-one-glastrier",
+    "name": "As One (Glastrier)",
+    "description": "Combines Unnerve and Chilling Neigh.",
+    "hooks": {
+      "blocksFoeBerries": true,
+      "onKO": {
+        "stats": {
+          "atk": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "as-one-spectrier",
+    "name": "As One (Spectrier)",
+    "description": "Combines Unnerve and Grim Neigh.",
+    "hooks": {
+      "blocksFoeBerries": true,
+      "onKO": {
+        "stats": {
+          "spa": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "battle-bond",
+    "name": "Battle Bond",
+    "description": "After knocking out a target, raises Attack, Special Attack and Speed by one stage. Once per battle.",
+    "hooks": {
+      "onKO": {
+        "stats": {
+          "atk": 1,
+          "spa": 1,
+          "spe": 1
+        },
+        "once": true
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "curious-medicine",
+    "name": "Curious Medicine",
+    "description": "On entering battle, resets its allies' stat changes.",
+    "hooks": {
+      "onSwitchIn": {
+        "clearAllyBoosts": true
+      }
+    }
+  },
+  {
+    "id": "delta-stream",
+    "name": "Delta Stream",
+    "description": "On entering battle, summons strong winds that last while it remains, removing Flying-type weaknesses.",
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "strong-winds"
+      }
+    }
+  },
+  {
+    "id": "desolate-land",
+    "name": "Desolate Land",
+    "description": "On entering battle, summons extremely harsh sunlight that lasts while it remains; Water attacks fail.",
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "harsh-sun"
+      }
+    }
+  },
+  {
+    "id": "primordial-sea",
+    "name": "Primordial Sea",
+    "description": "On entering battle, summons heavy rain that lasts while it remains; Fire attacks fail.",
+    "hooks": {
+      "onSwitchIn": {
+        "setWeather": "heavy-rain"
+      }
+    }
+  },
+  {
+    "id": "embody-aspect-cornerstone",
+    "name": "Embody Aspect (Cornerstone)",
+    "description": "Raises Defense by one stage when it Terastallizes.",
+    "hooks": {
+      "onTerastallize": {
+        "selfStats": {
+          "def": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "embody-aspect-hearthflame",
+    "name": "Embody Aspect (Hearthflame)",
+    "description": "Raises Attack by one stage when it Terastallizes.",
+    "hooks": {
+      "onTerastallize": {
+        "selfStats": {
+          "atk": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "embody-aspect-teal",
+    "name": "Embody Aspect (Teal)",
+    "description": "Raises Speed by one stage when it Terastallizes.",
+    "hooks": {
+      "onTerastallize": {
+        "selfStats": {
+          "spe": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "embody-aspect-wellspring",
+    "name": "Embody Aspect (Wellspring)",
+    "description": "Raises Special Defense by one stage when it Terastallizes.",
+    "hooks": {
+      "onTerastallize": {
+        "selfStats": {
+          "spd": 1
+        }
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "mimicry",
+    "name": "Mimicry",
+    "description": "Its type changes to match the terrain.",
+    "hooks": {
+      "terrainTypes": {
+        "electric-terrain": [
+          "Electric"
+        ],
+        "grassy-terrain": [
+          "Grass"
+        ],
+        "misty-terrain": [
+          "Fairy"
+        ],
+        "psychic-terrain": [
+          "Psychic"
+        ]
+      }
+    }
+  },
+  {
+    "id": "minds-eye",
+    "name": "Mind's Eye",
+    "description": "Ignores evasion, can't have accuracy lowered, and Normal and Fighting moves hit Ghost types.",
+    "hooks": {
+      "onModifyEffectiveness": {
+        "negateImmunities": {
+          "Normal": [
+            "Ghost"
+          ],
+          "Fighting": [
+            "Ghost"
+          ]
+        }
+      },
+      "preventStatDrops": [
+        "acc"
+      ],
+      "ignoresEvasion": true
+    }
+  },
+  {
+    "id": "neuroforce",
+    "name": "Neuroforce",
+    "description": "Super-effective attacks deal 1.25 times damage.",
+    "hooks": {
+      "damageDealt": [
+        {
+          "superEffective": true,
+          "multiplier": 1.25
+        }
+      ]
+    }
+  },
+  {
+    "id": "pastel-veil",
+    "name": "Pastel Veil",
+    "description": "It and its allies can't be poisoned.",
+    "hooks": {
+      "allyStatusImmunities": [
+        "psn",
+        "tox"
+      ]
+    }
+  },
+  {
+    "id": "power-construct",
+    "name": "Power Construct",
+    "description": "Changes to its Complete form at half HP or less.",
+    "hooks": {
+      "onHpThreshold": {
+        "threshold": 0.5,
+        "formChange": "complete"
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "power-of-alchemy",
+    "name": "Power of Alchemy",
+    "description": "When an ally faints, it gains that ally's ability.",
+    "hooks": {
+      "cantBeCopied": true,
+      "inheritsAllyAbility": true
+    }
+  },
+  {
+    "id": "quick-draw",
+    "name": "Quick Draw",
+    "description": "30% chance for its damaging moves to go first in their priority bracket.",
+    "hooks": {
+      "quickDraw": 30
+    }
+  },
+  {
+    "id": "surge-surfer",
+    "name": "Surge Surfer",
+    "description": "Doubles Speed on Electric Terrain.",
+    "hooks": {
+      "statMultipliers": [
+        {
+          "terrain": [
+            "electric-terrain"
+          ],
+          "stats": {
+            "spe": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tangling-hair",
+    "name": "Tangling Hair",
+    "description": "Lowers the Speed of attackers that make contact.",
+    "hooks": {
+      "onContact": {
+        "attackerStats": {
+          "spe": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "teraform-zero",
+    "name": "Teraform Zero",
+    "description": "When it Terastallizes, removes the weather and terrain.",
+    "hooks": {
+      "onTerastallize": {
+        "clearWeather": true,
+        "clearTerrain": true
+      },
+      "cantBeCopied": true,
+      "cantBeReplaced": true
+    }
+  },
+  {
+    "id": "tera-shell",
+    "name": "Tera Shell",
+    "description": "At full HP, damaging moves are not very effective against it.",
+    "hooks": {
+      "resistAllAtFullHp": true,
+      "cantBeCopied": true,
+      "cantBeReplaced": true
     }
   }
 ]

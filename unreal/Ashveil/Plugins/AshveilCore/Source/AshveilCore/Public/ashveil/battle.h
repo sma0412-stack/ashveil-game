@@ -64,6 +64,7 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
+  bool koBoosted = false;  // a once-per-battle onKO boost has been used (Battle Bond)
   Creature* illusionOf = nullptr;  // the party member it is disguised as (Illusion)
   bool altMode = false;            // second of its alternatesMode modes (Hunger Switch)
   bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
@@ -248,6 +249,11 @@ class Battle {
   std::optional<Weather> weather;
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
   const Weather* activeWeather() const;
+  /** The weather actually in place (not what it counts as), while it isn't suppressed. */
+  const json* rawWeatherDef() const;
+  /** A primal weather ends once nothing on the field (besides leaving) sets it. */
+  void primalCheck(const BattleCreature* leaving);
+  mutable Weather weatherView_{};
   std::optional<Terrain> terrain;
   /** A field laid over the active one; its `overlay` effects apply. */
   struct Overlay { Id id; int turns; };

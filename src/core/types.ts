@@ -448,6 +448,8 @@ export interface AbilityHooks {
     forewarn?: boolean;
     /** Copies the ally's stat stages (Costar). */
     copyAllyBoosts?: boolean;
+    /** Resets the allies' stat stages (Curious Medicine). */
+    clearAllyBoosts?: boolean;
   };
   /** A foe's switch-in foeStats (Intimidate) raises these stats instead of lowering (Guard Dog). */
   intimidateReversed?: Partial<Record<BoostKey, number>>;
@@ -475,6 +477,18 @@ export interface AbilityHooks {
   illusion?: boolean;
   /** The holder's types while each weather is active (Forecast). */
   weatherTypes?: Record<Id, string[]>;
+  /** The holder's moves ignore the target's evasion boosts (Keen Eye, Mind's Eye). */
+  ignoresEvasion?: boolean;
+  /** The holder's types while each terrain is up (Mimicry); weatherTypes wins if both apply. */
+  terrainTypes?: Record<Id, string[]>;
+  /** The holder and its allies can't get these statuses (Pastel Veil). */
+  allyStatusImmunities?: MajorStatus[];
+  /** Percent chance that the holder's damaging move goes first in its priority bracket (Quick Draw). */
+  quickDraw?: number;
+  /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
+  resistAllAtFullHp?: boolean;
+  /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
+  onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
   /** Stat multipliers for the holder and its allies, while the condition holds for the holder (Flower Gift). */
   allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
@@ -596,7 +610,8 @@ export interface AbilityHooks {
   stealsOnHit?: boolean;
   /** When the holder's move knocks out a target (Moxie). */
   /** On knocking out a foe: these boosts, and/or raise the holder's highest raw stat by highestStat stages (Beast Boost). */
-  onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number };
+  /** once: only the first knockout of the battle counts (Battle Bond). */
+  onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number; once?: boolean };
   /** Major statuses the holder can't get (Limber, Insomnia...). "psn" also covers "tox". */
   statusImmunities?: MajorStatus[];
   /** Volatiles the holder can't get (Inner Focus: flinch, Oblivious: infatuation, taunt). */
@@ -985,6 +1000,16 @@ export interface WeatherDef {
   defaultTurns: number;
   /** Stat multipliers for creatures of the listed types while the weather lasts (sand: Rock Sp. Def). */
   statModifiers?: { types: string[]; stats: Partial<Record<Exclude<StatKey, "hp">, number>> }[];
+  /** Everything that checks the weather treats it as this one (harsh sunlight counts as sun). */
+  countsAs?: Id;
+  /** Only another primal weather can replace it (blockMessage is shown otherwise), and it ends when no creature on the field sets it. */
+  primal?: boolean;
+  blockMessage?: string;
+  endMessage?: string;
+  /** Damaging moves of these types fail (harsh sunlight: Water). */
+  blocksMoveTypes?: { types: string[]; message: string };
+  /** Super-effective hits on these types count as neutral for that type (strong winds: Flying). */
+  neutralizesWeaknessOf?: string[];
 }
 /**
  * One field effect applied to every active creature that passes its filters

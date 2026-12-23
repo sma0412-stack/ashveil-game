@@ -173,6 +173,8 @@ export class BattleCreature {
   }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
+  /** A once-per-battle onKO boost has been used (Battle Bond). */
+  koBoosted = false;
   /** The party member this creature is disguised as (Illusion). */
   illusionOf: Creature | null = null;
   /** In the second of its alternatesMode modes (Hunger Switch). */
@@ -475,7 +477,22 @@ export class Battle {
   }
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
   get activeWeather() {
-    return this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.weather : null;
+    const w = this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.weather : null;
+    const as = w ? this.data.weather.get(w.id)?.countsAs : undefined;
+    return w && as ? { ...w, id: as } : w;
+  }
+  /** The weather actually in place (not what it counts as), while it isn't suppressed. */
+  get rawWeatherDef() {
+    return this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.data.weather.get(this.weather.id) : undefined;
+  }
+  /** A primal weather ends once nothing on the field (besides leaving) sets it. */
+  primalCheck(leaving?: BattleCreature) {
+    const def = this.weather ? this.data.weather.get(this.weather.id) : undefined;
+    if (!def?.primal) return;
+    if (this.allActive().some((c) => c !== leaving && !c.fainted && c.hooks.onSwitchIn?.setWeather === def.id)) return;
+    this.msg(def.endMessage ?? `The ${def.name} ended.`);
+    this.weather = null;
+    this.syncWeatherTypes();
   }
   get trickRoom() {
     for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.reverseSpeedOrder) return true;
@@ -501,6 +518,7 @@ export class Battle {
         if (this.data.typechart.airborneTypes.includes(t) && (move?.hitsAirborne || this.hasVolatileWith(target, (d) => !!d.grounds) || this.heldOf(target)?.grounds)) e = 1;
         if (e === 0 && this.heldOf(target)?.noTypeImmunities) e = 1;
       }
+      if (e > 1 && move && move.category !== "status" && this.rawWeatherDef?.neutralizesWeaknessOf?.includes(t)) e = 1;
       m *= e;
     }
     // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
@@ -514,6 +532,7 @@ export class Battle {
         if (sub) for (const t of target.types) m *= this.typeCell(sub, t);
       }
     }
+    if (m !== 0 && move && move.category !== "status" && target.hp >= target.maxHp && this.defHooks(user, target).resistAllAtFullHp) m = 0.5;
     return m;
   }
 
@@ -590,8 +609,9 @@ export class Battle {
   syncWeatherTypes() {
     for (const c of this.allActive()) {
       if (c.fainted || c.terastallized) continue;
-      const wt = c.hooks.weatherTypes;
-      const want = wt && this.activeWeather ? wt[this.activeWeather.id] : undefined;
+      const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
+      const want = (wt && this.activeWeather ? wt[this.activeWeather.id] : undefined)
+        ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined);
       if (want) {
         if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
         c.typeOverride = [...want]; c.weatherTyped = true;
@@ -987,7 +1007,8 @@ export class Battle {
         if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${opts.source.name}'s ${ft.move.name} lost all its PP due to the grudge!`); }
       }
       const src = opts.source;
-      const ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
+      let ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
+      if (ko?.once) { if (src!.koBoosted) ko = undefined; else src!.koBoosted = true; }
       if (src && ko?.stats) this.boost(src, ko.stats);
       if (src && ko?.highestStat) {
         let best: "atk" | "def" | "spa" | "spd" | "spe" = "atk";
@@ -1495,6 +1516,7 @@ export class Battle {
   onFaint(c: BattleCreature) {
     this.msg(`${c.name} fainted!`);
     this.restartAbilities(this.gasLeaving(c));
+    this.primalCheck(c);
     c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
@@ -1646,6 +1668,11 @@ export class Battle {
         this.msg(`[${this.abilityName(c)}] ${c.name} was alerted to ${pick.f.name}'s ${pick.m.name}!`);
       }
     }
+    if (si.clearAllyBoosts) for (const pal of this.ownSide(c).active) {
+      if (!pal || pal === c || pal.fainted || !Object.values(pal.boosts).some((v) => v !== 0)) continue;
+      for (const k of Object.keys(pal.boosts) as BoostKey[]) pal.boosts[k] = 0;
+      this.msg(`[${this.abilityName(c)}] ${pal.name}'s stat changes were removed!`);
+    }
     if (si.copyAllyBoosts) {
       const pal = this.allyOf(c);
       if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {
@@ -1707,6 +1734,7 @@ export class Battle {
       src: [...out.volatileSource].filter(([v]) => passes(v)),
     } : null;
     const restart = out ? this.gasLeaving(out) : [];
+    if (out) this.primalCheck(out);
     if (out) { const outName = out.name; this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
     side.active[slot] = incoming;
     this.disguise(incoming);
@@ -1739,6 +1767,9 @@ export class Battle {
   setWeather(id: Id, turns?: number, source?: BattleCreature) {
     const def = this.data.weather.get(id);
     if (!def) return;
+    const cur = this.weather ? this.data.weather.get(this.weather.id) : undefined;
+    if (cur?.primal && !def.primal) { this.msg(cur.blockMessage ?? "But it failed!"); return; }
+    if (cur?.primal && cur.id === id) return;
     if (this.weatherBlocked(id)) { this.msg(`The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
@@ -1764,6 +1795,7 @@ export class Battle {
       this.overlay = { id, turns: t };
       this.msg(`${def.name} spread across the battlefield.`);
       this.endBlockedWeather();
+      this.syncWeatherTypes();
       return true;
     }
     if (!replace && this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
@@ -1774,6 +1806,7 @@ export class Battle {
     const ph = this.currentPhase();
     if (ph) this.msg(ph.message ?? `${ph.name} began.`);
     this.endBlockedWeather();
+    this.syncWeatherTypes();
     return true;
   }
 
@@ -2261,6 +2294,11 @@ export class Battle {
     c.terastallized = c.teraType;
     this.ownSide(c).teraUsed = true;
     this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
+    const ot = c.hooks.onTerastallize;
+    if (ot?.clearWeather && this.weather) { this.weather = null; this.msg(`[${this.abilityName(c)}] The weather disappeared!`); }
+    if (ot?.clearTerrain && this.terrain) { this.endField(); }
+    if (ot?.selfStats) this.boost(c, ot.selfStats);
+    this.syncWeatherTypes();
   }
 
   canMega(c: BattleCreature): Id | null {
@@ -2327,6 +2365,9 @@ export class Battle {
         else if (a.kind === "move" && ih?.quickChance && chance(this.rng, ih.quickChance / 100)) {
           prio += 0.1;
           this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} let it move first!`);
+        } else if (a.kind === "move" && c.hooks.quickDraw && this.moveFor(c, a).category !== "status" && chance(this.rng, c.hooks.quickDraw / 100)) {
+          prio += 0.1;
+          this.msg(`[${this.abilityName(c)}] ${c.name} can act faster than normal!`);
         }
         let spe = this.speed(c);
         const pp = this.heldOf(c)?.pinchPriority;
@@ -2757,6 +2798,8 @@ export class Battle {
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    const wb = this.rawWeatherDef?.blocksMoveTypes;
+    if (wb && move.category !== "status" && wb.types.includes(type)) { this.msg(wb.message); return; }
     if (move.flags.includes("snatch") && !this.snatching) {
       const thief = this.allActive().find((o) => o !== user && !o.fainted && this.hasVolatileWith(o, (d) => !!d.snatches));
       if (thief) {
@@ -3120,7 +3163,7 @@ export class Battle {
     if (user.hooks.noGuard || target.hooks.noGuard) return true;
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
     let eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
-    if (eva > 0 && this.hasVolatileWith(target, (d) => !!d.ignoresEvasion)) eva = 0;
+    if (eva > 0 && (this.hasVolatileWith(target, (d) => !!d.ignoresEvasion) || user.hooks.ignoresEvasion)) eva = 0;
     let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [v] of [...user.volatiles]) {
@@ -4069,6 +4112,7 @@ export class Battle {
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     if (s === "slp" && this.uproarActive()) return true;
     if (this.allyGuardFor(t, source)) return true;
+    for (const g of this.ownSide(t).active) if (g && !g.fainted && this.defHooks(source, g).allyStatusImmunities?.some((x) => x === s || (s === "tox" && x === "psn"))) return true;
     if (this.statusShield(t, s, source)) return true;
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
@@ -4414,6 +4458,7 @@ export class Battle {
         this.msg(ph.message ?? `${ph.name} began.`);
       }
     }
+    this.syncWeatherTypes();
   }
 
   // ------------------------------------------------------------------ fainting / end

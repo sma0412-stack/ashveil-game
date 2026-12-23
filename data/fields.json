@@ -65,6 +65,54 @@
       "immuneTypes": [
         "Ice"
       ]
+    },
+    {
+      "id": "harsh-sun",
+      "name": "Extremely harsh sunlight",
+      "defaultTurns": 0,
+      "typeMultipliers": {
+        "Fire": 1.5
+      },
+      "countsAs": "sun",
+      "primal": true,
+      "blocksMoveTypes": {
+        "types": [
+          "Water"
+        ],
+        "message": "The Water-type attack evaporated in the harsh sunlight!"
+      },
+      "blockMessage": "The extremely harsh sunlight was not lessened at all!",
+      "endMessage": "The harsh sunlight faded!"
+    },
+    {
+      "id": "heavy-rain",
+      "name": "Heavy rain",
+      "defaultTurns": 0,
+      "typeMultipliers": {
+        "Water": 1.5
+      },
+      "countsAs": "rain",
+      "primal": true,
+      "blocksMoveTypes": {
+        "types": [
+          "Fire"
+        ],
+        "message": "The Fire-type attack fizzled out in the heavy rain!"
+      },
+      "blockMessage": "There is no relief from this heavy rain!",
+      "endMessage": "The heavy rain has lifted!"
+    },
+    {
+      "id": "strong-winds",
+      "name": "Strong winds",
+      "defaultTurns": 0,
+      "typeMultipliers": {},
+      "primal": true,
+      "neutralizesWeaknessOf": [
+        "Flying"
+      ],
+      "blockMessage": "The mysterious strong winds blow on regardless!",
+      "endMessage": "The mysterious strong winds have dissipated!"
     }
   ],
   "terrains": [
@@ -2419,6 +2467,7 @@
             "exemptAbilities": [
               "immunity",
               "magic-guard",
+              "pastel-veil",
               "poison-heal",
               "toxic-boost",
               "wonder-guard"
@@ -2445,6 +2494,7 @@
             "exemptAbilities": [
               "immunity",
               "magic-guard",
+              "pastel-veil",
               "poison-heal",
               "toxic-boost",
               "wonder-guard"
@@ -4259,6 +4309,7 @@
             "Water"
           ],
           "exemptAbilities": [
+            "surge-surfer",
             "swift-swim"
           ],
           "stats": {
@@ -4514,6 +4565,7 @@
             "Water"
           ],
           "exemptAbilities": [
+            "surge-surfer",
             "swift-swim"
           ],
           "stats": {
@@ -4791,6 +4843,7 @@
             "Water"
           ],
           "exemptAbilities": [
+            "surge-surfer",
             "swift-swim"
           ],
           "stats": {
@@ -4812,7 +4865,9 @@
             "exemptAbilities": [
               "immunity",
               "magic-guard",
+              "pastel-veil",
               "poison-heal",
+              "surge-surfer",
               "toxic-boost",
               "wonder-guard"
             ]
@@ -5908,6 +5963,7 @@
           "creature": {
             "exemptAbilities": [
               "immunity",
+              "pastel-veil",
               "wonder-skin"
             ]
           }
@@ -8123,6 +8179,13 @@
             }
           }
         },
+        "pastel-veil": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spd": 1
+            }
+          }
+        },
         "magician": {
           "onSwitchIn": {
             "selfStats": {
@@ -9301,6 +9364,14 @@
             }
           ]
         },
+        "desolate-land": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1,
+              "spd": 1
+            }
+          }
+        },
         "flame-body": {
           "onSwitchIn": {
             "selfStats": {
@@ -9320,6 +9391,7 @@
             "absorbType": "Fire"
           }
         },
+        "pastel-veil": null,
         "steam-engine": {
           "onResidual": [
             {
@@ -12760,7 +12832,17 @@
           }
         }
       ],
-      "switchInChanges": [],
+      "switchInChanges": [
+        {
+          "creature": {
+            "abilities": [
+              "primordial-sea"
+            ]
+          },
+          "to": "dimensional-field",
+          "message": "The salt world was flooded!"
+        }
+      ],
       "abilityOverrides": {
         "marvel-scale": {
           "statMultipliers": [

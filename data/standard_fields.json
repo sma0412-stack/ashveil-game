@@ -6,7 +6,15 @@
     { "id": "sandstorm", "name": "Sandstorm", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625,
       "immuneTypes": ["Rock", "Ground", "Steel"], "statModifiers": [{ "types": ["Rock"], "stats": { "spd": 1.5 } }] },
     { "id": "snow", "name": "Snow", "defaultTurns": 5, "typeMultipliers": {}, "statModifiers": [{ "types": ["Ice"], "stats": { "def": 1.5 } }] },
-    { "id": "hail", "name": "Hail", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625, "immuneTypes": ["Ice"] }
+    { "id": "hail", "name": "Hail", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625, "immuneTypes": ["Ice"] },
+    { "id": "harsh-sun", "name": "Extremely harsh sunlight", "defaultTurns": 0, "typeMultipliers": { "Fire": 1.5 }, "countsAs": "sun", "primal": true,
+      "blocksMoveTypes": { "types": ["Water"], "message": "The Water-type attack evaporated in the harsh sunlight!" },
+      "blockMessage": "The extremely harsh sunlight was not lessened at all!", "endMessage": "The harsh sunlight faded!" },
+    { "id": "heavy-rain", "name": "Heavy rain", "defaultTurns": 0, "typeMultipliers": { "Water": 1.5 }, "countsAs": "rain", "primal": true,
+      "blocksMoveTypes": { "types": ["Fire"], "message": "The Fire-type attack fizzled out in the heavy rain!" },
+      "blockMessage": "There is no relief from this heavy rain!", "endMessage": "The heavy rain has lifted!" },
+    { "id": "strong-winds", "name": "Strong winds", "defaultTurns": 0, "typeMultipliers": {}, "primal": true, "neutralizesWeaknessOf": ["Flying"],
+      "blockMessage": "The mysterious strong winds blow on regardless!", "endMessage": "The mysterious strong winds have dissipated!" }
   ],
   "terrains": [
     { "id": "electric-terrain", "name": "Electric Terrain", "defaultTurns": 5, "typeMultipliers": { "Electric": 1.3 },

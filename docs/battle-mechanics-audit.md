@@ -499,6 +499,24 @@ only the pulled-forward users are doubled. Snatch (a one-turn `snatches` volatil
 move anyone else uses this turn is used by the snatcher instead, without PP, and the original user's move
 does nothing. Tidy Up now also removes every substitute on the field and says "Tidying up complete!".
 
+The last 22 abilities that had no entry at all in `data/abilities.json` (`tests/abilities-batch-d.test.ts`), which
+brings the file to 319. Primal weather is now a data feature: a weather with `primal` can only be replaced by
+another primal weather, lasts until no creature on the field has an entry ability that sets it, and can block a
+move type (`blocksMoveTypes`), count as an ordinary weather for everything else (`countsAs`), or turn a type's
+weaknesses neutral (`neutralizesWeaknessOf`). That covers Desolate Land, Primordial Sea and Delta Stream. Other new
+hooks: `clearAllyBoosts` (Curious Medicine), `allyStatusImmunities` (Pastel Veil), `quickDraw` (Quick Draw, 30%,
+damaging moves only), `resistAllAtFullHp` (Tera Shell), `onTerastallize` (Teraform Zero clears weather and
+terrain; the four Embody Aspect forms raise one stat), `terrainTypes` (Mimicry), `onKO.once` (Battle Bond, which
+here is the Gen 9 version: +1 Attack, Sp. Atk and Speed once per battle, no form change) and `ignoresEvasion` on
+the attacker (Mind's Eye; I also gave it to Keen Eye, which has ignored evasion boosts since Gen 6). As One is
+Unnerve plus the matching Neigh ability; Neuroforce, Surge Surfer and Tangling Hair reuse existing hooks.
+Things not done: Power Construct has no effect because the Complete form is not in the species data; Mimicry goes back to its
+own types when the terrain ends, through the same path Forecast uses (I believe that matches Showdown, not
+verified); Tera Shell in Showdown does not apply to fixed-damage moves and
+also shows a message, which this does not; Teraform Zero in Showdown is blocked in some cases I have not checked.
+Primal weather setters re-entering while it is already up do nothing, and a Cloud Nine holder suppresses primal
+weather here as it does in Showdown, as far as I know.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
