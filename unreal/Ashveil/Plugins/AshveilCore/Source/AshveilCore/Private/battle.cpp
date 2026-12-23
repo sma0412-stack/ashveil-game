@@ -2905,6 +2905,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (!continuing && hasSlot && move.id != fallbackMove().id)
     for (auto* t : targets) if (t->side != user.side && !t->fainted() && truthy(get(t->hooks(), "pressure"))) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   if (move.firstTurnOnly && user.moveActions > 1) { msg("But it failed!"); return; }
+  if (const json* fu = get(&move.raw, "failsIfUserHas")) for (const auto& v : *fu) if (user.volatiles.has(v.get<std::string>())) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "categoryByBetterStat")) && !targets.empty() && move.category != "status") {
     const BattleCreature& t = *targets[0];
     const double base = jsFloor((2.0 * user.ref->level) / 5 + 2) * move.power;

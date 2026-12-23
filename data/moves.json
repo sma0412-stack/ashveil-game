@@ -404,7 +404,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "trapped"
+        "volatile": "trapped",
+        "chance": 100
       }
     ],
     "flags": [
@@ -10608,15 +10609,21 @@
           "spa": 1,
           "spd": 1,
           "spe": 1
-        },
-        "chance": 100
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "no-retreat"
       }
     ],
     "flags": [
       "metronome",
       "snatch"
     ],
-    "description": "Prevents user from switching out. Raises all of the user’s stats by one stage."
+    "description": "Prevents user from switching out. Raises all of the user’s stats by one stage.",
+    "failsIfUserHas": [
+      "no-retreat"
+    ]
   },
   {
     "id": "noble-roar",
@@ -13374,7 +13381,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "salt-cure"
+        "volatile": "salt-cure",
+        "chance": 100
       }
     ],
     "flags": [
@@ -15143,7 +15151,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "trapped"
+        "volatile": "trapped",
+        "chance": 100
       }
     ],
     "flags": [
@@ -16833,7 +16842,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "throat-chop"
+        "volatile": "throat-chop",
+        "chance": 100
       }
     ],
     "flags": [
@@ -18899,7 +18909,8 @@
       {
         "type": "volatile",
         "volatile": "heal-block",
-        "turns": 2
+        "turns": 2,
+        "chance": 100
       }
     ],
     "flags": [
@@ -19266,7 +19277,8 @@
         "target": "target",
         "stats": {
           "atk": -1
-        }
+        },
+        "chance": 100
       }
     ],
     "flags": [
@@ -19740,7 +19752,8 @@
         "target": "target",
         "stats": {
           "spe": -1
-        }
+        },
+        "chance": 100
       }
     ],
     "flags": [
@@ -20589,7 +20602,8 @@
     "onHitEffects": [
       {
         "type": "reducePp",
-        "amount": 3
+        "amount": 3,
+        "chance": 100
       }
     ],
     "flags": [

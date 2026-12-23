@@ -241,3 +241,18 @@ describe("gulp missile", () => {
     expect(me.gulpCatch?.status).toBe("par");
   });
 });
+
+describe("failsIfUserHas", () => {
+  it("fails when the user already has the volatile", async () => {
+    const data = await load();
+    data.volatiles.set("t-stand", { id: "t-stand", name: "Stand", startMessage: "{name} stands firm!", endMessage: "", trapsHolder: true } as never);
+    data.moves.set("t-dig-in", { id: "t-dig-in", name: "t-dig-in", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+      target: "self", critRate: 0, flags: [], failsIfUserHas: ["t-stand"], onHitEffects: [{ type: "stat", target: "self", stats: { atk: 1 } }, { type: "volatile", volatile: "t-stand" }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-dig-in"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    b.useMove(me, mv(0));
+    expect(me.boosts.atk).toBe(1);
+    expect(b.log.join("\n")).toContain("But it failed!");
+  });
+});

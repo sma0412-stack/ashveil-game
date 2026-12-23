@@ -2979,6 +2979,7 @@ export class Battle {
     if (!continuing && slot && move.id !== this.fallbackMove.id)
       for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - 1);
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
+    if (move.failsIfUserHas?.some((v) => user.volatiles.has(v))) { this.msg("But it failed!"); return; }
     if (move.categoryByBetterStat && targets[0] && move.category !== "status") {
       const t = targets[0], base = Math.floor((2 * user.ref.level) / 5 + 2) * move.power;
       const phys = Math.floor(Math.floor(base * this.stat(user, "atk")) / this.stat(t, "def"));

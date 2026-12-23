@@ -669,6 +669,18 @@ Psychic Terrain only raised Sp. Atk (they now also lock on and copy stat changes
 The other six drops are what the wiki asks for (Wild Charge without recoil, Octazooka without its accuracy drop,
 Roar raising Attack instead, Clanging Scales keeping Defense, Magnet Rise giving Speed instead of levitating).
 
+No Retreat now traps the user and fails if it is used again while that lasts (new move field `failsIfUserHas`; the
+message is Showdown's). One difference: Showdown still raises the stats when the user is already trapped by
+something else and only skips the No Retreat trap; here the trap is simply added on top.
+
+A scan of every move against Showdown for effect kinds our data lacks (recoil, drain, healing, stat changes,
+volatiles, side conditions, secondaries, self-switching, status, weather, terrain, OHKO) found nothing missing beyond
+the four moves above. It did find eight moves whose effect always happens but is a 100% secondary in Showdown:
+Anchor Shot, Spirit Shackle, Salt Cure, Throat Chop, Psychic Noise, Chilling Water, Pounce and Eerie Spell. They now
+carry `chance: 100`, so Sheer Force boosts them (and drops the effect) and Shield Dust blocks it. Stone Axe and
+Ceaseless Edge have an empty secondary in Showdown (Sheer Force boosts them but the hazard still goes down) and
+Sparkling Aria's burn cure is a secondary there too; neither is copied here yet.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
