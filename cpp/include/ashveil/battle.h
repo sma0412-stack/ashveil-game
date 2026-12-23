@@ -77,6 +77,7 @@ class BattleCreature {
   bool altMode = false;            // second of its alternatesMode modes (Hunger Switch)
   bool heroic = false;             // took its heroForm on switching out (Zero to Hero)
   bool heroAnnounced = false;
+  bool entryFormAnnounced = false;  // an entry form's message has been shown this battle
   bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   bool rawStatsChanged = false;

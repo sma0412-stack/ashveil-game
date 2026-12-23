@@ -195,6 +195,8 @@ export class BattleCreature {
   /** Took its heroForm on switching out (Zero to Hero); heroAnnounced once the message has shown. */
   heroic = false;
   heroAnnounced = false;
+  /** An entry form's message has been shown this battle (Primal Reversion shows once). */
+  entryFormAnnounced = false;
   /** Its types were set by weatherTypes (Forecast). */
   weatherTyped = false;
   get hooks(): AbilityHooks {
@@ -3651,7 +3653,7 @@ export class Battle {
       const id = c.resolveForm(ef.form);
       if (!id || id === c.formId) continue;
       c.changeForm(id, !!ef.adoptAbility);
-      if (ef.message) this.msg(ef.message.replaceAll("{name}", c.name));
+      if (ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
     }
   }
   /** Gulp Missile's form: the catch's form while it holds one, the base form otherwise. */

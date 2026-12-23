@@ -3380,7 +3380,7 @@ void Battle::applyEntryForms(BattleCreature& c) {
     auto id = c.resolveForm(str(get(ef, "form")));
     if (!id || *id == c.formId) continue;
     c.changeForm(*id, truthy(get(ef, "adoptAbility")));
-    if (const json* m = get(ef, "message")) msg(replaceAll(m->get<std::string>(), "{name}", c.name()));
+    if (const json* m = get(ef, "message"); m && !c.entryFormAnnounced) { c.entryFormAnnounced = true; msg(replaceAll(m->get<std::string>(), "{name}", c.name())); }
   }
 }
 
