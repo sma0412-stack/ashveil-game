@@ -75,8 +75,13 @@ const int = (lo: number, hi: number) => lo + Math.floor(R.next() * (hi - lo + 1)
 const pick = <T,>(a: T[]): T => a[Math.floor(R.next() * a.length)];
 const maybe = (p: number) => R.next() < p;
 
+let formItems: { id: string; species: string }[] | null = null;
 function randomMon(data: GameData, usable: string[], abilityPool: string[], heldPool: string[], rng: Rng): Creature {
-  const speciesId = pick(usable);
+  // items that put their own species into another form on entry (Griseous Core), paired with that species now and then
+  formItems ??= [...data.items.values()].filter((i) => i.held?.entryForm && i.held.species?.length && data.species.has(i.held.species[0]))
+    .map((i) => ({ id: i.id, species: i.held!.species![0] }));
+  const formItem = formItems.length && maybe(0.03) ? pick(formItems) : null;
+  const speciesId = formItem ? formItem.species : pick(usable);
   const level = int(3, 100);
   const sp = data.getSpecies(speciesId);
   const learn = [...new Set(sp.learnset.map((l) => l.move))];
@@ -94,7 +99,7 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
   const c = createCreature(data, {
     speciesId, level, rng, moves: moves.length ? moves : undefined,
     ability: maybe(0.15) && featureAbilities.length ? pick(featureAbilities) : maybe(0.35) && abilityPool.length ? pick(abilityPool) : maybe(0.3) ? pick(sp.abilities) : undefined,
-    item: maybe(0.08) && rareItemPool.length ? pick(rareItemPool) : maybe(0.4) && heldPool.length ? pick(heldPool) : null,
+    item: formItem ? formItem.id : maybe(0.08) && rareItemPool.length ? pick(rareItemPool) : maybe(0.4) && heldPool.length ? pick(heldPool) : null,
     evs: maybe(0.4) ? { hp: int(0, 252), atk: int(0, 252), spe: int(0, 252) } : undefined,
     ivs: maybe(0.3) ? { def: int(0, 31), spd: int(0, 31) } : undefined,
   });
@@ -127,6 +132,7 @@ const RARE_ITEM_KEYS = ["copiesFoeBoosts", "sharesVolatiles", "whenActive", "aft
 let rareItemPool: string[] = [];
 for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, string][]) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
+  formItems = null;
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "fieldTypeGuard", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch", "fieldType", "delayedHeal", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "cureStatus", "transferStatus", "reducePp", "setSideCondition", "swapItems", "removeItem", "restoreItem", "setPseudo", "healingWish", "revive", "swapSides", "eatBerries", "copyMove", "turnOrder", "repeatMove", "stockpile", "releaseStockpile", "clearHazards", "heal", "healByTargetStat", "clearAllBoosts", "cureTarget", "transform", "swapPositions", "giveItem", "turnRetype", "prizeMultiplier", "nothing"]);
   featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.failsIfUserHas || m.combo || m.commandedStats || m.chainsWithAllies || m.powerChance || m.powerIfPrecededBy || m.healsAllies || m.damagesTargetAllies || m.typeFromIvs || m.scattersMoney || m.typeFromUser || m.needsSharedType || m.categoryByBetterStat || m.storesDamage || m.needsBench || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource

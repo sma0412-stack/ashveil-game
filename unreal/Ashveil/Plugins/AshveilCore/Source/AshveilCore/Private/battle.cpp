@@ -1166,6 +1166,7 @@ void Battle::awardExp(BattleCreature& defeated) {
 void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
   c.moveActions = 0;
+  applyEntryForms(c);
   if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.typeOverride = std::vector<std::string>{it->get<std::string>()};
   {
     int hwSlot = -1;
@@ -3370,6 +3371,17 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   if (auto ev = get(defHooks(&user, target), "evasion"))
     for (auto& e : *ev) if (condOk(target, e)) acc *= num(get(e, "multiplier"), 1);
   return rng.next() * 100 < jsFloor(acc);
+}
+
+void Battle::applyEntryForms(BattleCreature& c) {
+  for (int i = 0; i < 2; ++i) {
+    const json* ef = i == 0 ? get(heldOf(c), "entryForm") : get(c.hooks(), "entryForm");
+    if (!ef || c.megaEvolved || c.terastallized || c.transformed) continue;
+    auto id = c.resolveForm(str(get(ef, "form")));
+    if (!id || *id == c.formId) continue;
+    c.changeForm(*id, truthy(get(ef, "adoptAbility")));
+    if (const json* m = get(ef, "message")) msg(replaceAll(m->get<std::string>(), "{name}", c.name()));
+  }
 }
 
 void Battle::gulpForm(BattleCreature& c) {

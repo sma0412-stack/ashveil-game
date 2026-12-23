@@ -445,6 +445,8 @@ export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" |
 
 /** "tox" is badly poisoned: damage grows by 1/16 of max HP each turn. */
 export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
+/** A form the creature takes as it enters battle (Griseous Core, Primal Reversion, Tera Shift). */
+export interface EntryForm { form: Id; adoptAbility?: boolean; message?: string }
 export interface GulpCatch {
   minHpPercent?: number;
   /** The holder's form while it holds this catch (Cramorant's Gulping form). */
@@ -557,6 +559,8 @@ export interface AbilityHooks {
   allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
   alternatesMode?: boolean;
+  /** The holder takes this form as it enters battle (Tera Shift). */
+  entryForm?: EntryForm;
   /** The form worn while in the second alternatesMode mode (Hunger Switch's Hangry form). */
   altModeForm?: Id;
   /** Switching out turns the holder into this form for the rest of the battle; message on its next entry (Zero to Hero). */
@@ -916,6 +920,8 @@ export interface ItemDef {
   price?: number;
   capture?: { rate: number };
   held?: {
+    /** The holder takes this form as it enters battle (Griseous Core, Red Orb). */
+    entryForm?: EntryForm;
     /** Effort values the holder gains from a defeated foe: `bonus` extra in `stat`, then the total
      * times `multiplier` (Power items give a bonus, Macho Brace doubles). */
     evGain?: { stat?: StatKey; bonus?: number; multiplier?: number };

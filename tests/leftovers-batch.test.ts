@@ -561,3 +561,22 @@ describe("gulp catch form", () => {
     expect(me.formId).toBe("1");
   });
 });
+
+describe("entryForm", () => {
+  it("takes the held item's form and ability on entry", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    data.species.set("1-ancient", { ...base, id: "1-ancient", name: "Ancient", baseSpecies: "1", abilities: ["t-ancient-ab"], baseStats: { ...base.baseStats, atk: base.baseStats.atk + 50 } } as never);
+    data.abilities.set("t-ancient-ab", { id: "t-ancient-ab", name: "t-ancient-ab", description: "", hooks: {} } as never);
+    data.items.set("t-relic", { id: "t-relic", name: "Relic", category: "held", held: { species: ["1"], entryForm: { form: "ancient", adoptAbility: true, message: "{name} awakened!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], item: "t-relic" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.onEntry(me);
+    expect(me.formId).toBe("1-ancient");
+    expect(me.ability).toBe("t-ancient-ab");
+    expect(b.log.join("\n")).toContain(`${me.name} awakened!`);
+    const other = battle(data, [mon(data, "2", 50, { moves: ["t-wait"], item: "t-relic" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    other.onEntry(active(other, 0));
+    expect(active(other, 0).formId).toBe("2");
+  });
+});

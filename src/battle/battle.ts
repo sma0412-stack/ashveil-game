@@ -1618,6 +1618,7 @@ export class Battle {
   onEntry(c: BattleCreature) {
     c.isActive = true;
     c.moveActions = 0;
+    this.applyEntryForms(c);
     if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.typeOverride = [it]; }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
@@ -3642,6 +3643,17 @@ export class Battle {
     return null;
   }
 
+  /** Forms taken on entry from the held item, then the ability (an ability adopted from the item's form counts). */
+  applyEntryForms(c: BattleCreature) {
+    for (const pick of [() => this.heldOf(c)?.entryForm, () => c.hooks.entryForm]) {
+      const ef = pick();
+      if (!ef || c.megaEvolved || c.terastallized || c.transformed) continue;
+      const id = c.resolveForm(ef.form);
+      if (!id || id === c.formId) continue;
+      c.changeForm(id, !!ef.adoptAbility);
+      if (ef.message) this.msg(ef.message.replaceAll("{name}", c.name));
+    }
+  }
   /** Gulp Missile's form: the catch's form while it holds one, the base form otherwise. */
   gulpForm(c: BattleCreature) {
     if (!c.hooks.gulpMissile || c.megaEvolved || c.fainted) return;

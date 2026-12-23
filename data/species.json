@@ -55336,7 +55336,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "382-primal"
+    ],
     "catchRate": 3,
     "baseExp": 302,
     "weightKg": 352,
@@ -55458,7 +55460,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "383-primal"
+    ],
     "catchRate": 3,
     "baseExp": 302,
     "weightKg": 950,
@@ -70008,7 +70012,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "483-origin"
+    ],
     "catchRate": 3,
     "baseExp": 306,
     "weightKg": 683,
@@ -70144,7 +70150,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "484-origin"
+    ],
     "catchRate": 3,
     "baseExp": 306,
     "weightKg": 336,
@@ -70560,7 +70568,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "487-origin"
+    ],
     "catchRate": 3,
     "baseExp": 306,
     "weightKg": 750,
@@ -125477,7 +125487,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "888-crowned"
+    ],
     "catchRate": 10,
     "baseExp": 335,
     "weightKg": 110,
@@ -125601,7 +125613,9 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "889-crowned"
+    ],
     "catchRate": 10,
     "baseExp": 335,
     "weightKg": 210,
@@ -143219,7 +143233,11 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "1017-wellspring-mask",
+      "1017-hearthflame-mask",
+      "1017-cornerstone-mask"
+    ],
     "catchRate": 5,
     "baseExp": 275,
     "weightKg": 39.8,
@@ -144186,7 +144204,10 @@
       }
     ],
     "evolutions": [],
-    "altForms": [],
+    "altForms": [
+      "1024-terastal",
+      "1024-stellar"
+    ],
     "catchRate": 255,
     "baseExp": 90,
     "weightKg": 6.5,
@@ -149101,5 +149122,1014 @@
     "baseExp": 166,
     "weightKg": 18.0,
     "baseSpecies": "845"
+  },
+  {
+    "id": "487-origin",
+    "baseDexId": 487,
+    "name": "Giratina (Origin)",
+    "types": [
+      "Ghost",
+      "Dragon"
+    ],
+    "baseStats": {
+      "hp": 150,
+      "atk": 120,
+      "def": 100,
+      "spa": 120,
+      "spd": 100,
+      "spe": 90
+    },
+    "abilities": [
+      "levitate"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "defog"
+      },
+      {
+        "level": 1,
+        "move": "shadow-sneak"
+      },
+      {
+        "level": 7,
+        "move": "dragon-breath"
+      },
+      {
+        "level": 14,
+        "move": "ancient-power"
+      },
+      {
+        "level": 21,
+        "move": "hex"
+      },
+      {
+        "level": 28,
+        "move": "slash"
+      },
+      {
+        "level": 35,
+        "move": "scary-face"
+      },
+      {
+        "level": 42,
+        "move": "shadow-claw"
+      },
+      {
+        "level": 49,
+        "move": "pain-split"
+      },
+      {
+        "level": 56,
+        "move": "aura-sphere"
+      },
+      {
+        "level": 63,
+        "move": "dragon-claw"
+      },
+      {
+        "level": 70,
+        "move": "earth-power"
+      },
+      {
+        "level": 77,
+        "move": "shadow-force"
+      },
+      {
+        "level": 84,
+        "move": "destiny-bond"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 340,
+    "weightKg": 650.0,
+    "baseSpecies": "487"
+  },
+  {
+    "id": "483-origin",
+    "baseDexId": 483,
+    "name": "Dialga (Origin)",
+    "types": [
+      "Steel",
+      "Dragon"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 100,
+      "def": 120,
+      "spa": 150,
+      "spd": 120,
+      "spe": 90
+    },
+    "abilities": [
+      "pressure"
+    ],
+    "hiddenAbility": "telepathy",
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "metal-claw"
+      },
+      {
+        "level": 1,
+        "move": "scary-face"
+      },
+      {
+        "level": 8,
+        "move": "dragon-breath"
+      },
+      {
+        "level": 16,
+        "move": "ancient-power"
+      },
+      {
+        "level": 24,
+        "move": "slash"
+      },
+      {
+        "level": 32,
+        "move": "flash-cannon"
+      },
+      {
+        "level": 40,
+        "move": "dragon-claw"
+      },
+      {
+        "level": 48,
+        "move": "aura-sphere"
+      },
+      {
+        "level": 56,
+        "move": "power-gem"
+      },
+      {
+        "level": 64,
+        "move": "metal-burst"
+      },
+      {
+        "level": 72,
+        "move": "earth-power"
+      },
+      {
+        "level": 80,
+        "move": "iron-tail"
+      },
+      {
+        "level": 88,
+        "move": "roar-of-time"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 306,
+    "weightKg": 848.7,
+    "baseSpecies": "483"
+  },
+  {
+    "id": "484-origin",
+    "baseDexId": 484,
+    "name": "Palkia (Origin)",
+    "types": [
+      "Water",
+      "Dragon"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "atk": 100,
+      "def": 100,
+      "spa": 150,
+      "spd": 120,
+      "spe": 120
+    },
+    "abilities": [
+      "pressure"
+    ],
+    "hiddenAbility": "telepathy",
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "scary-face"
+      },
+      {
+        "level": 1,
+        "move": "water-pulse"
+      },
+      {
+        "level": 8,
+        "move": "dragon-breath"
+      },
+      {
+        "level": 16,
+        "move": "ancient-power"
+      },
+      {
+        "level": 24,
+        "move": "slash"
+      },
+      {
+        "level": 32,
+        "move": "aqua-ring"
+      },
+      {
+        "level": 48,
+        "move": "aura-sphere"
+      },
+      {
+        "level": 56,
+        "move": "power-gem"
+      },
+      {
+        "level": 64,
+        "move": "aqua-tail"
+      },
+      {
+        "level": 72,
+        "move": "earth-power"
+      },
+      {
+        "level": 80,
+        "move": "spacial-rend"
+      },
+      {
+        "level": 88,
+        "move": "hydro-pump"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 306,
+    "weightKg": 659.0,
+    "baseSpecies": "484"
+  },
+  {
+    "id": "1017-wellspring-mask",
+    "baseDexId": 1017,
+    "name": "Ogerpon (Wellspring Mask)",
+    "types": [
+      "Grass",
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 84,
+      "spa": 60,
+      "spd": 96,
+      "spe": 110
+    },
+    "abilities": [
+      "water-absorb"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.0,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "follow-me"
+      },
+      {
+        "level": 1,
+        "move": "leech-seed"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "vine-whip"
+      },
+      {
+        "level": 6,
+        "move": "focus-energy"
+      },
+      {
+        "level": 12,
+        "move": "growth"
+      },
+      {
+        "level": 18,
+        "move": "slam"
+      },
+      {
+        "level": 24,
+        "move": "low-sweep"
+      },
+      {
+        "level": 30,
+        "move": "ivy-cudgel"
+      },
+      {
+        "level": 36,
+        "move": "throat-chop"
+      },
+      {
+        "level": 42,
+        "move": "synthesis"
+      },
+      {
+        "level": 48,
+        "move": "spiky-shield"
+      },
+      {
+        "level": 54,
+        "move": "power-whip"
+      },
+      {
+        "level": 60,
+        "move": "superpower"
+      },
+      {
+        "level": 66,
+        "move": "wood-hammer"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 5,
+    "baseExp": 275,
+    "weightKg": 39.8,
+    "baseSpecies": "1017"
+  },
+  {
+    "id": "1017-hearthflame-mask",
+    "baseDexId": 1017,
+    "name": "Ogerpon (Hearthflame Mask)",
+    "types": [
+      "Grass",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 84,
+      "spa": 60,
+      "spd": 96,
+      "spe": 110
+    },
+    "abilities": [
+      "mold-breaker"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.0,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "follow-me"
+      },
+      {
+        "level": 1,
+        "move": "leech-seed"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "vine-whip"
+      },
+      {
+        "level": 6,
+        "move": "focus-energy"
+      },
+      {
+        "level": 12,
+        "move": "growth"
+      },
+      {
+        "level": 18,
+        "move": "slam"
+      },
+      {
+        "level": 24,
+        "move": "low-sweep"
+      },
+      {
+        "level": 30,
+        "move": "ivy-cudgel"
+      },
+      {
+        "level": 36,
+        "move": "throat-chop"
+      },
+      {
+        "level": 42,
+        "move": "synthesis"
+      },
+      {
+        "level": 48,
+        "move": "spiky-shield"
+      },
+      {
+        "level": 54,
+        "move": "power-whip"
+      },
+      {
+        "level": 60,
+        "move": "superpower"
+      },
+      {
+        "level": 66,
+        "move": "wood-hammer"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 5,
+    "baseExp": 275,
+    "weightKg": 39.8,
+    "baseSpecies": "1017"
+  },
+  {
+    "id": "1017-cornerstone-mask",
+    "baseDexId": 1017,
+    "name": "Ogerpon (Cornerstone Mask)",
+    "types": [
+      "Grass",
+      "Rock"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 84,
+      "spa": 60,
+      "spd": 96,
+      "spe": 110
+    },
+    "abilities": [
+      "sturdy"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.0,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "follow-me"
+      },
+      {
+        "level": 1,
+        "move": "leech-seed"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "vine-whip"
+      },
+      {
+        "level": 6,
+        "move": "focus-energy"
+      },
+      {
+        "level": 12,
+        "move": "growth"
+      },
+      {
+        "level": 18,
+        "move": "slam"
+      },
+      {
+        "level": 24,
+        "move": "low-sweep"
+      },
+      {
+        "level": 30,
+        "move": "ivy-cudgel"
+      },
+      {
+        "level": 36,
+        "move": "throat-chop"
+      },
+      {
+        "level": 42,
+        "move": "synthesis"
+      },
+      {
+        "level": 48,
+        "move": "spiky-shield"
+      },
+      {
+        "level": 54,
+        "move": "power-whip"
+      },
+      {
+        "level": 60,
+        "move": "superpower"
+      },
+      {
+        "level": 66,
+        "move": "wood-hammer"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 5,
+    "baseExp": 275,
+    "weightKg": 39.8,
+    "baseSpecies": "1017"
+  },
+  {
+    "id": "888-crowned",
+    "baseDexId": 888,
+    "name": "Zacian (Crowned)",
+    "types": [
+      "Fairy",
+      "Steel"
+    ],
+    "baseStats": {
+      "hp": 92,
+      "atk": 150,
+      "def": 115,
+      "spa": 80,
+      "spd": 115,
+      "spe": 148
+    },
+    "abilities": [
+      "intrepid-sword"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "howl"
+      },
+      {
+        "level": 1,
+        "move": "metal-claw"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "quick-guard"
+      },
+      {
+        "level": 1,
+        "move": "sacred-sword"
+      },
+      {
+        "level": 11,
+        "move": "slash"
+      },
+      {
+        "level": 22,
+        "move": "swords-dance"
+      },
+      {
+        "level": 33,
+        "move": "iron-head"
+      },
+      {
+        "level": 44,
+        "move": "noble-roar"
+      },
+      {
+        "level": 55,
+        "move": "crunch"
+      },
+      {
+        "level": 66,
+        "move": "moonblast"
+      },
+      {
+        "level": 77,
+        "move": "close-combat"
+      },
+      {
+        "level": 88,
+        "move": "giga-impact"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 10,
+    "baseExp": 360,
+    "weightKg": 355.0,
+    "baseSpecies": "888"
+  },
+  {
+    "id": "889-crowned",
+    "baseDexId": 889,
+    "name": "Zamazenta (Crowned)",
+    "types": [
+      "Fighting",
+      "Steel"
+    ],
+    "baseStats": {
+      "hp": 92,
+      "atk": 120,
+      "def": 140,
+      "spa": 80,
+      "spd": 140,
+      "spe": 128
+    },
+    "abilities": [
+      "dauntless-shield"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "bite"
+      },
+      {
+        "level": 1,
+        "move": "howl"
+      },
+      {
+        "level": 1,
+        "move": "metal-claw"
+      },
+      {
+        "level": 1,
+        "move": "quick-attack"
+      },
+      {
+        "level": 1,
+        "move": "wide-guard"
+      },
+      {
+        "level": 11,
+        "move": "slash"
+      },
+      {
+        "level": 22,
+        "move": "iron-defense"
+      },
+      {
+        "level": 33,
+        "move": "iron-head"
+      },
+      {
+        "level": 44,
+        "move": "metal-burst"
+      },
+      {
+        "level": 55,
+        "move": "crunch"
+      },
+      {
+        "level": 66,
+        "move": "moonblast"
+      },
+      {
+        "level": 77,
+        "move": "close-combat"
+      },
+      {
+        "level": 88,
+        "move": "giga-impact"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 10,
+    "baseExp": 360,
+    "weightKg": 785.0,
+    "baseSpecies": "889"
+  },
+  {
+    "id": "383-primal",
+    "baseDexId": 383,
+    "name": "Groudon (Primal)",
+    "types": [
+      "Ground",
+      "Fire"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 180,
+      "def": 160,
+      "spa": 150,
+      "spd": 90,
+      "spe": 90
+    },
+    "abilities": [
+      "desolate-land"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "ancient-power"
+      },
+      {
+        "level": 1,
+        "move": "mud-shot"
+      },
+      {
+        "level": 5,
+        "move": "scary-face"
+      },
+      {
+        "level": 15,
+        "move": "earth-power"
+      },
+      {
+        "level": 20,
+        "move": "lava-plume"
+      },
+      {
+        "level": 30,
+        "move": "rest"
+      },
+      {
+        "level": 35,
+        "move": "earthquake"
+      },
+      {
+        "level": 45,
+        "move": "precipice-blades"
+      },
+      {
+        "level": 50,
+        "move": "bulk-up"
+      },
+      {
+        "level": 60,
+        "move": "solar-beam"
+      },
+      {
+        "level": 65,
+        "move": "fissure"
+      },
+      {
+        "level": 75,
+        "move": "fire-blast"
+      },
+      {
+        "level": 80,
+        "move": "hammer-arm"
+      },
+      {
+        "level": 90,
+        "move": "eruption"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 347,
+    "weightKg": 999.7,
+    "baseSpecies": "383"
+  },
+  {
+    "id": "382-primal",
+    "baseDexId": 382,
+    "name": "Kyogre (Primal)",
+    "types": [
+      "Water"
+    ],
+    "baseStats": {
+      "hp": 100,
+      "atk": 150,
+      "def": 90,
+      "spa": 180,
+      "spd": 160,
+      "spe": 90
+    },
+    "abilities": [
+      "primordial-sea"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": null,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "ancient-power"
+      },
+      {
+        "level": 1,
+        "move": "water-pulse"
+      },
+      {
+        "level": 5,
+        "move": "scary-face"
+      },
+      {
+        "level": 15,
+        "move": "aqua-tail"
+      },
+      {
+        "level": 20,
+        "move": "body-slam"
+      },
+      {
+        "level": 30,
+        "move": "aqua-ring"
+      },
+      {
+        "level": 35,
+        "move": "ice-beam"
+      },
+      {
+        "level": 45,
+        "move": "origin-pulse"
+      },
+      {
+        "level": 50,
+        "move": "calm-mind"
+      },
+      {
+        "level": 60,
+        "move": "muddy-water"
+      },
+      {
+        "level": 65,
+        "move": "sheer-cold"
+      },
+      {
+        "level": 75,
+        "move": "hydro-pump"
+      },
+      {
+        "level": 80,
+        "move": "double-edge"
+      },
+      {
+        "level": 90,
+        "move": "water-spout"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 3,
+    "baseExp": 347,
+    "weightKg": 430.0,
+    "baseSpecies": "382"
+  },
+  {
+    "id": "1024-terastal",
+    "baseDexId": 1024,
+    "name": "Terapagos (Terastal)",
+    "types": [
+      "Normal"
+    ],
+    "baseStats": {
+      "hp": 95,
+      "atk": 95,
+      "def": 110,
+      "spa": 105,
+      "spd": 110,
+      "spe": 85
+    },
+    "abilities": [
+      "tera-shell"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "rapid-spin"
+      },
+      {
+        "level": 1,
+        "move": "tri-attack"
+      },
+      {
+        "level": 1,
+        "move": "withdraw"
+      },
+      {
+        "level": 10,
+        "move": "ancient-power"
+      },
+      {
+        "level": 20,
+        "move": "headbutt"
+      },
+      {
+        "level": 30,
+        "move": "protect"
+      },
+      {
+        "level": 40,
+        "move": "earth-power"
+      },
+      {
+        "level": 50,
+        "move": "heavy-slam"
+      },
+      {
+        "level": 60,
+        "move": "tera-starstorm"
+      },
+      {
+        "level": 70,
+        "move": "double-edge"
+      },
+      {
+        "level": 80,
+        "move": "rock-polish"
+      },
+      {
+        "level": 90,
+        "move": "gyro-ball"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 255,
+    "baseExp": 90,
+    "weightKg": 16.0,
+    "baseSpecies": "1024"
+  },
+  {
+    "id": "1024-stellar",
+    "baseDexId": 1024,
+    "name": "Terapagos (Stellar)",
+    "types": [
+      "Normal"
+    ],
+    "baseStats": {
+      "hp": 160,
+      "atk": 105,
+      "def": 110,
+      "spa": 130,
+      "spd": 110,
+      "spe": 85
+    },
+    "abilities": [
+      "teraform-zero"
+    ],
+    "hiddenAbility": null,
+    "genderRatio": 0.5,
+    "learnset": [
+      {
+        "level": 1,
+        "move": "rapid-spin"
+      },
+      {
+        "level": 1,
+        "move": "tri-attack"
+      },
+      {
+        "level": 1,
+        "move": "withdraw"
+      },
+      {
+        "level": 10,
+        "move": "ancient-power"
+      },
+      {
+        "level": 20,
+        "move": "headbutt"
+      },
+      {
+        "level": 30,
+        "move": "protect"
+      },
+      {
+        "level": 40,
+        "move": "earth-power"
+      },
+      {
+        "level": 50,
+        "move": "heavy-slam"
+      },
+      {
+        "level": 60,
+        "move": "tera-starstorm"
+      },
+      {
+        "level": 70,
+        "move": "double-edge"
+      },
+      {
+        "level": 80,
+        "move": "rock-polish"
+      },
+      {
+        "level": 90,
+        "move": "gyro-ball"
+      }
+    ],
+    "evolutions": [],
+    "altForms": [],
+    "catchRate": 255,
+    "baseExp": 90,
+    "weightKg": 77.0,
+    "baseSpecies": "1024"
   }
 ]

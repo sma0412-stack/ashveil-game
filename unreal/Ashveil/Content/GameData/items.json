@@ -3590,6 +3590,9 @@
           "Dragon"
         ],
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "origin"
       }
     },
     "fling": {
@@ -3611,6 +3614,9 @@
           "Steel"
         ],
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "origin"
       }
     }
   },
@@ -3629,6 +3635,9 @@
           "Dragon"
         ],
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "origin"
       }
     }
   },
@@ -3647,6 +3656,9 @@
           "Dragon"
         ],
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "origin"
       }
     }
   },
@@ -3661,6 +3673,10 @@
       ],
       "powerBoost": {
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "hearthflame-mask",
+        "adoptAbility": true
       }
     },
     "fling": {
@@ -3678,6 +3694,10 @@
       ],
       "powerBoost": {
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "wellspring-mask",
+        "adoptAbility": true
       }
     },
     "fling": {
@@ -3695,6 +3715,10 @@
       ],
       "powerBoost": {
         "multiplier": 1.2
+      },
+      "entryForm": {
+        "form": "cornerstone-mask",
+        "adoptAbility": true
       }
     },
     "fling": {
@@ -4685,5 +4709,65 @@
     "category": "held",
     "price": 300,
     "description": "Sweet honey. A creature with Honey Gather sometimes comes back from battle holding it."
+  },
+  {
+    "id": "rusted-sword",
+    "name": "Rusted Sword",
+    "category": "held",
+    "description": "Held by Zacian: it takes its Crowned form in battle.",
+    "held": {
+      "species": [
+        "888"
+      ],
+      "entryForm": {
+        "form": "crowned"
+      }
+    }
+  },
+  {
+    "id": "rusted-shield",
+    "name": "Rusted Shield",
+    "category": "held",
+    "description": "Held by Zamazenta: it takes its Crowned form in battle.",
+    "held": {
+      "species": [
+        "889"
+      ],
+      "entryForm": {
+        "form": "crowned"
+      }
+    }
+  },
+  {
+    "id": "red-orb",
+    "name": "Red Orb",
+    "category": "held",
+    "description": "Held by Groudon: it undergoes Primal Reversion when it enters battle.",
+    "held": {
+      "species": [
+        "383"
+      ],
+      "entryForm": {
+        "form": "primal",
+        "adoptAbility": true,
+        "message": "{name}'s Primal Reversion! It reverted to its primal form!"
+      }
+    }
+  },
+  {
+    "id": "blue-orb",
+    "name": "Blue Orb",
+    "category": "held",
+    "description": "Held by Kyogre: it undergoes Primal Reversion when it enters battle.",
+    "held": {
+      "species": [
+        "382"
+      ],
+      "entryForm": {
+        "form": "primal",
+        "adoptAbility": true,
+        "message": "{name}'s Primal Reversion! It reverted to its primal form!"
+      }
+    }
   }
 ]

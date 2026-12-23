@@ -755,6 +755,17 @@ a catch and goes back when it spits it (catch `form`). Battle sprites for the ne
 Underwater and Murkwater Surface, Schooling holds the School form at any HP and level; the Water Surface's "when
 grounded" is not applied to it.
 
+Item and entry forms. Twelve more forms were fetched (Origin Giratina, Dialga and Palkia; Ogerpon's three masks;
+Crowned Zacian and Zamazenta; Primal Groudon and Kyogre; Terastal and Stellar Terapagos) along with the Rusted Sword,
+Rusted Shield, Red Orb and Blue Orb. A new `entryForm` (on an item's held data or on an ability) puts the creature in
+that form as it enters: Griseous Core/Orb, Adamant Crystal and Lustrous Globe give the Origin forms, the masks give
+Ogerpon's mask forms with their abilities, the Rusted Sword and Shield give the Crowned forms, the orbs trigger Primal
+Reversion (adopting Desolate Land or Primordial Sea, with Showdown's message), and Tera Shift turns Terapagos into its
+Terastal form with Tera Shell. Differences from Showdown: the creature leaves in its normal form and takes the form
+again on each entry, so Primal Reversion's and Tera Shift's messages repeat on every switch-in (Showdown shows them
+once); Crowned Zacian's Iron Head does not become Behemoth Blade (nor Zamazenta's Behemoth Bash); Terapagos's Stellar
+form on Terastallizing is not done. The conformance exporter now pairs these items with their species now and then.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
