@@ -111,4 +111,14 @@ describe("conditional move rules", () => {
     b.turn++;
     expect(b.basePowerFor(me, foe, data.getMove("t-tantrum"))).toBe(40);
   });
+
+  it("a successful protection move is not a failure", async () => {
+    const { b, me, data } = await duel();
+    data.volatiles.set("t-guard", { id: "t-guard", name: "Guard", startMessage: "{name} protected itself!", endMessage: "", duration: 1, protect: {} } as never);
+    data.moves.set("t-guard", { ...data.getMove("t-haunt"), id: "t-guard", name: "t-guard", category: "status", target: "self", power: 0, needsTargetItem: undefined,
+      onHitEffects: [{ type: "volatile", volatile: "t-guard" }] });
+    use(b, "t-guard");
+    expect(b.log).toContain(`${me.name} protected itself!`);
+    expect(me.failedTurn).toBe(-1);
+  });
 });

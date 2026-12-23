@@ -172,6 +172,8 @@ export type MoveEffect =
       target?: "target"; terrain?: Record<Id, number> }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
+  /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
+  | { type: "cureTarget"; healUser?: number }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
   | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[] }
   /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
@@ -217,7 +219,7 @@ export interface MoveDef {
    * userHp: the user's current HP, and the user faints. ohko: knocks out in one hit; fails on a higher-level
    * target, on `immuneTypes` and on Sturdy; accuracy is 30 + the level difference, ignoring accuracy stages.
    */
-  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter"; value?: number; immuneTypes?: string[];
+  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter" | "levelRandom"; value?: number; immuneTypes?: string[];
     /** counter: only damage of this category counts (Counter physical, Mirror Coat special); value is the multiplier. */
     category?: "physical" | "special" };
   /** Hits the target's position at the end of a later turn instead of now (Future Sight). turns counts the turn it is used. */
@@ -255,6 +257,8 @@ export interface MoveDef {
   curesTargetStatus?: MajorStatus[];
   /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
   usesUpType?: { message: string };
+  /** Usable while asleep, and fails unless the user is asleep (Snore). */
+  asleepOnly?: boolean;
   /** Fails unless the target holds an item (Poltergeist). */
   needsTargetItem?: boolean;
   /** Fails unless the target has chosen a move with priority above 0 and not used it yet (Upper Hand). */
@@ -1342,6 +1346,9 @@ export interface VolatileDef {
   faintDrainsPp?: boolean;
   /** The holder can't choose or use moves with these flags (Throat Chop: sound; Heal Block: heal). */
   disablesFlags?: string[];
+  /** The holder doesn't count as these types while it lasts; `typeIfNoneLeft` when that leaves none (Roost). */
+  losesTypes?: string[];
+  typeIfNoneLeft?: string;
   /** The holder's HP can't be restored (Heal Block). */
   blocksHealing?: boolean;
   /** Moves of these types multiply their effectiveness on the holder by this (Tar Shot: Fire 2). */

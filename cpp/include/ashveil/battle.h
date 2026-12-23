@@ -71,6 +71,7 @@ class BattleCreature {
   /** Stellar: types that have had their one-time boost. */
   std::set<std::string> stellarBoosted;
   std::vector<std::string> teraTypes_;  // backing store for types() while Terastallized
+  mutable std::vector<std::string> typesScratch_;  // backing store for types() while a volatile removes a type (Roost)
   std::optional<std::vector<MoveSlot>> originalMoves;
   /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
   struct Mimicked { size_t index; MoveSlot slot; };
@@ -488,6 +489,7 @@ class Battle {
   std::optional<VolatileBoosts> volatileBoosts;
   /** The outcome a randomPower move picked for this use (Present). */
   std::optional<json> rolledPower;
+  std::optional<int> levelRoll;  // percent of the user's level rolled for a levelRandom fixed-damage move (Psywave)
   std::optional<bool> moveLanded;  // whether the damaging move in use hit anything; unset until worked out
   /** The stockpile goes, and with it the stat stages it gave. */
   void releaseStockpile(BattleCreature& c);

@@ -10,6 +10,7 @@ const VOLATILES: VolatileDef[] = [
   { id: "t-sealwound", name: "Seal Wound", startMessage: "", endMessage: "", blocksHealing: true, disablesFlags: ["mend"] },
   { id: "t-tar", name: "Tar", startMessage: "", endMessage: "", typeWeakness: { Fire: 2 } },
   { id: "t-ban", name: "Ban", startMessage: "", endMessage: "", suppressesItem: true },
+  { id: "t-perch", name: "Perch", startMessage: "", endMessage: "", duration: 1, losesTypes: ["Fire"], typeIfNoneLeft: "Normal" },
   { id: "t-dread", name: "Dread", startMessage: "", endMessage: "", needsStatus: "slp", residual: { damagePercent: 0.25 } },
 ] as VolatileDef[];
 const st = (id: string, effects: MoveDef["onHitEffects"], o: Partial<MoveDef> = {}): Partial<MoveDef> =>
@@ -22,6 +23,10 @@ const MOVES: Partial<MoveDef>[] = [
   { id: "t-smog", type: "Normal", category: "special", power: 20, accuracy: null, target: "normal", flags: [], onHitEffects: [{ type: "clearAllBoosts", targetOnly: true }] },
   st("t-drench", [{ type: "stat", target: "target", stats: { spe: -1 }, ifTargetStatus: ["psn"] }]),
   st("t-dreadful", [{ type: "volatile", volatile: "t-dread" }]),
+  st("t-perch", [{ type: "volatile", volatile: "t-perch" }], { target: "self" }),
+  { id: "t-mumble", type: "Normal", category: "special", power: 40, accuracy: null, target: "normal", flags: [], onHitEffects: [], asleepOnly: true },
+  st("t-cleanse", [{ type: "cureTarget", healUser: 0.5 }]),
+  { id: "t-wave", type: "Normal", category: "special", power: 0, accuracy: null, target: "normal", flags: [], onHitEffects: [], fixedDamage: { kind: "levelRandom" } },
 ];
 
 async function duel() {
@@ -124,5 +129,41 @@ describe("healing and stat effects aimed at the target", () => {
     foe.status = "psn";
     use(b, "t-drench");
     expect(foe.boosts.spe).toBe(-1);
+  });
+
+  it("perching drops the type for the turn, leaving the fallback type", async () => {
+    const { b, me } = await duel();
+    use(b, "t-perch");
+    expect(me.types).toEqual(["Normal"]);
+    me.volatiles.delete("t-perch");
+    expect(me.types).toEqual(["Fire"]);
+  });
+
+  it("a sleep-only move works only while asleep", async () => {
+    const { b, me, foe } = await duel();
+    use(b, "t-mumble");
+    expect(b.log[b.log.length - 1]).toBe("But it failed!");
+    me.status = "slp"; me.sleepTurns = 3;
+    const hp = foe.hp;
+    use(b, "t-mumble");
+    expect(foe.hp).toBeLessThan(hp);
+  });
+
+  it("cleansing cures the target and heals the user", async () => {
+    const { b, me, foe } = await duel();
+    use(b, "t-cleanse");
+    expect(b.log[b.log.length - 1]).toBe("But it failed!");
+    foe.status = "brn"; me.hp = 1;
+    use(b, "t-cleanse");
+    expect(foe.status).toBeNull();
+    expect(me.hp).toBe(1 + Math.floor(me.maxHp / 2));
+  });
+
+  it("a level wave deals between half and one and a half times the user's level", async () => {
+    const { b, foe } = await duel();
+    const hp = foe.hp;
+    use(b, "t-wave");
+    expect(hp - foe.hp).toBeGreaterThanOrEqual(25);
+    expect(hp - foe.hp).toBeLessThanOrEqual(75);
   });
 });

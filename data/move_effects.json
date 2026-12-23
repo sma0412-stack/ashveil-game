@@ -1,6 +1,11 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "secret-power": { "secretPower": true, "onHitEffects": [{ "type": "status", "status": "par", "chance": 30 }] },
+  "psywave": { "fixedDamage": { "kind": "levelRandom" } },
+  "purify": { "onHitEffects": [{ "type": "cureTarget", "healUser": 0.5 }] },
+  "snore": { "asleepOnly": true, "onHitEffects": [{ "type": "volatile", "volatile": "flinch", "chance": 30 }] },
+  "roost": { "onHitEffects": [{ "type": "heal", "percent": 0.5 }, { "type": "volatile", "volatile": "roost" }] },
   "temper-flare": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
   "stomping-tantrum": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
   "venom-drench": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1, "spe": -1 }, "ifTargetStatus": ["psn", "tox"] }] },

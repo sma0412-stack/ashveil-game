@@ -65,7 +65,21 @@ BattleCreature::BattleCreature(const GameData& d, Creature* r, int s, int pi)
 void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, std::min(static_cast<double>(stats[HP]), jsFloor(v)))); }
 
 const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
-const std::vector<std::string>& BattleCreature::types() const { return terastallized && *terastallized != "Stellar" ? teraTypes_ : baseTypes(); }
+const std::vector<std::string>& BattleCreature::types() const {
+  if (terastallized && *terastallized != "Stellar") return teraTypes_;
+  const std::vector<std::string>* t = &baseTypes();
+  for (const auto& [v, n] : volatiles) {
+    const json* d = data_->volatiles.find(v);
+    const json* lt = get(d, "losesTypes");
+    if (!lt) continue;
+    std::vector<std::string> left;
+    for (const auto& x : *t) if (!jsonHas(lt, x)) left.push_back(x);
+    if (left.empty()) if (const json* f = get(d, "typeIfNoneLeft")) left.push_back(f->get<std::string>());
+    typesScratch_ = std::move(left);
+    t = &typesScratch_;
+  }
+  return *t;
+}
 const json& BattleCreature::hooks() const {
   static const json kNoHooks = json::object();
   for (const auto& [v, n] : volatiles) if (truthy(get(data_->volatiles.find(v), "suppressesAbility"))) return kNoHooks;
@@ -2101,7 +2115,7 @@ namespace {
 bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
   if (c.volatiles.has("recharge")) { c.volatiles.erase("recharge"); b.msg(c.name() + " must recharge!"); return false; }
   if (c.hasStatus("slp")) {
-    if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); if (!truthy(get(get(&move.raw, "callsMove"), "whileAsleep"))) return false; }
+    if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); if (!truthy(get(get(&move.raw, "callsMove"), "whileAsleep")) && !truthy(get(&move.raw, "asleepOnly"))) return false; }
     else { c.setStatus(std::nullopt); b.msg(c.name() + " woke up!"); }
   }
   if (c.hasStatus("frz")) {
@@ -2181,7 +2195,7 @@ void Battle::noteMoveFailure(BattleCreature& user, size_t logStart) {
     for (size_t j = i + 1; j < log.size() && !failed; j++) {
       const std::string& l = log[j];
       failed = l == "But it failed!" || l == "But there was no target..." || l.rfind(missed, 0) == 0
-        || (l.size() >= prot.size() && l.compare(l.size() - prot.size(), prot.size(), prot) == 0) || l.rfind("It doesn't affect", 0) == 0;
+        || (l.size() >= prot.size() && l.compare(l.size() - prot.size(), prot.size(), prot) == 0 && l != user.name() + prot) || l.rfind("It doesn't affect", 0) == 0;
     }
   }
   moveLanded.reset();
@@ -2193,7 +2207,8 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
   const size_t logStart = log.size();
   moveLanded.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); throw; }
+  levelRoll.reset();
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
@@ -2402,6 +2417,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   if (get(&move.raw, "usesUpType") && !user.hasType(type)) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetItem")) && (targets.empty() || !targets[0]->item)) { msg("But it failed!"); return; }
+  if (truthy(get(&move.raw, "asleepOnly")) && !user.hasStatus("slp")) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetPriority"))) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
     auto it = t ? chosen.find(t) : chosen.end();
@@ -2432,6 +2448,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     const int n = it == moveTurnStreaks.end() || it->second.turn < turn - 1 ? 1 : it->second.turn == turn - 1 ? std::min(mx, it->second.n + 1) : it->second.n;
     moveTurnStreaks[move.id] = TurnStreak{turn, n};
   }
+  if (str(get(&move.fixedDamage, "kind")) == "levelRandom") levelRoll = randInt(rng, 50, 150);
   if (const json* rp = get(&move.raw, "randomPower"); rp && rp->is_array() && !rp->empty()) {
     double total = 0;
     for (const auto& o : *rp) total += num(get(&o, "weight"), 0);
@@ -3473,6 +3490,16 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       }
       for (auto* c : allActive()) c->boosts.fill(0);
       msg("All stat changes were eliminated!");
+    } else if (type == "cureTarget") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = nullptr;
+      for (auto* x : targets) if (!x->fainted() && x != &user) { t = x; break; }
+      if (!t || !t->status()) { msg("But it failed!"); continue; }
+      t->setStatus(std::nullopt);
+      msg(t->name() + " was cured of its status!");
+      const double hu = num(get(e, "healUser"), 0);
+      if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { heal(user, user.maxHp() * hu); msg(user.name() + " regained health!"); }
     } else if (type == "healByTargetStat") {
       if (done()) continue;
       mark();
@@ -4308,6 +4335,7 @@ std::optional<double> Battle::fixedDamageFor(const BattleCreature& user, const B
   if (!fd.is_object()) return std::nullopt;
   const std::string kind = str(get(fd, "kind"));
   if (kind == "userLevel") return static_cast<double>(user.ref->level);
+  if (kind == "levelRandom") return std::max(1.0, jsFloor((user.ref->level * (levelRoll ? *levelRoll : 100)) / 100.0));
   if (kind == "targetHpFraction") return std::max(1.0, jsFloor(target.hp() * num(get(fd, "value"), 0.5)));
   if (kind == "amount") return num(get(fd, "value"), 0);
   if (kind == "hpDifference") return target.hp() > user.hp() ? std::optional<double>(target.hp() - user.hp()) : std::nullopt;

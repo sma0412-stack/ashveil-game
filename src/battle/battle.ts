@@ -153,7 +153,15 @@ export class BattleCreature {
   /** Its types before Terastallizing (still count for STAB afterwards). */
   get baseTypes() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
   /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
-  get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.baseTypes; }
+  get types() {
+    if (this.terastallized && this.terastallized !== "Stellar") return [this.terastallized];
+    let t = this.baseTypes;
+    for (const [v] of this.volatiles) {
+      const d = this.data.volatiles.get(v);
+      if (d?.losesTypes) { t = t.filter((x) => !d.losesTypes!.includes(x)); if (!t.length) t = d.typeIfNoneLeft ? [d.typeIfNoneLeft] : []; }
+    }
+    return t;
+  }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
   get hooks(): AbilityHooks {
@@ -1789,6 +1797,8 @@ export class Battle {
   volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
+  /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
+  levelRoll: number | null = null;
   /** Whether the damaging move being used hit anything; null until its hits are worked out. */
   moveLanded: boolean | null = null;
   /** Rolls the first matching randomPower entry for a damaging move as it is used. */
@@ -2243,7 +2253,7 @@ export class Battle {
     // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
     if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
-      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep) return false; }
+      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
       else { c.status = null; this.msg(`${c.name} woke up!`); }
     }
     if (c.status === "frz") {
@@ -2287,7 +2297,7 @@ export class Battle {
     for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     const logStart = this.log.length;
     this.moveLanded = null;
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; }
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; }
     this.noteMoveFailure(user, logStart);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
@@ -2312,7 +2322,7 @@ export class Battle {
     if (this.moveLanded === null) {
       for (let j = i + 1; j < this.log.length && !failed; j++) {
         const l = this.log[j];
-        failed = l === "But it failed!" || l === "But there was no target..." || l.startsWith(`${user.name}'s attack missed`) || l.endsWith(" protected itself!") || l.startsWith("It doesn't affect");
+        failed = l === "But it failed!" || l === "But there was no target..." || l.startsWith(`${user.name}'s attack missed`) || (l.endsWith(" protected itself!") && l !== `${user.name} protected itself!`) || l.startsWith("It doesn't affect");
       }
     }
     this.moveLanded = null;
@@ -2481,6 +2491,7 @@ export class Battle {
     }
     if (move.usesUpType && !user.types.includes(type)) { this.msg("But it failed!"); return; }
     if (move.needsTargetItem && (!targets[0] || !targets[0].item)) { this.msg("But it failed!"); return; }
+    if (move.asleepOnly && user.status !== "slp") { this.msg("But it failed!"); return; }
     if (move.needsTargetPriority) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       const tm = t && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
@@ -2505,6 +2516,7 @@ export class Battle {
       const n = !st || st.turn < this.turn - 1 ? 1 : st.turn === this.turn - 1 ? Math.min(move.fieldStreakPower.maxMultiplier, st.n + 1) : st.n;
       this.moveTurnStreaks.set(move.id, { turn: this.turn, n });
     }
+    if (move.fixedDamage?.kind === "levelRandom") this.levelRoll = randInt(this.rng, 50, 150);
     if (move.randomPower?.length) {
       let r = Math.floor(this.rng.next() * move.randomPower.reduce((n, o) => n + o.weight, 0));
       for (const o of move.randomPower) { if (r < o.weight) { this.rolledPower = o; break; } r -= o.weight; }
@@ -2997,6 +3009,7 @@ export class Battle {
     if (!fd) return null;
     switch (fd.kind) {
       case "userLevel": return user.ref.level;
+      case "levelRandom": return Math.max(1, Math.floor((user.ref.level * (this.levelRoll ?? 100)) / 100));
       case "targetHpFraction": return Math.max(1, Math.floor(target.hp * (fd.value ?? 0.5)));
       case "amount": return fd.value ?? 0;
       case "hpDifference": return target.hp > user.hp ? target.hp - user.hp : null;
@@ -3527,6 +3540,15 @@ export class Battle {
           for (const c of this.allActive()) c.boosts = zeroBoosts();
           this.msg("All stat changes were eliminated!");
           break;
+        case "cureTarget": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets.find((x) => !x.fainted && x !== user);
+          if (!t || !t.status) { this.msg("But it failed!"); break; }
+          t.status = null;
+          this.msg(`${t.name} was cured of its status!`);
+          if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.heal(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); }
+          break;
+        }
         case "healByTargetStat": {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);

@@ -94,6 +94,7 @@
     {"id": "tar-shot", "name": "Tar Shot", "startMessage": "{name} became weaker to fire!", "endMessage": "", "typeWeakness": {"Fire": 2}},
     {"id": "embargo", "name": "Embargo", "startMessage": "{name} can't use items anymore!", "endMessage": "{name} can use items again!", "duration": 5, "suppressesItem": true},
     {"id": "nightmare", "name": "Nightmare", "startMessage": "{name} began having a nightmare!", "endMessage": "", "needsStatus": "slp", "residual": {"damagePercent": 0.25, "message": "{name} is locked in a nightmare!"}},
+    {"id": "roost", "name": "Roost", "startMessage": "", "endMessage": "", "duration": 1, "losesTypes": ["Flying"], "typeIfNoneLeft": "Normal"},
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},

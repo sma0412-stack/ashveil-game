@@ -12100,8 +12100,8 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "heal",
-        "percent": 0.5
+        "type": "cureTarget",
+        "healUser": 0.5
       }
     ],
     "flags": [
@@ -13095,6 +13095,10 @@
       {
         "type": "heal",
         "percent": 0.5
+      },
+      {
+        "type": "volatile",
+        "volatile": "roost"
       }
     ],
     "flags": [
@@ -14582,7 +14586,8 @@
       "protect",
       "sound"
     ],
-    "description": "Has a chance to make the target flinch.  Only works if the user is sleeping."
+    "description": "Has a chance to make the target flinch.  Only works if the user is sleeping.",
+    "asleepOnly": true
   },
   {
     "id": "snowscape",
@@ -21293,7 +21298,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage between 50% and 150% of the user’s level."
+    "description": "Inflicts damage between 50% and 150% of the user’s level.",
+    "fixedDamage": {
+      "kind": "levelRandom"
+    }
   },
   {
     "id": "punishment",
@@ -21359,13 +21367,20 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to inflict a status effect which depends upon the terrain."
+    "description": "Has a chance to inflict a status effect which depends upon the terrain.",
+    "secretPower": true
   },
   {
     "id": "shell-side-arm",

@@ -362,8 +362,8 @@ sides. Stomping Tantrum and Temper Flare double after the user's move failed on 
 (powerBoost `userFailedLastTurn`). "Failed" means a damaging move that hit nothing, or, for other moves,
 a failure, miss, protection or immunity line after the "used" line. That last part reads the battle log,
 which is a heuristic: a status move whose effect silently did nothing is not counted, and being unable
-to move (sleep, flinch) is not a failure, matching Showdown as far as I know. Still not done: Psywave
-(random damage that the no-randomness damage preview cannot express).
+to move (sleep, flinch) is not a failure, matching Showdown as far as I know. A successful protection
+move's own "protected itself" line does not count.
 
 Blocking-volatile batch (`tests/volatile-blocks-batch.test.ts`). New volatile fields: `disablesFlags`
 (Throat Chop blocks sound moves for 2 turns, Heal Block blocks moves with the heal flag for 5),
@@ -378,6 +378,14 @@ with its stages, then lowers it; the engine's stat includes items and abilities,
 not, so the heal can differ when the target holds an Attack item), `clearAllBoosts` with `targetOnly`
 (Clear Smog) and `ifTargetStatus` on stat effects (Venom Drench affects only poisoned targets). Purify
 is still not done.
+
+Small batch: Roost now also removes the user's Flying type until the end of the turn through a volatile
+with `losesTypes` (a pure Flying user counts as Normal, from `typeIfNoneLeft`); the volatile is added
+even when the heal fails at full HP, which differs from mainline. Snore (`asleepOnly`) is usable while
+asleep and fails otherwise. Purify (`cureTarget` effect) cures the target and heals the user by half.
+Psywave (`fixedDamage` kind `levelRandom`) deals the user's level times a roll of 50 to 150 percent; the
+AI's damage preview assumes 100 percent. Secret Power uses the active field's `secretPower` effect and
+otherwise paralyses 30 percent of the time.
 
 I have not checked whether Heal Block stops a pending Wish here.
 
