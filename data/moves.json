@@ -3767,7 +3767,8 @@
       "protect",
       "punch"
     ],
-    "description": "Hits twice in one turn."
+    "description": "Hits twice in one turn.",
+    "secondaryPerHit": true
   },
   {
     "id": "double-kick",
@@ -17556,7 +17557,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits twice in the same turn.  Has a chance to poison the target."
+    "description": "Hits twice in the same turn.  Has a chance to poison the target.",
+    "secondaryPerHit": true
   },
   {
     "id": "twister",

@@ -71,3 +71,16 @@ describe("leftovers batch", () => {
     expect(foe.boosts.def).toBe(0);
   });
 });
+
+describe("added effects per hit", () => {
+  it("rolls a multi-hit move's added effect after every hit", async () => {
+    const data = await load();
+    data.moves.set("t-double", { id: "t-double", name: "t-double", type: "Normal", category: "physical", power: 20, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, multiHit: { hits: 2 }, flags: [], secondaryPerHit: true,
+      onHitEffects: [{ type: "stat", target: "self", stats: { atk: 1 }, chance: 100 }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-double"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.boosts.atk).toBe(2);
+  });
+});

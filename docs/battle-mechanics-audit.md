@@ -573,6 +573,11 @@ from Showdown: Order Up's stat should depend on the commander's form (Attack, De
 not in the species data, so it is always Attack; Showdown also blocks Roar-style moves from forcing the partner out,
 which this does not. The conformance exporter now sometimes builds that pairing.
 
+Two of the smaller rules from the list below: Toxic used by a Poison type now also hits a target in the middle of
+Fly, Dig and the like (`sureHitForTypes` now overrides semi-invulnerability, as in Gen 6 and later), and the added
+effect of Twineedle and Double Iron Bash rolls after each hit (`secondaryPerHit`). Other multi-hit moves in the
+data have no chance-based added effect, so nothing else changes.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

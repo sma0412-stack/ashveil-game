@@ -2273,6 +2273,7 @@ void Battle::freeCarried(const BattleCreature& carrier, bool say) {
 
 bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
   if (target.commanding && &target != &user) return true;
+  for (const auto& t : move.sureHitForTypes) if (user.hasType(t)) return false;
   std::string tag;
   if (target.locked && target.locked->kind == "charge") tag = target.locked->invulnerable;
   else if (target.carriedBy && target.carriedBy->locked && target.carriedBy->locked->kind == "charge") tag = target.carriedBy->locked->invulnerable;
@@ -2976,6 +2977,12 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
 
   bool anyLanded = false;
   bool fieldMsgShown = false;
+  std::optional<MoveDef> perHitMove, restMove;
+  if (truthy(get(&move.raw, "secondaryPerHit"))) {
+    perHitMove = move; restMove = move;
+    perHitMove->onHitEffects = json::array(); restMove->onHitEffects = json::array();
+    for (const auto& e : move.onHitEffects) (e.contains("chance") ? perHitMove : restMove)->onHitEffects.push_back(e);
+  }
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
@@ -3110,6 +3117,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       afterDamagingHit(user, target, move, type, crit);
       afterHitItems(user, target, move, r.eff, type);
       contactStatusFrom(user, target, move);
+      if (perHitMove && !isSplash && !target.fainted()) { std::vector<int> fresh; applyEffects(user, *perHitMove, {&target}, fresh, totalDealt); }
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
@@ -3159,7 +3167,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       msg(target.name() + "'s " + itemName(target.item) + " was burned up!");
       target.item.reset();
     }
-    if (landed > 0 && !isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
+    if (landed > 0 && !isSplash) applyEffects(user, restMove ? *restMove : move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
   };
 
   for (auto* t : targets) hitTarget(*t, 1, false);

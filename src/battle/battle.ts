@@ -2490,6 +2490,7 @@ export class Battle {
   }
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     if (target.commanding && target !== user) return true;
+    if (move.sureHitForTypes?.some((t) => user.types.includes(t))) return false;
     const carrier = target.carriedBy;
     const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : carrier?.locked?.kind === "charge" ? carrier.locked.invulnerable : undefined;
     if (!tag || target === user) return false;
@@ -3028,6 +3029,8 @@ export class Battle {
 
     let anyLanded = false;
     let fieldMsgShown = false;
+    const perHitMove = move.secondaryPerHit ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance !== undefined) } : null;
+    const restMove = perHitMove ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance === undefined) } : move;
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
@@ -3144,6 +3147,7 @@ export class Battle {
         this.afterDamagingHit(user, target, move, type, crit);
         this.afterHitItems(user, target, move, eff, type);
         this.contactStatusFrom(user, target, move);
+        if (perHitMove && !isSplash && !target.fainted) this.applyEffects(user, perHitMove, [target], new Set(), totalDealt);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0) anyLanded = true;
@@ -3186,7 +3190,7 @@ export class Battle {
         this.msg(`${target.name}'s ${this.data.getItem(target.item!).name} was burned up!`);
         target.item = null;
       }
-      if (landed > 0 && !isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
+      if (landed > 0 && !isSplash) this.applyEffects(user, restMove, subbed ? [] : [target], onceDone, totalDealt);
     };
 
     for (const t of targets) hitTarget(t, 1, false);

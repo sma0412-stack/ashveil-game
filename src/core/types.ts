@@ -288,6 +288,8 @@ export interface MoveDef {
   typeFromIvs?: string[];
   /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). */
   healsAllies?: number;
+  /** Added effects (those with a chance) roll after every hit instead of once (Twineedle, Double Iron Bash). */
+  secondaryPerHit?: boolean;
   /** After it lands, the user's stats change by this while an ally is commanding it (Order Up). */
   commandedStats?: Partial<Record<BoostKey, number>>;
   /** Each hit also takes this fraction of max HP from the target's allies (Flame Burst). */
