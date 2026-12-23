@@ -41,7 +41,8 @@
     { "id": "mud-sport", "name": "Mud Sport", "defaultTurns": 5, "typePowerMultipliers": { "Electric": 0.330078125 }, "noToggle": true },
     { "id": "fairy-lock", "name": "Fairy Lock", "defaultTurns": 2, "preventsSwitching": true, "noToggle": true },
     { "id": "gravity", "name": "Gravity", "defaultTurns": 5, "accuracyMultiplier": 1.6666666666666667, "groundsAll": true,
-      "negateImmunities": { "Ground": ["Flying"] }, "disabledFlags": ["gravity"] }
+      "negateImmunities": { "Ground": ["Flying"] }, "disabledFlags": ["gravity"],
+      "bringsDown": { "invulnerable": ["air"], "volatiles": ["magnet-rise", "telekinesis"], "message": "{name} couldn't stay airborne because of gravity!" } }
   ],
   "sideConditions": [
     { "id": "reflect", "name": "Reflect", "defaultTurns": 5, "damageReduction": { "category": "physical", "multiplier": 0.5 },

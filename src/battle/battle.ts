@@ -2257,6 +2257,17 @@ export class Battle {
     for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
     this.pseudo.set(id, turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);
     this.msg(`${def.name} took effect.`);
+    const bd = def.bringsDown;
+    if (bd) for (const c of this.allActive()) {
+      if (c.fainted) continue;
+      let down = false;
+      if (c.locked?.kind === "charge" && c.locked.invulnerable && bd.invulnerable?.includes(c.locked.invulnerable)) {
+        c.locked = null; down = true;
+      }
+      if (c.carriedBy) { c.carriedBy = null; down = true; }
+      for (const v of bd.volatiles ?? []) if (c.volatiles.has(v)) { c.volatiles.delete(v); c.volatileSource.delete(v); down = true; }
+      if (down) this.msg(bd.message.replaceAll("{name}", c.name));
+    }
   }
 
   // ------------------------------------------------------------------ actions

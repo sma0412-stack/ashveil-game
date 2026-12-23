@@ -13295,7 +13295,17 @@
       },
       "disabledFlags": [
         "gravity"
-      ]
+      ],
+      "bringsDown": {
+        "invulnerable": [
+          "air"
+        ],
+        "volatiles": [
+          "magnet-rise",
+          "telekinesis"
+        ],
+        "message": "{name} couldn't stay airborne because of gravity!"
+      }
     },
     {
       "id": "trick-room",

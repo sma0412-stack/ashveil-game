@@ -1348,6 +1348,9 @@ export interface HazardDef {
   stub?: boolean;
 }
 export interface PseudoDef {
+  /** When it starts: creatures charging a move that keeps them at one of these invulnerable tags, held up by one, or
+   * carrying one of these volatiles are brought down (Gravity). {name} in message is the creature. */
+  bringsDown?: { invulnerable?: string[]; volatiles?: Id[]; message: string };
   id: Id;
   name: string;
   defaultTurns: number;

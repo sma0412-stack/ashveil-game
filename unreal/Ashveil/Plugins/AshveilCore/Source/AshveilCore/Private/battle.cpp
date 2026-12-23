@@ -2006,6 +2006,19 @@ void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool
   if (source) if (const json* et = get(get(heldOf(*source), "extendsTurns"), id)) itemTurns = static_cast<int>(et->get<double>());
   pseudo.set(id, turns ? *turns : itemTurns ? *itemTurns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
   msg(name + " took effect.");
+  if (const json* bd = get(def, "bringsDown")) for (auto* c : allActive()) {
+    if (c->fainted()) continue;
+    bool down = false;
+    if (c->locked && c->locked->kind == "charge" && !c->locked->invulnerable.empty() && jsonHas(get(bd, "invulnerable"), c->locked->invulnerable)) {
+      c->locked.reset(); down = true;
+    }
+    if (c->carriedBy) { c->carriedBy = nullptr; down = true; }
+    if (const json* vs = get(bd, "volatiles")) for (const auto& vj : *vs) {
+      const std::string v = vj.get<std::string>();
+      if (c->volatiles.has(v)) { c->volatiles.erase(v); c->volatileSource.erase(v); down = true; }
+    }
+    if (down) msg(replaceAll(str(get(bd, "message")), "{name}", c->name()));
+  }
 }
 
 // ======================================================================= actions

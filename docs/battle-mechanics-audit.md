@@ -559,6 +559,12 @@ Ally Switch shares Protect's counter, so a repeat succeeds one time in three (`s
 Lunar Blessing heals and cures the user's allies too (`withAllies` on `heal` and `cureStatus`); and a flung White
 Herb or Mental Herb now works on the target. The earlier notes saying these were missing are out of date.
 
+Gravity now brings creatures down when it starts (pseudo field `bringsDown`): a creature charging Fly, Bounce or Sky
+Drop loses its charge, a creature held by Sky Drop is dropped, and Magnet Rise and Telekinesis end, each with
+"couldn't stay airborne because of gravity!". The interrupted creature's queued move this turn then runs fresh, and
+since those moves carry the gravity flag it is refused. The C++ side of this is not yet covered by a recorded case;
+it only came up in unit tests.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
