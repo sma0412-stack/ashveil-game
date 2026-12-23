@@ -2287,6 +2287,11 @@
               "message": "{name} was healed by the poison!"
             }
           ]
+        },
+        "merciless": {
+          "alwaysCrit": {
+            "grounded": true
+          }
         }
       },
       "moveOverrides": {
@@ -2359,8 +2364,8 @@
         }
       ],
       "notes": [
-        "Not done: Merciless, Toxic Chain poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types and",
-        "the Zangoose Crest. Corrosion keeps its own effect too."
+        "Not done: Toxic Chain poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types and the Zangoose",
+        "Crest. Corrosion keeps its own effect too."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -2514,6 +2519,9 @@
               "message": "{name} was healed by the poison!"
             }
           ]
+        },
+        "merciless": {
+          "alwaysCrit": true
         }
       },
       "moveOverrides": {
@@ -2658,10 +2666,10 @@
         }
       ],
       "notes": [
-        "Not done: Neutralizing Gas stopping the poisoning, Merciless, Toxic Chain, Corrosive Gas lowering stats, Damp",
-        "stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP, creatures in the air or",
-        "underground being safe from it and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki gives it a",
-        "poison effect instead)."
+        "Not done: Neutralizing Gas stopping the poisoning, Toxic Chain, Corrosive Gas lowering stats, Damp stopping the",
+        "combustion (the field still ends), Sturdy and Endure surviving it at 1 HP, creatures in the air or underground",
+        "being safe from it and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki gives it a poison effect",
+        "instead)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -4994,6 +5002,9 @@
               "message": "{name} was healed by the poisoned water!"
             }
           ]
+        },
+        "merciless": {
+          "alwaysCrit": true
         }
       },
       "moveOverrides": {
@@ -5104,7 +5115,7 @@
         }
       ],
       "notes": [
-        "Not done: Dive taking 4x field damage, Merciless and Schooling always on, Shore Up and Water Compaction."
+        "Not done: Dive taking 4x field damage, Schooling always on, Shore Up and Water Compaction."
       ]
     },
     {
@@ -7840,6 +7851,11 @@
               "message": "{name} was healed by the poison!"
             }
           ]
+        },
+        "merciless": {
+          "alwaysCrit": {
+            "grounded": true
+          }
         }
       },
       "moveOverrides": {
@@ -7969,8 +7985,8 @@
       "notes": [
         "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message, Poison",
         "and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and Poison Heal",
-        "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Swallow.; Toxic",
-        "Boost works on the ground and in the air here."
+        "holders only getting poisoned, Corrosion's 10% random status, Gooey poisoning, Swallow.; Toxic Boost works on the",
+        "ground and in the air here."
       ],
       "volatileResiduals": {
         "leech-seed": {
@@ -13399,6 +13415,22 @@
               "multiplier": 1.2
             }
           ]
+        },
+        "merciless": {
+          "critStageByTargetHp": [
+            {
+              "below": 0.8,
+              "stage": 1
+            },
+            {
+              "below": 0.6,
+              "stage": 2
+            },
+            {
+              "below": 0.4,
+              "stage": 3
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -13445,8 +13477,8 @@
       "notes": [
         "The pieces are field roles (roles), worked out once the battle starts; the message and stats come on every entry.",
         "'Lowest max HP' is over the whole party. Not done: two teams on one side, King's priority moves working on Psychic",
-        "Terrain, Knight's spread bonus, Queenly Majesty not stacking with the Queen boost, Illusion, Merciless, Stance",
-        "Change, Competitive's HP scaling, Gorilla Tactics and Reckless raising crits against the user, Ally Switch, False",
+        "Terrain, Knight's spread bonus, Queenly Majesty not stacking with the Queen boost, Illusion, Stance Change,",
+        "Competitive's HP scaling, Gorilla Tactics and Reckless raising crits against the user, Ally Switch, False",
         "Surrender, King's Shield and Obstruct changes, Kowtow Cleave through protection, Poltergeist, the rampage moves",
         "raising crits against the user. My reading of 'canceled out by confusion': a confused target takes the 2x whatever",
         "its ability."

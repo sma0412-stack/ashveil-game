@@ -701,6 +701,12 @@ heal twice. In the Corrupted Cave and on the Murkwater Surface (grounded only) t
 `message`, used for the wiki's messages here. I am not sure whether a burned or paralysed holder should also get the
 "activated" heal; here it does not.
 
+Merciless on the fields. Two new ability hooks: `alwaysCrit` (true, or a hook condition) and `critStageByTargetHp`.
+On the Corrosive Field and Wasteland (grounded only), the Corrosive Mist and the Murkwater Surface, Merciless makes
+every hit a critical hit. That is my reading of "activated", i.e. it acts as though every target were poisoned; I am
+fairly but not fully sure of it. On the Chess Board it adds 1, 2 or 3 critical-hit stages against targets below 80%,
+60% and 40% HP, which is exactly what the wiki says.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

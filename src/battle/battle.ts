@@ -3309,7 +3309,14 @@ export class Battle {
       const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;
       stage += it && it.types.some((x) => user!.types.includes(x)) ? it.stage : vd?.critStage ?? 0;
     }
+    if (target && user) {
+      let best = 0;
+      for (const t of user.hooks.critStageByTargetHp ?? []) if (target.hp < target.maxHp * t.below) best = Math.max(best, t.stage);
+      stage += best;
+    }
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
+    const ac = user?.hooks.alwaysCrit;
+    if (ac && (ac === true || this.condOk(user!, ac))) stage = 3;
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
   }

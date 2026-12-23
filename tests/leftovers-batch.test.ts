@@ -322,3 +322,20 @@ describe("residual heal message", () => {
     expect(b.log.join("\n")).toContain(`${me.name} soaked it up!`);
   });
 });
+
+describe("alwaysCrit and critStageByTargetHp", () => {
+  it("always crits, and scales crit stage by target HP", async () => {
+    const data = await load();
+    data.abilities.set("t-ruthless", { id: "t-ruthless", name: "t-ruthless", description: "", hooks: { alwaysCrit: { grounded: true } } } as never);
+    data.abilities.set("t-finisher", { id: "t-finisher", name: "t-finisher", description: "", hooks: { critStageByTargetHp: [{ below: 0.8, stage: 1 }, { below: 0.4, stage: 3 }] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-ruthless" })], [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-finisher" })]);
+    const me = active(b, 0), foe = active(b, 1);
+    for (let i = 0; i < 20; i++) expect(b.rollCrit(0, me, foe)).toBe(true);
+    foe.hp = foe.maxHp; me.hp = me.maxHp;
+    let n = 0;
+    for (let i = 0; i < 200; i++) if (b.rollCrit(0, foe, me)) n++;
+    expect(n).toBeLessThan(40);
+    me.hp = Math.floor(me.maxHp * 0.3);
+    for (let i = 0; i < 20; i++) expect(b.rollCrit(0, foe, me)).toBe(true);
+  });
+});

@@ -793,6 +793,10 @@ export interface AbilityHooks {
   onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean };
   /** Hits against a target with one of these statuses are always critical (Merciless). */
   alwaysCritAgainst?: MajorStatus[];
+  /** Every hit is a critical hit, always (true) or while the holder meets the condition (a field's Merciless). */
+  alwaysCrit?: boolean | HookCondition;
+  /** Extra critical-hit stages against a target below a fraction of its max HP; the best match counts. */
+  critStageByTargetHp?: { below: number; stage: number }[];
   /** The holder can't be hit critically (Battle Armor). */
   critImmune?: boolean;
   /** At full HP, survives any single hit with 1 HP (Sturdy). */

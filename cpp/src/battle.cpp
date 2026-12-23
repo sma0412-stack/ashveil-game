@@ -3296,7 +3296,13 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
     if (it) if (const json* ts = get(it, "types")) for (auto& t : *ts) if (contains(user->types(), t.get<std::string>())) { match = true; break; }
     stage += match ? static_cast<int>(num(get(it, "stage"), 0)) : static_cast<int>(num(get(vd, "critStage"), 0));
   }
+  if (target && user) if (const json* cs = get(user->hooks(), "critStageByTargetHp")) {
+    int best = 0;
+    for (const auto& t : *cs) if (target->hp() < target->maxHp() * num(get(t, "below"), 0)) best = std::max(best, static_cast<int>(num(get(t, "stage"), 0)));
+    stage += best;
+  }
   if (target && user && target->status() && jsonHas(get(user->hooks(), "alwaysCritAgainst"), *target->status())) stage = 3;
+  if (user) if (const json* ac = get(user->hooks(), "alwaysCrit")) if ((ac->is_boolean() && ac->get<bool>()) || (ac->is_object() && condOk(*user, *ac))) stage = 3;
   double p = stage <= 0 ? 1.0 / 24 : stage == 1 ? 1.0 / 8 : stage == 2 ? 1.0 / 2 : 1;
   return chance(rng, p);
 }
