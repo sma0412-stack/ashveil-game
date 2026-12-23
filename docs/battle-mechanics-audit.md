@@ -480,6 +480,19 @@ mainline doing. Pickup uses a flat 10% and a short list of items that exist in `
 mainline level table: that list is my approximation and should be replaced if you want the real one. I added
 a Honey item to `items.json` for Honey Gather to find.
 
+Moves with no effect until now (`tests/moves-batch-misc.test.ts`). Bestow (`giveItem`; fails if the user
+has nothing, the target already holds something, or the item can't be removed). Celebrate and Hold Hands
+(`nothing` with a `message`; Hold Hands needs a partner, so it fails in singles). Happy Hour
+(`prizeMultiplier` 2, player side only, does not stack) and Pay Day (`scattersMoney` 5 times the user's
+level per use): the game adds both after any battle the player doesn't lose. Ion Deluge and Plasma Fists
+(`turnRetype` Normal to Electric for the rest of the turn; applied after -ate abilities, as in Showdown, so a
+Pixilate move stays Fairy). Revelation Dance (`typeFromUser`), Synchronoise (`needsSharedType`), Misty
+Explosion (user faints, 1.5x in Misty Terrain while grounded), Shell Side Arm (`categoryByBetterStat`: picks
+physical with contact when the Showdown-style estimate is higher, a random pick on a tie), Mat Block (a
+first-turn-only side guard against damaging moves) and Powder (a one-turn volatile; a Fire move then fails
+and costs a quarter of max HP). Not done: Powder's exception in heavy rain. Raging Bull's type change is not
+possible yet because the Paldean Tauros forms are not in the species data.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

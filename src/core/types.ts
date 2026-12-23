@@ -192,8 +192,14 @@ export type MoveEffect =
    * volatiles marked `passable` (Baton Pass); fleesWild makes a wild user leave the battle instead. */
   /** passSubstitute: only the user's substitute goes to the replacement (Shed Tail). */
   | { type: "selfSwitch"; passBoosts?: boolean; passSubstitute?: boolean; fleesWild?: boolean }
-  /** Does nothing, and says so. */
-  | { type: "nothing" }
+  /** Does nothing, and says so (or shows message: {name} the user, {target} the target; needsAlly: fails without a partner). */
+  | { type: "nothing"; message?: string; needsAlly?: boolean }
+  /** The user hands its held item to the target, which must hold nothing (Bestow). */
+  | { type: "giveItem" }
+  /** For the rest of the turn moves of type `from` become type `to` (Ion Deluge, Plasma Fists). */
+  | { type: "turnRetype"; from: string; to: string; message?: string }
+  /** Prize money from this battle is multiplied, once per battle (Happy Hour). */
+  | { type: "prizeMultiplier"; multiplier: number; message?: string }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
   | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
   | { type: "drain"; percentOfDamage: number }
@@ -276,6 +282,14 @@ export interface MoveDef {
   storesDamage?: { turns: number; multiplier: number };
   /** Fails unless the user has a party member it could switch to (Shed Tail). */
   needsBench?: boolean;
+  /** Each hit scatters this many times the user's level in money, collected after a battle the player doesn't lose (Pay Day). */
+  scattersMoney?: number;
+  /** The move takes the user's primary type (its Tera type once Terastallized) (Revelation Dance). */
+  typeFromUser?: boolean;
+  /** Doesn't affect a target that shares no type with the user (Synchronoise). */
+  needsSharedType?: boolean;
+  /** Becomes a physical contact move when that would deal more damage to the target (Shell Side Arm). */
+  categoryByBetterStat?: boolean;
   /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
   hitsSwitchingTarget?: boolean;
   /** Usable while asleep, and fails unless the user is asleep (Snore). */
@@ -1318,7 +1332,7 @@ export interface SideConditionDef {
   /** Moves can't land critical hits on this side (Lucky Chant). */
   blocksCrits?: boolean;
   /** Blocks foes' protectable moves of a kind this turn: raised priority (Quick Guard), spread (Wide Guard), status (Crafty Shield). */
-  guards?: { priority?: boolean; spread?: boolean; status?: boolean };
+  guards?: { priority?: boolean; spread?: boolean; status?: boolean; damaging?: boolean };
   /** No "ended" message when it runs out (one-turn guards). */
   silentEnd?: boolean;
 }
@@ -1438,6 +1452,8 @@ export interface VolatileDef {
   needsStatus?: MajorStatus;
   /** Moves with this flag hit the holder with `powerMultiplier` and/or can't miss it (Minimize). */
   vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
+  /** If the holder tries a move of this type, the move fails and the holder loses damagePercent of its max HP (Powder). */
+  blowsUpOnType?: { type: string; damagePercent: number; message?: string };
   /** A foe whose move makes contact with the holder gets this status (Beak Blast). */
   contactStatus?: MajorStatus;
   /** When a foe's move of one of these categories hurts the holder, the holder's action this turn comes next (Shell Trap). */

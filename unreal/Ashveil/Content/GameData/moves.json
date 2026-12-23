@@ -10969,7 +10969,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Scatters money on the ground worth five times the user’s level."
+    "description": "Scatters money on the ground worth five times the user’s level.",
+    "scattersMoney": 5
   },
   {
     "id": "payback",
@@ -11175,7 +11176,14 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "turnRetype",
+        "from": "Normal",
+        "to": "Electric",
+        "message": "A deluge of ions showers the battlefield!"
+      }
+    ],
     "flags": [
       "contact",
       "mirror",
@@ -12712,7 +12720,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has the same type as the user."
+    "description": "Has the same type as the user.",
+    "typeFromUser": true
   },
   {
     "id": "revenge",
@@ -16108,7 +16117,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits any Pokémon that shares a type with the user."
+    "description": "Hits any Pokémon that shares a type with the user.",
+    "needsSharedType": true
   },
   {
     "id": "synthesis",
@@ -19526,7 +19536,18 @@
       "mirror",
       "protect"
     ],
-    "description": "If Misty Terrain is active and the user is grounded, this move has its power increased by 50%."
+    "description": "If Misty Terrain is active and the user is grounded, this move has its power increased by 50%.",
+    "userFaints": "always",
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "misty-terrain"
+        ],
+        "grounded": "user",
+        "multiplier": 1.5
+      }
+    ]
   },
   {
     "id": "mud-sport",
@@ -20070,7 +20091,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "giveItem"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -20227,7 +20252,12 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "nothing",
+        "message": "Congratulations!"
+      }
+    ],
     "flags": [
       "failcopycat",
       "failinstruct",
@@ -20637,7 +20667,12 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "prizeMultiplier",
+        "multiplier": 2
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -20755,7 +20790,13 @@
     "target": "ally",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "nothing",
+        "needsAlly": true,
+        "message": "{name} and {target} held hands!"
+      }
+    ],
     "flags": [
       "bypasssub",
       "failcopycat",
@@ -20870,7 +20911,14 @@
     "target": "field",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "turnRetype",
+        "from": "Normal",
+        "to": "Electric",
+        "message": "A deluge of ions showers the battlefield!"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -21072,14 +21120,20 @@
     "target": "allySide",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "mat-block"
+      }
+    ],
     "flags": [
       "failcopycat",
       "noassist",
       "nonsky",
       "snatch"
     ],
-    "description": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out."
+    "description": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out.",
+    "firstTurnOnly": true
   },
   {
     "id": "meditate",
@@ -21286,7 +21340,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "powder"
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -21450,7 +21509,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to poison the target. This switches categories between physical and special, depending on which would deal more damage to the target."
+    "description": "Has a chance to poison the target. This switches categories between physical and special, depending on which would deal more damage to the target.",
+    "categoryByBetterStat": true
   },
   {
     "id": "shelter",

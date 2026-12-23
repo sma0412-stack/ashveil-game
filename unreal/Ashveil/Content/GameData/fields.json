@@ -13351,6 +13351,16 @@
       },
       "silentEnd": true,
       "startMessage": "Crafty Shield protected {name}'s team!"
+    },
+    {
+      "id": "mat-block",
+      "name": "Mat Block",
+      "defaultTurns": 1,
+      "guards": {
+        "damaging": true
+      },
+      "silentEnd": true,
+      "startMessage": "{name}'s team is shielded by a flipped-up mat!"
     }
   ],
   "volatiles": [
@@ -13899,6 +13909,18 @@
         "Flying"
       ],
       "typeIfNoneLeft": "Normal"
+    },
+    {
+      "id": "powder",
+      "name": "Powder",
+      "startMessage": "{name} is covered in powder!",
+      "endMessage": "",
+      "duration": 1,
+      "blowsUpOnType": {
+        "type": "Fire",
+        "damagePercent": 0.25,
+        "message": "When the flame touched the powder on {name}, it exploded!"
+      }
     }
   ],
   "fieldCombos": [

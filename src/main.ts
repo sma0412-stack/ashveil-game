@@ -690,7 +690,8 @@ function finishBattle(m: BattleMode) {
     f.creature.item = f.item;
     say(`${displayName(data, f.creature)} found ${data.getItem(f.item).name}!`);
   }
-  if (b.winner === 0 && m.trainer?.reward) { state.d.money += m.trainer.reward; say(`Got ${m.trainer.reward} money.`); }
+  if (b.winner === 0 && m.trainer?.reward) { const r = m.trainer.reward * b.prizeMultiplier; state.d.money += r; say(`Got ${r} money.`); }
+  if (b.winner !== 1 && b.moneyScattered > 0) { state.d.money += b.moneyScattered * b.prizeMultiplier; say(`Picked up ${b.moneyScattered * b.prizeMultiplier} money!`); }
   if (b.winner === 1) {
     state.d.money = Math.floor(state.d.money / 2);
     state.d.party.forEach((c) => healCreature(data, c));

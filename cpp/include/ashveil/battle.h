@@ -508,6 +508,13 @@ class Battle {
   struct ExternalMove { BattleCreature* user; const MoveDef* move; };
   std::optional<ExternalMove> externalMove;  // a move used without a slot (Dancer), read once by useMoveInner
   bool dancing = false;
+  struct TurnRetype { int turn; std::string from, to; };
+  std::vector<TurnRetype> turnRetypes;  // type changes for the rest of a turn (Ion Deluge)
+  double moneyScattered = 0;            // Pay Day money from the player's moves
+  double prizeMultiplier = 1;           // Happy Hour
+  struct CategoryShift { const BattleCreature* user; Id moveId; std::string category; };
+  std::optional<CategoryShift> categoryShift;  // the category a categoryByBetterStat move picked (Shell Side Arm)
+  std::string catOf(const BattleCreature& user, const MoveDef& move) const;
   std::optional<Id> failedBall;  // first ball that failed this battle (Ball Fetch)
   bool ballFetched = false;
   void dance(BattleCreature& user, const Action& a);
