@@ -1,6 +1,9 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "after-you": { "onHitEffects": [{ "type": "turnOrder", "position": "next", "message": "{name} took the kind offer!" }] },
+  "quash": { "onHitEffects": [{ "type": "turnOrder", "position": "last", "message": "{name}'s move was postponed!" }] },
+  "instruct": { "onHitEffects": [{ "type": "repeatMove" }] },
   "grudge": { "onHitEffects": [{ "type": "volatile", "volatile": "grudge" }] },
   "dragon-cheer": { "onHitEffects": [{ "type": "volatile", "volatile": "dragon-cheer", "toAllies": true }] },
   "teatime": { "onHitEffects": [{ "type": "eatBerries", "message": "It's teatime! Everyone dug in to their Berries!" }] },

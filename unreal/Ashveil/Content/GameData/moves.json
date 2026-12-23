@@ -249,7 +249,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "turnOrder",
+        "position": "next",
+        "message": "{name} took the kind offer!"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub"
@@ -8056,7 +8062,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "repeatMove"
+      }
+    ],
     "flags": [
       "allyanim",
       "bypasssub",
@@ -11987,7 +11997,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "turnOrder",
+        "position": "last",
+        "message": "{name}'s move was postponed!"
+      }
+    ],
     "flags": [
       "mirror",
       "protect"

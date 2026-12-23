@@ -1902,7 +1902,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   turn++;
   msg("--- Turn " + std::to_string(turn) + " ---");
   noteMatchups();
-  struct Q { Action a; BattleCreature* c; int side; double prio; double spe; double tie; };
+  using Q = TurnEntry;
   std::vector<Q> queue;
   std::vector<Action> fixed0, fixed1;
   for (const auto& a : actions0) fixed0.push_back(lockedAction(0, a));
@@ -1960,7 +1960,9 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   chosen.clear();
   for (auto& q : queue) chosen[q.c] = q.a;
   clearTurnFlags();
-  for (auto& q : queue) {
+  turnQueue = &queue;
+  for (turnPos = 0; turnPos < static_cast<int>(queue.size()); ++turnPos) {
+    Q q = queue[static_cast<size_t>(turnPos)];
     if (ended) break;
     Side& side = sides[q.side];
     if (q.c->fainted() || side.active[q.a.slot] != q.c) continue;
@@ -1980,6 +1982,8 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
     activationItems();
     checkEnd();
   }
+  turnQueue = nullptr;
+  turnPos = -1;
   if (!ended) { endOfTurn(); activationItems(); }
   checkEnd();
   if (!ended) autoReplace(1);
@@ -3099,6 +3103,36 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!p) { msg("But it failed!"); continue; }
       p->setHp(std::max(1.0, std::floor(p->maxHp() * num(get(e, "percent"), 0))));
       msg(p->name() + " was revived and is ready to fight again!");
+    } else if (type == "turnOrder") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      int at = -1;
+      if (t && turnQueue) for (size_t i = static_cast<size_t>(turnPos + 1); i < turnQueue->size(); ++i) if ((*turnQueue)[i].c == t) { at = static_cast<int>(i); break; }
+      if (!t || !turnQueue || at < 0) { msg("But it failed!"); continue; }
+      TurnEntry entry = (*turnQueue)[static_cast<size_t>(at)];
+      turnQueue->erase(turnQueue->begin() + at);
+      if (str(get(e, "position")) == "next") turnQueue->insert(turnQueue->begin() + (turnPos + 1), entry);
+      else turnQueue->push_back(entry);
+      if (const json* m = get(e, "message")) msg(replaceAll(m->get<std::string>(), "{name}", t->name()));
+    } else if (type == "repeatMove") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = targets.empty() ? nullptr : targets[0];
+      const std::optional<Id> id = t && !t->fainted() ? t->lastMoveId : std::nullopt;
+      int idx = -1;
+      if (t && id) for (size_t i = 0; i < t->ref->moves.size(); ++i) if (t->ref->moves[i].id == *id) { idx = static_cast<int>(i); break; }
+      const MoveDef* mv = id ? data.moves.find(*id) : nullptr;
+      if (!t || !turnQueue || !mv || idx < 0 || t->ref->moves[static_cast<size_t>(idx)].pp <= 0 || t->locked || !mv->charge.is_null() || mv->recharge
+          || mv->hasFlag("failinstruct") || mv->hasFlag("charge")) { msg("But it failed!"); continue; }
+      Action a;
+      a.kind = Action::Move;
+      for (size_t i = 0; i < sides[t->side].active.size(); ++i) if (sides[t->side].active[i] == t) a.slot = static_cast<int>(i);
+      a.moveIndex = idx;
+      auto prev = chosen.find(t);
+      if (prev != chosen.end() && prev->second.kind == Action::Move && prev->second.moveIndex == idx) a.target = prev->second.target;
+      turnQueue->insert(turnQueue->begin() + (turnPos + 1), TurnEntry{a, t, t->side, 0, 0, 0});
+      msg(t->name() + " followed " + user.name() + "'s instructions!");
     } else if (type == "eatBerries") {
       if (done()) continue;
       mark();

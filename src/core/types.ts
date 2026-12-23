@@ -143,6 +143,10 @@ export type MoveEffect =
   | { type: "revive"; percent: number }
   /** The two sides trade hazards and side conditions (Court Change). */
   | { type: "swapSides" }
+  /** Moves the target's not-yet-taken action this turn to right after the user's ("next", After You) or to the end ("last", Quash). `{name}` in the message is the target. */
+  | { type: "turnOrder"; position: "next" | "last"; message?: string }
+  /** The target uses its last move again right after the user (Instruct). */
+  | { type: "repeatMove" }
   /** Every creature on the field eats its held berry, whatever the berry's trigger (Teatime). */
   | { type: "eatBerries"; message?: string }
   /** The move's own slot becomes the target's last move, with that move's base PP. Until the user leaves the field, or for good with `permanent` (Mimic, Sketch). */

@@ -16,6 +16,8 @@ export type Action =
   | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
   | { kind: "capture"; slot: number; itemId: Id }
   | { kind: "run"; slot: number };
+/** One entry of a turn's action order. */
+export type TurnEntry = { a: Action; c: BattleCreature; side: Side; prio: number; spe: number; tie: number };
 
 /** Alternate names accepted for engine volatiles. */
 const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
@@ -270,6 +272,9 @@ export class Battle {
   fieldLayers: { id: Id; turns: number; phase?: number; phaseLeft?: number }[] = [];
   /** The move being used, for the field changes that follow it (`used`: it went through). */
   private fieldTrigger: FieldTrigger | null = null;
+  /** This turn's action order while runTurn works through it, and the index being run (After You, Quash, Instruct change it). */
+  turnQueue: TurnEntry[] | null = null;
+  turnPos = -1;
   /** Moves from field combos used so far this battle. */
   comboMoves = new Set<Id>();
   /** Progress of multi-use field transitions (FieldCounter), cleared when the field changes. */
@@ -2010,8 +2015,7 @@ export class Battle {
     this.turn++;
     this.msg(`--- Turn ${this.turn} ---`);
     this.noteMatchups();
-    type Q = { a: Action; c: BattleCreature; side: Side; prio: number; spe: number; tie: number };
-    const queue: Q[] = [];
+    const queue: TurnEntry[] = [];
     const all = [[0, actions0.map((a) => this.lockedAction(0, a))], [1, actions1.map((a) => this.lockedAction(1, a))]] as const;
 
     // Mega evolution happens before anything else, so speed order uses the new form.
@@ -2058,7 +2062,9 @@ export class Battle {
 
     this.chosen = new Map(queue.map((q) => [q.c, q.a]));
     this.clearTurnFlags();
-    for (const q of queue) {
+    this.turnQueue = queue;
+    for (this.turnPos = 0; this.turnPos < queue.length; this.turnPos++) {
+      const q = queue[this.turnPos];
       if (this.ended) break;
       const { a, c, side } = q;
       if (c.fainted || side.active[a.slot] !== c) continue;
@@ -2077,6 +2083,8 @@ export class Battle {
       this.activationItems();
       this.checkEnd();
     }
+    this.turnQueue = null;
+    this.turnPos = -1;
     if (!this.ended) { this.endOfTurn(); this.activationItems(); }
     this.checkEnd();
     if (!this.ended) this.autoReplace(1);
@@ -3138,6 +3146,30 @@ export class Battle {
           if (!p) { this.msg("But it failed!"); break; }
           p.hp = Math.max(1, Math.floor(p.maxHp * e.percent));
           this.msg(`${p.name} was revived and is ready to fight again!`);
+          break;
+        }
+        case "turnOrder": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0], q = this.turnQueue;
+          const at = t && q ? q.findIndex((x, i) => i > this.turnPos && x.c === t) : -1;
+          if (!t || !q || at < 0) { this.msg("But it failed!"); break; }
+          const [entry] = q.splice(at, 1);
+          if (e.position === "next") q.splice(this.turnPos + 1, 0, entry); else q.push(entry);
+          if (e.message) this.msg(e.message.replace(/\{name\}/g, t.name));
+          break;
+        }
+        case "repeatMove": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets[0], q = this.turnQueue;
+          const id = t && !t.fainted ? t.lastMoveId : null;
+          const idx = t && id ? t.ref.moves.findIndex((x) => x.id === id) : -1;
+          const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
+          if (!t || !q || !mv || idx < 0 || t.ref.moves[idx].pp <= 0 || t.locked || mv.charge || mv.recharge
+            || mv.flags.includes("failinstruct") || mv.flags.includes("charge")) { this.msg("But it failed!"); break; }
+          const prev = this.chosen.get(t);
+          const aim = prev?.kind === "move" && prev.moveIndex === idx ? prev.target : undefined;
+          q.splice(this.turnPos + 1, 0, { a: { kind: "move", slot: this.sides[t.side].active.indexOf(t), moveIndex: idx, target: aim }, c: t, side: this.sides[t.side], prio: 0, spe: 0, tie: 0 });
+          this.msg(`${t.name} followed ${user.name}'s instructions!`);
           break;
         }
         case "eatBerries": {

@@ -230,6 +230,18 @@ where the berry would.
   fail if the user already knows the move, and on `failmimic` / `nosketch` moves.
 - Kee and Maranga style berries (`onHitStats`) now scale with Ripen, as the stat berries already did.
 
+Turn-order batch (December 2026). runTurn now keeps its action list on the battle while it runs
+(`turnQueue`, `turnPos`), so a move can rearrange the actions still to come.
+
+- After You (`turnOrder`, "next"): the target's action moves to right after the user's. Quash ("last"):
+  it moves to the end of the turn. Both fail on a target that has already acted this turn. Simplification:
+  the remaining order is not re-sorted by current speed afterwards (Gen 8 does that); I have not checked
+  how often that matters.
+- Instruct (`repeatMove`): the target uses its last move again straight after the user, paying PP and with
+  the usual sleep and paralysis checks. It aims at whatever the target aimed at this turn if it used that
+  move this turn, otherwise at the default target. It fails with no last move, no PP, a charging or
+  recharging move, a locked target, or a move flagged `failinstruct`. Instruct only works inside a turn.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

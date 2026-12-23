@@ -245,6 +245,11 @@ class Battle {
   bool fled = false;
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   std::map<const BattleCreature*, Action> chosen;
+  /** One entry of a turn's action order. */
+  struct TurnEntry { Action a; BattleCreature* c; int side; double prio; double spe; double tie; };
+  /** This turn's order while runTurn works through it, and the index being run (After You, Quash, Instruct change it). */
+  std::vector<TurnEntry>* turnQueue = nullptr;
+  int turnPos = -1;
   /** Set by a selfSwitch effect; carried out once the move has finished. */
   struct PendingSelfSwitch { BattleCreature* c = nullptr; bool passBoosts = false; bool fleesWild = false; };
   std::optional<PendingSelfSwitch> selfSwitch;
