@@ -115,6 +115,7 @@
     {"id": "glaive-rush", "name": "Glaive Rush", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "sureHitAgainst": true, "damageTakenMultiplier": 2},
     {"id": "salt-cure", "name": "Salt Cure", "startMessage": "{name} is being salt cured!", "endMessage": "", "residual": {"damagePercent": 0.125, "message": "{name} is hurt by Salt Cure!", "typeMultiplier": {"types": ["Water", "Steel"], "multiplier": 2}}},
     {"id": "no-retreat", "name": "No Retreat", "startMessage": "{name} can no longer escape because it used No Retreat!", "endMessage": "", "trapsHolder": true},
+    {"id": "flash-fire", "name": "Flash Fire", "startMessage": "The power of {name}'s Fire-type moves rose!", "endMessage": "", "powerBoost": {"types": ["Fire"], "multiplier": 1.5}},
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},

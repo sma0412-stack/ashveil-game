@@ -1735,6 +1735,7 @@ export class Battle {
       }
     }
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
+    if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
     if (si.download) {
       const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
       if (foes.length) {
@@ -3115,6 +3116,7 @@ export class Battle {
         this.msg(`[${abName}] ${target.name} absorbed the attack!`);
         if (th.healPercent) this.heal(target, target.maxHp * frac(th.healPercent));
         if (th.stats) this.boost(target, th.stats);
+        if (th.volatile && !target.volatiles.has(th.volatile)) this.addVolatile(target, target, th.volatile);
         if (th.reflectPercent) {
           const refl = Math.floor(preview * frac(th.reflectPercent));
           if (refl > 0) { this.msg(`${user.name} was hit by the reflected energy!`); this.applyDamage(user, refl, { indirect: true }); }

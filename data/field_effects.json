@@ -10089,6 +10089,11 @@
               }
             }
           ]
+        },
+        "flash-fire": {
+          "onSwitchIn": {
+            "selfVolatile": "flash-fire"
+          }
         }
       },
       "moveOverrides": {
@@ -10134,9 +10139,9 @@
         }
       ],
       "notes": [
-        "Not done: Bad Dreams doubling and trapping, Flash Fire always on, Ice Face melting, Perish Body's trap and 1-turn",
-        "count, Burn Up resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep, Torment's 1/8, Tar",
-        "Shot doubling the field damage. Switch-in boosts show the stat messages."
+        "Not done: Bad Dreams doubling and trapping, Ice Face melting, Perish Body's trap and 1-turn count, Burn Up",
+        "resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep, Torment's 1/8, Tar Shot doubling",
+        "the field damage. Switch-in boosts show the stat messages."
       ],
       "hazardTypes": {
         "stealth-rock": {

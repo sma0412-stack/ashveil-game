@@ -1337,6 +1337,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     if (any) { c.boosts = pal->boosts; msg("[" + abilityName(c) + "] " + c.name() + " copied " + pal->name() + "'s stat changes!"); }
   }
   if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
+  if (const json* sv = get(si, "selfVolatile")) if (!c.volatiles.has(sv->get<std::string>())) addVolatile(c, c, sv->get<std::string>(), std::nullopt);
   if (truthy(get(si, "download"))) {
     double def = 0, spd = 0; bool any = false;
     for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
@@ -3085,6 +3086,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] " + target.name() + " absorbed the attack!");
       if (truthy(get(th, "healPercent"))) heal(target, target.maxHp() * frac(get(th, "healPercent")));
       if (auto s = get(th, "stats")) boost(target, *s);
+      if (const json* tv = get(th, "volatile")) if (!target.volatiles.has(tv->get<std::string>())) addVolatile(target, target, tv->get<std::string>(), std::nullopt);
       if (truthy(get(th, "reflectPercent"))) {
         double refl = jsFloor(preview * frac(get(th, "reflectPercent")));
         if (refl > 0) { msg(user.name() + " was hit by the reflected energy!"); applyDamage(user, refl, {true, nullptr}); }

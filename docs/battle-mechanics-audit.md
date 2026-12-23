@@ -718,6 +718,15 @@ from Gale Wings or Grassy Glide's field bonus doesn't count, as the wiki says).
 Octolock lowers Defense and Sp. Def by 2 each turn Underwater: a field's `volatileResiduals` entry can now carry
 `stats`, which replaces the volatile's own `residualStats`.
 
+Flash Fire now powers up the holder's Fire moves by 1.5x after it absorbs one (a mainline gap: it used to only
+absorb). The absorb hook takes a `volatile`, and the `flash-fire` volatile carries a Fire power boost; it ends on
+switch-out like other volatiles. Differences from Showdown: Showdown applies the 1.5x to the attacking stat, not to
+power, so rounding can differ by a point; Showdown drops the boost if the holder loses the ability (Skill Swap,
+Gastro Acid), which is not done here; and here the absorb message is printed before "The power of ...'s Fire-type
+moves rose!". In the Infernal Field Flash Fire is always on: holders get the volatile when they come in (new
+switch-in hook `selfVolatile`). A holder already out when the field becomes Infernal doesn't get it until it switches;
+I don't know how Rejuvenation handles that. The Volcanic Field's end-of-turn activation is not done.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

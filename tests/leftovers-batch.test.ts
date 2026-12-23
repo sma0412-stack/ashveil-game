@@ -382,3 +382,22 @@ describe("field volatileResiduals stats", () => {
     expect(me.boosts.spd).toBe(-2);
   });
 });
+
+describe("absorb volatile and switch-in self volatile", () => {
+  it("adds the volatile when absorbing and on entry", async () => {
+    const data = await load();
+    data.volatiles.set("t-kindled", { id: "t-kindled", name: "Kindled", startMessage: "{name} is kindled!", endMessage: "", powerBoost: { types: ["Fire"], multiplier: 1.5 } } as never);
+    data.abilities.set("t-soak-fire", { id: "t-soak-fire", name: "t-soak-fire", description: "", hooks: { onTryHit: { absorbType: "Fire", volatile: "t-kindled" } } } as never);
+    data.abilities.set("t-lit", { id: "t-lit", name: "t-lit", description: "", hooks: { onSwitchIn: { selfVolatile: "t-kindled" } } } as never);
+    data.moves.set("t-ember", { id: "t-ember", name: "t-ember", type: "Fire", category: "special", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-ember"] })], [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-soak-fire" })]);
+    const me = active(b, 0), foe = active(b, 1);
+    const hp = foe.hp;
+    b.useMove(me, mv(0));
+    expect(foe.hp).toBe(hp);
+    expect(foe.volatiles.has("t-kindled")).toBe(true);
+    const b2 = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-lit" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b2.runSwitchInAbility(active(b2, 0));
+    expect(active(b2, 0).volatiles.has("t-kindled")).toBe(true);
+  });
+});

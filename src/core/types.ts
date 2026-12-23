@@ -474,6 +474,8 @@ export interface AbilityHooks {
     /** false: does nothing if the condition is already active (default true: resets the timer). */
     allowRefresh?: boolean;
     foeStats?: Partial<Record<BoostKey, number>>;
+    /** The holder gains this volatile on entry (a field's always-on Flash Fire). */
+    selfVolatile?: Id;
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
     /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
@@ -589,6 +591,8 @@ export interface AbilityHooks {
     healPercent?: number;
     reflectPercent?: number;
     stats?: Partial<Record<BoostKey, number>>;
+    /** The holder gains this volatile when it absorbs a move, unless it has it already (Flash Fire). */
+    volatile?: Id;
   };
   onDamagingHit?: MoveFilter & {
     /** Each contact hit received adds a stack; the attacker takes stacks * percent of its max HP. */

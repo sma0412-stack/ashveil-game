@@ -693,7 +693,8 @@
     "description": "Protects against Fire moves.  Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
     "hooks": {
       "onTryHit": {
-        "absorbType": "Fire"
+        "absorbType": "Fire",
+        "volatile": "flash-fire"
       }
     }
   },

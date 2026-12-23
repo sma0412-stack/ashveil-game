@@ -66,7 +66,7 @@
   "earth-eater": { "onTryHit": { "absorbType": "Ground", "healPercent": 25 } },
   "volt-absorb": { "onTryHit": { "absorbType": "Electric", "healPercent": 25 } },
   "water-absorb": { "onTryHit": { "absorbType": "Water", "healPercent": 25 } },
-  "flash-fire": { "onTryHit": { "absorbType": "Fire" } },
+  "flash-fire": { "onTryHit": { "absorbType": "Fire", "volatile": "flash-fire" } },
   "motor-drive": { "onTryHit": { "absorbType": "Electric", "stats": { "spe": 1 } } },
   "sap-sipper": { "onTryHit": { "absorbType": "Grass", "stats": { "atk": 1 } } },
   "well-baked-body": { "onTryHit": { "absorbType": "Fire", "stats": { "def": 2 } } },
