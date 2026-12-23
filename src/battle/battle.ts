@@ -86,6 +86,8 @@ export class BattleCreature {
   movesUsed = new Set<Id>();
   /** Has eaten a berry this battle (Belch). */
   ateBerry = false;
+  /** A springsOnHit volatile went off this turn (Shell Trap). */
+  sprung = false;
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
@@ -831,7 +833,15 @@ export class Battle {
     if (amt > 0) {
       target.damagedThisTurn = true;
       if (opts.source && !opts.indirect) target.hitBy.add(opts.source);
-      if (opts.source && !opts.indirect && opts.category && opts.source.side !== target.side) target.lastHit = { amount: amt, category: opts.category, from: opts.source };
+      if (opts.source && !opts.indirect && opts.category && opts.source.side !== target.side) {
+        target.lastHit = { amount: amt, category: opts.category, from: opts.source };
+        const cat = opts.category;
+        if (!target.sprung && this.hasVolatileWith(target, (d) => !!d.springsOnHit?.categories.includes(cat as "physical"))) {
+          target.sprung = true;
+          const q = this.turnQueue, at = q ? q.findIndex((x, i) => i > this.turnPos && x.c === target) : -1;
+          if (q && at > this.turnPos + 1) q.splice(this.turnPos + 1, 0, ...q.splice(at, 1));
+        }
+      }
     }
     if (target.shields > 0) {
       const eff = this.breakEffect(target);
@@ -923,6 +933,14 @@ export class Battle {
   }
 
   /** Held-item reactions to one damaging hit (both sides). */
+  /** A foe that makes contact with a holder of a contactStatus volatile gets that status (Beak Blast). */
+  contactStatusFrom(user: BattleCreature, target: BattleCreature, move: MoveDef) {
+    if (user.fainted || user.status || user.side === target.side || !this.makesContact(user, move)) return;
+    for (const v of [...target.volatiles.keys()]) {
+      const cs = this.data.volatiles.get(v)?.contactStatus;
+      if (cs && !user.status && !this.statusImmune(user, cs, target)) this.inflictStatus(user, cs, target);
+    }
+  }
   afterHitItems(user: BattleCreature, target: BattleCreature, move: MoveDef, eff: number, type: string) {
     const th = this.heldOf(target);
     const tName = target.item ? this.data.items.get(target.item)?.name : "";
@@ -2080,6 +2098,13 @@ export class Battle {
 
     this.chosen = new Map(queue.map((q) => [q.c, q.a]));
     this.clearTurnFlags();
+    for (const q of queue) {
+      if (q.a.kind !== "move" || q.c.fainted) continue;
+      const pt = this.moveFor(q.c, q.a).preTurn;
+      if (!pt) continue;
+      if (pt.message) this.msg(pt.message.replace(/\{name\}/g, q.c.name));
+      if (pt.volatile) this.addVolatile(q.c, q.c, pt.volatile);
+    }
     this.turnQueue = queue;
     for (this.turnPos = 0; this.turnPos < queue.length; this.turnPos++) {
       const q = queue[this.turnPos];
@@ -2127,7 +2152,7 @@ export class Battle {
   }
 
   clearTurnFlags() {
-    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHit = null; }
+    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHit = null; c.sprung = false; }
   }
 
   get fallbackMove(): MoveDef { return this.data.moves.get("__fallback") ?? FALLBACK_MOVE; }
@@ -2300,6 +2325,8 @@ export class Battle {
       }
     }
 
+    if (move.failsIfHit && user.hitBy.size) { this.msg(move.failsIfHit.message.replace(/\{name\}/g, user.name)); return; }
+    if (move.needsSprung && !user.sprung) { this.msg(move.needsSprung.message.replace(/\{name\}/g, user.name)); return; }
     const slot = user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
@@ -2455,6 +2482,7 @@ export class Battle {
           totalDealt += this.applyDamage(target, amount, { source: user, category: move.category });
           this.afterDamagingHit(user, target, move, type, false);
           this.afterHitItems(user, target, move, 1, type);
+          this.contactStatusFrom(user, target, move);
         }
         if (fd.kind === "userHp" && !user.fainted) this.applyDamage(user, user.hp, { indirect: true });
         if (!isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
@@ -2522,6 +2550,7 @@ export class Battle {
         landed++;
         this.afterDamagingHit(user, target, move, type, crit);
         this.afterHitItems(user, target, move, eff, type);
+        this.contactStatusFrom(user, target, move);
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0) anyLanded = true;

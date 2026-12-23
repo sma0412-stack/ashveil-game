@@ -261,8 +261,20 @@ Counter batch (December 2026).
 - Conformance runs used Belch, Echoed Voice, Fury Cutter and Last Resort; Rage, Rage Fist and Stuff Cheeks
   are covered only by the unit tests so far.
 
-Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
-whether Heal Block stops a pending Wish here.
+Start-of-turn batch (December 2026). A move with `preTurn` shows its message and/or gives the user a
+volatile after the action order is fixed and before anyone acts.
+
+- Focus Punch (`failsIfHit`): fails with "lost its focus" if any move hurt the user earlier in the turn
+  (an ally's too). The failure uses no PP here; I am not sure that matches every generation.
+- Beak Blast: a `contactStatus` volatile (burn) lasting until the user moves or the turn ends; a foe that
+  makes contact with the user first is burned.
+- Shell Trap (`springsOnHit`, `needsSprung`): if a foe's physical move hurts the user, the user's action
+  moves up to right after that move; otherwise Shell Trap fails ("shell trap didn't work"). Physical, not
+  contact, is the trigger, which is my understanding of the Gen 7 rule.
+- The AI does not yet know these moves tend to fail; conformance runs show it picking Shell Trap and Focus
+  Punch often and having them fail.
+
+I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
 

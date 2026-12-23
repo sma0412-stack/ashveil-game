@@ -1137,7 +1137,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Inflicts a burn on any Pokémon that makes contact before the attack."
+    "description": "Inflicts a burn on any Pokémon that makes contact before the attack.",
+    "preTurn": {
+      "volatile": "beak-blast",
+      "message": "{name} started heating up its beak!"
+    }
   },
   {
     "id": "beat-up",
@@ -5914,7 +5918,13 @@
       "protect",
       "punch"
     ],
-    "description": "If the user takes damage before attacking, the attack is canceled."
+    "description": "If the user takes damage before attacking, the attack is canceled.",
+    "preTurn": {
+      "message": "{name} is tightening its focus!"
+    },
+    "failsIfHit": {
+      "message": "{name} lost its focus and couldn't move!"
+    }
   },
   {
     "id": "follow-me",
@@ -13657,7 +13667,14 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Only inflicts damage if the user was hit by a physical move this turn."
+    "description": "Only inflicts damage if the user was hit by a physical move this turn.",
+    "preTurn": {
+      "volatile": "shell-trap",
+      "message": "{name} set a shell trap!"
+    },
+    "needsSprung": {
+      "message": "{name}'s shell trap didn't work!"
+    }
   },
   {
     "id": "shift-gear",

@@ -1,6 +1,9 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "focus-punch": { "preTurn": { "message": "{name} is tightening its focus!" }, "failsIfHit": { "message": "{name} lost its focus and couldn't move!" } },
+  "beak-blast": { "preTurn": { "volatile": "beak-blast", "message": "{name} started heating up its beak!" } },
+  "shell-trap": { "preTurn": { "volatile": "shell-trap", "message": "{name} set a shell trap!" }, "needsSprung": { "message": "{name}'s shell trap didn't work!" } },
   "fury-cutter": { "consecutivePower": { "multiplier": 2, "max": 160 } },
   "echoed-voice": { "fieldStreakPower": { "maxMultiplier": 5 } },
   "rage-fist": { "powerPerTimesHit": { "step": 50, "max": 350 } },

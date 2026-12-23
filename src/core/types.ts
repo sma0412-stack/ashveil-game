@@ -252,6 +252,12 @@ export interface MoveDef {
   powerPerTimesHit?: { step: number; max: number };
   /** Fails unless the user has used each of its other moves since it came in (Last Resort). */
   needsOtherMovesUsed?: boolean;
+  /** Before anyone acts this turn, the user gets this volatile and/or shows this message (`{name}`) (Focus Punch, Beak Blast, Shell Trap). */
+  preTurn?: { volatile?: string; message?: string };
+  /** Fails, with this message, if a move hurt the user earlier this turn (Focus Punch). */
+  failsIfHit?: { message: string };
+  /** Fails, with this message, unless a springsOnHit volatile on the user went off this turn (Shell Trap). */
+  needsSprung?: { message: string };
   /** Fails unless the user has eaten a berry this battle (Belch). */
   needsBerryEaten?: boolean;
   /** Fails unless the user holds a berry it can eat (Stuff Cheeks). */
@@ -1283,6 +1289,10 @@ export interface VolatileDef {
   faintTakesAttacker?: boolean;
   /** If a foe's move knocks the holder out, that move loses all its PP (Grudge). */
   faintDrainsPp?: boolean;
+  /** A foe whose move makes contact with the holder gets this status (Beak Blast). */
+  contactStatus?: MajorStatus;
+  /** When a foe's move of one of these categories hurts the holder, the holder's action this turn comes next (Shell Trap). */
+  springsOnHit?: { categories: ("physical" | "special")[] };
   /** Stat changes for the holder each time a move hits it (Rage). */
   boostWhenHit?: Partial<Record<BoostKey, number>>;
   /** Replaces critStage for a holder of one of these types (Dragon Cheer). */

@@ -13597,6 +13597,27 @@
       "boostWhenHit": {
         "atk": 1
       }
+    },
+    {
+      "id": "beak-blast",
+      "name": "Beak Blast",
+      "startMessage": "",
+      "endMessage": "",
+      "duration": 1,
+      "endsOnOwnMove": true,
+      "contactStatus": "brn"
+    },
+    {
+      "id": "shell-trap",
+      "name": "Shell Trap",
+      "startMessage": "",
+      "endMessage": "",
+      "duration": 1,
+      "springsOnHit": {
+        "categories": [
+          "physical"
+        ]
+      }
     }
   ],
   "fieldCombos": [

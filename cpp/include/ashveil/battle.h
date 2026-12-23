@@ -114,6 +114,8 @@ class BattleCreature {
   std::set<Id> movesUsed;
   /** Has eaten a berry this battle (Belch). */
   bool ateBerry = false;
+  /** A springsOnHit volatile went off this turn (Shell Trap). */
+  bool sprung = false;
   std::optional<Id> lastConsumed;  // the last item it used up, berry or not (Recycle)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
@@ -522,6 +524,8 @@ class Battle {
   // data-defined volatiles (fields.json "volatiles")
   std::string fmtVolatile(const std::string& text, const BattleCreature& c, const json& def) const;
   bool hasVolatileWith(const BattleCreature& c, const char* key) const;
+  /** A foe that makes contact with a holder of a contactStatus volatile gets that status (Beak Blast). */
+  void contactStatusFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move);
   bool isGuard(const std::string& v) const;
   void endVolatile(BattleCreature& c, const std::string& v);
   void volatileResiduals(BattleCreature& c);

@@ -517,7 +517,21 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   if (amt > 0) {
     target.damagedThisTurn = true;
     if (opts.source && !opts.indirect) target.hitBy.insert(opts.source);
-    if (opts.source && !opts.indirect && !opts.category.empty() && opts.source->side != target.side) target.lastHit = BattleCreature::LastHit{amt, opts.category, opts.source};
+    if (opts.source && !opts.indirect && !opts.category.empty() && opts.source->side != target.side) {
+      target.lastHit = BattleCreature::LastHit{amt, opts.category, opts.source};
+      bool springs = false;
+      if (!target.sprung) for (const auto& [v, n] : target.volatiles) if (const json* so = get(get(data.volatiles.find(v), "springsOnHit"), "categories")) if (jsonHas(so, opts.category)) { springs = true; break; }
+      if (springs) {
+        target.sprung = true;
+        int at = -1;
+        if (turnQueue) for (size_t i = static_cast<size_t>(turnPos + 1); i < turnQueue->size(); ++i) if ((*turnQueue)[i].c == &target) { at = static_cast<int>(i); break; }
+        if (at > turnPos + 1) {
+          TurnEntry entry = (*turnQueue)[static_cast<size_t>(at)];
+          turnQueue->erase(turnQueue->begin() + at);
+          turnQueue->insert(turnQueue->begin() + (turnPos + 1), entry);
+        }
+      }
+    }
   }
   if (target.shields > 0) {
     const json* eff = breakEffect(target);
@@ -570,6 +584,14 @@ static json scaled(const json& stats, double m) {
   json out = json::object();
   for (auto& [k, v] : stats.items()) out[k] = v.get<double>() * m;
   return out;
+}
+
+void Battle::contactStatusFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
+  if (user.fainted() || user.status() || user.side == target.side || !makesContact(user, move)) return;
+  for (const auto& [v, n] : target.volatiles.snapshot()) {
+    const std::string cs = str(get(data.volatiles.find(v), "contactStatus"));
+    if (!cs.empty() && !user.status() && !statusImmune(user, cs, &target)) inflictStatus(user, cs, &target);
+  }
 }
 
 void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const MoveDef& move, double eff, const std::string& type) {
@@ -1968,6 +1990,13 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   chosen.clear();
   for (auto& q : queue) chosen[q.c] = q.a;
   clearTurnFlags();
+  for (const auto& q : queue) {
+    if (q.a.kind != Action::Move || q.c->fainted()) continue;
+    const json* pt = get(&moveFor(*q.c, q.a).raw, "preTurn");
+    if (!pt) continue;
+    if (const json* m = get(pt, "message")) msg(replaceAll(m->get<std::string>(), "{name}", q.c->name()));
+    if (const json* v = get(pt, "volatile")) addVolatile(*q.c, *q.c, v->get<std::string>(), std::nullopt);
+  }
   turnQueue = &queue;
   for (turnPos = 0; turnPos < static_cast<int>(queue.size()); ++turnPos) {
     Q q = queue[static_cast<size_t>(turnPos)];
@@ -2015,7 +2044,7 @@ bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& ta
 }
 
 void Battle::clearTurnFlags() {
-  for (auto& s : sides) for (auto& c : s.party) { c->movedThisTurn = false; c->hitBy.clear(); c->damagedThisTurn = false; c->lastHit.reset(); }
+  for (auto& s : sides) for (auto& c : s.party) { c->movedThisTurn = false; c->hitBy.clear(); c->damagedThisTurn = false; c->lastHit.reset(); c->sprung = false; }
 }
 
 BattleCreature* Battle::redirect(BattleCreature& user, const MoveDef& move, const std::string& moveType, BattleCreature* target) {
@@ -2188,6 +2217,8 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     }
   }
 
+  if (const json* fh = get(&move.raw, "failsIfHit"); fh && !user.hitBy.empty()) { msg(replaceAll(str(get(fh, "message")), "{name}", user.name())); return; }
+  if (const json* ns = get(&move.raw, "needsSprung"); ns && !user.sprung) { msg(replaceAll(str(get(ns, "message")), "{name}", user.name())); return; }
   bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
   // the second turn of a two-turn move and the later turns of a rampage use no PP
   if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
@@ -2403,6 +2434,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
         totalDealt += applyDamage(target, *amount, {false, &user, move.category});
         afterDamagingHit(user, target, move, type, false);
         afterHitItems(user, target, move, 1, type);
+        contactStatusFrom(user, target, move);
       }
       if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
       if (!isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
@@ -2474,6 +2506,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       landed++;
       afterDamagingHit(user, target, move, type, crit);
       afterHitItems(user, target, move, r.eff, type);
+      contactStatusFrom(user, target, move);
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
