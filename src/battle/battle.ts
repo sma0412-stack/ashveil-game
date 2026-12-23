@@ -176,6 +176,9 @@ export class BattleCreature {
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
   /** A once-per-battle onKO boost has been used (Battle Bond). */
   koBoosted = false;
+  /** The creature holding this one in the air (Sky Drop). */
+  carriedBy: BattleCreature | null = null;
+  carriedMove: Id = "";
   /** The party member this creature is disguised as (Illusion). */
   illusionOf: Creature | null = null;
   /** In the second of its alternatesMode modes (Hunger Switch). */
@@ -1527,6 +1530,8 @@ export class Battle {
     this.msg(`${c.name} fainted!`);
     this.restartAbilities(this.gasLeaving(c));
     this.primalCheck(c);
+    this.freeCarried(c, true);
+    c.carriedBy = null;
     c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
@@ -1744,7 +1749,7 @@ export class Battle {
       src: [...out.volatileSource].filter(([v]) => passes(v)),
     } : null;
     const restart = out ? this.gasLeaving(out) : [];
-    if (out) this.primalCheck(out);
+    if (out) { this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null; }
     if (out) { const outName = out.name; this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
     side.active[slot] = incoming;
     this.disguise(incoming);
@@ -2442,8 +2447,17 @@ export class Battle {
   }
 
   /** The target is out of reach (flying, underground...) and this move can't follow it there. */
+  /** Lets go of whatever `carrier` holds in the air; say: it was interrupted. */
+  freeCarried(carrier: BattleCreature, say: boolean) {
+    for (const s of this.sides) for (const c of s.party) if (c.carriedBy === carrier) {
+      c.carriedBy = null;
+      const ct = this.data.moves.get(c.carriedMove)?.carriesTarget;
+      if (say && !c.fainted) this.msg((ct?.freeMessage ?? "{name} was freed!").replaceAll("{name}", c.name));
+    }
+  }
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
-    const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : undefined;
+    const carrier = target.carriedBy;
+    const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : carrier?.locked?.kind === "charge" ? carrier.locked.invulnerable : undefined;
     if (!tag || target === user) return false;
     if (move.hitsInvulnerable?.includes(tag)) return false;
     return !(user.hooks.noGuard || target.hooks.noGuard);
@@ -2500,6 +2514,7 @@ export class Battle {
   /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
   private canAct(c: BattleCreature, move: MoveDef): boolean {
     // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
+    if (c.carriedBy) return false;
     if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
       if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
@@ -2715,7 +2730,7 @@ export class Battle {
     if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
     const continuing = user.locked?.moveId === move.id;
     if (user.locked && !continuing) user.locked = null;
-    if (!this.canAct(user, move)) { user.locked = null; return; }
+    if (!this.canAct(user, move)) { user.locked = null; this.freeCarried(user, true); return; }
     if (user.hooks.truant) user.truantLoaf = true;
 
     // onBeforeMove: stance changes and automatic mega evolution
@@ -2766,8 +2781,18 @@ export class Battle {
       user.ref.item = null;
     }
     if (move.charge && !continuing && !zPower) {
-      const ch = move.charge;
-      this.msg(ch.message.replaceAll("{name}", user.name));
+      const ch = move.charge, ct = move.carriesTarget;
+      let carried: BattleCreature | undefined;
+      if (ct) {
+        carried = this.resolveTargets(user, move, a.target)[0];
+        if (!carried || carried.fainted || carried.side === user.side || this.hasVolatileWith(carried, (d) => !!d.substitute)
+          || (ct.weightLimit !== undefined && this.weightOf(carried) >= ct.weightLimit) || carried.locked?.kind === "charge" || carried.carriedBy) {
+          this.msg(`${user.name} used ${move.name}!`);
+          this.msg("But it failed!");
+          return;
+        }
+      }
+      this.msg(ch.message.replaceAll("{name}", user.name).replaceAll("{target}", carried?.name ?? ""));
       if (ch.selfStats) this.boost(user, ch.selfStats);
       const inWeather = !!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id);
       if (!inWeather && this.heldOf(user)?.skipCharge) {
@@ -2775,10 +2800,11 @@ export class Battle {
         user.item = null;
       } else if (!inWeather) {
         user.locked = { moveId: move.id, kind: "charge", turns: 1, target: a.target, invulnerable: ch.invulnerable };
+        if (carried) { carried.carriedBy = user; carried.carriedMove = move.id; }
         return;
       }
     }
-    if (continuing && user.locked?.kind === "charge") user.locked = null;
+    if (continuing && user.locked?.kind === "charge") { user.locked = null; this.freeCarried(user, false); }
     if (move.storesDamage) {
       const sd = move.storesDamage;
       if (!continuing || !user.stored) {
@@ -2968,6 +2994,7 @@ export class Battle {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
       if (move.needsSharedType && !target.types.some((t) => user.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
+      if (move.carriesTarget?.immuneTypes?.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
       if (move.healsAllies && target.side === user.side && target !== user) {
         if (target.hp >= target.maxHp || this.hasVolatileWith(target, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); return; }
         this.heal(target, target.maxHp * move.healsAllies);
@@ -3354,7 +3381,7 @@ export class Battle {
   canSwitchOut(c: BattleCreature): boolean {
     if (c.types.includes("Ghost") || this.heldOf(c)?.ignoresTrapping) return true;
     if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
-    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder)) return false;
+    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy) return false;
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
       return !!tf && (!tf.types || tf.types.some((t) => c.types.includes(t))) && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
@@ -4407,6 +4434,7 @@ export class Battle {
 
   endOfTurn() {
     this.chained.clear();
+    for (const s of this.sides) for (const c of s.party) if (c.carriedBy && !(c.carriedBy.locked?.kind === "charge" && c.carriedBy.isActive && !c.carriedBy.fainted)) c.carriedBy = null;
     this.comboWaiting.clear();
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);

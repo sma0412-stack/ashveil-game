@@ -21722,7 +21722,18 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Carries the target high into the air, dodging all attacks against either, and drops it next turn."
+    "description": "Carries the target high into the air, dodging all attacks against either, and drops it next turn.",
+    "charge": {
+      "message": "{name} took {target} into the sky!",
+      "invulnerable": "air"
+    },
+    "carriesTarget": {
+      "weightLimit": 200,
+      "immuneTypes": [
+        "Flying"
+      ],
+      "freeMessage": "{name} was freed from the Sky Drop!"
+    }
   },
   {
     "id": "sky-uppercut",

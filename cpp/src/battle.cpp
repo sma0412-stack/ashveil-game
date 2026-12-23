@@ -1101,6 +1101,8 @@ void Battle::onFaint(BattleCreature& c) {
   msg(c.name() + " fainted!");
   restartAbilities(gasLeaving(c));
   primalCheck(&c);
+  freeCarried(c, true);
+  c.carriedBy = nullptr;
   c.terastallized.reset();
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
@@ -1346,7 +1348,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
     for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
   }
   std::vector<BattleCreature*> restart = out ? gasLeaving(*out) : std::vector<BattleCreature*>{};
-  if (out) primalCheck(out);
+  if (out) { primalCheck(out); freeCarried(*out, true); out->carriedBy = nullptr; }
   if (out) { const std::string outName = out->name(); switchOutAbility(*out); out->resetOnSwitchOut(); msg(outName + " was withdrawn."); }
   side.active[slot] = incoming;
   disguise(*incoming);
@@ -2228,9 +2230,21 @@ Action Battle::lockedAction(int side, const Action& a) {
   return Action::move(a.slot, idx, c->locked->target);
 }
 
+void Battle::freeCarried(const BattleCreature& carrier, bool say) {
+  for (auto& side : sides) for (auto& c : side.party) if (c->carriedBy == &carrier) {
+    c->carriedBy = nullptr;
+    const json* ct = data.moves.has(c->carriedMove) ? get(&data.getMove(c->carriedMove).raw, "carriesTarget") : nullptr;
+    const std::string fm = get(ct, "freeMessage") ? str(get(ct, "freeMessage")) : std::string("{name} was freed!");
+    if (say && !c->fainted()) msg(replaceAll(fm, "{name}", c->name()));
+  }
+}
+
 bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
-  if (!target.locked || target.locked->kind != "charge" || target.locked->invulnerable.empty() || &target == &user) return false;
-  if (contains(move.hitsInvulnerable, target.locked->invulnerable)) return false;
+  std::string tag;
+  if (target.locked && target.locked->kind == "charge") tag = target.locked->invulnerable;
+  else if (target.carriedBy && target.carriedBy->locked && target.carriedBy->locked->kind == "charge") tag = target.carriedBy->locked->invulnerable;
+  if (tag.empty() || &target == &user) return false;
+  if (contains(move.hitsInvulnerable, tag)) return false;
   return !(truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard")));
 }
 
@@ -2276,6 +2290,7 @@ std::vector<BattleCreature*> Battle::resolveTargets(BattleCreature& user, const 
 namespace {
 /** Pre-move checks for status conditions and volatiles. Same order as the games. */
 bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
+  if (c.carriedBy) return false;
   if (c.volatiles.has("recharge")) { c.volatiles.erase("recharge"); b.msg(c.name() + " must recharge!"); return false; }
   if (c.hasStatus("slp")) {
     if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); if (!truthy(get(get(&move.raw, "callsMove"), "whileAsleep")) && !truthy(get(&move.raw, "asleepOnly"))) return false; }
@@ -2578,7 +2593,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   if (!guards) user.protectStreak = 0;
   const bool continuing = user.locked && user.locked->moveId == move.id;
   if (user.locked && !continuing) user.locked.reset();
-  if (!canAct(*this, user, move)) { user.locked.reset(); return; }
+  if (!canAct(*this, user, move)) { user.locked.reset(); freeCarried(user, true); return; }
   if (truthy(get(user.hooks(), "truant"))) user.truantLoaf = true;
 
   // onBeforeMove: stance changes and automatic mega evolution
@@ -2675,8 +2690,22 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   if (move.charge.is_object() && !continuing && !(zPower && *zPower != 0)) {
     const json& ch = move.charge;
+    const json* ct = get(&move.raw, "carriesTarget");
+    BattleCreature* carried = nullptr;
+    if (ct) {
+      auto ts = resolveTargets(user, move, a.target, move.type);
+      carried = ts.empty() ? nullptr : ts[0];
+      const json* wl = get(ct, "weightLimit");
+      if (!carried || carried->fainted() || carried->side == user.side || hasVolatileWith(*carried, "substitute")
+          || (wl && weightOf(*carried) >= wl->get<double>()) || (carried->locked && carried->locked->kind == "charge") || carried->carriedBy) {
+        msg(user.name() + " used " + move.name + "!");
+        msg("But it failed!");
+        return;
+      }
+    }
     std::string m = str(get(ch, "message"));
     for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
+    m = replaceAll(m, "{target}", carried ? carried->name() : std::string());
     msg(m);
     if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
     bool inWeather = activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id);
@@ -2685,10 +2714,11 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       user.item.reset();
     } else if (!inWeather) {
       user.locked = BattleCreature::Locked{move.id, "charge", 1, a.target, str(get(ch, "invulnerable"))};
+      if (carried) { carried->carriedBy = &user; carried->carriedMove = move.id; }
       return;
     }
   }
-  if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
+  if (continuing && user.locked && user.locked->kind == "charge") { user.locked.reset(); freeCarried(user, false); }
   if (const json* sd = get(&move.raw, "storesDamage")) {
     if (!continuing || !user.stored) {
       user.stored = BattleCreature::Stored{};
@@ -2911,6 +2941,11 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
+    if (const json* ct = get(get(&move.raw, "carriesTarget"), "immuneTypes")) {
+      bool imm = false;
+      for (const auto& t : *ct) if (target.hasType(t.get<std::string>())) imm = true;
+      if (imm) { msg("It doesn't affect " + target.name() + "..."); return; }
+    }
     if (truthy(get(&move.raw, "needsSharedType"))) {
       bool shared = false;
       for (const auto& ty : target.types()) if (user.hasType(ty)) shared = true;
@@ -4420,6 +4455,8 @@ void Battle::landFutureAttacks() {
 
 void Battle::endOfTurn() {
   chained.clear();
+  for (auto& side : sides) for (auto& c : side.party)
+    if (c->carriedBy && !(c->carriedBy->locked && c->carriedBy->locked->kind == "charge" && c->carriedBy->isActive && !c->carriedBy->fainted())) c->carriedBy = nullptr;
   comboWaiting.clear();
   auto order = allActive();
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
@@ -5096,7 +5133,7 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
 bool Battle::canSwitchOut(const BattleCreature& c) const {
   if (c.hasType("Ghost") || truthy(get(heldOf(c), "ignoresTrapping"))) return true;
   for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "preventsSwitching"))) return false;
-  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder")) return false;
+  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder") || c.carriedBy) return false;
   for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
     const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;
     if (!tf) continue;

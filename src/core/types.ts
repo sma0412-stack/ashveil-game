@@ -409,6 +409,12 @@ export interface MoveDef {
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
   charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; selfStats?: Partial<Record<BoostKey, number>> };
+  /**
+   * The charge turn takes the target along (Sky Drop): it shares the user's invulnerable state and can't act or switch
+   * until the move lands or the user is stopped. Fails on allies, substitutes, targets of weightLimit kg or more and
+   * targets already out of reach; no damage to immuneTypes. charge.message may use {target}.
+   */
+  carriesTarget?: { weightLimit?: number; immuneTypes?: string[]; freeMessage: string };
   /** Invulnerable states (charge.invulnerable tags) this move can still hit. */
   hitsInvulnerable?: string[];
   /** Locks the user in for 2 to 3 turns, then confuses it (Outrage style). */

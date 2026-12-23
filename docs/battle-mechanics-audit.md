@@ -541,6 +541,14 @@ fields: `residual` and `secondaryChanceMultiplier`. Differences from Showdown I 
 second user's chosen target rather than re-targeting, and the conformance exporter now sometimes gives two allies a
 matching pair so the C++ port is checked on it.
 
+Sky Drop (`tests/sky-drop.test.ts`, move field `carriesTarget`). The charge turn takes the target into the air with
+the user: both are out of reach of most moves, the target can't act or switch, and the second turn hits it (no damage
+to Flying types). It fails on allies, targets behind a substitute, targets weighing 200 kg or more and targets
+already in a charge state. If the user faints, switches out or is stopped from moving on the second turn, the target
+is dropped with "was freed from the Sky Drop!". Not done: Gravity cancelling it, and Showdown's rule that the target's
+moves that hit the air (Thunder, Hurricane and so on) can still hit the user; here those moves can hit the user, since
+it uses the same "air" tag as Fly, but the carried target can't act at all, so that rarely matters.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

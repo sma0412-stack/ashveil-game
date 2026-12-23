@@ -1,6 +1,7 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "sky-drop": { "charge": { "message": "{name} took {target} into the sky!", "invulnerable": "air" }, "carriesTarget": { "weightLimit": 200, "immuneTypes": ["Flying"], "freeMessage": "{name} was freed from the Sky Drop!" } },
   "fire-pledge": { "combo": { "partners": { "grass-pledge": { "type": "Fire", "power": 150, "condition": "sea-of-fire", "side": "foe" }, "water-pledge": { "type": "Water", "power": 150, "condition": "rainbow", "side": "user" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },
   "grass-pledge": { "combo": { "partners": { "fire-pledge": { "type": "Fire", "power": 150, "condition": "sea-of-fire", "side": "foe" }, "water-pledge": { "type": "Grass", "power": 150, "condition": "swamp", "side": "foe" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },
   "water-pledge": { "combo": { "partners": { "fire-pledge": { "type": "Water", "power": 150, "condition": "rainbow", "side": "user" }, "grass-pledge": { "type": "Grass", "power": 150, "condition": "swamp", "side": "foe" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },

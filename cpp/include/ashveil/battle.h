@@ -64,7 +64,9 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
-  bool koBoosted = false;  // a once-per-battle onKO boost has been used (Battle Bond)
+  bool koBoosted = false;
+  BattleCreature* carriedBy = nullptr;  // the creature holding this one in the air (Sky Drop)
+  Id carriedMove;  // a once-per-battle onKO boost has been used (Battle Bond)
   Creature* illusionOf = nullptr;  // the party member it is disguised as (Illusion)
   bool altMode = false;            // second of its alternatesMode modes (Hunger Switch)
   bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
@@ -254,6 +256,8 @@ class Battle {
   const json* rawWeatherDef() const;
   /** A primal weather ends once nothing on the field (besides leaving) sets it. */
   void primalCheck(const BattleCreature* leaving);
+  /** Lets go of whatever `carrier` holds in the air; say: it was interrupted. */
+  void freeCarried(const BattleCreature& carrier, bool say);
   mutable Weather weatherView_{};
   std::optional<Terrain> terrain;
   /** A field laid over the active one; its `overlay` effects apply. */
