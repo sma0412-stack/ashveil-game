@@ -585,6 +585,7 @@ class Battle {
   void takeGulpCatch(BattleCreature& user, const MoveDef& move);
   double oozeMultiplier(const BattleCreature& c) const;
   void decoyForm(BattleCreature& c);
+  void gulpForm(BattleCreature& c);
   void spitGulpCatch(BattleCreature& user, BattleCreature& target);
   bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user = nullptr);
 

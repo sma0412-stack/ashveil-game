@@ -543,3 +543,21 @@ describe("altModeForm and heroForm", () => {
     expect(b.log.filter((l) => l.includes("rose up!")).length).toBe(1);
   });
 });
+
+describe("gulp catch form", () => {
+  it("wears the catch's form until it spits it", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    data.species.set("1-full", { ...base, id: "1-full", name: "Full", baseSpecies: "1" } as never);
+    data.moves.set("t-scoop", { id: "t-scoop", name: "t-scoop", type: "Water", category: "special", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    data.moves.set("t-tap", { id: "t-tap", name: "t-tap", type: "Normal", category: "physical", power: 20, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    data.abilities.set("t-gulp", { id: "t-gulp", name: "t-gulp", description: "", hooks: { gulpMissile: { moves: ["t-scoop"], catches: [{ damagePercent: 0.1, form: "full" }] } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-scoop"], ability: "t-gulp" })], [mon(data, "3", 50, { moves: ["t-tap"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.formId).toBe("1-full");
+    b.useMove(active(b, 1), mv(0));
+    expect(me.formId).toBe("1");
+  });
+});

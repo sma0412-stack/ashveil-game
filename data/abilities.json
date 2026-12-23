@@ -936,12 +936,14 @@
             "stats": {
               "def": -1
             },
-            "catchMessage": "{name} caught a fish in its mouth!"
+            "catchMessage": "{name} caught a fish in its mouth!",
+            "form": "gulping"
           },
           {
             "damagePercent": 0.25,
             "status": "par",
-            "catchMessage": "{name} caught a sparking creature in its mouth!"
+            "catchMessage": "{name} caught a sparking creature in its mouth!",
+            "form": "gorging"
           }
         ]
       }

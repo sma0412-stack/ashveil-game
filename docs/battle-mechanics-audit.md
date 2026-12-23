@@ -749,8 +749,8 @@ Blade before an attack and back to Shield only before King's Shield (stance `def
 switch to Busted and Noice when the decoy breaks, keep that form after switching back in, and Ice Face returns to
 the ice form when snow restores it (decoy `brokenForm`). Hunger Switch now also changes Morpeko's form with its
 mode (`altModeForm`), and Zero to Hero turns Palafin into its Hero form when it switches out, for the rest of the
-battle, with Showdown's message once on its next entry (`heroForm`). Gulping and Gorging Cramorant are in the data
-but its form doesn't change yet (Gulp Missile works without it). Battle sprites for the new forms show the base species until each developer runs
+battle, with Showdown's message once on its next entry (`heroForm`). Cramorant wears its Gulping or Gorging form while it holds
+a catch and goes back when it spits it (catch `form`). Battle sprites for the new forms show the base species until each developer runs
 `node tools/fetch-sprites.mjs` (the official sprites are not committed). On the Water Surface,
 Underwater and Murkwater Surface, Schooling holds the School form at any HP and level; the Water Surface's "when
 grounded" is not applied to it.

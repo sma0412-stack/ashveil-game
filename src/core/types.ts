@@ -447,6 +447,8 @@ export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" |
 export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 export interface GulpCatch {
   minHpPercent?: number;
+  /** The holder's form while it holds this catch (Cramorant's Gulping form). */
+  form?: Id;
   damagePercent: number;
   damageType?: string;
   stats?: Partial<Record<BoostKey, number>>;

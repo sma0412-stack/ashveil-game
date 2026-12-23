@@ -3372,6 +3372,13 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   return rng.next() * 100 < jsFloor(acc);
 }
 
+void Battle::gulpForm(BattleCreature& c) {
+  if (!get(c.hooks(), "gulpMissile") || c.megaEvolved || c.fainted()) return;
+  const json* key = c.gulpCatch ? get(&*c.gulpCatch, "form") : nullptr;
+  auto id = c.gulpCatch ? (key ? c.resolveForm(key->get<std::string>()) : std::nullopt) : c.resolveForm("base");
+  if (id && *id != c.formId) c.changeForm(*id, false);
+}
+
 void Battle::decoyForm(BattleCreature& c) {
   const json* dc = get(c.hooks(), "decoy");
   const json* bf = get(dc, "brokenForm");
@@ -3395,6 +3402,7 @@ void Battle::takeGulpCatch(BattleCreature& user, const MoveDef& move) {
     if (mh && !(user.hp() > user.maxHp() * mh->get<double>())) continue;
     user.gulpCatch = x;
     if (const json* cm = get(&x, "catchMessage")) msg(replaceAll(cm->get<std::string>(), "{name}", user.name()));
+    gulpForm(user);
     return;
   }
 }
@@ -3403,6 +3411,7 @@ void Battle::spitGulpCatch(BattleCreature& user, BattleCreature& target) {
   if (!target.gulpCatch || user.fainted() || !user.isActive || (target.locked && !target.locked->invulnerable.empty())) return;
   const json g = *target.gulpCatch;
   target.gulpCatch.reset();
+  gulpForm(target);
   double pct = num(get(&g, "damagePercent"), 0);
   if (const json* dt = get(&g, "damageType")) pct *= effectiveness(dt->get<std::string>(), user);
   if (!truthy(get(user.hooks(), "magicGuard")) && pct > 0) {

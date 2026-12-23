@@ -3642,6 +3642,13 @@ export class Battle {
     return null;
   }
 
+  /** Gulp Missile's form: the catch's form while it holds one, the base form otherwise. */
+  gulpForm(c: BattleCreature) {
+    if (!c.hooks.gulpMissile || c.megaEvolved || c.fainted) return;
+    const key = c.gulpCatch ? c.gulpCatch.form : "base";
+    const id = key ? c.resolveForm(key) : null;
+    if (id && id !== c.formId) c.changeForm(id, false);
+  }
   /** A decoy ability's form: brokenForm once the decoy is used, the base form otherwise. */
   decoyForm(c: BattleCreature) {
     const dc = c.hooks.decoy;
@@ -3659,12 +3666,14 @@ export class Battle {
     if (!pick) return;
     user.gulpCatch = pick;
     if (pick.catchMessage) this.msg(pick.catchMessage.replaceAll("{name}", user.name));
+    this.gulpForm(user);
   }
   /** Gulp Missile: the holder was hit, so it spits its catch at the attacker. */
   spitGulpCatch(user: BattleCreature, target: BattleCreature) {
     const g = target.gulpCatch;
     if (!g || user.fainted || !user.isActive || target.locked?.invulnerable) return;
     target.gulpCatch = null;
+    this.gulpForm(target);
     const pct = g.damagePercent * (g.damageType ? this.effectiveness(g.damageType, user) : 1);
     if (!user.hooks.magicGuard && pct > 0) {
       this.msg(`[${this.abilityName(target)}] ${user.name} was hurt!`);

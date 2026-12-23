@@ -197,7 +197,8 @@
               {
                 "damagePercent": 0.25,
                 "status": "par",
-                "catchMessage": "{name} caught a sparking creature in its mouth!"
+                "catchMessage": "{name} caught a sparking creature in its mouth!",
+                "form": "gorging"
               }
             ]
           }
@@ -1544,7 +1545,8 @@
                 "stats": {
                   "def": -1
                 },
-                "catchMessage": "{name} caught a fish in its mouth!"
+                "catchMessage": "{name} caught a fish in its mouth!",
+                "form": "gorging"
               }
             ]
           }
@@ -4344,7 +4346,8 @@
                 "stats": {
                   "def": -1
                 },
-                "catchMessage": "{name} caught a fish in its mouth!"
+                "catchMessage": "{name} caught a fish in its mouth!",
+                "form": "gorging"
               }
             ]
           }
@@ -4717,7 +4720,8 @@
                   "def": -1
                 },
                 "catchMessage": "{name} caught a fish in its mouth!",
-                "damageType": "Water"
+                "damageType": "Water",
+                "form": "gorging"
               }
             ]
           }
@@ -6793,7 +6797,8 @@
               {
                 "damagePercent": 0.25,
                 "status": "par",
-                "catchMessage": "{name} caught a sparking creature in its mouth!"
+                "catchMessage": "{name} caught a sparking creature in its mouth!",
+                "form": "gorging"
               }
             ]
           }
@@ -7090,7 +7095,8 @@
               {
                 "damagePercent": 0.25,
                 "status": "par",
-                "catchMessage": "{name} caught a sparking creature in its mouth!"
+                "catchMessage": "{name} caught a sparking creature in its mouth!",
+                "form": "gorging"
               }
             ]
           }
