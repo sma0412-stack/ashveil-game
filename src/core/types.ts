@@ -335,6 +335,8 @@ export interface MoveDef {
   statSource?: { attacker?: "target"; attackStat?: "atk" | "def" | "spa"; defenseStat?: "def" | "spd" };
   /** Fails unless it is the user's first turn since coming in (Fake Out). */
   firstTurnOnly?: boolean;
+  /** Counts as having an added effect (Sheer Force boosts it) though nothing of it is a chance roll (Stone Axe). */
+  countsAsSecondary?: boolean;
   /** The move fails if the user already has one of these volatiles (No Retreat). */
   failsIfUserHas?: Id[];
   /** Fails unless the target has chosen a damaging move and not used it yet this turn (Sucker Punch). */

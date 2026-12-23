@@ -3168,7 +3168,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       if (const json* fs = get(fl, "status"); fs && !target.status() && !statusImmune(target, fs->get<std::string>(), &user)) inflictStatus(target, fs->get<std::string>(), &user);
       if (const json* fv = get(fl, "volatile")) addVolatile(user, target, fv->get<std::string>(), std::nullopt);
     }
-    if (landed > 0 && !subbed && !target.fainted() && target.status()) if (const json* cs = get(&move.raw, "curesTargetStatus"); cs && jsonHas(cs, *target.status())) {
+    if (landed > 0 && !subbed && !target.fainted() && target.status() && !truthy(get(user.hooks(), "suppressSecondaries"))) if (const json* cs = get(&move.raw, "curesTargetStatus"); cs && jsonHas(cs, *target.status())) {
       msg(*target.status() == "slp" ? target.name() + " woke up!" : target.name() + " was cured of its status!");
       target.setStatus(std::nullopt);
     }
@@ -4871,6 +4871,7 @@ bool Battle::hasRecoil(const MoveDef& move) const {
 
 bool Battle::hasSecondary(const MoveDef& move) const {
   if (move.category == "status") return false;
+  if (truthy(get(&move.raw, "countsAsSecondary"))) return true;
   for (const auto& e : move.onHitEffects) if (e.contains("chance")) return true;
   return false;
 }

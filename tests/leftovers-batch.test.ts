@@ -256,3 +256,13 @@ describe("failsIfUserHas", () => {
     expect(b.log.join("\n")).toContain("But it failed!");
   });
 });
+
+describe("countsAsSecondary", () => {
+  it("makes a move count as having an added effect", async () => {
+    const data = await load();
+    const base = { id: "t-chip", name: "t-chip", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [], onHitEffects: [] };
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    expect(b.hasSecondary(base as never)).toBe(false);
+    expect(b.hasSecondary({ ...base, countsAsSecondary: true } as never)).toBe(true);
+  });
+});

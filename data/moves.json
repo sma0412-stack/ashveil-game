@@ -14946,7 +14946,8 @@
     "description": "Cures the target of burns.",
     "curesTargetStatus": [
       "brn"
-    ]
+    ],
+    "countsAsSecondary": true
   },
   {
     "id": "spectral-thief",
@@ -15525,7 +15526,8 @@
       "protect",
       "slicing"
     ],
-    "description": ""
+    "description": "",
+    "countsAsSecondary": true
   },
   {
     "id": "stone-edge",
@@ -20423,7 +20425,8 @@
       "protect",
       "slicing"
     ],
-    "description": ""
+    "description": "",
+    "countsAsSecondary": true
   },
   {
     "id": "celebrate",

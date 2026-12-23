@@ -678,8 +678,9 @@ volatiles, side conditions, secondaries, self-switching, status, weather, terrai
 the four moves above. It did find eight moves whose effect always happens but is a 100% secondary in Showdown:
 Anchor Shot, Spirit Shackle, Salt Cure, Throat Chop, Psychic Noise, Chilling Water, Pounce and Eerie Spell. They now
 carry `chance: 100`, so Sheer Force boosts them (and drops the effect) and Shield Dust blocks it. Stone Axe and
-Ceaseless Edge have an empty secondary in Showdown (Sheer Force boosts them but the hazard still goes down) and
-Sparkling Aria's burn cure is a secondary there too; neither is copied here yet.
+Ceaseless Edge have an empty secondary in Showdown, so Sheer Force boosts them and the hazard still goes down; here
+they get the move field `countsAsSecondary`, which does the same. Sparkling Aria gets it too, and under Sheer Force
+its burn cure is skipped, as in Showdown. Shield Dust on the target does not yet stop that cure.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

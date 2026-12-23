@@ -575,7 +575,7 @@ export class Battle {
   }
   hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); }
   hasSecondary(move: MoveDef) {
-    return move.category !== "status" && (move.onHitEffects ?? []).some((e) => (e as { chance?: number }).chance !== undefined);
+    return move.category !== "status" && (!!move.countsAsSecondary || (move.onHitEffects ?? []).some((e) => (e as { chance?: number }).chance !== undefined));
   }
   moveMatches(f: MoveFilter, move: MoveDef, type: string, hit?: { eff: number; crit: boolean }): boolean {
     if (f.types && !f.types.includes(type)) return false;
@@ -3190,7 +3190,7 @@ export class Battle {
         if (fl?.status && !target.status && !this.statusImmune(target, fl.status, user)) this.inflictStatus(target, fl.status, user);
         if (fl?.volatile) this.addVolatile(user, target, fl.volatile);
       }
-      if (landed > 0 && !subbed && !target.fainted && target.status && move.curesTargetStatus?.includes(target.status)) {
+      if (landed > 0 && !subbed && !target.fainted && target.status && move.curesTargetStatus?.includes(target.status) && !user.hooks.suppressSecondaries) {
         this.msg(target.status === "slp" ? `${target.name} woke up!` : `${target.name} was cured of its status!`);
         target.status = null;
       }
