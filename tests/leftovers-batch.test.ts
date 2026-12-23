@@ -97,3 +97,20 @@ describe("fields that allow repeats", () => {
     expect(me.volatiles.has("t-pact")).toBe(true);
   });
 });
+
+describe("field volatile residuals", () => {
+  it("replaces a volatile's residual while the field is up, except for exceptTypes", async () => {
+    const data = await load();
+    data.volatiles.set("t-roots", { id: "t-roots", name: "Roots", startMessage: "", endMessage: "", residual: { healPercent: 0.0625, message: "{name} drank." } } as never);
+    data.terrains.set("t-sour", { id: "t-sour", name: "Sour", defaultTurns: 0, typeMultipliers: {},
+      volatileResiduals: { "t-roots": { healPercent: 0, damagePercent: 0.125, message: "{name} drank something sour!", exceptTypes: ["t-nope"] } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.setTerrain("t-sour", 0, undefined, true, true);
+    const me = active(b, 0);
+    me.volatiles.set("t-roots", 0);
+    const hp = me.hp;
+    b.volatileResiduals(me);
+    expect(me.hp).toBe(hp - Math.floor(me.maxHp * 0.125));
+    expect(b.log.join("\n")).toContain("drank something sour!");
+  });
+});

@@ -5108,6 +5108,17 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (const json* ns = get(def, "needsStatus"); ns && c.status() != std::optional<std::string>(ns->get<std::string>())) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
     if (const json* rs = get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     const json* r = get(def, "residual");
+    json patched;
+    for (const auto& p : fieldParts()) {
+      const json* o = get(get(p.mods, "volatileResiduals"), v);
+      if (!o) continue;
+      bool except = false;
+      if (const json* et = get(o, "exceptTypes")) for (const auto& t : *et) if (c.hasType(t.get<std::string>())) except = true;
+      if (except) continue;
+      patched = r ? *r : json::object();
+      for (auto it = o->begin(); it != o->end(); ++it) patched[it.key()] = it.value();
+      r = &patched;
+    }
     if (!r || c.fainted()) continue;
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));

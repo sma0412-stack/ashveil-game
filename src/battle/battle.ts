@@ -3356,7 +3356,11 @@ export class Battle {
       if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
       if (def.needsStatus && c.status !== def.needsStatus) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
       if (def.residualStats) this.boost(c, def.residualStats, src && src.c !== c ? src.c : undefined);
-      const r = def.residual;
+      let r = def.residual;
+      for (const p of this.fieldParts()) {
+        const o = p.mods.volatileResiduals?.[v];
+        if (o && !o.exceptTypes?.some((t) => c.types.includes(t))) r = { ...(r ?? {}), ...o } as typeof r;
+      }
       if (!r || c.fainted) continue;
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));

@@ -584,6 +584,15 @@ Explosion or the Pledge moves were missing from the data are corrected. In Rejuv
 field (`fieldCombos`); here both that and the mainline side condition happen, and I don't know whether Rejuvenation
 keeps the mainline side conditions.
 
+Field healing amounts. A new field mod, `volatileResiduals`, replaces a volatile's end-of-turn residual while that field
+is up. With it, Aqua Ring heals 1/8 on Misty Terrain and the Swamp, Water Surface and Underwater fields, Ingrain
+heals 1/8 on Grassy Terrain and the Forest Field, Ingrain hurts non-Poison, non-Steel users for 1/16 on the Corrosive
+Field and in the Corrupted Cave, and Aqua Ring hurts for 1/16 in Corrosive Mist. Wish restores 75% on Misty
+Terrain and the Rainbow, Fairy Tale, Blessed and Starlight Arena fields (data only, through `moveOverrides`). One
+of these is a guess: the wiki gives no amount or message for the Corrupted Cave's Ingrain, so I used the Corrosive
+Field's. Flower Garden's
+staged Ingrain amounts (1/8, then 1/4) are not done. No recorded C++ case covers `volatileResiduals` yet; only the Vitest test does.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

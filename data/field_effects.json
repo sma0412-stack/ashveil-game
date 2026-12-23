@@ -620,11 +620,16 @@
         ]
       },
       "notes": [
-        "Not done: Wildfire, Grassy Glide's priority, Ingrain's 1/8 heal, Razor Wind skipping its charge,",
+        "Not done: Wildfire, Grassy Glide's priority, Razor Wind skipping its charge,",
         "Leech Seed's 30% extra recovery, Worry Seed's Attack drop, Big Root's 60%, the Elemental Seed,",
         "Desolate Land turning it into a Desert Field, healing skipping creatures in the air or underground,",
         "and the 8 turns it lasts when laid over a Forest or Bewitched Woods field."
-      ]
+      ],
+      "volatileResiduals": {
+        "ingrain": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "misty-terrain",
@@ -821,6 +826,15 @@
               }
             }
           ]
+        },
+        "wish": {
+          "onHitEffects": [
+            {
+              "type": "delayedHeal",
+              "turns": 2,
+              "percent": 0.75
+            }
+          ]
         }
       },
       "transitions": [
@@ -973,10 +987,15 @@
         }
       },
       "notes": [
-        "Not done: Aqua Ring's 1/8,",
-        "Wish's 75%, the Elemental Seed, Mist making the field for 3 turns.",
+        "Not done: ,",
+        "the Elemental Seed, Mist making the field for 3 turns.",
         "Sweet Scent here lowers Defense and Sp. Def by 1 instead of evasion: the wiki doesn't say whether it keeps the evasion drop."
-      ]
+      ],
+      "volatileResiduals": {
+        "aqua-ring": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "psychic-terrain",
@@ -1487,11 +1506,16 @@
         }
       },
       "notes": [
-        "Not done: draining moves lowering a random stat, Aqua Ring's 1/8, Attack Order and String Shot lowering a",
+        "Not done: draining moves lowering a random stat, Attack Order and String Shot lowering a",
         "random stat, trapping moves lowering a random stat each turn, Shelter, Roar's message, Gulp Missile,",
         "the Telluric Seed, Water Compaction only while grounded, the Speed-drop message (the stat message shows instead).",
         "Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
-      ]
+      ],
+      "volatileResiduals": {
+        "aqua-ring": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "volcanic-field",
@@ -1902,6 +1926,15 @@
             "value": 140
           },
           "message": "It's a Sonic Rainboom!"
+        },
+        "wish": {
+          "onHitEffects": [
+            {
+              "type": "delayedHeal",
+              "turns": 2,
+              "percent": 0.75
+            }
+          ]
         }
       },
       "transitions": [
@@ -2002,7 +2035,7 @@
       "notes": [
         "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's",
         "random boost, Pastel Veil, Wonder Skin dodging status moves, Aurora Veil without hail, Meditate (not in the",
-        "move data), Wish's 75%, the Magical Seed, the overlay made when sun replaces rain (or the reverse).",
+        "move data), the Magical Seed, the overlay made when sun replaces rain (or the reverse).",
         "Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
       ]
     },
@@ -2200,8 +2233,19 @@
       "notes": [
         "Not done: Merciless, Poison Heal and Toxic Boost only while grounded (Toxic Boost is always on here), Toxic Chain",
         "poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types, Venom Drench without status,",
-        "Ingrain hurting, the Telluric Seed and the Zangoose Crest. Corrosion keeps its own effect too."
-      ]
+        "the Telluric Seed and the Zangoose Crest. Corrosion keeps its own effect too."
+      ],
+      "volatileResiduals": {
+        "ingrain": {
+          "healPercent": 0,
+          "damagePercent": 0.0625,
+          "message": "{name} absorbed foul nutrients with its roots!",
+          "exceptTypes": [
+            "Poison",
+            "Steel"
+          ]
+        }
+      }
     },
     {
       "id": "corrosive-mist-field",
@@ -2466,10 +2510,17 @@
       ],
       "notes": [
         "Not done: Neutralizing Gas stopping the poisoning, Merciless, Toxic Chain, Corrosive Gas lowering stats, Venom Drench,",
-        "Aqua Ring hurting, Damp stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP,",
+        "Damp stopping the combustion (the field still ends), Sturdy and Endure surviving it at 1 HP,",
         "creatures in the air or underground being safe from it, the Elemental Seed and the Zangoose Crest.",
         "Dry Skin's rain healing is off here (the wiki gives it a poison effect instead)."
-      ]
+      ],
+      "volatileResiduals": {
+        "aqua-ring": {
+          "healPercent": 0,
+          "damagePercent": 0.0625,
+          "message": "{name}'s Aqua Ring absorbed the poison!"
+        }
+      }
     },
     {
       "id": "desert-field",
@@ -3845,10 +3896,15 @@
       ],
       "notes": [
         "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's message,",
-        "Chloroblast's recoil, Forest's Curse adding a Curse, Heal Order, Infestation's 1/6, Ingrain's 1/8, Nature's Madness,",
+        "Chloroblast's recoil, Forest's Curse adding a Curse, Heal Order, Infestation's 1/6, Nature's Madness,",
         "Silk Trap, Sticky Web's -2, Strength Sap's extra 30%, Mimicry, Shelter, the Telluric Seed. Growth's +2 may stack",
         "with sun here, which the wiki says it shouldn't."
-      ]
+      ],
+      "volatileResiduals": {
+        "ingrain": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "water-surface-field",
@@ -4088,10 +4144,15 @@
       ],
       "notes": [
         "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
-        "Surge Surfer, Foam Spray, Propeller Tail, Gulp Missile, Aqua Ring's 1/8, Life Dew adding Aqua Ring, Splash, Take Heart,",
+        "Surge Surfer, Foam Spray, Propeller Tail, Gulp Missile, Life Dew adding Aqua Ring, Splash, Take Heart,",
         "Whirlpool's 1/6, Spikes already down vanishing on the next switch-in, Tar Shot washing off, Mimicry, Shelter,",
         "the Elemental Seed. Wave Crash's recoil uses the wiki's 25%."
-      ]
+      ],
+      "volatileResiduals": {
+        "aqua-ring": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "underwater-field",
@@ -4396,10 +4457,15 @@
       ],
       "notes": [
         "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Gulp Missile,",
-        "Aqua Ring's 1/8, Octolock's -2, Take Heart, Whirlpool's 1/6 and confusion, Tar Shot washing off at the end of the",
+        "Octolock's -2, Take Heart, Whirlpool's 1/6 and confusion, Tar Shot washing off at the end of the",
         "turn, Shelter, the Elemental Seed. The wiki gives no per-creature line for the grime knocking out non-Poison,",
         "non-Steel creatures; that message is made up."
-      ]
+      ],
+      "volatileResiduals": {
+        "aqua-ring": {
+          "healPercent": 0.125
+        }
+      }
     },
     {
       "id": "murkwater-surface-field",
@@ -5813,10 +5879,22 @@
         }
       ],
       "notes": [
-        "Not done: Liquid Ooze doubled, Ingrain hurting non-Poison, non-Steel users, Stealth Rock dealing Poison damage,",
+        "Not done: Liquid Ooze doubled, Stealth Rock dealing Poison damage,",
         "Black Sludge doubled, Mimicry, Shelter, the Synthetic Seed. The field's poisoning uses the usual status line.",
-        "The 50% blast when the cave combusts hits after the field has changed, with the old field's name."
-      ]
+        "The 50% blast when the cave combusts hits after the field has changed, with the old field's name.",
+        "The Ingrain damage amount (1/16) and its message are taken from the Corrosive Field; the wiki gives neither for this field."
+      ],
+      "volatileResiduals": {
+        "ingrain": {
+          "healPercent": 0,
+          "damagePercent": 0.0625,
+          "message": "{name} absorbed foul nutrients with its roots!",
+          "exceptTypes": [
+            "Poison",
+            "Steel"
+          ]
+        }
+      }
     },
     {
       "id": "dragons-den-field",
@@ -7510,6 +7588,15 @@
               "percent": 0.5
             }
           ]
+        },
+        "wish": {
+          "onHitEffects": [
+            {
+              "type": "delayedHeal",
+              "turns": 2,
+              "percent": 0.75
+            }
+          ]
         }
       },
       "transitions": [
@@ -7536,7 +7623,7 @@
       ],
       "notes": [
         "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn,",
-        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively, Wish's 75%, Mimicry,",
+        "Miracle Eye, Nature's Madness at 66%, Spirit Break hitting Ghost-types super effectively, Mimicry,",
         "Shelter, the Magical Seed."
       ]
     },
@@ -8015,12 +8102,21 @@
               }
             }
           ]
+        },
+        "wish": {
+          "onHitEffects": [
+            {
+              "type": "delayedHeal",
+              "turns": 2,
+              "percent": 0.75
+            }
+          ]
         }
       },
       "notes": [
         "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
         "Crafty Shield and Flower Shield's boosts, Draining Kiss and Sweet Kiss curing sleep, Forest's Curse, Healing",
-        "Wish's boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam, Wish's 75%, Mimicry, Shelter, the",
+        "Wish's boosts, King's Shield, Miracle Eye, Magic Powder, Strange Steam, Mimicry, Shelter, the",
         "Magical Seed. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
@@ -8706,6 +8802,15 @@
               "percent": 0.75
             }
           ]
+        },
+        "wish": {
+          "onHitEffects": [
+            {
+              "type": "delayedHeal",
+              "turns": 2,
+              "percent": 0.75
+            }
+          ]
         }
       },
       "transitions": [
@@ -8721,7 +8826,7 @@
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop).",
         "Not done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star",
         "boosting allies, Aurora Veil without hail, Flash, Healing Wish and Lunar Dance's boosts, Lunar Blessing,",
-        "Meteor Assault's recharge, Wish's 75%, Mimicry, Shelter, the Magical Seed. Room turns depend on the room data."
+        "Meteor Assault's recharge, Mimicry, Shelter, the Magical Seed. Room turns depend on the room data."
       ]
     },
     {
