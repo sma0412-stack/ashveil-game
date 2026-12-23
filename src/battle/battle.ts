@@ -80,6 +80,8 @@ export class BattleCreature {
   mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
   /** Its own moves while it is transformed into another creature (Transform). */
   savedMoves: Creature["moves"] | null = null;
+  /** Damage stored while a storesDamage move builds up, and who dealt it last (Bide). */
+  stored: { damage: number; from: BattleCreature | null } | null = null;
   transformed = false;
   /** Its form before it transformed. */
   preTransformForm: Id = "";
@@ -138,7 +140,7 @@ export class BattleCreature {
   /** The last damage a move did to this creature this turn (Counter, Mirror Coat, Metal Burst). */
   lastHit: { amount: number; category: "physical" | "special" | "status"; from: BattleCreature } | null = null;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
-  locked: { moveId: Id; kind: "charge" | "rampage"; turns: number; target?: SlotRef; invulnerable?: string; hits?: number } | null = null;
+  locked: { moveId: Id; kind: "charge" | "rampage" | "store"; turns: number; target?: SlotRef; invulnerable?: string; hits?: number } | null = null;
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
@@ -200,6 +202,7 @@ export class BattleCreature {
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
     this.restoreMimicked();
+    this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
     this.movesUsed.clear();
@@ -340,7 +343,7 @@ export class Battle {
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   chosen = new Map<BattleCreature, Action>();
   /** Set by a selfSwitch effect; carried out once the move has finished. */
-  selfSwitch: { c: BattleCreature; passBoosts: boolean; fleesWild: boolean } | null = null;
+  selfSwitch: { c: BattleCreature; passBoosts: boolean | "substitute"; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
   rng: Rng;
@@ -867,6 +870,7 @@ export class Battle {
       if (opts.source && !opts.indirect) target.hitBy.add(opts.source);
       if (opts.source && !opts.indirect && opts.category && opts.source.side !== target.side) {
         target.lastHit = { amount: amt, category: opts.category, from: opts.source };
+        if (target.stored) { target.stored.damage += amt; target.stored.from = opts.source; }
         const cat = opts.category;
         if (!target.sprung && this.hasVolatileWith(target, (d) => !!d.springsOnHit?.categories.includes(cat as "physical"))) {
           target.sprung = true;
@@ -1555,15 +1559,16 @@ export class Battle {
     return true;
   }
 
-  doSwitch(side: Side, slot: number, partyIndex: number, pass = false) {
+  doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
     const incoming = side.party[partyIndex];
     if (!incoming || incoming.fainted || incoming.isActive) return;
     const out = side.active[slot];
     // Baton Pass: stat stages and passable volatiles (with who caused them) move to the replacement.
+    const passes = (v: string) => pass === "substitute" ? !!this.data.volatiles.get(v)?.substitute : !!this.data.volatiles.get(v)?.passable;
     const kept = pass && out ? {
-      boosts: { ...out.boosts }, sub: out.substituteHp,
-      vols: [...out.volatiles].filter(([v]) => this.data.volatiles.get(v)?.passable),
-      src: [...out.volatileSource].filter(([v]) => this.data.volatiles.get(v)?.passable),
+      boosts: pass === "substitute" ? {} : { ...out.boosts }, sub: out.substituteHp,
+      vols: [...out.volatiles].filter(([v]) => passes(v)),
+      src: [...out.volatileSource].filter(([v]) => passes(v)),
     } : null;
     if (out) { this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
     side.active[slot] = incoming;
@@ -2494,6 +2499,24 @@ export class Battle {
       }
     }
     if (continuing && user.locked?.kind === "charge") user.locked = null;
+    if (move.storesDamage) {
+      const sd = move.storesDamage;
+      if (!continuing || !user.stored) {
+        user.stored = { damage: 0, from: null };
+        user.locked = { moveId: move.id, kind: "store", turns: sd.turns, target: a.target };
+        this.msg(`${user.name} is storing energy!`);
+        return;
+      }
+      if (user.locked && --user.locked.turns > 0) { this.msg(`${user.name} is storing energy!`); return; }
+      user.locked = null;
+      const st = user.stored;
+      user.stored = null;
+      this.msg(`${user.name} unleashed its energy!`);
+      const t = st.from;
+      if (!st.damage || !t || t.fainted || !t.isActive) { this.msg("But it failed!"); return; }
+      this.applyDamage(t, st.damage * sd.multiplier, { source: user, category: move.category === "status" ? "physical" : move.category });
+      return;
+    }
     this.cycleUsed = false;
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
@@ -2546,6 +2569,7 @@ export class Battle {
     if (move.usesUpType && !user.types.includes(type)) { this.msg("But it failed!"); return; }
     if (move.needsTargetItem && (!targets[0] || !targets[0].item)) { this.msg("But it failed!"); return; }
     if (move.asleepOnly && user.status !== "slp") { this.msg("But it failed!"); return; }
+    if (move.needsBench && !this.benchFor(user.side).length) { this.msg("But it failed!"); return; }
     if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) { this.msg("But it failed!"); return; }
     if (move.needsTargetPriority) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
@@ -3267,7 +3291,7 @@ export class Battle {
           for (const t of foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
             const had = t.volatiles.has(e.volatile);
-            if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
+            if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
             if (e.hpCost && !had && t.volatiles.has(e.volatile) && !user.fainted) {
               const cost = Math.floor(user.maxHp * e.hpCost);
               if (cost >= user.hp) this.faintSelf(user); else user.hp -= cost;
@@ -3316,6 +3340,12 @@ export class Battle {
             t.ability = user.ability;
             this.msg(`${t.name} acquired ${nm(t.ability)}!`);
             this.runSwitchInAbility(t);
+          } else if (mode === "copyTargetToTeam") {
+            if (hk(t.ability).cantBeCopied) { this.msg("But it failed!"); break; }
+            const team = this.ownSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted && c.ability !== t.ability && !locked(c));
+            if (!team.length) { this.msg("But it failed!"); break; }
+            for (const c of team) { c.ability = t.ability; this.msg(`${c.name} copied ${t.name}'s ${nm(t.ability)}!`); }
+            for (const c of team) this.runSwitchInAbility(c);
           } else if (mode === "copyTarget") {
             if (t.ability === user.ability || hk(t.ability).cantBeCopied || locked(user)) { this.msg("But it failed!"); break; }
             user.ability = t.ability;
@@ -3647,7 +3677,7 @@ export class Battle {
           if (!once.has(key)) { once.add(key); this.msg("But nothing happened!"); }
           break;
         case "selfSwitch":
-          if (!once.has(key)) { once.add(key); this.selfSwitch = { c: user, passBoosts: !!e.passBoosts, fleesWild: !!e.fleesWild }; }
+          if (!once.has(key)) { once.add(key); this.selfSwitch = { c: user, passBoosts: e.passSubstitute ? "substitute" : !!e.passBoosts, fleesWild: !!e.fleesWild }; }
           break;
         case "forceSwitch":
           for (const t of targets) {
@@ -3772,7 +3802,7 @@ export class Battle {
     }
   }
 
-  addVolatile(user: BattleCreature, t: BattleCreature, v: string, turns?: number) {
+  addVolatile(user: BattleCreature, t: BattleCreature, v: string, turns?: number, sub?: { cost: number; hp: number }) {
     v = VOLATILE_ALIASES[v] ?? v;
     if (this.defHooks(user, t).volatileImmunities?.includes(v)) {
       if (v !== "flinch") this.msg(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
@@ -3804,10 +3834,10 @@ export class Battle {
     }
     let moveName = "";
     if (def?.substitute) {
-      const cost = Math.floor(t.maxHp * def.substitute.costPercent);
+      const cost = sub ? Math.ceil(t.maxHp * sub.cost) : Math.floor(t.maxHp * def.substitute.costPercent);
       if (t.hp <= cost) { this.msg("But it does not have enough HP left to make a substitute!"); return; }
       t.hp = t.hp - cost;
-      t.substituteHp = cost;
+      t.substituteHp = sub ? Math.floor(t.maxHp * sub.hp) : cost;
     }
     if (def?.disablesLastMove || def?.locksLastMove) {
       const last = t.lastMoveId;

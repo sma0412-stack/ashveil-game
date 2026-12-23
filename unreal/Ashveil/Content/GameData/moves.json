@@ -1249,7 +1249,11 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "User waits for two turns, then hits back for twice the damage it took."
+    "description": "User waits for two turns, then hits back for twice the damage it took.",
+    "storesDamage": {
+      "turns": 2,
+      "multiplier": 2
+    }
   },
   {
     "id": "bind",
@@ -3637,7 +3641,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "copyTargetToTeam"
+      }
+    ],
     "flags": [],
     "description": ""
   },
@@ -13779,9 +13788,21 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "substitute",
+        "substituteCost": 0.5,
+        "substituteHp": 0.25
+      },
+      {
+        "type": "selfSwitch",
+        "passSubstitute": true
+      }
+    ],
     "flags": [],
-    "description": ""
+    "description": "",
+    "needsBench": true
   },
   {
     "id": "sheer-cold",

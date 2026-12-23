@@ -109,6 +109,7 @@ void BattleCreature::restoreMimicked() {
 
 void BattleCreature::resetOnSwitchOut() {
   restoreMimicked();
+  stored.reset();
   if (transformed) { transformed = false; formId = preTransformForm; rawStatsChanged = true; }
   moveStreak.reset();
   movesUsed.clear();
@@ -540,6 +541,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
     if (opts.source && !opts.indirect) target.hitBy.insert(opts.source);
     if (opts.source && !opts.indirect && !opts.category.empty() && opts.source->side != target.side) {
       target.lastHit = BattleCreature::LastHit{amt, opts.category, opts.source};
+      if (target.stored) { target.stored->damage += amt; target.stored->from = opts.source; }
       bool springs = false;
       if (!target.sprung) for (const auto& [v, n] : target.volatiles) if (const json* so = get(get(data.volatiles.find(v), "springsOnHit"), "categories")) if (jsonHas(so, opts.category)) { springs = true; break; }
       if (springs) {
@@ -1196,7 +1198,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   }
 }
 
-void Battle::doSwitch(Side& side, int slot, int partyIndex, bool pass) {
+void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
   if (partyIndex < 0 || partyIndex >= static_cast<int>(side.party.size())) return;
   BattleCreature* incoming = side.party[partyIndex].get();
   if (incoming->fainted() || incoming->isActive) return;
@@ -1209,7 +1211,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, bool pass) {
   std::vector<std::pair<std::string, BattleCreature::VolatileSource>> keptSrc;
   if (keep) {
     keptBoosts = out->boosts; keptSub = out->substituteHp;
-    auto passable = [&](const std::string& v) { return truthy(get(data.volatiles.find(v), "passable")); };
+    auto passable = [&](const std::string& v) { return pass == 2 ? get(data.volatiles.find(v), "substitute") != nullptr : truthy(get(data.volatiles.find(v), "passable")); };
     for (const auto& [v, n] : out->volatiles) if (passable(v)) keptVols.emplace_back(v, n);
     for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
   }
@@ -1217,7 +1219,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, bool pass) {
   side.active[slot] = incoming;
   msg(incoming->name() + " was sent out!");
   if (keep) {
-    incoming->boosts = keptBoosts;
+    if (pass != 2) incoming->boosts = keptBoosts;
     for (auto& [v, n] : keptVols) incoming->volatiles.set(v, n);
     for (auto& [v, s] : keptSrc) incoming->volatileSource.set(v, s);
     if (incoming->volatiles.has("substitute")) incoming->substituteHp = keptSub;
@@ -2411,6 +2413,23 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
   }
   if (continuing && user.locked && user.locked->kind == "charge") user.locked.reset();
+  if (const json* sd = get(&move.raw, "storesDamage")) {
+    if (!continuing || !user.stored) {
+      user.stored = BattleCreature::Stored{};
+      user.locked = BattleCreature::Locked{move.id, "store", static_cast<int>(num(get(sd, "turns"), 0)), a.target, "", 0};
+      msg(user.name() + " is storing energy!");
+      return;
+    }
+    if (user.locked && --user.locked->turns > 0) { msg(user.name() + " is storing energy!"); return; }
+    user.locked.reset();
+    const BattleCreature::Stored st = *user.stored;
+    user.stored.reset();
+    msg(user.name() + " unleashed its energy!");
+    BattleCreature* t = st.from;
+    if (!st.damage || !t || t->fainted() || !t->isActive) { msg("But it failed!"); return; }
+    applyDamage(*t, st.damage * num(get(sd, "multiplier"), 1), {false, &user, move.category == "status" ? std::string("physical") : move.category});
+    return;
+  }
   cycleUsed = false;
   ResolvedType rt = resolveMoveType(user, move);
   // a damaging move that changes the field hits 1.3x harder
@@ -2473,6 +2492,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (get(&move.raw, "usesUpType") && !user.hasType(type)) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetItem")) && (targets.empty() || !targets[0]->item)) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "asleepOnly")) && !user.hasStatus("slp")) { msg("But it failed!"); return; }
+  if (truthy(get(&move.raw, "needsBench")) && benchFor(user.side).empty()) { msg("But it failed!"); return; }
   if ((truthy(get(&move.raw, "flingsItem")) && !(get(usableItem(user), "fling") && itemRemovable(user))) || (truthy(get(&move.raw, "naturalGift")) && !get(usableItem(user), "naturalGift"))) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetPriority"))) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
@@ -3185,7 +3205,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       for (auto* t : list) {
         if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
         const bool had = t->volatiles.has(vname);
-        if (roll()) addVolatile(user, *t, vname, optInt(get(e, "turns")));
+        std::optional<std::pair<double, double>> subOv;
+        if (const json* sc = get(e, "substituteCost")) subOv = std::make_pair(sc->get<double>(), num(get(e, "substituteHp"), sc->get<double>()));
+        if (roll()) addVolatile(user, *t, vname, optInt(get(e, "turns")), subOv);
         if (hpCost > 0 && !had && t->volatiles.has(vname) && !user.fainted()) {
           const int cost = static_cast<int>(std::floor(user.maxHp() * hpCost));
           if (cost >= user.hp()) faintSelf(user); else user.setHp(user.hp() - cost);
@@ -3234,6 +3256,13 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         t->ability = user.ability;
         msg(t->name() + " acquired " + nm(t->ability) + "!");
         runSwitchInAbility(*t);
+      } else if (mode == "copyTargetToTeam") {
+        if (truthy(get(hk(t->ability), "cantBeCopied"))) { msg("But it failed!"); continue; }
+        std::vector<BattleCreature*> team;
+        for (auto* c : ownSide(user).active) if (c && !c->fainted() && c->ability != t->ability && !locked(*c)) team.push_back(c);
+        if (team.empty()) { msg("But it failed!"); continue; }
+        for (auto* c : team) { c->ability = t->ability; msg(c->name() + " copied " + t->name() + "'s " + nm(t->ability) + "!"); }
+        for (auto* c : team) runSwitchInAbility(*c);
       } else if (mode == "copyTarget") {
         if (t->ability == user.ability || truthy(get(hk(t->ability), "cantBeCopied")) || locked(user)) { msg("But it failed!"); continue; }
         user.ability = t->ability;
@@ -3591,7 +3620,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "nothing") {
       if (!done()) { mark(); msg("But nothing happened!"); }
     } else if (type == "selfSwitch") {
-      if (!done()) { mark(); selfSwitch = PendingSelfSwitch{&user, truthy(get(e, "passBoosts")), truthy(get(e, "fleesWild"))}; }
+      if (!done()) { mark(); selfSwitch = PendingSelfSwitch{&user, truthy(get(e, "passSubstitute")) ? 2 : truthy(get(e, "passBoosts")) ? 1 : 0, truthy(get(e, "fleesWild"))}; }
     } else if (type == "forceSwitch") {
       for (auto* t : targets) {
         if (t->fainted() || t == &user || ended) continue;
@@ -3719,7 +3748,7 @@ bool Battle::effectConditionMet(const json* cond, const BattleCreature& user, co
   return false;
 }
 
-void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns) {
+void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns, std::optional<std::pair<double, double>> subOverride) {
   v = alias(v);
   if (jsonHas(get(defHooks(&user, t), "volatileImmunities"), v)) {
     if (v != "flinch") msg("[" + abilityName(t) + "] " + t.name() + " is unaffected!");
@@ -3751,10 +3780,10 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
   }
   std::string moveName;
   if (const json* sub = get(def, "substitute")) {
-    double cost = jsFloor(t.maxHp() * num(get(sub, "costPercent"), 0));
+    double cost = subOverride ? std::ceil(t.maxHp() * subOverride->first) : jsFloor(t.maxHp() * num(get(sub, "costPercent"), 0));
     if (t.hp() <= cost) { msg("But it does not have enough HP left to make a substitute!"); return; }
     t.setHp(t.hp() - cost);
-    t.substituteHp = cost;
+    t.substituteHp = subOverride ? jsFloor(t.maxHp() * subOverride->second) : cost;
   }
   if (truthy(get(def, "disablesLastMove")) || truthy(get(def, "locksLastMove"))) {
     const std::optional<Id>& last = t.lastMoveId;

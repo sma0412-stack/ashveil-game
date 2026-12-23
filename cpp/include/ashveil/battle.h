@@ -76,7 +76,9 @@ class BattleCreature {
   /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
   struct Mimicked { size_t index; MoveSlot slot; };
   std::vector<Mimicked> mimicked;
-  std::optional<std::vector<MoveSlot>> savedMoves;  // its own moves while transformed (Transform)
+  std::optional<std::vector<MoveSlot>> savedMoves;
+  struct Stored { double damage = 0; BattleCreature* from = nullptr; };
+  std::optional<Stored> stored;  // damage stored for a storesDamage move (Bide)  // its own moves while transformed (Transform)
   bool transformed = false;
   Id preTransformForm;
   void restoreMimicked();
@@ -274,7 +276,7 @@ class Battle {
   struct TurnStreak { int turn; int n; };
   std::map<Id, TurnStreak> moveTurnStreaks;
   /** Set by a selfSwitch effect; carried out once the move has finished. */
-  struct PendingSelfSwitch { BattleCreature* c = nullptr; bool passBoosts = false; bool fleesWild = false; };
+  struct PendingSelfSwitch { BattleCreature* c = nullptr; int passBoosts = 0; bool fleesWild = false; };
   std::optional<PendingSelfSwitch> selfSwitch;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   int runAttempts = 0;
@@ -362,7 +364,8 @@ class Battle {
   void runSwitchInAbility(BattleCreature& c);
   /** c becomes a copy of t (Transform, Imposter); false when it can't. */
   bool transformInto(BattleCreature& c, BattleCreature& t, const std::string& prefix = "");
-  void doSwitch(Side& side, int slot, int partyIndex, bool pass = false);
+  /** pass: 0 nothing, 1 stat stages and passable volatiles (Baton Pass), 2 only the substitute (Shed Tail). */
+  void doSwitch(Side& side, int slot, int partyIndex, int pass = 0);
   /** Carries out a pending selfSwitch for `user` after its move. */
   void clearTurnFlags();
   /** A creature locked into a two-turn move or rampage repeats that move whatever was chosen. */
@@ -548,7 +551,7 @@ class Battle {
   bool statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const;
   void inflictStatus(BattleCreature& t, const std::string& s, const BattleCreature* source = nullptr);
   bool effectConditionMet(const json* cond, const BattleCreature& user, const BattleCreature& t) const;
-  void addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns);
+  void addVolatile(BattleCreature& user, BattleCreature& t, std::string v, std::optional<int> turns, std::optional<std::pair<double, double>> sub = std::nullopt);
   // data-defined volatiles (fields.json "volatiles")
   std::string fmtVolatile(const std::string& text, const BattleCreature& c, const json& def) const;
   bool hasVolatileWith(const BattleCreature& c, const char* key) const;

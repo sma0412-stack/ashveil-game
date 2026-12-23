@@ -414,6 +414,15 @@ first foe. Unchecked against mainline: whether a copied switch-in ability (Intim
 when Imposter transforms; here it does not. Transforming into a Terastallized target copies its
 original types, not the Tera type. That leaves 26 abilities without effects.
 
+Bide, Shed Tail and Doodle (`tests/store-and-pass.test.ts`). `storesDamage` (Bide): the user is locked
+in for two more turns, adds up the direct damage foes' moves deal it from the moment it starts, then hits
+the last foe that hurt it for double, ignoring type; it fails if it took nothing or that foe has left.
+Whether Bide should respect Ghost immunity varies by generation and is not done. Shed Tail: `needsBench`
+(fails without a replacement, before paying HP), a substitute effect with its own cost and size (pays
+half of max HP rounded up, the substitute gets a quarter rounded down) and `selfSwitch` with
+`passSubstitute`, which hands over only the substitute, not stat stages or other volatiles. Doodle
+(`setAbility` mode `copyTargetToTeam`) gives the target's ability to the user and its allies on the field.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

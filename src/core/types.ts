@@ -104,7 +104,8 @@ export type MoveEffect =
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[] }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
    *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
-  | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
+  /** copyTargetToTeam: the user and its allies on the field take the target's ability (Doodle). */
+  | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" | "copyTargetToTeam" }
   /** Changes types: the target becomes `types` (Soak), or gains `addType` (Forest's Curse); copyTarget: the user takes the
    *  target's types (Reflect Type); fromFirstMove: the user becomes the type of its first move (Conversion). */
   | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean; resistTargetLast?: boolean }
@@ -130,7 +131,8 @@ export type MoveEffect =
   | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
-  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
+  | { type: "volatile"; volatile: string; turns?: number; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean }
   /** Moves the user's major status to the target, curing the user (Psycho Shift). */
@@ -186,7 +188,8 @@ export type MoveEffect =
   | { type: "forceSwitch" }
   /** The user switches out after the move (U-turn style). passBoosts also hands over stat stages and
    * volatiles marked `passable` (Baton Pass); fleesWild makes a wild user leave the battle instead. */
-  | { type: "selfSwitch"; passBoosts?: boolean; fleesWild?: boolean }
+  /** passSubstitute: only the user's substitute goes to the replacement (Shed Tail). */
+  | { type: "selfSwitch"; passBoosts?: boolean; passSubstitute?: boolean; fleesWild?: boolean }
   /** Does nothing, and says so. */
   | { type: "nothing" }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
@@ -263,6 +266,10 @@ export interface MoveDef {
   flingsItem?: boolean;
   /** Type and power from the user's berry's `naturalGift` data; the berry is used up (Natural Gift). */
   naturalGift?: boolean;
+  /** The user stores the damage foes' moves deal it for `turns` more turns, then hits the last of them for `multiplier` times that (Bide). */
+  storesDamage?: { turns: number; multiplier: number };
+  /** Fails unless the user has a party member it could switch to (Shed Tail). */
+  needsBench?: boolean;
   /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
   hitsSwitchingTarget?: boolean;
   /** Usable while asleep, and fails unless the user is asleep (Snore). */
