@@ -405,6 +405,15 @@ of its scripted-switch battles, so the C++ is checked on this path. Not done: Pu
 Volt Switch users, and the mainline rule that a Mega Evolution happening that turn still goes first.
 Round is not done (it only matters in doubles).
 
+Transform and Imposter (`tests/transform.test.ts`). A `transform` effect and an `onSwitchIn.transform`
+ability hook copy the target's form, stats except HP, types, ability and stat stages, and replace the
+user's moves with the target's at 5 PP each (less if the move has fewer). Everything is undone on
+switching out, and the user's own moves come back at the end of the battle. It fails into a creature
+that is already transformed or behind a substitute. Imposter picks the foe directly opposite, else the
+first foe. Unchecked against mainline: whether a copied switch-in ability (Intimidate) should activate
+when Imposter transforms; here it does not. Transforming into a Terastallized target copies its
+original types, not the Tera type. That leaves 26 abilities without effects.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

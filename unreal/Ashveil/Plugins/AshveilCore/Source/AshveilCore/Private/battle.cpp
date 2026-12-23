@@ -104,10 +104,12 @@ void BattleCreature::changeForm(const Id& f, bool adoptAbility) {
 void BattleCreature::restoreMimicked() {
   for (auto it = mimicked.rbegin(); it != mimicked.rend(); ++it) ref->moves[it->index] = it->slot;
   mimicked.clear();
+  if (savedMoves) { ref->moves = std::move(*savedMoves); savedMoves.reset(); }
 }
 
 void BattleCreature::resetOnSwitchOut() {
   restoreMimicked();
+  if (transformed) { transformed = false; formId = preTransformForm; rawStatsChanged = true; }
   moveStreak.reset();
   movesUsed.clear();
   stockpile = 0;
@@ -1175,6 +1177,14 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
     if (any) boost(c, def < spd ? json{{"atk", 1}} : json{{"spa", 1}});
   }
+  if (truthy(get(si, "transform"))) {
+    const auto& own = ownSide(c).active;
+    const size_t slot = static_cast<size_t>(std::find(own.begin(), own.end(), &c) - own.begin());
+    const auto& foes = foeSide(c).active;
+    BattleCreature* foe = slot < foes.size() && foes[slot] && !foes[slot]->fainted() ? foes[slot] : nullptr;
+    if (!foe) for (auto* f : foes) if (f && !f->fainted()) { foe = f; break; }
+    if (foe) transformInto(c, *foe, "[" + abilityName(c) + "] ");
+  }
   if (truthy(get(si, "trace"))) {
     BattleCreature* foe = nullptr;
     for (auto* f : foeSide(c).active) if (f && !f->fainted() && !truthy(get(get(data.abilities.find(f->ability), "hooks"), "cantBeCopied"))) { foe = f; break; }
@@ -2184,6 +2194,27 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
         powerRoll = PowerRoll{&user, move.id, tier ? num(get(tier, "multiplier"), 1) : 1.0};
         return;
       }
+}
+
+bool Battle::transformInto(BattleCreature& c, BattleCreature& t, const std::string& prefix) {
+  if (&c == &t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted()) return false;
+  const int hp = c.stats[HP];
+  c.preTransformForm = c.formId;
+  c.formId = t.formId;
+  c.stats = t.stats;
+  c.stats[HP] = hp;
+  c.rawStatsChanged = true;
+  c.typeOverride = t.baseTypes();
+  c.ability = t.ability;
+  c.boosts = t.boosts;
+  c.restoreMimicked();
+  c.savedMoves = c.ref->moves;
+  std::vector<MoveSlot> copied;
+  for (const auto& m : t.ref->moves) { const int pp = std::min(5, data.getMove(m.id).pp); copied.push_back(MoveSlot{m.id, pp, pp}); }
+  c.ref->moves = copied;
+  c.transformed = true;
+  msg(prefix + c.name() + " transformed into " + t.species().name + "!");
+  return true;
 }
 
 void Battle::pursue(BattleCreature& c) {
@@ -3416,6 +3447,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         consumeItem(*c);
         applyBerry(*c, id);
       }
+    } else if (type == "transform") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = nullptr;
+      for (auto* x : targets) if (x != &user && !x->fainted()) { t = x; break; }
+      if (!t || !transformInto(user, *t)) msg("But it failed!");
     } else if (type == "copyMove") {
       if (done()) continue;
       mark();

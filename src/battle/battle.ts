@@ -78,6 +78,11 @@ export class BattleCreature {
   originalMoves: Creature["moves"] | null = null;
   /** Slots a temporary copy (Mimic) took over, to put back when the creature leaves the field or the battle ends. */
   mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
+  /** Its own moves while it is transformed into another creature (Transform). */
+  savedMoves: Creature["moves"] | null = null;
+  transformed = false;
+  /** Its form before it transformed. */
+  preTransformForm: Id = "";
   /** Hits in a row with one move (Fury Cutter). */
   moveStreak: { id: Id; n: number } | null = null;
   /** The turn this creature's move last failed: missed, was blocked or did nothing (Stomping Tantrum). */
@@ -190,10 +195,12 @@ export class BattleCreature {
   restoreMimicked() {
     for (const m of this.mimicked.reverse()) this.ref.moves[m.index] = m.slot;
     this.mimicked = [];
+    if (this.savedMoves) { this.ref.moves = this.savedMoves; this.savedMoves = null; }
   }
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
     this.restoreMimicked();
+    if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
     this.movesUsed.clear();
     this.stockpile = 0;
@@ -1514,6 +1521,11 @@ export class Battle {
         this.boost(c, def < spd ? { atk: 1 } : { spa: 1 });
       }
     }
+    if (si.transform) {
+      const slot = this.ownSide(c).active.indexOf(c), foes = this.foeSide(c).active;
+      const foe = [foes[slot], ...foes].find((f): f is BattleCreature => !!f && !f.fainted);
+      if (foe) this.transformInto(c, foe, `[${this.abilityName(c)}] `);
+    }
     if (si.trace) {
       const foe = this.foeSide(c).active.find((f) => f && !f.fainted && !this.data.abilities.get(f.ability)?.hooks?.cantBeCopied);
       if (foe) {
@@ -1522,6 +1534,25 @@ export class Battle {
         this.runSwitchInAbility(c);
       }
     }
+  }
+
+  /** c becomes a copy of t (Transform, Imposter); false when it can't. */
+  transformInto(c: BattleCreature, t: BattleCreature, prefix = ""): boolean {
+    if (c === t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted) return false;
+    const hp = c.stats.hp;
+    c.preTransformForm = c.formId;
+    c.formId = t.formId;
+    c.stats = { ...t.stats, hp };
+    c.rawStatsChanged = true;
+    c.typeOverride = [...t.baseTypes];
+    c.ability = t.ability;
+    c.boosts = { ...t.boosts };
+    c.restoreMimicked();
+    c.savedMoves = c.ref.moves;
+    c.ref.moves = t.ref.moves.map((m) => ({ id: m.id, pp: Math.min(5, this.data.getMove(m.id).pp), maxPp: Math.min(5, this.data.getMove(m.id).pp) }));
+    c.transformed = true;
+    this.msg(`${prefix}${c.name} transformed into ${t.species.name}!`);
+    return true;
   }
 
   doSwitch(side: Side, slot: number, partyIndex: number, pass = false) {
@@ -3479,6 +3510,12 @@ export class Battle {
             this.consumeItem(c);
             this.applyBerry(c, id);
           }
+          break;
+        }
+        case "transform": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets.find((x) => x !== user && !x.fainted);
+          if (!t || !this.transformInto(user, t)) this.msg("But it failed!");
           break;
         }
         case "copyMove": {

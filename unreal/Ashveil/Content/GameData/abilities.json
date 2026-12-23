@@ -1107,9 +1107,11 @@
     "name": "Imposter",
     "description": "Transforms upon entering battle.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "onSwitchIn": {
+        "transform": true
+      }
+    }
   },
   {
     "id": "infiltrator",

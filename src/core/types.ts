@@ -172,6 +172,8 @@ export type MoveEffect =
       target?: "target"; terrain?: Record<Id, number> }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
+  /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
+  | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
   | { type: "cureTarget"; healUser?: number }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
@@ -401,6 +403,8 @@ export interface AbilityHooks {
     download?: boolean;
     /** Copies the first foe's ability, unless that ability has cantBeCopied (Trace). */
     trace?: boolean;
+    /** Transforms into the foe opposite, as the transform move effect does (Imposter). */
+    transform?: boolean;
     /** Removes damage-reducing screens from both sides (Screen Cleaner). */
     clearScreens?: boolean;
     /** Heals the holder's ally by this fraction of its max HP (Hospitality). */

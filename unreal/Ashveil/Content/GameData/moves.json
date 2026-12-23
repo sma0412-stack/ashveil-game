@@ -17169,7 +17169,11 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "transform"
+      }
+    ],
     "flags": [
       "allyanim",
       "failcopycat",

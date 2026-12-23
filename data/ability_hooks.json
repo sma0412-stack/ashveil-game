@@ -200,7 +200,7 @@
   "schooling": { "cantBeCopied": true, "cantBeReplaced": true },
   "zen-mode": { "cantBeCopied": true, "cantBeReplaced": true },
   "illusion": { "cantBeCopied": true },
-  "imposter": { "cantBeCopied": true },
+  "imposter": { "cantBeCopied": true, "onSwitchIn": { "transform": true } },
   "shields-down": { "cantBeCopied": true, "cantBeReplaced": true },
   "flower-gift": { "cantBeCopied": true },
   "forecast": { "cantBeCopied": true },

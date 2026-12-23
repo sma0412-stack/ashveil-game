@@ -76,6 +76,9 @@ class BattleCreature {
   /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
   struct Mimicked { size_t index; MoveSlot slot; };
   std::vector<Mimicked> mimicked;
+  std::optional<std::vector<MoveSlot>> savedMoves;  // its own moves while transformed (Transform)
+  bool transformed = false;
+  Id preTransformForm;
   void restoreMimicked();
   std::optional<Id> lastMoveId;
   std::optional<Id> lockedMove;
@@ -357,6 +360,8 @@ class Battle {
   // entry / switching
   void onEntry(BattleCreature& c);
   void runSwitchInAbility(BattleCreature& c);
+  /** c becomes a copy of t (Transform, Imposter); false when it can't. */
+  bool transformInto(BattleCreature& c, BattleCreature& t, const std::string& prefix = "");
   void doSwitch(Side& side, int slot, int partyIndex, bool pass = false);
   /** Carries out a pending selfSwitch for `user` after its move. */
   void clearTurnFlags();
