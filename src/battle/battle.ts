@@ -77,7 +77,8 @@ export class BattleCreature {
   /** Moveset before a boss effect replaced it, restored if the boss is caught. */
   originalMoves: Creature["moves"] | null = null;
   /** Slots a temporary copy (Mimic) took over, to put back when the creature leaves the field or the battle ends. */
-  mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
+  /** keepPp: the PP used meanwhile carries back to the original move (a form's move swap). */
+  mimicked: { index: number; slot: Creature["moves"][number]; keepPp?: boolean }[] = [];
   /** Its own moves while it is transformed into another creature (Transform). */
   savedMoves: Creature["moves"] | null = null;
   /** Damage stored while a storesDamage move builds up, and who dealt it last (Bide). */
@@ -232,7 +233,7 @@ export class BattleCreature {
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
   }
   restoreMimicked() {
-    for (const m of this.mimicked.reverse()) this.ref.moves[m.index] = m.slot;
+    for (const m of this.mimicked.reverse()) this.ref.moves[m.index] = m.keepPp ? { ...m.slot, pp: Math.min(m.slot.maxPp, this.ref.moves[m.index].pp) } : m.slot;
     this.mimicked = [];
     if (this.savedMoves) { this.ref.moves = this.savedMoves; this.savedMoves = null; }
   }
@@ -3653,6 +3654,12 @@ export class Battle {
       const id = c.resolveForm(ef.form);
       if (!id || id === c.formId) continue;
       c.changeForm(id, !!ef.adoptAbility);
+      for (const [i, slot] of c.ref.moves.entries()) {
+        const to = ef.moveSwap?.[slot.id];
+        if (!to || !this.data.moves.has(to)) continue;
+        c.mimicked.push({ index: i, slot, keepPp: true });
+        c.ref.moves[i] = { ...slot, id: to };
+      }
       if (ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
     }
   }

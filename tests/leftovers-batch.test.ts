@@ -580,3 +580,22 @@ describe("entryForm", () => {
     expect(active(other, 0).formId).toBe("2");
   });
 });
+
+describe("entryForm moveSwap", () => {
+  it("swaps moves for the battle and carries PP back", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    data.species.set("1-crown", { ...base, id: "1-crown", name: "Crown", baseSpecies: "1" } as never);
+    data.moves.set("t-old", { id: "t-old", name: "t-old", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    data.moves.set("t-new", { id: "t-new", name: "t-new", type: "Normal", category: "physical", power: 90, accuracy: null, pp: 5, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    data.items.set("t-crown", { id: "t-crown", name: "Crown", category: "held", held: { species: ["1"], entryForm: { form: "crown", moveSwap: { "t-old": "t-new" } } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-old"], item: "t-crown" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.onEntry(me);
+    expect(me.ref.moves[0].id).toBe("t-new");
+    me.ref.moves[0].pp -= 1;
+    me.resetOnSwitchOut();
+    expect(me.ref.moves[0].id).toBe("t-old");
+    expect(me.ref.moves[0].pp).toBe(me.ref.moves[0].maxPp - 1);
+  });
+});

@@ -107,7 +107,11 @@ void BattleCreature::changeForm(const Id& f, bool adoptAbility) {
 }
 
 void BattleCreature::restoreMimicked() {
-  for (auto it = mimicked.rbegin(); it != mimicked.rend(); ++it) ref->moves[it->index] = it->slot;
+  for (auto it = mimicked.rbegin(); it != mimicked.rend(); ++it) {
+    MoveSlot s = it->slot;
+    if (it->keepPp) s.pp = std::min(s.maxPp, ref->moves[it->index].pp);
+    ref->moves[it->index] = s;
+  }
   mimicked.clear();
   if (savedMoves) { ref->moves = std::move(*savedMoves); savedMoves.reset(); }
 }
@@ -3380,6 +3384,13 @@ void Battle::applyEntryForms(BattleCreature& c) {
     auto id = c.resolveForm(str(get(ef, "form")));
     if (!id || *id == c.formId) continue;
     c.changeForm(*id, truthy(get(ef, "adoptAbility")));
+    if (const json* sw = get(ef, "moveSwap"))
+      for (size_t i = 0; i < c.ref->moves.size(); ++i) {
+        const json* to = get(sw, c.ref->moves[i].id);
+        if (!to || !data.moves.has(to->get<std::string>())) continue;
+        c.mimicked.push_back({i, c.ref->moves[i], true});
+        c.ref->moves[i].id = to->get<std::string>();
+      }
     if (const json* m = get(ef, "message"); m && !c.entryFormAnnounced) { c.entryFormAnnounced = true; msg(replaceAll(m->get<std::string>(), "{name}", c.name())); }
   }
 }

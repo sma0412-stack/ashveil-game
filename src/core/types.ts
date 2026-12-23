@@ -446,7 +446,11 @@ export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" |
 /** "tox" is badly poisoned: damage grows by 1/16 of max HP each turn. */
 export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
 /** A form the creature takes as it enters battle (Griseous Core, Primal Reversion, Tera Shift). */
-export interface EntryForm { form: Id; adoptAbility?: boolean; message?: string }
+export interface EntryForm {
+  form: Id; adoptAbility?: boolean; message?: string;
+  /** Moves replaced for the battle while in this form, keeping their PP (Crowned Zacian's Iron Head -> Behemoth Blade). */
+  moveSwap?: Record<Id, Id>;
+}
 export interface GulpCatch {
   minHpPercent?: number;
   /** The holder's form while it holds this catch (Cramorant's Gulping form). */

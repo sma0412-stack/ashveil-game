@@ -89,7 +89,7 @@ class BattleCreature {
   mutable std::vector<std::string> typesScratch_;  // backing store for types() while a volatile removes a type (Roost)
   std::optional<std::vector<MoveSlot>> originalMoves;
   /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
-  struct Mimicked { size_t index; MoveSlot slot; };
+  struct Mimicked { size_t index; MoveSlot slot; bool keepPp = false; };
   std::vector<Mimicked> mimicked;
   std::optional<std::vector<MoveSlot>> savedMoves;
   struct Stored { double damage = 0; BattleCreature* from = nullptr; };

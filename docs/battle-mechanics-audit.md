@@ -762,7 +762,8 @@ that form as it enters: Griseous Core/Orb, Adamant Crystal and Lustrous Globe gi
 Ogerpon's mask forms with their abilities, the Rusted Sword and Shield give the Crowned forms, the orbs trigger Primal
 Reversion (adopting Desolate Land or Primordial Sea, with Showdown's message), and Tera Shift turns Terapagos into its
 Terastal form with Tera Shell. Differences from Showdown: the creature leaves in its normal form and takes the form
-again on each entry, silently after the first time (the message shows once a battle, as in Showdown); Crowned Zacian's Iron Head does not become Behemoth Blade (nor Zamazenta's Behemoth Bash); Terapagos's Stellar
+again on each entry, silently after the first time (the message shows once a battle, as in Showdown); Crowned Zacian's Iron Head becomes Behemoth Blade and Zamazenta's becomes Behemoth Bash for the battle
+(entry form `moveSwap`; PP used carries back to Iron Head); Terapagos's Stellar
 form on Terastallizing is not done. The conformance exporter now pairs these items with their species now and then.
 
 I have not checked whether Heal Block stops a pending Wish here.
