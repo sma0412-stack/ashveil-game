@@ -37,6 +37,14 @@ double expected(Battle& b, BattleCreature& user, BattleCreature& target, int mov
   // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
   if (mv.recharge && r.damage * hits < target.hp()) v *= 0.6;
   if (mv.needsTargetAttacking) v *= 0.75;
+  // A move that fails if the user is hit first (Focus Punch) is a gamble unless a substitute shields the user;
+  // one that only works after being struck (Shell Trap) needs the foe to attack with a physical move.
+  if (get(&mv.raw, "failsIfHit") && !b.hasVolatileWith(user, "substitute")) v *= 0.5;
+  if (get(&mv.raw, "needsSprung")) {
+    bool phys = false;
+    for (const auto& m : target.ref->moves) if (b.data.moves.has(m.id) && b.data.getMove(m.id).category == "physical") phys = true;
+    v *= phys ? 0.6 : 0.1;
+  }
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
   bool instant = !mv.charge.is_object() || (user.locked && user.locked->moveId == mv.id) || truthy(get(b.heldOf(user), "skipCharge"))
       || (b.activeWeather() && jsonHas(get(mv.charge, "skipInWeather"), b.activeWeather()->id));

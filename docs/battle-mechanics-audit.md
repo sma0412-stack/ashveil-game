@@ -549,6 +549,10 @@ is dropped with "was freed from the Sky Drop!". Not done: Gravity cancelling it,
 moves that hit the air (Thunder, Hurricane and so on) can still hit the user; here those moves can hit the user, since
 it uses the same "air" tag as Fly, but the carried target can't act at all, so that rarely matters.
 
+The AI now discounts moves that tend to fail (`tests/ai-gambles.test.ts`): a `failsIfHit` move (Focus Punch) counts
+half unless the user has a substitute, and a `needsSprung` move (Shell Trap) counts 0.6 if the target knows a
+physical move and 0.1 if not. The factors are my own guesses, not taken from any game's AI.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

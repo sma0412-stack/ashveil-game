@@ -48,6 +48,10 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
   if (mv.recharge && damage * hits < target.hp) v *= 0.6;
   if (mv.needsTargetAttacking) v *= 0.75;
+  // A move that fails if the user is hit first (Focus Punch) is a gamble unless a substitute shields the user;
+  // one that only works after being struck (Shell Trap) needs the foe to attack with a physical move.
+  if (mv.failsIfHit && !b.hasVolatileWith(user, (d) => !!d.substitute)) v *= 0.5;
+  if (mv.needsSprung) v *= target.ref.moves.some((m) => b.data.moves.get(m.id)?.category === "physical") ? 0.6 : 0.1;
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
   const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || (!!b.activeWeather && !!mv.charge.skipInWeather?.includes(b.activeWeather.id));
   if (!instant) v *= 0.5;
