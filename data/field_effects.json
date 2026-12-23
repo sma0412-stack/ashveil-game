@@ -1766,6 +1766,24 @@
               }
             }
           ]
+        },
+        "flash-fire": {
+          "onResidual": [
+            {
+              "grounded": true,
+              "volatile": "flash-fire"
+            }
+          ]
+        },
+        "well-baked-body": {
+          "onResidual": [
+            {
+              "grounded": true,
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -1851,9 +1869,9 @@
         }
       ],
       "notes": [
-        "Not done: Tar Shot doubling the field damage, Coal Furnace, Fire Mane, Flash Fire and Well-Baked Body activating",
-        "each turn, Ice Face melting, Burn Up resetting, Burning Bulwark blocking status moves, Raging Fury not confusing.",
-        "Made by the Fire Pledge and Grass Pledge combo (fieldCombos)."
+        "Not done: Tar Shot doubling the field damage, Coal Furnace, Fire Mane, Ice Face melting, Burn Up resetting, Burning",
+        "Bulwark blocking status moves, Raging Fury not confusing. Made by the Fire Pledge and Grass Pledge combo",
+        "(fieldCombos)."
       ],
       "volatileResiduals": {
         "bound": {

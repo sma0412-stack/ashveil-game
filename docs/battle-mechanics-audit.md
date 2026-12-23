@@ -725,7 +725,10 @@ power, so rounding can differ by a point; Showdown drops the boost if the holder
 Gastro Acid), which is not done here; and here the absorb message is printed before "The power of ...'s Fire-type
 moves rose!". In the Infernal Field Flash Fire is always on: holders get the volatile when they come in (new
 switch-in hook `selfVolatile`). A holder already out when the field becomes Infernal doesn't get it until it switches;
-I don't know how Rejuvenation handles that. The Volcanic Field's end-of-turn activation is not done.
+I don't know how Rejuvenation handles that. On the Volcanic Field, grounded Flash Fire holders gain the boost at the end of each turn (residual
+ability entries can now add a `volatile`), and grounded Well-Baked Body holders gain +2 Defense each turn. That
+Well-Baked Body reading is my guess at "activated", matching how the Water Surface treats Water Compaction; I'm not
+sure of it.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

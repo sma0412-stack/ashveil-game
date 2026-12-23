@@ -4638,6 +4638,7 @@ export class Battle {
         if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }
         if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`); }
         if (r.stats) this.boost(c, r.stats);
+        if (r.volatile && !c.fainted && !c.volatiles.has(r.volatile)) this.addVolatile(c, c, r.volatile);
       }
       if (c.hooks.moody && !c.fainted) this.moody(c);
       if (c.hooks.picksUpItems && !c.fainted && !c.item) {

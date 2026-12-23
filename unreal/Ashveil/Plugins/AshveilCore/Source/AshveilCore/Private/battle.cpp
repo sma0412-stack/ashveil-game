@@ -4703,6 +4703,7 @@ void Battle::endOfTurn() {
           msg("[" + abilityName(*c) + "] " + c->name() + " cured its status!");
         }
         if (auto st = get(r, "stats")) boost(*c, *st);
+        if (const json* rv = get(r, "volatile")) if (!c->fainted() && !c->volatiles.has(rv->get<std::string>())) addVolatile(*c, *c, rv->get<std::string>(), std::nullopt);
       }
     }
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);

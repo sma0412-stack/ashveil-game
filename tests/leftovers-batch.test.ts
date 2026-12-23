@@ -401,3 +401,15 @@ describe("absorb volatile and switch-in self volatile", () => {
     expect(active(b2, 0).volatiles.has("t-kindled")).toBe(true);
   });
 });
+
+describe("residual volatile", () => {
+  it("adds the volatile at the end of the turn", async () => {
+    const data = await load();
+    data.volatiles.set("t-glow", { id: "t-glow", name: "Glow", startMessage: "{name} glows!", endMessage: "" } as never);
+    data.abilities.set("t-glower", { id: "t-glower", name: "t-glower", description: "", hooks: { onResidual: [{ grounded: true, volatile: "t-glow" }] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-glower" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    b.endOfTurn();
+    expect(active(b, 0).volatiles.has("t-glow")).toBe(true);
+  });
+});
