@@ -707,6 +707,14 @@ every hit a critical hit. That is my reading of "activated", i.e. it acts as tho
 fairly but not fully sure of it. On the Chess Board it adds 1, 2 or 3 critical-hit stages against targets below 80%,
 60% and 40% HP, which is exactly what the wiki says.
 
+More field ability changes: Pressure makes foes use 3 PP on the Dimensional and Deep Earth fields (`pressure` can
+be a number); Beast Boost raises by 2 on both Dimensional fields; Ice Scales cancels the weaknesses of the holder's Ice
+type on the Icy Field and Snowy Mountain, and Pastel Veil those of its Fairy type in the Bewitched Woods (new hook
+`neutralizesWeaknessOf`, per defending type, which gives the wiki's Frosmoth example of three weaknesses and four
+resistances; Mold Breaker ignores it); Propeller Tail boosts moves with their own priority of +1 or more by 1.5x on
+the Water Surface and Underwater (new move filter `minPriority`, which looks at the move's own priority, so priority
+from Gale Wings or Grassy Glide's field bonus doesn't count, as the wiki says).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

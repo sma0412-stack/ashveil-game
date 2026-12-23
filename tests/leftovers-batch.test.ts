@@ -339,3 +339,27 @@ describe("alwaysCrit and critStageByTargetHp", () => {
     for (let i = 0; i < 20; i++) expect(b.rollCrit(0, foe, me)).toBe(true);
   });
 });
+
+describe("neutralizesWeaknessOf, pressure count and minPriority", () => {
+  it("cancels weaknesses of the holder's listed types", async () => {
+    const data = await load();
+    data.abilities.set("t-scale", { id: "t-scale", name: "t-scale", description: "", hooks: { neutralizesWeaknessOf: ["Water"] } } as never);
+    const hit = { id: "t-leaf", name: "t-leaf", type: "Grass", category: "special", power: 50, accuracy: null, pp: 5, priority: 0, target: "normal", critRate: 0, flags: [] } as never;
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-scale" })]);
+    const b2 = battle(data, [mon(data, "1", 50, { moves: ["t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    expect(active(b, 1).types).toEqual(["Water"]);
+    expect(b.effectiveness("Grass", active(b, 1), undefined, hit)).toBe(1);
+    expect(b2.effectiveness("Grass", active(b2, 1), undefined, hit)).toBe(2);
+  });
+  it("uses the given PP count and matches only the move's own priority", async () => {
+    const data = await load();
+    data.abilities.set("t-press3", { id: "t-press3", name: "t-press3", description: "", hooks: { pressure: 3 } } as never);
+    data.moves.set("t-jab", { id: "t-jab", name: "t-jab", type: "Normal", category: "physical", power: 20, accuracy: null, pp: 20, priority: 1, target: "normal", critRate: 0, flags: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-jab"] })], [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-press3" })]);
+    b.weather = null;
+    b.runTurn([mv(0)], [mv(0)]);
+    expect(active(b, 0).ref.moves[0].pp).toBe(17);
+    expect(b.moveMatches({ minPriority: 1 }, data.moves.get("t-jab")!, "Normal")).toBe(true);
+    expect(b.moveMatches({ minPriority: 2 }, data.moves.get("t-jab")!, "Normal")).toBe(false);
+  });
+});

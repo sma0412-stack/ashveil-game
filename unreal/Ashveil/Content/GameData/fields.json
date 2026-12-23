@@ -3651,6 +3651,11 @@
             ],
             "toType": "Ice"
           }
+        },
+        "ice-scales": {
+          "neutralizesWeaknessOf": [
+            "Ice"
+          ]
         }
       },
       "moveOverrides": {
@@ -3729,9 +3734,9 @@
         }
       ],
       "notes": [
-        "Not done: burn damage halved, Ice Scales, quakes laying Spikes on both sides, melting back to the Water Surface or",
-        "Murkwater Surface underneath instead of the fields named here, breaking through to a water layer underneath. Speed",
-        "boosts show the stat message, not the wiki's."
+        "Not done: burn damage halved, quakes laying Spikes on both sides, melting back to the Water Surface or Murkwater",
+        "Surface underneath instead of the fields named here, breaking through to a water layer underneath. Speed boosts",
+        "show the stat message, not the wiki's."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -4149,6 +4154,11 @@
               "healPercent": 0.0625
             }
           ]
+        },
+        "ice-scales": {
+          "neutralizesWeaknessOf": [
+            "Ice"
+          ]
         }
       },
       "moveOverrides": {
@@ -4219,7 +4229,7 @@
         }
       ],
       "notes": [
-        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball, Ice Scales."
+        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -4698,6 +4708,14 @@
               "grounded": true
             }
           ]
+        },
+        "propeller-tail": {
+          "basePower": [
+            {
+              "minPriority": 1,
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4766,8 +4784,8 @@
         }
       ],
       "notes": [
-        "Not done: Dig failing on its first turn, Schooling, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash,",
-        "Spikes already down vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Not done: Dig failing on its first turn, Schooling, Foam Spray, Life Dew adding Aqua Ring, Splash, Spikes already",
+        "down vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5031,6 +5049,14 @@
               }
             ]
           }
+        },
+        "propeller-tail": {
+          "basePower": [
+            {
+              "minPriority": 1,
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -5097,9 +5123,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Schooling, Propeller Tail, Octolock's -2,",
-        "Whirlpool's confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for the",
-        "grime knocking out non-Poison, non-Steel creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Schooling, Octolock's -2, Whirlpool's",
+        "confusion, Tar Shot washing off at the end of the turn. The wiki gives no per-creature line for the grime knocking",
+        "out non-Poison, non-Steel creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -9244,6 +9270,11 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "pastel-veil": {
+          "neutralizesWeaknessOf": [
+            "Fairy"
+          ]
         }
       },
       "moveOverrides": {
@@ -9327,9 +9358,8 @@
         }
       ],
       "notes": [
-        "Not done: Flower Gift always on, Flower Veil covering every type, Pastel Veil negating Fairy weaknesses, Prankster",
-        "working on Dark-types. The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the",
-        "field.\"); this one is said per creature."
+        "Not done: Flower Gift always on, Flower Veil covering every type, Prankster working on Dark-types. The wiki's",
+        "healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said per creature."
       ]
     },
     {
@@ -10500,7 +10530,8 @@
               "def": -1,
               "spd": -1
             }
-          }
+          },
+          "pressure": 3
         },
         "rattled": {
           "onSwitchIn": {
@@ -10522,6 +10553,11 @@
               "multiplier": 0.5
             }
           ]
+        },
+        "beast-boost": {
+          "onKO": {
+            "highestStat": 2
+          }
         }
       },
       "moveOverrides": {
@@ -10594,9 +10630,9 @@
       ],
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
-        "Beast Boost's +2, the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body,",
-        "Pressure's 3 PP, Shadow Tag on Ghost-types, Soul Eater, charge turns costing 25% HP, Embargo trapping, Obstruct",
-        "blocking status moves, Ruination's petrification, Rage, Soul Dew. Switch-in boosts show the stat messages."
+        "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Shadow Tag on Ghost-",
+        "types, Soul Eater, charge turns costing 25% HP, Embargo trapping, Obstruct blocking status moves, Ruination's",
+        "petrification, Rage, Soul Dew. Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -10844,6 +10880,11 @@
             "toType": "Ice",
             "powerMultiplier": 1.5
           }
+        },
+        "beast-boost": {
+          "onKO": {
+            "highestStat": 2
+          }
         }
       },
       "moveOverrides": {
@@ -10943,9 +10984,9 @@
         }
       ],
       "notes": [
-        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Beast Boost, the",
-        "Ruin abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Embargo trapping, Power Trip's 40 per",
-        "boost, Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
+        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, the Ruin",
+        "abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Embargo trapping, Power Trip's 40 per boost,",
+        "Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -14213,6 +14254,9 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "pressure": {
+          "pressure": 3
         }
       },
       "moveOverrides": {
@@ -14278,9 +14322,9 @@
         "transitions; other fields and overlays can still be set over it (the wiki mentions Grassy Terrain). Gravity is",
         "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: weight doubled (and every",
         "weight-based move and ability), Contrary, Gravity Control, Magnet Pull, Oblivious and Unaware levitating, Power",
-        "Construct, Pressure's 3 PP, Slow Start's halving still applying or not (it is removed here), Gravity becoming a",
-        "damaging move, Psywave, Rototiller, Seismic Toss's 1.5x, Topsy-Turvy, Magnetic Flux, the items (Telluric Seed,",
-        "Float Stone, Iron Ball, Magnet), Burmy. The positive-priority penalty applies to the move's base priority only."
+        "Construct, Slow Start's halving still applying or not (it is removed here), Gravity becoming a damaging move,",
+        "Psywave, Rototiller, Seismic Toss's 1.5x, Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron",
+        "Ball, Magnet), Burmy. The positive-priority penalty applies to the move's base priority only."
       ]
     }
   ],

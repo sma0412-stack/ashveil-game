@@ -536,6 +536,7 @@ export class Battle {
         if (e === 0 && this.heldOf(target)?.noTypeImmunities) e = 1;
       }
       if (e > 1 && move && move.category !== "status" && this.rawWeatherDef?.neutralizesWeaknessOf?.includes(t)) e = 1;
+      if (e > 1 && move && move.category !== "status" && this.defHooks(user, target).neutralizesWeaknessOf?.includes(t)) e = 1;
       m *= e;
     }
     // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
@@ -583,6 +584,7 @@ export class Battle {
     if (f.flags && !f.flags.some((x) => move.flags.includes(x))) return false;
     if (f.category && f.category !== move.category) return false;
     if (f.maxPower !== undefined && move.power > f.maxPower) return false;
+    if (f.minPriority !== undefined && move.priority < f.minPriority) return false;
     if (f.recoil && !this.hasRecoil(move)) return false;
     if (f.secondary && !this.hasSecondary(move)) return false;
     if (f.healing && !move.flags.includes("heal")) return false;
@@ -2980,7 +2982,7 @@ export class Battle {
     const lh = move.fixedDamage?.kind === "counter" ? user.lastHit : null;
     if (lh && !lh.from.fainted && lh.from.isActive) targets = [lh.from];
     if (!continuing && slot && move.id !== this.fallbackMove.id)
-      for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - 1);
+      for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - (typeof t.hooks.pressure === "number" ? t.hooks.pressure - 1 : 1));
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
     if (move.failsIfUserHas?.some((v) => user.volatiles.has(v))) { this.msg("But it failed!"); return; }
     if (move.categoryByBetterStat && targets[0] && move.category !== "status") {

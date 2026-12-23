@@ -762,7 +762,10 @@ export interface AbilityHooks {
   /** The holder acts only every other turn (Truant). */
   truant?: boolean;
   /** Foes' moves aimed at the holder use one extra PP (Pressure). */
-  pressure?: boolean;
+  /** Pressure: foes' moves aimed at the holder use 2 PP; a number is the PP they use instead. */
+  pressure?: boolean | number;
+  /** Hits of these defending types that would be super effective are neutral instead (a field's Ice Scales). */
+  neutralizesWeaknessOf?: string[];
   /** Trace (and similar) can't copy this ability. */
   cantBeCopied?: boolean;
   /** Moves that change abilities (Worry Seed, Entrainment, Skill Swap) can't overwrite this one. */
@@ -844,6 +847,8 @@ export interface MoveFilter {
   category?: MoveCategory;
   /** Base power at most this (Technician). */
   maxPower?: number;
+  /** The move's own priority is at least this (a field's Propeller Tail); priority gained elsewhere doesn't count. */
+  minPriority?: number;
   /** The move has recoil (Reckless). */
   recoil?: boolean;
   /** The move has an added effect with a chance (Sheer Force). */
