@@ -116,6 +116,9 @@ class BattleCreature {
   bool ateBerry = false;
   /** A springsOnHit volatile went off this turn (Shell Trap). */
   bool sprung = false;
+  /** Stockpile count and the stat stages it actually gained (Stockpile). */
+  int stockpile = 0;
+  std::map<std::string, int> stockpileGains;
   std::optional<Id> lastConsumed;  // the last item it used up, berry or not (Recycle)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
@@ -477,6 +480,10 @@ class Battle {
   std::optional<PowerRoll> gemBoost;
   struct VolatileBoosts { const BattleCreature* user; Id moveId; std::vector<double> multipliers; };
   std::optional<VolatileBoosts> volatileBoosts;
+  /** The outcome a randomPower move picked for this use (Present). */
+  std::optional<json> rolledPower;
+  /** The stockpile goes, and with it the stat stages it gave. */
+  void releaseStockpile(BattleCreature& c);
   void rollFieldPower(BattleCreature& user, const MoveDef& move, const std::string& type);
   struct Hits { int count; bool perHit; };
   Hits rollHits(const std::optional<MultiHitDef>& mh, const BattleCreature* user = nullptr);

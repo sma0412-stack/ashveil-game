@@ -1164,7 +1164,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits once for every conscious Pokémon the trainer has."
+    "description": "Hits once for every conscious Pokémon the trainer has.",
+    "partyHits": {
+      "base": 5,
+      "divisor": 10
+    }
   },
   {
     "id": "belch",
@@ -11586,7 +11590,25 @@
       "mirror",
       "protect"
     ],
-    "description": "Randomly inflicts damage with power from 40 to 120 or heals the target for 1/4 its max HP."
+    "description": "Randomly inflicts damage with power from 40 to 120 or heals the target for 1/4 its max HP.",
+    "randomPower": [
+      {
+        "weight": 2,
+        "healPercent": 0.25
+      },
+      {
+        "weight": 4,
+        "power": 40
+      },
+      {
+        "weight": 3,
+        "power": 80
+      },
+      {
+        "weight": 1,
+        "power": 120
+      }
+    ]
   },
   {
     "id": "prismatic-laser",
@@ -14847,7 +14869,9 @@
       "metronome",
       "protect"
     ],
-    "description": "Power is 100 times the amount of energy Stockpiled."
+    "description": "Power is 100 times the amount of energy Stockpiled.",
+    "stockpilePower": 100,
+    "needsStockpile": true
   },
   {
     "id": "spite",
@@ -15096,8 +15120,8 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "stat",
-        "target": "self",
+        "type": "stockpile",
+        "max": 3,
         "stats": {
           "def": 1,
           "spd": 1
@@ -15694,8 +15718,12 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "heal",
-        "percent": 0.25
+        "type": "releaseStockpile",
+        "heals": [
+          0.25,
+          0.5,
+          1
+        ]
       }
     ],
     "flags": [
@@ -15703,7 +15731,8 @@
       "metronome",
       "snatch"
     ],
-    "description": "Recovers 1/4 HP after one Stockpile, 1/2 HP after two Stockpiles, or full HP after three Stockpiles."
+    "description": "Recovers 1/4 HP after one Stockpile, 1/2 HP after two Stockpiles, or full HP after three Stockpiles.",
+    "needsStockpile": true
   },
   {
     "id": "sweet-kiss",

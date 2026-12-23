@@ -149,6 +149,10 @@ export type MoveEffect =
   | { type: "repeatMove" }
   /** Every creature on the field eats its held berry, whatever the berry's trigger (Teatime). */
   | { type: "eatBerries"; message?: string; ownOnly?: boolean }
+  /** Adds one to the user's stockpile (up to `max`) and raises `stats`; releasing it takes back what was gained (Stockpile). */
+  | { type: "stockpile"; max: number; stats: Partial<Record<BoostKey, number>> }
+  /** Releases the user's stockpile, first healing heals[count - 1] of its max HP if given (Swallow). */
+  | { type: "releaseStockpile"; heals?: number[] }
   /** The move's own slot becomes the target's last move, with that move's base PP. Until the user leaves the field, or for good with `permanent` (Mimic, Sketch). */
   | { type: "copyMove"; permanent?: boolean }
   /** User and target trade held items (Trick). */
@@ -258,6 +262,14 @@ export interface MoveDef {
   failsIfHit?: { message: string };
   /** Fails, with this message, unless a springsOnHit volatile on the user went off this turn (Shell Trap). */
   needsSprung?: { message: string };
+  /** Power is this times the user's stockpile count; the stockpile is then released (Spit Up). */
+  stockpilePower?: number;
+  /** Fails unless the user has stockpiled (Spit Up, Swallow). */
+  needsStockpile?: boolean;
+  /** One outcome is picked by weight each use: a base power, or healing the target by `healPercent` of its max HP (Present). */
+  randomPower?: { weight: number; power?: number; healPercent?: number }[];
+  /** One hit per party member that can fight and has no status (the user always counts), each with power base + member's base Attack / divisor (Beat Up). */
+  partyHits?: { base: number; divisor: number };
   /** Fails unless the user has eaten a berry this battle (Belch). */
   needsBerryEaten?: boolean;
   /** Fails unless the user holds a berry it can eat (Stuff Cheeks). */

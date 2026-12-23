@@ -274,6 +274,21 @@ volatile after the action order is fixed and before anyone acts.
 - The AI does not yet know these moves tend to fail; conformance runs show it picking Shell Trap and Focus
   Punch often and having them fail.
 
+Stockpile batch (December 2026).
+
+- Stockpile (`stockpile`): up to 3, +1 Defense and Sp. Def each. It remembers the stages it actually gave
+  (none past +6), and releasing takes back exactly those, quietly, with "stockpiled effect wore off".
+- Spit Up (`stockpilePower` 100 per stockpile, `needsStockpile`): releases the stockpile after the move,
+  hit or miss. Swallow (`releaseStockpile` with heals 25/50/100%): fails at full HP without using the
+  stockpile; I am not sure that matches the games.
+- Present (`randomPower`): one roll per use, weights 2 heal 25% / 4 power 40 / 3 power 80 / 1 power 120,
+  as I recall Showdown's split. A heal on a full-HP target fails.
+- Beat Up (`partyHits`): one hit per party member that can fight and has no status, the user always
+  included, each with power 5 + base Attack / 10 and the user's own Attack. Whether a statused user still
+  joins in is my reading of Showdown; double-check.
+- Not done: Fling and Natural Gift need per-item data (fling power, berry type and power) that
+  items.json does not have yet.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

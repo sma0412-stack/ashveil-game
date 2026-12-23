@@ -1,6 +1,11 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "stockpile": { "onHitEffects": [{ "type": "stockpile", "max": 3, "stats": { "def": 1, "spd": 1 } }] },
+  "spit-up": { "stockpilePower": 100, "needsStockpile": true },
+  "swallow": { "needsStockpile": true, "onHitEffects": [{ "type": "releaseStockpile", "heals": [0.25, 0.5, 1] }] },
+  "present": { "randomPower": [{ "weight": 2, "healPercent": 0.25 }, { "weight": 4, "power": 40 }, { "weight": 3, "power": 80 }, { "weight": 1, "power": 120 }] },
+  "beat-up": { "partyHits": { "base": 5, "divisor": 10 } },
   "focus-punch": { "preTurn": { "message": "{name} is tightening its focus!" }, "failsIfHit": { "message": "{name} lost its focus and couldn't move!" } },
   "beak-blast": { "preTurn": { "volatile": "beak-blast", "message": "{name} started heating up its beak!" } },
   "shell-trap": { "preTurn": { "volatile": "shell-trap", "message": "{name} set a shell trap!" }, "needsSprung": { "message": "{name}'s shell trap didn't work!" } },

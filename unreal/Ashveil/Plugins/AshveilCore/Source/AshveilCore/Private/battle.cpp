@@ -96,6 +96,8 @@ void BattleCreature::resetOnSwitchOut() {
   restoreMimicked();
   moveStreak.reset();
   movesUsed.clear();
+  stockpile = 0;
+  stockpileGains.clear();
   boosts.fill(0);
   volatiles.clear();
   volatileSource.clear();
@@ -584,6 +586,14 @@ static json scaled(const json& stats, double m) {
   json out = json::object();
   for (auto& [k, v] : stats.items()) out[k] = v.get<double>() * m;
   return out;
+}
+
+void Battle::releaseStockpile(BattleCreature& c) {
+  if (!c.stockpile) return;
+  c.stockpile = 0;
+  for (const auto& [k, v] : c.stockpileGains) { const int i = boostIndex(k); c.boosts[i] = std::max(-6, std::min(6, c.boosts[i] - v)); }
+  c.stockpileGains.clear();
+  msg(c.name() + "'s stockpiled effect wore off!");
 }
 
 void Battle::contactStatusFrom(BattleCreature& user, BattleCreature& target, const MoveDef& move) {
@@ -2157,11 +2167,12 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
   for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); throw; }
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
   volatileBoosts.reset();
+  rolledPower.reset();
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
@@ -2358,6 +2369,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       if (!others) fail = true;
     }
     if (truthy(get(&move.raw, "needsBerryEaten")) && !user.ateBerry) fail = true;
+    if (truthy(get(&move.raw, "needsStockpile")) && !user.stockpile) fail = true;
     if (truthy(get(&move.raw, "needsBerry")) && !(truthy(get(heldOf(user), "berry")) && canEatBerry(user))) fail = true;
     if (fail) { msg("But it failed!"); return; }
   }
@@ -2384,6 +2396,12 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     const int mx = static_cast<int>(num(get(fs, "maxMultiplier"), 0));
     const int n = it == moveTurnStreaks.end() || it->second.turn < turn - 1 ? 1 : it->second.turn == turn - 1 ? std::min(mx, it->second.n + 1) : it->second.n;
     moveTurnStreaks[move.id] = TurnStreak{turn, n};
+  }
+  if (const json* rp = get(&move.raw, "randomPower"); rp && rp->is_array() && !rp->empty()) {
+    double total = 0;
+    for (const auto& o : *rp) total += num(get(&o, "weight"), 0);
+    double r = jsFloor(rng.next() * total);
+    for (const auto& o : *rp) { const double w = num(get(&o, "weight"), 0); if (r < w) { rolledPower = o; break; } r -= w; }
   }
   rollFieldPower(user, move, type);
   if (const json* gem = get(heldOf(user), "typeGem"); gem && str(get(gem, "type")) == type && move.fixedDamage.is_null()) {
@@ -2448,6 +2466,11 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       missItem(user);
       return;
     }
+    if (get(&move.raw, "randomPower") && rolledPower && get(&*rolledPower, "healPercent")) {
+      if (target.hp() >= target.maxHp()) msg("But it failed!");
+      else { heal(target, target.maxHp() * num(get(&*rolledPower, "healPercent"), 0)); msg(target.name() + " regained health!"); }
+      return;
+    }
     // onTryHit: elemental absorb + reflect
     const json* th = get(defHooks(&user, target), "onTryHit");
     if (th && str(get(th, "absorbType")) == type) {
@@ -2462,7 +2485,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       }
       return;
     }
-    Hits hits = rollHits(mh, &user);
+    const json* ph = get(&move.raw, "partyHits");
+    std::vector<BattleCreature*> party;
+    if (ph) for (auto& m : sides[user.side].party) if (m.get() == &user || (!m->fainted() && !m->status())) party.push_back(m.get());
+    Hits hits = ph ? Hits{static_cast<int>(party.size()), false} : rollHits(mh, &user);
     int landed = 0;
     for (int i = 0; i < hits.count; ++i) {
       if (target.fainted() || (user.fainted() && !selfKO)) break;
@@ -2482,7 +2508,9 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
         msg(user.name() + "'s attack missed " + target.name() + "!");
         break;
       }
-      double basePower = variable + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
+      double basePower = ph && !zPower
+        ? num(get(ph, "base"), 0) + jsFloor(party[static_cast<size_t>(i)]->species().baseStats[ATK] / num(get(ph, "divisor"), 1))
+        : variable + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
       double power = jsFloor(basePower * rt.powerMult * powerScale);
       bool crit = rollCrit(move.critRate, &user, &target);
       int roll = fieldRoll(randInt(rng, 0, 15));
@@ -2543,6 +2571,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
 
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
+  if (get(&move.raw, "stockpilePower")) releaseStockpile(user);
   if (get(&move.raw, "consecutivePower")) { if (anyLanded) user.moveStreak = BattleCreature::Streak{move.id, streakBefore + 1}; else user.moveStreak.reset(); }
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
@@ -3198,6 +3227,26 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (prev != chosen.end() && prev->second.kind == Action::Move && prev->second.moveIndex == idx) a.target = prev->second.target;
       turnQueue->insert(turnQueue->begin() + (turnPos + 1), TurnEntry{a, t, t->side, 0, 0, 0});
       msg(t->name() + " followed " + user.name() + "'s instructions!");
+    } else if (type == "stockpile") {
+      if (done()) continue;
+      mark();
+      if (user.stockpile >= static_cast<int>(num(get(e, "max"), 0))) { msg(user.name() + " can't stockpile any more!"); continue; }
+      user.stockpile++;
+      msg(user.name() + " stockpiled " + std::to_string(user.stockpile) + "!");
+      const auto before = user.boosts;
+      const json& st = e.at("stats");
+      boost(user, st);
+      for (auto& [k, v] : st.items()) { const int i = boostIndex(k); user.stockpileGains[k] += user.boosts[i] - before[i]; }
+    } else if (type == "releaseStockpile") {
+      if (done()) continue;
+      mark();
+      if (const json* hs = get(e, "heals"); hs && hs->is_array() && !hs->empty()) {
+        if (user.hp() >= user.maxHp()) { msg("But it failed!"); continue; }
+        const size_t n = std::min(static_cast<size_t>(user.stockpile), hs->size());
+        heal(user, user.maxHp() * (*hs)[n - 1].get<double>());
+        msg(user.name() + " regained health!");
+      }
+      releaseStockpile(user);
     } else if (type == "eatBerries") {
       if (done()) continue;
       mark();
@@ -4012,6 +4061,8 @@ double Battle::weightOf(const BattleCreature& c) const {
 double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
+  if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
+  if (get(&move.raw, "randomPower") && rolledPower) if (const json* rp = get(&*rolledPower, "power")) p = rp->get<double>();
   if (const json* pt = get(&move.raw, "powerPerTimesHit")) p = std::min(num(get(pt, "max"), 0), p + num(get(pt, "step"), 0) * user.timesHit);
   if (const json* cp = get(&move.raw, "consecutivePower"))
     p = std::min(num(get(cp, "max"), 0), p * std::pow(num(get(cp, "multiplier"), 0), user.moveStreak && user.moveStreak->id == move.id ? user.moveStreak->n : 0));

@@ -88,6 +88,9 @@ export class BattleCreature {
   ateBerry = false;
   /** A springsOnHit volatile went off this turn (Shell Trap). */
   sprung = false;
+  /** Stockpile count and the stat stages it actually gained (Stockpile). */
+  stockpile = 0;
+  stockpileGains: Partial<Record<BoostKey, number>> = {};
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
@@ -181,6 +184,8 @@ export class BattleCreature {
     this.restoreMimicked();
     this.moveStreak = null;
     this.movesUsed.clear();
+    this.stockpile = 0;
+    this.stockpileGains = {};
     this.boosts = zeroBoosts();
     this.volatiles.clear();
     this.volatileSource.clear();
@@ -933,6 +938,14 @@ export class Battle {
   }
 
   /** Held-item reactions to one damaging hit (both sides). */
+  /** The stockpile goes, and with it the stat stages it gave. */
+  releaseStockpile(c: BattleCreature) {
+    if (!c.stockpile) return;
+    c.stockpile = 0;
+    for (const [k, v] of Object.entries(c.stockpileGains) as [BoostKey, number][]) c.boosts[k] = Math.max(-6, Math.min(6, c.boosts[k] - v));
+    c.stockpileGains = {};
+    this.msg(`${c.name}'s stockpiled effect wore off!`);
+  }
   /** A foe that makes contact with a holder of a contactStatus volatile gets that status (Beak Blast). */
   contactStatusFrom(user: BattleCreature, target: BattleCreature, move: MoveDef) {
     if (user.fainted || user.status || user.side === target.side || !this.makesContact(user, move)) return;
@@ -1761,6 +1774,8 @@ export class Battle {
   /** A gem used up by the move being used; cleared when the move is done. */
   gemBoost: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
   volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
+  /** The outcome a randomPower move picked for this use (Present). */
+  rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
   /** Rolls the first matching randomPower entry for a damaging move as it is used. */
   rollFieldPower(user: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) for (const r of p.mods.randomPower ?? []) {
@@ -2245,7 +2260,7 @@ export class Battle {
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
     for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; }
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; }
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -2416,7 +2431,7 @@ export class Battle {
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
     const others = user.ref.moves.filter((x) => x.id !== move.id);
     if ((move.needsOtherMovesUsed && (!others.length || others.some((x) => !user.movesUsed.has(x.id))))
-      || (move.needsBerryEaten && !user.ateBerry) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) {
+      || (move.needsBerryEaten && !user.ateBerry) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) {
       this.msg("But it failed!"); return;
     }
     if (move.needsTargetAttacking) {
@@ -2437,6 +2452,10 @@ export class Battle {
       const st = this.moveTurnStreaks.get(move.id);
       const n = !st || st.turn < this.turn - 1 ? 1 : st.turn === this.turn - 1 ? Math.min(move.fieldStreakPower.maxMultiplier, st.n + 1) : st.n;
       this.moveTurnStreaks.set(move.id, { turn: this.turn, n });
+    }
+    if (move.randomPower?.length) {
+      let r = Math.floor(this.rng.next() * move.randomPower.reduce((n, o) => n + o.weight, 0));
+      for (const o of move.randomPower) { if (r < o.weight) { this.rolledPower = o; break; } r -= o.weight; }
     }
     this.rollFieldPower(user, move, type);
     const gem = this.heldOf(user)?.typeGem;
@@ -2494,6 +2513,11 @@ export class Battle {
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
         this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return;
       }
+      if (move.randomPower && this.rolledPower?.healPercent !== undefined) {
+        if (target.hp >= target.maxHp) this.msg("But it failed!");
+        else { this.heal(target, target.maxHp * this.rolledPower.healPercent); this.msg(`${target.name} regained health!`); }
+        return;
+      }
       // onTryHit: elemental absorb + reflect
       const th = this.defHooks(user, target).onTryHit;
       if (th && th.absorbType === type) {
@@ -2508,7 +2532,8 @@ export class Battle {
         }
         return;
       }
-      const hits = this.rollHits(mh, user);
+      const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : [];
+      const hits = move.partyHits ? { count: party.length, perHit: false } : this.rollHits(mh, user);
       let landed = 0;
       for (let i = 0; i < hits.count; i++) {
         if (target.fainted || (user.fainted && !selfKO)) break;
@@ -2526,7 +2551,8 @@ export class Battle {
         } else if (hits.perHit && i === 0 && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
           this.msg(`${user.name}'s attack missed ${target.name}!`); break;
         }
-        const basePower = (zPower ?? variable) + (mh?.powerRampPerHit ?? 0) * i;
+        const basePower = move.partyHits && !zPower ? move.partyHits.base + Math.floor(party[i].species.baseStats.atk / move.partyHits.divisor)
+          : (zPower ?? variable) + (mh?.powerRampPerHit ?? 0) * i;
         const power = Math.floor(basePower * powerMult * powerScale);
         const crit = this.rollCrit(move.critRate, user, target);
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
@@ -2585,6 +2611,7 @@ export class Battle {
     if (user.terastallized === "Stellar" && anyLanded) user.stellarBoosted.add(type);
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
+    if (move.stockpilePower) this.releaseStockpile(user);
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted) {
@@ -2794,6 +2821,8 @@ export class Battle {
   basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+    if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    if (move.randomPower && this.rolledPower?.power !== undefined) p = this.rolledPower.power;
     if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
     const cp = move.consecutivePower;
     if (cp) p = Math.min(cp.max, p * cp.multiplier ** (user.moveStreak?.id === move.id ? user.moveStreak.n : 0));
@@ -3236,6 +3265,26 @@ export class Battle {
           const aim = prev?.kind === "move" && prev.moveIndex === idx ? prev.target : undefined;
           q.splice(this.turnPos + 1, 0, { a: { kind: "move", slot: this.sides[t.side].active.indexOf(t), moveIndex: idx, target: aim }, c: t, side: this.sides[t.side], prio: 0, spe: 0, tie: 0 });
           this.msg(`${t.name} followed ${user.name}'s instructions!`);
+          break;
+        }
+        case "stockpile": {
+          if (once.has(key)) break; once.add(key);
+          if (user.stockpile >= e.max) { this.msg(`${user.name} can't stockpile any more!`); break; }
+          user.stockpile++;
+          this.msg(`${user.name} stockpiled ${user.stockpile}!`);
+          const before = { ...user.boosts };
+          this.boost(user, e.stats);
+          for (const k of Object.keys(e.stats) as BoostKey[]) user.stockpileGains[k] = (user.stockpileGains[k] ?? 0) + user.boosts[k] - before[k];
+          break;
+        }
+        case "releaseStockpile": {
+          if (once.has(key)) break; once.add(key);
+          if (e.heals?.length) {
+            if (user.hp >= user.maxHp) { this.msg("But it failed!"); break; }
+            this.heal(user, user.maxHp * e.heals[Math.min(user.stockpile, e.heals.length) - 1]);
+            this.msg(`${user.name} regained health!`);
+          }
+          this.releaseStockpile(user);
           break;
         }
         case "eatBerries": {
