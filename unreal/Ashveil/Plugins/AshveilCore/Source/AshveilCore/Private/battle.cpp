@@ -2264,8 +2264,9 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
   const size_t logStart = log.size();
   moveLanded.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); throw; }
   levelRoll.reset();
+  calledBoost.reset();
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
@@ -2345,7 +2346,8 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     std::optional<MoveDef> tc;
     if (np.teraBlast && user.terastallized) tc = teraBlastFor(user, np);
     Action a2 = a;
-    a2.target.reset();
+    if (!get(&np.raw, "callsMove")) if (const json* pm = get(cm, "powerMultiplier"); pm && pm->get<double>() != 0) calledBoost = pm->get<double>();
+    if (str(get(cm, "from")) != "targetChosen") a2.target.reset();
     lastMoveUsedId = (tc ? *tc : np).id;
     useMoveBody(user, a2, tc ? *tc : np, continuing, hasSlot);
     return;
@@ -2362,7 +2364,14 @@ const MoveDef* Battle::calledMove(BattleCreature& user, const MoveDef& move, con
   else if (from == "ownMoves") { if (user.hasStatus("slp")) for (const auto& m : user.ref->moves) pool.push_back(m.id); }
   else if (from == "party") { for (const auto& p : sides[user.side].party) if (p.get() != &user) for (const auto& m : p->ref->moves) pool.push_back(m.id); }
   else if (from == "lastUsed") { if (lastMoveUsedId) pool.push_back(*lastMoveUsedId); }
-  else {
+  else if (from == "targetChosen") {
+    BattleCreature* t = nullptr;
+    if (a.target) t = sides[a.target->side].active[a.target->slot];
+    else for (auto* f : foeSide(user).active) if (f && !f->fainted()) { t = f; break; }
+    auto it = t ? chosen.find(t) : chosen.end();
+    const MoveDef* tm = t && !t->fainted() && !t->movedThisTurn && it != chosen.end() && it->second.kind == Action::Move ? &moveFor(*t, it->second) : nullptr;
+    if (tm && tm->category != "status") pool.push_back(tm->id);
+  } else {
     BattleCreature* t = nullptr;
     if (a.target) t = sides[a.target->side].active[a.target->slot];
     else for (auto* f : foeSide(user).active) if (f && !f->fainted()) { t = f; break; }
@@ -3476,6 +3485,18 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         consumeItem(*c);
         applyBerry(*c, id);
       }
+    } else if (type == "swapPositions") {
+      if (done()) continue;
+      mark();
+      Side& side = ownSide(user);
+      int i = -1, j = -1;
+      for (int k = 0; k < static_cast<int>(side.active.size()); k++) if (side.active[k] == &user) { i = k; break; }
+      for (int k = 0; k < static_cast<int>(side.active.size()); k++) if (k != i && side.active[k] && !side.active[k]->fainted()) { j = k; break; }
+      if (i < 0 || j < 0) { msg("But it failed!"); continue; }
+      BattleCreature* ally = side.active[j];
+      side.active[i] = ally; side.active[j] = &user;
+      if (turnQueue) for (auto& e : *turnQueue) { if (e.c == &user) e.a.slot = j; else if (e.c == ally) e.a.slot = i; }
+      msg(user.name() + " and " + ally->name() + " switched places!");
     } else if (type == "transform") {
       if (done()) continue;
       mark();
@@ -4337,6 +4358,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
   if (truthy(get(&move.raw, "hitsSwitchingTarget")) && pursued == &target) p *= 2;
+  if (calledBoost) p *= *calledBoost;
   if (truthy(get(&move.raw, "flingsItem"))) p = num(get(get(usableItem(user), "fling"), "power"), p);
   if (truthy(get(&move.raw, "naturalGift"))) p = num(get(get(usableItem(user), "naturalGift"), "power"), p);
   for (const auto& [v, n] : target.volatiles) {

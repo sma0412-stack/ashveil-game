@@ -1,6 +1,8 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "me-first": { "callsMove": { "from": "targetChosen", "excludeFlag": "failmefirst", "powerMultiplier": 1.5 } },
+  "ally-switch": { "onHitEffects": [{ "type": "swapPositions" }] },
   "bide": { "storesDamage": { "turns": 2, "multiplier": 2 } },
   "shed-tail": { "needsBench": true, "onHitEffects": [{ "type": "volatile", "volatile": "substitute", "substituteCost": 0.5, "substituteHp": 0.25 }, { "type": "selfSwitch", "passSubstitute": true }] },
   "doodle": { "onHitEffects": [{ "type": "setAbility", "mode": "copyTargetToTeam" }] },

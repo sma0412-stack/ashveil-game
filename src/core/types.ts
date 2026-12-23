@@ -174,6 +174,8 @@ export type MoveEffect =
       target?: "target"; terrain?: Record<Id, number> }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
+  /** The user and its partner on the field trade places (Ally Switch). */
+  | { type: "swapPositions" }
   /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
   | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
@@ -354,7 +356,8 @@ export interface MoveDef {
   /** The move calls another move: a random one with `requireFlag` (Metronome), one of the user's own (Sleep Talk, usable
    *  while asleep), the last move anyone used (Copycat), the target's last move (Mirror Move) or a party member's (Assist).
    *  Moves with `excludeFlag`, two-turn, rampage, recharge and other move-calling moves are never picked. */
-  callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string };
+  /** targetChosen: the damaging move the target picked this turn and hasn't used yet, aimed at the target, with power times `powerMultiplier` (Me First). */
+  callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party" | "targetChosen"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string; powerMultiplier?: number };
   naturePower?: Id;
   /** Its added effects are the active field's `secretPower` effect, when the field has one. */
   secretPower?: boolean;

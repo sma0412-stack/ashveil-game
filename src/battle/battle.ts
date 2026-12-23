@@ -1834,6 +1834,8 @@ export class Battle {
   volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
+  /** Power multiplier a move-calling move gives the move it calls (Me First). */
+  calledBoost: number | null = null;
   /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
   pursued: BattleCreature | null = null;
   /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
@@ -2338,7 +2340,7 @@ export class Battle {
     for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     const logStart = this.log.length;
     this.moveLanded = null;
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; }
+    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; }
     this.noteMoveFailure(user, logStart);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
@@ -2421,7 +2423,12 @@ export class Battle {
     else if (cm.from === "ownMoves") pool = user.status === "slp" ? user.ref.moves.map((m) => m.id) : [];
     else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user).flatMap((p) => p.ref.moves.map((m) => m.id));
     else if (cm.from === "lastUsed") pool = this.lastMoveUsedId ? [this.lastMoveUsedId] : [];
-    else {
+    else if (cm.from === "targetChosen") {
+      const t = a.target ? this.sides[a.target.side].active[a.target.slot] : this.foeSide(user).active.find((f) => f && !f.fainted);
+      const ta = t ? this.chosen.get(t) : undefined;
+      const tm = t && !t.fainted && !t.movedThisTurn && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
+      pool = tm && tm.category !== "status" ? [tm.id] : [];
+    } else {
       const t = a.target ? this.sides[a.target.side].active[a.target.slot] : this.foeSide(user).active.find((f) => f && !f.fainted);
       pool = t && !t.fainted && t.lastMoveId ? [t.lastMoveId] : [];
     }
@@ -2463,12 +2470,14 @@ export class Battle {
     user.lastMoveId = move.id;
     user.movesUsed.add(move.id);
     if (move.callsMove) {
+      const moveCaller = move;
       const called = this.calledMove(user, move, a);
       this.msg(`${user.name} used ${move.name}!`);
       if (!called) { this.msg("But it failed!"); this.lastMoveUsedId = move.id; return; }
       if (move.callsMove.message) this.msg(move.callsMove.message.replace(/\{name\}/g, user.name).replace(/\{move\}/g, called.name));
       move = called.naturePower ? this.naturePowerMove(called) : this.fieldMove(called);
-      a = { ...a, target: undefined };
+      if (move.callsMove === undefined && moveCaller.callsMove!.powerMultiplier) this.calledBoost = moveCaller.callsMove!.powerMultiplier;
+      if (moveCaller.callsMove!.from !== "targetChosen") a = { ...a, target: undefined };
     }
     this.lastMoveUsedId = move.id;
     const streakBefore = user.moveStreak?.id === move.id ? user.moveStreak.n : 0;
@@ -3005,6 +3014,7 @@ export class Battle {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    if (this.calledBoost) p *= this.calledBoost;
     if (move.hitsSwitchingTarget && this.pursued === target) p *= 2;
     if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
     if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
@@ -3540,6 +3550,20 @@ export class Battle {
             this.consumeItem(c);
             this.applyBerry(c, id);
           }
+          break;
+        }
+        case "swapPositions": {
+          if (once.has(key)) break; once.add(key);
+          const side = this.ownSide(user), i = side.active.indexOf(user);
+          const j = side.active.findIndex((c, k) => k !== i && !!c && !c.fainted);
+          if (i < 0 || j < 0) { this.msg("But it failed!"); break; }
+          const ally = side.active[j]!;
+          [side.active[i], side.active[j]] = [ally, user];
+          for (const e of this.turnQueue ?? []) {
+            if (e.c === user) e.a = { ...e.a, slot: j };
+            else if (e.c === ally) e.a = { ...e.a, slot: i };
+          }
+          this.msg(`${user.name} and ${ally.name} switched places!`);
           break;
         }
         case "transform": {

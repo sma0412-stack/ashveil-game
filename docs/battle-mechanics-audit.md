@@ -423,6 +423,13 @@ half of max HP rounded up, the substitute gets a quarter rounded down) and `self
 `passSubstitute`, which hands over only the substitute, not stat stages or other volatiles. Doodle
 (`setAbility` mode `copyTargetToTeam`) gives the target's ability to the user and its allies on the field.
 
+Me First and Ally Switch (`tests/me-first-ally-switch.test.ts`). `callsMove` gains `from:
+"targetChosen"` (the damaging move the target chose this turn and has not used yet, aimed at that target)
+and `powerMultiplier` (1.5 for Me First); moves flagged `failmefirst` are never copied. Ally Switch
+(`swapPositions` effect) trades the user's place with its partner's in doubles; both keep their turns,
+and foes' moves aimed at a position now hit whoever stands there. It fails in singles. Mainline's
+increasing failure chance for Ally Switch used repeatedly (Gen 9) is not done.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

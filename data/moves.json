@@ -351,7 +351,11 @@
     "target": "self",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "swapPositions"
+      }
+    ],
     "flags": [
       "metronome"
     ],
@@ -19463,7 +19467,12 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Uses the target’s move against it before it attacks, with power increased by half."
+    "description": "Uses the target’s move against it before it attacks, with power increased by half.",
+    "callsMove": {
+      "from": "targetChosen",
+      "excludeFlag": "failmefirst",
+      "powerMultiplier": 1.5
+    }
   },
   {
     "id": "meteor-beam",
