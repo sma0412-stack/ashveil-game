@@ -553,6 +553,12 @@ The AI now discounts moves that tend to fail (`tests/ai-gambles.test.ts`): a `fa
 half unless the user has a substitute, and a `needsSprung` move (Shell Trap) counts 0.6 if the target knows a
 physical move and 0.1 if not. The factors are my own guesses, not taken from any game's AI.
 
+Four leftovers noted earlier in this file are now done (`tests/leftovers-batch.test.ts`): Destiny Bond fails
+when used twice in a row and the second use ends it (volatile `failsIfRepeated`, as in Showdown's Gen 7+ code);
+Ally Switch shares Protect's counter, so a repeat succeeds one time in three (`swapPositions.stall`, Gen 9);
+Lunar Blessing heals and cures the user's allies too (`withAllies` on `heal` and `cureStatus`); and a flung White
+Herb or Mental Herb now works on the target. The earlier notes saying these were missing are out of date.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -179,6 +179,8 @@ export class BattleCreature {
   /** The creature holding this one in the air (Sky Drop). */
   carriedBy: BattleCreature | null = null;
   carriedMove: Id = "";
+  /** A failsIfRepeated volatile that was still up when this move began (Destiny Bond twice in a row). */
+  repeatGuard: Id | null = null;
   /** The party member this creature is disguised as (Illusion). */
   illusionOf: Creature | null = null;
   /** In the second of its alternatesMode modes (Hunger Switch). */
@@ -2558,7 +2560,11 @@ export class Battle {
 
   useMove(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.fieldTrigger = null;
-    for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
+    user.repeatGuard = null;
+    for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) {
+      user.volatiles.delete(v); user.volatileSource.delete(v);
+      if (this.data.volatiles.get(v)?.failsIfRepeated) user.repeatGuard = v;
+    }
     const logStart = this.log.length;
     this.moveLanded = null;
     const prevUser = this.currentMoveUser;
@@ -2727,7 +2733,7 @@ export class Battle {
     const ext = this.externalMove?.user === user ? this.externalMove.move : null;
     this.externalMove = null;
     let move = ext ? this.fieldMove(ext) : this.moveFor(user, a);
-    if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
+    if (!move.onHitEffects?.some((e) => (e.type === "volatile" && this.isGuard(e.volatile)) || (e.type === "swapPositions" && e.stall))) user.protectStreak = 0;
     const continuing = user.locked?.moveId === move.id;
     if (user.locked && !continuing) user.locked = null;
     if (!this.canAct(user, move)) { user.locked = null; this.freeCarried(user, true); return; }
@@ -3123,6 +3129,11 @@ export class Battle {
       if (landed > 0 && move.flingsItem && !subbed && !target.fainted && user.item) {
         const it = this.data.items.get(user.item), fl = it?.fling;
         if (it?.held?.berry) { this.msg(`${target.name} ate the flung ${it.name}!`); this.applyBerry(target, it.id); }
+        if (it?.held?.restoresLoweredStats && Object.values(target.boosts).some((x) => x < 0)) {
+          this.msg(`${target.name} returned its lowered stats to normal using the flung ${it.name}!`);
+          for (const k of Object.keys(target.boosts) as BoostKey[]) if (target.boosts[k] < 0) target.boosts[k] = 0;
+        }
+        for (const v of it?.held?.curesVolatiles ?? []) if (target.volatiles.has(v)) this.endVolatile(target, v);
         if (fl?.status && !target.status && !this.statusImmune(target, fl.status, user)) this.inflictStatus(target, fl.status, user);
         if (fl?.volatile) this.addVolatile(user, target, fl.volatile);
       }
@@ -3699,6 +3710,7 @@ export class Battle {
           if (e.toAllies && !allies.length) { this.msg("But it failed!"); break; }
           for (const t of foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
+            if (t === user && user.repeatGuard === e.volatile) { this.msg("But it failed!"); continue; }
             const had = t.volatiles.has(e.volatile);
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
             if (e.hpCost && !had && t.volatiles.has(e.volatile) && !user.fainted) {
@@ -3712,6 +3724,10 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           if (user.status && (!e.statuses || e.statuses.includes(user.status))) { user.status = null; this.msg(`${user.name}'s status returned to normal!`); }
           else if (!e.quiet) this.msg("But it failed!");
+          if (e.withAllies) for (const pal of this.ownSide(user).active) {
+            if (!pal || pal === user || pal.fainted || !pal.status || (e.statuses && !e.statuses.includes(pal.status))) continue;
+            pal.status = null; this.msg(`${pal.name}'s status returned to normal!`);
+          }
           break;
         case "transferStatus": {
           if (once.has(key)) break; once.add(key);
@@ -3962,6 +3978,10 @@ export class Battle {
           const side = this.ownSide(user), i = side.active.indexOf(user);
           const j = side.active.findIndex((c, k) => k !== i && !!c && !c.fainted);
           if (i < 0 || j < 0) { this.msg("But it failed!"); break; }
+          if (e.stall) {
+            if (user.protectStreak > 0 && !chance(this.rng, Math.pow(1 / 3, user.protectStreak))) { user.protectStreak = 0; this.msg("But it failed!"); break; }
+            user.protectStreak++;
+          }
           const ally = side.active[j]!;
           [side.active[i], side.active[j]] = [ally, user];
           for (const e of this.turnQueue ?? []) {
@@ -4152,7 +4172,8 @@ export class Battle {
             const w = this.activeWeather?.id;
             let pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
             for (const [id, tp] of Object.entries(e.terrain ?? {})) if (this.terrainUp([id])) pct = tp;
-            for (const c of e.target === "target" ? targets.filter((t) => !t.fainted) : [user]) {
+            const pals = e.withAllies ? this.ownSide(user).active.filter((x): x is BattleCreature => !!x && x !== user && !x.fainted) : [];
+            for (const c of e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals]) {
               if (move.category === "status" && c.hp >= c.maxHp) { this.msg(`${c.name}'s HP is full!`); continue; }
               if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); continue; }
               this.heal(c, c.maxHp * pct);

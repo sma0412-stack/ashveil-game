@@ -135,7 +135,8 @@ export type MoveEffect =
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
   | { type: "volatile"; volatile: string; turns?: number; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
-  | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean }
+  /** withAllies: the user's allies are cured too (Lunar Blessing). */
+  | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
   /** Moves the user's major status to the target, curing the user (Psycho Shift). */
   | { type: "transferStatus" }
   /** Takes PP from the target's last used move (Spite). */
@@ -172,11 +173,12 @@ export type MoveEffect =
   /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
   | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number;
       /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
-      target?: "target"; terrain?: Record<Id, number> }
+      target?: "target"; terrain?: Record<Id, number>; /** the user's allies are healed too (Lunar Blessing) */ withAllies?: boolean }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
   /** The user and its partner on the field trade places (Ally Switch). */
-  | { type: "swapPositions" }
+  /** stall: shares Protect's counter, so using it again in a row may fail (Gen 9). */
+  | { type: "swapPositions"; stall?: boolean }
   /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
   | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
@@ -1512,6 +1514,8 @@ export interface VolatileDef {
   vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
   /** If the holder tries a move of this type, the move fails and the holder loses damagePercent of its max HP (Powder). */
   blowsUpOnType?: { type: string; damagePercent: number; message?: string };
+  /** Setting it again on the very next move fails and ends it (Destiny Bond, Gen 7 and later). */
+  failsIfRepeated?: boolean;
   /** Damage the holder takes is multiplied by this (Glaive Rush). */
   damageTakenMultiplier?: number;
   /** The next snatch-flagged move another creature uses this turn is used by the holder instead (Snatch). */

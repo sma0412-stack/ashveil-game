@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { loadGameDataFromDir } from "../src/core/nodeReader";
+import { ScriptedRng } from "../src/core/rng";
+import type { MoveDef } from "../src/core/types";
+import { active, battle, FIXTURE_DIR, mon } from "./helpers";
+
+// Invented moves, volatiles and items.
+const MOVES: Partial<MoveDef>[] = [
+  { id: "t-wait", category: "status", target: "self", accuracy: null, flags: [], onHitEffects: [] },
+  { id: "t-bond", category: "status", target: "self", accuracy: null, flags: [], onHitEffects: [{ type: "volatile", volatile: "t-pact" }] },
+  { id: "t-swap", category: "status", target: "self", accuracy: null, flags: [], onHitEffects: [{ type: "swapPositions", stall: true }] },
+  { id: "t-bless", category: "status", target: "self", accuracy: null, flags: [], onHitEffects: [{ type: "heal", percent: 0.25, withAllies: true }, { type: "cureStatus", quiet: true, withAllies: true }] },
+  { id: "t-toss", type: "Normal", category: "physical", power: 0, target: "normal", accuracy: null, flags: [], onHitEffects: [], flingsItem: true },
+];
+
+async function load() {
+  const data = await loadGameDataFromDir(FIXTURE_DIR);
+  for (const m of MOVES) data.moves.set(m.id!, { name: m.id, type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+    target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], ...m } as never);
+  data.volatiles.set("t-pact", { id: "t-pact", name: "Pact", startMessage: "", endMessage: "", endsOnOwnMove: true, failsIfRepeated: true } as never);
+  data.items.set("t-herb", { id: "t-herb", name: "Herb", category: "held", description: "", held: { restoresLoweredStats: true }, fling: { power: 10 } } as never);
+  return data;
+}
+const mv = (i: number, slot = 0) => ({ kind: "move" as const, slot, moveIndex: i });
+const doubles = { format: "doubles" as const };
+
+describe("leftovers batch", () => {
+  it("a failsIfRepeated volatile fails on the very next use, and works again after", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-bond", "t-wait"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.volatiles.has("t-pact")).toBe(true);
+    b.useMove(me, mv(0));
+    expect(me.volatiles.has("t-pact")).toBe(false);
+    expect(b.log[b.log.length - 1]).toBe("But it failed!");
+    b.useMove(me, mv(0));
+    expect(me.volatiles.has("t-pact")).toBe(true);
+  });
+
+  it("position swapping shares Protect's counter", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-swap"] }), mon(data, "3", 50, { moves: ["t-wait"] })],
+      [mon(data, "2", 50, { moves: ["t-wait"] }), mon(data, "2", 50, { moves: ["t-wait"] })], doubles, new ScriptedRng([], 0.9));
+    const me = b.sides[0].active[0]!;
+    b.useMove(me, mv(0));
+    expect(b.sides[0].active[1]).toBe(me);
+    b.useMove(me, mv(0, 1));
+    expect(b.log[b.log.length - 1]).toBe("But it failed!");
+    expect(b.sides[0].active[1]).toBe(me);
+  });
+
+  it("heals and cures allies too", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-bless"] }), mon(data, "3", 50, { moves: ["t-wait"] })],
+      [mon(data, "2", 50, { moves: ["t-wait"] }), mon(data, "2", 50, { moves: ["t-wait"] })], doubles);
+    const [me, pal] = [b.sides[0].active[0]!, b.sides[0].active[1]!];
+    me.hp = 10; pal.hp = 10; pal.status = "psn";
+    b.useMove(me, mv(0));
+    expect(me.hp).toBeGreaterThan(10);
+    expect(pal.hp).toBe(10 + Math.floor(pal.maxHp / 4));
+    expect(pal.status).toBeNull();
+  });
+
+  it("a flung herb works on the target", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-toss"], item: "t-herb" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const foe = active(b, 1);
+    foe.boosts.def = -2;
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.boosts.def).toBe(0);
+  });
+});

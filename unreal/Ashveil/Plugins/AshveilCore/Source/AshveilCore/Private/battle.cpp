@@ -2424,7 +2424,11 @@ void Battle::noteMoveFailure(BattleCreature& user, size_t logStart) {
 
 void Battle::useMove(BattleCreature& user, const Action& a) {
   fieldTrigger.reset();
-  for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
+  user.repeatGuard.reset();
+  for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) {
+    user.volatiles.erase(v); user.volatileSource.erase(v);
+    if (truthy(get(data.volatiles.find(v), "failsIfRepeated"))) user.repeatGuard = v;
+  }
   const size_t logStart = log.size();
   moveLanded.reset();
   BattleCreature* prevUser = currentMoveUser;
@@ -2589,7 +2593,8 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   if (baseMove.teraBlast && user.terastallized) teraCopy = teraBlastFor(user, baseMove);
   const MoveDef& move = teraCopy ? *teraCopy : baseMove;
   bool guards = false;
-  for (const auto& e : move.onHitEffects) if (str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) guards = true;
+  for (const auto& e : move.onHitEffects)
+    if ((str(get(e, "type")) == "volatile" && isGuard(str(get(e, "volatile")))) || (str(get(e, "type")) == "swapPositions" && truthy(get(e, "stall")))) guards = true;
   if (!guards) user.protectStreak = 0;
   const bool continuing = user.locked && user.locked->moveId == move.id;
   if (user.locked && !continuing) user.locked.reset();
@@ -3091,6 +3096,15 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       const json* it = data.items.find(flungId);
       const json* fl = get(it, "fling");
       if (truthy(get(get(it, "held"), "berry"))) { msg(target.name() + " ate the flung " + str(get(it, "name")) + "!"); applyBerry(target, flungId); }
+      if (truthy(get(get(it, "held"), "restoresLoweredStats"))) {
+        bool low = false;
+        for (int bv : target.boosts) if (bv < 0) low = true;
+        if (low) {
+          msg(target.name() + " returned its lowered stats to normal using the flung " + str(get(it, "name")) + "!");
+          for (int& bv : target.boosts) if (bv < 0) bv = 0;
+        }
+      }
+      if (const json* cv = get(get(it, "held"), "curesVolatiles")) for (const auto& v : *cv) if (target.volatiles.has(v.get<std::string>())) endVolatile(target, v.get<std::string>());
       if (const json* fs = get(fl, "status"); fs && !target.status() && !statusImmune(target, fs->get<std::string>(), &user)) inflictStatus(target, fs->get<std::string>(), &user);
       if (const json* fv = get(fl, "volatile")) addVolatile(user, target, fv->get<std::string>(), std::nullopt);
     }
@@ -3646,6 +3660,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const double hpCost = num(get(e, "hpCost"), 0);
       for (auto* t : list) {
         if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
+        if (t == &user && user.repeatGuard && *user.repeatGuard == vname) { msg("But it failed!"); continue; }
         const bool had = t->volatiles.has(vname);
         std::optional<std::pair<double, double>> subOv;
         if (const json* sc = get(e, "substituteCost")) subOv = std::make_pair(sc->get<double>(), num(get(e, "substituteHp"), sc->get<double>()));
@@ -3660,6 +3675,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       if (user.status() && (!get(e, "statuses") || jsonHas(get(e, "statuses"), *user.status()))) { user.setStatus(std::nullopt); msg(user.name() + "'s status returned to normal!"); }
       else if (!truthy(get(e, "quiet"))) msg("But it failed!");
+      if (truthy(get(e, "withAllies"))) for (auto* pal : ownSide(user).active) {
+        if (!pal || pal == &user || pal->fainted() || !pal->status() || (get(e, "statuses") && !jsonHas(get(e, "statuses"), *pal->status()))) continue;
+        pal->setStatus(std::nullopt); msg(pal->name() + "'s status returned to normal!");
+      }
     } else if (type == "transferStatus") {
       if (done()) continue;
       mark();
@@ -3932,6 +3951,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       for (int k = 0; k < static_cast<int>(side.active.size()); k++) if (side.active[k] == &user) { i = k; break; }
       for (int k = 0; k < static_cast<int>(side.active.size()); k++) if (k != i && side.active[k] && !side.active[k]->fainted()) { j = k; break; }
       if (i < 0 || j < 0) { msg("But it failed!"); continue; }
+      if (truthy(get(e, "stall"))) {
+        if (user.protectStreak > 0 && !chance(rng, std::pow(1.0 / 3, user.protectStreak))) { user.protectStreak = 0; msg("But it failed!"); continue; }
+        user.protectStreak++;
+      }
       BattleCreature* ally = side.active[j];
       side.active[i] = ally; side.active[j] = &user;
       if (turnQueue) for (auto& e : *turnQueue) { if (e.c == &user) e.a.slot = j; else if (e.c == ally) e.a.slot = i; }
@@ -4131,7 +4154,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (const json* tr = get(e, "terrain")) for (auto& [id, tp] : tr->items()) { const json one = json::array({id}); if (terrainUp(&one)) pct = tp.get<double>(); }
       std::vector<BattleCreature*> who;
       if (str(get(e, "target")) == "target") { for (auto* t : targets) if (!t->fainted()) who.push_back(t); }
-      else who.push_back(&user);
+      else {
+        who.push_back(&user);
+        if (truthy(get(e, "withAllies"))) for (auto* x : ownSide(user).active) if (x && x != &user && !x->fainted()) who.push_back(x);
+      }
       for (auto* c : who) {
         if (move.category == "status" && c->hp() >= c->maxHp()) { msg(c->name() + "'s HP is full!"); continue; }
         if (hasVolatileWith(*c, "blocksHealing")) { msg("But it failed!"); continue; }

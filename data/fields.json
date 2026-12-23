@@ -13858,7 +13858,8 @@
       "startMessage": "{name} is hoping to take its attacker down with it!",
       "endMessage": "",
       "endsOnOwnMove": true,
-      "faintTakesAttacker": true
+      "faintTakesAttacker": true,
+      "failsIfRepeated": true
     },
     {
       "id": "curse",

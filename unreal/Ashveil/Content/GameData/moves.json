@@ -353,7 +353,8 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "swapPositions"
+        "type": "swapPositions",
+        "stall": true
       }
     ],
     "flags": [
@@ -9120,11 +9121,13 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.25
+        "percent": 0.25,
+        "withAllies": true
       },
       {
         "type": "cureStatus",
-        "quiet": true
+        "quiet": true,
+        "withAllies": true
       }
     ],
     "flags": [
