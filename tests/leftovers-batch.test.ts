@@ -481,3 +481,40 @@ describe("end-of-turn HP forms, minLevel, regional form keys and inForm", () => 
     expect(b.condOk(me, { inForm: "calm" })).toBe(true);
   });
 });
+
+describe("stance defensiveMoves", () => {
+  it("returns to the defensive form only for listed moves", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    data.species.set("1-sharp", { ...base, id: "1-sharp", name: "Sharp", baseSpecies: "1" } as never);
+    data.abilities.set("t-stance", { id: "t-stance", name: "t-stance", description: "", hooks: { onBeforeMove: { stance: { offensiveForm: "sharp", defensiveForm: "base", defensiveMoves: ["t-guard"] } } } } as never);
+    const st = (id: string) => ({ id, name: id, type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, flags: [], onHitEffects: [] });
+    data.moves.set("t-guard", st("t-guard") as never);
+    data.moves.set("t-other", st("t-other") as never);
+    data.moves.set("t-cut", { ...st("t-cut"), category: "physical", power: 40, target: "normal" } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-cut", "t-other", "t-guard"], ability: "t-stance" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0)); expect(me.formId).toBe("1-sharp");
+    b.useMove(me, mv(1)); expect(me.formId).toBe("1-sharp");
+    b.useMove(me, mv(2)); expect(me.formId).toBe("1");
+  });
+});
+
+describe("decoy brokenForm", () => {
+  it("switches form when the decoy breaks and keeps it", async () => {
+    const data = await load();
+    const base = data.species.get("1")!;
+    data.species.set("1-cracked", { ...base, id: "1-cracked", name: "Cracked", baseSpecies: "1" } as never);
+    data.abilities.set("t-mask", { id: "t-mask", name: "t-mask", description: "", hooks: { decoy: { message: "The mask took it!", brokenForm: "cracked" } } } as never);
+    data.moves.set("t-tap", { id: "t-tap", name: "t-tap", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, flags: [] } as never);
+    const b = battle(data, [mon(data, "2", 50, { moves: ["t-tap"] })], [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-mask" })]);
+    const foe = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.decoyUsed).toBe(true);
+    expect(foe.formId).toBe("1-cracked");
+    foe.resetOnSwitchOut();
+    expect(foe.formId).toBe("1");
+    b.onEntry(foe);
+    expect(foe.formId).toBe("1-cracked");
+  });
+});

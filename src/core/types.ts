@@ -650,7 +650,8 @@ export interface AbilityHooks {
   };
   onBeforeMove?: {
     /** Swap between two forms depending on the move about to be used. Species ids or form keys. */
-    stance?: { offensiveForm: Id; defensiveForm: Id; defensiveFlag?: string };
+    /** Attacking moves switch to offensiveForm; status moves (only defensiveMoves, if listed) to defensiveForm. */
+    stance?: { offensiveForm: Id; defensiveForm: Id; defensiveFlag?: string; defensiveMoves?: Id[] };
     /** Mega-evolve automatically before the first move if holding the matching stone. */
     autoMega?: boolean;
   };
@@ -721,7 +722,8 @@ export interface AbilityHooks {
   suppressesWeather?: boolean;
   /** The first damaging hit (of `category`, if set) does no damage; the holder loses damagePercent of max HP instead.
    * Used once per battle; restoreInWeather brings it back at the end of a turn in that weather (Disguise, Ice Face). */
-  decoy?: { category?: MoveCategory; damagePercent?: number; message: string; restoreInWeather?: Id[] };
+  /** brokenForm: the form once the decoy has taken its hit (kept after switching), back to base when restored. */
+  decoy?: { category?: MoveCategory; damagePercent?: number; message: string; restoreInWeather?: Id[]; brokenForm?: Id };
   /** Moves last within its priority bracket (Stall). */
   stall?: boolean;
   /** Base power multipliers for the holder's ally's matching moves (Battery, Power Spot). */

@@ -585,6 +585,7 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
       std::string m = str(get(dc, "message"));
       for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + target.name().size())) m.replace(p, 6, target.name());
       msg(m);
+      decoyForm(target);
       if (truthy(get(dc, "damagePercent"))) applyDamage(target, std::max(1.0, jsFloor(target.maxHp() * num(get(dc, "damagePercent"), 0))), {true, nullptr});
       return 0;
     }
@@ -1235,6 +1236,7 @@ void Battle::onEntry(BattleCreature& c) {
     if (c.fainted()) return;
   }
   checkThreshold(c, 1);  // two-way HP forms settle on entry
+  if (c.decoyUsed) decoyForm(c);
   runSwitchInAbility(c);
   if (!c.fainted()) fieldSwitchIn(c);
   activationItems();
@@ -2672,7 +2674,8 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   if (truthy(get(bm, "autoMega"))) megaEvolve(user);
   if (const json* st = get(bm, "stance")) {
     const json* df = get(st, "defensiveFlag");
-    bool goDefensive = move.category == "status" && (!truthy(df) || move.hasFlag(df->get<std::string>()));
+    const json* dm = get(st, "defensiveMoves");
+    bool goDefensive = move.category == "status" && (!truthy(df) || move.hasFlag(df->get<std::string>())) && (!dm || jsonHas(dm, move.id));
     const json* wantKey = move.category != "status" ? get(st, "offensiveForm") : goDefensive ? get(st, "defensiveForm") : nullptr;
     auto want = truthy(wantKey) ? user.resolveForm(idOf(*wantKey)) : std::nullopt;
     if (!user.megaEvolved && want && *want != user.formId) {
@@ -3358,6 +3361,14 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   if (auto ev = get(defHooks(&user, target), "evasion"))
     for (auto& e : *ev) if (condOk(target, e)) acc *= num(get(e, "multiplier"), 1);
   return rng.next() * 100 < jsFloor(acc);
+}
+
+void Battle::decoyForm(BattleCreature& c) {
+  const json* dc = get(c.hooks(), "decoy");
+  const json* bf = get(dc, "brokenForm");
+  if (!bf || c.megaEvolved || c.fainted()) return;
+  auto id = c.resolveForm(c.decoyUsed ? bf->get<std::string>() : std::string("base"));
+  if (id && *id != c.formId) c.changeForm(*id, false);
 }
 
 double Battle::oozeMultiplier(const BattleCreature& c) const {
@@ -4750,6 +4761,7 @@ void Battle::endOfTurn() {
       if (c->decoyUsed && !c->fainted() && activeWeather() && jsonHas(get(dcy, "restoreInWeather"), activeWeather()->id)) {
         c->decoyUsed = false;
         msg("[" + abilityName(*c) + "] " + c->name() + " restored its " + abilityName(*c) + "!");
+        decoyForm(*c);
       }
     berryUpkeep(*c);
     if (const json* orb = get(heldOf(*c), "endOfTurnStatus"); orb && !c->fainted() && !c->status() && !statusImmune(*c, orb->get<std::string>(), nullptr)) {

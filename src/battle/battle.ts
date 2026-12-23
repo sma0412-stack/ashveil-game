@@ -983,6 +983,7 @@ export class Battle {
     if (dc && !target.decoyUsed && (!dc.category || dc.category === opts.category)) {
       target.decoyUsed = true;
       this.msg(dc.message.replace(/\{name\}/g, target.name));
+      this.decoyForm(target);
       if (dc.damagePercent) this.applyDamage(target, Math.max(1, Math.floor(target.maxHp * dc.damagePercent)), { indirect: true });
       return 0;
     }
@@ -1658,6 +1659,7 @@ export class Battle {
       if (c.fainted) return;
     }
     this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
+    if (c.decoyUsed) this.decoyForm(c);
     this.runSwitchInAbility(c);
     if (!c.fainted) this.fieldSwitchIn(c);
     this.activationItems();
@@ -2815,8 +2817,8 @@ export class Battle {
     const bm = user.hooks.onBeforeMove;
     if (bm?.autoMega) this.megaEvolve(user);
     if (bm?.stance) {
-      const { offensiveForm, defensiveForm, defensiveFlag } = bm.stance;
-      const goDefensive = move.category === "status" && (!defensiveFlag || move.flags.includes(defensiveFlag));
+      const { offensiveForm, defensiveForm, defensiveFlag, defensiveMoves } = bm.stance;
+      const goDefensive = move.category === "status" && (!defensiveFlag || move.flags.includes(defensiveFlag)) && (!defensiveMoves || defensiveMoves.includes(move.id));
       const wantKey = move.category !== "status" ? offensiveForm : goDefensive ? defensiveForm : null;
       const want = wantKey ? user.resolveForm(wantKey) : null;
       if (!user.megaEvolved && want && want !== user.formId) {
@@ -3627,6 +3629,13 @@ export class Battle {
     return null;
   }
 
+  /** A decoy ability's form: brokenForm once the decoy is used, the base form otherwise. */
+  decoyForm(c: BattleCreature) {
+    const dc = c.hooks.decoy;
+    if (!dc?.brokenForm || c.megaEvolved || c.fainted) return;
+    const id = c.resolveForm(c.decoyUsed ? dc.brokenForm : "base");
+    if (id && id !== c.formId) c.changeForm(id, false);
+  }
   /** How much Liquid Ooze multiplies the drain it turns into damage (a number on drainHurts; 1 otherwise). */
   oozeMultiplier(c: BattleCreature) { return typeof c.hooks.drainHurts === "number" ? c.hooks.drainHurts : 1; }
   /** Gulp Missile: one of its moves makes the holder catch something (if its mouth is empty). */
@@ -4690,6 +4699,7 @@ export class Battle {
       if (dcy?.restoreInWeather && c.decoyUsed && !c.fainted && this.activeWeather && dcy.restoreInWeather.includes(this.activeWeather.id)) {
         c.decoyUsed = false;
         this.msg(`[${this.abilityName(c)}] ${c.name} restored its ${this.abilityName(c)}!`);
+        this.decoyForm(c);
       }
       this.berryUpkeep(c);
       const orb = this.heldOf(c)?.endOfTurnStatus;

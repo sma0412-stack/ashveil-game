@@ -498,7 +498,8 @@
       "cantBeCopied": true,
       "decoy": {
         "damagePercent": 0.125,
-        "message": "Its disguise served it as a decoy!"
+        "message": "Its disguise served it as a decoy!",
+        "brokenForm": "busted"
       },
       "cantBeReplaced": true
     }
@@ -1145,7 +1146,8 @@
         "restoreInWeather": [
           "snow",
           "hail"
-        ]
+        ],
+        "brokenForm": "noice"
       },
       "cantBeReplaced": true
     }
@@ -2696,7 +2698,16 @@
     "description": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "onBeforeMove": {
+        "stance": {
+          "offensiveForm": "blade",
+          "defensiveForm": "base",
+          "defensiveMoves": [
+            "kings-shield"
+          ]
+        }
+      }
     }
   },
   {

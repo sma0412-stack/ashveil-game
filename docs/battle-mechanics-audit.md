@@ -744,9 +744,12 @@ As in Showdown, they are checked at the end of each turn, and Schooling and Shie
 (`onHpThreshold.atEndOfTurn`, `onEntry`, `minLevel`). Form keys are now looked up from the creature's own species
 first, so Galar Darmanitan goes to Galar Zen and back to Galar Standard, and "base" means the form it came in as.
 Known differences: Power Construct keeps the HP fraction instead of keeping the damage taken and raising max HP;
-Shields Down doesn't block Yawn; the form-change messages are generic ("changed into ..."). The other new forms
-(Blade, Busted, Noice, Hangry, Hero, Gulping, Gorging) are in the data but not yet wired to their abilities, and
-battle sprites for all twelve fall back to whatever the UI does for a missing sprite. On the Water Surface,
+Shields Down doesn't block Yawn; the form-change messages are generic ("changed into ..."). Stance Change now switches Aegislash to
+Blade before an attack and back to Shield only before King's Shield (stance `defensiveMoves`). Disguise and Ice Face
+switch to Busted and Noice when the decoy breaks, keep that form after switching back in, and Ice Face returns to
+the ice form when snow restores it (decoy `brokenForm`). Hangry, Hero, Gulping and Gorging are in the data but not
+yet wired to their abilities. Battle sprites for the new forms show the base species until each developer runs
+`node tools/fetch-sprites.mjs` (the official sprites are not committed). On the Water Surface,
 Underwater and Murkwater Surface, Schooling holds the School form at any HP and level; the Water Surface's "when
 grounded" is not applied to it.
 
