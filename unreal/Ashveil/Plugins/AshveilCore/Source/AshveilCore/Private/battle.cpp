@@ -969,6 +969,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     } else if (v != 0) {
       msg(c.name() + "'s " + statLabel(k) + " won't go any " + (v > 0 ? "higher" : "lower") + "!");
     }
+    if (c.boosts[i] < before) c.loweredTurn = turn;
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
     if (c.boosts[i] > before) gained[k] = num(get(&gained, k), 0) + (c.boosts[i] - before);
     if (c.boosts[i] < before && !c.fainted() && truthy(get(heldOf(c), "ejectOnStatDrop"))) queueEject({&c, nullptr, nullptr});
@@ -2374,6 +2375,14 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (truthy(get(&move.raw, "needsBerry")) && !(truthy(get(heldOf(user), "berry")) && canEatBerry(user))) fail = true;
     if (fail) { msg("But it failed!"); return; }
   }
+  if (get(&move.raw, "usesUpType") && !user.hasType(type)) { msg("But it failed!"); return; }
+  if (truthy(get(&move.raw, "needsTargetItem")) && (targets.empty() || !targets[0]->item)) { msg("But it failed!"); return; }
+  if (truthy(get(&move.raw, "needsTargetPriority"))) {
+    BattleCreature* t = targets.empty() ? nullptr : targets[0];
+    auto it = t ? chosen.find(t) : chosen.end();
+    const MoveDef* tm = t && it != chosen.end() && it->second.kind == Action::Move ? &moveFor(*t, it->second) : nullptr;
+    if (!t || t->movedThisTurn || !tm || tm->category == "status" || tm->priority + priorityBonus(*t, *tm) <= 0) { msg("But it failed!"); return; }
+  }
   if (move.needsTargetAttacking) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
     auto it = t ? chosen.find(t) : chosen.end();
@@ -2549,6 +2558,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       target.item.reset();
     }
     if (landed > 0 && target.fainted() && !user.fainted()) if (const json* ks = get(&move.raw, "koStats")) boost(user, *ks);
+    if (landed > 0 && !subbed && !target.fainted() && target.status()) if (const json* cs = get(&move.raw, "curesTargetStatus"); cs && jsonHas(cs, *target.status())) {
+      msg(*target.status() == "slp" ? target.name() + " woke up!" : target.name() + " was cured of its status!");
+      target.setStatus(std::nullopt);
+    }
     if (landed > 0 && truthy(get(&move.raw, "stealsTargetItem")) && !subbed && !user.fainted() && !target.fainted() && !user.item) stealItem(user, target);
     const bool takeable = landed > 0 && !subbed && !user.fainted() && !target.fainted() && itemRemovable(target) && !truthy(get(target.hooks(), "stickyHold"));
     const json* tHeld = takeable ? heldOf(target) : nullptr;
@@ -2580,6 +2593,12 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
   if (get(&move.raw, "stockpilePower")) releaseStockpile(user);
+  if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
+    std::vector<std::string> left;
+    for (const auto& t : user.baseTypes()) if (t != type) left.push_back(t);
+    user.typeOverride = left.empty() ? std::vector<std::string>{"???"} : left;
+    msg(replaceAll(str(get(ut, "message")), "{name}", user.name()));
+  }
   if (get(&move.raw, "consecutivePower")) { if (anyLanded) user.moveStreak = BattleCreature::Streak{move.id, streakBefore + 1}; else user.moveStreak.reset(); }
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
@@ -4024,10 +4043,15 @@ bool Battle::moveMatches(const json& f, const MoveDef& move, const std::string& 
   return true;
 }
 
+bool Battle::terrainUp(const json* ids) const {
+  return (terrain && jsonHas(ids, terrain->id)) || (overlay && jsonHas(ids, overlay->id));
+}
+
 int Battle::priorityBonus(const BattleCreature& c, const MoveDef& move) const {
-  const json* list = get(c.hooks(), "priority");
-  if (!list) return 0;
   int bonus = 0;
+  if (const json* pt = get(&move.raw, "priorityInTerrain"); pt && terrainUp(get(pt, "terrains")) && isGrounded(c)) bonus += static_cast<int>(num(get(pt, "amount"), 0));
+  const json* list = get(c.hooks(), "priority");
+  if (!list) return bonus;
   std::string type = resolveMoveType(c, move).type;
   for (auto& p : *list) if (condOk(c, p) && moveMatches(p, move, type)) bonus += static_cast<int>(num(get(p, "amount"), 0));
   return bonus;
@@ -4140,6 +4164,11 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
     if (!dv.empty() && user.volatiles.has(dv)) p *= 2;
   }
   if (get(&move.raw, "randomPower") && rolledPower) if (const json* rp = get(&*rolledPower, "power")) p = rp->get<double>();
+  if (const json* pf = get(&move.raw, "powerPerFaintedAlly")) {
+    int n = 0;
+    for (const auto& m : sides[user.side].party) if (m->fainted()) n++;
+    p += pf->get<double>() * n;
+  }
   if (const json* pt = get(&move.raw, "powerPerTimesHit")) p = std::min(num(get(pt, "max"), 0), p + num(get(pt, "step"), 0) * user.timesHit);
   if (const json* cp = get(&move.raw, "consecutivePower"))
     p = std::min(num(get(cp, "max"), 0), p * std::pow(num(get(cp, "multiplier"), 0), user.moveStreak && user.moveStreak->id == move.id ? user.moveStreak->n : 0));
@@ -4156,7 +4185,10 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "targetNotMoved" ? !target.movedThisTurn : w == "targetDamaged" ? target.damagedThisTurn
         : w == "targetInvulnerable" ? target.locked && target.locked->kind == "charge" && !target.locked->invulnerable.empty() && (!get(pb, "tags") || jsonHas(get(pb, "tags"), target.locked->invulnerable))
         : w == "weather" ? activeWeather() && (!get(pb, "weathers") || jsonHas(get(pb, "weathers"), activeWeather()->id))
-        : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1 : false;
+        : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1
+        : w == "userLoweredThisTurn" ? user.loweredTurn == turn
+        : w == "terrain" ? terrainUp(get(pb, "terrains")) && (!get(pb, "grounded") || isGrounded(str(get(pb, "grounded")) == "user" ? user : target))
+        : w == "superEffective" ? effectiveness(resolveMoveType(user, move).type, target, &user, &move) > 1 : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
     }
   return p;
@@ -4193,6 +4225,16 @@ double Battle::variableBase(const BattleCreature& user, const BattleCreature& ta
     return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
   }
   if (kind == "targetHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 120) * target.hp()) / target.maxHp()));
+  if (kind == "targetBoosts") {
+    int n = 0;
+    for (int b : target.boosts) n += std::max(0, b);
+    return std::min(num(get(vp, "max"), 200), 60.0 + 20 * n);
+  }
+  if (kind == "ppLeft") {
+    int pp = 0;
+    for (const auto& m : user.ref->moves) if (m.id == move.id) { pp = m.pp; break; }
+    return pp >= 4 ? 40 : pp == 3 ? 50 : pp == 2 ? 60 : pp == 1 ? 80 : 200;
+  }
   if (kind == "friendship") return std::max(1.0, jsFloor((friendshipOf(*user.ref) * 10) / 25.0));
   if (kind == "unfriendship") return std::max(1.0, jsFloor(((255 - friendshipOf(*user.ref)) * 10) / 25.0));
   if (kind == "userHpHigh") return std::max(1.0, jsFloor((num(get(vp, "max"), 150) * user.hp()) / user.maxHp()));

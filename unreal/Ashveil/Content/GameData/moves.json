@@ -396,7 +396,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -2034,7 +2039,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Removes the user’s Fire type after inflicting damage."
+    "description": "Removes the user’s Fire type after inflicting damage.",
+    "usesUpType": {
+      "message": "{name} burned itself out!"
+    }
   },
   {
     "id": "burning-bulwark",
@@ -2478,7 +2486,13 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "superEffective",
+        "multiplier": 1.3333
+      }
+    ]
   },
   {
     "id": "comet-punch",
@@ -3764,7 +3778,10 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "usesUpType": {
+      "message": "{name} used up all its electricity!"
+    }
   },
   {
     "id": "double-slap",
@@ -4526,7 +4543,13 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerBoost": [
+      {
+        "when": "superEffective",
+        "multiplier": 1.3333
+      }
+    ]
   },
   {
     "id": "electro-shot",
@@ -4789,7 +4812,17 @@
       "mirror",
       "protect"
     ],
-    "description": "If Psychic Terrain is active and the user is grounded, this move hits all opposing Pokemon and has its power incrased by 50%."
+    "description": "If Psychic Terrain is active and the user is grounded, this move hits all opposing Pokemon and has its power incrased by 50%.",
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "psychic-terrain"
+        ],
+        "grounded": "user",
+        "multiplier": 1.5
+      }
+    ]
   },
   {
     "id": "explosion",
@@ -8263,7 +8296,17 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      },
+      {
+        "type": "volatile",
+        "volatile": "trapped",
+        "toSelf": true
+      }
+    ],
     "flags": [
       "bite",
       "contact",
@@ -8529,7 +8572,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "powerPerFaintedAlly": 50
   },
   {
     "id": "lava-plume",
@@ -9778,7 +9822,12 @@
     "target": "allAdjacent",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ],
     "flags": [
       "mirror",
       "protect"
@@ -12725,7 +12774,17 @@
       "mirror",
       "protect"
     ],
-    "description": "If Electric Terrain is active and the user is grounded, this move has has its power doubled."
+    "description": "If Electric Terrain is active and the user is grounded, this move has has its power doubled.",
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "electric-terrain"
+        ],
+        "grounded": "target",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "roar",
@@ -14943,7 +15002,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -17627,7 +17691,19 @@
       "mirror",
       "protect"
     ],
-    "description": "If the target is asleep, has double power and wakes it up."
+    "description": "If the target is asleep, has double power and wakes it up.",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "slp"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "curesTargetStatus": [
+      "slp"
+    ]
   },
   {
     "id": "water-gun",
@@ -18814,7 +18890,8 @@
     "flags": [
       "protect"
     ],
-    "description": "Fails if the target has no held item."
+    "description": "Fails if the target has no held item.",
+    "needsTargetItem": true
   },
   {
     "id": "shadow-bone",
@@ -19187,7 +19264,13 @@
       "mirror",
       "protect"
     ],
-    "description": "If Grassy Terrain is active and the user is grounded, this move has has its priority increased by 1."
+    "description": "If Grassy Terrain is active and the user is grounded, this move has has its priority increased by 1.",
+    "priorityInTerrain": {
+      "terrains": [
+        "grassy-terrain"
+      ],
+      "amount": 1
+    }
   },
   {
     "id": "hard-press",
@@ -19208,7 +19291,11 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 100
+    }
   },
   {
     "id": "hydro-cannon",
@@ -19251,7 +19338,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Power doubles if the user had a stat stage lowered this turn."
+    "description": "Power doubles if the user had a stat stage lowered this turn.",
+    "powerBoost": [
+      {
+        "when": "userLoweredThisTurn",
+        "multiplier": 2
+      }
+    ]
   },
   {
     "id": "lucky-chant",
@@ -19322,7 +19415,13 @@
       "mirror",
       "protect"
     ],
-    "description": "Requires a turn to charge before attacking. Raises the users Special Attack by 1 stage after the first turn."
+    "description": "Requires a turn to charge before attacking. Raises the users Special Attack by 1 stage after the first turn.",
+    "charge": {
+      "message": "{name} is overflowing with space power!",
+      "selfStats": {
+        "spa": 1
+      }
+    }
   },
   {
     "id": "misty-explosion",
@@ -19417,7 +19516,10 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Requires a turn to charge before attacking."
+    "description": "Requires a turn to charge before attacking.",
+    "charge": {
+      "message": "{name} whipped up a whirlwind!"
+    }
   },
   {
     "id": "refresh",
@@ -19567,7 +19669,19 @@
       "mirror",
       "protect"
     ],
-    "description": "If the target is paralyzed, inflicts double damage and cures the paralysis."
+    "description": "If the target is paralyzed, inflicts double damage and cures the paralysis.",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "par"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "curesTargetStatus": [
+      "par"
+    ]
   },
   {
     "id": "snatch",
@@ -19629,7 +19743,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ],
     "flags": [
       "mirror",
       "protect"
@@ -19722,14 +19841,21 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 100
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "needsTargetPriority": true
   },
   {
     "id": "water-pledge",
@@ -21131,7 +21257,11 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases against targets with more raised stats, up to a maximum of 200."
+    "description": "Power increases against targets with more raised stats, up to a maximum of 200.",
+    "variablePower": {
+      "kind": "targetBoosts",
+      "max": 200
+    }
   },
   {
     "id": "rolling-kick",
@@ -21542,7 +21672,10 @@
       "mirror",
       "protect"
     ],
-    "description": "Power increases when this move has less PP, up to a maximum of 200."
+    "description": "Power increases when this move has less PP, up to a maximum of 200.",
+    "variablePower": {
+      "kind": "ppLeft"
+    }
   },
   {
     "id": "victory-dance",

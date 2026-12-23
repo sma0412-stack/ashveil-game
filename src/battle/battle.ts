@@ -80,6 +80,8 @@ export class BattleCreature {
   mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
   /** Hits in a row with one move (Fury Cutter). */
   moveStreak: { id: Id; n: number } | null = null;
+  /** The turn a stat stage of this creature last went down (Lash Out). */
+  loweredTurn = -1;
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
   timesHit = 0;
   /** Moves used since it came in (Last Resort). */
@@ -515,10 +517,16 @@ export class Battle {
     if (f.crit && !hit?.crit) return false;
     return true;
   }
+  /** One of these terrain or overlay field ids is up. */
+  terrainUp(ids: Id[]): boolean {
+    return (!!this.terrain && ids.includes(this.terrain.id)) || (!!this.overlay && ids.includes(this.overlay.id));
+  }
   priorityBonus(c: BattleCreature, move: MoveDef): number {
     let bonus = 0;
+    const pt = move.priorityInTerrain;
+    if (pt && this.terrainUp(pt.terrains) && this.isGrounded(c)) bonus += pt.amount;
     const list = c.hooks.priority;
-    if (!list) return 0;
+    if (!list) return bonus;
     const type = this.resolveMoveType(c, move).type;
     for (const p of list) if (this.condOk(c, p) && this.moveMatches(p, move, type)) bonus += p.amount;
     return bonus;
@@ -1335,6 +1343,7 @@ export class Battle {
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
       if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
+      if (c.boosts[k] < before) c.loweredTurn = this.turn;
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
       if (c.boosts[k] < before && !c.fainted && this.heldOf(c)?.ejectOnStatDrop) this.queueEject({ holder: c });
@@ -2434,6 +2443,13 @@ export class Battle {
       || (move.needsBerryEaten && !user.ateBerry) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) {
       this.msg("But it failed!"); return;
     }
+    if (move.usesUpType && !user.types.includes(type)) { this.msg("But it failed!"); return; }
+    if (move.needsTargetItem && (!targets[0] || !targets[0].item)) { this.msg("But it failed!"); return; }
+    if (move.needsTargetPriority) {
+      const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
+      const tm = t && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
+      if (!t || t.movedThisTurn || !tm || tm.category === "status" || tm.priority + this.priorityBonus(t, tm) <= 0) { this.msg("But it failed!"); return; }
+    }
     if (move.needsTargetAttacking) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       if (!t || t.movedThisTurn || ta?.kind !== "move" || this.moveFor(t, ta).category === "status") { this.msg("But it failed!"); return; }
@@ -2589,6 +2605,10 @@ export class Battle {
         target.item = null;
       }
       if (landed > 0 && move.koStats && target.fainted && !user.fainted) this.boost(user, move.koStats);
+      if (landed > 0 && !subbed && !target.fainted && target.status && move.curesTargetStatus?.includes(target.status)) {
+        this.msg(target.status === "slp" ? `${target.name} woke up!` : `${target.name} was cured of its status!`);
+        target.status = null;
+      }
       if (landed > 0 && move.stealsTargetItem && !subbed && !user.fainted && !target.fainted && !user.item) this.stealItem(user, target);
       const takeable = landed > 0 && !subbed && !user.fainted && !target.fainted && this.itemRemovable(target) && !target.hooks.stickyHold;
       const tHeld = takeable ? this.heldOf(target) : undefined;
@@ -2618,6 +2638,11 @@ export class Battle {
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.stockpilePower) this.releaseStockpile(user);
+    if (move.usesUpType && anyLanded && !user.fainted) {
+      const left = user.baseTypes.filter((t) => t !== type);
+      user.typeOverride = left.length ? left : ["???"];
+      this.msg(move.usesUpType.message.replace(/\{name\}/g, user.name));
+    }
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted) {
@@ -2854,6 +2879,7 @@ export class Battle {
       if (lt.doubledByVolatile && user.volatiles.has(lt.doubledByVolatile)) p *= 2;
     }
     if (move.randomPower && this.rolledPower?.power !== undefined) p = this.rolledPower.power;
+    if (move.powerPerFaintedAlly) p += move.powerPerFaintedAlly * this.sides[user.side].party.filter((m) => m.fainted).length;
     if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
     const cp = move.consecutivePower;
     if (cp) p = Math.min(cp.max, p * cp.multiplier ** (user.moveStreak?.id === move.id ? user.moveStreak.n : 0));
@@ -2867,7 +2893,10 @@ export class Battle {
         : pb.when === "targetNotMoved" ? !target.movedThisTurn : pb.when === "targetDamaged" ? target.damagedThisTurn
         : pb.when === "targetInvulnerable" ? target.locked?.kind === "charge" && !!target.locked.invulnerable && (!pb.tags || pb.tags.includes(target.locked.invulnerable))
         : pb.when === "weather" ? !!this.activeWeather && (!pb.weathers || pb.weathers.includes(this.activeWeather.id))
-        : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1 : false;
+        : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1
+        : pb.when === "userLoweredThisTurn" ? user.loweredTurn === this.turn
+        : pb.when === "terrain" ? this.terrainUp(pb.terrains ?? []) && (!pb.grounded || this.isGrounded(pb.grounded === "user" ? user : target))
+        : pb.when === "superEffective" ? this.effectiveness(this.resolveMoveType(user, move).type, target, user, move) > 1 : false;
       if (ok) p = modify(p, pb.multiplier);
     }
     return p;
@@ -2905,6 +2934,11 @@ export class Battle {
         return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
       }
       case "targetHpHigh": return Math.max(1, Math.floor(((vp.max ?? 120) * target.hp) / target.maxHp));
+      case "targetBoosts": return Math.min(vp.max ?? 200, 60 + 20 * Object.values(target.boosts).reduce((n, b) => n + Math.max(0, b), 0));
+      case "ppLeft": {
+        const pp = user.ref.moves.find((m) => m.id === move.id)?.pp ?? 0;
+        return pp >= 4 ? 40 : pp === 3 ? 50 : pp === 2 ? 60 : pp === 1 ? 80 : 200;
+      }
       case "friendship": return Math.max(1, Math.floor((friendshipOf(user.ref) * 10) / 25));
       case "unfriendship": return Math.max(1, Math.floor(((255 - friendshipOf(user.ref)) * 10) / 25));
       case "userHpHigh": return Math.max(1, Math.floor(((vp.max ?? 150) * user.hp) / user.maxHp));

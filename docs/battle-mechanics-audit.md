@@ -346,6 +346,21 @@ normal HP totals but I have not compared every value; the sun accuracy of 50 for
 from memory of the mainline rule. All of these read `activeWeather`, so a weather-suppressing
 ability (Cloud Nine) turns them off.
 
+Conditional-move batch (`tests/move-conditions-batch.test.ts`). `curesTargetStatus` with a status
+power boost (Smelling Salts, Wake-Up Slap), `usesUpType` (Burn Up, Double Shock: fail without the type,
+lose it after a hit; a pure-type user becomes typeless), `needsTargetItem` (Poltergeist; the "is about to
+be attacked by its item" line is not shown), `needsTargetPriority` (Upper Hand, with its flinch), new
+powerBoost conditions `userLoweredThisTurn` (Lash Out), `terrain` with a grounded check (Rising Voltage,
+Expanding Force; Expanding Force does not become a spread move in doubles yet) and `superEffective`
+(Collision Course and Electro Drift, 1.3333), `priorityInTerrain` (Grassy Glide), `powerPerFaintedAlly`
+(Last Respects counts party members fainted now, not times fainted, so a revived member no longer
+counts; Showdown counts times fainted), and variable power from the target's raised stages (Punishment,
+60 + 20 each, at most 200) and from PP left (Trump Card, after the PP for this use is spent). Data only:
+Hard Press, Steel Beam and Mind Blown (half max HP; mainline also costs the HP on a miss, which is not
+done), Meteor Beam and Razor Wind charge turns, Spirit Shackle and Anchor Shot trap, Jaw Lock traps both
+sides. Still not done here: Stomping Tantrum and Temper Flare (need "the user's last move failed"
+tracking) and Psywave (random damage that the no-randomness damage preview cannot express).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

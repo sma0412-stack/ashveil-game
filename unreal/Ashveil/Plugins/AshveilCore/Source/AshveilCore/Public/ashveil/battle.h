@@ -110,6 +110,7 @@ class BattleCreature {
   std::optional<Streak> moveStreak;
   /** Times a move has hit it this battle, kept through switching (Rage Fist). */
   int timesHit = 0;
+  int loweredTurn = -1;  // the turn a stat stage last went down (Lash Out)
   /** Moves used since it came in (Last Resort). */
   std::set<Id> movesUsed;
   /** Has eaten a berry this battle (Belch). */
@@ -292,6 +293,7 @@ class Battle {
   double speed(const BattleCreature& c) const;
   bool forcedGrounded(const BattleCreature& c) const;
   bool isGrounded(const BattleCreature& c) const;
+  bool terrainUp(const json* ids) const;
   bool typeImmune(const json* im, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const;
   bool trickRoom() const;
   double effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr, const MoveDef* move = nullptr) const;

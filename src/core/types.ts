@@ -232,15 +232,29 @@ export interface MoveDef {
    * targetHpHigh: `max` (default 120) times the target's HP share. userHpHigh: `max` (default 150) times the user's HP share (Eruption). slowerIsStronger: 25 x target speed / user
    * speed + 1, at most 150. fasterIsStronger: user speed / target speed of 4+, 3, 2, 1, less gives 150/120/80/60/40.
    */
-  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "userHpHigh" | "slowerIsStronger" | "fasterIsStronger" | "friendship" | "unfriendship"; max?: number };
+  variablePower?: { kind: "targetWeight" | "weightRatio" | "userHpLow" | "targetHpHigh" | "userHpHigh" | "slowerIsStronger" | "fasterIsStronger" | "friendship" | "unfriendship" | "targetBoosts" | "ppLeft"; max?: number };
   /**
    * Base power multipliers that apply when their condition holds. targetStatus / userStatus: has a major status
    * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
    * targetHasItem: target holds an item that can be removed.
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
-    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn";
-    statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[]; multiplier: number }[];
+    | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn"
+    | "userLoweredThisTurn" | "terrain" | "superEffective";
+    statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[];
+    /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; multiplier: number }[];
+  /** Priority added while one of these terrains is up and the user is grounded (Grassy Glide). */
+  priorityInTerrain?: { terrains: Id[]; amount: number };
+  /** Power added for each fainted member of the user's party (Last Respects). */
+  powerPerFaintedAlly?: number;
+  /** Major statuses the hit cures on the target (Smelling Salts, Wake-Up Slap). */
+  curesTargetStatus?: MajorStatus[];
+  /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
+  usesUpType?: { message: string };
+  /** Fails unless the target holds an item (Poltergeist). */
+  needsTargetItem?: boolean;
+  /** Fails unless the target has chosen a move with priority above 0 and not used it yet (Upper Hand). */
+  needsTargetPriority?: boolean;
   /** Base power added per positive stat stage of the user (Stored Power). */
   powerPerBoost?: number;
   /** Uses other stats: the target's own attack (`attacker: "target"`), or a different attack or defense stat. */
