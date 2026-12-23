@@ -1798,6 +1798,8 @@ export class Battle {
   volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
+  /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
+  pursued: BattleCreature | null = null;
   /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
   levelRoll: number | null = null;
   /** Whether the damaging move being used hit anything; null until its hits are worked out. */
@@ -2166,6 +2168,8 @@ export class Battle {
       switch (a.kind) {
         case "switch":
           if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
+          this.pursue(c);
+          if (c.fainted || this.ended) break;
           this.doSwitch(side, a.slot, a.partyIndex); break;
         case "item": this.useItem(side, a.itemId, a.partyIndex); break;
         case "capture": this.tryCapture(c, a.itemId); break;
@@ -2311,6 +2315,24 @@ export class Battle {
       slot.pp = Math.min(slot.maxPp, leppa);
     }
     this.runEjects();
+  }
+
+  /** Foes that chose a hitsSwitchingTarget move aimed at c and haven't acted strike it now, before it leaves (Pursuit). */
+  pursue(c: BattleCreature) {
+    const q = this.turnQueue;
+    if (!q) return;
+    const slot = this.sides[c.side].active.indexOf(c);
+    for (let i = this.turnPos + 1; i < q.length && !c.fainted && !this.ended; i++) {
+      const e = q[i];
+      if (e.a.kind !== "move" || e.c.side === c.side || e.c.fainted || e.side.active[e.a.slot] !== e.c) continue;
+      if (!this.moveFor(e.c, e.a).hitsSwitchingTarget || (e.a.target && (e.a.target.side !== c.side || e.a.target.slot !== slot))) continue;
+      q.splice(i, 1); i--;
+      e.c.movedThisTurn = true;
+      e.c.moveActions++;
+      this.pursued = c;
+      try { this.useMove(e.c, { ...e.a, target: { side: c.side, slot } }); } finally { this.pursued = null; }
+      this.runEjects();
+    }
   }
 
   /** Marks the user's move as failed this turn: a damaging move that hit nothing, or a failure line after "X used Y!". */
@@ -2928,6 +2950,7 @@ export class Battle {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    if (move.hitsSwitchingTarget && this.pursued === target) p *= 2;
     if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
     if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
     for (const v of target.volatiles.keys()) {

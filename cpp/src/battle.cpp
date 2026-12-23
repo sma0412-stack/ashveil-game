@@ -2037,6 +2037,8 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
     switch (q.a.kind) {
       case Action::Switch:
         if (!canSwitchOut(*q.c)) { msg(q.c->name() + " can't be switched out!"); break; }
+        pursue(*q.c);
+        if (q.c->fainted() || ended) break;
         doSwitch(side, q.a.slot, q.a.partyIndex);
         break;
       case Action::Item: useItem(side, q.a.itemId, q.a.partyIndex); break;
@@ -2182,6 +2184,27 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
         powerRoll = PowerRoll{&user, move.id, tier ? num(get(tier, "multiplier"), 1) : 1.0};
         return;
       }
+}
+
+void Battle::pursue(BattleCreature& c) {
+  if (!turnQueue) return;
+  auto& q = *turnQueue;
+  const auto& act = sides[c.side].active;
+  const int slot = static_cast<int>(std::find(act.begin(), act.end(), &c) - act.begin());
+  for (int i = turnPos + 1; i < static_cast<int>(q.size()) && !c.fainted() && !ended; i++) {
+    TurnEntry e = q[static_cast<size_t>(i)];
+    if (e.a.kind != Action::Move || e.c->side == c.side || e.c->fainted() || sides[e.side].active[e.a.slot] != e.c) continue;
+    if (!truthy(get(&moveFor(*e.c, e.a).raw, "hitsSwitchingTarget")) || (e.a.target && (e.a.target->side != c.side || e.a.target->slot != slot))) continue;
+    q.erase(q.begin() + i); i--;
+    e.c->movedThisTurn = true;
+    e.c->moveActions++;
+    pursued = &c;
+    Action a = e.a;
+    a.target = SlotRef{c.side, slot};
+    try { useMove(*e.c, a); } catch (...) { pursued = nullptr; throw; }
+    pursued = nullptr;
+    runEjects();
+  }
 }
 
 void Battle::noteMoveFailure(BattleCreature& user, size_t logStart) {
@@ -4247,6 +4270,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
+  if (truthy(get(&move.raw, "hitsSwitchingTarget")) && pursued == &target) p *= 2;
   if (truthy(get(&move.raw, "flingsItem"))) p = num(get(get(usableItem(user), "fling"), "power"), p);
   if (truthy(get(&move.raw, "naturalGift"))) p = num(get(get(usableItem(user), "naturalGift"), "power"), p);
   for (const auto& [v, n] : target.volatiles) {

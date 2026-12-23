@@ -129,7 +129,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch", "fieldType", "delayedHeal", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "cureStatus", "transferStatus", "reducePp", "setSideCondition", "swapItems", "removeItem", "restoreItem", "setPseudo", "healingWish", "revive", "swapSides", "eatBerries", "copyMove", "turnOrder", "repeatMove", "stockpile", "releaseStockpile", "clearHazards", "heal", "healByTargetStat", "clearAllBoosts", "cureTarget"]);
-  featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
+  featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
     || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne || m.clearsOverlay || m.naturePower || m.secretPower
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)) || (e.type === "stat" && (!!e.hpCost || !!e.doubledInWeather || !!e.ifTargetStatus)))).map((m) => m.id);
   protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
@@ -199,6 +199,12 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       }
     }
     if (!sc.wild && maybe(0.25) && p0.length > 1) sc.script = [{ turn: int(1, 3), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
+    // a scripted switch is the only time a chasing move (Pursuit) does its thing, so arm the foe with one now and then
+    const chasers = [...data.moves.values()].filter((m) => m.hitsSwitchingTarget).map((m) => m.id);
+    if (sc.script?.some((x) => x.action.kind === "switch") && chasers.length && maybe(0.4)) {
+      const m = pick(chasers), id = p1[0].moves;
+      if (!id.some((x) => x.id === m)) id.splice(0, id.length >= 4 ? 1 : 0, { id: m, pp: 10, maxPp: 10 });
+    }
     const start0 = p0.map(strip), start1 = p1.map(strip);
     const result = runBattle(data, p0, p1, sc);
     out.battles.push({ ...sc, p0: start0, p1: start1, expect: result });

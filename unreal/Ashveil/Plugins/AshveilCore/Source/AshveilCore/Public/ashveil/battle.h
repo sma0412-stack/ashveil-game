@@ -460,6 +460,7 @@ class Battle {
   std::vector<BattleCreature*> resolveTargets(BattleCreature& user, const MoveDef& move, std::optional<SlotRef> chosen, const std::string& moveType);
   void useMove(BattleCreature& user, const Action& a);
   void noteMoveFailure(BattleCreature& user, size_t logStart);
+  void pursue(BattleCreature& c);
   void useMoveInner(BattleCreature& user, const Action& a);
   /** The part of using a move after PP is paid; a move-calling move runs it with the move it called. */
   void useMoveBody(BattleCreature& user, const Action& a, const MoveDef& move, bool continuing, bool hasSlot);
@@ -489,6 +490,7 @@ class Battle {
   std::optional<VolatileBoosts> volatileBoosts;
   /** The outcome a randomPower move picked for this use (Present). */
   std::optional<json> rolledPower;
+  BattleCreature* pursued = nullptr;  // the creature being chased as it switches out (Pursuit)
   std::optional<int> levelRoll;  // percent of the user's level rolled for a levelRandom fixed-damage move (Psywave)
   std::optional<bool> moveLanded;  // whether the damaging move in use hit anything; unset until worked out
   /** The stockpile goes, and with it the stat stages it gave. */

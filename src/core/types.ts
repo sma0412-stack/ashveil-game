@@ -261,6 +261,8 @@ export interface MoveDef {
   flingsItem?: boolean;
   /** Type and power from the user's berry's `naturalGift` data; the berry is used up (Natural Gift). */
   naturalGift?: boolean;
+  /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
+  hitsSwitchingTarget?: boolean;
   /** Usable while asleep, and fails unless the user is asleep (Snore). */
   asleepOnly?: boolean;
   /** Fails unless the target holds an item (Poltergeist). */

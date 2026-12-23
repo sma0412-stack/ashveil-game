@@ -12133,7 +12133,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has double power against, and can hit, Pokémon attempting to switch out."
+    "description": "Has double power against, and can hit, Pokémon attempting to switch out.",
+    "hitsSwitchingTarget": true
   },
   {
     "id": "pyro-ball",

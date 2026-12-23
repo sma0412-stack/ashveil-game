@@ -397,6 +397,14 @@ by the target. Uncertain: here the item is lost whenever the move gets past its 
 miss; I believe Showdown takes it before the accuracy check too, but have not confirmed it. Thrown
 herbs (White Herb, Mental Herb) do not yet activate on the target.
 
+Pursuit (`hitsSwitchingTarget`, `tests/pursuit.test.ts`). When a creature's switch comes up in the turn
+order, every foe that chose a chasing move aimed at it and has not acted yet uses that move at once, at
+double power, and loses its later turn; if the chased creature faints, it is not switched (the usual
+end-of-turn replacement follows). The conformance exporter now arms the foe with a chasing move in some
+of its scripted-switch battles, so the C++ is checked on this path. Not done: Pursuit against U-turn or
+Volt Switch users, and the mainline rule that a Mega Evolution happening that turn still goes first.
+Round is not done (it only matters in doubles).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
