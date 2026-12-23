@@ -111,7 +111,7 @@ export class BattleCreature {
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   facedBy = new Set<number>();
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
-  volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number }>();
+  volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number; move?: Id }>();
   substituteHp = 0;
   /** Protect-style moves used in a row (each repeat works a third as often). */
   protectStreak = 0;
@@ -3359,7 +3359,10 @@ export class Battle {
       let r = def.residual;
       for (const p of this.fieldParts()) {
         const o = p.mods.volatileResiduals?.[v];
-        if (o && !o.exceptTypes?.some((t) => c.types.includes(t))) r = { ...(r ?? {}), ...o } as typeof r;
+        if (o && !o.exceptTypes?.some((t) => c.types.includes(t)) && (!o.moves || (src?.move !== undefined && o.moves.includes(src.move)))) {
+          const { moves: _m, exceptTypes: _e, ...rest } = o;
+          r = { ...(r ?? {}), ...rest } as typeof r;
+        }
       }
       if (!r || c.fainted) continue;
       if (r.damagePercent) {
@@ -3697,7 +3700,14 @@ export class Battle {
     if (!bounced && (hit.some((t) => t !== user) || !needsTarget)) this.afterMoveItem(user, move);
   }
 
+  /** The move whose added effects are being applied, recorded on the volatiles it sets. */
+  effectMoveId: Id | null = null;
   applyEffects(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number) {
+    const prevEffectMove = this.effectMoveId;
+    this.effectMoveId = move.id;
+    try { this.applyEffectsInner(user, move, allTargets, once, damageDealt); } finally { this.effectMoveId = prevEffectMove; }
+  }
+  private applyEffectsInner(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number) {
     for (const [i, e] of (move.onHitEffects ?? []).entries()) {
       const key = `${i}`;
       const tf = e as { ifTargetRaisedThisTurn?: boolean; ifTargetMoved?: boolean };
@@ -4367,7 +4377,7 @@ export class Battle {
     const d = def?.duration;
     const fieldTurns = this.fieldParts().reduce<number | undefined>((n, p) => p.mods.volatileTurns?.[v] ?? n, undefined);
     t.volatiles.set(v, turns ?? (t !== user ? this.heldOf(user)?.volatileTurns?.[v] : undefined) ?? fieldTurns ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
-    t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user) });
+    t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user), move: this.effectMoveId ?? undefined });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName).replace(/\{source\}/g, user.name)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);

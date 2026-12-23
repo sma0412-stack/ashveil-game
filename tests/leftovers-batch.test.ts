@@ -130,3 +130,25 @@ describe("field volatile turns", () => {
     expect(me.volatiles.get("t-float")).toBe(8);
   });
 });
+
+describe("field volatile residuals by move", () => {
+  it("only patches a volatile set by one of the listed moves", async () => {
+    const data = await load();
+    data.volatiles.set("t-held", { id: "t-held", name: "Held", startMessage: "", endMessage: "", residual: { damagePercent: 0.125, message: "{name} is squeezed." } } as never);
+    for (const id of ["t-squeeze", "t-hug"]) data.moves.set(id, { id, name: id, type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, flags: [], onHitEffects: [{ type: "volatile", volatile: "t-held" }] } as never);
+    data.terrains.set("t-tight", { id: "t-tight", name: "Tight", defaultTurns: 0, typeMultipliers: {},
+      volatileResiduals: { "t-held": { damagePercent: 0.25, moves: ["t-squeeze"] } } } as never);
+    const run = (move: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: [move] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+      b.setTerrain("t-tight", 0, undefined, true, true);
+      const foe = active(b, 1);
+      b.useMove(active(b, 0), mv(0));
+      const hp = foe.hp;
+      b.volatileResiduals(foe);
+      return (hp - foe.hp) / foe.maxHp;
+    };
+    expect(run("t-squeeze")).toBeCloseTo(0.25, 1);
+    expect(run("t-hug")).toBeCloseTo(0.125, 1);
+  });
+});

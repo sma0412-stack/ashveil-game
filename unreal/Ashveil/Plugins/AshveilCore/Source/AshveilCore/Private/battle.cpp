@@ -3619,6 +3619,8 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
 }
 
 void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::vector<BattleCreature*>& allTargets, std::vector<int>& once, double damageDealt) {
+  struct Restore { std::string& slot; std::string prev; ~Restore() { slot = prev; } } restore{effectMoveId, effectMoveId};
+  effectMoveId = move.id;
   int i = -1;
   for (const auto& e : move.onHitEffects) {
     ++i;
@@ -4370,7 +4372,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
   t.volatiles.set(v, n);
   int uslot = -1;
   for (int k = 0; k < static_cast<int>(sides[user.side].active.size()); ++k) if (sides[user.side].active[k] == &user) uslot = k;
-  t.volatileSource.set(v, {&user, user.side, uslot});
+  t.volatileSource.set(v, {&user, user.side, uslot, effectMoveId});
   if (def && def->contains("startMessage")) {
     std::string sm = str(get(def, "startMessage"));
     if (!sm.empty()) msg(replaceAll(replaceAll(fmtVolatile(sm, t, *def), "{move}", moveName), "{source}", user.name()));
@@ -5118,6 +5120,11 @@ void Battle::volatileResiduals(BattleCreature& c) {
       bool except = false;
       if (const json* et = get(o, "exceptTypes")) for (const auto& t : *et) if (c.hasType(t.get<std::string>())) except = true;
       if (except) continue;
+      if (const json* ms = get(o, "moves")) {
+        bool hit = false;
+        if (src && !src->move.empty()) for (const auto& m : *ms) if (m.get<std::string>() == src->move) hit = true;
+        if (!hit) continue;
+      }
       patched = r ? *r : json::object();
       for (auto it = o->begin(); it != o->end(); ++it) patched[it.key()] = it.value();
       r = &patched;

@@ -100,7 +100,7 @@ class BattleCreature {
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   std::set<int> facedBy;
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
-  struct VolatileSource { BattleCreature* c = nullptr; int side = 0; int slot = -1; };
+  struct VolatileSource { BattleCreature* c = nullptr; int side = 0; int slot = -1; std::string move; };
   OrderedMap<VolatileSource> volatileSource;
   double substituteHp = 0;
   /** Protect-style moves used in a row (each repeat works a third as often). */
@@ -519,6 +519,7 @@ class Battle {
   std::optional<json> rolledPower;
   BattleCreature* pursued = nullptr;
   BattleCreature* currentMoveUser = nullptr;  // whose move is running right now
+  std::string effectMoveId;  // the move whose added effects are being applied (recorded on the volatiles they set)
   struct ExternalMove { BattleCreature* user; const MoveDef* move; };
   std::optional<ExternalMove> externalMove;  // a move used without a slot (Dancer), read once by useMoveInner
   bool dancing = false;

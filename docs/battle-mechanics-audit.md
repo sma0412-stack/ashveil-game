@@ -597,6 +597,13 @@ Field durations: the `volatileTurns` field mod sets how long a volatile lasts wh
 turns on Electric Terrain and the Factory and Short-Circuit fields, and Encore lasts 6 on the Big Top and Concert
 Venue. A held item's `volatileTurns` (set by the user) still wins over the field.
 
+Binding damage by field. Each volatile now records the move that set it (the source record's `move`), and a
+`volatileResiduals` entry can name `moves`, so only binding from those moves changes. Fire Spin (Volcanic, Haunted),
+Whirlpool (Water Surface, Underwater), Sand Tomb (Desert), Magma Storm (Dragon's Den), Thunder Cage (Electric Terrain)
+and Infestation (Forest) deal 1/6. Flower Garden's stages are field parts too, so Infestation deals 1/6, 1/4 and 1/3 at
+stages 3, 4 and 5, and Ingrain heals 1/8 at stages 2 and 3 and 1/4 at stages 4 and 5. A Binding Band still sets its
+own amount, which wins over the field; I don't know how Rejuvenation combines the two.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
