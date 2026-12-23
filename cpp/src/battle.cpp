@@ -113,6 +113,8 @@ void BattleCreature::restoreMimicked() {
 }
 
 void BattleCreature::resetOnSwitchOut() {
+  if (commandedBy) { commandedBy->commanding = nullptr; commandedBy = nullptr; }
+  if (commanding) { commanding->commandedBy = nullptr; commanding = nullptr; }
   restoreMimicked();
   illusionOf = nullptr;
   altMode = false;
@@ -1103,6 +1105,8 @@ void Battle::onFaint(BattleCreature& c) {
   primalCheck(&c);
   freeCarried(c, true);
   c.carriedBy = nullptr;
+  if (c.commandedBy) { c.commandedBy->commanding = nullptr; c.commandedBy = nullptr; }
+  if (c.commanding) { c.commanding->commandedBy = nullptr; c.commanding = nullptr; }
   c.terastallized.reset();
   sides[c.side].lastFaintTurn = turn;
   c.setStatus(std::nullopt);
@@ -1226,8 +1230,23 @@ void Battle::onEntry(BattleCreature& c) {
   }
 }
 
+void Battle::linkCommanders() {
+  for (auto* c : allActive()) {
+    const json* cm = get(c->hooks(), "commander");
+    if (!cm || c->fainted() || c->commanding) continue;
+    BattleCreature* pal = nullptr;
+    for (auto* x : ownSide(*c).active)
+      if (x && x != c && !x->fainted() && !x->commandedBy && !x->commanding && jsonHas(get(cm, "partnerSpecies"), x->rootId())) { pal = x; break; }
+    if (!pal) continue;
+    c->commanding = pal; pal->commandedBy = c;
+    msg(replaceAll(replaceAll(str(get(cm, "message")), "{name}", c->name()), "{partner}", pal->name()));
+    if (const json* ps = get(cm, "partnerStats")) boost(*pal, *ps);
+  }
+}
+
 void Battle::runSwitchInAbility(BattleCreature& c) {
   syncWeatherTypes();
+  linkCommanders();
   if (truthy(get(c.hooks(), "neutralizesAbilities"))) msg("[" + abilityName(c) + "] A strange gas filled the area!");
   if (truthy(get(c.hooks(), "suppressesWeather")) && weather) msg("[" + abilityName(c) + "] The effects of the weather disappeared.");
   const json* si = get(c.hooks(), "onSwitchIn");
@@ -2253,6 +2272,7 @@ void Battle::freeCarried(const BattleCreature& carrier, bool say) {
 }
 
 bool Battle::invulnerableTo(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
+  if (target.commanding && &target != &user) return true;
   std::string tag;
   if (target.locked && target.locked->kind == "charge") tag = target.locked->invulnerable;
   else if (target.carriedBy && target.carriedBy->locked && target.carriedBy->locked->kind == "charge") tag = target.carriedBy->locked->invulnerable;
@@ -2303,7 +2323,7 @@ std::vector<BattleCreature*> Battle::resolveTargets(BattleCreature& user, const 
 namespace {
 /** Pre-move checks for status conditions and volatiles. Same order as the games. */
 bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
-  if (c.carriedBy) return false;
+  if (c.carriedBy || c.commanding) return false;
   if (c.volatiles.has("recharge")) { c.volatiles.erase("recharge"); b.msg(c.name() + " must recharge!"); return false; }
   if (c.hasStatus("slp")) {
     if (c.sleepTurns() > 0) { c.setSleepTurns(c.sleepTurns() - 1); b.msg(c.name() + " is fast asleep."); if (!truthy(get(get(&move.raw, "callsMove"), "whileAsleep")) && !truthy(get(&move.raw, "asleepOnly"))) return false; }
@@ -3143,6 +3163,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   };
 
   for (auto* t : targets) hitTarget(*t, 1, false);
+  if (const json* cs = get(&move.raw, "commandedStats"); anyLanded && cs && user.commandedBy && !user.fainted()) boost(user, *cs);
   if (anyLanded && activeCombo && activeCombo->user == &user) {
     Side& side = activeCombo->side == "user" ? ownSide(user) : foeSide(user);
     const json* def = data.sideConditions.find(activeCombo->condition);
@@ -5172,7 +5193,7 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
 bool Battle::canSwitchOut(const BattleCreature& c) const {
   if (c.hasType("Ghost") || truthy(get(heldOf(c), "ignoresTrapping"))) return true;
   for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "preventsSwitching"))) return false;
-  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder") || c.carriedBy) return false;
+  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder") || c.carriedBy || c.commanding || c.commandedBy) return false;
   for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
     const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;
     if (!tf) continue;

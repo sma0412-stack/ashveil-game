@@ -179,6 +179,9 @@ export class BattleCreature {
   /** The creature holding this one in the air (Sky Drop). */
   carriedBy: BattleCreature | null = null;
   carriedMove: Id = "";
+  /** Commander: the ally this creature is inside, and the ally inside this creature. */
+  commanding: BattleCreature | null = null;
+  commandedBy: BattleCreature | null = null;
   /** A failsIfRepeated volatile that was still up when this move began (Destiny Bond twice in a row). */
   repeatGuard: Id | null = null;
   /** The party member this creature is disguised as (Illusion). */
@@ -220,6 +223,8 @@ export class BattleCreature {
   }
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
+    if (this.commandedBy) { this.commandedBy.commanding = null; this.commandedBy = null; }
+    if (this.commanding) { this.commanding.commandedBy = null; this.commanding = null; }
     this.restoreMimicked();
     this.illusionOf = null;
     this.altMode = false;
@@ -1534,6 +1539,8 @@ export class Battle {
     this.primalCheck(c);
     this.freeCarried(c, true);
     c.carriedBy = null;
+    if (c.commandedBy) { c.commandedBy.commanding = null; c.commandedBy = null; }
+    if (c.commanding) { c.commanding.commandedBy = null; c.commanding = null; }
     c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
@@ -1633,8 +1640,21 @@ export class Battle {
     }
   }
 
+  /** Pairs up a Commander-style holder with a partner ally on the field. */
+  linkCommanders() {
+    for (const c of this.allActive()) {
+      const cm = c.hooks.commander;
+      if (!cm || c.fainted || c.commanding) continue;
+      const pal = this.ownSide(c).active.find((x) => x && x !== c && !x.fainted && !x.commandedBy && !x.commanding && cm.partnerSpecies.includes(x.rootId));
+      if (!pal) continue;
+      c.commanding = pal; pal.commandedBy = c;
+      this.msg(cm.message.replaceAll("{name}", c.name).replaceAll("{partner}", pal.name));
+      this.boost(pal, cm.partnerStats);
+    }
+  }
   runSwitchInAbility(c: BattleCreature) {
     this.syncWeatherTypes();
+    this.linkCommanders();
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     const si = c.hooks.onSwitchIn;
@@ -2469,6 +2489,7 @@ export class Battle {
     }
   }
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
+    if (target.commanding && target !== user) return true;
     const carrier = target.carriedBy;
     const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : carrier?.locked?.kind === "charge" ? carrier.locked.invulnerable : undefined;
     if (!tag || target === user) return false;
@@ -2527,7 +2548,7 @@ export class Battle {
   /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
   private canAct(c: BattleCreature, move: MoveDef): boolean {
     // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
-    if (c.carriedBy) return false;
+    if (c.carriedBy || c.commanding) return false;
     if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
       if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
@@ -3169,6 +3190,7 @@ export class Battle {
     };
 
     for (const t of targets) hitTarget(t, 1, false);
+    if (anyLanded && move.commandedStats && user.commandedBy && !user.fainted) this.boost(user, move.commandedStats);
     const ac = this.activeCombo;
     if (anyLanded && ac?.user === user) {
       const side = ac.side === "user" ? this.ownSide(user) : this.foeSide(user), def = this.data.sideConditions.get(ac.condition);
@@ -3403,7 +3425,7 @@ export class Battle {
   canSwitchOut(c: BattleCreature): boolean {
     if (c.types.includes("Ghost") || this.heldOf(c)?.ignoresTrapping) return true;
     if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
-    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy) return false;
+    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy || c.commanding || c.commandedBy) return false;
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
       return !!tf && (!tf.types || tf.types.some((t) => c.types.includes(t))) && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);

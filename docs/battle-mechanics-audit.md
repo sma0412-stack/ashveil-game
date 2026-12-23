@@ -565,6 +565,14 @@ Drop loses its charge, a creature held by Sky Drop is dropped, and Magnet Rise a
 since those moves carry the gravity flag it is refused. The C++ side of this is not yet covered by a recorded case;
 it only came up in unit tests.
 
+Commander and Order Up (`tests/commander.test.ts`, ability hook `commander`, move field `commandedStats`). When the
+holder and an ally of a listed partner species (matched by root species) are both on the field, the holder goes
+inside the ally: it can't act, can't be hit and can't switch; the ally gets +2 to every stat and can't switch.
+It ends when the ally faints or is forced out. Order Up raises the user's Attack while it is commanded. Differences
+from Showdown: Order Up's stat should depend on the commander's form (Attack, Defense or Speed), but the forms are
+not in the species data, so it is always Attack; Showdown also blocks Roar-style moves from forcing the partner out,
+which this does not. The conformance exporter now sometimes builds that pairing.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

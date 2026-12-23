@@ -208,7 +208,7 @@
   "hunger-switch": { "alternatesMode": true, "cantBeCopied": true },
   "neutralizing-gas": { "neutralizesAbilities": true, "cantBeCopied": true },
   "zero-to-hero": { "cantBeCopied": true, "cantBeReplaced": true },
-  "commander": { "cantBeCopied": true, "cantBeReplaced": true },
+  "commander": { "cantBeCopied": true, "cantBeReplaced": true, "commander": { "partnerSpecies": ["977"], "partnerStats": { "atk": 2, "def": 2, "spa": 2, "spd": 2, "spe": 2 }, "message": "{name} was swallowed by {partner} and became {partner}'s commander!" } },
   "tera-shift": { "cantBeCopied": true, "cantBeReplaced": true },
   "cloud-nine": { "suppressesWeather": true },
   "air-lock": { "suppressesWeather": true },

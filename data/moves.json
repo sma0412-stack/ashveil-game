@@ -10825,7 +10825,10 @@
     "flags": [
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "commandedStats": {
+      "atk": 1
+    }
   },
   {
     "id": "origin-pulse",

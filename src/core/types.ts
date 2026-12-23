@@ -288,6 +288,8 @@ export interface MoveDef {
   typeFromIvs?: string[];
   /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). */
   healsAllies?: number;
+  /** After it lands, the user's stats change by this while an ally is commanding it (Order Up). */
+  commandedStats?: Partial<Record<BoostKey, number>>;
   /** Each hit also takes this fraction of max HP from the target's allies (Flame Burst). */
   damagesTargetAllies?: number;
   /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
@@ -510,6 +512,11 @@ export interface AbilityHooks {
   terrainTypes?: Record<Id, string[]>;
   /** The holder and its allies can't get these statuses (Pastel Veil). */
   allyStatusImmunities?: MajorStatus[];
+  /**
+   * With an ally of one of these species (by root species) on the field, the holder goes inside it (Commander): the
+   * holder can't act, be targeted or switch, and the ally gets partnerStats and can't switch either, until the ally faints.
+   */
+  commander?: { partnerSpecies: Id[]; partnerStats: Partial<Record<BoostKey, number>>; message: string };
   /** Percent chance that the holder's damaging move goes first in its priority bracket (Quick Draw). */
   quickDraw?: number;
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */

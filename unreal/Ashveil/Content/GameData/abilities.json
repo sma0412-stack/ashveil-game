@@ -308,7 +308,20 @@
     "description": "Goes inside the mouth of an ally Dondozo if one is on the field.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "commander": {
+        "partnerSpecies": [
+          "977"
+        ],
+        "partnerStats": {
+          "atk": 2,
+          "def": 2,
+          "spa": 2,
+          "spd": 2,
+          "spe": 2
+        },
+        "message": "{name} was swallowed by {partner} and became {partner}'s commander!"
+      }
     }
   },
   {
