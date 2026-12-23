@@ -3974,8 +3974,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       BattleCreature* t = targets.empty() ? &user : targets[0];
       std::vector<int> open;
-      for (auto& x : e["stats"]) { const int k = boostIndex(x.get<std::string>()); if (t->boosts[k] < 6) open.push_back(k); }
-      if (t->fainted() || open.empty()) { msg("But it failed!"); continue; }
+      const double amt = num(get(e, "amount"), 0);
+      for (auto& x : e["stats"]) { const int k = boostIndex(x.get<std::string>()); if (amt < 0 ? t->boosts[k] > -6 : t->boosts[k] < 6) open.push_back(k); }
+      if (t->fainted() || open.empty()) { if (!truthy(get(e, "quiet"))) msg("But it failed!"); continue; }
       json st = json::object();
       st[BOOST_NAMES[open[randInt(rng, 0, static_cast<int>(open.size()) - 1)]]] = num(get(e, "amount"), 0);
       boost(*t, st, &user);
@@ -4702,12 +4703,14 @@ void Battle::endOfTurn() {
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   const json* w = activeWeather() ? data.weather.find(activeWeather()->id) : nullptr;
   if (truthy(get(w, "endOfTurnDamagePercent"))) {
+    double wpct = num(get(w, "endOfTurnDamagePercent"), 0);
+    for (const auto& p : fieldParts()) wpct = num(get(get(p.mods, "weatherDamage"), activeWeather()->id), wpct);
     for (auto* c : order) {
       bool immune = false;
       if (auto it = get(w, "immuneTypes")) for (auto& t : *it) if (c->hasType(t.get<std::string>())) immune = true;
       if (c->fainted() || truthy(get(c->hooks(), "magicGuard")) || immune || truthy(get(heldOf(*c), "weatherImmune"))) continue;
       msg(c->name() + " is buffeted by the " + str(get(w, "name")) + "!");
-      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(w, "endOfTurnDamagePercent"), 0))), {true, nullptr});
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * wpct)), {true, nullptr});
     }
   }
   for (auto& side : sides) for (const auto& [id, n] : side.conditions.snapshot()) {
@@ -4759,7 +4762,9 @@ void Battle::endOfTurn() {
     const bool guarded = truthy(get(c->hooks(), "magicGuard"));
     if (c->hasStatus("brn") && !guarded) {
       msg(c->name() + " is hurt by its burn!");
-      const double dmg = jsFloor(std::max(1.0, jsFloor(c->maxHp() / 16.0)) * num(get(c->hooks(), "burnDamageMultiplier"), 1));
+      double bmult = num(get(c->hooks(), "burnDamageMultiplier"), 1);
+      for (const auto& p : fieldParts()) bmult *= num(get(p.mods, "burnDamageMultiplier"), 1);
+      const double dmg = jsFloor(std::max(1.0, jsFloor(c->maxHp() / 16.0)) * bmult);
       if (dmg > 0) applyDamage(*c, dmg, {true, nullptr});
     }
     if ((c->hasStatus("psn") || c->hasStatus("tox")) && truthy(get(c->hooks(), "poisonHeal")) && !c->fainted()) {

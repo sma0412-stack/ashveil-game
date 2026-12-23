@@ -749,3 +749,36 @@ describe("fixed damage, Metronome floor and quiet target cures", () => {
     expect(b.log).toContain(`${foe.name} woke up!`);
   });
 });
+
+describe("random drops and field-scaled weather and burn damage", () => {
+  it("randomStat with a negative amount lowers a stat, quietly when none can fall", async () => {
+    const data = await load();
+    data.moves.set("t-sap", { id: "t-sap", name: "t-sap", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "randomStat", stats: ["atk", "def"], amount: -1, quiet: true }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-sap"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const foe = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.boosts.atk + foe.boosts.def).toBe(-1);
+    foe.boosts.atk = -6; foe.boosts.def = -6;
+    b.useMove(active(b, 0), mv(0));
+    expect(b.log).not.toContain("But it failed!");
+  });
+  it("weatherDamage and burnDamageMultiplier change with the field", async () => {
+    const data = await load();
+    data.terrains.set("t-dune", { id: "t-dune", name: "Dune", defaultTurns: 0, typeMultipliers: {}, weatherDamage: { "t-sand": 0.25 }, burnDamageMultiplier: 0.5 } as never);
+    data.weather.set("t-sand", { id: "t-sand", name: "Sand", defaultTurns: 5, typeMultipliers: {}, endOfTurnDamagePercent: 0.0625 } as never);
+    const lost = (field: boolean, burn: boolean) => {
+      const b = battle(data, [mon(data, "1", 100, {})], [mon(data, "2", 100, {})]);
+      if (field) b.setTerrain("t-dune", 0, undefined, true, true);
+      const me = active(b, 0);
+      if (burn) me.status = "brn"; else b.weather = { id: "t-sand", turnsLeft: 5 } as never;
+      b.endOfTurn();
+      hp = me.maxHp;
+      return me.maxHp - me.hp;
+    };
+    let hp = 0;
+    expect(lost(false, false)).toBe(Math.floor(hp * 0.0625));
+    expect(lost(true, false)).toBe(Math.floor(hp * 0.25));
+    expect(lost(true, true)).toBe(Math.floor(lost(false, true) * 0.5));
+  });
+});

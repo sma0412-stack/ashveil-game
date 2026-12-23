@@ -4021,8 +4021,8 @@ export class Battle {
         case "randomStat": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0] ?? user;
-          const open = e.stats.filter((k) => t.boosts[k] < 6);
-          if (t.fainted || !open.length) { this.msg("But it failed!"); break; }
+          const open = e.stats.filter((k) => (e.amount < 0 ? t.boosts[k] > -6 : t.boosts[k] < 6));
+          if (t.fainted || !open.length) { if (!e.quiet) this.msg("But it failed!"); break; }
           this.boost(t, { [open[randInt(this.rng, 0, open.length - 1)]]: e.amount }, user);
           break;
         }
@@ -4678,10 +4678,12 @@ export class Battle {
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     if (w?.endOfTurnDamagePercent) {
+      let pct = w.endOfTurnDamagePercent;
+      for (const p of this.fieldParts()) pct = p.mods.weatherDamage?.[w.id] ?? pct;
       for (const c of order) {
         if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
         this.msg(`${c.name} is buffeted by the ${w.name}!`);
-        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)), { indirect: true });
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
       }
     }
     for (const side of this.sides) for (const [id] of side.conditions) {
@@ -4722,7 +4724,9 @@ export class Battle {
       const guarded = !!c.hooks.magicGuard;
       if (c.status === "brn" && !guarded) {
         this.msg(`${c.name} is hurt by its burn!`);
-        const dmg = Math.floor(Math.max(1, Math.floor(c.maxHp / 16)) * (c.hooks.burnDamageMultiplier ?? 1));
+        let mult = c.hooks.burnDamageMultiplier ?? 1;
+        for (const p of this.fieldParts()) mult *= p.mods.burnDamageMultiplier ?? 1;
+        const dmg = Math.floor(Math.max(1, Math.floor(c.maxHp / 16)) * mult);
         if (dmg > 0) this.applyDamage(c, dmg, { indirect: true });
       }
       if ((c.status === "psn" || c.status === "tox") && c.hooks.poisonHeal && !c.fainted) {

@@ -113,7 +113,9 @@ export type MoveEffect =
   /** Cures the major status of every creature on the user's side, in the party too (Heal Bell). */
   | { type: "cureTeam"; message?: string }
   /** Raises one random stat of these that is not maxed by `amount` stages (Acupressure). */
-  | { type: "randomStat"; stats: BoostKey[]; amount: number }
+  | { type: "randomStat"; stats: BoostKey[]; amount: number;
+      /** No "But it failed!" when no stat can move (a field's extra drop on a damaging move). A negative amount lowers. */
+      quiet?: boolean }
   /** User and target trade these stat stages (all if not listed) (Guard Swap, Heart Swap). */
   | { type: "swapBoosts"; stats?: BoostKey[]; message?: string }
   /** The user copies the target's stat stages (Psych Up). */
@@ -1271,6 +1273,10 @@ export interface FieldModifiers {
   allowsRepeats?: boolean;
   /** These volatiles don't need their needsStatus here (Nightmare on an infernal field). */
   waivesStatusFor?: Id[];
+  /** End-of-turn weather damage as a share of max HP, replacing the weather's own (sandstorm 1/8 on a desert). */
+  weatherDamage?: Record<Id, number>;
+  /** Burn damage is multiplied by this (halved on an icy field). */
+  burnDamageMultiplier?: number;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

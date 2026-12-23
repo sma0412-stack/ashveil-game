@@ -793,6 +793,16 @@ lowers accuracy each turn there, Acrobatics is always 110 on Big Top, Metronome 
 on Glitch (`callsMove.minPower`; the power read is the base power without field changes), and Draining Kiss and Sweet
 Kiss wake the target on Fairy Tale (cureTarget `statuses`/`quiet`/`message`; "{name} woke up!" is my wording).
 
+Swamp Field: draining moves (and Strength Sap, Attack Order, String Shot) lower one random stat of the target
+(randomStat with a negative `amount`, `quiet`); the wiki says "one of its stats", and I picked from Attack, Defense,
+Special Attack, Special Defense and Speed, leaving out accuracy and evasion. Mirror Arena: Mirror Shot always lowers
+accuracy, Flash lowers it by 2, and Light Screen, Reflect and Aurora Veil last 8 turns and raise the user's evasion.
+Starlight Arena: Meteor Assault needs no recharge (Flash was already done). Desert: sandstorm does 1/8 (field
+`weatherDamage`). Icy: burns do half (field `burnDamageMultiplier`; the result is half of the usual 1/16 rounded down,
+which can differ by 1 from a straight 1/32). Electric Terrain: Slow Start ends after 3 turns instead of 5 (my reading
+of "counts down twice as fast"). Grassy Terrain becomes a Desert Field at the end of a turn with Desolate Land's sun
+(the wiki has it change as the ability activates).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
