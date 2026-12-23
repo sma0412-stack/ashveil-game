@@ -1339,7 +1339,10 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (truthy(get(si, "download"))) {
     double def = 0, spd = 0; bool any = false;
     for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
-    if (any) boost(c, def < spd ? json{{"atk", 1}} : json{{"spa", 1}});
+    const json* dl = get(si, "download");
+    const int n = dl->is_object() ? static_cast<int>(num(get(dl, "stages"), 1)) : 1;
+    const bool both = dl->is_object() && truthy(get(dl, "both"));
+    if (any) boost(c, both ? json{{"atk", n}, {"spa", n}} : def < spd ? json{{"atk", n}} : json{{"spa", n}});
   }
   if (truthy(get(si, "transform"))) {
     const auto& own = ownSide(c).active;
@@ -3333,6 +3336,11 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   return rng.next() * 100 < jsFloor(acc);
 }
 
+double Battle::oozeMultiplier(const BattleCreature& c) const {
+  const json* d = get(c.hooks(), "drainHurts");
+  return d && d->is_number() ? d->get<double>() : 1;
+}
+
 void Battle::takeGulpCatch(BattleCreature& user, const MoveDef& move) {
   const json* g = get(user.hooks(), "gulpMissile");
   if (!g || user.gulpCatch || !jsonHas(get(g, "moves"), move.id)) return;
@@ -4290,9 +4298,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!done() && damageDealt > 0) {
         mark();
         double amt = jsRound(damageDealt * num(get(e, "percentOfDamage"), 0) * num(get(heldOf(user), "drainMultiplier"), 1));
-        bool ooze = false;
-        for (auto* t : targets) if (truthy(get(t->hooks(), "drainHurts"))) ooze = true;
-        if (ooze) { msg(user.name() + " sucked up the liquid ooze!"); applyDamage(user, amt, {true, nullptr}); }
+        BattleCreature* ooze = nullptr;
+        for (auto* t : targets) if (!ooze && truthy(get(t->hooks(), "drainHurts"))) ooze = t;
+        if (ooze) { msg(user.name() + " sucked up the liquid ooze!"); applyDamage(user, jsFloor(amt * oozeMultiplier(*ooze)), {true, nullptr}); }
         else heal(user, amt);
       }
     }
@@ -5208,7 +5216,7 @@ void Battle::volatileResiduals(BattleCreature& c) {
       BattleCreature* healer = nullptr;
       if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];
       if (healer && !healer->fainted() && dealt > 0) {
-        if (truthy(get(c.hooks(), "drainHurts"))) { msg(healer->name() + " sucked up the liquid ooze!"); applyDamage(*healer, dealt, {true, nullptr}); }
+        if (truthy(get(c.hooks(), "drainHurts"))) { msg(healer->name() + " sucked up the liquid ooze!"); applyDamage(*healer, jsFloor(dealt * oozeMultiplier(c)), {true, nullptr}); }
         else heal(*healer, dealt);
       }
     }

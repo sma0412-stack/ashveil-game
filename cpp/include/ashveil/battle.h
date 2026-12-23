@@ -575,6 +575,7 @@ class Battle {
   bool accuracyCheck(const BattleCreature& user, const BattleCreature& target, std::optional<double> accuracy, const MoveDef* move = nullptr);
   void afterDamagingHit(BattleCreature& user, BattleCreature& target, const MoveDef& move, const std::string& moveType, bool crit);
   void takeGulpCatch(BattleCreature& user, const MoveDef& move);
+  double oozeMultiplier(const BattleCreature& c) const;
   void spitGulpCatch(BattleCreature& user, BattleCreature& target);
   bool abilityImmune(BattleCreature& target, const MoveDef& move, const std::string& moveType, const BattleCreature* user = nullptr);
 

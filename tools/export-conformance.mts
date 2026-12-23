@@ -245,6 +245,8 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         for (const v of Object.keys(p.volatileTurns ?? {})) { const ms = setting((e) => e.type === "volatile" && e.volatile === v); if (ms.length) wanted.push(pick(ms)); }
         for (const sc2 of p.waivesWeatherFor ?? []) { const ms = setting((e) => e.type === "setSideCondition" && e.condition === sc2); if (ms.length) wanted.push(pick(ms)); }
       }
+      const abil = parts.flatMap((p) => Object.keys(p.abilityOverrides ?? {})).filter((id) => data.abilities.has(id));
+      if (abil.length && maybe(0.5)) (maybe(0.5) ? p0[0] : p1[0]).ability = pick(abil);
       if (wanted.length) {
         for (const c of [p0[0], p1[0]]) {
           const m = pick(wanted);

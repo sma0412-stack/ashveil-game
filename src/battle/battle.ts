@@ -1736,7 +1736,9 @@ export class Battle {
       const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
       if (foes.length) {
         const def = foes.reduce((n, f) => n + this.stat(f, "def"), 0), spd = foes.reduce((n, f) => n + this.stat(f, "spd"), 0);
-        this.boost(c, def < spd ? { atk: 1 } : { spa: 1 });
+        const dl = typeof si.download === "object" ? si.download : {};
+        const n = dl.stages ?? 1;
+        this.boost(c, dl.both ? { atk: n, spa: n } : def < spd ? { atk: n } : { spa: n });
       }
     }
     if (si.transform) {
@@ -3389,7 +3391,7 @@ export class Battle {
         const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
         if (healer && !healer.fainted && dealt > 0) {
-          if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, dealt, { indirect: true }); }
+          if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, Math.floor(dealt * this.oozeMultiplier(c)), { indirect: true }); }
           else this.heal(healer, dealt);
         }
       }
@@ -3593,6 +3595,8 @@ export class Battle {
     return null;
   }
 
+  /** How much Liquid Ooze multiplies the drain it turns into damage (a number on drainHurts; 1 otherwise). */
+  oozeMultiplier(c: BattleCreature) { return typeof c.hooks.drainHurts === "number" ? c.hooks.drainHurts : 1; }
   /** Gulp Missile: one of its moves makes the holder catch something (if its mouth is empty). */
   takeGulpCatch(user: BattleCreature, move: MoveDef) {
     const g = user.hooks.gulpMissile;
@@ -4294,7 +4298,8 @@ export class Battle {
         case "drain": if (!once.has(key) && damageDealt > 0) {
           once.add(key);
           const amt = Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1));
-          if (targets.some((t) => t.hooks.drainHurts)) { this.msg(`${user.name} sucked up the liquid ooze!`); this.applyDamage(user, amt, { indirect: true }); }
+          const ooze = targets.find((t) => t.hooks.drainHurts);
+          if (ooze) { this.msg(`${user.name} sucked up the liquid ooze!`); this.applyDamage(user, Math.floor(amt * this.oozeMultiplier(ooze)), { indirect: true }); }
           else this.heal(user, amt);
         } break;
       }

@@ -682,6 +682,15 @@ Ceaseless Edge have an empty secondary in Showdown, so Sheer Force boosts them a
 they get the move field `countsAsSecondary`, which does the same. Sparkling Aria gets it too, and under Sheer Force
 its burn cure is skipped, as in Showdown. Shield Dust on the target does not yet stop that cure.
 
+Field ability changes through `abilityOverrides`: Download raises by 2 on the Factory, City and Back Alley fields and
+raises both Attack and Sp. Atk on the Glitch and Short-Circuit fields (the `download` hook now takes `stages` and
+`both`); Liquid Ooze hurts twice as much on the Murkwater Surface, in the Corrupted Cave and on the Wasteland
+(`drainHurts` can now be a multiplier); Surge Surfer always doubles Speed on the Water Surface, Murkwater Surface and
+Short-Circuit fields. The Water Surface page says its abilities only switch on while grounded; there is no grounded
+condition for hook entries yet, so Surge Surfer and the existing Swift Swim override work in the air there too.
+Merciless "activated" on the poison fields is not done: I'm not sure whether it means every hit is a critical hit.
+The exporter's field rig now also hands out abilities that the starting field overrides.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

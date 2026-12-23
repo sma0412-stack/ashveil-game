@@ -266,3 +266,31 @@ describe("countsAsSecondary", () => {
     expect(b.hasSecondary({ ...base, countsAsSecondary: true } as never)).toBe(true);
   });
 });
+
+describe("download amounts and liquid ooze multiplier", () => {
+  it("raises by stages or both stats", async () => {
+    const data = await load();
+    for (const [id, dl, want] of [["t-dl2", { stages: 2 }, 2], ["t-dlb", { both: true }, 1]] as const) {
+      data.abilities.set(id, { id, name: id, description: "", hooks: { onSwitchIn: { download: dl } } } as never);
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: id })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+      const me = active(b, 0);
+      me.boosts.atk = 0; me.boosts.spa = 0;
+      b.runSwitchInAbility(me);
+      if ("both" in dl) { expect(me.boosts.atk).toBe(1); expect(me.boosts.spa).toBe(1); }
+      else expect(me.boosts.atk + me.boosts.spa).toBe(want);
+    }
+  });
+  it("multiplies Liquid Ooze damage", async () => {
+    const data = await load();
+    data.abilities.set("t-ooze2", { id: "t-ooze2", name: "Ooze2", description: "", hooks: { drainHurts: 2 } } as never);
+    data.moves.set("t-sip", { id: "t-sip", name: "t-sip", type: "Normal", category: "special", power: 60, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, flags: [], onHitEffects: [{ type: "drain", percentOfDamage: 0.5 }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-sip"] })], [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-ooze2" })]);
+    b.weather = null;
+    const me = active(b, 0), foe = active(b, 1);
+    const hp0 = me.hp, fhp = foe.hp;
+    b.useMove(me, mv(0));
+    const dealt = fhp - foe.hp;
+    expect(hp0 - me.hp).toBe(Math.floor(Math.round(dealt * 0.5) * 2));
+  });
+});

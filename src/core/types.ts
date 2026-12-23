@@ -477,7 +477,8 @@ export interface AbilityHooks {
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
     /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
-    download?: boolean;
+    /** Download: +1 Attack or Sp. Atk by the foes' defences; `stages` changes the amount, `both` raises both. */
+    download?: boolean | { stages?: number; both?: boolean };
     /** Copies the first foe's ability, unless that ability has cantBeCopied (Trace). */
     trace?: boolean;
     /** Transforms into the foe opposite, as the transform move effect does (Imposter). */
@@ -613,7 +614,8 @@ export interface AbilityHooks {
    *  stat changes or status. */
   gulpMissile?: { moves: Id[]; catches: GulpCatch[] };
   /** Draining moves and Leech Seed hurt the drainer instead of healing it (Liquid Ooze). */
-  drainHurts?: boolean;
+  /** Liquid Ooze: draining this creature hurts the drainer instead; a number multiplies that damage. */
+  drainHurts?: boolean | number;
   /** Status moves aimed at the holder have at most this accuracy (Wonder Skin). */
   statusMoveAccuracy?: number;
   /** End of turn: one random stat +2, another -1 (Moody). */

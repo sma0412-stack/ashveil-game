@@ -4657,6 +4657,15 @@
               }
             ]
           }
+        },
+        "surge-surfer": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4726,8 +4735,8 @@
       ],
       "notes": [
         "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
-        "Surge Surfer, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Spikes already down vanishing on the",
-        "next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Spikes already down vanishing on the next switch-in,",
+        "Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5276,6 +5285,18 @@
               }
             }
           ]
+        },
+        "liquid-ooze": {
+          "drainHurts": 2
+        },
+        "surge-surfer": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -5382,8 +5403,7 @@
         }
       ],
       "notes": [
-        "Not done: Dive taking 4x field damage, Liquid Ooze doubled, Merciless and Schooling always on, Surge Surfer, Shore",
-        "Up and Water Compaction."
+        "Not done: Dive taking 4x field damage, Merciless and Schooling always on, Shore Up and Water Compaction."
       ]
     },
     {
@@ -6433,6 +6453,9 @@
               "multiplier": 2
             }
           ]
+        },
+        "liquid-ooze": {
+          "drainHurts": 2
         }
       },
       "moveOverrides": {
@@ -6501,9 +6524,9 @@
         }
       ],
       "notes": [
-        "Not done: Liquid Ooze doubled, Black Sludge doubled. The field's poisoning uses the usual status line. The 50%",
-        "blast when the cave combusts hits after the field has changed, with the old field's name. The Ingrain damage amount",
-        "(1/16) and its message are taken from the Corrosive Field; the wiki gives neither for this field."
+        "Not done: Black Sludge doubled. The field's poisoning uses the usual status line. The 50% blast when the cave",
+        "combusts hits after the field has changed, with the old field's name. The Ingrain damage amount (1/16) and its",
+        "message are taken from the Corrosive Field; the wiki gives neither for this field."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -6939,6 +6962,13 @@
               }
             ]
           }
+        },
+        "download": {
+          "onSwitchIn": {
+            "download": {
+              "stages": 2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -7027,8 +7057,8 @@
         }
       ],
       "notes": [
-        "Not done: Defragment, Download's +2, Steel Beam's recoil, Super U.M.D. Move. Light Metal and Heavy Metal show the",
-        "stat messages, not the wiki's."
+        "Not done: Defragment, Steel Beam's recoil, Super U.M.D. Move. Light Metal and Heavy Metal show the stat messages,",
+        "not the wiki's."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -7211,6 +7241,22 @@
               }
             ]
           }
+        },
+        "download": {
+          "onSwitchIn": {
+            "download": {
+              "both": true
+            }
+          }
+        },
+        "surge-surfer": {
+          "statMultipliers": [
+            {
+              "stats": {
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -7276,9 +7322,9 @@
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
         "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Lightning Rod,",
-        "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment,",
-        "Download, Surge Surfer, Steel Beam knocking out its user, Super U.M.D. Move. The wiki gives several messages for",
-        "the 1.5x moves; which goes with which move is a guess."
+        "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment, Steel",
+        "Beam knocking out its user, Super U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with",
+        "which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -7438,6 +7484,13 @@
         },
         "stench": {
           "flinchChance": 20
+        },
+        "download": {
+          "onSwitchIn": {
+            "download": {
+              "stages": 2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -7538,8 +7591,8 @@
         }
       ],
       "notes": [
-        "Not done: Download's +2, Frisk lowering Special Defense, Recycle's random boost, the Z-status moves. Switch-in",
-        "boosts show the stat messages, not the wiki's."
+        "Not done: Frisk lowering Special Defense, Recycle's random boost, the Z-status moves. Switch-in boosts show the",
+        "stat messages, not the wiki's."
       ]
     },
     {
@@ -7763,6 +7816,13 @@
         },
         "stench": {
           "flinchChance": 20
+        },
+        "download": {
+          "onSwitchIn": {
+            "download": {
+              "stages": 2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -7878,10 +7938,10 @@
         }
       ],
       "notes": [
-        "Not done: healing from moves and held items cut by 33%, Download's +2, Frisk stealing, Covet and Thief doubling,",
-        "Pursuit's Speed boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash",
-        "and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts",
-        "show the stat messages, not the wiki's."
+        "Not done: healing from moves and held items cut by 33%, Frisk stealing, Covet and Thief doubling, Pursuit's Speed",
+        "boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash and Burn,",
+        "Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the",
+        "stat messages, not the wiki's."
       ]
     },
     {
@@ -8001,6 +8061,9 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "liquid-ooze": {
+          "drainHurts": 2
         }
       },
       "moveOverrides": {
@@ -8130,9 +8193,9 @@
       "notes": [
         "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message, Poison",
         "and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and Poison Heal",
-        "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Liquid Ooze",
-        "doubled, Swallow. Poison Heal's heal here only reaches grounded holders without a status (a poisoned holder already",
-        "heals); Toxic Boost works on the ground and in the air here."
+        "holders only getting poisoned, Corrosion's 10% random status, Merciless always on, Gooey poisoning, Swallow. Poison",
+        "Heal's heal here only reaches grounded holders without a status (a poisoned holder already heals); Toxic Boost",
+        "works on the ground and in the air here."
       ],
       "volatileResiduals": {
         "leech-seed": {
@@ -9339,11 +9402,20 @@
       },
       "notes": [
         "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
-        "creature, the typeless ??? type for RKS System and Quark Drive, Download raising both, recharge skipped on a",
-        "knockout, Explosion halving Defense, Metronome's 70 power floor, Rage, Rest through Sleep Talk, the Genesect",
-        "drives. The category split uses each move's own type."
+        "creature, the typeless ??? type for RKS System and Quark Drive, recharge skipped on a knockout, Explosion halving",
+        "Defense, Metronome's 70 power floor, Rage, Rest through Sleep Talk, the Genesect drives. The category split uses",
+        "each move's own type."
       ],
-      "naturalType": "???"
+      "naturalType": "???",
+      "abilityOverrides": {
+        "download": {
+          "onSwitchIn": {
+            "download": {
+              "both": true
+            }
+          }
+        }
+      }
     },
     {
       "id": "mirror-arena-field",
