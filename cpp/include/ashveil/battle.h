@@ -499,6 +499,10 @@ class Battle {
   /** The outcome a randomPower move picked for this use (Present). */
   std::optional<json> rolledPower;
   BattleCreature* pursued = nullptr;
+  BattleCreature* currentMoveUser = nullptr;  // whose move is running right now
+  bool copyingBoosts = false;                 // an Opportunist-style copy is being applied
+  bool vsTargetOk(const BattleCreature& user, const BattleCreature& target, const json& k) const;
+  const BattleCreature* allyGuardFor(const BattleCreature& t, const BattleCreature* source) const;
   std::optional<double> calledBoost;  // power multiplier a move-calling move gives the move it calls (Me First)  // the creature being chased as it switches out (Pursuit)
   std::optional<int> levelRoll;  // percent of the user's level rolled for a levelRandom fixed-damage move (Psywave)
   std::optional<bool> moveLanded;  // whether the damaging move in use hit anything; unset until worked out

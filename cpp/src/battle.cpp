@@ -332,6 +332,26 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   return m;
 }
 
+bool Battle::vsTargetOk(const BattleCreature& user, const BattleCreature& target, const json& k) const {
+  if (const json* vg = get(&k, "vsGender")) {
+    const std::string &g1 = user.ref->gender, &g2 = target.ref->gender;
+    if (g1.empty() || g2.empty() || g1 == "N" || g2 == "N" || ((vg->get<std::string>() == "same") != (g1 == g2))) return false;
+  }
+  if (truthy(get(&k, "targetSwitchedIn")) && target.activeTurns > 0) return false;
+  return true;
+}
+
+const BattleCreature* Battle::allyGuardFor(const BattleCreature& t, const BattleCreature* source) const {
+  if (!source || source == &t) return nullptr;
+  for (auto* g : sides[t.side].active) {
+    if (!g || g->fainted()) continue;
+    const json* ag = get(defHooks(source, *g), "allyGuard");
+    if (!ag) continue;
+    for (const auto& ty : *get(ag, "types")) if (t.hasType(ty.get<std::string>())) return g;
+  }
+  return nullptr;
+}
+
 // ======================================================================= damage
 DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const {
   double eff = ctx.ignoreTypeChart ? 1 : effectiveness(ctx.moveType, target, &user, &move);
@@ -353,7 +373,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* cbo = get(held, "categoryBoost")) if (str(get(cbo, "category")) == move.category) power = std::max(1.0, modify(power, num(get(cbo, "multiplier"), 1)));
   if (const json* fp = get(held, "flagPower")) if (move.hasFlag(str(get(fp, "flag")))) power = std::max(1.0, modify(power, num(get(fp, "multiplier"), 1)));
   if (auto bps = get(user.hooks(), "basePower"))
-    for (auto& bp : *bps) if (condOk(user, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
+    for (auto& bp : *bps) if (condOk(user, bp) && vsTargetOk(user, target, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
   {
     bool aura = false, brk = false;
     for (auto* o : allActive()) { if (str(get(o->hooks(), "aura")) == ctx.moveType && get(o->hooks(), "aura")) aura = true; if (truthy(get(o->hooks(), "auraBreak"))) brk = true; }
@@ -971,6 +991,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
       if (mist) { msg(c.name() + " is protected by the mist!"); continue; }
       if (truthy(get(heldOf(c), "blocksFoeStatDrops"))) { msg(c.name() + "'s " + itemName(c.item) + " prevents its stats from being lowered!"); continue; }
     }
+    if (v < 0) if (const BattleCreature* veil = allyGuardFor(c, source)) { msg("[" + abilityName(*veil) + "] " + c.name() + "'s stats were not lowered!"); continue; }
     if (v < 0 && source && source != &c) {
       const json* p = get(defHooks(source, c), "preventStatDrops");
       if (p && ((p->is_boolean() && p->get<bool>()) || jsonHas(p, k))) { msg("[" + abilityName(c) + "] " + c.name() + "'s " + statLabel(k) + " was not lowered!"); continue; }
@@ -996,6 +1017,13 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
   }
   if (droppedByFoe && !c.fainted())
     if (auto sd = get(c.hooks(), "onStatDropped")) boost(c, (*sd)["stats"]);
+  if (!copyingBoosts && !gained.empty()) for (auto* o : sides[1 - c.side].active) {
+    if (!o || o->fainted() || !truthy(get(o->hooks(), "copyFoeBoosts"))) continue;
+    msg("[" + abilityName(*o) + "] " + o->name() + " copied " + c.name() + "'s stat changes!");
+    copyingBoosts = true;
+    try { boost(*o, gained, o); } catch (...) { copyingBoosts = false; throw; }
+    copyingBoosts = false;
+  }
   if (!c.fainted() && truthy(get(heldOf(c), "restoresLoweredStats"))) {
     bool lowered = false;
     for (int i = 0; i < 7; i++) if (c.boosts[i] < 0) lowered = true;
@@ -1153,6 +1181,11 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   }
   if (auto fs = get(si, "foeStats")) for (auto* f : foeSide(c).active) {
     if (!f || f->fainted()) continue;
+    if (const json* rev = get(defHooks(&c, *f), "intimidateReversed")) {
+      bool lowers = false;
+      for (auto& [k, v] : fs->items()) if (v.get<double>() < 0) lowers = true;
+      if (lowers) { msg("[" + abilityName(*f) + "] " + f->name() + " stood its ground!"); boost(*f, *rev); continue; }
+    }
     boost(*f, *fs, &c);
     const json* orb = get(heldOf(*f), "onIntimidatedStats");
     bool lowers = false;
@@ -1172,6 +1205,37 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (const json* ah = get(si, "allyHealPercent")) {
     BattleCreature* al = allyOf(c);
     if (al && al->hp() < al->maxHp()) { heal(*al, jsFloor(al->maxHp() * ah->get<double>())); msg(al->name() + " drank down all the matcha that " + c.name() + " made!"); }
+  }
+  if (truthy(get(si, "anticipation"))) {
+    bool danger = false;
+    for (auto* f : foeSide(c).active) if (f && !f->fainted()) for (const auto& ms : f->ref->moves) {
+      if (!data.moves.has(ms.id)) continue;
+      const MoveDef& m = data.getMove(ms.id);
+      const json* fd = get(&m.raw, "fixedDamage");
+      if (m.category != "status" && (str(get(fd, "kind")) == "ohko" || effectiveness(m.type, c) > 1)) danger = true;
+    }
+    if (danger) msg("[" + abilityName(c) + "] " + c.name() + " shuddered!");
+  }
+  if (truthy(get(si, "forewarn"))) {
+    std::vector<std::pair<const MoveDef*, BattleCreature*>> best;
+    double top = -1;
+    for (auto* f : foeSide(c).active) if (f && !f->fainted()) for (const auto& ms : f->ref->moves) {
+      if (!data.moves.has(ms.id)) continue;
+      const MoveDef& m = data.getMove(ms.id);
+      const std::string kind = str(get(get(&m.raw, "fixedDamage"), "kind"));
+      double pw = kind == "ohko" ? 150 : kind == "counter" ? 120 : m.category == "status" ? 0 : (m.power ? m.power : 80);
+      if (pw > top) { top = pw; best.clear(); best.emplace_back(&m, f); } else if (pw == top) best.emplace_back(&m, f);
+    }
+    if (!best.empty()) {
+      auto pick = best.size() == 1 ? best[0] : best[randInt(rng, 0, static_cast<int>(best.size()) - 1)];
+      msg("[" + abilityName(c) + "] " + c.name() + " was alerted to " + pick.second->name() + "'s " + pick.first->name + "!");
+    }
+  }
+  if (truthy(get(si, "copyAllyBoosts"))) {
+    BattleCreature* pal = allyOf(c);
+    bool any = false;
+    if (pal && !pal->fainted()) for (int v : pal->boosts) if (v != 0) any = true;
+    if (any) { c.boosts = pal->boosts; msg("[" + abilityName(c) + "] " + c.name() + " copied " + pal->name() + "'s stat changes!"); }
   }
   if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
   if (truthy(get(si, "download"))) {
@@ -2264,9 +2328,12 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   for (const auto& [v, n] : user.volatiles.snapshot()) if (truthy(get(data.volatiles.find(v), "endsOnOwnMove"))) { user.volatiles.erase(v); user.volatileSource.erase(v); }
   const size_t logStart = log.size();
   moveLanded.reset();
-  try { useMoveInner(user, a); } catch (...) { abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); throw; }
+  BattleCreature* prevUser = currentMoveUser;
+  currentMoveUser = &user;
+  try { useMoveInner(user, a); } catch (...) { currentMoveUser = prevUser; abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); throw; }
   levelRoll.reset();
   calledBoost.reset();
+  currentMoveUser = prevUser;
   abilityIgnorer = nullptr;
   powerRoll.reset();
   gemBoost.reset();
@@ -2871,6 +2938,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
       const json* ch = get(av, "chance");
       if (!user.fainted() && !user.volatiles.has(id) && (!ch || chance(rng, num(ch, 0) / 100))) addVolatile(target, user, id, std::nullopt);
     }
+    if (const json* sv = get(dh, "selfVolatile")) { std::string id = sv->get<std::string>(); if (!target.fainted() && !target.volatiles.has(id)) addVolatile(target, target, id, std::nullopt); }
     if (const json* os = get(dh, "othersStats")) for (auto* o : allActive()) if (o != &target && !o->fainted()) boost(*o, *os, &target);
     if (const json* sw = get(dh, "setWeather")) { Id w = idOf(*sw); if (!(weather && weather->id == w)) setWeather(w, std::nullopt, &target); }
     if (const json* st = get(dh, "setTerrain")) { Id t = idOf(*st); if (!fieldIs(t)) setTerrain(t, std::nullopt, &target); }
@@ -3723,6 +3791,7 @@ void Battle::wakeForUproar() {
 
 bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const BattleCreature* source) const {
   if (s == "slp" && uproarActive()) return true;
+  if (allyGuardFor(t, source)) return true;
   if (!statusShield(t, s, source).empty()) return true;
   if (const json* ab = get(defHooks(source, t), "statusImmunities"))
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
@@ -3746,6 +3815,10 @@ void Battle::inflictStatus(BattleCreature& t, const std::string& s, const Battle
   if (s == "tox") t.toxicCounter = 0;
   std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : "undefined";
   msg(t.name() + " is " + word + "!");
+  if (const json* pp = source ? get(source->hooks(), "onPoisonInflicted") : nullptr) {
+    const std::string vid = str(get(pp, "volatile"));
+    if (source != &t && (s == "psn" || s == "tox") && currentMoveUser == source && !t.volatiles.has(vid)) addVolatile(*currentMoveUser, t, vid, std::nullopt);
+  }
   if (source && source != &t && truthy(get(t.hooks(), "synchronize")) && s != "slp" && s != "frz" && !source->status() && !source->fainted()) {
     msg("[" + abilityName(t) + "] " + t.name() + " passed the status on!");
     inflictStatus(*const_cast<BattleCreature*>(source), s, &t);
@@ -4054,6 +4127,11 @@ void Battle::endOfTurn() {
       }
     }
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
+    if (const json* bd = get(c->hooks(), "damagesSleepingFoes"); bd && !c->fainted()) for (auto* f : sides[1 - c->side].active) {
+      if (!f || f->fainted() || !f->hasStatus("slp") || truthy(get(f->hooks(), "magicGuard"))) continue;
+      msg("[" + abilityName(*c) + "] " + f->name() + " is tormented!");
+      applyDamage(*f, std::max(1.0, jsFloor(f->maxHp() * bd->get<double>())), {true});
+    }
     if (const json* hc = get(c->hooks(), "healsAllyStatusChance")) {
       BattleCreature* pal = allyOf(*c);
       if (!c->fainted() && pal && pal->status() && chance(rng, hc->get<double>() / 100)) { pal->setStatus(std::nullopt); msg("[" + abilityName(*c) + "] " + c->name() + " cured " + pal->name() + "'s status!"); }

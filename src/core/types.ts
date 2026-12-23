@@ -421,7 +421,23 @@ export interface AbilityHooks {
     allyHealPercent?: number;
     /** Announces the foes' held items (Frisk). */
     frisk?: boolean;
+    /** Shudders if a foe knows a super-effective, one-hit-KO or self-fainting move (Anticipation). */
+    anticipation?: boolean;
+    /** Names the foes' strongest move (Forewarn). */
+    forewarn?: boolean;
+    /** Copies the ally's stat stages (Costar). */
+    copyAllyBoosts?: boolean;
   };
+  /** A foe's switch-in foeStats (Intimidate) raises these stats instead of lowering (Guard Dog). */
+  intimidateReversed?: Partial<Record<BoostKey, number>>;
+  /** When a foe's stat stage rises, the holder raises the same stats by the same amount (Opportunist). */
+  copyFoeBoosts?: boolean;
+  /** The holder and its allies of these types can't have stats lowered or get a status from others (Flower Veil). */
+  allyGuard?: { types: string[] };
+  /** End of turn: sleeping foes lose this fraction of max HP (Bad Dreams). */
+  damagesSleepingFoes?: number;
+  /** After the holder poisons a target with a move, the target also gets this volatile (Poison Puppeteer). */
+  onPoisonInflicted?: { volatile: Id };
   /** Moves with any of these flags or types don't affect the holder; optional boost when one is blocked.
    * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
   /** airborne: the immunity comes from floating (Levitate), so the holder isn't grounded and Gravity or Smack Down cancel it. */
@@ -469,6 +485,8 @@ export interface AbilityHooks {
     setHazardOnAttacker?: Id;
     /** A volatile put on the attacker, with a percent chance (Cursed Body: disable). */
     attackerVolatile?: { id: Id; chance?: number };
+    /** A volatile the holder gains (Electromorphosis, Wind Power: charge). */
+    selfVolatile?: Id;
   };
   /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the holder had (lastHp). */
   onFainted?: { damagePercent?: number; contactOnly?: boolean; lastHp?: boolean };
@@ -683,6 +701,10 @@ export interface HookCondition {
   activeTurnsBelow?: number;
   /** The holder's ally has one of these abilities (Plus, Minus). */
   allyAbilities?: Id[];
+  /** Power hooks only: the target's gender is the same as / opposite to the holder's; genderless never matches (Rivalry). */
+  vsGender?: "same" | "opposite";
+  /** Power hooks only: the target has not yet finished a turn on the field (Stakeout). */
+  targetSwitchedIn?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {

@@ -72,8 +72,11 @@
     "id": "anticipation",
     "name": "Anticipation",
     "description": "Notifies all trainers upon entering battle if an opponent has a super-effective move, Self-Destruct, Explosion, or a one-hit KO move.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "anticipation": true
+      }
+    }
   },
   {
     "id": "arena-trap",
@@ -119,8 +122,9 @@
     "id": "bad-dreams",
     "name": "Bad Dreams",
     "description": "Damages sleeping opponents for 1/8 their max HP after each turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "damagesSleepingFoes": 0.125
+    }
   },
   {
     "id": "ball-fetch",
@@ -350,8 +354,11 @@
     "id": "costar",
     "name": "Costar",
     "description": "Copies ally's stat changes on entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "copyAllyBoosts": true
+      }
+    }
   },
   {
     "id": "cotton-down",
@@ -601,8 +608,11 @@
     "id": "electromorphosis",
     "name": "Electromorphosis",
     "description": "When hit by an attack, the power of the next Electric-type move it uses is doubled.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "selfVolatile": "charge"
+      }
+    }
   },
   {
     "id": "emergency-exit",
@@ -684,8 +694,13 @@
     "id": "flower-veil",
     "name": "Flower Veil",
     "description": "Protects friendly Grass Pokémon from having their stats lowered by other Pokémon.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "allyGuard": {
+        "types": [
+          "Grass"
+        ]
+      }
+    }
   },
   {
     "id": "fluffy",
@@ -719,8 +734,11 @@
     "id": "forewarn",
     "name": "Forewarn",
     "description": "Reveals the opponents' strongest move upon entering battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onSwitchIn": {
+        "forewarn": true
+      }
+    }
   },
   {
     "id": "friend-guard",
@@ -851,8 +869,12 @@
     "id": "guard-dog",
     "name": "Guard Dog",
     "description": "Boosts Attack if intimidated, and prevents being forced to switch out.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "anchored": true,
+      "intimidateReversed": {
+        "atk": 1
+      }
+    }
   },
   {
     "id": "gulp-missile",
@@ -1608,8 +1630,9 @@
     "id": "opportunist",
     "name": "Opportunist",
     "description": "Copies stat boosts by the opponent.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "copyFoeBoosts": true
+    }
   },
   {
     "id": "orichalcum-pulse",
@@ -1760,8 +1783,12 @@
     "id": "poison-puppeteer",
     "name": "Poison Puppeteer",
     "description": "Pokémon poisoned by Pecharunt's moves will also become confused.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onPoisonInflicted": {
+        "volatile": "confusion"
+      },
+      "cantBeCopied": true
+    }
   },
   {
     "id": "poison-touch",
@@ -2052,8 +2079,18 @@
     "id": "rivalry",
     "name": "Rivalry",
     "description": "Increases damage inflicted to 1.25× against Pokémon of the same gender, but decreases damage to 0.75× against the opposite gender.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "vsGender": "same",
+          "multiplier": 1.25
+        },
+        {
+          "vsGender": "opposite",
+          "multiplier": 0.75
+        }
+      ]
+    }
   },
   {
     "id": "rks-system",
@@ -2493,8 +2530,14 @@
     "id": "stakeout",
     "name": "Stakeout",
     "description": "This Pokémon's moves have double power against Pokémon that switched in this turn.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "basePower": [
+        {
+          "targetSwitchedIn": true,
+          "multiplier": 2
+        }
+      ]
+    }
   },
   {
     "id": "stall",
@@ -3199,8 +3242,14 @@
     "id": "wind-power",
     "name": "Wind Power",
     "description": "When hit by a wind move, the power of the next Electric-type move it uses is doubled.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "onDamagingHit": {
+        "flags": [
+          "wind"
+        ],
+        "selfVolatile": "charge"
+      }
+    }
   },
   {
     "id": "wind-rider",

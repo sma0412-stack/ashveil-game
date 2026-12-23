@@ -538,6 +538,21 @@ export class Battle {
     if (f.crit && !hit?.crit) return false;
     return true;
   }
+  /** The target-dependent parts of a power hook (Rivalry, Stakeout). */
+  vsTargetOk(user: BattleCreature, target: BattleCreature, k: HookCondition): boolean {
+    if (k.vsGender) {
+      const g1 = user.ref.gender, g2 = target.ref.gender;
+      if (!g1 || !g2 || g1 === "N" || g2 === "N" || (k.vsGender === "same") !== (g1 === g2)) return false;
+    }
+    if (k.targetSwitchedIn && target.activeTurns > 0) return false;
+    return true;
+  }
+  /** The creature on t's side whose allyGuard covers t (Flower Veil), for a change caused by source. */
+  allyGuardFor(t: BattleCreature, source?: BattleCreature): BattleCreature | undefined {
+    if (!source || source === t) return undefined;
+    return this.ownSide(t).active.find((g): g is BattleCreature => !!g && !g.fainted && !!this.defHooks(source, g).allyGuard
+      && this.defHooks(source, g).allyGuard!.types.some((ty) => t.types.includes(ty)));
+  }
   /** One of these terrain or overlay field ids is up. */
   terrainUp(ids: Id[]): boolean {
     return (!!this.terrain && ids.includes(this.terrain.id)) || (!!this.overlay && ids.includes(this.overlay.id));
@@ -637,7 +652,7 @@ export class Battle {
     if (held?.categoryBoost && held.categoryBoost.category === move.category) power = Math.max(1, modify(power, held.categoryBoost.multiplier));
     if (held?.flagPower && move.flags.includes(held.flagPower.flag)) power = Math.max(1, modify(power, held.flagPower.multiplier));
     for (const bp of user.hooks.basePower ?? []) {
-      if (this.condOk(user, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
+      if (this.condOk(user, bp) && this.vsTargetOk(user, target, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
     const auras = this.allActive().filter((o) => o.hooks.aura === ctx.moveType);
     if (auras.length) power = Math.max(1, modify(power, this.allActive().some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096));
@@ -1354,6 +1369,8 @@ export class Battle {
       if (v < 0 && source && source.side !== c.side && this.heldOf(c)?.blocksFoeStatDrops) {
         this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} prevents its stats from being lowered!`); continue;
       }
+      const veil = v < 0 ? this.allyGuardFor(c, source) : undefined;
+      if (veil) { this.msg(`[${this.abilityName(veil)}] ${c.name}'s stats were not lowered!`); continue; }
       if (v < 0 && source && source !== c) {
         const p = this.defHooks(source, c).preventStatDrops;
         if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue; }
@@ -1373,6 +1390,12 @@ export class Battle {
       if (c.boosts[k] < before && !c.fainted && this.heldOf(c)?.ejectOnStatDrop) this.queueEject({ holder: c });
     }
     if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
+    if (!this.copyingBoosts && Object.keys(gained).length) for (const o of this.foeSide(c).active) {
+      if (!o || o.fainted || !o.hooks.copyFoeBoosts) continue;
+      this.msg(`[${this.abilityName(o)}] ${o.name} copied ${c.name}'s stat changes!`);
+      this.copyingBoosts = true;
+      try { this.boost(o, gained, o); } finally { this.copyingBoosts = false; }
+    }
     if (!c.fainted && this.heldOf(c)?.restoresLoweredStats && Object.values(c.boosts).some((b) => b < 0)) {
       this.msg(`${c.name} returned its lowered stats to normal using its ${this.data.getItem(c.item!).name}!`);
       this.consumeItem(c);
@@ -1499,6 +1522,8 @@ export class Battle {
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
     if (si.foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
+      const rev = this.defHooks(c, f).intimidateReversed;
+      if (rev && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
       this.boost(f, si.foeStats, c);
       const orb = this.heldOf(f)?.onIntimidatedStats;
       if (orb && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) {
@@ -1516,6 +1541,33 @@ export class Battle {
     if (si.allyHealPercent) {
       const al = this.allyOf(c);
       if (al && al.hp < al.maxHp) { this.heal(al, Math.floor(al.maxHp * si.allyHealPercent)); this.msg(`${al.name} drank down all the matcha that ${c.name} made!`); }
+    }
+    if (si.anticipation) {
+      const danger = this.foeSide(c).active.some((f) => f && !f.fainted && f.ref.moves.some((ms) => {
+        const m = this.data.moves.get(ms.id);
+        return !!m && m.category !== "status" && (m.fixedDamage?.kind === "ohko" || this.effectiveness(m.type, c) > 1);
+      }));
+      if (danger) this.msg(`[${this.abilityName(c)}] ${c.name} shuddered!`);
+    }
+    if (si.forewarn) {
+      let best: { m: MoveDef; f: BattleCreature }[] = [], top = -1;
+      for (const f of this.foeSide(c).active) if (f && !f.fainted) for (const ms of f.ref.moves) {
+        const m = this.data.moves.get(ms.id);
+        if (!m) continue;
+        const pw = m.fixedDamage?.kind === "ohko" ? 150 : m.fixedDamage?.kind === "counter" ? 120 : m.category === "status" ? 0 : m.power || 80;
+        if (pw > top) { top = pw; best = [{ m, f }]; } else if (pw === top) best.push({ m, f });
+      }
+      if (best.length) {
+        const pick = best.length === 1 ? best[0] : best[randInt(this.rng, 0, best.length - 1)];
+        this.msg(`[${this.abilityName(c)}] ${c.name} was alerted to ${pick.f.name}'s ${pick.m.name}!`);
+      }
+    }
+    if (si.copyAllyBoosts) {
+      const pal = this.allyOf(c);
+      if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {
+        c.boosts = { ...pal.boosts };
+        this.msg(`[${this.abilityName(c)}] ${c.name} copied ${pal.name}'s stat changes!`);
+      }
     }
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
     if (si.download) {
@@ -1836,8 +1888,12 @@ export class Battle {
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
   /** Power multiplier a move-calling move gives the move it calls (Me First). */
   calledBoost: number | null = null;
+  /** Set while an Opportunist-style copy is being applied, so copies don't chain. */
+  copyingBoosts = false;
   /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
   pursued: BattleCreature | null = null;
+  /** Whose move is running right now (for abilities that react to their holder's own moves). */
+  currentMoveUser: BattleCreature | null = null;
   /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
   levelRoll: number | null = null;
   /** Whether the damaging move being used hit anything; null until its hits are worked out. */
@@ -2340,7 +2396,9 @@ export class Battle {
     for (const [v] of [...user.volatiles]) if (this.data.volatiles.get(v)?.endsOnOwnMove) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     const logStart = this.log.length;
     this.moveLanded = null;
-    try { this.useMoveInner(user, a); } finally { this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; }
+    const prevUser = this.currentMoveUser;
+    this.currentMoveUser = user;
+    try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; }
     this.noteMoveFailure(user, logStart);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
@@ -3151,6 +3209,7 @@ export class Battle {
     if (this.moveMatches(dh, move, moveType)) {
       const av = dh.attackerVolatile;
       if (av && !user.fainted && !user.volatiles.has(av.id) && (av.chance === undefined || chance(this.rng, av.chance / 100))) this.addVolatile(target, user, av.id);
+      if (dh.selfVolatile && !target.fainted && !target.volatiles.has(dh.selfVolatile)) this.addVolatile(target, target, dh.selfVolatile);
       if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
       if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
       if (dh.setTerrain && !this.fieldIs([dh.setTerrain])) this.setTerrain(dh.setTerrain, undefined, target);
@@ -3782,6 +3841,7 @@ export class Battle {
   }
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     if (s === "slp" && this.uproarActive()) return true;
+    if (this.allyGuardFor(t, source)) return true;
     if (this.statusShield(t, s, source)) return true;
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
@@ -3802,6 +3862,8 @@ export class Battle {
     if (s === "tox") t.toxicCounter = 0;
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen" };
     this.msg(`${t.name} is ${names[s]}!`);
+    const pp = source?.hooks.onPoisonInflicted;
+    if (pp && source !== t && (s === "psn" || s === "tox") && this.currentMoveUser === source && !t.volatiles.has(pp.volatile)) this.addVolatile(source!, t, pp.volatile);
     if (source && source !== t && t.hooks.synchronize && s !== "slp" && s !== "frz" && !source.status && !source.fainted) {
       this.msg(`[${this.abilityName(t)}] ${t.name} passed the status on!`);
       this.inflictStatus(source, s, t);
@@ -4055,6 +4117,12 @@ export class Battle {
         if (r.stats) this.boost(c, r.stats);
       }
       if (c.hooks.moody && !c.fainted) this.moody(c);
+      const bd = c.hooks.damagesSleepingFoes;
+      if (bd && !c.fainted) for (const f of this.foeSide(c).active) {
+        if (!f || f.fainted || f.status !== "slp" || f.hooks.magicGuard) continue;
+        this.msg(`[${this.abilityName(c)}] ${f.name} is tormented!`);
+        this.applyDamage(f, Math.max(1, Math.floor(f.maxHp * bd)), { indirect: true });
+      }
       const healer = c.hooks.healsAllyStatusChance, pal = this.allyOf(c);
       if (healer && !c.fainted && pal?.status && chance(this.rng, healer / 100)) { pal.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured ${pal.name}'s status!`); }
       const dcy = c.hooks.decoy;

@@ -430,6 +430,20 @@ and `powerMultiplier` (1.5 for Me First); moves flagged `failmefirst` are never 
 and foes' moves aimed at a position now hit whoever stands there. It fails in singles. Mainline's
 increasing failure chance for Ally Switch used repeatedly (Gen 9) is not done.
 
+Abilities, batch A (`tests/abilities-batch-a.test.ts`): Rivalry and Stakeout (`basePower` entries with
+`vsGender` / `targetSwitchedIn`), Bad Dreams (`damagesSleepingFoes`), Electromorphosis and Wind Power
+(`onDamagingHit.selfVolatile`), Poison Puppeteer (`onPoisonInflicted`), Anticipation and Forewarn
+(switch-in announcements), Guard Dog (`intimidateReversed` plus `anchored`), Costar (`copyAllyBoosts`),
+Opportunist (`copyFoeBoosts`) and Flower Veil (`allyGuard`). Differences from Showdown that I know of:
+Stakeout doubles base power here, where Showdown doubles the attacking stat, so damage can differ by a
+point from rounding; like Showdown it also applies against leads on turn 1, because their active-turn
+count is still 0. Opportunist copies each rise at once; Showdown collects them and applies them after the
+move ends, so the message order differs and two rises in one move give two messages here. Wind Power does
+not trigger from Tailwind starting on its side. Guard Dog reacts to any switch-in ability that lowers
+stats through `foeStats`, which covers Intimidate. Flower Veil also blocks the holder's own team from
+being statused by a foe's ability (Synchronize, Effect Spore), which I believe matches Showdown but did not
+test.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
