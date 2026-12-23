@@ -460,6 +460,26 @@ speed order, so a faster foe's Intimidate can still land at the start of battle.
 not immediately as Showdown does. Pickup (`picksUpItems`) takes an item another creature used up this turn
 at the end of the turn, in battle only; the after-battle item find is not done.
 
+Abilities, batch C (`tests/abilities-batch-c.test.ts`). With these every ability in `data/abilities.json`
+has an effect (`apply-battle-data` reports 0 of 297 without one). Dancer (`copiesDanceMoves`): after another
+creature's dance-flagged move works, each dancer uses it at once, fastest first, without PP; a copy never
+sets off another copy. A dancer's attack goes at the dancing foe, or at its ally's target when the dance came
+from its own side. I don't know whether a copied dance should update the dancer's last-used move for Encore
+and similar moves; here it does. Illusion: the holder enters named as the last healthy party member after it
+in party order (the battle log and all messages use that name) until a damaging hit lands on it; types,
+sprite choice and the AI are not fooled, because nothing in the engine reads the disguise except names.
+Forecast (`weatherTypes`) changes the holder's types to match the weather and back; Castform's alternate
+forms are not in the species data, so the sprite and form do not change. Flower Gift
+(`allyStatMultipliers`): 1.5x Attack and Special Defense for the holder and allies in sun, again with no
+form change. Hunger Switch (`alternatesMode`) flips mode at the end of every turn; Aura Wheel uses
+`typeByUserMode` for its type and `usableBy` so only that species can use it. Ball Fetch
+(`fetchesFailedBall`) picks up the first ball that failed to catch, once per battle, at the end of the turn.
+Pickup's after-battle find and Honey Gather (`afterBattleItem`) run through `Battle.afterBattleFinds()`,
+which the game calls after a battle it didn't lose. Honey Gather uses 5% per ten levels, as I remember
+mainline doing. Pickup uses a flat 10% and a short list of items that exist in `items.json`, not the
+mainline level table: that list is my approximation and should be replaced if you want the real one. I added
+a Honey item to `items.json` for Honey Gather to find.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -4678,5 +4678,12 @@
         "wonder-room": 8
       }
     }
+  },
+  {
+    "id": "honey",
+    "name": "Honey",
+    "category": "held",
+    "price": 300,
+    "description": "Sweet honey. A creature with Honey Gather sometimes comes back from battle holding it."
   }
 ]

@@ -269,6 +269,10 @@ export interface MoveDef {
   /** Type and power from the user's berry's `naturalGift` data; the berry is used up (Natural Gift). */
   naturalGift?: boolean;
   /** The user stores the damage foes' moves deal it for `turns` more turns, then hits the last of them for `multiplier` times that (Bide). */
+  /** The move's type is [0] normally and [1] while the user's alternatesMode ability is in its second mode (Aura Wheel). */
+  typeByUserMode?: [string, string];
+  /** Only these species (id, base species or dex number) can use the move; anyone else fails. */
+  usableBy?: Id[];
   storesDamage?: { turns: number; multiplier: number };
   /** Fails unless the user has a party member it could switch to (Shed Tail). */
   needsBench?: boolean;
@@ -448,6 +452,21 @@ export interface AbilityHooks {
   passesItemToAlly?: boolean;
   /** End of turn, with no item: picks up an item another creature used up this turn (Pickup). */
   picksUpItems?: boolean;
+  /** After another creature's dance-flagged move works, the holder uses it too, without PP (Dancer). */
+  copiesDanceMoves?: boolean;
+  /** Enters looking like the last healthy party member after it; a damaging hit breaks the disguise (Illusion). */
+  illusion?: boolean;
+  /** The holder's types while each weather is active (Forecast). */
+  weatherTypes?: Record<Id, string[]>;
+  /** Stat multipliers for the holder and its allies, while the condition holds for the holder (Flower Gift). */
+  allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
+  alternatesMode?: boolean;
+  /** End of turn, with no item: takes the first ball that failed to catch this battle (Ball Fetch). */
+  fetchesFailedBall?: boolean;
+  /** After a battle the holder may come back holding one of these, if it holds nothing. chance, or chancePerTenLevels times
+   * ceil(level / 10), is the probability; the item is picked at random from items (Pickup, Honey Gather). */
+  afterBattleItem?: { chance?: number; chancePerTenLevels?: number; items: Id[] };
   /** End of turn: sleeping foes lose this fraction of max HP (Bad Dreams). */
   damagesSleepingFoes?: number;
   /** After the holder poisons a target with a move, the target also gets this volatile (Poison Puppeteer). */

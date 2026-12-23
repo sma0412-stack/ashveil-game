@@ -172,7 +172,13 @@ export class BattleCreature {
     return t;
   }
   get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
-  get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.ref); }
+  get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
+  /** The party member this creature is disguised as (Illusion). */
+  illusionOf: Creature | null = null;
+  /** In the second of its alternatesMode modes (Hunger Switch). */
+  altMode = false;
+  /** Its types were set by weatherTypes (Forecast). */
+  weatherTyped = false;
   get hooks(): AbilityHooks {
     for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
     if (this.gassed?.(this)) return {};
@@ -207,6 +213,9 @@ export class BattleCreature {
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
     this.restoreMimicked();
+    this.illusionOf = null;
+    this.altMode = false;
+    if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
@@ -399,7 +408,7 @@ export class Battle {
     }
     this.started = true;
     const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
-    for (const c of entrants) { c.isActive = true; this.msg(`${c.name} entered the battle.`); }
+    for (const c of entrants) { this.disguise(c); c.isActive = true; this.msg(`${c.name} entered the battle.`); }
     // creatures already out when the battle begins did not switch in, so hazards laid now (a field seed) wait for later switch-ins
     this.openingEntries = true;
     try { for (const c of entrants) this.onEntry(c); } finally { this.openingEntries = false; }
@@ -435,6 +444,7 @@ export class Battle {
     const held = this.heldOf(c);
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
+    for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of g.hooks.allyStatMultipliers ?? []) if (this.condOk(g, sm)) v *= sm.stats[key] ?? 1;
     const bh = c.hooks.boostHighestStat;
     if (bh && (c.boosterActive || this.condOk(c, bh)) && this.highestStat(c) === key) v *= key === "spe" ? bh.speMultiplier : bh.multiplier;
     if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key)) v *= 0.75;
@@ -563,6 +573,34 @@ export class Battle {
   /** Entry abilities run again once the gas is gone, fastest first. */
   restartAbilities(list: BattleCreature[]) {
     for (const o of list.filter((x) => !x.fainted && x.isActive).sort((a, b) => this.speed(b) - this.speed(a))) this.runSwitchInAbility(o);
+  }
+  /** An illusion ability makes c look like the last healthy party member after it. */
+  disguise(c: BattleCreature) {
+    c.illusionOf = null;
+    if (!c.hooks.illusion) return;
+    const party = this.sides[c.side].party, at = party.indexOf(c);
+    for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) { if (party[i].ref !== c.ref) c.illusionOf = party[i].ref; break; }
+  }
+  breakIllusion(c: BattleCreature) {
+    if (!c.illusionOf) return;
+    c.illusionOf = null;
+    this.msg(`[${this.abilityName(c)}] ${c.name}'s illusion wore off!`);
+  }
+  /** Weather-dependent types (Forecast): set or cleared to match the weather now. */
+  syncWeatherTypes() {
+    for (const c of this.allActive()) {
+      if (c.fainted || c.terastallized) continue;
+      const wt = c.hooks.weatherTypes;
+      const want = wt && this.activeWeather ? wt[this.activeWeather.id] : undefined;
+      if (want) {
+        if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
+        c.typeOverride = [...want]; c.weatherTyped = true;
+        this.msg(`[${this.abilityName(c)}] ${c.name} transformed into the ${want.join("/")} type!`);
+      } else if (c.weatherTyped) {
+        c.typeOverride = null; c.weatherTyped = false;
+        this.msg(`${c.name} returned to its original type!`);
+      }
+    }
   }
   /** The target-dependent parts of a power hook (Rivalry, Stakeout). */
   vsTargetOk(user: BattleCreature, target: BattleCreature, k: HookCondition): boolean {
@@ -847,6 +885,7 @@ export class Battle {
     if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (move.teraBlast && user.terastallized) type = user.terastallized;
+    if (move.typeByUserMode) type = move.typeByUserMode[user.altMode ? 1 : 0];
     let powerMult = 1;
     let ignoreTypeChart = false;
     const tf = move.typeByField;
@@ -1554,6 +1593,7 @@ export class Battle {
   }
 
   runSwitchInAbility(c: BattleCreature) {
+    this.syncWeatherTypes();
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     const si = c.hooks.onSwitchIn;
@@ -1665,8 +1705,9 @@ export class Battle {
       src: [...out.volatileSource].filter(([v]) => passes(v)),
     } : null;
     const restart = out ? this.gasLeaving(out) : [];
-    if (out) { this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${out.name} was withdrawn.`); }
+    if (out) { const outName = out.name; this.switchOutAbility(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
     side.active[slot] = incoming;
+    this.disguise(incoming);
     this.msg(`${incoming.name} was sent out!`);
     if (kept) {
       Object.assign(incoming.boosts, kept.boosts);
@@ -1701,6 +1742,7 @@ export class Battle {
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
     this.weather = { id, turns: turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
     this.msg(`${def.name} began.`);
+    this.syncWeatherTypes();
   }
   /**
    * Starts a field. An `overlayable` one set while a different, non-overlayable field is active goes on
@@ -2455,6 +2497,7 @@ export class Battle {
     this.currentMoveUser = user;
     try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; }
     this.noteMoveFailure(user, logStart);
+    this.dance(user, a);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -2469,6 +2512,42 @@ export class Battle {
     this.runEjects();
   }
 
+  /** A move a creature uses that isn't one of its own slots (Dancer); read once by useMoveInner. */
+  externalMove: { user: BattleCreature; move: MoveDef } | null = null;
+  dancing = false;
+  /** The first ball that failed to catch this battle, and whether a Ball Fetch has taken it. */
+  failedBall: Id | null = null;
+  ballFetched = false;
+  /** After a dance-flagged move works, each creature with copiesDanceMoves uses it too, fastest first (Dancer). */
+  dance(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    const id = this.lastMoveUsedId;
+    if (this.dancing || this.ended || !id || user.failedTurn === this.turn || !this.data.moves.has(id)) return;
+    const move = this.data.getMove(id);
+    if (!move.flags.includes("dance")) return;
+    const dancers = this.allActive().filter((d) => d !== user && !d.fainted && d.hooks.copiesDanceMoves).sort((x, y) => this.speed(y) - this.speed(x));
+    for (const d of dancers) {
+      if (d.fainted || this.ended) continue;
+      const aim = d.side === user.side && a.target && a.target.side !== d.side ? a.target : { side: user.side, slot: this.sides[user.side].active.indexOf(user) };
+      this.msg(`[${this.abilityName(d)}] ${d.name} joined in the dance!`);
+      this.dancing = true;
+      this.externalMove = { user: d, move };
+      try { this.useMove(d, { kind: "move", slot: this.sides[d.side].active.indexOf(d), moveIndex: -1, target: aim.slot >= 0 ? aim : undefined }); }
+      finally { this.dancing = false; this.externalMove = null; }
+    }
+  }
+  /** Items the holders of afterBattleItem abilities found, for the game to give them once the battle is over (Pickup, Honey Gather). */
+  afterBattleFinds(): { creature: Creature; item: Id }[] {
+    const out: { creature: Creature; item: Id }[] = [];
+    for (const c of this.sides[0].party) {
+      const ab = this.data.abilities.get(c.ability)?.hooks?.afterBattleItem;
+      if (!ab || c.ref.item || !ab.items.length) continue;
+      const p = ab.chance ?? (ab.chancePerTenLevels ?? 0) * Math.ceil(c.ref.level / 10);
+      if (!chance(this.rng, Math.min(1, p))) continue;
+      const item = ab.items.length === 1 ? ab.items[0] : ab.items[randInt(this.rng, 0, ab.items.length - 1)];
+      if (this.data.items.has(item)) out.push({ creature: c.ref, item });
+    }
+    return out;
+  }
   /** Foes that chose a hitsSwitchingTarget move aimed at c and haven't acted strike it now, before it leaves (Pursuit). */
   pursue(c: BattleCreature) {
     const q = this.turnQueue;
@@ -2554,7 +2633,10 @@ export class Battle {
   }
   private useMoveInner(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.selfSwitch = null;
-    let move = this.moveFor(user, a);
+    this.syncWeatherTypes();
+    const ext = this.externalMove?.user === user ? this.externalMove.move : null;
+    this.externalMove = null;
+    let move = ext ? this.fieldMove(ext) : this.moveFor(user, a);
     if (!move.onHitEffects?.some((e) => e.type === "volatile" && this.isGuard(e.volatile))) user.protectStreak = 0;
     const continuing = user.locked?.moveId === move.id;
     if (user.locked && !continuing) user.locked = null;
@@ -2577,7 +2659,7 @@ export class Battle {
 
     if (move.failsIfHit && user.hitBy.size) { this.msg(move.failsIfHit.message.replace(/\{name\}/g, user.name)); return; }
     if (move.needsSprung && !user.sprung) { this.msg(move.needsSprung.message.replace(/\{name\}/g, user.name)); return; }
-    const slot = user.ref.moves[a.moveIndex];
+    const slot = ext ? undefined : user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
@@ -2692,6 +2774,7 @@ export class Battle {
     if (move.usesUpType && !user.types.includes(type)) { this.msg("But it failed!"); return; }
     if (move.needsTargetItem && (!targets[0] || !targets[0].item)) { this.msg("But it failed!"); return; }
     if (move.asleepOnly && user.status !== "slp") { this.msg("But it failed!"); return; }
+    if (move.usableBy && !move.usableBy.some((id) => id === user.species.id || id === user.species.baseSpecies || (user.species.baseDexId != null && id === String(user.species.baseDexId)))) { this.msg("But it failed!"); return; }
     if (move.needsBench && !this.benchFor(user.side).length) { this.msg("But it failed!"); return; }
     if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) { this.msg("But it failed!"); return; }
     if (move.needsTargetPriority) {
@@ -3246,6 +3329,7 @@ export class Battle {
   }
 
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType = move.type, crit = false) {
+    if (!target.fainted) this.breakIllusion(target);
     this.contactAbility(user, target, move);
     if (crit && target.hooks.onCritTaken && !target.fainted) this.boost(target, target.hooks.onCritTaken.stats);
     const hd = user.hooks.onHitDealt;
@@ -4048,7 +4132,7 @@ export class Battle {
       if (target.boss) this.releaseBoss(target);
       this.captured = target.ref;
       this.finish(); this.winner = 0;
-    } else this.msg("Oh no! It broke free!");
+    } else { this.msg("Oh no! It broke free!"); this.failedBall ??= itemId; }
   }
   /** A caught boss keeps its level and nickname but loses battle-only boss changes. */
   releaseBoss(c: BattleCreature) {
@@ -4184,6 +4268,11 @@ export class Battle {
           this.msg(`[${this.abilityName(c)}] ${c.name} found one ${this.data.getItem(c.item!).name}!`);
         }
       }
+      if (c.hooks.fetchesFailedBall && !c.fainted && !c.item && c.side === 0 && this.failedBall && !this.ballFetched) {
+        c.item = this.failedBall; this.ballFetched = true;
+        this.msg(`[${this.abilityName(c)}] ${c.name} found a ${this.data.getItem(c.item).name}!`);
+      }
+      if (c.hooks.alternatesMode && !c.fainted && !c.terastallized) c.altMode = !c.altMode;
       const bd = c.hooks.damagesSleepingFoes;
       if (bd && !c.fainted) for (const f of this.foeSide(c).active) {
         if (!f || f.fainted || f.status !== "slp" || f.hooks.magicGuard) continue;
@@ -4224,7 +4313,7 @@ export class Battle {
     tick(this.pseudo, (id) => this.data.pseudo.get(id)?.name ?? id);
     for (const s of this.sides) tick(s.conditions, (id) => this.data.sideConditions.get(id)?.name ?? id, (id) => !!this.data.sideConditions.get(id)?.silentEnd);
     if (this.weather && this.weather.turns > 0) {
-      if (--this.weather.turns === 0) { this.msg(`${w?.name ?? "The weather"} subsided.`); this.weather = null; }
+      if (--this.weather.turns === 0) { this.msg(`${w?.name ?? "The weather"} subsided.`); this.weather = null; this.syncWeatherTypes(); }
     }
     if (this.overlay && this.overlay.turns > 0 && --this.overlay.turns === 0) {
       this.msg(`${this.data.terrains.get(this.overlay.id)?.name ?? "The overlay"} faded.`);
@@ -4278,6 +4367,7 @@ export class Battle {
     const old = s.active[slot];
     if (old) old.resetOnSwitchOut();
     s.active[slot] = c;
+    this.disguise(c);
     this.msg(`${c.name} was sent out!`);
     this.onEntry(c);
     this.checkEnd();

@@ -686,6 +686,10 @@ function finishBattle(m: BattleMode) {
     if (toBox) healCreature(data, b.captured);
     say(`${displayName(data, b.captured)} ${toBox ? "was sent to the box." : "joined your team!"}`);
   }
+  if (b.winner !== 1) for (const f of b.afterBattleFinds()) {
+    f.creature.item = f.item;
+    say(`${displayName(data, f.creature)} found ${data.getItem(f.item).name}!`);
+  }
   if (b.winner === 0 && m.trainer?.reward) { state.d.money += m.trainer.reward; say(`Got ${m.trainer.reward} money.`); }
   if (b.winner === 1) {
     state.d.money = Math.floor(state.d.money / 2);

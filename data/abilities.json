@@ -130,8 +130,9 @@
     "id": "ball-fetch",
     "name": "Ball Fetch",
     "description": "If the Pokémon is not holding an item, it will fetch the Poké Ball from the first failed throw of the battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "fetchesFailedBall": true
+    }
   },
   {
     "id": "battery",
@@ -416,8 +417,9 @@
     "id": "dancer",
     "name": "Dancer",
     "description": "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "copiesDanceMoves": true
+    }
   },
   {
     "id": "dark-aura",
@@ -687,9 +689,19 @@
     "name": "Flower Gift",
     "description": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "allyStatMultipliers": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "stats": {
+            "atk": 1.5,
+            "spd": 1.5
+          }
+        }
+      ]
+    }
   },
   {
     "id": "flower-veil",
@@ -727,9 +739,22 @@
     "name": "Forecast",
     "description": "Changes Castform's type and form to match the weather.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "weatherTypes": {
+        "sun": [
+          "Fire"
+        ],
+        "rain": [
+          "Water"
+        ],
+        "snow": [
+          "Ice"
+        ],
+        "hail": [
+          "Ice"
+        ]
+      }
+    }
   },
   {
     "id": "forewarn",
@@ -970,8 +995,14 @@
     "id": "honey-gather",
     "name": "Honey Gather",
     "description": "The Pokémon may pick up Honey after battle.",
-    "hooks": {},
-    "stub": true
+    "hooks": {
+      "afterBattleItem": {
+        "chancePerTenLevels": 0.05,
+        "items": [
+          "honey"
+        ]
+      }
+    }
   },
   {
     "id": "hospitality",
@@ -1002,9 +1033,9 @@
     "name": "Hunger Switch",
     "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "alternatesMode": true
+    }
   },
   {
     "id": "hustle",
@@ -1111,9 +1142,9 @@
     "name": "Illusion",
     "description": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
     "hooks": {
-      "cantBeCopied": true
-    },
-    "stub": true
+      "cantBeCopied": true,
+      "illusion": true
+    }
   },
   {
     "id": "immunity",
@@ -1728,7 +1759,22 @@
     "name": "Pickup",
     "description": "Picks up other Pokémon's used and Flung held items.  May also pick up an item after battle.",
     "hooks": {
-      "picksUpItems": true
+      "picksUpItems": true,
+      "afterBattleItem": {
+        "chance": 0.1,
+        "items": [
+          "potion",
+          "super-potion",
+          "hyper-potion",
+          "full-heal",
+          "revive",
+          "capture-orb",
+          "sun-stone",
+          "moon-stone",
+          "full-restore",
+          "max-revive"
+        ]
+      }
     }
   },
   {

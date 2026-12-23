@@ -64,6 +64,9 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
+  Creature* illusionOf = nullptr;  // the party member it is disguised as (Illusion)
+  bool altMode = false;            // second of its alternatesMode modes (Hunger Switch)
+  bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   bool rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
@@ -502,6 +505,18 @@ class Battle {
   std::optional<json> rolledPower;
   BattleCreature* pursued = nullptr;
   BattleCreature* currentMoveUser = nullptr;  // whose move is running right now
+  struct ExternalMove { BattleCreature* user; const MoveDef* move; };
+  std::optional<ExternalMove> externalMove;  // a move used without a slot (Dancer), read once by useMoveInner
+  bool dancing = false;
+  std::optional<Id> failedBall;  // first ball that failed this battle (Ball Fetch)
+  bool ballFetched = false;
+  void dance(BattleCreature& user, const Action& a);
+  void disguise(BattleCreature& c);
+  void breakIllusion(BattleCreature& c);
+  void syncWeatherTypes();
+  struct Find { Creature* creature; Id item; };
+  /** Items the holders of afterBattleItem abilities found, for the game to give them after the battle (Pickup, Honey Gather). */
+  std::vector<Find> afterBattleFinds();
   std::vector<BattleCreature*> symbiosisQueue;  // used up an item beside an ally with passesItemToAlly
   void runSymbiosis();
   bool abilityNeutralized(const BattleCreature& c) const;

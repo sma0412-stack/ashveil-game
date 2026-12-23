@@ -874,7 +874,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Raises the user's Speed by 1 stage. In Full Belly Mode, this move is Electric type. In Hangry Mode, this move is Dark type."
+    "description": "Raises the user's Speed by 1 stage. In Full Belly Mode, this move is Electric type. In Hangry Mode, this move is Dark type.",
+    "typeByUserMode": [
+      "Electric",
+      "Dark"
+    ],
+    "usableBy": [
+      "877"
+    ]
   },
   {
     "id": "aurora-beam",
