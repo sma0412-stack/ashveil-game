@@ -296,7 +296,7 @@ export class GameData {
         Object.keys(m.weatherTurns ?? {}).forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTurns`));
         m.onSwitchIn?.forEach((r) => rule(r, `${where} onSwitchIn`));
         Object.entries(m.typeChart ?? {}).forEach(([a, row]) => { typeList([a, ...Object.keys(row)], "typeChart"); });
-        if (m.naturalType && m.naturalType !== "cycle") typeList([m.naturalType], "naturalType");
+        if (m.naturalType && m.naturalType !== "cycle" && m.naturalType !== "???") typeList([m.naturalType], "naturalType");
         if (Array.isArray(m.blocksWeather)) m.blocksWeather.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in blocksWeather`));
         m.endsWeather?.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in endsWeather`));
         m.blocksOverlays?.forEach((id) => chk(this.terrains.has(id), `${w}${where}: unknown field ${id} in blocksOverlays`));

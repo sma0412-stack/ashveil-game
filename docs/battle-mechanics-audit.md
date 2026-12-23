@@ -618,6 +618,10 @@ On the Swamp Field Shelter raises Defense by 3. Two things here are my assumptio
 until the user switches out, and it keeps the type it took even if the field changes afterwards. No message is
 shown for it. Shelter is in 13 recorded C++ cases across the two check seeds.
 
+Glitch Field's natural type is now "???", the engine's typeless type, so Camouflage, Terrain Pulse, Mimicry and Shelter
+use it as the wiki says. The field notes no longer list the seeds, or Camouflage and Terrain Pulse on fields that have a
+natural type, because those already worked; the notes were older than the code.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
