@@ -268,6 +268,12 @@ export interface MoveDef {
   priorityInTerrain?: { terrains: Id[]; amount: number };
   /** Power added for each fainted member of the user's party (Last Respects). */
   powerPerFaintedAlly?: number;
+  /**
+   * Combination moves (Pledges). An ally later in the turn using one of `partners` is moved up to go next; this move
+   * does nothing but say waitMessage, and the ally's move becomes the combined one: that type and power, and on a hit
+   * it sets `condition` on its own side ("user") or the target's ("foe").
+   */
+  combo?: { partners: Record<Id, { type: string; power: number; condition: Id; side: "user" | "foe" }>; waitMessage: string; comboMessage: string };
   /** Major statuses the hit cures on the target (Smelling Salts, Wake-Up Slap). */
   curesTargetStatus?: MajorStatus[];
   /** The weather's damage multiplier for this move, per weather, in place of the weather's own (Hydro Steam in sun). */
@@ -1359,6 +1365,10 @@ export interface SideConditionDef {
   id: Id;
   name: string;
   defaultTurns: number;
+  /** End of turn: creatures on the side lose this fraction of max HP unless they have one of immuneTypes (Sea of Fire). */
+  residual?: { damagePercent: number; immuneTypes?: string[]; message: string };
+  /** Secondary-effect chances of moves used by the side are multiplied (Rainbow). */
+  secondaryChanceMultiplier?: number;
   speedMultiplier?: number;
   /** "any" covers physical and special. Two conditions covering the same category apply once. */
   damageReduction?: { category: MoveCategory | "any"; multiplier: number };

@@ -532,6 +532,15 @@ targets it hits), Thousand Waves (traps), Take Heart (cures status, +1 Sp. Atk a
 (ignores redirection). Not done: Order Up (needs Commander), Ivy Cudgel's type by mask (no mask items in the data),
 Tera Starstorm, and Hydro Steam ignoring the attacker's Utility Umbrella.
 
+The Pledge moves (`tests/combo-moves.test.ts`, move field `combo`). When an ally later in the turn has chosen a
+different Pledge, it is moved up to act next, the first user only says it is waiting, and the ally's move becomes
+the combined one with 150 power: Fire and Grass make a Fire move that leaves a sea of fire on the foe side (1/8 a turn
+to non-Fire creatures, 4 turns), Grass and Water make a Grass move that leaves a swamp (foe Speed x0.25), and Water and
+Fire make a Water move that leaves a rainbow on the user's side (secondary chances doubled). New side condition
+fields: `residual` and `secondaryChanceMultiplier`. Differences from Showdown I know of: the combined move uses the
+second user's chosen target rather than re-targeting, and the conformance exporter now sometimes gives two allies a
+matching pair so the C++ port is checked on it.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

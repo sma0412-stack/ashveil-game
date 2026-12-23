@@ -19363,7 +19363,25 @@
       "pledgecombo",
       "protect"
     ],
-    "description": "With Water Pledge, doubles the effect chance of friendly Pokémon’s moves for four turns."
+    "description": "With Water Pledge, doubles the effect chance of friendly Pokémon’s moves for four turns.",
+    "combo": {
+      "partners": {
+        "grass-pledge": {
+          "type": "Fire",
+          "power": 150,
+          "condition": "sea-of-fire",
+          "side": "foe"
+        },
+        "water-pledge": {
+          "type": "Water",
+          "power": 150,
+          "condition": "rainbow",
+          "side": "user"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
   },
   {
     "id": "frenzy-plant",
@@ -19432,7 +19450,25 @@
       "pledgecombo",
       "protect"
     ],
-    "description": "With Fire Pledge, damages opposing Pokémon for 1/8 their max HP every turn for four turns."
+    "description": "With Fire Pledge, damages opposing Pokémon for 1/8 their max HP every turn for four turns.",
+    "combo": {
+      "partners": {
+        "fire-pledge": {
+          "type": "Fire",
+          "power": 150,
+          "condition": "sea-of-fire",
+          "side": "foe"
+        },
+        "water-pledge": {
+          "type": "Grass",
+          "power": 150,
+          "condition": "swamp",
+          "side": "foe"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
   },
   {
     "id": "grassy-glide",
@@ -20093,7 +20129,25 @@
       "pledgecombo",
       "protect"
     ],
-    "description": "With Grass Pledge, halves opposing Pokémon’s Speed for four turns."
+    "description": "With Grass Pledge, halves opposing Pokémon’s Speed for four turns.",
+    "combo": {
+      "partners": {
+        "fire-pledge": {
+          "type": "Water",
+          "power": 150,
+          "condition": "rainbow",
+          "side": "user"
+        },
+        "grass-pledge": {
+          "type": "Grass",
+          "power": 150,
+          "condition": "swamp",
+          "side": "foe"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
   },
   {
     "id": "astral-barrage",

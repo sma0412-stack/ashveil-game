@@ -518,6 +518,9 @@ class Battle {
   std::set<const BattleCreature*> chained;  // pulled forward by an ally's chainsWithAllies move this turn (Round)
   bool snatching = false;
   double chanceBoost = 1;  // Fickle Beam's roll for the current use
+  std::map<const BattleCreature*, Id> comboWaiting;  // allies told to finish a combination move (Pledges)
+  struct ActiveCombo { const BattleCreature* user; std::string type; double power; Id condition; std::string side; };
+  std::optional<ActiveCombo> activeCombo;
   struct Announced { Id id; int turn; };
   std::optional<Announced> precedingMove, lastAnnounced;  // Fusion Flare and Bolt
   struct TurnRetype { int turn; std::string from, to; };

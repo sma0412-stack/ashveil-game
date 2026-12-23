@@ -909,6 +909,7 @@ export class Battle {
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (move.teraBlast && user.terastallized) type = user.terastallized;
     if (move.typeByUserMode) type = move.typeByUserMode[user.altMode ? 1 : 0];
+    if (move.combo && this.activeCombo?.user === user) type = this.activeCombo.type;
     if (move.typeFromIvs?.length === 16) {
       const iv = user.ref.ivs;
       const bits = (["hp", "atk", "def", "spe", "spa", "spd"] as const).reduce((n, k, i) => n + ((iv[k] % 2) << i), 0);
@@ -2547,7 +2548,7 @@ export class Battle {
     this.moveLanded = null;
     const prevUser = this.currentMoveUser;
     this.currentMoveUser = user;
-    try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; }
+    try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
     this.noteMoveFailure(user, logStart);
     this.dance(user, a);
     const ft = this.fieldTrigger as FieldTrigger | null;
@@ -2576,6 +2577,9 @@ export class Battle {
   /** Creatures pulled forward by an ally's chainsWithAllies move this turn (Round). */
   chained = new Set<BattleCreature>();
   snatching = false;
+  /** Allies told to finish a combination move this turn, with the move that is waiting for them (Pledges). */
+  comboWaiting = new Map<BattleCreature, Id>();
+  activeCombo: { user: BattleCreature; type: string; power: number; condition: Id; side: "user" | "foe" } | null = null;
   /** Fickle Beam's roll for the current use. */
   chanceBoost = 1;
   /** The move announced before the current one, and on which turn (Fusion Flare and Bolt). */
@@ -2794,6 +2798,24 @@ export class Battle {
       return;
     }
     this.cycleUsed = false;
+    const cbFrom = this.comboWaiting.get(user);
+    this.comboWaiting.delete(user);
+    const cbPart = cbFrom ? this.data.moves.get(cbFrom)?.combo?.partners[move.id] : undefined;
+    if (cbPart) this.activeCombo = { user, ...cbPart };
+    else if (move.combo && this.turnQueue) {
+      const q = this.turnQueue;
+      for (let i = this.turnPos + 1; i < q.length; i++) {
+        const e = q[i];
+        if (e.c.side !== user.side || e.c === user || e.c.fainted || e.a.kind !== "move") continue;
+        const m2 = this.moveFor(e.c, e.a);
+        if (m2.id === move.id || !move.combo.partners[m2.id]) continue;
+        q.splice(i, 1);
+        q.splice(this.turnPos + 1, 0, e);
+        this.comboWaiting.set(e.c, move.id);
+        this.msg(move.combo.waitMessage.replaceAll("{name}", user.name).replaceAll("{ally}", e.c.name));
+        return;
+      }
+    }
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
@@ -2812,6 +2834,7 @@ export class Battle {
     if (called?.naturePower) { this.msg(`${user.name} used ${called.name}!`); this.msg(`${called.name} turned into ${move.name}!`); }
     this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
     this.usingMove = null;
+    if (this.activeCombo?.user === user && move.combo) this.msg(move.combo.comboMessage);
     this.precedingMove = this.lastAnnounced;
     this.lastAnnounced = { id: move.id, turn: this.turn };
     this.chanceBoost = 1;
@@ -3097,6 +3120,15 @@ export class Battle {
     };
 
     for (const t of targets) hitTarget(t, 1, false);
+    const ac = this.activeCombo;
+    if (anyLanded && ac?.user === user) {
+      const side = ac.side === "user" ? this.ownSide(user) : this.foeSide(user), def = this.data.sideConditions.get(ac.condition);
+      if (def && !side.conditions.has(ac.condition)) {
+        side.conditions.set(ac.condition, def.defaultTurns);
+        const who = side.active.find((x) => x && !x.fainted)?.name ?? "the";
+        this.msg((def.startMessage ?? "{cond} surrounds {name}'s team!").replace(/\{name\}/g, who).replace(/\{cond\}/g, def.name));
+      }
+    }
 
     // Doubles splash: single-target hits also strike the target's ally at reduced power
     const splash = user.hooks.onModifyDamage?.doublesSplash;
@@ -3342,6 +3374,7 @@ export class Battle {
   /** Base power for this hit: the variablePower rule or listed power, then powerPerBoost and powerBoost. */
   basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
     let p = this.variableBase(user, target, move);
+    if (move.combo && this.activeCombo?.user === user) p = this.activeCombo.power;
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
     if (this.calledBoost) p *= this.calledBoost;
@@ -3593,7 +3626,8 @@ export class Battle {
       if ((tf.ifTargetRaisedThisTurn || tf.ifTargetMoved) && !targets.length) continue;
       const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
       if (secondary && user.hooks.suppressSecondaries) continue;
-      const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) : 1;
+      const sideMult = [...this.ownSide(user).conditions.keys()].reduce((m, id) => m * (this.data.sideConditions.get(id)?.secondaryChanceMultiplier ?? 1), 1);
+      const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
       const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
@@ -4373,6 +4407,7 @@ export class Battle {
 
   endOfTurn() {
     this.chained.clear();
+    this.comboWaiting.clear();
     const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     if (w?.endOfTurnDamagePercent) {
@@ -4380,6 +4415,14 @@ export class Battle {
         if (c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
         this.msg(`${c.name} is buffeted by the ${w.name}!`);
         this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * w.endOfTurnDamagePercent)), { indirect: true });
+      }
+    }
+    for (const side of this.sides) for (const [id] of side.conditions) {
+      const r = this.data.sideConditions.get(id)?.residual;
+      if (r) for (const c of order) {
+        if (c.side !== side.id || c.fainted || c.hooks.magicGuard || r.immuneTypes?.some((t) => c.types.includes(t))) continue;
+        this.msg(r.message.replaceAll("{name}", c.name));
+        this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * r.damagePercent)), { indirect: true });
       }
     }
     this.landFutureAttacks();

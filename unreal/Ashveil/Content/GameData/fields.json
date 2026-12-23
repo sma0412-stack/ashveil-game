@@ -13443,6 +13443,33 @@
       },
       "silentEnd": true,
       "startMessage": "{name}'s team is shielded by a flipped-up mat!"
+    },
+    {
+      "id": "sea-of-fire",
+      "name": "Sea of Fire",
+      "defaultTurns": 4,
+      "startMessage": "A sea of fire enveloped {name}'s team!",
+      "residual": {
+        "damagePercent": 0.125,
+        "immuneTypes": [
+          "Fire"
+        ],
+        "message": "{name} is hurt by the sea of fire!"
+      }
+    },
+    {
+      "id": "swamp",
+      "name": "Swamp",
+      "defaultTurns": 4,
+      "speedMultiplier": 0.25,
+      "startMessage": "A swamp enveloped {name}'s team!"
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow",
+      "defaultTurns": 4,
+      "secondaryChanceMultiplier": 2,
+      "startMessage": "A rainbow appeared in the sky on {name}'s team's side!"
     }
   ],
   "volatiles": [

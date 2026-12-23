@@ -65,7 +65,11 @@
     { "id": "crafty-shield", "name": "Crafty Shield", "defaultTurns": 1, "guards": { "status": true }, "silentEnd": true,
       "startMessage": "Crafty Shield protected {name}'s team!" },
     { "id": "mat-block", "name": "Mat Block", "defaultTurns": 1, "guards": { "damaging": true }, "silentEnd": true,
-      "startMessage": "{name}'s team is shielded by a flipped-up mat!" }
+      "startMessage": "{name}'s team is shielded by a flipped-up mat!" },
+    { "id": "sea-of-fire", "name": "Sea of Fire", "defaultTurns": 4, "startMessage": "A sea of fire enveloped {name}'s team!",
+      "residual": { "damagePercent": 0.125, "immuneTypes": ["Fire"], "message": "{name} is hurt by the sea of fire!" } },
+    { "id": "swamp", "name": "Swamp", "defaultTurns": 4, "speedMultiplier": 0.25, "startMessage": "A swamp enveloped {name}'s team!" },
+    { "id": "rainbow", "name": "Rainbow", "defaultTurns": 4, "secondaryChanceMultiplier": 2, "startMessage": "A rainbow appeared in the sky on {name}'s team's side!" }
   ],
   "volatiles": [
     {"id": "confusion", "name": "confusion", "startMessage": "{name} became confused!", "endMessage": "{name} snapped out of its confusion!", "duration": [2, 5], "countOnMove": true, "selfHit": {"chance": 0.33, "power": 40, "message": "{name} is confused!", "hitMessage": "It hurt itself in its confusion!"}, "shieldAs": "confusion", "passable": true},

@@ -129,7 +129,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch", "fieldType", "delayedHeal", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "cureStatus", "transferStatus", "reducePp", "setSideCondition", "swapItems", "removeItem", "restoreItem", "setPseudo", "healingWish", "revive", "swapSides", "eatBerries", "copyMove", "turnOrder", "repeatMove", "stockpile", "releaseStockpile", "clearHazards", "heal", "healByTargetStat", "clearAllBoosts", "cureTarget", "transform", "swapPositions", "giveItem", "turnRetype", "prizeMultiplier", "nothing"]);
-  featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.chainsWithAllies || m.powerChance || m.powerIfPrecededBy || m.healsAllies || m.damagesTargetAllies || m.typeFromIvs || m.scattersMoney || m.typeFromUser || m.needsSharedType || m.categoryByBetterStat || m.storesDamage || m.needsBench || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
+  featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.combo || m.chainsWithAllies || m.powerChance || m.powerIfPrecededBy || m.healsAllies || m.damagesTargetAllies || m.typeFromIvs || m.scattersMoney || m.typeFromUser || m.needsSharedType || m.categoryByBetterStat || m.storesDamage || m.needsBench || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
     || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne || m.clearsOverlay || m.naturePower || m.secretPower
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)) || (e.type === "stat" && (!!e.hpCost || !!e.doubledInWeather || !!e.ifTargetStatus)))).map((m) => m.id);
   protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
@@ -204,6 +204,18 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     if (sc.script?.some((x) => x.action.kind === "switch") && chasers.length && maybe(0.4)) {
       const m = pick(chasers), id = p1[0].moves;
       if (!id.some((x) => x.id === m)) id.splice(0, id.length >= 4 ? 1 : 0, { id: m, pp: 10, maxPp: 10 });
+    }
+    // combination moves only combine between allies, so now and then give two allies a matching pair
+    const combos = [...data.moves.values()].filter((m) => m.combo).map((m) => m.id);
+    if (sc.format === "doubles" && combos.length > 1 && maybe(0.25)) {
+      const side = maybe(0.5) || p1.length < 2 ? p0 : p1;
+      if (side.length >= 2) {
+        const m0 = pick(combos), partners = Object.keys(data.getMove(m0).combo!.partners), m1 = partners.length ? pick(partners) : m0;
+        for (const [c, m] of [[side[0], m0], [side[1], m1]] as const) {
+          if (c.moves.some((x) => x.id === m)) continue;
+          c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id: m, pp: 10, maxPp: 10 });
+        }
+      }
     }
     const start0 = p0.map(strip), start1 = p1.map(strip);
     const result = runBattle(data, p0, p1, sc);

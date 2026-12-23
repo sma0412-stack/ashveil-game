@@ -512,6 +512,7 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (truthy(get(&move.raw, "naturalGift"))) if (const json* t = get(get(usableItem(user), "naturalGift"), "type")) type = t->get<std::string>();
   if (move.teraBlast && user.terastallized) type = *user.terastallized;
   if (const json* tm = get(&move.raw, "typeByUserMode")) type = (*tm)[user.altMode ? 1 : 0].get<std::string>();
+  if (get(&move.raw, "combo") && activeCombo && activeCombo->user == &user) type = activeCombo->type;
   if (const json* ti = get(&move.raw, "typeFromIvs"); ti && ti->is_array() && ti->size() == 16) {
     const auto& iv = user.ref->ivs;
     int bits = 0, i = 0;
@@ -2413,10 +2414,11 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   moveLanded.reset();
   BattleCreature* prevUser = currentMoveUser;
   currentMoveUser = &user;
-  try { useMoveInner(user, a); } catch (...) { currentMoveUser = prevUser; abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); categoryShift.reset(); throw; }
+  try { useMoveInner(user, a); } catch (...) { currentMoveUser = prevUser; abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); categoryShift.reset(); activeCombo.reset(); throw; }
   levelRoll.reset();
   calledBoost.reset();
   categoryShift.reset();
+  activeCombo.reset();
   currentMoveUser = prevUser;
   abilityIgnorer = nullptr;
   powerRoll.reset();
@@ -2705,6 +2707,28 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     return;
   }
   cycleUsed = false;
+  {
+    auto cw = comboWaiting.find(&user);
+    std::optional<Id> cbFrom;
+    if (cw != comboWaiting.end()) { cbFrom = cw->second; comboWaiting.erase(cw); }
+    const json* cbPart = cbFrom && data.moves.has(*cbFrom) ? get(get(get(&data.getMove(*cbFrom).raw, "combo"), "partners"), move.id) : nullptr;
+    const json* combo = get(&move.raw, "combo");
+    if (cbPart) activeCombo = ActiveCombo{&user, str(get(cbPart, "type")), num(get(cbPart, "power"), 0), str(get(cbPart, "condition")), str(get(cbPart, "side"))};
+    else if (combo && turnQueue) {
+      auto& q = *turnQueue;
+      for (size_t i = static_cast<size_t>(turnPos + 1); i < q.size(); ++i) {
+        TurnEntry e = q[i];
+        if (e.side != user.side || e.c == &user || e.c->fainted() || e.a.kind != Action::Move) continue;
+        const MoveDef& m2 = moveFor(*e.c, e.a);
+        if (m2.id == move.id || !get(get(combo, "partners"), m2.id)) continue;
+        q.erase(q.begin() + static_cast<long>(i));
+        q.insert(q.begin() + (turnPos + 1), e);
+        comboWaiting[e.c] = move.id;
+        msg(replaceAll(replaceAll(str(get(combo, "waitMessage")), "{name}", user.name()), "{ally}", e.c->name()));
+        return;
+      }
+    }
+  }
   ResolvedType rt = resolveMoveType(user, move);
   // a damaging move that changes the field hits 1.3x harder
   const Transition transition = fieldTransition(user, move, rt.type);
@@ -2722,6 +2746,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     if (!called.naturePower.empty()) { msg(user.name() + " used " + called.name + "!"); msg(called.name + " turned into " + move.name + "!"); }
   }
   msg(user.name() + " used " + (zPower && *zPower != 0 ? "Z-" : "") + move.name + "!");
+  if (activeCombo && activeCombo->user == &user) if (const json* cb = get(&move.raw, "combo")) msg(str(get(cb, "comboMessage")));
   precedingMove = lastAnnounced;
   lastAnnounced = Announced{move.id, turn};
   chanceBoost = 1;
@@ -3056,6 +3081,18 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   };
 
   for (auto* t : targets) hitTarget(*t, 1, false);
+  if (anyLanded && activeCombo && activeCombo->user == &user) {
+    Side& side = activeCombo->side == "user" ? ownSide(user) : foeSide(user);
+    const json* def = data.sideConditions.find(activeCombo->condition);
+    if (def && !side.conditions.has(activeCombo->condition)) {
+      side.conditions.set(activeCombo->condition, static_cast<int>(num(get(def, "defaultTurns"), 0)));
+      std::string who = "the";
+      for (auto* x : side.active) if (x && !x->fainted()) { who = x->name(); break; }
+      const json* sm = get(def, "startMessage");
+      std::string text = sm && sm->is_string() ? sm->get<std::string>() : std::string("{cond} surrounds {name}'s team!");
+      msg(replaceAll(replaceAll(text, "{name}", who), "{cond}", str(get(def, "name"))));
+    }
+  }
 
   // Doubles splash: single-target hits also strike the target's ally at reduced power
   const json* splash = get(get(user.hooks(), "onModifyDamage"), "doublesSplash");
@@ -3504,7 +3541,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     if (secondary && truthy(get(user.hooks(), "suppressSecondaries"))) continue;
     double fieldSec = 1;
     if (secondary) for (const auto& p : fieldParts()) fieldSec *= num(get(p.mods, "secondaryChanceMultiplier"), 1);
-    const double chanceMult = secondary ? num(get(user.hooks(), "secondaryChanceMultiplier"), 1) * fieldSec : 1;
+    double sideMult = 1;
+    for (const auto& [cid, n] : ownSide(user).conditions) sideMult *= num(get(data.sideConditions.find(cid), "secondaryChanceMultiplier"), 1);
+    const double chanceMult = secondary ? num(get(user.hooks(), "secondaryChanceMultiplier"), 1) * fieldSec * sideMult : 1;
     // `chance` missing = always; present = a percent roll
     auto roll = [&]() {
       if (!e.contains("chance")) return true;
@@ -4381,6 +4420,7 @@ void Battle::landFutureAttacks() {
 
 void Battle::endOfTurn() {
   chained.clear();
+  comboWaiting.clear();
   auto order = allActive();
   std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
   const json* w = activeWeather() ? data.weather.find(activeWeather()->id) : nullptr;
@@ -4391,6 +4431,17 @@ void Battle::endOfTurn() {
       if (c->fainted() || truthy(get(c->hooks(), "magicGuard")) || immune || truthy(get(heldOf(*c), "weatherImmune"))) continue;
       msg(c->name() + " is buffeted by the " + str(get(w, "name")) + "!");
       applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(w, "endOfTurnDamagePercent"), 0))), {true, nullptr});
+    }
+  }
+  for (auto& side : sides) for (const auto& [id, n] : side.conditions.snapshot()) {
+    const json* r = get(data.sideConditions.find(id), "residual");
+    if (r) for (auto* c : order) {
+      if (c->side != side.id || c->fainted() || truthy(get(c->hooks(), "magicGuard"))) continue;
+      bool immune = false;
+      if (const json* it = get(r, "immuneTypes")) for (const auto& t : *it) if (c->hasType(t.get<std::string>())) immune = true;
+      if (immune) continue;
+      msg(replaceAll(str(get(r, "message")), "{name}", c->name()));
+      applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(r, "damagePercent"), 0))), {true, nullptr});
     }
   }
   landFutureAttacks();
@@ -4774,6 +4825,7 @@ double Battle::weightOf(const BattleCreature& c) const {
 
 double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
   double p = variableBase(user, target, move);
+  if (get(&move.raw, "combo") && activeCombo && activeCombo->user == &user) p = activeCombo->power;
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
   if (truthy(get(&move.raw, "hitsSwitchingTarget")) && pursued == &target) p *= 2;
