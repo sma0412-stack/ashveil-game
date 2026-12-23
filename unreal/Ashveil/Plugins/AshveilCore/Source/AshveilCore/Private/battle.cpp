@@ -117,6 +117,7 @@ void BattleCreature::resetOnSwitchOut() {
   if (commanding) { commanding->commandedBy = nullptr; commanding = nullptr; }
   restoreMimicked();
   illusionOf = nullptr;
+  typeGuard.reset();
   altMode = false;
   if (weatherTyped) { weatherTyped = false; typeOverride.reset(); }
   stored.reset();
@@ -473,6 +474,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (auto dt = get(tHooks, "damageTaken"))
     for (auto& d : *dt) if (condOk(target, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
   for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
+  if (target.typeGuard && target.typeGuard->type == ctx.moveType) fin *= target.typeGuard->multiplier;
   if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
   if (!ctx.crit) {
     for (const auto& [id, t] : sides[target.side].conditions) {
@@ -4153,6 +4155,15 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (nt.empty() || user.terastallized || (user.types().size() == 1 && user.types()[0] == nt)) { msg("But it failed!"); continue; }
       user.typeOverride = std::vector<std::string>{nt};
       msg(user.name() + " became the " + nt + " type!");
+    } else if (type == "fieldTypeGuard") {
+      if (done()) continue;
+      mark();
+      std::string gt;
+      for (const auto& p : fieldParts()) if (const json* g = get(p.mods, "guardType")) gt = g->get<std::string>();
+      if (gt.empty()) gt = naturalType();
+      if (gt.empty() || user.fainted()) continue;
+      user.typeGuard = BattleCreature::TypeGuard{gt, num(get(e, "multiplier"), 1)};
+      if (const json* m = get(e, "message")) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", user.name()), "{type}", gt));
     } else if (type == "nothing") {
       if (done()) continue;
       mark();

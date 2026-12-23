@@ -21697,6 +21697,10 @@
         "stats": {
           "def": 2
         }
+      },
+      {
+        "type": "fieldTypeGuard",
+        "multiplier": 0.5
       }
     ],
     "flags": [

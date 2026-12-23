@@ -67,6 +67,8 @@ class BattleCreature {
   bool koBoosted = false;
   BattleCreature* carriedBy = nullptr;  // the creature holding this one in the air (Sky Drop)
   Id carriedMove;
+  struct TypeGuard { std::string type; double multiplier = 1; };
+  std::optional<TypeGuard> typeGuard;  // Shelter: damage from this type is multiplied until switch-out
   BattleCreature* commanding = nullptr;   // Commander: the ally this creature is inside
   BattleCreature* commandedBy = nullptr;  // and the ally inside this creature
   std::optional<Id> repeatGuard;  // a failsIfRepeated volatile still up when this move began (Destiny Bond)  // a once-per-battle onKO boost has been used (Battle Bond)

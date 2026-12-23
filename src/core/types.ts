@@ -208,7 +208,10 @@ export type MoveEffect =
   | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
   | { type: "drain"; percentOfDamage: number }
   /** The user becomes the active field's natural type (`fallback` with no field). */
-  | { type: "fieldType"; fallback?: string };
+  | { type: "fieldType"; fallback?: string }
+  /** Damage the user takes from moves of the active field's natural type (or the field's guardType) is multiplied
+   *  until it switches out (Shelter). Nothing happens with no field up. */
+  | { type: "fieldTypeGuard"; multiplier: number; message?: string };
 
 export interface MoveDef {
   id: Id;
@@ -1173,6 +1176,8 @@ export interface FieldModifiers {
   volatileResiduals?: Record<Id, { healPercent?: number; damagePercent?: number; message?: string; exceptTypes?: string[]; moves?: Id[] }>;
   /** Volatiles that last this many turns while this field is up (Magnet Rise 8, Encore 6). */
   volatileTurns?: Record<Id, number>;
+  /** The type fieldTypeGuard effects (Shelter) guard against on this field, when it isn't the natural type. */
+  guardType?: string;
   /** failsIfRepeated volatiles (Destiny Bond) can be set again on the next move (Haunted Field). */
   allowsRepeats?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */

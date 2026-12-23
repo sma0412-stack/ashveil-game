@@ -181,6 +181,8 @@ export class BattleCreature {
   carriedMove: Id = "";
   /** Commander: the ally this creature is inside, and the ally inside this creature. */
   commanding: BattleCreature | null = null;
+  /** Shelter: damage from moves of this type is multiplied until the creature switches out. */
+  typeGuard: { type: string; multiplier: number } | null = null;
   commandedBy: BattleCreature | null = null;
   /** A failsIfRepeated volatile that was still up when this move began (Destiny Bond twice in a row). */
   repeatGuard: Id | null = null;
@@ -227,6 +229,7 @@ export class BattleCreature {
     if (this.commanding) { this.commanding.commandedBy = null; this.commanding = null; }
     this.restoreMimicked();
     this.illusionOf = null;
+    this.typeGuard = null;
     this.altMode = false;
     if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
     this.stored = null;
@@ -806,6 +809,7 @@ export class Battle {
     }
     for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
     for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
+    if (target.typeGuard && target.typeGuard.type === ctx.moveType) final *= target.typeGuard.multiplier;
     const tAlly = this.allyOf(target);
     if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
     if (!ctx.crit) {
@@ -4172,6 +4176,14 @@ export class Battle {
           if (!nt || user.terastallized || (user.types.length === 1 && user.types[0] === nt)) { this.msg("But it failed!"); break; }
           user.typeOverride = [nt];
           this.msg(`${user.name} became the ${nt} type!`);
+          break;
+        }
+        case "fieldTypeGuard": {
+          if (once.has(key)) break; once.add(key);
+          const gt = this.fieldParts().reduce<string | undefined>((g, p) => p.mods.guardType ?? g, undefined) ?? this.naturalType();
+          if (!gt || user.fainted) break;
+          user.typeGuard = { type: gt, multiplier: e.multiplier };
+          if (e.message) this.msg(e.message.replaceAll("{name}", user.name).replaceAll("{type}", gt));
           break;
         }
         case "nothing": {

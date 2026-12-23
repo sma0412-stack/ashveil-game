@@ -606,7 +606,17 @@ own amount, which wins over the field; I don't know how Rejuvenation combines th
 
 Mimicry now takes the active field's natural type on every field (hook `naturalFieldType`, read through the same
 `naturalType()` that Camouflage and Terrain Pulse use), not only on the four mainline terrains. Fields whose natural
-type is random or typeless (New World, Glitch) still have their own notes about that.
+type is random or typeless (New World, Glitch) still have their own notes about that. The exporter now gives Mimicry out more often,
+but no recorded C++ case has shown it changing type yet.
+
+Shelter. Besides its +2 Defense, Shelter now halves damage from moves of the field's natural type (effect
+`fieldTypeGuard`), as each field page says ("Shelter halves damage from X-type moves", and every listed type matches
+the field's natural type). With no field up it does nothing extra. Glitch Field (???) and New World (Dark) have no
+natural type in the data, so they name the guarded type with `guardType`. On the Crystal Cavern the guarded type
+is the crystal type at the moment Shelter is used; the wiki shows Dragon, and I don't know whether it should cycle.
+On the Swamp Field Shelter raises Defense by 3. Two things here are my assumptions, not the wiki's: the guard lasts
+until the user switches out, and it keeps the type it took even if the field changes afterwards. No message is
+shown for it. Shelter is in 13 recorded C++ cases across the two check seeds.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

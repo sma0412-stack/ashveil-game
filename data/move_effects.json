@@ -127,7 +127,7 @@
   "esper-wing": { "critRate": 1, "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }] },
   "infernal-parade": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 30 }], "powerBoost": [{ "when": "targetStatus", "multiplier": 2 }] },
   "victory-dance": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spe": 1 } }] },
-  "shelter": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 2 } }] },
+  "shelter": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 2 } }, { "type": "fieldTypeGuard", "multiplier": 0.5 }] },
   "power-shift": { "onHitEffects": [{ "type": "swapStats", "own": ["atk", "def"], "message": "{name} switched its Attack and Defense!" }] },
   "chilly-reception": { "preTurn": { "message": "{name} is preparing to tell a chillingly bad joke!" }, "onHitEffects": [{ "type": "setWeather", "weather": "snow" }, { "type": "selfSwitch" }] },
   "blazing-torque": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 30 }] },

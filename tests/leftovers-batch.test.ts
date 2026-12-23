@@ -164,3 +164,22 @@ describe("natural field type", () => {
     expect(active(b, 0).types).toEqual(["Fire"]);
   });
 });
+
+describe("field type guard", () => {
+  it("halves damage from the field's natural type until switch-out, and does nothing with no field", async () => {
+    const data = await load();
+    data.moves.set("t-hunker", { id: "t-hunker", name: "t-hunker", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
+      target: "self", critRate: 0, flags: [], onHitEffects: [{ type: "fieldTypeGuard", multiplier: 0.5 }] } as never);
+    data.terrains.set("t-glow", { id: "t-glow", name: "Glow", defaultTurns: 0, typeMultipliers: {}, naturalType: "Fire" } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-hunker"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.typeGuard).toBeNull();
+    b.setTerrain("t-glow", 0, undefined, true, true);
+    b.useMove(me, mv(0));
+    expect(me.typeGuard).toEqual({ type: "Fire", multiplier: 0.5 });
+    me.resetOnSwitchOut();
+    expect(me.typeGuard).toBeNull();
+  });
+});
