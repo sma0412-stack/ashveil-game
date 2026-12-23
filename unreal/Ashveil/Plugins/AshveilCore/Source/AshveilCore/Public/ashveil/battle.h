@@ -78,7 +78,9 @@ class BattleCreature {
   bool heroic = false;             // took its heroForm on switching out (Zero to Hero)
   bool heroAnnounced = false;
   bool entryFormAnnounced = false;  // an entry form's message has been shown this battle
-  bool weatherTyped = false;       // its types were set by weatherTypes (Forecast)
+  bool weatherTyped = false;
+  // Burn Up on a field that rekindles it: the type override to go back to at the end of the turn
+  std::optional<std::optional<std::vector<std::string>>> typeRestore;       // its types were set by weatherTypes (Forecast)
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   bool rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
@@ -642,6 +644,7 @@ class Battle {
   double hitSubstitute(BattleCreature& target, double damage);
   /** Trapping volatiles keep a creature in; Ghost types always get out. */
   bool canSwitchOut(const BattleCreature& c) const;
+  bool statusWaived(const std::string& v) const;
 
   // items / capture / run
   void useItem(Side& side, const Id& itemId, int partyIndex);

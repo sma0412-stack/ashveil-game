@@ -599,3 +599,109 @@ describe("entryForm moveSwap", () => {
     expect(me.ref.moves[0].pp).toBe(me.ref.moves[0].maxPp - 1);
   });
 });
+
+describe("field move and ability tweaks (batch 2)", () => {
+  const atk = (id: string, extra: Record<string, unknown>) => ({ id, name: id, type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], ...extra });
+  it("rampageTurns 1 ends the rampage at once; rampageNoConfusion skips the confusion", async () => {
+    const data = await load();
+    data.moves.set("t-rage", atk("t-rage", { rampage: true, rampageTurns: 1 }) as never);
+    data.moves.set("t-calm", atk("t-calm", { rampage: true, rampageTurns: 1, rampageNoConfusion: true }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-rage", "t-calm"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.locked).toBe(null);
+    expect(me.volatiles.has("confusion")).toBe(true);
+    me.volatiles.delete("confusion");
+    b.useMove(me, mv(1));
+    expect(me.locked).toBe(null);
+    expect(me.volatiles.has("confusion")).toBe(false);
+  });
+  it("charge.skip lands a charging move the same turn", async () => {
+    const data = await load();
+    data.moves.set("t-zap", atk("t-zap", { charge: { message: "{name} charged!", skip: true } }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-zap"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0), foe = active(b, 1);
+    b.useMove(me, mv(0));
+    expect(me.locked).toBe(null);
+    expect(foe.hp).toBeLessThan(foe.maxHp);
+  });
+  it("usesUpType untilTurnEnd gives the type back at the end of the turn", async () => {
+    const data = await load();
+    const own = active(battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]), 0).types[0];
+    data.moves.set("t-flare", atk("t-flare", { type: own, usesUpType: { message: "{name} burned out!", untilTurnEnd: true } }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-flare"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.types).not.toContain(own);
+    b.endOfTurn();
+    expect(me.types).toContain(own);
+  });
+  it("decoy meltsOnEntry breaks the decoy as the holder enters", async () => {
+    const data = await load();
+    data.abilities.set("t-ice", { id: "t-ice", name: "Ice", description: "", hooks: { decoy: { category: "physical", message: "x", meltsOnEntry: "{name} melted!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-ice" })], [mon(data, "2", 50, {})]);
+    const me = active(b, 0);
+    b.onEntry(me);
+    expect(me.decoyUsed).toBe(true);
+    expect(b.log).toContain(`${me.name} melted!`);
+  });
+  it("volatileMultipliers scale field damage for creatures under a volatile", async () => {
+    const data = await load();
+    data.volatiles.set("t-tar", { id: "t-tar", name: "Tar", startMessage: "", endMessage: "" } as never);
+    data.terrains.set("t-hot", { id: "t-hot", name: "Hot", defaultTurns: 0, typeMultipliers: {},
+      endOfTurn: [{ damagePercent: 0.125, volatileMultipliers: { "t-tar": 2 } }] } as never);
+    const lost = (tar: boolean) => {
+      const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+      b.setTerrain("t-hot", 0, undefined, true, true);
+      const me = active(b, 0);
+      if (tar) me.volatiles.set("t-tar", -1);
+      b.endOfTurn();
+      return me.maxHp - me.hp;
+    };
+    expect(lost(true)).toBe(2 * lost(false));
+  });
+  it("trapsFoes status and ghosts", async () => {
+    const data = await load();
+    data.abilities.set("t-dream", { id: "t-dream", name: "Dream", description: "", hooks: { trapsFoes: { status: "slp" } } } as never);
+    data.abilities.set("t-tag", { id: "t-tag", name: "Tag", description: "", hooks: { trapsFoes: { ghosts: true } } } as never);
+    data.abilities.set("t-tag2", { id: "t-tag2", name: "Tag2", description: "", hooks: { trapsFoes: {} } } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: "t-dream" })]);
+    const me = active(b, 0);
+    expect(b.canSwitchOut(me)).toBe(true);
+    me.status = "slp";
+    expect(b.canSwitchOut(me)).toBe(false);
+    for (const [ab, out] of [["t-tag", false], ["t-tag2", true]] as const) {
+      const g = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: ab })]);
+      const c = active(g, 0);
+      c.typeOverride = ["Ghost"];
+      expect(g.canSwitchOut(c)).toBe(out);
+    }
+  });
+  it("waivesStatusFor lets a needsStatus volatile go on anyone", async () => {
+    const data = await load();
+    data.volatiles.set("t-night", { id: "t-night", name: "Night", startMessage: "{name} dreams!", endMessage: "", needsStatus: "slp" } as never);
+    data.moves.set("t-scare", atk("t-scare", { category: "status", power: 0, onHitEffects: [{ type: "volatile", volatile: "t-night" }] }) as never);
+    data.terrains.set("t-dark", { id: "t-dark", name: "Dark", defaultTurns: 0, typeMultipliers: {}, waivesStatusFor: ["t-night"] } as never);
+    const run = (field: boolean) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-scare"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+      if (field) b.setTerrain("t-dark", 0, undefined, true, true);
+      b.useMove(active(b, 0), mv(0));
+      return active(b, 1).volatiles.has("t-night");
+    };
+    expect(run(false)).toBe(false);
+    expect(run(true)).toBe(true);
+  });
+  it("onContact bothVolatileTurns and trapsAttacker", async () => {
+    const data = await load();
+    data.volatiles.set("t-doom", { id: "t-doom", name: "Doom", startMessage: "", endMessage: "", duration: 4, faintOnEnd: true } as never);
+    if (!data.volatiles.has("trapped")) data.volatiles.set("trapped", { id: "trapped", name: "trapped", startMessage: "{name} can no longer escape!", endMessage: "", trapsHolder: true } as never);
+    data.abilities.set("t-body", { id: "t-body", name: "Body", description: "", hooks: { onContact: { bothVolatile: "t-doom", bothVolatileTurns: 2, bothMessage: "Soon!", trapsAttacker: true } } } as never);
+    data.moves.set("t-jab", atk("t-jab", { flags: ["contact"], power: 10 }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-jab"] })], [mon(data, "2", 100, { ability: "t-body", moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    expect(me.volatiles.get("t-doom")).toBe(2);
+    expect(me.volatiles.has("trapped")).toBe(true);
+    expect(b.log.some((l) => l.endsWith("Soon!"))).toBe(true);
+  });
+});

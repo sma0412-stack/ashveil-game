@@ -129,6 +129,7 @@ void BattleCreature::resetOnSwitchOut() {
   gulpCatch.reset();
   altMode = false;
   if (weatherTyped) { weatherTyped = false; typeOverride.reset(); }
+  typeRestore.reset();
   stored.reset();
   if (transformed) { transformed = false; formId = preTransformForm; rawStatsChanged = true; }
   moveStreak.reset();
@@ -1245,6 +1246,10 @@ void Battle::onEntry(BattleCreature& c) {
     if (c.fainted()) return;
   }
   checkThreshold(c, 1);  // two-way HP forms settle on entry
+  if (const json* melt = get(get(c.hooks(), "decoy"), "meltsOnEntry"); melt && !c.decoyUsed && !c.fainted()) {
+    c.decoyUsed = true;
+    msg(replaceAll(melt->get<std::string>(), "{name}", c.name()));
+  }
   if (c.decoyUsed) decoyForm(c);
   if (const json* hf = get(c.hooks(), "heroForm"); hf && c.heroic && !c.megaEvolved) {
     auto h = c.resolveForm(str(get(hf, "form")));
@@ -2031,7 +2036,9 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
     bool exempt = has(*c, get(rule, "exemptTypes"));
     if (truthy(get(rule, "damagePercent")) && !exempt) {
       const std::string ts = str(get(rule, "typeScaled"));
-      const double pct = num(get(rule, "damagePercent"), 0) * (!ts.empty() ? effectiveness(ts, *c) : 1) * num(get(get(rule, "abilityMultipliers"), c->ability), 1);
+      double pct = num(get(rule, "damagePercent"), 0) * (!ts.empty() ? effectiveness(ts, *c) : 1) * num(get(get(rule, "abilityMultipliers"), c->ability), 1);
+      if (const json* vm = get(rule, "volatileMultipliers"))
+        for (auto it = vm->begin(); it != vm->end(); ++it) if (c->volatiles.has(it.key())) pct *= it.value().get<double>();
       if (pct > 0) {
         if (each) say(); else if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
         applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * pct)), {true, nullptr});
@@ -2797,7 +2804,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     takeGulpCatch(user, move);
     msg(m);
     if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
-    bool inWeather = activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id);
+    bool inWeather = truthy(get(ch, "skip")) || (activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id));
     if (!inWeather && truthy(get(heldOf(user), "skipCharge"))) {
       msg(user.name() + " became fully charged due to its " + itemName(user.item) + "!");
       user.item.reset();
@@ -3259,6 +3266,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
     std::vector<std::string> left;
     for (const auto& t : user.baseTypes()) if (t != type) left.push_back(t);
+    if (truthy(get(ut, "untilTurnEnd")) && !user.typeRestore) user.typeRestore = user.typeOverride;
     user.typeOverride = left.empty() ? std::vector<std::string>{"???"} : left;
     msg(replaceAll(str(get(ut, "message")), "{name}", user.name()));
   }
@@ -3285,10 +3293,15 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   if (move.rampage && !user.fainted()) {
     if (!anyLanded) user.locked.reset();  // a miss or a blocked hit ends the rampage without confusion
-    else if (!continuing) user.locked = BattleCreature::Locked{move.id, "rampage", randInt(rng, 2, 3) - 1, a.target, ""};
-    else if (user.locked && --user.locked->turns <= 0) {
-      user.locked.reset();  // worn out: confused (the volatile's own message says so)
-      if (!user.volatiles.has("confusion")) addVolatile(user, user, "confusion", std::nullopt);
+    else {
+      int left = 0;
+      if (!continuing) { const json* rt = get(&move.raw, "rampageTurns"); left = (rt ? rt->get<int>() : randInt(rng, 2, 3)) - 1; }
+      else if (user.locked) left = user.locked->turns - 1;
+      if (left > 0) user.locked = BattleCreature::Locked{move.id, "rampage", left, a.target, ""};
+      else if (!continuing || user.locked) {
+        user.locked.reset();  // worn out: confused (the volatile's own message says so)
+        if (!truthy(get(&move.raw, "rampageNoConfusion")) && !user.volatiles.has("confusion")) addVolatile(user, user, "confusion", std::nullopt);
+      }
     }
   }
 
@@ -4474,7 +4487,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
     if (const json* sa = get(def, "shieldAs")) if (&t != &user) { std::string why = statusShield(t, sa->get<std::string>(), &user); if (!why.empty()) { msg(why); return; } }
     if (truthy(get(def, "needsNoStatus")) && t.status()) { msg("But it failed!"); return; }
-    if (const json* ns = get(def, "needsStatus"); ns && t.status() != std::optional<std::string>(ns->get<std::string>())) { msg("But it failed!"); return; }
+    if (const json* ns = get(def, "needsStatus"); ns && t.status() != std::optional<std::string>(ns->get<std::string>()) && !statusWaived(v)) { msg("But it failed!"); return; }
     if (truthy(get(def, "suppressesAbility")) && (truthy(get(get(data.abilities.find(t.ability), "hooks"), "cantBeReplaced")) || truthy(get(heldOf(t), "abilityShield")))) { msg("But it failed!"); return; }
     if (truthy(get(def, "airborne")) && forcedGrounded(t)) { msg("But it failed!"); return; }
     if (get(def, "protect") || truthy(get(def, "endure"))) {
@@ -4757,6 +4770,7 @@ void Battle::endOfTurn() {
         applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 16.0)) * c->toxicCounter, {true, nullptr});
       }
     }
+    if (c->typeRestore) { c->typeOverride = *c->typeRestore; c->typeRestore.reset(); }
     if (auto res = get(c->hooks(), "onResidual")) {
       for (auto& r : *res) {
         if (c->fainted() || !condOk(*c, r)) continue;
@@ -5062,8 +5076,11 @@ void Battle::contactAbility(BattleCreature& user, BattleCreature& target, const 
     if (!user.volatiles.has(v)) {
       const json* d = get(data.volatiles.find(v), "duration");
       int turns = d && d->is_number() ? d->get<int>() : -1;
-      msg("[" + abilityName(target) + "] Both creatures will faint in three turns!");
+      if (const json* bt = get(oc, "bothVolatileTurns")) turns = bt->get<int>();
+      const json* bm = get(oc, "bothMessage");
+      msg("[" + abilityName(target) + "] " + (bm ? bm->get<std::string>() : std::string("Both creatures will faint in three turns!")));
       for (BattleCreature* c : {&user, &target}) if (!c->fainted() && !c->volatiles.has(v)) c->volatiles.set(v, turns);
+      if (truthy(get(oc, "trapsAttacker")) && !user.fainted() && !user.volatiles.has("trapped")) addVolatile(target, user, "trapped", std::nullopt);
     }
   }
   auto copyable = [&](const BattleCreature& c) { return !truthy(get(get(data.abilities.find(c.ability), "hooks"), "cantBeCopied")) && !truthy(get(heldOf(c), "abilityShield")); };
@@ -5279,7 +5296,7 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (!def || c.fainted()) continue;
     const BattleCreature::VolatileSource* src = c.volatileSource.ptr(v);
     if (truthy(get(def, "endsWhenSourceLeaves")) && (!src || !src->c || src->c->fainted() || !src->c->isActive)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
-    if (const json* ns = get(def, "needsStatus"); ns && c.status() != std::optional<std::string>(ns->get<std::string>())) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
+    if (const json* ns = get(def, "needsStatus"); ns && c.status() != std::optional<std::string>(ns->get<std::string>()) && !statusWaived(v)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
     const json* r = get(def, "residual");
     json patched;
     for (const auto& p : fieldParts()) {
@@ -5392,13 +5409,23 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
   return false;
 }
 
+bool Battle::statusWaived(const std::string& v) const {
+  for (const auto& p : fieldParts()) if (jsonHas(get(p.mods, "waivesStatusFor"), v)) return true;
+  return false;
+}
+
 bool Battle::canSwitchOut(const BattleCreature& c) const {
-  if (c.hasType("Ghost") || truthy(get(heldOf(c), "ignoresTrapping"))) return true;
-  for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "preventsSwitching"))) return false;
-  if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder") || c.carriedBy || c.commanding || c.commandedBy) return false;
+  if (truthy(get(heldOf(c), "ignoresTrapping"))) return true;
+  const bool ghost = c.hasType("Ghost");
+  if (!ghost) {
+    for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "preventsSwitching"))) return false;
+    if (c.volatiles.has("trapped") || hasVolatileWith(c, "trapsHolder") || c.carriedBy || c.commanding || c.commandedBy) return false;
+  }
   for (const auto* f : sides[c.side == 0 ? 1 : 0].active) {
     const json* tf = f && !f->fainted() ? get(f->hooks(), "trapsFoes") : nullptr;
     if (!tf) continue;
+    if (ghost && !truthy(get(tf, "ghosts"))) continue;
+    if (const json* st = get(tf, "status"); st && c.status() != std::optional<std::string>(st->get<std::string>())) continue;
     bool typeOk = true;
     if (const json* ts = get(tf, "types")) { typeOk = false; for (auto& t : *ts) if (c.hasType(t.get<std::string>())) typeOk = true; }
     const json* ex = get(tf, "exceptAbility");

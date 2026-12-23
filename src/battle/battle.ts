@@ -136,6 +136,8 @@ export class BattleCreature {
   cudChew: { item: Id; turns: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
+  /** Burn Up on a field that rekindles it: the type override to go back to at the end of the turn. */
+  typeRestore: { types: string[] | null } | null = null;
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
   boosterActive = false;
   /** Turns that have ended since it came in (Slow Start). */
@@ -252,6 +254,7 @@ export class BattleCreature {
     this.gulpCatch = null;
     this.altMode = false;
     if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
+    this.typeRestore = null;
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
@@ -726,8 +729,10 @@ export class Battle {
     }
     if (oc.bothVolatile && !user.volatiles.has(oc.bothVolatile)) {
       const def = this.data.volatiles.get(oc.bothVolatile);
-      this.msg(`[${this.abilityName(target)}] Both creatures will faint in three turns!`);
-      for (const c of [user, target]) if (!c.fainted && !c.volatiles.has(oc.bothVolatile)) c.volatiles.set(oc.bothVolatile, typeof def?.duration === "number" ? def.duration : -1);
+      this.msg(`[${this.abilityName(target)}] ${oc.bothMessage ?? "Both creatures will faint in three turns!"}`);
+      const turns = oc.bothVolatileTurns ?? (typeof def?.duration === "number" ? def.duration : -1);
+      for (const c of [user, target]) if (!c.fainted && !c.volatiles.has(oc.bothVolatile)) c.volatiles.set(oc.bothVolatile, turns);
+      if (oc.trapsAttacker && !user.fainted && !user.volatiles.has("trapped")) this.addVolatile(target, user, "trapped");
     }
     const copyable = (c: BattleCreature) => !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied && !this.heldOf(c)?.abilityShield;
     if ((oc.giveAbility || oc.swapAbility) && user.ability !== target.ability && copyable(user) && copyable(target)) {
@@ -1671,6 +1676,11 @@ export class Battle {
       if (c.fainted) return;
     }
     this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
+    const melt = c.hooks.decoy?.meltsOnEntry;
+    if (melt && !c.decoyUsed && !c.fainted) {
+      c.decoyUsed = true;
+      this.msg(melt.replace(/\{name\}/g, c.name));
+    }
     if (c.decoyUsed) this.decoyForm(c);
     if (c.heroic && c.hooks.heroForm && !c.megaEvolved) {
       const h = c.resolveForm(c.hooks.heroForm.form);
@@ -2304,7 +2314,8 @@ export class Battle {
       const say = () => { if (each && !said) { said = true; this.msg(rule.message!.replaceAll("{name}", c.name)); } };
       const exempt = has(c, rule.exemptTypes);
       if (rule.damagePercent && !exempt) {
-        const pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
+        let pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
+        for (const [v, m] of Object.entries(rule.volatileMultipliers ?? {})) if (c.volatiles.has(v)) pct *= m;
         if (pct > 0) {
           if (each) say(); else if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
           this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
@@ -2892,7 +2903,7 @@ export class Battle {
       this.takeGulpCatch(user, move);
       this.msg(ch.message.replaceAll("{name}", user.name).replaceAll("{target}", carried?.name ?? ""));
       if (ch.selfStats) this.boost(user, ch.selfStats);
-      const inWeather = !!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id);
+      const inWeather = !!ch.skip || (!!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id));
       if (!inWeather && this.heldOf(user)?.skipCharge) {
         this.msg(`${user.name} became fully charged due to its ${this.data.getItem(user.item!).name}!`);
         user.item = null;
@@ -3282,6 +3293,7 @@ export class Battle {
     this.moveLanded = anyLanded;
     if (move.usesUpType && anyLanded && !user.fainted) {
       const left = user.baseTypes.filter((t) => t !== type);
+      if (move.usesUpType.untilTurnEnd && !user.typeRestore) user.typeRestore = { types: user.typeOverride ? [...user.typeOverride] : null };
       user.typeOverride = left.length ? left : ["???"];
       this.msg(move.usesUpType.message.replace(/\{name\}/g, user.name));
     }
@@ -3307,10 +3319,15 @@ export class Battle {
     }
     if (move.rampage && !user.fainted) {
       if (!anyLanded) user.locked = null; // a miss or a blocked hit ends the rampage without confusion
-      else if (!continuing) user.locked = { moveId: move.id, kind: "rampage", turns: randInt(this.rng, 2, 3) - 1, target: a.target };
-      else if (user.locked && --user.locked.turns <= 0) {
-        user.locked = null; // worn out: confused (the volatile's own message says so)
-        if (!user.volatiles.has("confusion")) this.addVolatile(user, user, "confusion");
+      else {
+        let left = 0;
+        if (!continuing) left = (move.rampageTurns ?? randInt(this.rng, 2, 3)) - 1;
+        else if (user.locked) left = user.locked.turns - 1;
+        if (left > 0) user.locked = { moveId: move.id, kind: "rampage", turns: left, target: a.target };
+        else if (!continuing || user.locked) {
+          user.locked = null; // worn out: confused (the volatile's own message says so)
+          if (!move.rampageNoConfusion && !user.volatiles.has("confusion")) this.addVolatile(user, user, "confusion");
+        }
       }
     }
 
@@ -3423,7 +3440,7 @@ export class Battle {
       if (!def || c.fainted) continue;
       const src = c.volatileSource.get(v);
       if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
-      if (def.needsStatus && c.status !== def.needsStatus) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
+      if (def.needsStatus && c.status !== def.needsStatus && !this.statusWaived(v)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
       let r = def.residual;
       for (const p of this.fieldParts()) {
         const o = p.mods.volatileResiduals?.[v];
@@ -3502,14 +3519,23 @@ export class Battle {
     return dealt;
   }
 
-  /** Trapping volatiles keep a creature in; Ghost types always get out. */
+  /** A field lets this volatile stay without its needsStatus (waivesStatusFor). */
+  statusWaived(v: Id): boolean {
+    return this.fieldParts().some((p) => !!p.mods.waivesStatusFor?.includes(v));
+  }
+
+  /** Trapping volatiles keep a creature in; Ghost types get out unless a trapsFoes ability catches ghosts. */
   canSwitchOut(c: BattleCreature): boolean {
-    if (c.types.includes("Ghost") || this.heldOf(c)?.ignoresTrapping) return true;
-    if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
-    if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy || c.commanding || c.commandedBy) return false;
+    if (this.heldOf(c)?.ignoresTrapping) return true;
+    const ghost = c.types.includes("Ghost");
+    if (!ghost) {
+      if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
+      if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy || c.commanding || c.commandedBy) return false;
+    }
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
-      return !!tf && (!tf.types || tf.types.some((t) => c.types.includes(t))) && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
+      return !!tf && (!ghost || !!tf.ghosts) && (!tf.status || c.status === tf.status) && (!tf.types || tf.types.some((t) => c.types.includes(t)))
+        && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
     });
   }
 
@@ -4482,7 +4508,7 @@ export class Battle {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.msg(`It doesn't affect ${t.name}...`); return; }
       if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
       if (def.needsNoStatus && t.status) { this.msg("But it failed!"); return; }
-      if (def.needsStatus && t.status !== def.needsStatus) { this.msg("But it failed!"); return; }
+      if (def.needsStatus && t.status !== def.needsStatus && !this.statusWaived(v)) { this.msg("But it failed!"); return; }
       if (def.airborne && this.forcedGrounded(t)) { this.msg("But it failed!"); return; }
       if (def.suppressesAbility && (this.data.abilities.get(t.ability)?.hooks?.cantBeReplaced || this.heldOf(t)?.abilityShield)) { this.msg("But it failed!"); return; }
       if (def.protect || def.endure) {
@@ -4708,6 +4734,7 @@ export class Battle {
           this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
         }
       }
+      if (c.typeRestore) { c.typeOverride = c.typeRestore.types; c.typeRestore = null; }
       for (const r of c.hooks.onResidual ?? []) {
         if (c.fainted || !this.condOk(c, r)) continue;
         if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }

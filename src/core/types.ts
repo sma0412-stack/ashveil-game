@@ -298,7 +298,8 @@ export interface MoveDef {
   /** Each hit also takes this fraction of max HP from the target's allies (Flame Burst). */
   damagesTargetAllies?: number;
   /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
-  usesUpType?: { message: string };
+  /** untilTurnEnd: the type comes back at the end of the turn (a volcanic field's Burn Up). */
+  usesUpType?: { message: string; untilTurnEnd?: boolean };
   /** Throws the user's item: power, status and volatile from the item's `fling` data; the item is lost and a berry is eaten by the target (Fling). */
   flingsItem?: boolean;
   /** Type and power from the user's berry's `naturalGift` data; the berry is used up (Natural Gift). */
@@ -421,7 +422,8 @@ export interface MoveDef {
   /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
-  charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; selfStats?: Partial<Record<BoostKey, number>> };
+  /** skip: the charge always happens and the move lands the same turn (a field's Electro Shot). */
+  charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; skip?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
   /**
    * The charge turn takes the target along (Sky Drop): it shares the user's invulnerable state and can't act or switch
    * until the move lands or the user is stopped. Fails on allies, substitutes, targets of weightLimit kg or more and
@@ -432,6 +434,10 @@ export interface MoveDef {
   hitsInvulnerable?: string[];
   /** Locks the user in for 2 to 3 turns, then confuses it (Outrage style). */
   rampage?: boolean;
+  /** A rampage of exactly this many turns instead of 2 to 3 (1: it ends after the first). */
+  rampageTurns?: number;
+  /** The rampage ends without confusing the user. */
+  rampageNoConfusion?: boolean;
   /**
    * The user is locked into this move for `turns` uses in all (no confusion after). A miss ends it.
    * doublesEachTurn: power doubles with each use, and doubles again while the user has `doubledByVolatile` (Rollout).
@@ -695,7 +701,11 @@ export interface AbilityHooks {
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
   onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string;
-    bothVolatile?: string; giveAbility?: boolean; swapAbility?: boolean; stealItem?: boolean };
+    bothVolatile?: string; giveAbility?: boolean; swapAbility?: boolean; stealItem?: boolean;
+    /** bothVolatile lasts this many turns instead of its own duration, announced with bothMessage. */
+    bothVolatileTurns?: number; bothMessage?: string;
+    /** The attacker can no longer switch out (Perish Body on a haunted field). */
+    trapsAttacker?: boolean };
   /** After its damaging move hits, the holder takes the target's item if it has none (Magician). */
   stealsOnHit?: boolean;
   /** When the holder's move knocks out a target (Moxie). */
@@ -737,7 +747,8 @@ export interface AbilityHooks {
   /** The first damaging hit (of `category`, if set) does no damage; the holder loses damagePercent of max HP instead.
    * Used once per battle; restoreInWeather brings it back at the end of a turn in that weather (Disguise, Ice Face). */
   /** brokenForm: the form once the decoy has taken its hit (kept after switching), back to base when restored. */
-  decoy?: { category?: MoveCategory; damagePercent?: number; message: string; restoreInWeather?: Id[]; brokenForm?: Id };
+  /** meltsOnEntry: the decoy breaks as the holder enters, with this message (Ice Face on a volcanic field). */
+  decoy?: { category?: MoveCategory; damagePercent?: number; message: string; restoreInWeather?: Id[]; brokenForm?: Id; meltsOnEntry?: string };
   /** Moves last within its priority bracket (Stall). */
   stall?: boolean;
   /** Base power multipliers for the holder's ally's matching moves (Battery, Power Spot). */
@@ -781,7 +792,8 @@ export interface AbilityHooks {
   /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
   reflectsStatusMoves?: boolean;
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
-  trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id };
+  /** status: only foes with this status (Bad Dreams on an infernal field); ghosts: Ghost types are caught too. */
+  trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id; status?: MajorStatus; ghosts?: boolean };
   /** Foes' priority moves fail against the holder and its ally (Dazzling, Queenly Majesty, Armor Tail). */
   blocksPriority?: boolean;
   /** The holder's contact moves go through Protect (Unseen Fist). */
@@ -1142,6 +1154,8 @@ export interface FieldRule {
   typeScaled?: string;
   /** Damage multipliers for creatures with these abilities (Infernal Field: Ice Body takes double). */
   abilityMultipliers?: Record<Id, number>;
+  /** Damage multipliers for creatures under these volatiles (Tar Shot doubles a volcanic field's burn). */
+  volatileMultipliers?: Record<Id, number>;
   /** Only while one of these weathers is active. */
   weather?: Id[];
   /** Only creatures that `typeScaled` hits super effectively (Underwater: those weak to Water). */
@@ -1249,6 +1263,8 @@ export interface FieldModifiers {
   waivesWeatherFor?: Id[];
   /** failsIfRepeated volatiles (Destiny Bond) can be set again on the next move (Haunted Field). */
   allowsRepeats?: boolean;
+  /** These volatiles don't need their needsStatus here (Nightmare on an infernal field). */
+  waivesStatusFor?: Id[];
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

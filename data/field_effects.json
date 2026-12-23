@@ -267,6 +267,18 @@
               ]
             }
           ]
+        },
+        "electro-shot": {
+          "charge": {
+            "message": "{name} absorbed electricity!",
+            "skipInWeather": [
+              "rain"
+            ],
+            "selfStats": {
+              "spa": 1
+            },
+            "skip": true
+          }
         }
       },
       "overlay": {
@@ -383,9 +395,9 @@
         }
       },
       "notes": [
-        "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types, Electro Shot skipping its charge,",
-        "Magnetic Flux's bigger boosts, electrified Spikes, Mud Sport disabling the field, Tectonic Rage ending it (Z-moves",
-        "aren't in the data), Cell Battery. Volt Absorb's end-of-turn heal prints no message."
+        "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types, Magnetic Flux's bigger boosts,",
+        "electrified Spikes, Mud Sport disabling the field, Tectonic Rage ending it (Z-moves aren't in the data), Cell",
+        "Battery. Volt Absorb's end-of-turn heal prints no message."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -603,6 +615,9 @@
               }
             }
           ]
+        },
+        "razor-wind": {
+          "charge": null
         }
       },
       "transitions": [
@@ -679,9 +694,9 @@
         ]
       },
       "notes": [
-        "Not done: Wildfire, Grassy Glide's priority, Razor Wind skipping its charge, Leech Seed's 30% extra recovery, Big",
-        "Root's 60%, Desolate Land turning it into a Desert Field, healing skipping creatures in the air or underground, and",
-        "the 8 turns it lasts when laid over a Forest or Bewitched Woods field."
+        "Not done: Wildfire, Leech Seed's 30% extra recovery, Big Root's 60%, Desolate Land turning it into a Desert Field,",
+        "healing skipping creatures in the air or underground, and the 8 turns it lasts when laid over a Forest or Bewitched",
+        "Woods field."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -1731,6 +1746,9 @@
             "grass-pelt": 2,
             "ice-body": 2,
             "leaf-guard": 2
+          },
+          "volatileMultipliers": {
+            "tar-shot": 2
           }
         }
       ],
@@ -1786,6 +1804,18 @@
               }
             }
           ]
+        },
+        "ice-face": {
+          "decoy": {
+            "category": "physical",
+            "message": "{name}'s ice face took the hit!",
+            "restoreInWeather": [
+              "snow",
+              "hail"
+            ],
+            "brokenForm": "noice",
+            "meltsOnEntry": "{name}'s ice face melted!"
+          }
         }
       },
       "moveOverrides": {
@@ -1802,6 +1832,15 @@
         },
         "will-o-wisp": {
           "accuracy": 100
+        },
+        "burn-up": {
+          "usesUpType": {
+            "message": "{name} burned itself out!",
+            "untilTurnEnd": true
+          }
+        },
+        "raging-fury": {
+          "rampageNoConfusion": true
         }
       },
       "transitions": [
@@ -1871,9 +1910,7 @@
         }
       ],
       "notes": [
-        "Not done: Tar Shot doubling the field damage, Coal Furnace, Fire Mane, Ice Face melting, Burn Up resetting, Burning",
-        "Bulwark blocking status moves, Raging Fury not confusing. Made by the Fire Pledge and Grass Pledge combo",
-        "(fieldCombos)."
+        "Not done: Coal Furnace, Fire Mane. Made by the Fire Pledge and Grass Pledge combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "bound": {
@@ -5568,6 +5605,18 @@
               }
             }
           ]
+        },
+        "ice-face": {
+          "decoy": {
+            "category": "physical",
+            "message": "{name}'s ice face took the hit!",
+            "restoreInWeather": [
+              "snow",
+              "hail"
+            ],
+            "brokenForm": "noice",
+            "meltsOnEntry": "{name}'s ice face melted!"
+          }
         }
       },
       "moveOverrides": {
@@ -5592,6 +5641,25 @@
               }
             }
           ]
+        },
+        "burn-up": {
+          "usesUpType": {
+            "message": "{name} burned itself out!",
+            "untilTurnEnd": true
+          }
+        },
+        "raging-fury": {
+          "rampageTurns": 1,
+          "rampageNoConfusion": true
+        },
+        "outrage": {
+          "rampageTurns": 1
+        },
+        "petal-dance": {
+          "rampageTurns": 1
+        },
+        "thrash": {
+          "rampageTurns": 1
         }
       },
       "transitions": [
@@ -5676,6 +5744,9 @@
               },
               "abilityMultipliers": {
                 "thick-fat": 0.5
+              },
+              "volatileMultipliers": {
+                "tar-shot": 2
               }
             },
             {
@@ -5725,11 +5796,10 @@
       ],
       "notes": [
         "Not done: Desolate Land erupting every turn, the \"immune to the eruption\" line, Wide Guard and Arenite Wall",
-        "blocking it, Tar Shot doubling it, Blaze and Flash Fire activating after it, Strong Winds and everything tied to",
-        "them (Gale Wings, Wind Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane, Ice Face melting, Burn Up resetting,",
-        "Raging Fury, Outrage, Petal Dance and Thrash ending after 1 turn. The steam moves get both the 0.9x Water and the",
-        "0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message,",
-        "not the wiki's."
+        "blocking it, Blaze and Flash Fire activating after it, Strong Winds and everything tied to them (Gale Wings, Wind",
+        "Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane. The steam moves get both the 0.9x Water and the 0.5x steam",
+        "changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the",
+        "wiki's."
       ],
       "hazardTypes": {
         "stealth-rock": {
@@ -8425,6 +8495,12 @@
               }
             }
           ]
+        },
+        "perish-body": {
+          "onContact": {
+            "bothVolatile": "perish-song",
+            "trapsAttacker": true
+          }
         }
       },
       "moveOverrides": {
@@ -8565,10 +8641,9 @@
         }
       ],
       "notes": [
-        "Not done: Cursed Body always working on fainting, Perish Body trapping, Resuscitation, Shadow Tag frisking, Soul",
-        "Eater, Fire Spin's spread, Infernal Parade doubling, Night Shade at 1.5x level, Spirit Break hitting Ghost-types",
-        "super effectively, Secret Power's Curse. The wiki gives four messages for the 1.5x moves; which goes with which is",
-        "partly a guess."
+        "Not done: Cursed Body always working on fainting, Resuscitation, Shadow Tag frisking, Soul Eater, Fire Spin's",
+        "spread, Infernal Parade doubling, Night Shade at 1.5x level, Spirit Break hitting Ghost-types super effectively,",
+        "Secret Power's Curse. The wiki gives four messages for the 1.5x moves; which goes with which is partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
@@ -10082,6 +10157,9 @@
             "grass-pelt": 2,
             "ice-body": 2,
             "leaf-guard": 2
+          },
+          "volatileMultipliers": {
+            "tar-shot": 2
           }
         }
       ],
@@ -10145,6 +10223,32 @@
           "onSwitchIn": {
             "selfVolatile": "flash-fire"
           }
+        },
+        "ice-face": {
+          "decoy": {
+            "category": "physical",
+            "message": "{name}'s ice face took the hit!",
+            "restoreInWeather": [
+              "snow",
+              "hail"
+            ],
+            "brokenForm": "noice",
+            "meltsOnEntry": "{name}'s ice face melted!"
+          }
+        },
+        "bad-dreams": {
+          "damagesSleepingFoes": 0.25,
+          "trapsFoes": {
+            "status": "slp"
+          }
+        },
+        "perish-body": {
+          "onContact": {
+            "bothVolatile": "perish-song",
+            "bothVolatileTurns": 2,
+            "bothMessage": "Both creatures will faint in one turn!",
+            "trapsAttacker": true
+          }
         }
       },
       "moveOverrides": {
@@ -10165,6 +10269,25 @@
               "stats": {
                 "spa": 3
               }
+            }
+          ]
+        },
+        "burn-up": {
+          "usesUpType": {
+            "message": "{name} burned itself out!",
+            "untilTurnEnd": true
+          }
+        },
+        "hex": {
+          "power": 130,
+          "powerBoost": null
+        },
+        "infernal-parade": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "brn",
+              "chance": 100
             }
           ]
         }
@@ -10190,16 +10313,23 @@
         }
       ],
       "notes": [
-        "Not done: Bad Dreams doubling and trapping, Ice Face melting, Perish Body's trap and 1-turn count, Burn Up",
-        "resetting, Hex doubling, Infernal Parade always burning, Nightmare without sleep, Torment's 1/8, Tar Shot doubling",
-        "the field damage. Switch-in boosts show the stat messages."
+        " Switch-in boosts show the stat messages."
       ],
       "hazardTypes": {
         "stealth-rock": {
           "type": "Fire",
           "message": "{name} was hurt by the molten stealth rocks!"
         }
-      }
+      },
+      "volatileResiduals": {
+        "torment": {
+          "damagePercent": 0.125,
+          "message": "{name} is hurt by its torment!"
+        }
+      },
+      "waivesStatusFor": [
+        "nightmare"
+      ]
     },
     {
       "id": "dimensional-field",
@@ -10377,6 +10507,12 @@
           "onKO": {
             "highestStat": 2
           }
+        },
+        "shadow-tag": {
+          "trapsFoes": {
+            "exceptAbility": "shadow-tag",
+            "ghosts": true
+          }
         }
       },
       "moveOverrides": {
@@ -10450,9 +10586,9 @@
       ],
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
-        "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Shadow Tag on Ghost-",
-        "types, Soul Eater, charge turns costing 25% HP, Embargo trapping, Obstruct blocking status moves, Ruination's",
-        "petrification, Rage, Soul Dew. Switch-in boosts show the stat messages."
+        "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Soul Eater, charge",
+        "turns costing 25% HP, Embargo trapping, Obstruct blocking status moves, Ruination's petrification, Rage, Soul Dew.",
+        "Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {

@@ -766,6 +766,21 @@ again on each entry, silently after the first time (the message shows once a bat
 (entry form `moveSwap`; PP used carries back to Iron Head); Terapagos's Stellar
 form on Terastallizing is not done. The conformance exporter now pairs these items with their species now and then.
 
+Volcanic, Volcanic Top and Infernal fields: Tar Shot doubles the field burn and the eruption (field rule
+`volatileMultipliers`); Ice Face melts as it enters (decoy `meltsOnEntry`; the message "{name}'s ice face melted!" is
+mine, the wiki gives none); Burn Up's lost type comes back at the end of the turn, silently (`usesUpType.untilTurnEnd`);
+Raging Fury doesn't confuse (`rampageNoConfusion`), and on Volcanic Top it, Outrage, Petal Dance and Thrash last one
+turn (`rampageTurns`; the last three still confuse, which is my reading of the wiki listing Raging Fury separately).
+Burning Bulwark now lets status moves through, as Showdown does (it was blocking them; a mainline fix).
+Infernal Field: Hex is 130 power whatever the status, Infernal Parade always burns, Torment costs 1/8 a turn (the
+message is mine), Nightmare works on a creature that's awake (field `waivesStatusFor`), Bad Dreams does 1/4 and traps
+sleeping foes (trapsFoes `status`; the switch menu just refuses, without the wiki's message), Perish Body traps the
+attacker and uses a count of 1 (I read "a countdown of 1 turn" as fainting at the end of the next turn; it could
+mean this turn). Haunted Field: Perish Body traps the attacker. Dimensional Field: Shadow Tag traps Ghost types
+(trapsFoes `ghosts`; volatile traps still let Ghost types out). Grassy Terrain: Razor Wind skips its charge. Electric
+Terrain: Electro Shot skips its charge but still raises Special Attack (`charge.skip`). Grassy Glide's +1 priority was
+already working; the field note was out of date.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
