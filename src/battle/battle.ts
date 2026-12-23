@@ -78,6 +78,14 @@ export class BattleCreature {
   originalMoves: Creature["moves"] | null = null;
   /** Slots a temporary copy (Mimic) took over, to put back when the creature leaves the field or the battle ends. */
   mimicked: { index: number; slot: Creature["moves"][number] }[] = [];
+  /** Hits in a row with one move (Fury Cutter). */
+  moveStreak: { id: Id; n: number } | null = null;
+  /** Times a move has hit it this battle, kept through switching (Rage Fist). */
+  timesHit = 0;
+  /** Moves used since it came in (Last Resort). */
+  movesUsed = new Set<Id>();
+  /** Has eaten a berry this battle (Belch). */
+  ateBerry = false;
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
@@ -169,6 +177,8 @@ export class BattleCreature {
   /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   resetOnSwitchOut() {
     this.restoreMimicked();
+    this.moveStreak = null;
+    this.movesUsed.clear();
     this.boosts = zeroBoosts();
     this.volatiles.clear();
     this.volatileSource.clear();
@@ -274,6 +284,8 @@ export class Battle {
   private fieldTrigger: FieldTrigger | null = null;
   /** This turn's action order while runTurn works through it, and the index being run (After You, Quash, Instruct change it). */
   turnQueue: TurnEntry[] | null = null;
+  /** Moves with fieldStreakPower: the last turn each was used and its current multiplier (Echoed Voice). */
+  moveTurnStreaks = new Map<Id, { turn: number; n: number }>();
   turnPos = -1;
   /** Moves from field combos used so far this battle. */
   comboMoves = new Set<Id>();
@@ -705,6 +717,7 @@ export class Battle {
     if (id) c.lastConsumed = id;
     if (!id || !berry) return;
     c.lastBerry = id;
+    c.ateBerry = true;
     if (c.hooks.reuseBerry && !c.cudChew) c.cudChew = { item: id, turns: 2 };
     if (c.hooks.berryHealBonus && !c.fainted && c.hp < c.maxHp) {
       this.heal(c, Math.floor(c.maxHp * c.hooks.berryHealBonus));
@@ -832,6 +845,8 @@ export class Battle {
     const before = target.hp;
     target.hp = target.hp - amt;
     const dealt = before - target.hp;
+    const struck = !!opts.source && !opts.indirect && opts.source !== target;
+    if (struck) target.timesHit++;
     if (target.fainted) {
       const takesDown = !!opts.source && !opts.indirect && opts.source.side !== target.side && this.hasVolatileWith(target, (d) => !!d.faintTakesAttacker);
       this.onFaint(target);
@@ -854,7 +869,10 @@ export class Battle {
         for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
         if (kb) this.boost(src, { [this.highestStat(target)]: kb });
       }
-    } else { this.checkThreshold(target); this.checkPinchHeal(target); }
+    } else {
+      if (struck) for (const v of [...target.volatiles.keys()]) { const bw = this.data.volatiles.get(v)?.boostWhenHit; if (bw) this.boost(target, bw); }
+      this.checkThreshold(target); this.checkPinchHeal(target);
+    }
     return dealt;
   }
 
@@ -2287,6 +2305,7 @@ export class Battle {
     if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
+    user.movesUsed.add(move.id);
     if (move.callsMove) {
       const called = this.calledMove(user, move, a);
       this.msg(`${user.name} used ${move.name}!`);
@@ -2296,6 +2315,8 @@ export class Battle {
       a = { ...a, target: undefined };
     }
     this.lastMoveUsedId = move.id;
+    const streakBefore = user.moveStreak?.id === move.id ? user.moveStreak.n : 0;
+    if (user.moveStreak && user.moveStreak.id !== move.id) user.moveStreak = null;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
 
     // Z-crystal: single-use power-up, consumes the crystal
@@ -2366,6 +2387,11 @@ export class Battle {
     if (!continuing && slot && move.id !== this.fallbackMove.id)
       for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - 1);
     if (move.firstTurnOnly && user.moveActions > 1) { this.msg("But it failed!"); return; }
+    const others = user.ref.moves.filter((x) => x.id !== move.id);
+    if ((move.needsOtherMovesUsed && (!others.length || others.some((x) => !user.movesUsed.has(x.id))))
+      || (move.needsBerryEaten && !user.ateBerry) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) {
+      this.msg("But it failed!"); return;
+    }
     if (move.needsTargetAttacking) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       if (!t || t.movedThisTurn || ta?.kind !== "move" || this.moveFor(t, ta).category === "status") { this.msg("But it failed!"); return; }
@@ -2380,6 +2406,11 @@ export class Battle {
       return;
     }
 
+    if (move.fieldStreakPower) {
+      const st = this.moveTurnStreaks.get(move.id);
+      const n = !st || st.turn < this.turn - 1 ? 1 : st.turn === this.turn - 1 ? Math.min(move.fieldStreakPower.maxMultiplier, st.n + 1) : st.n;
+      this.moveTurnStreaks.set(move.id, { turn: this.turn, n });
+    }
     this.rollFieldPower(user, move, type);
     const gem = this.heldOf(user)?.typeGem;
     if (gem && gem.type === type && !move.fixedDamage) {
@@ -2504,6 +2535,7 @@ export class Battle {
         const id = target.item!;
         this.msg(`${user.name} stole and ate ${target.name}'s ${this.data.getItem(id).name}!`);
         target.item = null;
+        user.ateBerry = true;
         this.applyBerry(user, id);
       } else if (tHeld && move.burnsTargetItem && ((tHeld.berry && move.burnsTargetItem.berries) || (tHeld.typeGem && move.burnsTargetItem.gems))) {
         this.msg(`${target.name}'s ${this.data.getItem(target.item!).name} was burned up!`);
@@ -2523,6 +2555,7 @@ export class Battle {
 
     if (user.terastallized === "Stellar" && anyLanded) user.stellarBoosted.add(type);
     if (anyLanded) this.fieldTrigger.used = true;
+    if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted) {
@@ -2732,6 +2765,10 @@ export class Battle {
   basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
+    if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
+    const cp = move.consecutivePower;
+    if (cp) p = Math.min(cp.max, p * cp.multiplier ** (user.moveStreak?.id === move.id ? user.moveStreak.n : 0));
+    if (move.fieldStreakPower) { const st = this.moveTurnStreaks.get(move.id); if (st && st.turn === this.turn) p *= st.n; }
     for (const pb of move.powerBoost ?? []) {
       const st = (c: BattleCreature) => !!c.status && (!pb.statuses || pb.statuses.includes(c.status));
       const ok = pb.when === "targetStatus" ? st(target) : pb.when === "userStatus" ? st(user)
@@ -2973,7 +3010,7 @@ export class Battle {
           if (e.toFoe && !foe) { this.msg("But there was no target..."); break; }
           const allies = e.toAllies ? this.ownSide(user).active.filter((f): f is BattleCreature => !!f && !f.fainted && f !== user) : [];
           if (e.toAllies && !allies.length) { this.msg("But it failed!"); break; }
-          for (const t of foe ? [foe] : e.toAllies ? allies : targets) {
+          for (const t of foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
             const had = t.volatiles.has(e.volatile);
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns);
@@ -3174,7 +3211,7 @@ export class Battle {
         }
         case "eatBerries": {
           if (once.has(key)) break; once.add(key);
-          const eaters = this.allActive().filter((c) => !c.fainted && !!c.item && !!this.heldOf(c)?.berry && this.canEatBerry(c));
+          const eaters = (e.ownOnly ? [user] : this.allActive()).filter((c) => !c.fainted && !!c.item && !!this.heldOf(c)?.berry && this.canEatBerry(c));
           if (!eaters.length) { this.msg("But it failed!"); break; }
           if (e.message) this.msg(e.message);
           for (const c of eaters) {

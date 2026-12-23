@@ -105,6 +105,15 @@ class BattleCreature {
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
   bool boosterActive = false;
   std::optional<Id> lastBerry;  // the last berry it ate (Harvest)
+  /** Hits in a row with one move (Fury Cutter). */
+  struct Streak { Id id; int n; };
+  std::optional<Streak> moveStreak;
+  /** Times a move has hit it this battle, kept through switching (Rage Fist). */
+  int timesHit = 0;
+  /** Moves used since it came in (Last Resort). */
+  std::set<Id> movesUsed;
+  /** Has eaten a berry this battle (Belch). */
+  bool ateBerry = false;
   std::optional<Id> lastConsumed;  // the last item it used up, berry or not (Recycle)
   struct CudChew { Id item; int turns; };
   std::optional<CudChew> cudChew;  // a berry waiting to be eaten again (Cud Chew)  // a decoy ability (Disguise) has taken its hit; lasts the whole battle
@@ -250,6 +259,9 @@ class Battle {
   /** This turn's order while runTurn works through it, and the index being run (After You, Quash, Instruct change it). */
   std::vector<TurnEntry>* turnQueue = nullptr;
   int turnPos = -1;
+  /** Moves with fieldStreakPower: the last turn each was used and its multiplier (Echoed Voice). */
+  struct TurnStreak { int turn; int n; };
+  std::map<Id, TurnStreak> moveTurnStreaks;
   /** Set by a selfSwitch effect; carried out once the move has finished. */
   struct PendingSelfSwitch { BattleCreature* c = nullptr; bool passBoosts = false; bool fleesWild = false; };
   std::optional<PendingSelfSwitch> selfSwitch;

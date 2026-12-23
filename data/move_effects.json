@@ -1,6 +1,13 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "fury-cutter": { "consecutivePower": { "multiplier": 2, "max": 160 } },
+  "echoed-voice": { "fieldStreakPower": { "maxMultiplier": 5 } },
+  "rage-fist": { "powerPerTimesHit": { "step": 50, "max": 350 } },
+  "rage": { "onHitEffects": [{ "type": "volatile", "volatile": "rage", "toSelf": true }] },
+  "last-resort": { "needsOtherMovesUsed": true },
+  "belch": { "needsBerryEaten": true },
+  "stuff-cheeks": { "needsBerry": true, "onHitEffects": [{ "type": "eatBerries", "ownOnly": true }, { "type": "stat", "target": "self", "stats": { "def": 2 } }] },
   "after-you": { "onHitEffects": [{ "type": "turnOrder", "position": "next", "message": "{name} took the kind offer!" }] },
   "quash": { "onHitEffects": [{ "type": "turnOrder", "position": "last", "message": "{name}'s move was postponed!" }] },
   "instruct": { "onHitEffects": [{ "type": "repeatMove" }] },

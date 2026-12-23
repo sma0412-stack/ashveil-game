@@ -1184,7 +1184,8 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Can only be used after the user has eaten a berry."
+    "description": "Can only be used after the user has eaten a berry.",
+    "needsBerryEaten": true
   },
   {
     "id": "belly-drum",
@@ -4355,7 +4356,10 @@
       "protect",
       "sound"
     ],
-    "description": "Power increases by 100% for each consecutive use by any friendly Pokémon, to a maximum of 200."
+    "description": "Power increases by 100% for each consecutive use by any friendly Pokémon, to a maximum of 200.",
+    "fieldStreakPower": {
+      "maxMultiplier": 5
+    }
   },
   {
     "id": "eerie-impulse",
@@ -6131,7 +6135,11 @@
       "protect",
       "slicing"
     ],
-    "description": "Power doubles every turn this move is used in succession after the first, maxing out after five turns."
+    "description": "Power doubles every turn this move is used in succession after the first, maxing out after five turns.",
+    "consecutivePower": {
+      "multiplier": 2,
+      "max": 160
+    }
   },
   {
     "id": "fury-swipes",
@@ -8436,7 +8444,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Can only be used after all of the user’s other moves have been used."
+    "description": "Can only be used after all of the user’s other moves have been used.",
+    "needsOtherMovesUsed": true
   },
   {
     "id": "last-respects",
@@ -12096,7 +12105,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "rage",
+        "toSelf": true
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -12124,7 +12139,11 @@
       "protect",
       "punch"
     ],
-    "description": ""
+    "description": "",
+    "powerPerTimesHit": {
+      "step": 50,
+      "max": 350
+    }
   },
   {
     "id": "rage-powder",
@@ -15332,19 +15351,23 @@
     "multiHit": null,
     "onHitEffects": [
       {
+        "type": "eatBerries",
+        "ownOnly": true
+      },
+      {
         "type": "stat",
         "target": "self",
         "stats": {
           "def": 2
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
       "metronome",
       "snatch"
     ],
-    "description": "User consumes berry and raises its defense by 2 stages."
+    "description": "User consumes berry and raises its defense by 2 stages.",
+    "needsBerry": true
   },
   {
     "id": "stun-spore",

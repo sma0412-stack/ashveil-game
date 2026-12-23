@@ -13587,6 +13587,16 @@
         ],
         "stage": 2
       }
+    },
+    {
+      "id": "rage",
+      "name": "Rage",
+      "startMessage": "",
+      "endMessage": "",
+      "endsOnOwnMove": true,
+      "boostWhenHit": {
+        "atk": 1
+      }
     }
   ],
   "fieldCombos": [

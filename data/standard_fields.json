@@ -84,6 +84,7 @@
     {"id": "heavier", "name": "Heavier", "startMessage": "{name} became heavier!", "endMessage": "", "weightMultiplier": 2},
     {"id": "charge", "name": "Charge", "startMessage": "{name} began charging power!", "endMessage": "", "powerBoost": {"types": ["Electric"], "multiplier": 2, "consumedOnUse": true}},
     {"id": "helping-hand", "name": "Helping Hand", "startMessage": "{source} is ready to help {name}!", "endMessage": "", "duration": 1, "powerBoost": {"multiplier": 1.5}},
+    {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},
     {"id": "laser-focus", "name": "Laser Focus", "startMessage": "{name} concentrated intensely!", "endMessage": "", "duration": 2, "critStage": 3},

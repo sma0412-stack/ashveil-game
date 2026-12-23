@@ -94,6 +94,8 @@ void BattleCreature::restoreMimicked() {
 
 void BattleCreature::resetOnSwitchOut() {
   restoreMimicked();
+  moveStreak.reset();
+  movesUsed.clear();
   boosts.fill(0);
   volatiles.clear();
   volatileSource.clear();
@@ -529,6 +531,8 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   int before = target.hp();
   target.setHp(target.hp() - amt);
   double dealt = before - target.hp();
+  const bool struck = opts.source && !opts.indirect && opts.source != &target;
+  if (struck) target.timesHit++;
   if (target.fainted()) {
     const bool takesDown = opts.source && !opts.indirect && opts.source->side != target.side && hasVolatileWith(target, "faintTakesAttacker");
     onFaint(target);
@@ -555,7 +559,10 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
       for (const auto& p : fieldParts()) kb += num(get(p.mods, "koBoost"), 0);
       if (kb) { json b = json::object(); b[STAT_NAMES[highestStat(target)]] = kb; boost(*src, b); }
     }
-  } else { checkThreshold(target); checkPinchHeal(target); }
+  } else {
+    if (struck) for (const auto& [v, n] : target.volatiles.snapshot()) if (const json* bw = get(data.volatiles.find(v), "boostWhenHit")) boost(target, *bw);
+    checkThreshold(target); checkPinchHeal(target);
+  }
   return dealt;
 }
 
@@ -673,6 +680,7 @@ void Battle::consumeItem(BattleCreature& c) {
   if (id) c.lastConsumed = id;
   if (!id || !berry) return;
   c.lastBerry = id;
+  c.ateBerry = true;
   if (truthy(get(c.hooks(), "reuseBerry")) && !c.cudChew) c.cudChew = BattleCreature::CudChew{*id, 2};
   if (const json* hb = get(c.hooks(), "berryHealBonus")) if (truthy(hb) && !c.fainted() && c.hp() < c.maxHp()) {
     heal(c, jsFloor(c.maxHp() * hb->get<double>()));
@@ -2185,6 +2193,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   if (move.id != fallbackMove().id && hasSlot && !continuing) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   user.consecutiveUses = user.lastMoveId && *user.lastMoveId == move.id ? user.consecutiveUses + 1 : 0;
   user.lastMoveId = move.id;
+  user.movesUsed.insert(move.id);
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = hasSlot ? user.ref->moves[a.moveIndex].id : move.id;
   if (const json* cm = get(&move.raw, "callsMove")) {
     const MoveDef* called = calledMove(user, move, a);
@@ -2233,6 +2242,8 @@ const MoveDef* Battle::calledMove(BattleCreature& user, const MoveDef& move, con
 }
 
 void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& move, bool continuing, bool hasSlot) {
+  const int streakBefore = user.moveStreak && user.moveStreak->id == move.id ? user.moveStreak->n : 0;
+  if (user.moveStreak && user.moveStreak->id != move.id) user.moveStreak.reset();
   // Z-crystal: single-use power-up, consumes the crystal
   std::optional<double> zPower;
   if (a.z && canZ(user, move)) {
@@ -2308,6 +2319,17 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (!continuing && hasSlot && move.id != fallbackMove().id)
     for (auto* t : targets) if (t->side != user.side && !t->fainted() && truthy(get(t->hooks(), "pressure"))) { auto& s = user.ref->moves[a.moveIndex]; s.pp = std::max(0, s.pp - 1); }
   if (move.firstTurnOnly && user.moveActions > 1) { msg("But it failed!"); return; }
+  {
+    bool fail = false;
+    if (truthy(get(&move.raw, "needsOtherMovesUsed"))) {
+      int others = 0;
+      for (const auto& x : user.ref->moves) if (x.id != move.id) { others++; if (!user.movesUsed.count(x.id)) fail = true; }
+      if (!others) fail = true;
+    }
+    if (truthy(get(&move.raw, "needsBerryEaten")) && !user.ateBerry) fail = true;
+    if (truthy(get(&move.raw, "needsBerry")) && !(truthy(get(heldOf(user), "berry")) && canEatBerry(user))) fail = true;
+    if (fail) { msg("But it failed!"); return; }
+  }
   if (move.needsTargetAttacking) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
     auto it = t ? chosen.find(t) : chosen.end();
@@ -2325,6 +2347,12 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     for (size_t p = m.find("{name}"); p != std::string::npos; p = m.find("{name}", p + user.name().size())) m.replace(p, 6, user.name());
     msg(m);
     return;
+  }
+  if (const json* fs = get(&move.raw, "fieldStreakPower")) {
+    auto it = moveTurnStreaks.find(move.id);
+    const int mx = static_cast<int>(num(get(fs, "maxMultiplier"), 0));
+    const int n = it == moveTurnStreaks.end() || it->second.turn < turn - 1 ? 1 : it->second.turn == turn - 1 ? std::min(mx, it->second.n + 1) : it->second.n;
+    moveTurnStreaks[move.id] = TurnStreak{turn, n};
   }
   rollFieldPower(user, move, type);
   if (const json* gem = get(heldOf(user), "typeGem"); gem && str(get(gem, "type")) == type && move.fixedDamage.is_null()) {
@@ -2460,6 +2488,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       const Id id = *target.item;
       msg(user.name() + " stole and ate " + target.name() + "'s " + itemName(id) + "!");
       target.item.reset();
+      user.ateBerry = true;
       applyBerry(user, id);
     } else if (tHeld && burns && ((truthy(get(tHeld, "berry")) && truthy(get(burns, "berries"))) || (truthy(get(tHeld, "typeGem")) && truthy(get(burns, "gems"))))) {
       msg(target.name() + "'s " + itemName(target.item) + " was burned up!");
@@ -2481,6 +2510,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
 
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
+  if (get(&move.raw, "consecutivePower")) { if (anyLanded) user.moveStreak = BattleCreature::Streak{move.id, streakBefore + 1}; else user.moveStreak.reset(); }
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
   if (move.crashOnMiss > 0 && !anyLanded && !user.fainted()) {
@@ -2915,6 +2945,8 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         for (auto* f : foeSide(user).active) if (f && !f->fainted()) { foe = f; break; }
         if (!foe) { msg("But there was no target..."); continue; }
         list = {foe};
+      } else if (truthy(get(e, "toSelf"))) {
+        list = {&user};
       } else if (truthy(get(e, "toAllies"))) {
         list.clear();
         for (auto* f : sides[user.side].active) if (f && !f->fainted() && f != &user) list.push_back(f);
@@ -3137,7 +3169,8 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (done()) continue;
       mark();
       std::vector<BattleCreature*> eaters;
-      for (auto* c : allActive()) if (!c->fainted() && c->item && truthy(get(heldOf(*c), "berry")) && canEatBerry(*c)) eaters.push_back(c);
+      std::vector<BattleCreature*> pool = truthy(get(e, "ownOnly")) ? std::vector<BattleCreature*>{&user} : allActive();
+      for (auto* c : pool) if (!c->fainted() && c->item && truthy(get(heldOf(*c), "berry")) && canEatBerry(*c)) eaters.push_back(c);
       if (eaters.empty()) { msg("But it failed!"); continue; }
       if (const json* m = get(e, "message")) msg(m->get<std::string>());
       for (auto* c : eaters) {
@@ -3946,6 +3979,10 @@ double Battle::weightOf(const BattleCreature& c) const {
 double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const {
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
+  if (const json* pt = get(&move.raw, "powerPerTimesHit")) p = std::min(num(get(pt, "max"), 0), p + num(get(pt, "step"), 0) * user.timesHit);
+  if (const json* cp = get(&move.raw, "consecutivePower"))
+    p = std::min(num(get(cp, "max"), 0), p * std::pow(num(get(cp, "multiplier"), 0), user.moveStreak && user.moveStreak->id == move.id ? user.moveStreak->n : 0));
+  if (get(&move.raw, "fieldStreakPower")) { auto it = moveTurnStreaks.find(move.id); if (it != moveTurnStreaks.end() && it->second.turn == turn) p *= it->second.n; }
   if (move.powerBoost.is_array())
     for (const auto& pb : move.powerBoost) {
       const json* sts = get(pb, "statuses");

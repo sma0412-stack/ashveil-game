@@ -242,6 +242,25 @@ Turn-order batch (December 2026). runTurn now keeps its action list on the battl
   move this turn, otherwise at the default target. It fails with no last move, no PP, a charging or
   recharging move, a locked target, or a move flagged `failinstruct`. Instruct only works inside a turn.
 
+Counter batch (December 2026).
+
+- Fury Cutter (`consecutivePower`): power doubles with each hit in a row, capped at 160. A miss or any other
+  move resets it; so does switching out.
+- Echoed Voice (`fieldStreakPower`): one counter per move for the whole field. It goes up by one each turn
+  someone uses the move (up to 5 times power), stays the same for further uses in the same turn, and starts
+  over if a turn passes without it. It counts even when the move misses, which I believe matches Showdown.
+- Rage Fist (`powerPerTimesHit`): +50 power per time a move has hit the user this battle (kept through
+  switching), capped at 350. Hits on a substitute do not count. Each hit of a multi-hit move counts.
+- Rage: a self volatile with `boostWhenHit` (+1 Attack when hit) that ends when the user picks another move.
+- Last Resort (`needsOtherMovesUsed`): fails unless every other move the user knows has been used since it
+  came in, and fails if it is the only move.
+- Belch (`needsBerryEaten`): fails unless the user ate a berry this battle (its own, at Teatime, or stolen).
+  The flag survives switching; I am not sure every generation does that. In the games Belch cannot even be
+  selected; here it is selectable and fails.
+- Stuff Cheeks (`needsBerry`, `eatBerries` with `ownOnly`): eats the user's berry, then +2 Defense.
+- Conformance runs used Belch, Echoed Voice, Fury Cutter and Last Resort; Rage, Rage Fist and Stuff Cheeks
+  are covered only by the unit tests so far.
+
 Not done: Shell Trap (needs a "set up, then fire when hit by a contact move" hook). I have not checked
 whether Heal Block stops a pending Wish here.
 

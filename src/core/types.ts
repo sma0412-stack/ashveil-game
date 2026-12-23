@@ -130,7 +130,7 @@ export type MoveEffect =
   | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
-  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  | { type: "volatile"; volatile: string; turns?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean }
   /** Moves the user's major status to the target, curing the user (Psycho Shift). */
@@ -148,7 +148,7 @@ export type MoveEffect =
   /** The target uses its last move again right after the user (Instruct). */
   | { type: "repeatMove" }
   /** Every creature on the field eats its held berry, whatever the berry's trigger (Teatime). */
-  | { type: "eatBerries"; message?: string }
+  | { type: "eatBerries"; message?: string; ownOnly?: boolean }
   /** The move's own slot becomes the target's last move, with that move's base PP. Until the user leaves the field, or for good with `permanent` (Mimic, Sketch). */
   | { type: "copyMove"; permanent?: boolean }
   /** User and target trade held items (Trick). */
@@ -244,6 +244,18 @@ export interface MoveDef {
   needsTargetAttacking?: boolean;
   /** Knocks the target's held item away for the rest of the battle. */
   removesTargetItem?: boolean;
+  /** Power is multiplied by `multiplier` for each hit in a row with this move, up to `max` (Fury Cutter). */
+  consecutivePower?: { multiplier: number; max: number };
+  /** Power times the number of turns in a row anyone has used this move, up to `maxMultiplier` (Echoed Voice). */
+  fieldStreakPower?: { maxMultiplier: number };
+  /** Power plus `step` for each time the user has been hit by a move this battle, up to `max` (Rage Fist). */
+  powerPerTimesHit?: { step: number; max: number };
+  /** Fails unless the user has used each of its other moves since it came in (Last Resort). */
+  needsOtherMovesUsed?: boolean;
+  /** Fails unless the user has eaten a berry this battle (Belch). */
+  needsBerryEaten?: boolean;
+  /** Fails unless the user holds a berry it can eat (Stuff Cheeks). */
+  needsBerry?: boolean;
   /** On a hit, the user steals the target's berry and eats it at once (Bug Bite). */
   eatsTargetBerry?: boolean;
   /** On a hit, the target's held berry or type gem (whichever kinds are set) is destroyed (Incinerate). */
@@ -1271,6 +1283,8 @@ export interface VolatileDef {
   faintTakesAttacker?: boolean;
   /** If a foe's move knocks the holder out, that move loses all its PP (Grudge). */
   faintDrainsPp?: boolean;
+  /** Stat changes for the holder each time a move hits it (Rage). */
+  boostWhenHit?: Partial<Record<BoostKey, number>>;
   /** Replaces critStage for a holder of one of these types (Dragon Cheer). */
   critStageIfTypes?: { types: string[]; stage: number };
   /** The holder's moves become this type (Electrify). */
