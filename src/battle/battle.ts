@@ -792,6 +792,7 @@ export class Battle {
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
     let type = user.ref.moveTypes?.[move.id] ?? move.type;
     if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
+    if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (move.teraBlast && user.terastallized) type = user.terastallized;
     let powerMult = 1;
     let ignoreTypeChart = false;
@@ -2492,6 +2493,7 @@ export class Battle {
     if (move.usesUpType && !user.types.includes(type)) { this.msg("But it failed!"); return; }
     if (move.needsTargetItem && (!targets[0] || !targets[0].item)) { this.msg("But it failed!"); return; }
     if (move.asleepOnly && user.status !== "slp") { this.msg("But it failed!"); return; }
+    if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) { this.msg("But it failed!"); return; }
     if (move.needsTargetPriority) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       const tm = t && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
@@ -2653,6 +2655,12 @@ export class Battle {
         target.item = null;
       }
       if (landed > 0 && move.koStats && target.fainted && !user.fainted) this.boost(user, move.koStats);
+      if (landed > 0 && move.flingsItem && !subbed && !target.fainted && user.item) {
+        const it = this.data.items.get(user.item), fl = it?.fling;
+        if (it?.held?.berry) { this.msg(`${target.name} ate the flung ${it.name}!`); this.applyBerry(target, it.id); }
+        if (fl?.status && !target.status && !this.statusImmune(target, fl.status, user)) this.inflictStatus(target, fl.status, user);
+        if (fl?.volatile) this.addVolatile(user, target, fl.volatile);
+      }
       if (landed > 0 && !subbed && !target.fainted && target.status && move.curesTargetStatus?.includes(target.status)) {
         this.msg(target.status === "slp" ? `${target.name} woke up!` : `${target.name} was cured of its status!`);
         target.status = null;
@@ -2686,6 +2694,7 @@ export class Battle {
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.stockpilePower) this.releaseStockpile(user);
+    if ((move.flingsItem || move.naturalGift) && user.item) { user.lastConsumed = user.item; user.item = null; }
     this.moveLanded = anyLanded;
     if (move.usesUpType && anyLanded && !user.fainted) {
       const left = user.baseTypes.filter((t) => t !== type);
@@ -2919,6 +2928,8 @@ export class Battle {
     let p = this.variableBase(user, target, move);
     if (move.powerPerBoost) p += move.powerPerBoost * Object.values(user.boosts).reduce((n, v) => n + Math.max(0, v), 0);
     if (move.stockpilePower) p = move.stockpilePower * user.stockpile;
+    if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
+    if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
     for (const v of target.volatiles.keys()) {
       const vf = this.data.volatiles.get(v)?.vulnerableToFlag;
       if (vf?.powerMultiplier && move.flags.includes(vf.flag)) p *= vf.powerMultiplier;
@@ -2960,6 +2971,12 @@ export class Battle {
     taker.item = from.item;
     from.item = null;
     this.msg(`${taker.name} stole ${from.name}'s ${this.data.items.get(taker.item!)?.name ?? taker.item}!`);
+  }
+  /** The holder's item definition unless something switches items off (Klutz, Embargo, Magic Room). */
+  usableItem(c: BattleCreature): ItemDef | undefined {
+    if (!c.item || c.hooks.klutz || this.hasVolatileWith(c, (d) => !!d.suppressesItem)) return undefined;
+    if (this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
+    return this.data.items.get(c.item);
   }
   itemRemovable(c: BattleCreature): boolean {
     if (!c.item) return false;

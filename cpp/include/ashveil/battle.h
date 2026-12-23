@@ -527,6 +527,8 @@ class Battle {
   double variableBase(const BattleCreature& user, const BattleCreature& target, const MoveDef& move) const;
   /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
   bool itemRemovable(const BattleCreature& c) const;
+  /** The holder's item data unless something switches items off (Klutz, Embargo, Magic Room). */
+  const json* usableItem(const BattleCreature& c) const;
   /** taker takes from's item (Pickpocket, Magician); Sticky Hold and unremovable items stop it. */
   void stealItem(BattleCreature& taker, BattleCreature& from);
   /** Damage of a fixedDamage move, or nullopt when it would fail (no randomness). */

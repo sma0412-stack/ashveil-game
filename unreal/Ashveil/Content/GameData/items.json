@@ -71,14 +71,20 @@
     "name": "Thunder Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "shiny-stone",
     "name": "Shiny Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "linking-cord",
@@ -91,7 +97,10 @@
     "name": "Water Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "porygonzite",
@@ -107,34 +116,49 @@
     "name": "Moon Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "fire-stone",
     "name": "Fire Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "leaf-stone",
     "name": "Leaf Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "sun-stone",
     "name": "Sun Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "galarica-wreath",
     "name": "Galarica Wreath",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "metal-coat",
@@ -146,13 +170,19 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Steel-type moves get 20% more power."
+    "description": "Held: Steel-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "protector",
     "name": "Protector",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "black-augurite",
@@ -164,33 +194,48 @@
     "id": "electirizer",
     "name": "Electirizer",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "magmarizer",
     "name": "Magmarizer",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "ice-stone",
     "name": "Ice Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "up-grade",
     "name": "Up Grade",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "dusk-stone",
     "name": "Dusk Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "razor-claw",
@@ -199,7 +244,10 @@
     "held": {
       "critStage": 1
     },
-    "description": "Held: Raises the holder's critical-hit ratio."
+    "description": "Held: Raises the holder's critical-hit ratio.",
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "peat-block",
@@ -211,44 +259,65 @@
     "id": "dubious-disc",
     "name": "Dubious Disc",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 50
+    }
   },
   {
     "id": "dawn-stone",
     "name": "Dawn Stone",
     "category": "evolution",
     "stub": true,
-    "price": 3000
+    "price": 3000,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "reaper-cloth",
     "name": "Reaper Cloth",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "tart-apple",
     "name": "Tart Apple",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "sweet-apple",
     "name": "Sweet Apple",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "syrupy-apple",
     "name": "Syrupy Apple",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "cracked-pot",
     "name": "Cracked Pot",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "metal-alloy",
@@ -266,19 +335,28 @@
     "id": "auspicious-armor",
     "name": "Auspicious Armor",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "malicious-armor",
     "name": "Malicious Armor",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "unremarkable-teacup",
     "name": "Unremarkable Teacup",
     "category": "evolution",
-    "stub": true
+    "stub": true,
+    "fling": {
+      "power": 80
+    }
   },
   {
     "id": "salamencite",
@@ -335,6 +413,9 @@
         "atk": 2,
         "spa": 2
       }
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -344,6 +425,9 @@
     "description": "Held: Restores 1/16 (6.25%) holder’s max HP at the end of each turn.",
     "held": {
       "endOfTurnHealPercent": 0.0625
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -353,6 +437,9 @@
     "description": "Held: Increases HP recovered from draining moves, Ingrain, and Aqua Ring by 3/10 (30%).",
     "held": {
       "drainMultiplier": 1.3
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -366,6 +453,9 @@
         "spd": 1.5
       },
       "onlyIfCanEvolve": true
+    },
+    "fling": {
+      "power": 40
     }
   },
   {
@@ -378,6 +468,13 @@
         "belowPercent": 0.25
       },
       "berry": true
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Ghost"
     }
   },
   {
@@ -388,6 +485,9 @@
     "held": {
       "damageMultiplier": 1.3,
       "recoilPercent": 0.1
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -397,6 +497,9 @@
     "description": "Held: The holder takes no damage from entry hazards.",
     "held": {
       "hazardImmune": true
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -410,6 +513,9 @@
         "Poison"
       ],
       "endOfTurnDamagePercent": 0.125
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -419,6 +525,9 @@
     "description": "Held: When the holder is hit by a contact move, the attacking Pokémon takes 1/6 its max HP in damage.",
     "held": {
       "contactDamagePercent": 0.16666666666666666
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -431,6 +540,9 @@
         "spe": 1.5
       },
       "lockMove": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -444,6 +556,13 @@
         "healPercent": 0.25
       },
       "berry": true
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Psychic"
     }
   },
   {
@@ -456,6 +575,9 @@
         "type": "Dark",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -465,6 +587,9 @@
     "description": "Held: Holder survives any single-hit attack at 1 HP if at max HP, then the item is consumed.",
     "held": {
       "surviveAtFullHp": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -474,6 +599,9 @@
     "description": "Held: Provides a 1/10 (10%) boost in accuracy to the holder.",
     "held": {
       "accuracyMultiplier": 1.1
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -483,6 +611,9 @@
     "description": "Held: Grants immunity to Ground-type moves, Spikes, and Toxic Spikes. Consumed when the holder takes damage from a move.",
     "held": {
       "airborneUntilHit": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -495,6 +626,9 @@
         "atk": 1.5
       },
       "lockMove": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -504,6 +638,10 @@
     "description": "Held: Damaging moves gain a 10% chance to make their target flinch. Traded on a Poliwhirl: Holder evolves into Politoed. Traded on a Slowpoke: Holder evolves into Slowking.",
     "held": {
       "flinchChance": 10
+    },
+    "fling": {
+      "power": 30,
+      "volatile": "flinch"
     }
   },
   {
@@ -575,6 +713,9 @@
       "onIntimidatedStats": {
         "spe": 1
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -587,6 +728,13 @@
         "type": "Ground"
       },
       "berry": true
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ground"
     }
   },
   {
@@ -599,6 +747,9 @@
         "step": 0.2,
         "max": 2
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -614,6 +765,9 @@
         "torment",
         "disable"
       ]
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -623,6 +777,9 @@
     "description": "Held: Holder’s Super Effective moves do 20% extra damage.",
     "held": {
       "superEffectiveMultiplier": 1.2
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -636,6 +793,9 @@
         "light-screen": 8,
         "aurora-veil": 8
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -647,6 +807,9 @@
       "extendsTurns": {
         "rain": 8
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -659,6 +822,9 @@
         "spd": 1.5
       },
       "blocksStatusMoves": true
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -668,7 +834,10 @@
     "held": {
       "skipCharge": true
     },
-    "description": "Held: Consumed to let the holder use a two-turn move at once."
+    "description": "Held: Consumed to let the holder use a two-turn move at once.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "occa-berry",
@@ -680,7 +849,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Fire-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Fire-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Fire"
+    }
   },
   {
     "id": "passho-berry",
@@ -692,7 +868,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Water-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Water-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Water"
+    }
   },
   {
     "id": "wacan-berry",
@@ -704,7 +887,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Electric-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Electric-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Electric"
+    }
   },
   {
     "id": "rindo-berry",
@@ -716,7 +906,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Grass-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Grass-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Grass"
+    }
   },
   {
     "id": "yache-berry",
@@ -728,7 +925,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Ice-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Ice-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ice"
+    }
   },
   {
     "id": "chople-berry",
@@ -740,7 +944,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Fighting-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Fighting-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Fighting"
+    }
   },
   {
     "id": "kebia-berry",
@@ -752,7 +963,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Poison-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Poison-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Poison"
+    }
   },
   {
     "id": "coba-berry",
@@ -764,7 +982,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Flying-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Flying-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Flying"
+    }
   },
   {
     "id": "payapa-berry",
@@ -776,7 +1001,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Psychic-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Psychic-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Psychic"
+    }
   },
   {
     "id": "tanga-berry",
@@ -788,7 +1020,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Bug-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Bug-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Bug"
+    }
   },
   {
     "id": "charti-berry",
@@ -800,7 +1039,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Rock-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Rock-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Rock"
+    }
   },
   {
     "id": "kasib-berry",
@@ -812,7 +1058,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Ghost-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Ghost-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ghost"
+    }
   },
   {
     "id": "haban-berry",
@@ -824,7 +1077,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Dragon-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Dragon-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Dragon"
+    }
   },
   {
     "id": "colbur-berry",
@@ -836,7 +1096,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Dark-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Dark-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Dark"
+    }
   },
   {
     "id": "babiri-berry",
@@ -848,7 +1115,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Steel-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Steel-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Steel"
+    }
   },
   {
     "id": "roseli-berry",
@@ -860,7 +1134,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a super-effective Fairy-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a super-effective Fairy-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Fairy"
+    }
   },
   {
     "id": "chilan-berry",
@@ -873,7 +1154,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed when struck by a Normal-type attack to halve the damage."
+    "description": "Held: Consumed when struck by a Normal-type attack to halve the damage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Normal"
+    }
   },
   {
     "id": "choice-specs",
@@ -885,7 +1173,10 @@
       },
       "lockMove": true
     },
-    "description": "Held: Raises Special Attack by 50%, but the holder can only use the first move it picks."
+    "description": "Held: Raises Special Attack by 50%, but the holder can only use the first move it picks.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "lum-berry",
@@ -898,7 +1189,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure any major status condition or confusion."
+    "description": "Held: Consumed to cure any major status condition or confusion.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Flying"
+    }
   },
   {
     "id": "heat-rock",
@@ -909,7 +1207,10 @@
         "sun": 8
       }
     },
-    "description": "Held: Sun started by the holder lasts 8 turns."
+    "description": "Held: Sun started by the holder lasts 8 turns.",
+    "fling": {
+      "power": 60
+    }
   },
   {
     "id": "smooth-rock",
@@ -920,7 +1221,10 @@
         "sandstorm": 8
       }
     },
-    "description": "Held: A sandstorm started by the holder lasts 8 turns."
+    "description": "Held: A sandstorm started by the holder lasts 8 turns.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "icy-rock",
@@ -932,7 +1236,10 @@
         "hail": 8
       }
     },
-    "description": "Held: Snow started by the holder lasts 8 turns."
+    "description": "Held: Snow started by the holder lasts 8 turns.",
+    "fling": {
+      "power": 40
+    }
   },
   {
     "id": "terrain-extender",
@@ -946,7 +1253,10 @@
         "psychic-terrain": 8
       }
     },
-    "description": "Held: Terrain started by the holder lasts 8 turns."
+    "description": "Held: Terrain started by the holder lasts 8 turns.",
+    "fling": {
+      "power": 60
+    }
   },
   {
     "id": "muscle-band",
@@ -958,7 +1268,10 @@
         "multiplier": 1.1
       }
     },
-    "description": "Held: Physical moves get 10% more power."
+    "description": "Held: Physical moves get 10% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "wise-glasses",
@@ -970,7 +1283,10 @@
         "multiplier": 1.1
       }
     },
-    "description": "Held: Special moves get 10% more power."
+    "description": "Held: Special moves get 10% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "charcoal",
@@ -982,7 +1298,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Fire-type moves get 20% more power."
+    "description": "Held: Fire-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "mystic-water",
@@ -994,7 +1313,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Water-type moves get 20% more power."
+    "description": "Held: Water-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "miracle-seed",
@@ -1006,7 +1328,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Grass-type moves get 20% more power."
+    "description": "Held: Grass-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "magnet",
@@ -1018,7 +1343,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Electric-type moves get 20% more power."
+    "description": "Held: Electric-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "never-melt-ice",
@@ -1030,7 +1358,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Ice-type moves get 20% more power."
+    "description": "Held: Ice-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "black-belt",
@@ -1042,7 +1373,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Fighting-type moves get 20% more power."
+    "description": "Held: Fighting-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "poison-barb",
@@ -1054,7 +1388,11 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Poison-type moves get 20% more power."
+    "description": "Held: Poison-type moves get 20% more power.",
+    "fling": {
+      "power": 70,
+      "status": "psn"
+    }
   },
   {
     "id": "soft-sand",
@@ -1066,7 +1404,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Ground-type moves get 20% more power."
+    "description": "Held: Ground-type moves get 20% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "sharp-beak",
@@ -1078,7 +1419,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Flying-type moves get 20% more power."
+    "description": "Held: Flying-type moves get 20% more power.",
+    "fling": {
+      "power": 50
+    }
   },
   {
     "id": "twisted-spoon",
@@ -1090,7 +1434,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Psychic-type moves get 20% more power."
+    "description": "Held: Psychic-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "silver-powder",
@@ -1102,7 +1449,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Bug-type moves get 20% more power."
+    "description": "Held: Bug-type moves get 20% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "hard-stone",
@@ -1114,7 +1464,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Rock-type moves get 20% more power."
+    "description": "Held: Rock-type moves get 20% more power.",
+    "fling": {
+      "power": 100
+    }
   },
   {
     "id": "spell-tag",
@@ -1126,7 +1479,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Ghost-type moves get 20% more power."
+    "description": "Held: Ghost-type moves get 20% more power.",
+    "fling": {
+      "power": 30
+    }
   },
   {
     "id": "dragon-fang",
@@ -1138,7 +1494,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Dragon-type moves get 20% more power."
+    "description": "Held: Dragon-type moves get 20% more power.",
+    "fling": {
+      "power": 70
+    }
   },
   {
     "id": "silk-scarf",
@@ -1150,7 +1509,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Normal-type moves get 20% more power."
+    "description": "Held: Normal-type moves get 20% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "fairy-feather",
@@ -1162,7 +1524,10 @@
         "multiplier": 1.2
       }
     },
-    "description": "Held: Fairy-type moves get 20% more power."
+    "description": "Held: Fairy-type moves get 20% more power.",
+    "fling": {
+      "power": 10
+    }
   },
   {
     "id": "scope-lens",
@@ -1171,6 +1536,9 @@
     "description": "Held: Raises the holder's critical-hit ratio.",
     "held": {
       "critStage": 1
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1184,7 +1552,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/2 max HP to recover 10 HP."
+    "description": "Held: Consumed at 1/2 max HP to recover 10 HP.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Poison"
+    }
   },
   {
     "id": "cheri-berry",
@@ -1196,7 +1571,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure paralysis."
+    "description": "Held: Consumed to cure paralysis.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Fire"
+    }
   },
   {
     "id": "chesto-berry",
@@ -1208,7 +1590,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure sleep."
+    "description": "Held: Consumed to cure sleep.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Water"
+    }
   },
   {
     "id": "pecha-berry",
@@ -1221,7 +1610,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure poison."
+    "description": "Held: Consumed to cure poison.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Electric"
+    }
   },
   {
     "id": "rawst-berry",
@@ -1233,7 +1629,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure a burn."
+    "description": "Held: Consumed to cure a burn.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Grass"
+    }
   },
   {
     "id": "aspear-berry",
@@ -1245,7 +1648,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure freezing."
+    "description": "Held: Consumed to cure freezing.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ice"
+    }
   },
   {
     "id": "persim-berry",
@@ -1257,7 +1667,14 @@
       ],
       "berry": true
     },
-    "description": "Held: Consumed to cure confusion."
+    "description": "Held: Consumed to cure confusion.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ground"
+    }
   },
   {
     "id": "liechi-berry",
@@ -1272,7 +1689,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/4 max HP to raise Attack by one stage."
+    "description": "Held: Consumed at 1/4 max HP to raise Attack by one stage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Grass"
+    }
   },
   {
     "id": "ganlon-berry",
@@ -1287,7 +1711,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/4 max HP to raise Defense by one stage."
+    "description": "Held: Consumed at 1/4 max HP to raise Defense by one stage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Ice"
+    }
   },
   {
     "id": "salac-berry",
@@ -1302,7 +1733,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/4 max HP to raise Speed by one stage."
+    "description": "Held: Consumed at 1/4 max HP to raise Speed by one stage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Fighting"
+    }
   },
   {
     "id": "petaya-berry",
@@ -1317,7 +1755,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/4 max HP to raise Sp. Atk by one stage."
+    "description": "Held: Consumed at 1/4 max HP to raise Sp. Atk by one stage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Poison"
+    }
   },
   {
     "id": "apicot-berry",
@@ -1332,7 +1777,14 @@
       },
       "berry": true
     },
-    "description": "Held: Consumed at 1/4 max HP to raise Sp. Def by one stage."
+    "description": "Held: Consumed at 1/4 max HP to raise Sp. Def by one stage.",
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Ground"
+    }
   },
   {
     "id": "ember-drop",
@@ -1618,6 +2070,10 @@
     "description": "Held: Inflicts Burn on the holder at the end of the turn. Activates after Burn damage would occur.",
     "held": {
       "endOfTurnStatus": "brn"
+    },
+    "fling": {
+      "power": 30,
+      "status": "brn"
     }
   },
   {
@@ -1627,6 +2083,10 @@
     "description": "Held: Inflicts Toxic on the holder at the end of the turn. Activates after Poison damage would occur.",
     "held": {
       "endOfTurnStatus": "tox"
+    },
+    "fling": {
+      "power": 30,
+      "status": "tox"
     }
   },
   {
@@ -1636,6 +2096,9 @@
     "description": "Held: Holder has 10% chance to survive attacks or self-inflicted damage at 1 HP.",
     "held": {
       "surviveChance": 10
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -1645,6 +2108,9 @@
     "description": "Held: Holder receives 1/8 of the damage it deals when attacking.",
     "held": {
       "healOnDamagePercent": 0.125
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1654,6 +2120,9 @@
     "description": "Held: Increases the holder’s evasion by 1/9 (11 1/9%).",
     "held": {
       "evasionMultiplier": 0.9
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -1663,6 +2132,9 @@
     "description": "Held: Provides a 1/5 (20%) boost in accuracy if the holder moves after the target.",
     "held": {
       "accuracyIfMovingLast": 1.2
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -1672,6 +2144,10 @@
     "description": "Held: Damaging moves gain a 10% chance to make their target flinch. Held by a Gligar while levelling up: Holder evolves into Gliscor.",
     "held": {
       "flinchChance": 10
+    },
+    "fling": {
+      "power": 30,
+      "volatile": "flinch"
     }
   },
   {
@@ -1689,6 +2165,13 @@
           "def": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Fairy"
     }
   },
   {
@@ -1706,6 +2189,13 @@
           "spd": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Dark"
     }
   },
   {
@@ -1722,6 +2212,9 @@
           "spa": 1
         }
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1738,6 +2231,9 @@
           "atk": 1
         }
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1754,6 +2250,9 @@
           "spd": 1
         }
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1770,6 +2269,9 @@
           "atk": 1
         }
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1783,6 +2285,13 @@
         "category": "physical",
         "percent": 0.125
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Dragon"
     }
   },
   {
@@ -1796,6 +2305,13 @@
         "category": "special",
         "percent": 0.125
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Dark"
     }
   },
   {
@@ -1805,6 +2321,9 @@
     "description": "Held: Holder has a 3/16 (18.75%) chance to move first.",
     "held": {
       "quickChance": 20
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -1814,6 +2333,9 @@
     "description": "Held: Holder moves last in its priority bracket.",
     "held": {
       "movesLast": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -1835,6 +2357,9 @@
     "description": "Held: Resets all lowered stats to normal at end of turn. Consumed after use.",
     "held": {
       "restoresLoweredStats": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -1844,6 +2369,9 @@
     "description": "Held: Other Pokémon can't lower the holder's stats.",
     "held": {
       "blocksFoeStatDrops": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1853,6 +2381,9 @@
     "description": "Held: The holder's moves that strike 2 to 5 times strike 4 or 5 times.",
     "held": {
       "loadedDice": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -1867,6 +2398,13 @@
         "healPercent": 0.3333333333333333,
         "confuseIfLowers": "atk"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Bug"
     }
   },
   {
@@ -1881,6 +2419,13 @@
         "healPercent": 0.3333333333333333,
         "confuseIfLowers": "spa"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Rock"
     }
   },
   {
@@ -1895,6 +2440,13 @@
         "healPercent": 0.3333333333333333,
         "confuseIfLowers": "spe"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Ghost"
     }
   },
   {
@@ -1909,6 +2461,13 @@
         "healPercent": 0.3333333333333333,
         "confuseIfLowers": "spd"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Dragon"
     }
   },
   {
@@ -1923,6 +2482,13 @@
         "healPercent": 0.3333333333333333,
         "confuseIfLowers": "def"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Dark"
     }
   },
   {
@@ -1933,6 +2499,9 @@
     "held": {
       "endOfTurnDamagePercent": 0.125,
       "endOfTurnHealTypes": []
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -1948,6 +2517,9 @@
         "stat": "hp",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -1963,6 +2535,9 @@
         "stat": "atk",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -1978,6 +2553,9 @@
         "stat": "def",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -1993,6 +2571,9 @@
         "stat": "spa",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -2008,6 +2589,9 @@
         "stat": "spd",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -2023,6 +2607,9 @@
         "stat": "spe",
         "bonus": 8
       }
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -2239,6 +2826,9 @@
         "powder"
       ],
       "weatherImmune": true
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -2248,6 +2838,9 @@
     "description": "Held: The holder is unaffected by the added effects of other Pokémon's moves.",
     "held": {
       "blockSecondaries": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2257,6 +2850,9 @@
     "description": "Held: Prevents side effects of contact moves used on the holder.",
     "held": {
       "noContact": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2270,6 +2866,9 @@
         "multiplier": 1.1,
         "noContact": true
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2284,6 +2883,9 @@
           "spa": 1
         }
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2295,6 +2897,9 @@
       "onMissStats": {
         "spe": 2
       }
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -2311,6 +2916,9 @@
           "spe": -1
         }
       }
+    },
+    "fling": {
+      "power": 100
     }
   },
   {
@@ -2327,6 +2935,9 @@
           "def": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2343,6 +2954,9 @@
           "def": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2359,6 +2973,9 @@
           "spd": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2375,6 +2992,9 @@
           "spd": 1
         }
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2388,6 +3008,13 @@
         "belowPercent": 0.25,
         "volatile": "focus-energy"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Flying"
     }
   },
   {
@@ -2401,6 +3028,13 @@
         "belowPercent": 0.25,
         "randomStat": 2
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Psychic"
     }
   },
   {
@@ -2411,6 +3045,13 @@
     "held": {
       "berry": true,
       "superEffectiveHeal": 0.25
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Bug"
     }
   },
   {
@@ -2421,6 +3062,13 @@
     "held": {
       "berry": true,
       "ppRestore": 10
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 80,
+      "type": "Fighting"
     }
   },
   {
@@ -2654,6 +3302,9 @@
         "type": "Water",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2666,6 +3317,9 @@
         "type": "Water",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2678,6 +3332,9 @@
         "type": "Rock",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2690,6 +3347,9 @@
         "type": "Grass",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2702,6 +3362,9 @@
         "type": "Psychic",
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2711,6 +3374,9 @@
     "description": "Held: Holder moves last in its priority bracket. Breeding: Snorlax begets a Munchlax Egg.",
     "held": {
       "movesLast": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2720,6 +3386,9 @@
     "description": "Held: Moves aimed at the holder have 0.9x accuracy.",
     "held": {
       "evasionMultiplier": 0.9
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2735,6 +3404,9 @@
       "statMultipliers": {
         "atk": 2
       }
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -2750,6 +3422,10 @@
         "atk": 2,
         "spa": 2
       }
+    },
+    "fling": {
+      "power": 30,
+      "status": "par"
     }
   },
   {
@@ -2764,6 +3440,9 @@
       "statMultipliers": {
         "def": 2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2778,6 +3457,9 @@
       "statMultipliers": {
         "spe": 2
       }
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -2792,6 +3474,9 @@
       "statMultipliers": {
         "spa": 2
       }
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -2806,6 +3491,9 @@
       "statMultipliers": {
         "spd": 2
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2818,6 +3506,9 @@
         "113"
       ],
       "critStage": 2
+    },
+    "fling": {
+      "power": 40
     }
   },
   {
@@ -2837,6 +3528,9 @@
         ],
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -2855,6 +3549,9 @@
         ],
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -2873,6 +3570,9 @@
         ],
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -2891,6 +3591,9 @@
         ],
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -2959,6 +3662,9 @@
       "powerBoost": {
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -2973,6 +3679,9 @@
       "powerBoost": {
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -2987,6 +3696,9 @@
       "powerBoost": {
         "multiplier": 1.2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -3001,6 +3713,9 @@
       "evGain": {
         "multiplier": 2
       }
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -3013,6 +3728,9 @@
       "statMultipliers": {
         "spe": 0.5
       }
+    },
+    "fling": {
+      "power": 130
     }
   },
   {
@@ -3022,6 +3740,9 @@
     "description": "Held: Holder has 0.5× weight.",
     "held": {
       "weightMultiplier": 0.5
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3033,6 +3754,9 @@
       "volatileDamage": {
         "bound": 0.16666666666666666
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3044,6 +3768,9 @@
       "volatileTurns": {
         "bound": 7
       }
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3053,6 +3780,9 @@
     "description": "Held: Rain and harsh sunlight don't change the damage of moves that hit the holder.",
     "held": {
       "ignoresWeather": true
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -3062,6 +3792,9 @@
     "description": "Held: Negates the holder’s type immunities. Ability immunities are not removed.",
     "held": {
       "noTypeImmunities": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -3071,6 +3804,9 @@
     "description": "Held: The holder can always switch out, even when trapped.",
     "held": {
       "ignoresTrapping": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -3082,6 +3818,9 @@
       "sharesVolatiles": [
         "infatuation"
       ]
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -3091,6 +3830,9 @@
     "description": "Held: The holder's ability can't be changed, and other Pokémon's abilities can't ignore it.",
     "held": {
       "abilityShield": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3100,6 +3842,9 @@
     "description": "Held: Consumed to copy an opposing Pokémon's stat increases.",
     "held": {
       "copiesFoeBoosts": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3113,6 +3858,9 @@
         "865"
       ],
       "critStage": 2
+    },
+    "fling": {
+      "power": 60
     }
   },
   {
@@ -3122,6 +3870,9 @@
     "description": "Held: When the holder takes damage from a move, it switches out for a party Pokémon of the Trainer’s choice.",
     "held": {
       "ejectOnHit": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3131,6 +3882,9 @@
     "description": "Held: Consumed when the holder's stats are lowered to switch it out.",
     "held": {
       "ejectOnStatDrop": true
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -3140,6 +3894,9 @@
     "description": "Held: When the holder takes damage from a move, the opponent switches out for another random party Pokémon. Consumed after use.",
     "held": {
       "dragsAttacker": true
+    },
+    "fling": {
+      "power": 10
     }
   },
   {
@@ -3149,6 +3906,9 @@
     "description": "Held: Consumed to activate Protosynthesis or Quark Drive without sun or Electric Terrain.",
     "held": {
       "boostsHighestStat": true
+    },
+    "fling": {
+      "power": 30
     }
   },
   {
@@ -3162,6 +3922,13 @@
         "belowPercent": 0.25,
         "volatile": "micle-aim"
       }
+    },
+    "fling": {
+      "power": 10
+    },
+    "naturalGift": {
+      "power": 100,
+      "type": "Rock"
     }
   },
   {
@@ -3363,6 +4130,9 @@
         "belowPercent": 0.5,
         "amount": 20
       }
+    },
+    "fling": {
+      "power": 30
     }
   },
   {

@@ -452,6 +452,7 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   std::string type = move.type;
   if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
   if (move.typeFromItem) if (const json* it = get(heldOf(user), "itemType")) type = it->get<std::string>();
+  if (truthy(get(&move.raw, "naturalGift"))) if (const json* t = get(get(usableItem(user), "naturalGift"), "type")) type = t->get<std::string>();
   if (move.teraBlast && user.terastallized) type = *user.terastallized;
   double powerMult = 1;
   bool ignoreTypeChart = false;
@@ -2418,6 +2419,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (get(&move.raw, "usesUpType") && !user.hasType(type)) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetItem")) && (targets.empty() || !targets[0]->item)) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "asleepOnly")) && !user.hasStatus("slp")) { msg("But it failed!"); return; }
+  if ((truthy(get(&move.raw, "flingsItem")) && !(get(usableItem(user), "fling") && itemRemovable(user))) || (truthy(get(&move.raw, "naturalGift")) && !get(usableItem(user), "naturalGift"))) { msg("But it failed!"); return; }
   if (truthy(get(&move.raw, "needsTargetPriority"))) {
     BattleCreature* t = targets.empty() ? nullptr : targets[0];
     auto it = t ? chosen.find(t) : chosen.end();
@@ -2600,6 +2602,14 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       target.item.reset();
     }
     if (landed > 0 && target.fainted() && !user.fainted()) if (const json* ks = get(&move.raw, "koStats")) boost(user, *ks);
+    if (landed > 0 && truthy(get(&move.raw, "flingsItem")) && !subbed && !target.fainted() && user.item) {
+      const Id flungId = *user.item;
+      const json* it = data.items.find(flungId);
+      const json* fl = get(it, "fling");
+      if (truthy(get(get(it, "held"), "berry"))) { msg(target.name() + " ate the flung " + str(get(it, "name")) + "!"); applyBerry(target, flungId); }
+      if (const json* fs = get(fl, "status"); fs && !target.status() && !statusImmune(target, fs->get<std::string>(), &user)) inflictStatus(target, fs->get<std::string>(), &user);
+      if (const json* fv = get(fl, "volatile")) addVolatile(user, target, fv->get<std::string>(), std::nullopt);
+    }
     if (landed > 0 && !subbed && !target.fainted() && target.status()) if (const json* cs = get(&move.raw, "curesTargetStatus"); cs && jsonHas(cs, *target.status())) {
       msg(*target.status() == "slp" ? target.name() + " woke up!" : target.name() + " was cured of its status!");
       target.setStatus(std::nullopt);
@@ -2635,6 +2645,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (user.terastallized && *user.terastallized == "Stellar" && anyLanded) user.stellarBoosted.insert(type);
   if (anyLanded) fieldTrigger->used = true;
   if (get(&move.raw, "stockpilePower")) releaseStockpile(user);
+  if ((truthy(get(&move.raw, "flingsItem")) || truthy(get(&move.raw, "naturalGift"))) && user.item) { user.lastConsumed = user.item; user.item.reset(); }
   moveLanded = anyLanded;
   if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
     std::vector<std::string> left;
@@ -4236,6 +4247,8 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
   double p = variableBase(user, target, move);
   if (move.powerPerBoost != 0) { int n = 0; for (int v : user.boosts) n += std::max(0, v); p += move.powerPerBoost * n; }
   if (const json* sp = get(&move.raw, "stockpilePower")) p = sp->get<double>() * user.stockpile;
+  if (truthy(get(&move.raw, "flingsItem"))) p = num(get(get(usableItem(user), "fling"), "power"), p);
+  if (truthy(get(&move.raw, "naturalGift"))) p = num(get(get(usableItem(user), "naturalGift"), "power"), p);
   for (const auto& [v, n] : target.volatiles) {
     const json* vf = get(data.volatiles.find(v), "vulnerableToFlag");
     if (vf && num(get(vf, "powerMultiplier"), 0) != 0 && move.hasFlag(str(get(vf, "flag")))) p *= num(get(vf, "powerMultiplier"), 1);
@@ -4282,6 +4295,12 @@ void Battle::stealItem(BattleCreature& taker, BattleCreature& from) {
   taker.item = from.item;
   from.item.reset();
   msg(taker.name() + " stole " + from.name() + "'s " + itemName(taker.item) + "!");
+}
+
+const json* Battle::usableItem(const BattleCreature& c) const {
+  if (!c.item || truthy(get(c.hooks(), "klutz")) || hasVolatileWith(c, "suppressesItem")) return nullptr;
+  if (pseudo.size()) for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "suppressesItems"))) return nullptr;
+  return data.items.find(*c.item);
 }
 
 bool Battle::itemRemovable(const BattleCreature& c) const {

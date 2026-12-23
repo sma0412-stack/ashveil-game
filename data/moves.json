@@ -5764,7 +5764,8 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "Throws held item at the target; power depends on the item."
+    "description": "Throws held item at the target; power depends on the item.",
+    "flingsItem": true
   },
   {
     "id": "flip-turn",
@@ -10385,7 +10386,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Power and type depend on the held berry."
+    "description": "Power and type depend on the held berry.",
+    "naturalGift": true
   },
   {
     "id": "nature-power",

@@ -257,6 +257,10 @@ export interface MoveDef {
   curesTargetStatus?: MajorStatus[];
   /** Fails unless the user has the move's type; after it is used, the user loses that type (Burn Up). */
   usesUpType?: { message: string };
+  /** Throws the user's item: power, status and volatile from the item's `fling` data; the item is lost and a berry is eaten by the target (Fling). */
+  flingsItem?: boolean;
+  /** Type and power from the user's berry's `naturalGift` data; the berry is used up (Natural Gift). */
+  naturalGift?: boolean;
   /** Usable while asleep, and fails unless the user is asleep (Snore). */
   asleepOnly?: boolean;
   /** Fails unless the target holds an item (Poltergeist). */
@@ -699,6 +703,10 @@ export interface ItemDef {
   category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
   /** Outside battle: the holder's stats change as if it had this nature; its own nature stays (mints). */
   mint?: { nature: Id };
+  /** Power when thrown with a flingsItem move, and the status or volatile it gives the target. */
+  fling?: { power: number; status?: MajorStatus; volatile?: string };
+  /** Type and power of a naturalGift move while this (berry) is held. */
+  naturalGift?: { power: number; type: string };
   /** A key item: while it is in the bag the player may Terastallize once per battle. */
   enablesTera?: boolean;
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */

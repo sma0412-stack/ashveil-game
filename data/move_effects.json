@@ -1,6 +1,8 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "fling": { "flingsItem": true },
+  "natural-gift": { "naturalGift": true },
   "secret-power": { "secretPower": true, "onHitEffects": [{ "type": "status", "status": "par", "chance": 30 }] },
   "psywave": { "fixedDamage": { "kind": "levelRandom" } },
   "purify": { "onHitEffects": [{ "type": "cureTarget", "healUser": 0.5 }] },

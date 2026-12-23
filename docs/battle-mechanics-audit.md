@@ -387,6 +387,16 @@ Psywave (`fixedDamage` kind `levelRandom`) deals the user's level times a roll o
 AI's damage preview assumes 100 percent. Secret Power uses the active field's `secretPower` effect and
 otherwise paralyses 30 percent of the time.
 
+Fling and Natural Gift. Item data now carries `fling` (power, plus the status or volatile a thrown
+Flame Orb, Toxic Orb, Light Ball, Poison Barb, King's Rock or Razor Fang gives) and `naturalGift` (power
+and type per berry), imported from Showdown's item file with `tools/import-item-battle-data.mts`; berries
+without explicit Fling data get 10, as in Showdown. The move fields `flingsItem` and `naturalGift` take
+power (and for Natural Gift the type) from the held item, fail when the item is missing, can't be
+thrown, or is switched off by Klutz, Embargo or Magic Room, and use the item up. A thrown berry is eaten
+by the target. Uncertain: here the item is lost whenever the move gets past its failure checks, hit or
+miss; I believe Showdown takes it before the accuracy check too, but have not confirmed it. Thrown
+herbs (White Herb, Mental Herb) do not yet activate on the target.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
