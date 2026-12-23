@@ -468,6 +468,7 @@ export class Battle {
     }
     // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
     if (move?.extraType && m !== 0) for (const t of target.types) m *= this.typeCell(move.extraType, t);
+    if (m !== 0) for (const [v] of target.volatiles) m *= this.data.volatiles.get(v)?.typeWeakness?.[moveType] ?? 1;
     // types a field adds to the move work the same way
     if (move && m !== 0) {
       for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
@@ -900,6 +901,7 @@ export class Battle {
   }
 
   heldOf(c: BattleCreature) {
+    if (c.item && c.volatiles.size && this.hasVolatileWith(c, (d) => !!d.suppressesItem)) return undefined;
     if (c.item && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
     const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
     if (h?.species) {
@@ -1145,7 +1147,7 @@ export class Battle {
   }
 
   heal(c: BattleCreature, amount: number) {
-    if (c.fainted) return;
+    if (c.fainted || this.hasVolatileWith(c, (d) => !!d.blocksHealing)) return;
     c.hp = c.hp + Math.max(1, Math.floor(amount));
     this.checkThreshold(c);
   }
@@ -2001,6 +2003,14 @@ export class Battle {
   validMoves(c: BattleCreature): number[] {
     return c.ref.moves.map((_, i) => i).filter((i) => this.canUseMove(c, i).ok);
   }
+  /** The name of a volatile on c that stops this move by its flags (Throat Chop, Heal Block), or undefined. */
+  flagDisabledBy(c: BattleCreature, mv: MoveDef): string | undefined {
+    for (const [v] of c.volatiles) {
+      const d = this.data.volatiles.get(v);
+      if (d?.disablesFlags?.some((f) => mv.flags.includes(f))) return d.name;
+    }
+    return undefined;
+  }
   /** A foe holding Imprison knows this move too. */
   imprisoned(c: BattleCreature, moveId: Id): boolean {
     return this.foeSide(c).active.some((f) => !!f && !f.fainted && this.hasVolatileWith(f, (d) => !!d.imprisons) && f.ref.moves.some((m) => m.id === moveId));
@@ -2011,6 +2021,7 @@ export class Battle {
     if (slot.pp <= 0) return { ok: false, reason: "no PP" };
     const mv = this.data.getMove(slot.id);
     if (c.volatiles.has("taunt") && mv.category === "status") return { ok: false, reason: "taunted" };
+    if (this.flagDisabledBy(c, mv)) return { ok: false, reason: "disabled by a condition" };
     if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
     if (c.disabledMove === mv.id) return { ok: false, reason: "disabled" };
     if (this.imprisoned(c, mv.id)) return { ok: false, reason: "imprisoned" };
@@ -2243,6 +2254,7 @@ export class Battle {
     }
     if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
     if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
+    { const v = this.flagDisabledBy(c, move); if (v) { this.msg(`${c.name} can't use ${move.name} because of ${v}!`); return false; } }
     if (this.imprisoned(c, move.id)) { this.msg(`${c.name} can't use its sealed ${move.name}!`); return false; }
     if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
     for (const [v, n] of [...c.volatiles]) {
@@ -2774,6 +2786,7 @@ export class Battle {
       if (!def || c.fainted) continue;
       const src = c.volatileSource.get(v);
       if (def.endsWhenSourceLeaves && (!src || src.c.fainted || !src.c.isActive)) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
+      if (def.needsStatus && c.status !== def.needsStatus) { c.volatiles.delete(v); c.volatileSource.delete(v); continue; }
       if (def.residualStats) this.boost(c, def.residualStats, src && src.c !== c ? src.c : undefined);
       const r = def.residual;
       if (!r || c.fainted) continue;
@@ -3122,7 +3135,10 @@ export class Battle {
             if (!once.has(key)) this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])));
             once.add(key);
           } else if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
-          else for (const t of targets) if (!t.fainted && !shielded(t) && roll(e.chance)) this.boost(t, e.stats, user);
+          else for (const t of targets) {
+            if (t.fainted || shielded(t) || (e.ifTargetStatus && !(t.status && e.ifTargetStatus.includes(t.status)))) continue;
+            if (roll(e.chance)) this.boost(t, e.stats, user);
+          }
           break;
         case "status":
           for (const t of targets) {
@@ -3478,9 +3494,22 @@ export class Battle {
           break;
         case "clearAllBoosts":
           if (once.has(key)) break; once.add(key);
+          if (e.targetOnly) {
+            for (const t of targets) if (!t.fainted && t !== user) { t.boosts = zeroBoosts(); this.msg(`${t.name}'s stat changes were removed!`); }
+            break;
+          }
           for (const c of this.allActive()) c.boosts = zeroBoosts();
           this.msg("All stat changes were eliminated!");
           break;
+        case "healByTargetStat": {
+          if (once.has(key)) break; once.add(key);
+          const t = targets.find((x) => !x.fainted && x !== user);
+          if (!t) break;
+          const amt = this.stat(t, e.stat);
+          if (this.hasVolatileWith(user, (d) => !!d.blocksHealing)) break;
+          if (user.hp < user.maxHp) { this.heal(user, amt); this.msg(`${user.name} regained health!`); }
+          break;
+        }
         case "fieldType": {
           if (once.has(key)) break; once.add(key);
           const nt = this.naturalType() ?? e.fallback;
@@ -3511,11 +3540,16 @@ export class Battle {
           break;
         case "heal":
           if (once.has(key)) break; once.add(key);
-          if (move.category === "status" && user.hp >= user.maxHp) { this.msg(`${user.name}'s HP is full!`); break; }
           {
             const w = this.activeWeather?.id;
-            const pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
-            this.heal(user, user.maxHp * pct);
+            let pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
+            for (const [id, tp] of Object.entries(e.terrain ?? {})) if (this.terrainUp([id])) pct = tp;
+            for (const c of e.target === "target" ? targets.filter((t) => !t.fainted) : [user]) {
+              if (move.category === "status" && c.hp >= c.maxHp) { this.msg(`${c.name}'s HP is full!`); continue; }
+              if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); continue; }
+              this.heal(c, c.maxHp * pct);
+              if (c !== user) this.msg(`${c.name}'s HP was restored.`);
+            }
           }
           break;
         case "recoil": {
@@ -3625,6 +3659,7 @@ export class Battle {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.msg(`It doesn't affect ${t.name}...`); return; }
       if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
       if (def.needsNoStatus && t.status) { this.msg("But it failed!"); return; }
+      if (def.needsStatus && t.status !== def.needsStatus) { this.msg("But it failed!"); return; }
       if (def.airborne && this.forcedGrounded(t)) { this.msg("But it failed!"); return; }
       if (def.suppressesAbility && (this.data.abilities.get(t.ability)?.hooks?.cantBeReplaced || this.heldOf(t)?.abilityShield)) { this.msg("But it failed!"); return; }
       if (def.protect || def.endure) {

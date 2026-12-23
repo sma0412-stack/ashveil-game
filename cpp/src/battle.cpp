@@ -302,6 +302,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
   }
   // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
   if (move && !move->extraType.empty() && m != 0) for (const auto& t : target.types()) m *= typeCell(move->extraType, t);
+  if (m != 0) for (const auto& [v, n] : target.volatiles) m *= num(get(get(data.volatiles.find(v), "typeWeakness"), moveType), 1);
   // types a field adds to the move work the same way
   if (move && m != 0)
     for (const auto& p : fieldParts())
@@ -897,7 +898,7 @@ void Battle::applyBossEffect(BattleCreature& c, const json& e) {
 }
 
 void Battle::heal(BattleCreature& c, double amount) {
-  if (c.fainted()) return;
+  if (c.fainted() || hasVolatileWith(c, "blocksHealing")) return;
   c.setHp(c.hp() + std::max(1.0, jsFloor(amount)));
   checkThreshold(c);
 }
@@ -1851,6 +1852,7 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   if (slot.pp <= 0) return {false, "no PP"};
   const MoveDef& mv = data.getMove(slot.id);
   if (c.volatiles.has("taunt") && mv.category == "status") return {false, "taunted"};
+  if (!flagDisabledBy(c, mv).empty()) return {false, "disabled by a condition"};
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == mv.id) return {false, "tormented"};
   if (c.disabledMove && *c.disabledMove == mv.id) return {false, "disabled"};
   if (imprisoned(c, mv.id)) return {false, "imprisoned"};
@@ -2114,6 +2116,7 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
   }
   if (c.disabledMove && *c.disabledMove == move.id) { b.msg(c.name() + "'s " + move.name + " is disabled!"); return false; }
   if (c.volatiles.has("taunt") && move.category == "status") { b.msg(c.name() + " can't use " + move.name + " after the taunt!"); return false; }
+  if (const std::string v = b.flagDisabledBy(c, move); !v.empty()) { b.msg(c.name() + " can't use " + move.name + " because of " + v + "!"); return false; }
   if (b.imprisoned(c, move.id)) { b.msg(c.name() + " can't use its sealed " + move.name + "!"); return false; }
   if (c.volatiles.has("torment") && c.lastMoveId && *c.lastMoveId == move.id) { b.msg(c.name() + " can't use the same move twice in a row due to the torment!"); return false; }
   for (const auto& [v, n] : c.volatiles.snapshot()) {
@@ -3041,7 +3044,13 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         if (!done()) { json st = json::object(); for (auto& [k, v] : stats.items()) st[k] = v.get<double>() * 2; boost(user, st); }
         mark();
       } else if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
-      else for (auto* t : targets) if (!t->fainted() && !shielded(t) && roll()) boost(*t, stats, &user);
+      else {
+        const json* its = get(e, "ifTargetStatus");
+        for (auto* t : targets) {
+          if (t->fainted() || shielded(t) || (its && !(t->status() && jsonHas(its, *t->status())))) continue;
+          if (roll()) boost(*t, stats, &user);
+        }
+      }
     } else if (type == "status") {
       const json* oneOf = get(e, "statusOneOf");
       for (auto* t : targets) {
@@ -3435,8 +3444,21 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "clearAllBoosts") {
       if (done()) continue;
       mark();
+      if (truthy(get(e, "targetOnly"))) {
+        for (auto* t : targets) if (!t->fainted() && t != &user) { t->boosts.fill(0); msg(t->name() + "'s stat changes were removed!"); }
+        continue;
+      }
       for (auto* c : allActive()) c->boosts.fill(0);
       msg("All stat changes were eliminated!");
+    } else if (type == "healByTargetStat") {
+      if (done()) continue;
+      mark();
+      BattleCreature* t = nullptr;
+      for (auto* x : targets) if (!x->fainted() && x != &user) { t = x; break; }
+      if (!t) continue;
+      const double amt = stat(*t, boostIndex(str(get(e, "stat"))) + 1);
+      if (hasVolatileWith(user, "blocksHealing")) continue;
+      if (user.hp() < user.maxHp()) { heal(user, amt); msg(user.name() + " regained health!"); }
     } else if (type == "fieldType") {
       if (done()) continue;
       mark();
@@ -3467,13 +3489,21 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "heal") {
       if (done()) continue;
       mark();
-      if (move.category == "status" && user.hp() >= user.maxHp()) { msg(user.name() + "'s HP is full!"); continue; }
       double pct = num(get(e, "percent"), 0);
       if (const Weather* w = activeWeather()) {
         if (const json* wp = get(get(e, "weather"), w->id)) pct = wp->get<double>();
         else if (const json* ow = get(e, "otherWeather")) pct = ow->get<double>();
       }
-      heal(user, user.maxHp() * pct);
+      if (const json* tr = get(e, "terrain")) for (auto& [id, tp] : tr->items()) { const json one = json::array({id}); if (terrainUp(&one)) pct = tp.get<double>(); }
+      std::vector<BattleCreature*> who;
+      if (str(get(e, "target")) == "target") { for (auto* t : targets) if (!t->fainted()) who.push_back(t); }
+      else who.push_back(&user);
+      for (auto* c : who) {
+        if (move.category == "status" && c->hp() >= c->maxHp()) { msg(c->name() + "'s HP is full!"); continue; }
+        if (hasVolatileWith(*c, "blocksHealing")) { msg("But it failed!"); continue; }
+        heal(*c, c->maxHp() * pct);
+        if (c != &user) msg(c->name() + "'s HP was restored.");
+      }
     } else if (type == "recoil") {
       if (done()) continue;
       bool ofMax = truthy(get(e, "percentOfMaxHp"));
@@ -3580,6 +3610,7 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     if (auto im = get(def, "immuneTypes")) for (auto& x : *im) if (t.hasType(x.get<std::string>())) { msg("It doesn't affect " + t.name() + "..."); return; }
     if (const json* sa = get(def, "shieldAs")) if (&t != &user) { std::string why = statusShield(t, sa->get<std::string>(), &user); if (!why.empty()) { msg(why); return; } }
     if (truthy(get(def, "needsNoStatus")) && t.status()) { msg("But it failed!"); return; }
+    if (const json* ns = get(def, "needsStatus"); ns && t.status() != std::optional<std::string>(ns->get<std::string>())) { msg("But it failed!"); return; }
     if (truthy(get(def, "suppressesAbility")) && (truthy(get(get(data.abilities.find(t.ability), "hooks"), "cantBeReplaced")) || truthy(get(heldOf(t), "abilityShield")))) { msg("But it failed!"); return; }
     if (truthy(get(def, "airborne")) && forcedGrounded(t)) { msg("But it failed!"); return; }
     if (get(def, "protect") || truthy(get(def, "endure"))) {
@@ -3980,6 +4011,7 @@ const json& Battle::defHooks(const BattleCreature* user, const BattleCreature& t
 }
 
 const json* Battle::heldOf(const BattleCreature& c) const {
+  if (c.item && c.volatiles.size() && hasVolatileWith(c, "suppressesItem")) return nullptr;
   if (c.item && pseudo.size()) for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "suppressesItems"))) return nullptr;
   const json* h = c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr;
   if (const json* sl = get(h, "species")) {
@@ -4307,6 +4339,7 @@ void Battle::volatileResiduals(BattleCreature& c) {
     if (!def || c.fainted()) continue;
     const BattleCreature::VolatileSource* src = c.volatileSource.ptr(v);
     if (truthy(get(def, "endsWhenSourceLeaves")) && (!src || !src->c || src->c->fainted() || !src->c->isActive)) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
+    if (const json* ns = get(def, "needsStatus"); ns && c.status() != std::optional<std::string>(ns->get<std::string>())) { c.volatiles.erase(v); c.volatileSource.erase(v); continue; }
     if (const json* rs = get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     const json* r = get(def, "residual");
     if (!r || c.fainted()) continue;
@@ -4380,6 +4413,14 @@ double Battle::hitSubstitute(BattleCreature& target, double damage) {
     msg(target.name() + "'s substitute faded!");
   }
   return dealt;
+}
+
+std::string Battle::flagDisabledBy(const BattleCreature& c, const MoveDef& mv) const {
+  for (const auto& [v, n] : c.volatiles) {
+    const json* d = data.volatiles.find(v);
+    if (const json* fl = get(d, "disablesFlags")) for (const auto& f : *fl) if (mv.hasFlag(f.get<std::string>())) return str(get(d, "name"));
+  }
+  return "";
 }
 
 bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {

@@ -101,7 +101,7 @@ export interface MultiHitDef {
 
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[] }
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[] }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
    *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" }
@@ -167,13 +167,17 @@ export type MoveEffect =
   | { type: "setPseudo"; pseudo: Id; turns?: number }
   | { type: "setSideCondition"; condition: Id; turns?: number }
   /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
-  | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number }
+  | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number;
+      /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
+      target?: "target"; terrain?: Record<Id, number> }
+  /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
+  | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
   | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[] }
   /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
   | { type: "rest" }
   /** Every active creature's stat stages go back to 0. */
-  | { type: "clearAllBoosts" }
+  | { type: "clearAllBoosts"; targetOnly?: boolean }
   /** Drags the target out (a random benched creature comes in); ends a wild battle. */
   | { type: "forceSwitch" }
   /** The user switches out after the move (U-turn style). passBoosts also hands over stat stages and
@@ -1336,6 +1340,16 @@ export interface VolatileDef {
   faintTakesAttacker?: boolean;
   /** If a foe's move knocks the holder out, that move loses all its PP (Grudge). */
   faintDrainsPp?: boolean;
+  /** The holder can't choose or use moves with these flags (Throat Chop: sound; Heal Block: heal). */
+  disablesFlags?: string[];
+  /** The holder's HP can't be restored (Heal Block). */
+  blocksHealing?: boolean;
+  /** Moves of these types multiply their effectiveness on the holder by this (Tar Shot: Fire 2). */
+  typeWeakness?: Record<string, number>;
+  /** The holder's item has no effect (Embargo). */
+  suppressesItem?: boolean;
+  /** Can only be given to a creature with this status, and ends once it no longer has it (Nightmare). */
+  needsStatus?: MajorStatus;
   /** Moves with this flag hit the holder with `powerMultiplier` and/or can't miss it (Minimize). */
   vulnerableToFlag?: { flag: string; powerMultiplier?: number; sureHit?: boolean };
   /** A foe whose move makes contact with the holder gets this status (Beak Blast). */

@@ -361,6 +361,20 @@ done), Meteor Beam and Razor Wind charge turns, Spirit Shackle and Anchor Shot t
 sides. Still not done here: Stomping Tantrum and Temper Flare (need "the user's last move failed"
 tracking) and Psywave (random damage that the no-randomness damage preview cannot express).
 
+Blocking-volatile batch (`tests/volatile-blocks-batch.test.ts`). New volatile fields: `disablesFlags`
+(Throat Chop blocks sound moves for 2 turns, Heal Block blocks moves with the heal flag for 5),
+`blocksHealing` (Heal Block also stops every other HP gain that goes through the engine's heal routine:
+drain, Leftovers, berries, abilities; some of those still print their usual line although nothing is
+healed), `typeWeakness` (Tar Shot doubles Fire effectiveness; mainline does not stack it and removes it
+on Terastallizing, neither of which is checked here), `suppressesItem` (Embargo, 5 turns) and
+`needsStatus` (Nightmare: only on a sleeping target, a quarter of max HP each turn, ends on waking).
+Psychic Noise gives a 2-turn Heal Block. New effect options: heal aimed at the target (Heal Pulse, and
+Floral Healing at 2/3 in Grassy Terrain), `healByTargetStat` (Strength Sap heals by the target's Attack
+with its stages, then lowers it; the engine's stat includes items and abilities, which Showdown does
+not, so the heal can differ when the target holds an Attack item), `clearAllBoosts` with `targetOnly`
+(Clear Smog) and `ifTargetStatus` on stat effects (Venom Drench affects only poisoned targets). Purify
+is still not done.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

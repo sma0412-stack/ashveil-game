@@ -2401,7 +2401,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "clearAllBoosts",
+        "targetOnly": true
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -5801,7 +5806,11 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "target": "target",
+        "terrain": {
+          "grassy-terrain": 0.667
+        }
       }
     ],
     "flags": [
@@ -7191,7 +7200,8 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.5
+        "percent": 0.5,
+        "target": "target"
       }
     ],
     "flags": [
@@ -15471,12 +15481,15 @@
     "multiHit": null,
     "onHitEffects": [
       {
+        "type": "healByTargetStat",
+        "stat": "atk"
+      },
+      {
         "type": "stat",
         "target": "target",
         "stats": {
           "atk": -1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -16322,8 +16335,11 @@
         "target": "target",
         "stats": {
           "spe": -1
-        },
-        "chance": 100
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "tar-shot"
       }
     ],
     "flags": [
@@ -16661,7 +16677,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "throat-chop"
+      }
+    ],
     "flags": [
       "contact",
       "metronome",
@@ -17546,7 +17567,10 @@
           "spa": -1,
           "spe": -1
         },
-        "chance": 100
+        "ifTargetStatus": [
+          "psn",
+          "tox"
+        ]
       }
     ],
     "flags": [
@@ -18706,7 +18730,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "heal-block",
+        "turns": 2
+      }
+    ],
     "flags": [
       "bypasssub",
       "metronome",
@@ -20341,7 +20371,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "embargo"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -20559,7 +20594,12 @@
     "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "heal-block"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
@@ -21128,7 +21168,12 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "nightmare"
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",

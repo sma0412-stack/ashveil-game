@@ -13839,6 +13839,55 @@
         "powerMultiplier": 2,
         "sureHit": true
       }
+    },
+    {
+      "id": "throat-chop",
+      "name": "Throat Chop",
+      "startMessage": "",
+      "endMessage": "",
+      "duration": 2,
+      "disablesFlags": [
+        "sound"
+      ]
+    },
+    {
+      "id": "heal-block",
+      "name": "Heal Block",
+      "startMessage": "{name} was prevented from healing!",
+      "endMessage": "{name}'s Heal Block wore off!",
+      "duration": 5,
+      "disablesFlags": [
+        "heal"
+      ],
+      "blocksHealing": true
+    },
+    {
+      "id": "tar-shot",
+      "name": "Tar Shot",
+      "startMessage": "{name} became weaker to fire!",
+      "endMessage": "",
+      "typeWeakness": {
+        "Fire": 2
+      }
+    },
+    {
+      "id": "embargo",
+      "name": "Embargo",
+      "startMessage": "{name} can't use items anymore!",
+      "endMessage": "{name} can use items again!",
+      "duration": 5,
+      "suppressesItem": true
+    },
+    {
+      "id": "nightmare",
+      "name": "Nightmare",
+      "startMessage": "{name} began having a nightmare!",
+      "endMessage": "",
+      "needsStatus": "slp",
+      "residual": {
+        "damagePercent": 0.25,
+        "message": "{name} is locked in a nightmare!"
+      }
     }
   ],
   "fieldCombos": [
