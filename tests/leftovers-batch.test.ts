@@ -413,3 +413,31 @@ describe("residual volatile", () => {
     expect(active(b, 0).volatiles.has("t-glow")).toBe(true);
   });
 });
+
+describe("intimidate immunity, onIntimidated and burn damage multiplier", () => {
+  it("blocks only the Attack drop and reacts to it", async () => {
+    const data = await load();
+    data.abilities.set("t-scare", { id: "t-scare", name: "t-scare", description: "", hooks: { onSwitchIn: { foeStats: { atk: -1 } } } } as never);
+    data.abilities.set("t-calm", { id: "t-calm", name: "t-calm", description: "", hooks: { intimidateImmune: true } } as never);
+    data.abilities.set("t-jumpy", { id: "t-jumpy", name: "t-jumpy", description: "", hooks: { onIntimidated: { spe: 1 } } } as never);
+    for (const [ab, atk, spe] of [["t-calm", 0, 0], ["t-jumpy", -1, 1]] as const) {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-scare" })], [mon(data, "2", 50, { moves: ["t-wait"], ability: ab })]);
+      const foe = active(b, 1);
+      foe.boosts.atk = 0; foe.boosts.spe = 0;
+      b.runSwitchInAbility(active(b, 0));
+      expect(foe.boosts.atk).toBe(atk);
+      expect(foe.boosts.spe).toBe(spe);
+    }
+  });
+  it("scales burn damage", async () => {
+    const data = await load();
+    data.abilities.set("t-coolskin", { id: "t-coolskin", name: "t-coolskin", description: "", hooks: { burnDamageMultiplier: 0.5 } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-coolskin" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.weather = null;
+    const me = active(b, 0);
+    me.status = "brn";
+    const hp = me.hp;
+    b.endOfTurn();
+    expect(hp - me.hp).toBe(Math.floor(Math.max(1, Math.floor(me.maxHp / 16)) * 0.5));
+  });
+});

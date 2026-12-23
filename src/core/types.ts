@@ -502,6 +502,12 @@ export interface AbilityHooks {
   };
   /** A foe's switch-in foeStats (Intimidate) raises these stats instead of lowering (Guard Dog). */
   intimidateReversed?: Partial<Record<BoostKey, number>>;
+  /** A switch-in ability's Attack drop (Intimidate) doesn't lower this creature's Attack (Inner Focus, Oblivious). */
+  intimidateImmune?: boolean;
+  /** Stat changes after a switch-in ability lowered this creature's Attack (Rattled). */
+  onIntimidated?: Partial<Record<BoostKey, number>>;
+  /** Multiplies the holder's burn damage (Heatproof halves it). */
+  burnDamageMultiplier?: number;
   /** When a foe's stat stage rises, the holder raises the same stats by the same amount (Opportunist). */
   copyFoeBoosts?: boolean;
   /** The holder and its allies of these types can't have stats lowered or get a status from others (Flower Veil). */

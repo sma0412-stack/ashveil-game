@@ -730,6 +730,12 @@ ability entries can now add a `volatile`), and grounded Well-Baked Body holders 
 Well-Baked Body reading is my guess at "activated", matching how the Water Surface treats Water Compaction; I'm not
 sure of it.
 
+Mainline fixes found by comparing ability hooks with Showdown's handlers: Inner Focus, Oblivious, Own Tempo and
+Scrappy now stop Intimidate's Attack drop (hook `intimidateImmune`; any switch-in ability that lowers Attack counts as
+Intimidate, which here is only Intimidate itself); Rattled raises Speed by 1 when Intimidate lowers its Attack (hook
+`onIntimidated`); Heatproof halves burn damage (hook `burnDamageMultiplier`; below 32 max HP the halved damage rounds
+to 0 and nothing is taken, which I believe matches Showdown but did not test against it).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

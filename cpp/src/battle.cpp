@@ -1277,7 +1277,16 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
       for (auto& [k, v] : fs->items()) if (v.get<double>() < 0) lowers = true;
       if (lowers) { msg("[" + abilityName(*f) + "] " + f->name() + " stood its ground!"); boost(*f, *rev); continue; }
     }
-    boost(*f, *fs, &c);
+    const json& fh = defHooks(&c, *f);
+    json fsx = *fs;
+    const bool intimidates = num(get(fs, "atk"), 0) < 0;
+    if (intimidates && truthy(get(&fh, "intimidateImmune"))) {
+      msg("[" + abilityName(*f) + "] " + f->name() + "'s Attack was not lowered!");
+      fsx.erase("atk");
+    }
+    const int atk0 = f->boosts[boostIndex("atk")];
+    if (!fsx.empty()) boost(*f, fsx, &c);
+    if (const json* oi = get(&fh, "onIntimidated")) if (intimidates && f->boosts[boostIndex("atk")] < atk0 && !f->fainted()) boost(*f, *oi);
     const json* orb = get(heldOf(*f), "onIntimidatedStats");
     bool lowers = false;
     for (auto& [k, v] : fs->items()) if (v.get<double>() < 0) lowers = true;
@@ -4679,7 +4688,11 @@ void Battle::endOfTurn() {
       applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * num(get(hh, "endOfTurnDamagePercent"), 0))), {true, nullptr});
     }
     const bool guarded = truthy(get(c->hooks(), "magicGuard"));
-    if (c->hasStatus("brn") && !guarded) { msg(c->name() + " is hurt by its burn!"); applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 16.0)), {true, nullptr}); }
+    if (c->hasStatus("brn") && !guarded) {
+      msg(c->name() + " is hurt by its burn!");
+      const double dmg = jsFloor(std::max(1.0, jsFloor(c->maxHp() / 16.0)) * num(get(c->hooks(), "burnDamageMultiplier"), 1));
+      if (dmg > 0) applyDamage(*c, dmg, {true, nullptr});
+    }
     if ((c->hasStatus("psn") || c->hasStatus("tox")) && truthy(get(c->hooks(), "poisonHeal")) && !c->fainted()) {
       if (c->hp() < c->maxHp()) { heal(*c, std::max(1.0, jsFloor(c->maxHp() / 8.0))); msg("[" + abilityName(*c) + "] " + c->name() + " restored HP."); }
     } else {

@@ -1015,7 +1015,8 @@
           ],
           "multiplier": 0.5
         }
-      ]
+      ],
+      "burnDamageMultiplier": 0.5
     }
   },
   {
@@ -1227,7 +1228,8 @@
     "hooks": {
       "volatileImmunities": [
         "flinch"
-      ]
+      ],
+      "intimidateImmune": true
     }
   },
   {
@@ -1693,7 +1695,8 @@
       "volatileImmunities": [
         "infatuation",
         "taunt"
-      ]
+      ],
+      "intimidateImmune": true
     }
   },
   {
@@ -1759,7 +1762,8 @@
     "hooks": {
       "volatileImmunities": [
         "confusion"
-      ]
+      ],
+      "intimidateImmune": true
     }
   },
   {
@@ -2105,6 +2109,9 @@
         "stats": {
           "spe": 1
         }
+      },
+      "onIntimidated": {
+        "spe": 1
       }
     }
   },
@@ -2338,7 +2345,8 @@
             "Ghost"
           ]
         }
-      }
+      },
+      "intimidateImmune": true
     }
   },
   {

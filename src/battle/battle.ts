@@ -1684,7 +1684,16 @@ export class Battle {
       if (!f || f.fainted) continue;
       const rev = this.defHooks(c, f).intimidateReversed;
       if (rev && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
-      this.boost(f, si.foeStats, c);
+      const fh = this.defHooks(c, f);
+      let fs = si.foeStats;
+      if ((fs.atk ?? 0) < 0 && fh.intimidateImmune) {
+        this.msg(`[${this.abilityName(f)}] ${f.name}'s Attack was not lowered!`);
+        const { atk: _atk, ...rest } = fs;
+        fs = rest;
+      }
+      const atk0 = f.boosts.atk;
+      if (Object.keys(fs).length) this.boost(f, fs, c);
+      if (fh.onIntimidated && (si.foeStats.atk ?? 0) < 0 && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
       const orb = this.heldOf(f)?.onIntimidatedStats;
       if (orb && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) {
         this.msg(`${f.name} used its ${this.data.getItem(f.item!).name}!`);
@@ -4622,7 +4631,11 @@ export class Battle {
         this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * hh.endOfTurnDamagePercent)), { indirect: true });
       }
       const guarded = !!c.hooks.magicGuard;
-      if (c.status === "brn" && !guarded) { this.msg(`${c.name} is hurt by its burn!`); this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)), { indirect: true }); }
+      if (c.status === "brn" && !guarded) {
+        this.msg(`${c.name} is hurt by its burn!`);
+        const dmg = Math.floor(Math.max(1, Math.floor(c.maxHp / 16)) * (c.hooks.burnDamageMultiplier ?? 1));
+        if (dmg > 0) this.applyDamage(c, dmg, { indirect: true });
+      }
       if ((c.status === "psn" || c.status === "tox") && c.hooks.poisonHeal && !c.fainted) {
         if (c.hp < c.maxHp) { this.heal(c, Math.max(1, Math.floor(c.maxHp / 8))); this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`); }
       } else {
