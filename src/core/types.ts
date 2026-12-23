@@ -182,7 +182,9 @@ export type MoveEffect =
   /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
   | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
-  | { type: "cureTarget"; healUser?: number }
+  | { type: "cureTarget"; healUser?: number;
+      /** Only these statuses; quiet: no "But it failed!" when there is nothing to cure; message may use {name}. */
+      statuses?: MajorStatus[]; quiet?: boolean; message?: string }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
   /** removesSubstitutes: every creature on the field loses its substitute (Tidy Up); message is shown at the end. */
   | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[]; removesSubstitutes?: boolean; message?: string }
@@ -241,7 +243,9 @@ export interface MoveDef {
    */
   fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter" | "levelRandom"; value?: number; immuneTypes?: string[];
     /** counter: only damage of this category counts (Counter physical, Mirror Coat special); value is the multiplier. */
-    category?: "physical" | "special" };
+    category?: "physical" | "special";
+    /** levelRandom: the roll's range in percent of the user's level (default 50 to 150). userLevel uses value as a multiplier. */
+    min?: number; max?: number };
   /** Hits the target's position at the end of a later turn instead of now (Future Sight). turns counts the turn it is used. */
   delayed?: { turns: number; message: string };
   /** Removes the target's protection (Protect, Detect, King's Shield...) before hitting; the move itself ignores protection anyway by lacking the "protect" flag (Feint, Shadow Force). */
@@ -411,7 +415,9 @@ export interface MoveDef {
    *  while asleep), the last move anyone used (Copycat), the target's last move (Mirror Move) or a party member's (Assist).
    *  Moves with `excludeFlag`, two-turn, rampage, recharge and other move-calling moves are never picked. */
   /** targetChosen: the damaging move the target picked this turn and hasn't used yet, aimed at the target, with power times `powerMultiplier` (Me First). */
-  callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party" | "targetChosen"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string; powerMultiplier?: number };
+  callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party" | "targetChosen"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string; powerMultiplier?: number;
+    /** Only moves with at least this base power can be called (Metronome on a glitch field). */
+    minPower?: number };
   naturePower?: Id;
   /** Its added effects are the active field's `secretPower` effect, when the field has one. */
   secretPower?: boolean;

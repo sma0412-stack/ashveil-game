@@ -1,6 +1,7 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": { "typeFromItem": true },
+  "scale-shot": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spe": 1 } }] },
   "chilling-water": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1 }, "chance": 100 }] },
   "pounce": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "spe": -1 }, "chance": 100 }] },
   "no-retreat": { "failsIfUserHas": ["no-retreat"], "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 } }, { "type": "volatile", "volatile": "no-retreat" }] },

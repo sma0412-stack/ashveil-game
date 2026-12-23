@@ -2825,7 +2825,8 @@ export class Battle {
     }
     const list = pool.filter((id) => this.data.moves.has(id)).map((id) => this.data.getMove(id)).filter((m) => m.id !== this.fallbackMove.id
       && !m.callsMove && !m.charge && !m.rampage && !m.recharge
-      && (!cm.requireFlag || m.flags.includes(cm.requireFlag)) && (!cm.excludeFlag || !m.flags.includes(cm.excludeFlag)));
+      && (!cm.requireFlag || m.flags.includes(cm.requireFlag)) && (!cm.excludeFlag || !m.flags.includes(cm.excludeFlag))
+      && (!cm.minPower || m.power >= cm.minPower));
     if (!list.length) return null;
     return list.length === 1 ? list[0] : list[randInt(this.rng, 0, list.length - 1)];
   }
@@ -3076,7 +3077,7 @@ export class Battle {
       const n = !st || st.turn < this.turn - 1 ? 1 : st.turn === this.turn - 1 ? Math.min(move.fieldStreakPower.maxMultiplier, st.n + 1) : st.n;
       this.moveTurnStreaks.set(move.id, { turn: this.turn, n });
     }
-    if (move.fixedDamage?.kind === "levelRandom") this.levelRoll = randInt(this.rng, 50, 150);
+    if (move.fixedDamage?.kind === "levelRandom") this.levelRoll = randInt(this.rng, move.fixedDamage.min ?? 50, move.fixedDamage.max ?? 150);
     if (move.randomPower?.length) {
       let r = Math.floor(this.rng.next() * move.randomPower.reduce((n, o) => n + o.weight, 0));
       for (const o of move.randomPower) { if (r < o.weight) { this.rolledPower = o; break; } r -= o.weight; }
@@ -3657,7 +3658,7 @@ export class Battle {
     const fd = move.fixedDamage;
     if (!fd) return null;
     switch (fd.kind) {
-      case "userLevel": return user.ref.level;
+      case "userLevel": return Math.floor(user.ref.level * (fd.value ?? 1));
       case "levelRandom": return Math.max(1, Math.floor((user.ref.level * (this.levelRoll ?? 100)) / 100));
       case "targetHpFraction": return Math.max(1, Math.floor(target.hp * (fd.value ?? 0.5)));
       case "amount": return fd.value ?? 0;
@@ -4306,9 +4307,9 @@ export class Battle {
         case "cureTarget": {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
-          if (!t || !t.status) { this.msg("But it failed!"); break; }
+          if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (!e.quiet) this.msg("But it failed!"); break; }
           t.status = null;
-          this.msg(`${t.name} was cured of its status!`);
+          this.msg(e.message ? e.message.replace(/\{name\}/g, t.name) : `${t.name} was cured of its status!`);
           if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.heal(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); }
           break;
         }

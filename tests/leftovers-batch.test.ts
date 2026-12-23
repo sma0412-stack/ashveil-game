@@ -705,3 +705,47 @@ describe("field move and ability tweaks (batch 2)", () => {
     expect(b.log.some((l) => l.endsWith("Soon!"))).toBe(true);
   });
 });
+
+describe("fixed damage, Metronome floor and quiet target cures", () => {
+  const atk = (id: string, extra: Record<string, unknown>) => ({ id, name: id, type: "Normal", category: "special", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [], ...extra });
+  it("userLevel takes a multiplier", async () => {
+    const data = await load();
+    data.moves.set("t-shade", atk("t-shade", { fixedDamage: { kind: "userLevel", value: 1.5 } }) as never);
+    const b = battle(data, [mon(data, "1", 31, { moves: ["t-shade"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    const foe = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.maxHp - foe.hp).toBe(46);
+  });
+  it("levelRandom uses its min and max", async () => {
+    const data = await load();
+    data.moves.set("t-wave", atk("t-wave", { fixedDamage: { kind: "levelRandom", min: 200, max: 200 } }) as never);
+    const b = battle(data, [mon(data, "1", 20, { moves: ["t-wave"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    const foe = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.maxHp - foe.hp).toBe(40);
+  });
+  it("callsMove minPower leaves out weaker moves", async () => {
+    const data = await load();
+    data.moves.set("t-weak", atk("t-weak", { power: 40, category: "physical", flags: ["t-pick"] }) as never);
+    data.moves.set("t-strong", atk("t-strong", { power: 90, category: "physical", flags: ["t-pick"] }) as never);
+    data.moves.set("t-wag", atk("t-wag", { category: "status", callsMove: { from: "any", requireFlag: "t-pick", minPower: 70 } }) as never);
+    for (let i = 0; i < 5; i++) {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-wag"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+      expect(b.calledMove(active(b, 0), data.moves.get("t-wag")!, mv(0))?.id).toBe("t-strong");
+    }
+  });
+  it("cureTarget statuses, quiet and message", async () => {
+    const data = await load();
+    data.moves.set("t-kiss", atk("t-kiss", { category: "status", onHitEffects: [{ type: "cureTarget", statuses: ["slp"], quiet: true, message: "{name} woke up!" }] }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-kiss"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const foe = active(b, 1);
+    foe.status = "par";
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.status).toBe("par");
+    expect(b.log).not.toContain("But it failed!");
+    foe.status = "slp";
+    b.useMove(active(b, 0), mv(0));
+    expect(foe.status).toBe(null);
+    expect(b.log).toContain(`${foe.name} woke up!`);
+  });
+});

@@ -781,6 +781,18 @@ mean this turn). Haunted Field: Perish Body traps the attacker. Dimensional Fiel
 Terrain: Electro Shot skips its charge but still raises Special Attack (`charge.skip`). Grassy Glide's +1 priority was
 already working; the field note was out of date.
 
+Scale Shot now lowers the user's Defense and raises its Speed once per use (it had no effect at all; a mainline
+fix; the change happens after the first hit rather than after the last). Field moves: Night Shade (Haunted) and
+Seismic Toss (Deep Earth) do 1.5x the level (fixedDamage `value`), Psywave on Deep Earth rolls 100% to 200% of the
+level (`min`/`max`), Infernal Parade on Haunted is 120 whatever the status, Fire Spin and Mean Look hit both foes on
+Haunted, Spirit Break is super effective on Ghost types (Haunted, Blessed), Bonemerang on Flying types (Sky), Fickle
+Beam doubles half the time (Dragon's Den), Scale Shot keeps Defense there, Steel Beam's recoil is 1/4 (Factory) and
+it knocks out its user on Short-Circuit (even on a miss, as its recoil does), Focus Energy gives +3 on Beach (a
+separate `focus-energy-plus` volatile, so Dragon Cheer-style checks for "focus-energy" won't see it), Sand Tomb
+lowers accuracy each turn there, Acrobatics is always 110 on Big Top, Metronome only calls moves of 70 power or more
+on Glitch (`callsMove.minPower`; the power read is the base power without field changes), and Draining Kiss and Sweet
+Kiss wake the target on Fairy Tale (cureTarget `statuses`/`quiet`/`message`; "{name} woke up!" is my wording).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

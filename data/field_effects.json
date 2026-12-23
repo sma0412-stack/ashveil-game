@@ -5395,6 +5395,11 @@
         },
         "sky-attack": {
           "charge": null
+        },
+        "bonemerang": {
+          "effectivenessOverride": {
+            "Flying": 2
+          }
         }
       },
       "transitions": [
@@ -5412,10 +5417,9 @@
         }
       ],
       "notes": [
-        "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Long Reach and Bonemerang hitting Flying-types",
-        "super effectively, Flying Press ignoring resistances, Mirror Move's boosts, Tailwind lasting 8 turns and making",
-        "Strong Winds, Weather Ball in Strong Winds. The Big Pecks and Levitate boosts show the stat message, not the",
-        "wiki's."
+        "Not done: Long Reach hitting Flying-types super effectively, Cloud Nine ending the weather, Lunar Idol and Solar",
+        "Idol, Flying Press ignoring resistances, Mirror Move's boosts, Tailwind lasting 8 turns and making Strong Winds,",
+        "Weather Ball in Strong Winds. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
       ]
     },
     {
@@ -6718,6 +6722,24 @@
               "chance": 100
             }
           ]
+        },
+        "fickle-beam": {
+          "powerChance": {
+            "chance": 50,
+            "multiplier": 2,
+            "message": "{name} is going all out for this attack!"
+          }
+        },
+        "scale-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -6743,8 +6765,8 @@
       ],
       "notes": [
         "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Good as Gold and Multiscale negating weaknesses,",
-        "Shed Skin's heal and stat changes, Fickle Beam at 50%, Scale Shot keeping Defense, Amulet Coin blocking status.",
-        "Shed Skin here cures every turn with its usual message."
+        "Shed Skin's heal and stat changes, Amulet Coin blocking status. Shed Skin here cures every turn with its usual",
+        "message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -6938,6 +6960,14 @@
               }
             }
           ]
+        },
+        "steel-beam": {
+          "onHitEffects": [
+            {
+              "type": "recoil",
+              "percentOfMaxHp": 0.25
+            }
+          ]
         }
       },
       "transitions": [
@@ -6977,8 +7007,7 @@
         }
       ],
       "notes": [
-        "Not done: Defragment, Steel Beam's recoil, Super U.M.D. Move. Light Metal and Heavy Metal show the stat messages,",
-        "not the wiki's."
+        "Not done: Defragment, Super U.M.D. Move. Light Metal and Heavy Metal show the stat messages, not the wiki's."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -7219,6 +7248,10 @@
               }
             }
           ]
+        },
+        "steel-beam": {
+          "onHitEffects": [],
+          "userFaints": "always"
         }
       },
       "transitions": [
@@ -7252,9 +7285,8 @@
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
         "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Lightning Rod,",
-        "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment, Steel",
-        "Beam knocking out its user, Super U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with",
-        "which move is a guess."
+        "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment, Super",
+        "U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -8347,6 +8379,11 @@
               }
             }
           ]
+        },
+        "spirit-break": {
+          "effectivenessOverride": {
+            "Ghost": 2
+          }
         }
       },
       "transitions": [
@@ -8372,8 +8409,7 @@
         }
       ],
       "notes": [
-        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn, Spirit",
-        "Break hitting Ghost-types super effectively."
+        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn."
       ]
     },
     {
@@ -8617,6 +8653,27 @@
               ]
             }
           ]
+        },
+        "night-shade": {
+          "fixedDamage": {
+            "kind": "userLevel",
+            "value": 1.5
+          }
+        },
+        "infernal-parade": {
+          "power": 120,
+          "powerBoost": null
+        },
+        "fire-spin": {
+          "target": "allAdjacentFoes"
+        },
+        "mean-look": {
+          "target": "allAdjacentFoes"
+        },
+        "spirit-break": {
+          "effectivenessOverride": {
+            "Ghost": 2
+          }
         }
       },
       "transitions": [
@@ -8641,9 +8698,8 @@
         }
       ],
       "notes": [
-        "Not done: Cursed Body always working on fainting, Resuscitation, Shadow Tag frisking, Soul Eater, Fire Spin's",
-        "spread, Infernal Parade doubling, Night Shade at 1.5x level, Spirit Break hitting Ghost-types super effectively,",
-        "Secret Power's Curse. The wiki gives four messages for the 1.5x moves; which goes with which is partly a guess."
+        "Not done: Cursed Body always working on fainting, Resuscitation, Shadow Tag frisking, Soul Eater, Secret Power's",
+        "Curse. The wiki gives four messages for the 1.5x moves; which goes with which is partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
@@ -8997,12 +9053,43 @@
               }
             }
           ]
+        },
+        "draining-kiss": {
+          "onHitEffects": [
+            {
+              "type": "drain",
+              "percentOfDamage": 0.75
+            },
+            {
+              "type": "cureTarget",
+              "statuses": [
+                "slp"
+              ],
+              "quiet": true,
+              "message": "{name} woke up!"
+            }
+          ]
+        },
+        "sweet-kiss": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            },
+            {
+              "type": "cureTarget",
+              "statuses": [
+                "slp"
+              ],
+              "quiet": true,
+              "message": "{name} woke up!"
+            }
+          ]
         }
       },
       "notes": [
         "Not done: Fairy Aura skipping accuracy checks, Power of Alchemy, Soul Heart's Special Defense, Stance Change,",
-        "Draining Kiss and Sweet Kiss curing sleep, Healing Wish's boosts, King's Shield, Strange Steam. Switch-in boosts",
-        "show the stat messages, not the wiki's."
+        "Healing Wish's boosts, King's Shield, Strange Steam. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -9365,13 +9452,20 @@
       "moveOverrides": {
         "blizzard": {
           "accuracy": 90
+        },
+        "metronome": {
+          "callsMove": {
+            "from": "any",
+            "requireFlag": "metronome",
+            "message": "Waggling a finger let it use {move}!",
+            "minPower": 70
+          }
         }
       },
       "notes": [
         "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
         "creature, the typeless ??? type for RKS System and Quark Drive, recharge skipped on a knockout, Explosion halving",
-        "Defense, Metronome's 70 power floor, Rage, Rest through Sleep Talk, the Genesect drives. The category split uses",
-        "each move's own type."
+        "Defense, Rage, Rest through Sleep Talk, the Genesect drives. The category split uses each move's own type."
       ],
       "naturalType": "???",
       "abilityOverrides": {
@@ -10000,6 +10094,14 @@
               "type": "cureStatus"
             }
           ]
+        },
+        "focus-energy": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "focus-energy-plus"
+            }
+          ]
         }
       },
       "transitions": [
@@ -10029,10 +10131,19 @@
         }
       ],
       "notes": [
-        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Focus Energy's +3, Sand Tomb's",
-        "accuracy drops, Shell Bell. The wiki gives six messages for the 1.5x moves; which goes with which is partly a",
-        "guess."
-      ]
+        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Shell Bell. The wiki gives six",
+        "messages for the 1.5x moves; which goes with which is partly a guess."
+      ],
+      "volatileResiduals": {
+        "bound": {
+          "moves": [
+            "sand-tomb"
+          ],
+          "stats": {
+            "acc": -1
+          }
+        }
+      }
     },
     {
       "id": "infernal-field",
@@ -13325,13 +13436,16 @@
               "hpCost": 0.5
             }
           ]
+        },
+        "acrobatics": {
+          "power": 110,
+          "powerBoost": null
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
-        "done: Acrobatics always doubling, the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics, Chilly",
-        "Reception's 8 turns of snow and message, Lunar Dance, Victory Dance, Spotlight. Which message goes with which",
-        "boosted move is partly a guess."
+        "done: the money bonus, Costar, Dancer, Zero to Hero's Helping Hand, Aquabatics, Chilly Reception's 8 turns of snow",
+        "and message, Lunar Dance, Victory Dance, Spotlight. Which message goes with which boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6
@@ -14320,6 +14434,19 @@
         },
         "core-enforcer": {
           "priority": -1
+        },
+        "seismic-toss": {
+          "fixedDamage": {
+            "kind": "userLevel",
+            "value": 1.5
+          }
+        },
+        "psywave": {
+          "fixedDamage": {
+            "kind": "levelRandom",
+            "min": 100,
+            "max": 200
+          }
         }
       },
       "notes": [
@@ -14329,8 +14456,8 @@
         "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: weight doubled (and every",
         "weight-based move and ability), Contrary, Gravity Control, Magnet Pull, Oblivious and Unaware levitating, Power",
         "Construct, Slow Start's halving still applying or not (it is removed here), Gravity becoming a damaging move,",
-        "Psywave, Rototiller, Seismic Toss's 1.5x, Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron",
-        "Ball, Magnet), Burmy. The positive-priority penalty applies to the move's base priority only."
+        "Rototiller, Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron Ball, Magnet), Burmy. The",
+        "positive-priority penalty applies to the move's base priority only."
       ]
     }
   ],

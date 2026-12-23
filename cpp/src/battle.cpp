@@ -2762,6 +2762,7 @@ const MoveDef* Battle::calledMove(BattleCreature& user, const MoveDef& move, con
     if (m.id == fallbackMove().id || get(&m.raw, "callsMove") || m.charge.is_object() || m.rampage || m.recharge) continue;
     if (!req.empty() && !m.hasFlag(req)) continue;
     if (!excl.empty() && m.hasFlag(excl)) continue;
+    if (const json* mp = get(cm, "minPower"); truthy(mp) && m.power < mp->get<double>()) continue;
     list.push_back(&m);
   }
   if (list.empty()) return nullptr;
@@ -3010,7 +3011,8 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     const int n = it == moveTurnStreaks.end() || it->second.turn < turn - 1 ? 1 : it->second.turn == turn - 1 ? std::min(mx, it->second.n + 1) : it->second.n;
     moveTurnStreaks[move.id] = TurnStreak{turn, n};
   }
-  if (str(get(&move.fixedDamage, "kind")) == "levelRandom") levelRoll = randInt(rng, 50, 150);
+  if (str(get(&move.fixedDamage, "kind")) == "levelRandom")
+    levelRoll = randInt(rng, static_cast<int>(num(get(&move.fixedDamage, "min"), 50)), static_cast<int>(num(get(&move.fixedDamage, "max"), 150)));
   if (const json* rp = get(&move.raw, "randomPower"); rp && rp->is_array() && !rp->empty()) {
     double total = 0;
     for (const auto& o : *rp) total += num(get(&o, "weight"), 0);
@@ -4278,9 +4280,9 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       BattleCreature* t = nullptr;
       for (auto* x : targets) if (!x->fainted() && x != &user) { t = x; break; }
-      if (!t || !t->status()) { msg("But it failed!"); continue; }
+      if (!t || !t->status() || (get(e, "statuses") && !jsonHas(get(e, "statuses"), *t->status()))) { if (!truthy(get(e, "quiet"))) msg("But it failed!"); continue; }
       t->setStatus(std::nullopt);
-      msg(t->name() + " was cured of its status!");
+      if (const json* cm = get(e, "message")) msg(replaceAll(cm->get<std::string>(), "{name}", t->name())); else msg(t->name() + " was cured of its status!");
       const double hu = num(get(e, "healUser"), 0);
       if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { heal(user, user.maxHp() * hu); msg(user.name() + " regained health!"); }
     } else if (type == "healByTargetStat") {
@@ -5239,7 +5241,7 @@ std::optional<double> Battle::fixedDamageFor(const BattleCreature& user, const B
   const json& fd = move.fixedDamage;
   if (!fd.is_object()) return std::nullopt;
   const std::string kind = str(get(fd, "kind"));
-  if (kind == "userLevel") return static_cast<double>(user.ref->level);
+  if (kind == "userLevel") return jsFloor(user.ref->level * num(get(fd, "value"), 1));
   if (kind == "levelRandom") return std::max(1.0, jsFloor((user.ref->level * (levelRoll ? *levelRoll : 100)) / 100.0));
   if (kind == "targetHpFraction") return std::max(1.0, jsFloor(target.hp() * num(get(fd, "value"), 0.5)));
   if (kind == "amount") return num(get(fd, "value"), 0);

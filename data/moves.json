@@ -19886,7 +19886,16 @@
       "min": 2,
       "max": 5
     },
-    "onHitEffects": [],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spe": 1
+        }
+      }
+    ],
     "flags": [
       "metronome",
       "mirror",
