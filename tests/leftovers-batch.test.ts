@@ -84,3 +84,16 @@ describe("added effects per hit", () => {
     expect(me.boosts.atk).toBe(2);
   });
 });
+
+describe("fields that allow repeats", () => {
+  it("lets a failsIfRepeated volatile be set again", async () => {
+    const data = await load();
+    data.terrains.set("t-spooky", { id: "t-spooky", name: "Spooky", defaultTurns: 0, typeMultipliers: {}, allowsRepeats: true } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-bond"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    b.setTerrain("t-spooky", 0, undefined, true, true);
+    const me = active(b, 0);
+    b.useMove(me, mv(0));
+    b.useMove(me, mv(0));
+    expect(me.volatiles.has("t-pact")).toBe(true);
+  });
+});

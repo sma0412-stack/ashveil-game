@@ -3702,7 +3702,11 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const double hpCost = num(get(e, "hpCost"), 0);
       for (auto* t : list) {
         if (t->fainted() || shielded(t) || !effectConditionMet(get(e, "condition"), user, *t)) continue;
-        if (t == &user && user.repeatGuard && *user.repeatGuard == vname) { msg("But it failed!"); continue; }
+        if (t == &user && user.repeatGuard && *user.repeatGuard == vname) {
+          bool allow = false;
+          for (const auto& p : fieldParts()) if (truthy(get(p.mods, "allowsRepeats"))) allow = true;
+          if (!allow) { msg("But it failed!"); continue; }
+        }
         const bool had = t->volatiles.has(vname);
         std::optional<std::pair<double, double>> subOv;
         if (const json* sc = get(e, "substituteCost")) subOv = std::make_pair(sc->get<double>(), num(get(e, "substituteHp"), sc->get<double>()));

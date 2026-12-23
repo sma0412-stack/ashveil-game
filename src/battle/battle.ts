@@ -3747,7 +3747,7 @@ export class Battle {
           if (e.toAllies && !allies.length) { this.msg("But it failed!"); break; }
           for (const t of foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets) {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
-            if (t === user && user.repeatGuard === e.volatile) { this.msg("But it failed!"); continue; }
+            if (t === user && user.repeatGuard === e.volatile && !this.fieldParts().some((p) => p.mods.allowsRepeats)) { this.msg("But it failed!"); continue; }
             const had = t.volatiles.has(e.volatile);
             if (roll(e.chance)) this.addVolatile(user, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
             if (e.hpCost && !had && t.volatiles.has(e.volatile) && !user.fainted) {

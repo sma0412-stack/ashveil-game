@@ -770,7 +770,7 @@
         }
       },
       "notes": [
-        "Not done: Surge Surfer (not in the ability data), Slow Start counting twice as fast, Teravolt hitting Ground types,",
+        "Not done: Slow Start counting twice as fast, Teravolt hitting Ground types,",
         "Magnet Rise lasting 8 turns, Electro Shot skipping its charge, Electrify adding the Electric type,",
         "Magnetic Flux's bigger boosts, Thunder Cage's 1/6 damage, electrified Spikes, Mud Sport disabling the field,",
         "Tectonic Rage ending it (Z-moves aren't in the data), Gulp Missile, Cell Battery and the Elemental Seed.",
@@ -1381,7 +1381,7 @@
         }
       },
       "notes": [
-        "Not done: Pastel Veil (not in the ability data), Misty Explosion (not in the move data), Aqua Ring's 1/8,",
+        "Not done: Aqua Ring's 1/8,",
         "Wish's 75%, the Elemental Seed, Mist making the field for 3 turns.",
         "Sweet Scent here lowers Defense and Sp. Def by 1 instead of evasion: the wiki doesn't say whether it keeps the evasion drop."
       ]
@@ -1895,7 +1895,7 @@
         "Not done: draining moves lowering a random stat, Aqua Ring's 1/8, Attack Order and String Shot lowering a",
         "random stat, trapping moves lowering a random stat each turn, Shelter, Roar's message, Gulp Missile,",
         "the Telluric Seed, Water Compaction only while grounded, the Speed-drop message (the stat message shows instead).",
-        "Made by the Grass Pledge and Water Pledge combo, which isn't in the move data yet."
+        "Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
       ]
     },
     {
@@ -2137,7 +2137,7 @@
       "notes": [
         "Not done: Tar Shot doubling the field damage, Coal Furnace, Fire Mane, Flash Fire and Well-Baked Body activating",
         "each turn, Ice Face melting, Burn Up resetting, Burning Bulwark blocking status moves, Fire Spin's 1/6,",
-        "Raging Fury not confusing, the Elemental Seed. Made by the Fire Pledge and Grass Pledge combo (not in the move data)."
+        "Raging Fury not confusing, the Elemental Seed. Made by the Fire Pledge and Grass Pledge combo (fieldCombos)."
       ]
     },
     {
@@ -2391,7 +2391,7 @@
         "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's",
         "random boost, Pastel Veil, Wonder Skin dodging status moves, Aurora Veil without hail, Meditate (not in the",
         "move data), Wish's 75%, the Magical Seed, the overlay made when sun replaces rain (or the reverse).",
-        "Made by the Fire Pledge and Water Pledge combo (not in the move data)."
+        "Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
       ]
     },
     {
@@ -7806,6 +7806,7 @@
     {
       "id": "haunted-field",
       "name": "Haunted Field",
+      "allowsRepeats": true,
       "defaultTurns": 0,
       "typeMultipliers": {},
       "description": "The field is haunted!",
@@ -8015,7 +8016,7 @@
       ],
       "notes": [
         "Not done: Cursed Body always working on fainting, Perish Body trapping, Resuscitation, Shadow Tag frisking,",
-        "Soul Eater, Curse's 25% for Ghost-types, Destiny Bond in a row, Fire Spin's 1/6 and spread, Infernal Parade",
+        "Soul Eater, Curse's 25% for Ghost-types, Fire Spin's 1/6 and spread, Infernal Parade",
         "doubling, Magic Powder's sleep, Night Shade at 1.5x level, Nightmare's 1/3, Spite's 6 PP, Spirit Break hitting",
         "Ghost-types super effectively, Secret Power's Curse, Mimicry, Shelter, the Magical Seed. The wiki gives four",
         "messages for the 1.5x moves; which goes with which is partly a guess."

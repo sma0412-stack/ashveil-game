@@ -100,7 +100,7 @@ switch-in abilities step up and down), Colosseum, Concert Venue (hype stages), B
 power rolls), Chess Board (chess pieces as field roles), Deux Finalis (without Petrification) and Deep
 Earth (without weight doubling). Every field page saved from the wiki now has a field. Each field's
 `notes` list the wiki effects left out.
-Not done yet: the seeds and Amplifield Rock; field-specific heal multipliers beyond the per-move overrides.
+The four seeds (`held.fieldSeeds`, every field the saved wiki pages give a seed effect for) and the Amplifield Rock (`extendsTurns`) are done. Not done yet: field-specific heal multipliers beyond the per-move overrides.
 
 ## Support moves made generic (December 2026)
 
@@ -577,6 +577,12 @@ Two of the smaller rules from the list below: Toxic used by a Poison type now al
 Fly, Dig and the like (`sureHitForTypes` now overrides semi-invulnerability, as in Gen 6 and later), and the added
 effect of Twineedle and Double Iron Bash rolls after each hit (`secondaryPerHit`). Other multi-hit moves in the
 data have no chance-based added effect, so nothing else changes.
+
+Haunted Field lets Destiny Bond be used twice in a row again (field flag `allowsRepeats`, from the wiki's "Destiny
+Bond no longer fails when used consecutively"). Several field notes that said Surge Surfer, Pastel Veil, Misty
+Explosion or the Pledge moves were missing from the data are corrected. In Rejuvenation the Pledge pairs also make a
+field (`fieldCombos`); here both that and the mainline side condition happen, and I don't know whether Rejuvenation
+keeps the mainline side conditions.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

@@ -1165,6 +1165,8 @@ export interface FieldModifiers {
   damageRoll?: "max" | "min";
   /** Multiplies the chance of every added effect. */
   secondaryChanceMultiplier?: number;
+  /** failsIfRepeated volatiles (Destiny Bond) can be set again on the next move (Haunted Field). */
+  allowsRepeats?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */
