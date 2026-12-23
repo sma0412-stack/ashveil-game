@@ -294,3 +294,17 @@ describe("download amounts and liquid ooze multiplier", () => {
     expect(hp0 - me.hp).toBe(Math.floor(Math.round(dealt * 0.5) * 2));
   });
 });
+
+describe("grounded hook condition", () => {
+  it("applies only while the holder is on the ground", async () => {
+    const data = await load();
+    data.abilities.set("t-ground-fast", { id: "t-ground-fast", name: "t-ground-fast", description: "", hooks: { statMultipliers: [{ stats: { spe: 2 }, grounded: true }] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-ground-fast" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0);
+    const fast = b.stat(me, "spe");
+    data.volatiles.set("t-float", { id: "t-float", name: "Float", startMessage: "", endMessage: "", airborne: true } as never);
+    b.addVolatile(me, me, "t-float");
+    expect(b.isGrounded(me)).toBe(false);
+    expect(b.stat(me, "spe")).toBeLessThan(fast);
+  });
+});

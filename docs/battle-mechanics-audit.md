@@ -686,8 +686,10 @@ Field ability changes through `abilityOverrides`: Download raises by 2 on the Fa
 raises both Attack and Sp. Atk on the Glitch and Short-Circuit fields (the `download` hook now takes `stages` and
 `both`); Liquid Ooze hurts twice as much on the Murkwater Surface, in the Corrupted Cave and on the Wasteland
 (`drainHurts` can now be a multiplier); Surge Surfer always doubles Speed on the Water Surface, Murkwater Surface and
-Short-Circuit fields. The Water Surface page says its abilities only switch on while grounded; there is no grounded
-condition for hook entries yet, so Surge Surfer and the existing Swift Swim override work in the air there too.
+Short-Circuit fields. Hook entries can now carry `grounded: true` (or false), checked wherever hook conditions are, so the Water Surface's
+Hydration, Swift Swim, Torrent and Surge Surfer, the Swamp's Water Compaction and the Corrosive Field's Toxic Boost
+only work for a grounded holder, as the wiki says. The Murkwater Surface's always-on abilities are left ungated
+because its page does not mention grounding for them.
 Merciless "activated" on the poison fields is not done: I'm not sure whether it means every hit is a critical hit.
 The exporter's field rig now also hands out abilities that the starting field overrides.
 

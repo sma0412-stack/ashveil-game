@@ -804,6 +804,8 @@ export interface AbilityHooks {
 }
 /** Conditions for generic ability hooks; every condition given must hold. */
 export interface HookCondition {
+  /** The holder is (true) or isn't (false) on the ground. */
+  grounded?: boolean;
   /** The active weather is one of these. */
   weather?: Id[];
   /** The holder has (true) or doesn't have (false) a major status. */

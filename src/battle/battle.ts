@@ -561,6 +561,7 @@ export class Battle {
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
+    if (k.grounded !== undefined && this.isGrounded(c) !== k.grounded) return false;
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
     if (k.fullHp && c.hp < c.maxHp) return false;

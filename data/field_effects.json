@@ -1527,7 +1527,8 @@
             {
               "stats": {
                 "def": 2
-              }
+              },
+              "grounded": true
             }
           ]
         },
@@ -1601,8 +1602,8 @@
       },
       "notes": [
         "Not done: draining moves lowering a random stat, Attack Order and String Shot lowering a random stat, trapping",
-        "moves lowering a random stat each turn, Roar's message, Water Compaction only while grounded, the Speed-drop",
-        "message (the stat message shows instead). Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
+        "moves lowering a random stat each turn, Roar's message, the Speed-drop message (the stat message shows instead).",
+        "Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -2272,7 +2273,8 @@
           "basePower": [
             {
               "category": "physical",
-              "multiplier": 1.5
+              "multiplier": 1.5,
+              "grounded": true
             }
           ]
         }
@@ -2347,9 +2349,9 @@
         }
       ],
       "notes": [
-        "Not done: Merciless, Poison Heal and Toxic Boost only while grounded (Toxic Boost is always on here), Toxic Chain",
-        "poisoning Poison and Steel types, Toxic Spikes not absorbed by Poison types, Venom Drench without status and the",
-        "Zangoose Crest. Corrosion keeps its own effect too."
+        "Not done: Merciless, Poison Heal only while grounded, Toxic Chain poisoning Poison and Steel types, Toxic Spikes",
+        "not absorbed by Poison types, Venom Drench without status and the Zangoose Crest. Corrosion keeps its own effect",
+        "too."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -4202,7 +4204,8 @@
         "hydration": {
           "onResidual": [
             {
-              "cureStatusChance": 100
+              "cureStatusChance": 100,
+              "grounded": true
             }
           ]
         },
@@ -4211,7 +4214,8 @@
             {
               "stats": {
                 "spe": 2
-              }
+              },
+              "grounded": true
             }
           ]
         },
@@ -4221,7 +4225,8 @@
               "types": [
                 "Water"
               ],
-              "multiplier": 1.5
+              "multiplier": 1.5,
+              "grounded": true
             }
           ]
         },
@@ -4295,7 +4300,8 @@
             {
               "stats": {
                 "spe": 2
-              }
+              },
+              "grounded": true
             }
           ]
         }
@@ -4378,9 +4384,8 @@
         }
       ],
       "notes": [
-        "Not done: Dig failing on its first turn, Hydration and the other water abilities only while grounded, Schooling,",
-        "Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash, Spikes already down vanishing on the next switch-in,",
-        "Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Not done: Dig failing on its first turn, Schooling, Foam Spray, Propeller Tail, Life Dew adding Aqua Ring, Splash,",
+        "Spikes already down vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {

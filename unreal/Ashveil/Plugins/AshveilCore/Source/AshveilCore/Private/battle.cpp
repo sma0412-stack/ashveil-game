@@ -4854,6 +4854,7 @@ const json* Battle::heldOf(const BattleCreature& c) const {
 }
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
+  if (const json* g = get(k, "grounded")) if (g->is_boolean() && isGrounded(c) != g->get<bool>()) return false;
   if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
   if (const json* tr = get(k, "terrain")) if (!fieldIs(tr)) return false;
   if (const json* w = get(k, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
