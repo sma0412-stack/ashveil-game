@@ -11411,6 +11411,18 @@
             "exceptAbility": "shadow-tag",
             "ghosts": true
           }
+        },
+        "dark-aura": {
+          "drainsDamage": {
+            "fraction": 0.25,
+            "message": "{name} restored a little HP using its Dark Aura!"
+          }
+        },
+        "perish-body": {
+          "onContact": {
+            "bothVolatile": "perish-song",
+            "trapsAttacker": true
+          }
         }
       },
       "moveOverrides": {
@@ -11456,6 +11468,14 @@
               "type": "status",
               "status": "ptr",
               "chance": 100
+            }
+          ]
+        },
+        "obstruct": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "obstruct-full"
             }
           ]
         }
@@ -11505,8 +11525,8 @@
       ],
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
-        "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Soul Eater, charge",
-        "turns costing 25% HP, Obstruct blocking status moves, Rage, Soul Dew. Switch-in boosts show the stat messages."
+        "Download's random type, Soul Eater, charge turns costing 25% HP, Rage, Soul Dew. Switch-in boosts show the stat",
+        "messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -11523,7 +11543,8 @@
             "ptr"
           ]
         }
-      ]
+      ],
+      "ruinSparesAllies": true
     },
     {
       "id": "frozen-dimensional-field",
@@ -11770,6 +11791,12 @@
           "onKO": {
             "highestStat": 2
           }
+        },
+        "dark-aura": {
+          "drainsDamage": {
+            "fraction": 0.25,
+            "message": "{name} restored a little HP using its Dark Aura!"
+          }
         }
       },
       "moveOverrides": {
@@ -11885,9 +11912,8 @@
         }
       ],
       "notes": [
-        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, the Ruin",
-        "abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Rage, Soul Dew, Never-Melt Ice. Parting Shot's",
-        "Speed drop is added after its switch effect."
+        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Hunger Switch,",
+        "Ice Face blocking every move, Rage, Soul Dew. Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -11896,6 +11922,14 @@
         "heal-block": {
           "damagePercent": 0.125,
           "message": "{name} is hurt by its Heal Block!"
+        }
+      },
+      "ruinSparesAllies": true,
+      "itemOverrides": {
+        "never-melt-ice": {
+          "typeDamageTaken": {
+            "Fire": 0.67
+          }
         }
       }
     },

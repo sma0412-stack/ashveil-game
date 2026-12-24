@@ -892,6 +892,11 @@ Break working from either side, because "only affect moves from their own side" 
 weakens auras; check this if it matters. Dark Aura's moves never miss (hook `sureHit`, unlike No Guard it doesn't help
 moves aimed at the holder) and it recovers 1/3 of the damage it deals after each damaging move (hook `drainsDamage`).
 
+Both Dimensional fields: the Ruin abilities spare allies and Dark Aura recovers 1/4 of the damage it deals (no sure
+hit there; the wiki doesn't give a message, so it reuses the Deux Finalis one). Dimensional: Obstruct also blocks status
+moves, and Perish Body also traps the attacker. Frozen Dimensional: Never-Melt Ice cuts Fire damage taken to 0.67x
+(held `typeDamageTaken`; the wiki says "by 33%").
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

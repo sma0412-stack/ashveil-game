@@ -837,6 +837,7 @@ export class Battle {
     if (held?.superEffectiveMultiplier && eff > 1) final *= held.superEffectiveMultiplier;
     if (held?.consecutiveBoost && user.lastMoveId === move.id) final *= Math.min(held.consecutiveBoost.max, 1 + held.consecutiveBoost.step * user.consecutiveUses);
     if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= this.berryMult(target) >= 2 ? 0.25 : 0.5;
+    final *= this.heldOf(target)?.typeDamageTaken?.[ctx.moveType] ?? 1;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) {

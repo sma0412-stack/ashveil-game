@@ -1136,3 +1136,17 @@ describe("sureHit, drainsDamage and aurasOwnSide", () => {
     expect(dmg(true, 0)).toBe(dmg(false, 0));
   });
 });
+
+describe("typeDamageTaken", () => {
+  it("scales damage from moves of the listed type", async () => {
+    const data = await load();
+    data.items.set("t-ice", { id: "t-ice", name: "Ice", category: "held", description: "", held: { typeDamageTaken: { Fire: 0.5 } } } as never);
+    data.moves.set("t-burn", { id: "t-burn", name: "t-burn", type: "Fire", category: "special", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    const dmg = (item?: string, type = "Fire") => {
+      const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { item })]);
+      return b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-burn"), { moveType: type, power: 80, spread: false, crit: false, roll: 15, ignoreTypeChart: true } as never).damage;
+    };
+    expect(dmg("t-ice")).toBeLessThan(dmg() * 0.6);
+    expect(dmg("t-ice", "Water")).toBe(dmg(undefined, "Water"));
+  });
+});

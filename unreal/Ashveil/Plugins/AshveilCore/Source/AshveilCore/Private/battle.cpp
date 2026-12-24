@@ -484,6 +484,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* cb = get(held, "consecutiveBoost")) if (user.lastMoveId && *user.lastMoveId == move.id)
     fin *= std::min(num(get(cb, "max"), 1), 1 + num(get(cb, "step"), 0) * user.consecutiveUses);
   if (resistBerryApplies(target, ctx.moveType, eff)) fin *= berryMult(target) >= 2 ? 0.25 : 0.5;
+  fin *= num(get(get(heldOf(target), "typeDamageTaken"), ctx.moveType), 1);
   const json* dm = get(get(user.hooks(), "onModifyDamage"), "damageMultiplier");
   if (truthy(dm)) fin *= dm->get<double>();
   HitInfo hit{eff, ctx.crit};

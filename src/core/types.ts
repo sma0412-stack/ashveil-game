@@ -1029,6 +1029,8 @@ export interface ItemDef {
     drainMultiplier?: number;
     /** Critical hits on the holder's side do no extra damage (Amulet Coin on a field). */
     critShieldsSide?: boolean;
+    /** Damage the holder takes from moves of these types is multiplied (Never-Melt Ice against Fire on a field). */
+    typeDamageTaken?: Record<string, number>;
     /** Fraction of the attacker's max HP dealt to it when it hits the holder with a contact move. */
     contactDamagePercent?: number;
     /** End of turn: the holder gets this major status if it can (Flame Orb, Toxic Orb). */
