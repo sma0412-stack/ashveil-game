@@ -2853,7 +2853,12 @@
             "Steel"
           ],
           "status": "psn",
-          "message": "The Pokémon were poisoned by the corrosive mist!"
+          "message": "The Pokémon were poisoned by the corrosive mist!",
+          "creature": {
+            "exemptFieldAbilities": [
+              "neutralizing-gas"
+            ]
+          }
         },
         {
           "exemptTypes": [
@@ -3060,18 +3065,34 @@
                 "kings-shield",
                 "obstruct",
                 "silk-trap"
+              ],
+              "notInvulnerable": true,
+              "exemptFieldAbilities": [
+                "damp"
               ]
-            }
+            },
+            "survivors": [
+              {
+                "abilities": [
+                  "sturdy"
+                ],
+                "fullHp": true
+              },
+              {
+                "volatiles": [
+                  "endure"
+                ],
+                "fullHp": true
+              }
+            ]
           },
           "to": null,
           "message": "The toxic mist combusted!"
         }
       ],
       "notes": [
-        "Not done: Neutralizing Gas stopping the poisoning, Toxic Chain, Corrosive Gas lowering stats, Damp stopping the",
-        "combustion (the field still ends), Sturdy and Endure surviving it at 1 HP, creatures in the air or underground",
-        "being safe from it and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki gives it a poison effect",
-        "instead)."
+        "Not done: Toxic Chain, Corrosive Gas lowering stats and the Zangoose Crest. Dry Skin's rain healing is off here",
+        "(the wiki gives it a poison effect instead)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -3424,14 +3445,33 @@
                 "bulletproof",
                 "earth-eater",
                 "rock-head"
-              ]
+              ],
+              "notInvulnerable": true
             },
             "abilityMultipliers": {
               "prism-armor": 0.33,
               "solid-rock": 0.33,
               "battle-armor": 0.5,
               "shell-armor": 0.5
-            }
+            },
+            "survivors": [
+              {
+                "volatiles": [
+                  "endure"
+                ]
+              },
+              {
+                "abilities": [
+                  "stalwart"
+                ]
+              },
+              {
+                "abilities": [
+                  "sturdy"
+                ],
+                "fullHp": true
+              }
+            ]
           }
         },
         {
@@ -3514,8 +3554,7 @@
         }
       ],
       "notes": [
-        "Not done: Endure, Stalwart and Sturdy surviving the collapse at 1 HP, creatures in the air or underground being",
-        "safe from it. Fly and Bounce skip their charge turn here."
+        "Fly and Bounce skip their charge turn here."
       ]
     },
     {

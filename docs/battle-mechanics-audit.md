@@ -902,6 +902,12 @@ freeze, sleep or confusion (30%, `statusOneOf` can now name "confusion"). Sticky
 `hazardBoosts`). On the Rocky Field a creature that flinches loses 1/4 of its max HP unless it has Magic Guard, Steadfast
 or Sturdy (field `flinchDamage`; no message, as the wiki gives none). Steadfast still raises Speed there.
 
+Cave collapse: Endure, Stalwart, and Sturdy at full HP leave the creature at 1 HP, and creatures in the air or
+underground in a two-turn move are untouched (field rule `survivors`, creature filter `notInvulnerable` and `fullHp`).
+Corrosive Mist blast: the same, except Endure also needs full HP (the wiki's wording); Damp stops the blast though the
+field still ends, and Neutralizing Gas stops the end-of-turn poisoning (its message still shows, as the rule's message
+is said before it knows who is covered).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

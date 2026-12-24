@@ -2012,6 +2012,8 @@ export class Battle {
     if (f.exemptSideAbilities && this.sides[c.side].active.some((a) => a && !a.fainted && f.exemptSideAbilities!.includes(a.ability))) return false;
     if (f.exemptFieldAbilities && this.allActive().some((a) => !a.fainted && f.exemptFieldAbilities!.includes(a.ability))) return false;
     if (f.notWeather && this.activeWeather && f.notWeather.includes(this.activeWeather.id)) return false;
+    if (f.fullHp !== undefined && (c.hp >= c.maxHp) !== f.fullHp) return false;
+    if (f.notInvulnerable && c.locked?.kind === "charge" && c.locked.invulnerable) return false;
     return true;
   }
   /** A move use passes a field rule's filter. Target conditions fail when there is no target. */
@@ -2337,7 +2339,9 @@ export class Battle {
         for (const [v, m] of Object.entries(rule.volatileMultipliers ?? {})) if (c.volatiles.has(v)) pct *= m;
         if (pct > 0) {
           if (each) say(); else if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
-          this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
+          let amt = Math.max(1, Math.floor(c.maxHp * pct));
+          if (amt >= c.hp && rule.survivors?.some((f) => this.creatureOk(c, f))) { amt = c.hp - 1; if (amt <= 0) continue; }
+          this.applyDamage(c, amt, { indirect: true });
           if (c.fainted) continue;
         }
       }

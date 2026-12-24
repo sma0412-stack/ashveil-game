@@ -1201,6 +1201,8 @@ export interface FieldRule {
   clearHazards?: boolean;
   /** When the rule covers a creature, every active creature's stat stages reset; the text is said first. */
   clearAllBoosts?: string;
+  /** Creatures passing any of these filters are left at 1 HP instead of fainting from damagePercent (Sturdy). */
+  survivors?: CreatureFilter[];
 }
 /** The parts of a field that a phase can add on top of the base field. */
 export interface FieldModifiers {
@@ -1429,6 +1431,10 @@ export interface CreatureFilter {
   exemptFieldAbilities?: Id[];
   /** Left out while one of these weathers is active. */
   notWeather?: Id[];
+  /** true: only at full HP; false: only below it. */
+  fullHp?: boolean;
+  /** Left out while in the air or underground in a two-turn move (Fly, Dig). */
+  notInvulnerable?: boolean;
 }
 /**
  * A role a field gives some creatures of each team. Roles are handed out in list order, so an earlier role

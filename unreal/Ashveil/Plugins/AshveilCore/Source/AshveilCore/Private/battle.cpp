@@ -1615,6 +1615,8 @@ bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
   if (const json* x = get(f, "exemptSideAbilities")) for (const auto* a : sides[c.side].active) if (a && !a->fainted() && jsonHas(x, a->ability)) return false;
   if (const json* x = get(f, "exemptFieldAbilities")) for (const auto& sd : sides) for (const auto* a : sd.active) if (a && !a->fainted() && jsonHas(x, a->ability)) return false;
   if (const json* x = get(f, "notWeather")) if (activeWeather() && jsonHas(x, activeWeather()->id)) return false;
+  if (const json* x = get(f, "fullHp")) if (x->is_boolean() && (c.hp() >= c.maxHp()) != x->get<bool>()) return false;
+  if (truthy(get(f, "notInvulnerable")) && c.locked && c.locked->kind == "charge" && !c.locked->invulnerable.empty()) return false;
   return true;
 }
 
@@ -2077,7 +2079,13 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
         for (auto it = vm->begin(); it != vm->end(); ++it) if (c->volatiles.has(it.key())) pct *= it.value().get<double>();
       if (pct > 0) {
         if (each) say(); else if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
-        applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() * pct)), {true, nullptr});
+        double amt = std::max(1.0, jsFloor(c->maxHp() * pct));
+        if (amt >= c->hp()) if (const json* sv = get(rule, "survivors")) {
+          bool ok = false;
+          for (auto& f : *sv) if (creatureOk(*c, &f)) ok = true;
+          if (ok) { amt = c->hp() - 1; if (amt <= 0) continue; }
+        }
+        applyDamage(*c, amt, {true, nullptr});
         if (c->fainted()) continue;
       }
     }

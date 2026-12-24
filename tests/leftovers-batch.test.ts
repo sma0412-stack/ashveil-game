@@ -1186,3 +1186,18 @@ describe("flinchDamage, hazardBoosts and confusion in statusOneOf", () => {
     expect(active(b, 1).status).toBe(null);
   });
 });
+
+describe("field rule survivors and notInvulnerable", () => {
+  it("survivors stay at 1 HP; creatures in the air are left out", async () => {
+    const data = await load();
+    data.abilities.set("t-sturdy", { id: "t-sturdy", name: "Sturdy", description: "", hooks: {} } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-sturdy" }), mon(data, "3", 50, {})], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    const rule = { damagePercent: 1, creature: { notInvulnerable: true }, survivors: [{ abilities: ["t-sturdy"], fullHp: true }] };
+    const [a, flyer] = [active(b, 0, 0), active(b, 1, 0)];
+    flyer.locked = { moveId: "t-wait", kind: "charge", turns: 1, invulnerable: "flying" } as never;
+    b.applyFieldRule(rule as never, "Cave", [a, active(b, 0, 1), flyer]);
+    expect(a.hp).toBe(1);
+    expect(active(b, 0, 1).fainted).toBe(true);
+    expect(flyer.hp).toBe(flyer.maxHp);
+  });
+});
