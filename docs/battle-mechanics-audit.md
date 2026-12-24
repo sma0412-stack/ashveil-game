@@ -887,6 +887,11 @@ Deux Finalis Obstruct also blocks status moves (volatile `obstruct-full`, which 
 contact), and Amulet Coin stops critical hits doing their 1.5x to its holder's side (held `critShieldsSide`; the crit
 still ignores stat stages as usual). `obstruct-full` is a guard volatile, so repeated use has the usual Protect odds.
 
+Deux Finalis auras: Dark Aura and Fairy Aura only boost their own side's moves (field `aurasOwnSide`). I left Aura
+Break working from either side, because "only affect moves from their own side" reads oddly for an ability that
+weakens auras; check this if it matters. Dark Aura's moves never miss (hook `sureHit`, unlike No Guard it doesn't help
+moves aimed at the holder) and it recovers 1/3 of the damage it deals after each damaging move (hook `drainsDamage`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

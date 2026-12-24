@@ -1105,3 +1105,34 @@ describe("critShieldsSide", () => {
     expect(dmg("t-amulet", true)).toBe(dmg("t-amulet", false));
   });
 });
+
+describe("sureHit, drainsDamage and aurasOwnSide", () => {
+  const hit = (id: string, type = "Normal", accuracy: number | null = null) => ({ id, name: id, type, category: "physical", power: 60, accuracy, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] });
+  it("drains a fraction of the damage and never misses", async () => {
+    const data = await load();
+    data.abilities.set("t-dark", { id: "t-dark", name: "Dark", description: "", hooks: { sureHit: true, drainsDamage: { fraction: 0.5, message: "{name} drank!" } } } as never);
+    data.moves.set("t-miss", hit("t-miss", "Normal", 1) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-miss"], ability: "t-dark" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0), foe = active(b, 1);
+    me.hp = 1;
+    b.useMove(me, mv(0));
+    const dealt = foe.maxHp - foe.hp;
+    expect(dealt).toBeGreaterThan(0);
+    expect(me.hp - 1).toBe(Math.round(dealt * 0.5));
+    expect(b.log).toContain(`${me.name} drank!`);
+  });
+  it("aurasOwnSide stops a foe's aura boosting your moves", async () => {
+    const data = await load();
+    data.abilities.set("t-aura2", { id: "t-aura2", name: "Aura", description: "", hooks: { aura: "Normal" } } as never);
+    data.moves.set("t-norm", hit("t-norm") as never);
+    data.terrains.set("t-own", { id: "t-own", name: "Own", defaultTurns: 0, typeMultipliers: {}, aurasOwnSide: true } as never);
+    const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never;
+    const dmg = (field: boolean, holder: 0 | 1) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-norm"], ability: holder === 0 ? "t-aura2" : undefined })], [mon(data, "2", 50, { ability: holder === 1 ? "t-aura2" : undefined })]);
+      if (field) b.setTerrain("t-own", 0, undefined, true, true);
+      return b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-norm"), ctx).damage;
+    };
+    expect(dmg(true, 1)).toBeLessThan(dmg(false, 1));
+    expect(dmg(true, 0)).toBe(dmg(false, 0));
+  });
+});

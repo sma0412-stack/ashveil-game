@@ -15140,6 +15140,13 @@
               "atk": 1
             }
           }
+        },
+        "dark-aura": {
+          "sureHit": true,
+          "drainsDamage": {
+            "fraction": 0.3333333333333333,
+            "message": "{name} restored a little HP using its Dark Aura!"
+          }
         }
       },
       "moveOverrides": {
@@ -15309,10 +15316,10 @@
         }
       },
       "notes": [
-        "Not done: the Ruin abilities ignoring the field's defense boost, the auras only affecting their own side, Dark",
-        "Aura's drain and accuracy, Soul Eater, Normal moves against the Salt Form, Judgment and similar moves picking their",
-        "category, Purify, Arenite Wall, Soul Dew. The Primordial Sea change is written as a switch- in change. The As One",
-        "forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
+        "Not done: the Ruin abilities ignoring the field's defense boost, Soul Eater, Normal moves against the Salt Form,",
+        "Judgment and similar moves picking their category, Purify, Arenite Wall, Soul Dew. The Primordial Sea change is",
+        "written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes",
+        "with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -15355,7 +15362,8 @@
         "amulet-coin": {
           "critShieldsSide": true
         }
-      }
+      },
+      "aurasOwnSide": true
     },
     {
       "id": "deep-earth-field",

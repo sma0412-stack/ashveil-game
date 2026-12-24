@@ -787,7 +787,8 @@ export class Battle {
     for (const bp of user.hooks.basePower ?? []) {
       if (this.condOk(user, bp) && this.vsTargetOk(user, target, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
-    const auras = this.allActive().filter((o) => o.hooks.aura === ctx.moveType);
+    const ownAuras = this.fieldParts().some((p) => p.mods.aurasOwnSide);
+    const auras = this.allActive().filter((o) => o.hooks.aura === ctx.moveType && (!ownAuras || o.side === user.side));
     if (auras.length) power = Math.max(1, modify(power, this.allActive().some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096));
     const uAlly = this.allyOf(user);
     if (uAlly && !uAlly.fainted) for (const bp of uAlly.hooks.allyBasePower ?? []) if (this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
@@ -3328,6 +3329,11 @@ export class Battle {
       this.msg(`${user.name} kept going and crashed!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
     }
+    const dd = user.hooks.drainsDamage;
+    if (dd && totalDealt > 0 && !user.fainted && user.hp < user.maxHp) {
+      this.heal(user, Math.max(1, Math.round(totalDealt * dd.fraction)));
+      if (dd.message) this.msg(dd.message.replaceAll("{name}", user.name));
+    }
     if (move.recharge && totalDealt > 0 && !user.fainted && !(anyKo && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", -1);
     const lt = move.lockTurns;
     if (lt && !user.fainted) {
@@ -3413,7 +3419,7 @@ export class Battle {
     if (accuracy === null) return true;
     if (move && this.hasVolatileWith(target, (d) => !!d.vulnerableToFlag?.sureHit && move.flags.includes(d.vulnerableToFlag.flag))) return true;
     if (this.hasVolatileWith(target, (d) => !!d.sureHitAgainst)) return true;
-    if (user.hooks.noGuard || target.hooks.noGuard) return true;
+    if (user.hooks.noGuard || target.hooks.noGuard || user.hooks.sureHit) return true;
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
     let eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
     if (eva > 0 && (this.hasVolatileWith(target, (d) => !!d.ignoresEvasion) || user.hooks.ignoresEvasion)) eva = 0;

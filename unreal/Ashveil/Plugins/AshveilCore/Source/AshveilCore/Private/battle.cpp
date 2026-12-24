@@ -426,7 +426,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     for (auto& bp : *bps) if (condOk(user, bp) && vsTargetOk(user, target, bp) && moveMatches(bp, move, ctx.moveType)) power = std::max(1.0, modify(power, num(get(bp, "multiplier"), 1)));
   {
     bool aura = false, brk = false;
-    for (auto* o : allActive()) { if (str(get(o->hooks(), "aura")) == ctx.moveType && get(o->hooks(), "aura")) aura = true; if (truthy(get(o->hooks(), "auraBreak"))) brk = true; }
+    bool ownAuras = false;
+    for (const auto& p : fieldParts()) if (truthy(get(p.mods, "aurasOwnSide"))) ownAuras = true;
+    for (auto* o : allActive()) { if (str(get(o->hooks(), "aura")) == ctx.moveType && get(o->hooks(), "aura") && (!ownAuras || o->side == user.side)) aura = true; if (truthy(get(o->hooks(), "auraBreak"))) brk = true; }
     if (aura) power = std::max(1.0, modify(power, brk ? 3072.0 / 4096 : 5448.0 / 4096));
   }
   if (const BattleCreature* ua = allyOf(user)) if (!ua->fainted())
@@ -3319,6 +3321,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     msg(user.name() + " kept going and crashed!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
   }
+  if (const json* dd = get(user.hooks(), "drainsDamage"); dd && totalDealt > 0 && !user.fainted() && user.hp() < user.maxHp()) {
+    heal(user, std::max(1.0, jsRound(totalDealt * num(get(dd, "fraction"), 0))));
+    if (truthy(get(dd, "message"))) msg(replaceAll(str(get(dd, "message")), "{name}", user.name()));
+  }
   bool koSkip = false;
   if (anyKo) for (const auto& p : fieldParts()) if (truthy(get(p.mods, "noRechargeOnKo"))) koSkip = true;
   if (move.recharge && totalDealt > 0 && !user.fainted() && !koSkip) user.volatiles.set("recharge", -1);
@@ -3412,7 +3418,7 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
     if (vf && truthy(get(vf, "sureHit")) && move->hasFlag(str(get(vf, "flag")))) return true;
   }
   if (hasVolatileWith(target, "sureHitAgainst")) return true;
-  if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard"))) return true;
+  if (truthy(get(user.hooks(), "noGuard")) || truthy(get(target.hooks(), "noGuard")) || truthy(get(user.hooks(), "sureHit"))) return true;
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
   int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
   if (eva > 0 && (hasVolatileWith(target, "ignoresEvasion") || truthy(get(user.hooks(), "ignoresEvasion")))) eva = 0;

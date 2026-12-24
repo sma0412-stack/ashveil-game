@@ -750,6 +750,10 @@ export interface AbilityHooks {
   evasion?: (HookCondition & { multiplier: number })[];
   /** Every move used by or against the holder hits (No Guard). */
   noGuard?: boolean;
+  /** The holder's own moves never miss (Dark Aura on a field); unlike noGuard, moves aimed at it still can. */
+  sureHit?: boolean;
+  /** After its damaging move, the holder recovers this fraction of the damage it dealt (Dark Aura on a field). */
+  drainsDamage?: { fraction: number; message?: string };
   /** Multiplies the chance of the holder's added effects (Serene Grace: 2). */
   secondaryChanceMultiplier?: number;
   /** The holder's moves lose their added effects (Sheer Force; pair with a basePower entry with `secondary: true`). */
@@ -1310,6 +1314,8 @@ export interface FieldModifiers {
   petrifyHealMultiplier?: number;
   /** Ruin abilities (Sword of Ruin...) only lower the stats of foes, not allies. */
   ruinSparesAllies?: boolean;
+  /** Dark Aura and Fairy Aura only boost moves used by their own side. */
+  aurasOwnSide?: boolean;
   /** Petrified creatures passing this filter aren't drained (Wonder Guard on a colosseum). */
   petrifyDrainExempt?: CreatureFilter;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
