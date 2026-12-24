@@ -1190,6 +1190,7 @@ void Battle::onEntry(BattleCreature& c) {
       c.setStatus(std::nullopt);
       if (w.restorePp) for (auto& m : c.ref->moves) m.pp = m.maxPp;
       msg(replaceAll(w.message, "{name}", c.name()));
+      if (w.stats.is_object()) boost(c, w.stats);
     }
   }
   noteMatchups();
@@ -4063,7 +4064,8 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       bool bench = false;
       for (const auto& p : side.party) if (!p->fainted() && !p->isActive) bench = true;
       if (slot < 0 || !bench) { msg("But it failed!"); continue; }
-      healingWishes.push_back({user.side, slot, truthy(get(e, "restorePp")), e.contains("message") ? str(get(e, "message")) : "The healing wish came true for {name}!"});
+      healingWishes.push_back({user.side, slot, truthy(get(e, "restorePp")), e.contains("message") ? str(get(e, "message")) : "The healing wish came true for {name}!",
+                               e.contains("stats") ? e["stats"] : json()});
       faintSelf(user);
     } else if (type == "revive") {
       if (done()) continue;
@@ -4312,7 +4314,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       BattleCreature* t = nullptr;
       for (auto* x : targets) if (!x->fainted() && x != &user) { t = x; break; }
       if (!t) continue;
-      const double amt = stat(*t, boostIndex(str(get(e, "stat"))) + 1);
+      const double amt = jsRound(stat(*t, boostIndex(str(get(e, "stat"))) + 1) * num(get(e, "multiplier"), 1) * num(get(heldOf(user), "drainMultiplier"), 1));
       if (hasVolatileWith(user, "blocksHealing")) continue;
       if (user.hp() < user.maxHp()) { heal(user, amt); msg(user.name() + " regained health!"); }
     } else if (type == "fieldType") {
@@ -5361,11 +5363,12 @@ void Battle::volatileResiduals(BattleCreature& c) {
       if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];
       if (healer && !healer->fainted() && dealt > 0) {
         if (truthy(get(c.hooks(), "drainHurts"))) { msg(healer->name() + " sucked up the liquid ooze!"); applyDamage(*healer, jsFloor(dealt * oozeMultiplier(c)), {true, nullptr}); }
-        else heal(*healer, dealt);
+        else heal(*healer, jsRound(dealt * num(get(r, "drainHealMultiplier"), 1) * (truthy(get(r, "rootBoosted")) ? num(get(heldOf(*healer), "drainMultiplier"), 1) : 1)));
       }
     }
     if (truthy(get(r, "healPercent")) && c.hp() < c.maxHp()) {
-      heal(c, c.maxHp() * num(get(r, "healPercent"), 0));
+      const double rm = truthy(get(r, "rootBoosted")) ? num(get(heldOf(c), "drainMultiplier"), 1) : 1;
+      heal(c, rm == 1 ? c.maxHp() * num(get(r, "healPercent"), 0) : jsRound(jsFloor(c.maxHp() * num(get(r, "healPercent"), 0)) * rm));
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
     }
   }

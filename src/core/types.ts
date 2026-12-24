@@ -144,7 +144,8 @@ export type MoveEffect =
   /** Takes PP from the target's last used move (Spite). */
   | { type: "reducePp"; amount: number }
   /** The user faints; the next creature sent into its place that can use it is fully healed and cured (Healing Wish), PP too with `restorePp` (Lunar Dance). */
-  | { type: "healingWish"; restorePp?: boolean; message?: string }
+  /** stats: stages given to the one who receives it (a starlight field's Healing Wish). */
+  | { type: "healingWish"; restorePp?: boolean; message?: string; stats?: Partial<Record<BoostKey, number>> }
   /** Brings the first fainted party member back with `percent` of its max HP (Revival Blessing). */
   | { type: "revive"; percent: number }
   /** The two sides trade hazards and side conditions (Court Change). */
@@ -177,7 +178,8 @@ export type MoveEffect =
       /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
       target?: "target"; terrain?: Record<Id, number>; /** the user's allies are healed too (Lunar Blessing) */ withAllies?: boolean }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
-  | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp"> }
+  /** multiplier scales the heal (Strength Sap on a forest); Big Root boosts it too. */
+  | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp">; multiplier?: number }
   /** The user and its partner on the field trade places (Ally Switch). */
   /** stall: shares Protect's counter, so using it again in a row may fail (Gen 9). */
   | { type: "swapPositions"; stall?: boolean }
@@ -1575,7 +1577,9 @@ export interface VolatileDef {
   selfHit?: { chance: number; power: number; message?: string; hitMessage?: string };
   /** End of turn: lose or gain a share of max HP. drainToSource heals whoever stands where the setter stood. */
   /** typeMultiplier: damagePercent is multiplied for holders of these types (Salt Cure on Water and Steel). */
-  residual?: { damagePercent?: number; healPercent?: number; drainToSource?: boolean; message?: string; typeMultiplier?: { types: string[]; multiplier: number } };
+  /** rootBoosted: the heal (or the drained HP) is raised by a Big Root-style drainMultiplier item; drainHealMultiplier scales the drained HP. */
+  residual?: { damagePercent?: number; healPercent?: number; drainToSource?: boolean; message?: string; typeMultiplier?: { types: string[]; multiplier: number };
+    rootBoosted?: boolean; drainHealMultiplier?: number };
   /** Holders of these types can't get it. */
   immuneTypes?: string[];
   /** Safeguard and terrains that stop status also stop this (checked as `shieldAs`). */

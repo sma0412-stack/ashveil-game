@@ -1639,6 +1639,7 @@ export class Battle {
       c.hp = c.maxHp; c.status = null;
       if (hw.restorePp) for (const m of c.ref.moves) m.pp = m.maxPp;
       this.msg(hw.message.replace(/\{name\}/g, c.name));
+      if (hw.stats) this.boost(c, hw.stats);
     }
     this.noteMatchups();
     const side = this.ownSide(c);
@@ -3474,11 +3475,12 @@ export class Battle {
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
         if (healer && !healer.fainted && dealt > 0) {
           if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, Math.floor(dealt * this.oozeMultiplier(c)), { indirect: true }); }
-          else this.heal(healer, dealt);
+          else this.heal(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.heldOf(healer)?.drainMultiplier ?? 1 : 1)));
         }
       }
       if (r.healPercent && c.hp < c.maxHp) {
-        this.heal(c, c.maxHp * r.healPercent);
+        const rm = r.rootBoosted ? this.heldOf(c)?.drainMultiplier ?? 1 : 1;
+        this.heal(c, rm === 1 ? c.maxHp * r.healPercent : Math.round(Math.floor(c.maxHp * r.healPercent) * rm));
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
       }
     }
@@ -4104,7 +4106,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           const side = this.sides[user.side], slot = side.active.indexOf(user);
           if (slot < 0 || !side.party.some((p) => !p.fainted && !p.isActive)) { this.msg("But it failed!"); break; }
-          this.healingWishes.push({ side: user.side, slot, restorePp: !!e.restorePp, message: e.message ?? "The healing wish came true for {name}!" });
+          this.healingWishes.push({ side: user.side, slot, restorePp: !!e.restorePp, message: e.message ?? "The healing wish came true for {name}!", stats: e.stats });
           this.faintSelf(user);
           break;
         }
@@ -4332,7 +4334,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
           if (!t) break;
-          const amt = this.stat(t, e.stat);
+          const amt = Math.round(this.stat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
           if (this.hasVolatileWith(user, (d) => !!d.blocksHealing)) break;
           if (user.hp < user.maxHp) { this.heal(user, amt); this.msg(`${user.name} regained health!`); }
           break;
@@ -4654,7 +4656,7 @@ export class Battle {
   }
 
   /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */
-  healingWishes: { side: SideId; slot: number; restorePp: boolean; message: string }[] = [];
+  healingWishes: { side: SideId; slot: number; restorePp: boolean; message: string; stats?: Partial<Record<BoostKey, number>> }[] = [];
   /** Delayed heals (Wish) waiting on a position. */
   wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
   /** Counts down delayed heals; one that is due heals whoever stands in that position now. */

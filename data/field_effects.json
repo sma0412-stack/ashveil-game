@@ -710,12 +710,15 @@
         ]
       },
       "notes": [
-        "Not done: Wildfire, Leech Seed's 30% extra recovery, Big Root's 60%, healing skipping creatures in the air or",
-        "underground, and the 8 turns it lasts when laid over a Forest or Bewitched Woods field."
+        "Not done: Wildfire, healing skipping creatures in the air or underground, and the 8 turns it lasts when laid over a",
+        "Forest or Bewitched Woods field."
       ],
       "volatileResiduals": {
         "ingrain": {
           "healPercent": 0.125
+        },
+        "leech-seed": {
+          "drainHealMultiplier": 1.3
         }
       },
       "weatherTransitions": [
@@ -726,7 +729,12 @@
           "to": "desert-field",
           "message": "The extremely harsh sunlight dried out the meadow!"
         }
-      ]
+      ],
+      "itemOverrides": {
+        "big-root": {
+          "drainMultiplier": 1.6
+        }
+      }
     },
     {
       "id": "misty-terrain",
@@ -4596,6 +4604,22 @@
               "percentOfMaxHp": 0.25
             }
           ]
+        },
+        "strength-sap": {
+          "onHitEffects": [
+            {
+              "type": "healByTargetStat",
+              "stat": "atk",
+              "multiplier": 1.3
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -4625,8 +4649,7 @@
       ],
       "notes": [
         "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's",
-        "message, Silk Trap, Sticky Web's -2, Strength Sap's extra 30%. Growth's +2 may stack with sun here, which the wiki",
-        "says it shouldn't."
+        "message, Silk Trap, Sticky Web's -2. Growth's +2 may stack with sun here, which the wiki says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -9675,11 +9698,22 @@
               "chance": 100
             }
           ]
+        },
+        "healing-wish": {
+          "onHitEffects": [
+            {
+              "type": "healingWish",
+              "stats": {
+                "atk": 1,
+                "spa": 1
+              }
+            }
+          ]
         }
       },
       "notes": [
         "Not done: Fairy Aura skipping accuracy checks, Soul Heart's Special Defense, Stance Change's stat swaps between",
-        "forms, Healing Wish's boosts, King's Shield. Switch-in boosts show the stat messages, not the wiki's."
+        "forms, King's Shield. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -10528,6 +10562,44 @@
         },
         "meteor-assault": {
           "recharge": false
+        },
+        "healing-wish": {
+          "onHitEffects": [
+            {
+              "type": "healingWish",
+              "stats": {
+                "atk": 1,
+                "spa": 1
+              }
+            }
+          ]
+        },
+        "lunar-dance": {
+          "onHitEffects": [
+            {
+              "type": "healingWish",
+              "restorePp": true,
+              "message": "{name} became cloaked in mystical moonlight!",
+              "stats": {
+                "atk": 1,
+                "spa": 1
+              }
+            }
+          ]
+        },
+        "lunar-blessing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.33,
+              "withAllies": true
+            },
+            {
+              "type": "cureStatus",
+              "quiet": true,
+              "withAllies": true
+            }
+          ]
         }
       },
       "transitions": [
@@ -10542,7 +10614,7 @@
       "notes": [
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Not",
         "done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star boosting",
-        "allies, Healing Wish and Lunar Dance's boosts, Lunar Blessing. Room turns depend on the room data."
+        "allies. Room turns depend on the room data."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -11333,6 +11405,18 @@
             "kind": "amount",
             "value": 140
           }
+        },
+        "embargo": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "embargo"
+            },
+            {
+              "type": "volatile",
+              "volatile": "trapped"
+            }
+          ]
         }
       },
       "transitions": [
@@ -11381,8 +11465,8 @@
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
         "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Soul Eater, charge",
-        "turns costing 25% HP, Embargo trapping, Obstruct blocking status moves, Ruination's petrification, Rage, Soul Dew.",
-        "Switch-in boosts show the stat messages."
+        "turns costing 25% HP, Obstruct blocking status moves, Ruination's petrification, Rage, Soul Dew. Switch-in boosts",
+        "show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -11696,6 +11780,21 @@
             "kind": "amount",
             "value": 140
           }
+        },
+        "embargo": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "embargo"
+            },
+            {
+              "type": "volatile",
+              "volatile": "trapped"
+            }
+          ]
+        },
+        "power-trip": {
+          "powerPerBoost": 40
         }
       },
       "transitions": [
@@ -11737,8 +11836,8 @@
       ],
       "notes": [
         "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, the Ruin",
-        "abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Embargo trapping, Power Trip's 40 per boost,",
-        "Rage, Soul Dew, Never-Melt Ice. Parting Shot's Speed drop is added after its switch effect."
+        "abilities, Dark Aura, Hunger Switch, Ice Face blocking every move, Rage, Soul Dew, Never-Melt Ice. Parting Shot's",
+        "Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -11988,6 +12087,36 @@
             "kind": "targetHpFraction",
             "value": 0.75
           }
+        },
+        "lunar-dance": {
+          "onHitEffects": [
+            {
+              "type": "healingWish",
+              "restorePp": true,
+              "message": "{name} became cloaked in mystical moonlight!",
+              "stats": {
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "lunar-blessing": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.33,
+              "withAllies": true
+            },
+            {
+              "type": "cureStatus",
+              "quiet": true,
+              "withAllies": true
+            }
+          ]
         }
       },
       "transitions": [
@@ -12010,9 +12139,9 @@
       ],
       "notes": [
         "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set),",
-        "Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, Lunar Dance and Lunar Blessing, the field and",
-        "weather messages. Gravity changes the field when the move is used, not \"while Gravity is active\". The wiki gives",
-        "several messages for the boosted moves; one is used each."
+        "Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, the field and weather messages. Gravity",
+        "changes the field when the move is used, not \"while Gravity is active\". The wiki gives several messages for the",
+        "boosted moves; one is used each."
       ],
       "guardType": "Dark"
     },
@@ -14182,12 +14311,28 @@
               }
             }
           ]
+        },
+        "lunar-dance": {
+          "onHitEffects": [
+            {
+              "type": "healingWish",
+              "restorePp": true,
+              "message": "{name} became cloaked in mystical moonlight!",
+              "stats": {
+                "atk": 1,
+                "def": 1,
+                "spa": 1,
+                "spd": 1,
+                "spe": 1
+              }
+            }
+          ]
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
         "done: Chilly Reception's \"Boo! Get off the stage!\" message, the money bonus, Dancer, Zero to Hero's Helping Hand,",
-        "Aquabatics, Lunar Dance, Spotlight. Which message goes with which boosted move is partly a guess."
+        "Aquabatics, Spotlight. Which message goes with which boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6

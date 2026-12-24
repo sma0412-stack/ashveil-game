@@ -893,3 +893,49 @@ describe("suppressedByPseudo", () => {
     expect(b.fieldParts().length).toBe(1);
   });
 });
+
+describe("healing multipliers and wish boosts", () => {
+  it("rootBoosted residual heals use the holder's drainMultiplier", async () => {
+    const data = await load();
+    data.volatiles.set("t-ring", { id: "t-ring", name: "Ring", startMessage: "", endMessage: "", residual: { healPercent: 0.0625, rootBoosted: true } } as never);
+    data.items.set("t-root", { id: "t-root", name: "Root", category: "held", description: "", held: { drainMultiplier: 1.3 } } as never);
+    const healed = (item?: string) => {
+      const b = battle(data, [mon(data, "1", 100, { item })], [mon(data, "2", 50, {})]);
+      const me = active(b, 0);
+      me.hp = 1; me.volatiles.set("t-ring", -1);
+      b.volatileResiduals(me);
+      return { got: me.hp - 1, base: Math.floor(me.maxHp * 0.0625) };
+    };
+    const plain = healed(), rooted = healed("t-root");
+    expect(plain.got).toBe(plain.base);
+    expect(rooted.got).toBe(Math.round(rooted.base * 1.3));
+  });
+  it("drainHealMultiplier scales a drain-to-source residual", async () => {
+    const data = await load();
+    data.volatiles.set("t-seed", { id: "t-seed", name: "Seed", startMessage: "", endMessage: "", residual: { damagePercent: 0.125, drainToSource: true, drainHealMultiplier: 2 } } as never);
+    const b = battle(data, [mon(data, "1", 100, {})], [mon(data, "2", 100, {})]);
+    const me = active(b, 0), foe = active(b, 1);
+    me.hp = 1;
+    b.addVolatile(me, foe, "t-seed");
+    b.volatileResiduals(foe);
+    expect(me.hp - 1).toBe(2 * Math.floor(foe.maxHp * 0.125));
+  });
+  it("healByTargetStat multiplier and healingWish stats", async () => {
+    const data = await load();
+    data.moves.set("t-sap2", { id: "t-sap2", name: "t-sap2", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "healByTargetStat", stat: "atk", multiplier: 1.5 }] } as never);
+    const b = battle(data, [mon(data, "1", 100, { moves: ["t-sap2"] })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    const me = active(b, 0), foe = active(b, 1);
+    me.hp = 1;
+    b.useMove(me, mv(0));
+    expect(me.hp - 1).toBe(Math.round(b.stat(foe, "atk") * 1.5));
+    data.moves.set("t-wish", { id: "t-wish", name: "t-wish", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "healingWish", stats: { atk: 1 } }] } as never);
+    const g = battle(data, [mon(data, "1", 50, { moves: ["t-wish"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, { moves: ["t-wait"] })]);
+    g.useMove(active(g, 0), mv(0));
+    const pal = g.sides[0].party[1];
+    pal.hp -= 5;
+    g.doSwitch(g.sides[0], 0, 1);
+    expect(active(g, 0).boosts.atk).toBe(1);
+  });
+});

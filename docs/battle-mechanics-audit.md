@@ -838,6 +838,15 @@ Mud Sport ends (field `suppressedByPseudo`). While off, nothing of the field app
 terrain checks, but it still counts as the field for moves that fail when it's already up, and its turns keep
 counting down.
 
+Big Root now also boosts Leech Seed, Ingrain, Aqua Ring and Strength Sap, as in Showdown (it only boosted draining
+moves before; a mainline fix). The heal is the usual amount rounded down, then times 1.3 rounded to nearest, which is
+close to Showdown's 5324/4096 but can differ by 1. Fields: Healing Wish and Lunar Dance give +1 Attack and Special
+Attack on Starlight (Healing Wish also on Fairy Tale), Lunar Dance gives +1 to every stat on Big Top and New World
+(healingWish `stats`), Lunar Blessing heals 33% on Starlight and New World, Embargo also traps on both Dimensional
+fields, Power Trip gets 40 per boost on Frozen Dimensional (on top of its base 20; the wiki doesn't say whether the
+base changes), Strength Sap heals 30% more on Forest, Leech Seed drains 30% more on Grassy Terrain, and Big Root gives
+60% there.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

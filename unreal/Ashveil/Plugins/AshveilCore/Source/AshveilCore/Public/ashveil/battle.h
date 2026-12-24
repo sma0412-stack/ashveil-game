@@ -516,7 +516,7 @@ class Battle {
   /** Name of a volatile on c that stops this move by its flags (Throat Chop, Heal Block); empty if none. */
   std::string flagDisabledBy(const BattleCreature& c, const MoveDef& mv) const;
   /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */
-  struct HealingWish { int side; int slot; bool restorePp; std::string message; };
+  struct HealingWish { int side; int slot; bool restorePp; std::string message; json stats; };
   std::vector<HealingWish> healingWishes;
   /** Someone in battle has Damp (seen through user's Mold Breaker); except doesn't count. */
   bool dampActive(const BattleCreature& user, const BattleCreature* except = nullptr) const;
