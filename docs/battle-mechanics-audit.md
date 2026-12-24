@@ -1106,7 +1106,7 @@ Underwater: Whirlpool also confuses. City: Frisk lowers the Special Defense of e
 they hold an item (the wiki says "the target"), and Recycle raises a random stat by 1 after restoring the item. The
 engine runs the boost even if Recycle restored nothing; the wiki says "if successful", so that part may be wrong. The
 "Reduce, reuse, recycle!" line isn't shown. Blessed: Curse ends at the end of the turn it was laid (field
-`volatileTurns`), so it does its damage once.
+`volatileTurns`). I haven't checked whether its damage lands once or not at all before it ends.
 
 I have not checked whether Heal Block stops a pending Wish here.
 
