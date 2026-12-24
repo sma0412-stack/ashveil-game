@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { GulpCatch, FieldRole, RoleMatch, FieldChange, StageEvent, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
+import type { GulpCatch, FieldRole, RoleMatch, FieldChange, StageEvent, RandomStatusRules, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, friendshipOf, gainEvs, gainExp } from "../core/creature";
@@ -3602,6 +3602,13 @@ export class Battle {
     return dealt;
   }
 
+  /** A field's random status can't reach this target. */
+  randomStatusBlocked(r: RandomStatusRules, user: BattleCreature, t: BattleCreature): boolean {
+    if (r.immuneTypes?.some((ty) => t.types.includes(ty)) && !r.immuneTypesIgnoredBy?.includes(user.ability)) return true;
+    if (r.immuneAbilities?.includes(this.defHooks(user, t) === t.hooks ? t.ability : "")) return true;
+    if (t.item && r.immuneItems?.includes(t.item)) return true;
+    return false;
+  }
   /** The field's swallowsHazards entry for this hazard, if a field part has one. */
   swallowedHazard(hz: Id) {
     for (const p of this.fieldParts()) { const sw = p.mods.swallowsHazards?.[hz]; if (sw) return sw; }
@@ -3862,8 +3869,11 @@ export class Battle {
     this.spitGulpCatch(user, target);
     if (crit && target.hooks.onCritTaken && !target.fainted) this.boost(target, target.hooks.onCritTaken.stats);
     const hd = user.hooks.onHitDealt;
-    if (hd && !target.fainted && (!hd.contactOnly || this.makesContact(user, move)) && chance(this.rng, hd.chance / 100)) {
-      if (!target.status && !this.statusImmune(target, hd.status, user)) this.inflictStatus(target, hd.status, user);
+    if (hd && !target.fainted && (!hd.contactOnly || this.makesContact(user, move)) && chance(this.rng, hd.chance / 100)
+        && !(hd.randomStatus && this.randomStatusBlocked(hd.randomStatus, user, target))) {
+      const only = hd.randomStatus?.onlyFor?.abilities.includes(target.ability) ? hd.randomStatus.onlyFor.status : undefined;
+      const st = only ?? (hd.statusOneOf?.length ? hd.statusOneOf[randInt(this.rng, 0, hd.statusOneOf.length - 1)] : hd.status);
+      if (!target.status && !this.statusImmune(target, st, user)) this.inflictStatus(target, st, user);
     }
     if (user.hooks.stealsOnHit && !user.fainted) this.stealItem(user, target);
     if (target.hooks.becomeHitType && !target.fainted && !target.terastallized && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
@@ -4029,7 +4039,9 @@ export class Battle {
         case "status":
           for (const t of targets) {
             if (t.fainted || shielded(t) || !roll(e.chance)) continue;
-            const pickedS = e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status;
+            if (e.randomStatus && this.randomStatusBlocked(e.randomStatus, user, t)) continue;
+            const only = e.randomStatus?.onlyFor?.abilities.includes(t.ability) ? e.randomStatus.onlyFor.status : undefined;
+            const pickedS = only ?? (e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status);
             if (pickedS === "confusion") { if (!t.volatiles.has("confusion")) this.addVolatile(user, t, "confusion"); continue; }
             const s = pickedS;
             // only a status move announces failure; a damaging move's added effect fails silently
@@ -4286,11 +4298,15 @@ export class Battle {
         }
         case "releaseStockpile": {
           if (once.has(key)) break; once.add(key);
+          const cures = e.curesStatusAt !== undefined && user.stockpile >= e.curesStatusAt && !!user.status;
           if (e.heals?.length) {
-            if (user.hp >= user.maxHp) { this.msg("But it failed!"); break; }
-            this.healMI(user, user.maxHp * e.heals[Math.min(user.stockpile, e.heals.length) - 1]);
-            this.msg(`${user.name} regained health!`);
+            if (user.hp >= user.maxHp && !cures) { this.msg("But it failed!"); break; }
+            if (user.hp < user.maxHp) {
+              this.healMI(user, user.maxHp * e.heals[Math.min(user.stockpile, e.heals.length) - 1]);
+              this.msg(`${user.name} regained health!`);
+            }
           }
+          if (cures) { user.status = null; this.msg(`${user.name}'s status returned to normal!`); }
           this.releaseStockpile(user);
           break;
         }

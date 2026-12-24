@@ -1420,3 +1420,40 @@ describe("swallowsHazards", () => {
     expect(b.sides[0].hazards.has("t-spk")).toBe(false);
   });
 });
+
+describe("randomStatus rules and Swallow's cure", () => {
+  it("blocks by type, ability and item, and forces poison for onlyFor", async () => {
+    const data = await load();
+    data.abilities.set("t-tboost", { id: "t-tboost", name: "TB", description: "", hooks: {} } as never);
+    data.abilities.set("t-corr", { id: "t-corr", name: "Corr", description: "", hooks: {} } as never);
+    data.abilities.set("t-shield", { id: "t-shield", name: "Sh", description: "", hooks: {} } as never);
+    const rs = { immuneTypes: ["Fire"], immuneTypesIgnoredBy: ["t-corr"], immuneAbilities: ["t-shield"], immuneItems: ["t-cloak"], onlyFor: { abilities: ["t-tboost"], status: "psn" } };
+    data.moves.set("t-sludge", { id: "t-sludge", name: "t-sludge", type: "Normal", category: "special", power: 20, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"],
+      onHitEffects: [{ type: "status", status: "par", statusOneOf: ["brn", "par", "frz"], chance: 100, randomStatus: rs }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-corr", moves: ["t-sludge"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0), t = active(b, 1);
+    t.typeOverride = ["Fire"];
+    expect(b.randomStatusBlocked(rs as never, u, t)).toBe(false);
+    u.ability = "t-other";
+    expect(b.randomStatusBlocked(rs as never, u, t)).toBe(true);
+    t.typeOverride = ["Water"];
+    expect(b.randomStatusBlocked(rs as never, u, t)).toBe(false);
+    t.ability = "t-shield";
+    expect(b.randomStatusBlocked(rs as never, u, t)).toBe(true);
+    t.ability = "t-x"; t.item = "t-cloak";
+    expect(b.randomStatusBlocked(rs as never, u, t)).toBe(true);
+    t.item = null; t.ability = "t-tboost";
+    b.useMove(u, mv(0));
+    expect(t.status).toBe("psn");
+  });
+  it("Swallow at curesStatusAt cures the status even at full HP", async () => {
+    const data = await load();
+    data.moves.set("t-swallow", { id: "t-swallow", name: "t-swallow", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "releaseStockpile", heals: [0.25, 0.5, 1], curesStatusAt: 3 }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-swallow"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    u.status = "brn"; u.stockpile = 3;
+    b.useMove(u, mv(0));
+    expect(u.status).toBe(null);
+  });
+});

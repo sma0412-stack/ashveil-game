@@ -3566,8 +3566,13 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
   spitGulpCatch(user, target);
   if (crit && !target.fainted()) if (const json* oc = get(target.hooks(), "onCritTaken")) boost(target, *get(oc, "stats"));
   const json* hd = get(user.hooks(), "onHitDealt");
-  if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || makesContact(user, move)) && chance(rng, num(get(hd, "chance"), 0) / 100)) {
-    std::string st = str(get(hd, "status"));
+  if (hd && !target.fainted() && (!truthy(get(hd, "contactOnly")) || makesContact(user, move)) && chance(rng, num(get(hd, "chance"), 0) / 100)
+      && !(get(hd, "randomStatus") && randomStatusBlocked(*get(hd, "randomStatus"), user, target))) {
+    const json* rs = get(hd, "randomStatus");
+    const json* only = rs ? get(rs, "onlyFor") : nullptr;
+    const json* oneOf = get(hd, "statusOneOf");
+    std::string st = only && jsonHas(get(only, "abilities"), target.ability) ? str(get(only, "status"))
+        : oneOf && oneOf->is_array() && !oneOf->empty() ? (*oneOf)[randInt(rng, 0, static_cast<int>(oneOf->size()) - 1)].get<std::string>() : str(get(hd, "status"));
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
   }
   if (truthy(get(user.hooks(), "stealsOnHit")) && !user.fainted()) stealItem(user, target);
@@ -3928,7 +3933,11 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const json* oneOf = get(e, "statusOneOf");
       for (auto* t : targets) {
         if (t->fainted() || shielded(t) || !roll()) continue;
-        std::string s = oneOf && oneOf->is_array() && !oneOf->empty()
+        const json* rs = get(e, "randomStatus");
+        if (rs && randomStatusBlocked(*rs, user, *t)) continue;
+        const json* only = rs ? get(rs, "onlyFor") : nullptr;
+        std::string s = only && jsonHas(get(only, "abilities"), t->ability) ? str(get(only, "status"))
+            : oneOf && oneOf->is_array() && !oneOf->empty()
             ? (*oneOf)[randInt(rng, 0, static_cast<int>(oneOf->size()) - 1)].get<std::string>() : str(get(e, "status"));
         if (s == "confusion") { if (!t->volatiles.has("confusion")) addVolatile(user, *t, "confusion", std::nullopt); continue; }
         // only a status move announces failure; a damaging move's added effect fails silently
@@ -4221,12 +4230,17 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "releaseStockpile") {
       if (done()) continue;
       mark();
+      const json* ca = get(e, "curesStatusAt");
+      const bool cures = ca && ca->is_number() && user.stockpile >= ca->get<double>() && user.status();
       if (const json* hs = get(e, "heals"); hs && hs->is_array() && !hs->empty()) {
-        if (user.hp() >= user.maxHp()) { msg("But it failed!"); continue; }
-        const size_t n = std::min(static_cast<size_t>(user.stockpile), hs->size());
-        healMI(user, user.maxHp() * (*hs)[n - 1].get<double>());
-        msg(user.name() + " regained health!");
+        if (user.hp() >= user.maxHp() && !cures) { msg("But it failed!"); continue; }
+        if (user.hp() < user.maxHp()) {
+          const size_t n = std::min(static_cast<size_t>(user.stockpile), hs->size());
+          healMI(user, user.maxHp() * (*hs)[n - 1].get<double>());
+          msg(user.name() + " regained health!");
+        }
       }
+      if (cures) { user.setStatus(std::nullopt); msg(user.name() + "'s status returned to normal!"); }
       releaseStockpile(user);
     } else if (type == "eatBerries") {
       if (done()) continue;
@@ -5532,6 +5546,17 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
     if (!f || f->fainted() || !hasVolatileWith(*f, "imprisons")) continue;
     for (const auto& m : f->ref->moves) if (m.id == moveId) return true;
   }
+  return false;
+}
+
+bool Battle::randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const {
+  if (const json* ts = get(&r, "immuneTypes")) {
+    bool has = false;
+    for (auto& ty : *ts) if (t.hasType(ty.get<std::string>())) has = true;
+    if (has && !jsonHas(get(&r, "immuneTypesIgnoredBy"), user.ability)) return true;
+  }
+  if (const json* ab = get(&r, "immuneAbilities")) if (&defHooks(&user, t) == &t.hooks() && jsonHas(ab, t.ability)) return true;
+  if (t.item) if (jsonHas(get(&r, "immuneItems"), *t.item)) return true;
   return false;
 }
 

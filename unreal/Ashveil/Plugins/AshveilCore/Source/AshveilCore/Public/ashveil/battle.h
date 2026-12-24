@@ -656,6 +656,7 @@ class Battle {
   void petrifyDrain(BattleCreature& c);
   void healMI(BattleCreature& c, double amount);
   const json* swallowedHazard(const Id& hz) const;
+  bool randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const;
   void burstSwallowedHazards(const std::vector<BattleCreature*>& order);  // healing from a move or held item; fields can scale it
 
   // items / capture / run

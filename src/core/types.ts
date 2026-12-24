@@ -131,7 +131,7 @@ export type MoveEffect =
   /** After `turns` end-of-turn steps, whoever stands in the target's position heals `percent` of the user's max HP (Wish). */
   | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
-  | { type: "status"; status: MajorStatus; /** Picks one at random; "confusion" confuses instead. */ statusOneOf?: (MajorStatus | "confusion")[]; chance?: number }
+  | { type: "status"; status: MajorStatus; /** Picks one at random; "confusion" confuses instead. */ statusOneOf?: (MajorStatus | "confusion")[]; chance?: number; randomStatus?: RandomStatusRules }
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
@@ -159,7 +159,7 @@ export type MoveEffect =
   /** Adds one to the user's stockpile (up to `max`) and raises `stats`; releasing it takes back what was gained (Stockpile). */
   | { type: "stockpile"; max: number; stats: Partial<Record<BoostKey, number>> }
   /** Releases the user's stockpile, first healing heals[count - 1] of its max HP if given (Swallow). */
-  | { type: "releaseStockpile"; heals?: number[] }
+  | { type: "releaseStockpile"; heals?: number[]; /** With at least this many stacks, also cures the user's major status. */ curesStatusAt?: number }
   /** The move's own slot becomes the target's last move, with that move's base PP. Until the user leaves the field, or for good with `permanent` (Mimic, Sketch). */
   | { type: "copyMove"; permanent?: boolean }
   /** User and target trade held items (Trick). */
@@ -877,7 +877,7 @@ export interface AbilityHooks {
   /** Percent chance that the holder's damaging hits make the target flinch (Stench). Doesn't stack with a held item's. */
   flinchChance?: number;
   /** The holder's damaging hits may inflict a status (Poison Touch: contact only, Toxic Chain). Chance is a percentage. */
-  onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean };
+  onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean; statusOneOf?: MajorStatus[]; randomStatus?: RandomStatusRules };
   /** Hits against a target with one of these statuses are always critical (Merciless). */
   alwaysCritAgainst?: MajorStatus[];
   /** Every hit is a critical hit, always (true) or while the holder meets the condition (a field's Merciless). */
@@ -1385,6 +1385,16 @@ export interface FieldModifiers {
  */
 /** crit: a critical hit; spread: a move aimed at more than one target in doubles; miss: a move missing a target;
  *  accuracyEvasion: evasion rising, or evasion or accuracy falling. */
+/** Who resists a field's random status (a wasteland's): checked before the status is picked. */
+export interface RandomStatusRules {
+  /** Targets of these types are immune, unless the user has one of immuneTypesIgnoredBy (Corrosion). */
+  immuneTypes?: string[];
+  immuneTypesIgnoredBy?: Id[];
+  immuneAbilities?: Id[];
+  immuneItems?: Id[];
+  /** Targets with one of these abilities always get this status instead of a random one (Toxic Boost: poison). */
+  onlyFor?: { abilities: Id[]; status: MajorStatus };
+}
 export type StageEvent = "crit" | "spread" | "miss" | "accuracyEvasion";
 export interface FieldChange {
   /** Left out: the field stays and only the message and rule happen (a cave collapsing). */

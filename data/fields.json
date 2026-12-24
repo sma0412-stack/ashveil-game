@@ -8884,7 +8884,30 @@
           "par",
           "psn"
         ],
-        "chance": 30
+        "chance": 30,
+        "randomStatus": {
+          "immuneTypes": [
+            "Poison",
+            "Steel"
+          ],
+          "immuneTypesIgnoredBy": [
+            "corrosion"
+          ],
+          "immuneAbilities": [
+            "immunity",
+            "shield-dust"
+          ],
+          "immuneItems": [
+            "covert-cloak"
+          ],
+          "onlyFor": {
+            "abilities": [
+              "toxic-boost",
+              "poison-heal"
+            ],
+            "status": "psn"
+          }
+        }
       },
       "powerMods": [
         {
@@ -9002,6 +9025,53 @@
           "alwaysCrit": {
             "grounded": true
           }
+        },
+        "corrosion": {
+          "ignoreStatusImmunity": true,
+          "onHitDealt": {
+            "status": "psn",
+            "statusOneOf": [
+              "brn",
+              "frz",
+              "par",
+              "psn"
+            ],
+            "chance": 10,
+            "randomStatus": {
+              "immuneTypes": [
+                "Poison",
+                "Steel"
+              ],
+              "immuneTypesIgnoredBy": [
+                "corrosion"
+              ],
+              "immuneAbilities": [
+                "immunity",
+                "shield-dust"
+              ],
+              "immuneItems": [
+                "covert-cloak"
+              ],
+              "onlyFor": {
+                "abilities": [
+                  "toxic-boost",
+                  "poison-heal"
+                ],
+                "status": "psn"
+              }
+            }
+          }
+        },
+        "gooey": {
+          "onContact": {
+            "attackerStats": {
+              "spe": -1
+            },
+            "statuses": [
+              "psn"
+            ],
+            "chance": 100
+          }
         }
       },
       "moveOverrides": {
@@ -9016,7 +9086,30 @@
                 "par",
                 "psn"
               ],
-              "chance": 30
+              "chance": 30,
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
             }
           ]
         },
@@ -9031,7 +9124,30 @@
                 "par",
                 "psn"
               ],
-              "chance": 30
+              "chance": 30,
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
             }
           ]
         },
@@ -9046,7 +9162,30 @@
                 "par",
                 "psn"
               ],
-              "chance": 30
+              "chance": 30,
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
             }
           ]
         },
@@ -9061,7 +9200,30 @@
                 "par",
                 "psn"
               ],
-              "chance": 10
+              "chance": 10,
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
             }
           ]
         },
@@ -9076,7 +9238,30 @@
                 "par",
                 "psn"
               ],
-              "chance": 50
+              "chance": 50,
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
             }
           ]
         },
@@ -9114,6 +9299,19 @@
         "venoshock": {
           "power": 130,
           "powerBoost": []
+        },
+        "swallow": {
+          "onHitEffects": [
+            {
+              "type": "releaseStockpile",
+              "heals": [
+                0.5,
+                1,
+                1
+              ],
+              "curesStatusAt": 3
+            }
+          ]
         }
       },
       "transitions": [
@@ -9129,9 +9327,7 @@
         }
       ],
       "notes": [
-        "Not done: the random-status message, Poison and Steel types, Immunity, Shield Dust and Covert Cloak resisting the",
-        "random statuses, Toxic Boost and Poison Heal holders only getting poisoned, Corrosion's 10% random status, Gooey",
-        "poisoning, Swallow.; Toxic Boost works on the ground and in the air here."
+        "Toxic Boost works on the ground and in the air here."
       ],
       "volatileResiduals": {
         "leech-seed": {

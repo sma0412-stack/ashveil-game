@@ -962,6 +962,14 @@ Web -4 Speed to everyone, Toxic Spikes 1/8 per layer plus poison (one layer) or 
 that aren't Poison or Steel. Magic Guard holders and creatures in the air or underground mid-move are spared. Defog
 and Rapid Spin still clear them before they act. The swallow line is only said for hazards laid by a move.
 
+Wasteland random statuses now follow the field's resist rules (status effect and onHitDealt `randomStatus`): Poison
+and Steel types are spared unless the attacker has Corrosion, Immunity, Shield Dust and Covert Cloak block them, and
+Toxic Boost or Poison Heal holders are always poisoned instead of a random pick. Corrosion gets a 10% random status on
+any damaging hit (2.5% each), without the message. Gooey also poisons. Swallow heals twice as much (1/2, all, all) and
+with three Stockpiles also cures the user's status, which lets it work at full HP. The "The waste joined the attack!"
+line comes from those moves' power boost, which is where the wiki shows it; Acid Downpour isn't in the data, so its
+version is not done. Secret Power's 30% is my reading of "7.5% chance per status" over four statuses.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
