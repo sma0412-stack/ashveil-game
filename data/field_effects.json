@@ -14786,19 +14786,36 @@
               }
             }
           ]
+        },
+        "kings-shield": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "colosseum-kings-shield"
+            }
+          ]
+        },
+        "spiky-shield": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "colosseum-spiky-shield"
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: switching in attack order, forced switches failing for other moves and items (Dragon Tail and Circle",
-        "Throw don't force switches in the engine yet).2x, Stalwart's message, King's Shield's -2/-2 and Spiky Shield's",
-        "double damage, the custom switch-in messages. The knock-out boost uses the fallen creature's highest raw stat.",
-        "Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and the Whirlwind message names the user",
-        "(the wiki doesn't say who)."
+        "Not done: switching in attack order, Stalwart's message, the custom switch-in messages. The knock-out boost uses",
+        "the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and",
+        "the message for a blocked forced switch names its target (the wiki doesn't say who)."
       ],
       "petrifyDrainExempt": {
         "abilities": [
           "wonder-guard"
         ]
+      },
+      "blocksForcedSwitches": {
+        "message": "{name} stands their ground in the arena!!"
       }
     },
     {

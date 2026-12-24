@@ -1126,6 +1126,13 @@ and now says "{name}'s weight increased!". Its weight doubling stacks with the f
 Flower Garden: from the third stage, Flower Veil also halves damage to its Grass-type ally (hook `allyDamageTaken` with
 `allyDamageTakenTypes`). "The Flower Veil softened the attack!" isn't shown.
 
+Colosseum: nothing can force a foe out (field `blocksForcedSwitches`): Roar, Dragon Tail, Circle Throw and Red Card do
+their other effects but no switch, and a status move that tries says "{name} stands their ground in the arena!!",
+which is the wiki's Whirlwind line borrowed for the others. (Dragon Tail and Circle Throw did already force switches
+elsewhere; the old note saying they didn't was wrong.) King's Shield lowers a contact attacker's Attack and Special
+Attack by 2, and Spiky Shield deals 1/4 instead of 1/8. Ejection by Eject Button and Emergency Exit isn't treated as
+forced, since the holder's own side switches.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

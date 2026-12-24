@@ -1479,7 +1479,7 @@ export class Battle {
       if (this.ended || h.fainted || !h.isActive || !h.item) continue;
       const held = this.heldOf(h), name = this.data.getItem(h.item).name;
       if (drag) {
-        if (!held?.dragsAttacker || drag.fainted || !drag.isActive) continue;
+        if (!held?.dragsAttacker || drag.fainted || !drag.isActive || this.fieldParts().find((p) => p.mods.blocksForcedSwitches)?.mods.blocksForcedSwitches) continue;
         const side = this.sides[drag.side];
         const bench = this.benchFor(drag.side);
         if (!bench.length && !this.opts.wild) continue;
@@ -4693,6 +4693,8 @@ export class Battle {
             if (t.fainted || t === user || this.ended) continue;
             const quiet = move.category !== "status";
             if (t.boss || t.hooks.anchored || this.hasVolatileWith(t, (d) => !!d.anchored)) { if (!quiet) this.msg("But it failed!"); continue; }
+            const bfs = this.fieldParts().find((p) => p.mods.blocksForcedSwitches)?.mods.blocksForcedSwitches;
+            if (bfs) { if (!quiet) this.msg(bfs.message ? bfs.message.replaceAll("{name}", t.name) : "But it failed!"); continue; }
             if (this.opts.wild) { this.msg(`${t.name} was blown away!`); this.fled = true; this.finish(); return; }
             const side = this.sides[t.side];
             const bench = side.party.map((_, i) => i).filter((i) => !side.party[i].fainted && !side.party[i].isActive);

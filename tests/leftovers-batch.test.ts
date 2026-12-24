@@ -1956,3 +1956,21 @@ describe("allyDamageTakenTypes", () => {
     expect(dmg("t-veil", undefined)[1]).toBe(base[1]);
   });
 });
+
+describe("blocksForcedSwitches", () => {
+  it("forcing moves fail on the field; damaging ones still hit", async () => {
+    const data = await load();
+    data.terrains.set("t-arena", { id: "t-arena", name: "Arena", defaultTurns: 0, typeMultipliers: {}, blocksForcedSwitches: { message: "{name} holds firm!" } } as never);
+    data.moves.set("t-roar", { id: "t-roar", name: "t-roar", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "forceSwitch" }] } as never);
+    data.moves.set("t-tail", { id: "t-tail", name: "t-tail", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [{ type: "forceSwitch" }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-roar", "t-tail"] })], [mon(data, "2", 50, {}), mon(data, "3", 50, {})]);
+    const first = active(b, 1);
+    b.setTerrain("t-arena", 0, undefined, true, true);
+    b.useMove(active(b, 0), mv(0));
+    expect(active(b, 1)).toBe(first);
+    expect(b.log.some((l) => l.endsWith("holds firm!"))).toBe(true);
+    b.useMove(active(b, 0), mv(1));
+    expect(active(b, 1)).toBe(first);
+    expect(first.hp).toBeLessThan(first.maxHp);
+  });
+});

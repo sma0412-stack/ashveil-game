@@ -3893,7 +3893,7 @@ void Battle::runEjects() {
     const std::string name = itemName(h->item);
     if (e.drag) {
       BattleCreature* d = e.drag;
-      if (!truthy(get(held, "dragsAttacker")) || d->fainted() || !d->isActive) continue;
+      if (!truthy(get(held, "dragsAttacker")) || d->fainted() || !d->isActive || firstFieldMod("blocksForcedSwitches")) continue;
       Side& sd = sides[d->side];
       std::vector<int> bench = benchFor(d->side);
       if (bench.empty() && !opts.wild) continue;
@@ -4666,6 +4666,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       for (auto* t : targets) {
         if (t->fainted() || t == &user || ended) continue;
         if (t->boss || truthy(get(t->hooks(), "anchored")) || hasVolatileWith(*t, "anchored")) { if (move.category == "status") msg("But it failed!"); continue; }
+        if (const json* bfs = firstFieldMod("blocksForcedSwitches")) {
+          if (move.category == "status") msg(get(bfs, "message") ? replaceAll(str(get(bfs, "message")), "{name}", t->name()) : std::string("But it failed!"));
+          continue;
+        }
         if (opts.wild) { msg(t->name() + " was blown away!"); fled = true; finish(); return; }
         Side& sd = sides[t->side];
         std::vector<int> bench;

@@ -1370,6 +1370,8 @@ export interface FieldModifiers {
   blocksOverlays?: Id[];
   /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
   overlayTurns?: Record<Id, number>;
+  /** Nothing can force a foe out here (Dragon Tail, Roar, Red Card); a status move that tries says message ({name}: its target). */
+  blocksForcedSwitches?: { message?: string };
   /** While this overlay is up, the named roll stays at this index (Electric Terrain over a short-circuit field). */
   rollFixedBy?: { cycle: Id; overlay: Id; index: number };
   /** Pseudo-weathers and overlays with these ids that are up when this field starts never end while it lasts. */
