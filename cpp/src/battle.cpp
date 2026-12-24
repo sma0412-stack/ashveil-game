@@ -2034,8 +2034,14 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
   for (const auto& p : fieldParts()) if (truthy(get(p.mods, "blocksCombos"))) return;
   const Id cfield = str(get(combo, "field"));
   int cturns;
-  if (const json* ext = get(get(heldOf(*ft.user), "extendsTurns"), cfield)) cturns = static_cast<int>(ext->get<double>());
+  if (const json* ext = get(get(heldOf(*ft.user), "extendsTurns"), cfield)) cturns = static_cast<int>(get(combo, "extendedTurns") ? num(get(combo, "extendedTurns"), 0) : ext->get<double>());
   else cturns = get(combo, "turns") ? static_cast<int>(num(get(combo, "turns"), 4)) : 4;
+  if ((*combo)["moves"].size() == 1) {
+    if (terrain || (ft.user->item && jsonHas(get(combo, "blockedByItems"), *ft.user->item) && usableItem(*ft.user))) return;
+    if (truthy(get(combo, "message"))) msg(str(get(combo, "message")));
+    setTerrain(cfield, cturns, ft.user);
+    return;
+  }
   if (terrain && terrain->id == cfield && terrain->turns > 0) {
     terrain->turns = cturns;
     if (truthy(get(combo, "refreshMessage"))) msg(str(get(combo, "refreshMessage")));

@@ -1872,3 +1872,20 @@ describe("weatherTransitions revertMessage and onResidual onCure", () => {
     expect(c.boosts.spe).toBe(1);
   });
 });
+
+describe("single-move fieldCombos", () => {
+  it("one move makes a field only while none is up", async () => {
+    const data = await load();
+    data.terrains.set("t-fog", { id: "t-fog", name: "Fog", defaultTurns: 5, typeMultipliers: {} } as never);
+    data.terrains.set("t-other", { id: "t-other", name: "Other", defaultTurns: 0, typeMultipliers: {} } as never);
+    data.moves.set("t-mist", { id: "t-mist", name: "t-mist", type: "Ice", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "stat", target: "self", stats: { def: 1 } }] } as never);
+    data.fieldCombos.push({ moves: ["t-mist"], field: "t-fog", turns: 3 });
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-mist"] })], [mon(data, "2", 50, {})]);
+    b.useMove(active(b, 0), mv(0));
+    expect(b.terrain?.id).toBe("t-fog");
+    expect(b.terrain?.turns).toBe(3);
+    b.setTerrain("t-other", 0, undefined, true, true);
+    b.useMove(active(b, 0), mv(0));
+    expect(b.terrain?.id).toBe("t-other");
+  });
+});

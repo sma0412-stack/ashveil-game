@@ -1100,6 +1100,14 @@ back. New World: Victory Star gives allies 1.5x power, as on Starlight Arena. De
 accuracy by 1, as on Beach. Dragon's Den: Shed Skin cures every turn and, when it does, heals 1/4 of max HP, raises
 Special Attack and Speed by 1 and lowers Defense and Special Defense by 1 (residual `onCure`).
 
+Mist makes Misty Terrain for 3 turns (6 with Amplifield Rock) when no field is up, unless the user holds a working
+Everstone (a one-move `fieldCombos` entry with `extendedTurns` and `blockedByItems`). It runs after Mist's own effect.
+Underwater: Whirlpool also confuses. City: Frisk lowers the Special Defense of every foe by 1 on entry, whether or not
+they hold an item (the wiki says "the target"), and Recycle raises a random stat by 1 after restoring the item. The
+engine runs the boost even if Recycle restored nothing; the wiki says "if successful", so that part may be wrong. The
+"Reduce, reuse, recycle!" line isn't shown. Blessed: Curse ends at the end of the turn it was laid (field
+`volatileTurns`), so it does its damage once.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

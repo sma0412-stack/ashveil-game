@@ -2358,7 +2358,14 @@ export class Battle {
     }
     const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
     if (!combo || this.fieldParts().some((p) => p.mods.blocksCombos)) return;
-    const turns = this.heldOf(ft.user)?.extendsTurns?.[combo.field] ?? combo.turns ?? 4;
+    const ext = this.heldOf(ft.user)?.extendsTurns?.[combo.field];
+    const turns = (ext !== undefined && combo.extendedTurns !== undefined ? combo.extendedTurns : ext) ?? combo.turns ?? 4;
+    if (combo.moves.length === 1) {
+      if (this.terrain || (ft.user.item && combo.blockedByItems?.includes(ft.user.item) && this.usableItem(ft.user))) return;
+      if (combo.message) this.msg(combo.message);
+      this.setTerrain(combo.field, turns, ft.user);
+      return;
+    }
     if (this.terrain?.id === combo.field && this.terrain.turns > 0) {
       // either move again while the field it made is up: its turns start over
       this.terrain.turns = turns;

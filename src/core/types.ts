@@ -1714,7 +1714,10 @@ export interface FieldsFile {
    * create `field`. Using either again while it is active refreshes its turns (`refreshMessage`).
    * A held item's `extendsTurns` for the field beats `turns`.
    */
-  fieldCombos?: { moves: [Id, Id]; field: Id; turns?: number; message?: string; refreshMessage?: string }[];
+  fieldCombos?: { moves: [Id, Id] | [Id]; field: Id; turns?: number; message?: string; refreshMessage?: string;
+    /** One move alone (Mist making Misty Terrain): only while no field is up; extendedTurns replaces an item's
+     *  extendsTurns for the field, and a user holding one of blockedByItems makes nothing. */
+    extendedTurns?: number; blockedByItems?: Id[] }[];
   /** A weather from one group replacing one from the other starts this field for as long as the new weather lasts. */
   weatherSwapFields?: { between: [Id[], Id[]]; field: Id; message?: string; refreshMessage?: string }[];
 }

@@ -1528,8 +1528,8 @@
         }
       },
       "notes": [
-        "Not done: Mist making the field for 3 turns. Sweet Scent here lowers Defense and Sp. Def by 1 instead of evasion:",
-        "the wiki doesn't say whether it keeps the evasion drop."
+        "Sweet Scent here lowers Defense and Sp. Def by 1 instead of evasion: the wiki doesn't say whether it keeps the",
+        "evasion drop."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5913,6 +5913,18 @@
               }
             }
           ]
+        },
+        "whirlpool": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "bound"
+            },
+            {
+              "type": "volatile",
+              "volatile": "confusion"
+            }
+          ]
         }
       },
       "transitions": [
@@ -5950,9 +5962,9 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Whirlpool's confusion, Tar Shot washing off at",
-        "the end of the turn. The wiki gives no per-creature line for the grime knocking out non-Poison, non- Steel",
-        "creatures; that message is made up."
+        "Not done: the weather and terrain messages (the engine's own show), Tar Shot washing off at the end of the turn.",
+        "The wiki gives no per-creature line for the grime knocking out non-Poison, non- Steel creatures; that message is",
+        "made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -8855,6 +8867,14 @@
               "stages": 2
             }
           }
+        },
+        "frisk": {
+          "onSwitchIn": {
+            "frisk": true,
+            "foeStats": {
+              "spd": -1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -8940,6 +8960,27 @@
               }
             }
           ]
+        },
+        "recycle": {
+          "onHitEffects": [
+            {
+              "type": "restoreItem"
+            },
+            {
+              "type": "randomStat",
+              "stats": [
+                "atk",
+                "def",
+                "spa",
+                "spd",
+                "spe",
+                "acc",
+                "eva"
+              ],
+              "amount": 1,
+              "quiet": true
+            }
+          ]
         }
       },
       "transitions": [
@@ -8955,8 +8996,7 @@
         }
       ],
       "notes": [
-        "Not done: Frisk lowering Special Defense, Recycle's random boost, the Z-status moves. Switch-in boosts show the",
-        "stat messages, not the wiki's."
+        "Not done: the Z-status moves. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -10192,8 +10232,11 @@
         }
       ],
       "notes": [
-        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark, Curse lifting each turn."
-      ]
+        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark."
+      ],
+      "volatileTurns": {
+        "curse": 1
+      }
     },
     {
       "id": "haunted-field",
@@ -18437,6 +18480,17 @@
       ],
       "field": "glitch-field",
       "turns": 5
+    },
+    {
+      "moves": [
+        "mist"
+      ],
+      "field": "misty-terrain",
+      "turns": 3,
+      "extendedTurns": 6,
+      "blockedByItems": [
+        "everstone"
+      ]
     }
   ]
 }
