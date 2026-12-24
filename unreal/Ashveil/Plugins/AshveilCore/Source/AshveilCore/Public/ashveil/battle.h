@@ -416,6 +416,7 @@ class Battle {
   /** One block of field effects: the field, its current phase, or an overlay. */
   struct FieldPart { const json* mods; const json* field; bool grounded; bool isOverlay; };
   const std::vector<FieldPart>& fieldParts() const;
+  int suppressedParts() const;
   std::string partsKey() const;
   bool fieldIs(const json* ids) const;
   bool fieldIs(const Id& id) const;
@@ -678,6 +679,7 @@ class Battle {
     bool valid = false, hasT = false, hasO = false;
     Id tId, oId;
     int ph = -1;
+    int sup = 0;
     std::vector<FieldPart> parts;
     bool anyAbility = false, anyItem = false, anyMove = false;
   };

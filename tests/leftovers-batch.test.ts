@@ -875,3 +875,21 @@ describe("field weight and gravity floating", () => {
     }
   });
 });
+
+describe("suppressedByPseudo", () => {
+  it("turns the field off while the pseudo-weather lasts", async () => {
+    const data = await load();
+    data.pseudo.set("t-mud", { id: "t-mud", name: "Mud", startMessage: "", endMessage: "" } as never);
+    data.terrains.set("t-zap", { id: "t-zap", name: "Zap", defaultTurns: 0, typeMultipliers: { Normal: 1.5 }, suppressedByPseudo: ["t-mud"] } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-zap", 0, undefined, true, true);
+    expect(b.fieldParts().length).toBe(1);
+    expect(b.terrainUp(["t-zap"])).toBe(true);
+    b.setPseudo("t-mud", 5, true, true);
+    expect(b.fieldParts().length).toBe(0);
+    expect(b.terrainUp(["t-zap"])).toBe(false);
+    expect(b.fieldIs(["t-zap"])).toBe(true);
+    b.pseudo.delete("t-mud");
+    expect(b.fieldParts().length).toBe(1);
+  });
+});

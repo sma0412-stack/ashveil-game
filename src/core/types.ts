@@ -1287,6 +1287,8 @@ export interface FieldModifiers {
   waivesStatusFor?: Id[];
   /** End-of-turn weather damage as a share of max HP, replacing the weather's own (sandstorm 1/8 on a desert). */
   weatherDamage?: Record<Id, number>;
+  /** The field does nothing while one of these pseudo-weathers is up (Mud Sport shorting out an electric terrain). */
+  suppressedByPseudo?: Id[];
   /** Burn damage is multiplied by this (halved on an icy field). */
   burnDamageMultiplier?: number;
   /** Every creature's weight is multiplied by this (doubled on a deep earth field). */

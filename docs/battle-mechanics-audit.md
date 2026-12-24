@@ -833,6 +833,11 @@ Gravity (hook `floatsThroughGravity`), without the wiki's flavour lines. Iron Ba
 raises Special Attack and lowers Speed, both with "{name}'s [item] is affected by the magnetic field!"; Iron Ball's
 usual halving still applies too (the wiki doesn't say whether it replaces it). Float Stone gives 1.2x Speed.
 
+Electric Terrain: Mud Sport shorts it out ("The hyper-charged terrain shorted out!") and the field does nothing until
+Mud Sport ends (field `suppressedByPseudo`). While off, nothing of the field applies, including priority and
+terrain checks, but it still counts as the field for moves that fail when it's already up, and its turns keep
+counting down.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

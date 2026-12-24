@@ -1523,16 +1523,17 @@ const std::vector<Battle::FieldPart>& Battle::fieldParts() const {
   PartsCache& c = partsCache_;
   const bool hasT = terrain.has_value(), hasO = overlay.has_value();
   const int ph = hasT ? terrain->phase.value_or(-1) : -1;
-  if (c.valid && c.hasT == hasT && c.hasO == hasO && c.ph == ph && (!hasT || c.tId == terrain->id) && (!hasO || c.oId == overlay->id)) return c.parts;
-  c.valid = true; c.hasT = hasT; c.hasO = hasO; c.ph = ph;
+  const int sup = suppressedParts();
+  if (c.valid && c.hasT == hasT && c.hasO == hasO && c.ph == ph && c.sup == sup && (!hasT || c.tId == terrain->id) && (!hasO || c.oId == overlay->id)) return c.parts;
+  c.valid = true; c.hasT = hasT; c.hasO = hasO; c.ph = ph; c.sup = sup;
   c.tId = hasT ? terrain->id : Id(); c.oId = hasO ? overlay->id : Id();
   c.parts.clear();
-  if (const json* def = hasT ? data.terrains.find(terrain->id) : nullptr) {
+  if (const json* def = hasT && !(sup & 1) ? data.terrains.find(terrain->id) : nullptr) {
     bool g = truthy(get(def, "groundedAttackerOnly"));
     c.parts.push_back({def, def, g, false});
     if (const json* p = currentPhase()) c.parts.push_back({p, def, g, false});
   }
-  if (const json* ov = hasO ? data.terrains.find(overlay->id) : nullptr) {
+  if (const json* ov = hasO && !(sup & 2) ? data.terrains.find(overlay->id) : nullptr) {
     const json* block = get(ov, "overlay");
     c.parts.push_back({block ? block : ov, ov, truthy(get(ov, "groundedAttackerOnly")), true});
   }
@@ -1545,9 +1546,21 @@ const std::vector<Battle::FieldPart>& Battle::fieldParts() const {
   return c.parts;
 }
 
+int Battle::suppressedParts() const {
+  if (pseudo.empty()) return 0;
+  auto off = [&](const Id* id) {
+    if (!id) return false;
+    if (const json* sp = get(data.terrains.find(*id), "suppressedByPseudo"))
+      for (const auto& p : *sp) if (pseudo.has(p.get<std::string>())) return true;
+    return false;
+  };
+  return (off(terrain ? &terrain->id : nullptr) ? 1 : 0) | (off(overlay ? &overlay->id : nullptr) ? 2 : 0);
+}
+
 std::string Battle::partsKey() const {
+  const int s = suppressedParts();
   return (terrain ? terrain->id : std::string("undefined")) + "|" + (terrain && terrain->phase ? std::to_string(*terrain->phase) : std::string("undefined")) + "|" +
-         (overlay ? overlay->id : std::string("undefined"));
+         (overlay ? overlay->id : std::string("undefined")) + (s ? "|s" + std::to_string(s) : std::string());
 }
 
 Battle::FieldMods Battle::fieldMods() const {
@@ -5029,7 +5042,8 @@ bool Battle::moveMatches(const json& f, const MoveDef& move, const std::string& 
 }
 
 bool Battle::terrainUp(const json* ids) const {
-  return (terrain && jsonHas(ids, terrain->id)) || (overlay && jsonHas(ids, overlay->id));
+  const int sup = suppressedParts();
+  return (terrain && !(sup & 1) && jsonHas(ids, terrain->id)) || (overlay && !(sup & 2) && jsonHas(ids, overlay->id));
 }
 
 int Battle::priorityBonus(const BattleCreature& c, const MoveDef& move) const {

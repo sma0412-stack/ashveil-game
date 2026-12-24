@@ -684,7 +684,8 @@ export class Battle {
   }
   /** One of these terrain or overlay field ids is up. */
   terrainUp(ids: Id[]): boolean {
-    return (!!this.terrain && ids.includes(this.terrain.id)) || (!!this.overlay && ids.includes(this.overlay.id));
+    const sup = this.suppressedParts();
+    return (!!this.terrain && !(sup & 1) && ids.includes(this.terrain.id)) || (!!this.overlay && !(sup & 2) && ids.includes(this.overlay.id));
   }
   priorityBonus(c: BattleCreature, move: MoveDef): number {
     let bonus = 0;
@@ -1936,27 +1937,33 @@ export class Battle {
    * block, or the whole def if it has none). `grounded` is the owning field's groundedAttackerOnly.
    */
   fieldParts(): FieldPart[] {
-    const t = this.terrain, ph = t?.phase, o = this.overlay, c = this.partsCache;
-    if (c && c.t === t && c.ph === ph && c.o === o) return c.parts;
-    const parts = this.buildFieldParts();
-    this.partsCache = { t, ph, o, parts };
+    const t = this.terrain, ph = t?.phase, o = this.overlay, c = this.partsCache, sup = this.suppressedParts();
+    if (c && c.t === t && c.ph === ph && c.o === o && c.sup === sup) return c.parts;
+    const parts = this.buildFieldParts(sup);
+    this.partsCache = { t, ph, o, sup, parts };
     return parts;
   }
+  /** Bit 1: the base field is suppressed (suppressedByPseudo); bit 2: the overlay is. */
+  private suppressedParts(): number {
+    if (!this.pseudo.size) return 0;
+    const off = (id: Id | undefined) => !!id && !!this.data.terrains.get(id)?.suppressedByPseudo?.some((p) => this.pseudo.has(p));
+    return (off(this.terrain?.id) ? 1 : 0) | (off(this.overlay?.id) ? 2 : 0);
+  }
   /** Identifies the field state, for caches. */
-  partsKey() { return `${this.terrain?.id}|${this.terrain?.phase}|${this.overlay?.id}`; }
-  private partsCache: { t: Battle["terrain"]; ph: number | undefined; o: Battle["overlay"]; parts: FieldPart[] } | null = null;
+  partsKey() { const s = this.suppressedParts(); return `${this.terrain?.id}|${this.terrain?.phase}|${this.overlay?.id}${s ? `|s${s}` : ""}`; }
+  private partsCache: { t: Battle["terrain"]; ph: number | undefined; o: Battle["overlay"]; sup: number; parts: FieldPart[] } | null = null;
   private fieldHooksCache = new Map<string, AbilityHooks>();
   private fieldHeldCache = new Map<string, NonNullable<ItemDef["held"]>>();
-  private buildFieldParts(): FieldPart[] {
+  private buildFieldParts(sup: number): FieldPart[] {
     const out: { mods: FieldModifiers; field: TerrainDef; grounded: boolean; isOverlay: boolean }[] = [];
     const def = this.terrain && this.data.terrains.get(this.terrain.id);
-    if (def) {
+    if (def && !(sup & 1)) {
       out.push({ mods: def, field: def, grounded: !!def.groundedAttackerOnly, isOverlay: false });
       const ph = this.currentPhase();
       if (ph) out.push({ mods: ph, field: def, grounded: !!def.groundedAttackerOnly, isOverlay: false });
     }
     const ov = this.overlay && this.data.terrains.get(this.overlay.id);
-    if (ov) out.push({ mods: ov.overlay ?? ov, field: ov, grounded: !!ov.groundedAttackerOnly, isOverlay: true });
+    if (ov && !(sup & 2)) out.push({ mods: ov.overlay ?? ov, field: ov, grounded: !!ov.groundedAttackerOnly, isOverlay: true });
     return out;
   }
 
