@@ -452,7 +452,9 @@ export interface MoveDef {
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
   /** skip: the charge always happens and the move lands the same turn (a field's Electro Shot). */
-  charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; skip?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
+  charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; skip?: boolean; selfStats?: Partial<Record<BoostKey, number>>;
+    /** The charge turn costs the user (and a carried target) this share of max HP (a dimensional field). */
+    selfDamagePercent?: number; targetDamagePercent?: number };
   /**
    * The charge turn takes the target along (Sky Drop): it shares the user's invulnerable state and can't act or switch
    * until the move lands or the user is stopped. Fails on allies, substitutes, targets of weightLimit kg or more and
@@ -1344,6 +1346,8 @@ export interface FieldModifiers {
   blocksOverlays?: Id[];
   /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
   overlayTurns?: Record<Id, number>;
+  /** Weather, the listed pseudo-weathers and overlays started here last a random min..max turns unless a turn count is given. */
+  randomTurns?: { min: number; max: number; weather?: boolean; overlays?: boolean; pseudo?: Id[] };
   /** Every damage roll is the highest or the lowest. */
   damageRoll?: "max" | "min";
   /** Multiplies the chance of every added effect. */

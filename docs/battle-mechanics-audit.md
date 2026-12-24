@@ -1047,6 +1047,13 @@ a dance move (ability `afterMoveStats`). Zero to Hero gives Helping Hand on swit
 condition `onSwitchIn.when`); Helping Hand lasts to the end of that turn, so it only helps if the creature still moves
 that turn. Spotlight also gives +1 Attack and Special Attack to the user and its target. The money bonus isn't done.
 
+Dimensional: weather, Trick Room, Magic Room, Wonder Room, Gravity and overlays started there last a random 3 to 8
+turns unless something gives an exact count (field `randomTurns`; it wins over Damp Rock and similar items, which is
+my reading of "randomly last from 3 to 8 turns"). Bounce, Dig, Dive, Fly and Sky Drop cost the user 1/4 of its max HP
+on the charge turn, and Sky Drop costs its target the same (charge `selfDamagePercent`, `targetDamagePercent`); Magic
+Guard spares it, and there are no Shadow creatures to exempt. Rage becomes a 60 power Dark move that always raises
+the user's Attack by 1.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

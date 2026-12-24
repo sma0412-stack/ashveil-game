@@ -12519,6 +12519,55 @@
               "volatile": "obstruct-full"
             }
           ]
+        },
+        "bounce": {
+          "charge": {
+            "message": "{name} sprang up!",
+            "invulnerable": "air",
+            "selfDamagePercent": 0.25
+          }
+        },
+        "dig": {
+          "charge": {
+            "message": "{name} burrowed its way under the ground!",
+            "invulnerable": "ground",
+            "selfDamagePercent": 0.25
+          }
+        },
+        "dive": {
+          "charge": {
+            "message": "{name} hid underwater!",
+            "invulnerable": "water",
+            "selfDamagePercent": 0.25
+          }
+        },
+        "fly": {
+          "charge": {
+            "message": "{name} flew up high!",
+            "invulnerable": "air",
+            "selfDamagePercent": 0.25
+          }
+        },
+        "sky-drop": {
+          "charge": {
+            "message": "{name} took {target} into the sky!",
+            "invulnerable": "air",
+            "selfDamagePercent": 0.25,
+            "targetDamagePercent": 0.25
+          }
+        },
+        "rage": {
+          "type": "Dark",
+          "power": 60,
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -12564,9 +12613,8 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
-        "Download's random type, Soul Eater, charge turns costing 25% HP, Rage, Soul Dew. Switch-in boosts show the stat",
-        "messages."
+        "Not done: Shadow-type moves and Shadow Sky, Download's random type, Soul Eater, Soul Dew. Switch-in boosts show the",
+        "stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -12584,7 +12632,19 @@
           ]
         }
       ],
-      "ruinSparesAllies": true
+      "ruinSparesAllies": true,
+      "randomTurns": {
+        "min": 3,
+        "max": 8,
+        "weather": true,
+        "overlays": true,
+        "pseudo": [
+          "trick-room",
+          "magic-room",
+          "wonder-room",
+          "gravity"
+        ]
+      }
     },
     {
       "id": "frozen-dimensional-field",

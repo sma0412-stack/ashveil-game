@@ -1720,3 +1720,24 @@ describe("ability afterMoveStats and onSwitchIn.when", () => {
     expect(c.boosts.def).toBe(b2.isGrounded(c) ? 0 : 1);
   });
 });
+
+describe("randomTurns and charge selfDamagePercent", () => {
+  it("weather started here lasts min..max turns; the charge turn costs HP", async () => {
+    const data = await load();
+    const w = [...data.weather.keys()][0];
+    data.terrains.set("t-dim", { id: "t-dim", name: "Dim", defaultTurns: 0, typeMultipliers: {}, randomTurns: { min: 3, max: 8, weather: true } } as never);
+    data.moves.set("t-soar", { id: "t-soar", name: "t-soar", type: "Normal", category: "physical", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [],
+      charge: { message: "{name} flew up!", invulnerable: "air", selfDamagePercent: 0.25 } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-soar"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-dim", 0, undefined, true, true);
+    const seen = new Set<number>();
+    for (let i = 0; i < 40; i++) { b.setWeather(w); seen.add(b.weather!.turns); }
+    expect([...seen].every((t) => t >= 3 && t <= 8)).toBe(true);
+    b.setWeather(w, 2);
+    expect(b.weather!.turns).toBe(2);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(u.maxHp - u.hp).toBe(Math.floor(u.maxHp * 0.25));
+    expect(u.locked?.kind).toBe("charge");
+  });
+});

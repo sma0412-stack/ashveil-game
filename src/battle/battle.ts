@@ -1940,7 +1940,7 @@ export class Battle {
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
     const prev = this.weather?.id;
-    this.weather = { id, turns: turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
+    this.weather = { id, turns: turns ?? this.randomTurns("weather") ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
     this.msg(`${def.name} began.`);
     this.syncWeatherTypes();
     if (prev) this.weatherSwapField(prev, id);
@@ -1970,7 +1970,7 @@ export class Battle {
     this.fieldMoveCache.clear();
     if (!replace && def.overlayable && cur && !cur.overlayable && cur.id !== id) {
       if (cur.blocksOverlays?.includes(id)) { this.msg(`The ${cur.name} kept the ${def.name} away!`); return false; }
-      this.overlay = { id, turns: (turns === undefined && !(source && this.heldOf(source)?.extendsTurns?.[id]) ? cur.overlayTurns?.[id] : undefined) ?? t };
+      this.overlay = { id, turns: (turns === undefined ? this.randomTurns("overlay") : undefined) ?? (turns === undefined && !(source && this.heldOf(source)?.extendsTurns?.[id]) ? cur.overlayTurns?.[id] : undefined) ?? t };
       this.msg(`${def.name} spread across the battlefield.`);
       this.endBlockedWeather();
       this.syncWeatherTypes();
@@ -2442,7 +2442,7 @@ export class Battle {
     if ((!allowRefresh || def.noToggle) && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
-    this.pseudo.set(id, turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);
+    this.pseudo.set(id, turns ?? this.randomTurns(id) ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);
     this.msg(`${def.name} took effect.`);
     const bd = def.bringsDown;
     if (bd) for (const c of this.allActive()) {
@@ -3019,6 +3019,9 @@ export class Battle {
       }
       this.takeGulpCatch(user, move);
       this.msg(ch.message.replaceAll("{name}", user.name).replaceAll("{target}", carried?.name ?? ""));
+      if (ch.selfDamagePercent && !user.hooks.magicGuard) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * ch.selfDamagePercent)), { indirect: true });
+      if (ch.targetDamagePercent && carried && !carried.fainted && !carried.hooks.magicGuard) this.applyDamage(carried, Math.max(1, Math.floor(carried.maxHp * ch.targetDamagePercent)), { indirect: true });
+      if (user.fainted) { if (carried) this.freeCarried(user, false); return; }
       if (ch.selfStats) this.boost(user, ch.selfStats);
       const inWeather = !!ch.skip || (!!this.activeWeather && !!ch.skipInWeather?.includes(this.activeWeather.id));
       if (!inWeather && this.heldOf(user)?.skipCharge) {
@@ -3681,6 +3684,13 @@ export class Battle {
     if (!ob || this.hasVolatileWith(c, (d) => !!d.reflectsStatusMoves)) return;
     if (ob.message) this.msg(ob.message.replaceAll("{name}", c.name));
     this.boost(c, ob.stats);
+  }
+  /** A random turn count from the field's randomTurns, for weather ("weather"), an overlay ("overlay") or a pseudo-weather id. */
+  randomTurns(kind: string): number | undefined {
+    const rt = this.fieldParts().find((p) => p.mods.randomTurns)?.mods.randomTurns;
+    if (!rt) return undefined;
+    const on = kind === "weather" ? rt.weather : kind === "overlay" ? rt.overlays : rt.pseudo?.includes(kind);
+    return on ? randInt(this.rng, rt.min, rt.max) : undefined;
   }
   /** A field's random status can't reach this target. */
   randomStatusBlocked(r: RandomStatusRules, user: BattleCreature, t: BattleCreature): boolean {

@@ -1524,7 +1524,9 @@ void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCrea
   std::optional<int> fieldTurns;
   for (const auto& p : fieldParts()) if (const json* wt = get(get(p.mods, "weatherTurns"), id)) fieldTurns = static_cast<int>(wt->get<double>());
   int t;
+  std::optional<int> rnd;
   if (turns) t = *turns;
+  else if ((rnd = randomTurns("weather"))) t = *rnd;
   else if (const json* ext = source ? get(get(heldOf(*source), "extendsTurns"), id) : nullptr) t = static_cast<int>(ext->get<double>());
   else if (fieldTurns) t = *fieldTurns;
   else t = static_cast<int>(num(get(def, "defaultTurns"), 0));
@@ -1567,7 +1569,10 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   if (!replace && truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
     if (jsonHas(get(cur, "blocksOverlays"), id)) { msg("The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
     int ot = t;
-    if (!turns && !(source && get(get(heldOf(*source), "extendsTurns"), id))) if (const json* o = get(get(cur, "overlayTurns"), id); o && o->is_number()) ot = static_cast<int>(o->get<double>());
+    std::optional<int> rnd;
+    if (!turns) rnd = randomTurns("overlay");
+    if (rnd) ot = *rnd;
+    else if (!turns && !(source && get(get(heldOf(*source), "extendsTurns"), id))) if (const json* o = get(get(cur, "overlayTurns"), id); o && o->is_number()) ot = static_cast<int>(o->get<double>());
     overlay = Overlay{id, ot};
     msg(name + " spread across the battlefield.");
     endBlockedWeather();
@@ -2204,7 +2209,9 @@ void Battle::setPseudo(const Id& id, std::optional<int> turns, bool toggle, bool
   for (const auto& p : fieldParts()) if (const json* pt = get(get(p.mods, "pseudoTurns"), id)) fieldTurns = static_cast<int>(pt->get<double>());
   std::optional<int> itemTurns;
   if (source) if (const json* et = get(get(heldOf(*source), "extendsTurns"), id)) itemTurns = static_cast<int>(et->get<double>());
-  pseudo.set(id, turns ? *turns : itemTurns ? *itemTurns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
+  std::optional<int> rnd;
+  if (!turns) rnd = randomTurns(id);
+  pseudo.set(id, turns ? *turns : rnd ? *rnd : itemTurns ? *itemTurns : fieldTurns ? *fieldTurns : static_cast<int>(num(get(def, "defaultTurns"), 0)));
   msg(name + " took effect.");
   if (const json* bd = get(def, "bringsDown")) for (auto* c : allActive()) {
     if (c->fainted()) continue;
@@ -2956,6 +2963,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     m = replaceAll(m, "{target}", carried ? carried->name() : std::string());
     takeGulpCatch(user, move);
     msg(m);
+    if (const double sd = num(get(ch, "selfDamagePercent"), 0); sd != 0 && !truthy(get(user.hooks(), "magicGuard"))) applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * sd)), {true, nullptr});
+    if (const double td = num(get(ch, "targetDamagePercent"), 0); td != 0 && carried && !carried->fainted() && !truthy(get(carried->hooks(), "magicGuard")))
+      applyDamage(*carried, std::max(1.0, jsFloor(carried->maxHp() * td)), {true, nullptr});
+    if (user.fainted()) { if (carried) freeCarried(user, false); return; }
     if (const json* ss = get(ch, "selfStats")) boost(user, *ss);
     bool inWeather = truthy(get(ch, "skip")) || (activeWeather() && jsonHas(get(ch, "skipInWeather"), activeWeather()->id));
     if (!inWeather && truthy(get(heldOf(user), "skipCharge"))) {
@@ -5678,6 +5689,14 @@ bool Battle::randomStatusBlocked(const json& r, const BattleCreature& user, cons
   if (const json* ab = get(&r, "immuneAbilities")) if (&defHooks(&user, t) == &t.hooks() && jsonHas(ab, t.ability)) return true;
   if (t.item) if (jsonHas(get(&r, "immuneItems"), *t.item)) return true;
   return false;
+}
+
+std::optional<int> Battle::randomTurns(const std::string& kind) {
+  const json* rt = firstFieldMod("randomTurns");
+  if (!rt) return std::nullopt;
+  const bool on = kind == "weather" ? truthy(get(rt, "weather")) : kind == "overlay" ? truthy(get(rt, "overlays")) : jsonHas(get(rt, "pseudo"), kind);
+  if (!on) return std::nullopt;
+  return randInt(rng, static_cast<int>(num(get(rt, "min"), 0)), static_cast<int>(num(get(rt, "max"), 0)));
 }
 
 const json* Battle::firstFieldMod(const char* key) const {
