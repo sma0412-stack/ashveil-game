@@ -8571,6 +8571,22 @@
           "koStats": {
             "spe": 1
           }
+        },
+        "covet": {
+          "powerBoost": [
+            {
+              "when": "canSteal",
+              "multiplier": 2
+            }
+          ]
+        },
+        "thief": {
+          "powerBoost": [
+            {
+              "when": "canSteal",
+              "multiplier": 2
+            }
+          ]
         }
       },
       "transitions": [
@@ -8587,9 +8603,9 @@
         }
       ],
       "notes": [
-        "Not done: Frisk stealing, Covet and Thief doubling, Snatch, Switcheroo and Trick's stat changes, Z-Conversion.",
-        "Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the",
-        "data. Switch-in boosts show the stat messages, not the wiki's."
+        "Not done: Frisk stealing, Snatch, Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash and Burn,",
+        "Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the",
+        "stat messages, not the wiki's."
       ],
       "moveItemHealMultiplier": 0.67
     },

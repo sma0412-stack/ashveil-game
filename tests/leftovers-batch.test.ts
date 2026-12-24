@@ -1219,3 +1219,20 @@ describe("moveItemHealMultiplier", () => {
     expect(healed(true)).toBe(Math.floor(healed(false) / 2));
   });
 });
+
+describe("powerBoost canSteal", () => {
+  it("doubles only when the user can take the target's item", async () => {
+    const data = await load();
+    data.items.set("t-trinket", { id: "t-trinket", name: "Trinket", category: "held", description: "", held: {} } as never);
+    data.moves.set("t-grab", { id: "t-grab", name: "t-grab", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [],
+      stealsTargetItem: true, powerBoost: [{ when: "canSteal", multiplier: 2 }] } as never);
+    const pow = (mine?: string, theirs?: string) => {
+      const b = battle(data, [mon(data, "1", 50, { item: mine, moves: ["t-grab"] })], [mon(data, "2", 100, { item: theirs })]);
+      let got = 0;
+      for (let i = 0; i < 20; i++) { const t = active(b, 1); t.hp = t.maxHp; t.item = theirs ?? null; active(b, 0).item = mine ?? null; b.useMove(active(b, 0), mv(0)); got += t.maxHp - t.hp; }
+      return got;
+    };
+    expect(pow(undefined, "t-trinket")).toBeGreaterThan(pow(undefined, undefined) * 1.5);
+    expect(pow("t-trinket", "t-trinket")).toBeLessThan(pow(undefined, undefined) * 1.3);
+  });
+});

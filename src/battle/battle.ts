@@ -3657,6 +3657,7 @@ export class Battle {
         : pb.when === "allyFaintedLastTurn" ? this.sides[user.side].lastFaintTurn >= 0 && this.sides[user.side].lastFaintTurn === this.turn - 1
         : pb.when === "userLoweredThisTurn" ? user.loweredTurn === this.turn
         : pb.when === "userFailedLastTurn" ? user.failedTurn >= 0 && user.failedTurn === this.turn - 1
+        : pb.when === "canSteal" ? !user.item && this.itemRemovable(target) && !target.hooks.stickyHold
         : pb.when === "terrain" ? this.terrainUp(pb.terrains ?? []) && (!pb.grounded || this.isGrounded(pb.grounded === "user" ? user : target))
         : pb.when === "superEffective" ? this.effectiveness(this.resolveMoveType(user, move).type, target, user, move) > 1 : false;
       if (ok) p = modify(p, pb.multiplier);

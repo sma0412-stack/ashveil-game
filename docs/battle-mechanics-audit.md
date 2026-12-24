@@ -914,6 +914,10 @@ Wish, Stockpile and Swallow, Present, Pollen Puff, berries, Leftovers, Black Slu
 items (as the wiki says), abilities (Dark Aura, Poison Heal and so on), field heals and Petrification's drain. Which
 side some of these fall on is my reading.
 
+Back Alley: Covet and Thief have double power when the user has no item and the target's item can be taken (powerBoost
+`canSteal`). A Substitute still blocks the steal after the boosted hit; the wiki says "when successfully stealing", so
+the doubling may not apply then in Rejuvenation.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

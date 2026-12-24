@@ -5245,6 +5245,7 @@ double Battle::basePowerFor(const BattleCreature& user, const BattleCreature& ta
         : w == "allyFaintedLastTurn" ? sides[user.side].lastFaintTurn >= 0 && sides[user.side].lastFaintTurn == turn - 1
         : w == "userLoweredThisTurn" ? user.loweredTurn == turn
         : w == "userFailedLastTurn" ? user.failedTurn >= 0 && user.failedTurn == turn - 1
+        : w == "canSteal" ? !user.item && itemRemovable(target) && !truthy(get(target.hooks(), "stickyHold"))
         : w == "terrain" ? terrainUp(get(pb, "terrains")) && (!get(pb, "grounded") || isGrounded(str(get(pb, "grounded")) == "user" ? user : target))
         : w == "superEffective" ? effectiveness(resolveMoveType(user, move).type, target, &user, &move) > 1 : false;
       if (ok) p = modify(p, num(get(pb, "multiplier"), 1));
