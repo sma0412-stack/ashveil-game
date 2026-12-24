@@ -1038,6 +1038,10 @@ the field; **the wiki only says Blaze is activated, so the duration and the line
 eruption!" are mine.** While a Desolate Land holder is out, the volcano erupts at the end of every turn (the same
 rules, gated by FieldRule `whileAbilityActive`), without the "going to erupt" warning.
 
+Forest: Grassy Terrain laid over it lasts 8 turns (field `overlayTurns`; an explicit turn count or Terrain Extender
+still wins). Silk Trap also blocks status moves (volatile silk-trap-full). Sap Sipper's heal says "{name} drank tree
+sap to recover!". Honey Gather's guaranteed Honey isn't done: the after-battle item roll doesn't look at the field.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

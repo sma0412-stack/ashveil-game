@@ -1338,6 +1338,8 @@ export interface FieldModifiers {
   blocksCombos?: boolean;
   /** Overlays that can't be put on top of this field. */
   blocksOverlays?: Id[];
+  /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
+  overlayTurns?: Record<Id, number>;
   /** Every damage roll is the highest or the lowest. */
   damageRoll?: "max" | "min";
   /** Multiplies the chance of every added effect. */

@@ -1690,3 +1690,17 @@ describe("FieldRule immune, addVolatile, whileAbilityActive", () => {
     expect(t.volatiles.has("t-fire-up")).toBe(true);
   });
 });
+
+describe("overlayTurns", () => {
+  it("an overlay laid over this field lasts the field's overlayTurns", async () => {
+    const data = await load();
+    data.terrains.set("t-woods", { id: "t-woods", name: "Woods", defaultTurns: 0, typeMultipliers: {}, overlayTurns: { "t-grass": 8 } } as never);
+    data.terrains.set("t-grass", { id: "t-grass", name: "Grass", defaultTurns: 5, typeMultipliers: {}, overlayable: true } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-woods", 0, undefined, true, true);
+    b.setTerrain("t-grass");
+    expect(b.overlay).toEqual({ id: "t-grass", turns: 8 });
+    b.setTerrain("t-grass", 3);
+    expect(b.overlay?.turns).toBe(3);
+  });
+});

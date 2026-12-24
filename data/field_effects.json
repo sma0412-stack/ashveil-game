@@ -4706,7 +4706,8 @@
         "sap-sipper": {
           "onResidual": [
             {
-              "healPercent": 0.0625
+              "healPercent": 0.0625,
+              "message": "{name} drank tree sap to recover!"
             }
           ]
         }
@@ -4793,6 +4794,14 @@
               }
             }
           ]
+        },
+        "silk-trap": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "silk-trap-full"
+            }
+          ]
         }
       },
       "transitions": [
@@ -4821,8 +4830,8 @@
         }
       ],
       "notes": [
-        "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's",
-        "message, Silk Trap. Growth's +2 may stack with sun here, which the wiki says it shouldn't."
+        "Not done: Honey Gather, Jungle Beat, Wildfire (not in the data). Growth's +2 may stack with sun here, which the",
+        "wiki says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -4839,6 +4848,9 @@
         "sticky-web": {
           "spe": -2
         }
+      },
+      "overlayTurns": {
+        "grassy-terrain": 8
       }
     },
     {

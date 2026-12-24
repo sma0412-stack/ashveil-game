@@ -1967,7 +1967,7 @@ export class Battle {
     this.fieldMoveCache.clear();
     if (!replace && def.overlayable && cur && !cur.overlayable && cur.id !== id) {
       if (cur.blocksOverlays?.includes(id)) { this.msg(`The ${cur.name} kept the ${def.name} away!`); return false; }
-      this.overlay = { id, turns: t };
+      this.overlay = { id, turns: (turns === undefined && !(source && this.heldOf(source)?.extendsTurns?.[id]) ? cur.overlayTurns?.[id] : undefined) ?? t };
       this.msg(`${def.name} spread across the battlefield.`);
       this.endBlockedWeather();
       this.syncWeatherTypes();

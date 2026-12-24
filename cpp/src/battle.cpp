@@ -1565,7 +1565,9 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   const std::string name = str(get(def, "name"));
   if (!replace && truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
     if (jsonHas(get(cur, "blocksOverlays"), id)) { msg("The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
-    overlay = Overlay{id, t};
+    int ot = t;
+    if (!turns && !(source && get(get(heldOf(*source), "extendsTurns"), id))) if (const json* o = get(get(cur, "overlayTurns"), id); o && o->is_number()) ot = static_cast<int>(o->get<double>());
+    overlay = Overlay{id, ot};
     msg(name + " spread across the battlefield.");
     endBlockedWeather();
     syncWeatherTypes();
