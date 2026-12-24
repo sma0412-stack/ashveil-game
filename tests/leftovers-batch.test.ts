@@ -1834,3 +1834,14 @@ describe("onSwitchIn.clearWeather", () => {
     expect(b.log.some((l) => l.endsWith("cleared the sky!"))).toBe(true);
   });
 });
+
+describe("onSwitchIn.friskSteals", () => {
+  it("an empty-handed frisker takes the foe's item", async () => {
+    const data = await load();
+    const item = [...data.items.keys()].find((i) => data.items.get(i)!.held && !data.items.get(i)!.held!.megaStone) ?? [...data.items.keys()][0];
+    data.abilities.set("t-thief", { id: "t-thief", name: "Thief", description: "", hooks: { onSwitchIn: { frisk: true, friskSteals: true } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-thief" })], [mon(data, "2", 50, { item })]);
+    expect(active(b, 0).item).toBe(item);
+    expect(active(b, 1).item).toBeNull();
+  });
+});

@@ -1423,6 +1423,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     if (any) { c.boosts = pal->boosts; msg("[" + abilityName(c) + "] " + c.name() + " copied " + pal->name() + "'s stat changes!"); }
   }
   if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
+  if (truthy(get(si, "friskSteals")) && !c.item) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item && !c.item) stealItem(c, *f);
   if (const json* sv = get(si, "selfVolatile")) if (!c.volatiles.has(sv->get<std::string>())) addVolatile(c, c, sv->get<std::string>(), std::nullopt);
   if (const json* st = get(si, "setType"); st && st->is_string() && !c.terastallized && !(c.types().size() == 1 && c.types()[0] == st->get<std::string>())) {
     c.typeOverride = std::vector<std::string>{st->get<std::string>()};

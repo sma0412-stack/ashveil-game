@@ -1842,6 +1842,7 @@ export class Battle {
       }
     }
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
+    if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
     if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
       c.typeOverride = [si.setType];

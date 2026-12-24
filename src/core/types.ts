@@ -545,6 +545,8 @@ export interface AbilityHooks {
     allyHealPercent?: number;
     /** Announces the foes' held items (Frisk). */
     frisk?: boolean;
+    /** After frisking, an empty-handed holder steals the first item it found (a back alley). */
+    friskSteals?: boolean;
     /** Shudders if a foe knows a super-effective, one-hit-KO or self-fainting move (Anticipation). */
     anticipation?: boolean;
     /** Names the foes' strongest move (Forewarn). */

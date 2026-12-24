@@ -1086,6 +1086,13 @@ raises Special Defense, and King's Shield blocks status moves too and lowers a c
 priority moves like Queenly Majesty, and Victory Star gives allies a 1.5x power boost. The wiki says damage, and I used
 the ally base-power hook, so it applies before the damage formula rather than after.
 
+Psychic Terrain: Esper Wing raises Speed by 2 and Meditate raises Attack and Special Attack by 2. Back Alley: Frisk
+steals the first item it finds when its holder has none (switch-in `friskSteals`; Sticky Hold and fixed items stop it),
+Switcheroo and Trick also raise the user's Attack (Special Attack for Trick) by 1 and lower the target's by 1, and
+Snatch raises a random stat by 2 when used, before anything is snatched. Electric Terrain: Cell Battery is used up to
+raise Attack by 1 as soon as its holder is out on the terrain, which also covers the terrain starting later; the wiki
+only says "on switch in".
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
