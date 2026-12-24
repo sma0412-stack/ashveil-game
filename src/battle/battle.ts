@@ -1914,9 +1914,21 @@ export class Battle {
     if (this.weatherBlocked(id)) { this.msg(`The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
+    const prev = this.weather?.id;
     this.weather = { id, turns: turns ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
     this.msg(`${def.name} began.`);
     this.syncWeatherTypes();
+    if (prev) this.weatherSwapField(prev, id);
+  }
+  /** A weather swap that makes a field (sun replacing rain makes a rainbow): start or refresh it. */
+  weatherSwapField(prev: Id, now: Id) {
+    const rule = this.data.weatherSwapFields.find(({ between: [a, b] }) => (a.includes(prev) && b.includes(now)) || (b.includes(prev) && a.includes(now)));
+    if (!rule || !this.weather) return;
+    const turns = this.weather.turns > 0 ? this.weather.turns : -1;
+    const on = this.overlay?.id === rule.field ? this.overlay : this.terrain?.id === rule.field ? this.terrain : null;
+    if (on) { on.turns = turns; if (rule.refreshMessage) this.msg(rule.refreshMessage); return; }
+    if (rule.message) this.msg(rule.message);
+    this.setTerrain(rule.field, turns);
   }
   /**
    * Starts a field. An `overlayable` one set while a different, non-overlayable field is active goes on

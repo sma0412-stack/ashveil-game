@@ -1537,3 +1537,20 @@ describe("Rainbow mechanics", () => {
     expect(Object.values(c.boosts).reduce((s, v) => s + v, 0)).toBe(1);
   });
 });
+
+describe("weatherSwapFields", () => {
+  it("rain replaced by sun starts the field for the weather's turns, and refreshes it", async () => {
+    const data = await load();
+    const w = [...data.weather.keys()];
+    data.terrains.set("t-bow", { id: "t-bow", name: "Bow", defaultTurns: 0, typeMultipliers: {}, overlayable: true } as never);
+    data.weatherSwapFields = [{ between: [[w[0]], [w[1]]], field: "t-bow", message: "Bow!", refreshMessage: "Bow again!" }];
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setWeather(w[0], 5);
+    expect(b.log).not.toContain("Bow!");
+    b.setWeather(w[1], 5);
+    expect(b.log).toContain("Bow!");
+    expect([b.terrain?.id, b.overlay?.id]).toContain("t-bow");
+    b.setWeather(w[0], 8);
+    expect(b.log).toContain("Bow again!");
+  });
+});

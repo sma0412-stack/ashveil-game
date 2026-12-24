@@ -1656,6 +1656,8 @@ export interface FieldsFile {
    * A held item's `extendsTurns` for the field beats `turns`.
    */
   fieldCombos?: { moves: [Id, Id]; field: Id; turns?: number; message?: string; refreshMessage?: string }[];
+  /** A weather from one group replacing one from the other starts this field for as long as the new weather lasts. */
+  weatherSwapFields?: { between: [Id[], Id[]]; field: Id; message?: string; refreshMessage?: string }[];
 }
 
 /**

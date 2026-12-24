@@ -221,6 +221,7 @@ GameData::GameData(const JsonReader& read) {
   indexJson(sideConditions, get(fi, "sideConditions"), "fields.sideConditions");
   indexJson(volatiles, get(fi, "volatiles"), "fields.volatiles");
   if (const json* fc = get(fi, "fieldCombos")) fieldCombos = *fc;
+  if (const json* ws = get(fi, "weatherSwapFields")) weatherSwapFields = *ws;
   typechart = std::move(tc);
   progression = std::move(pr);
   world = std::move(wo);

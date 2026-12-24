@@ -2582,8 +2582,7 @@
         "flinchIgnoresAbilityChance": true
       },
       "notes": [
-        "Not done: Meditate (not in the move data), the overlay made when sun replaces rain (or the reverse). Made by the",
-        "Fire Pledge and Water Pledge combo (fieldCombos)."
+        "Not done: Meditate (not in the move data). Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -16479,6 +16478,23 @@
       ],
       "field": "glitch-field",
       "turns": 5
+    }
+  ],
+  "weatherSwapFields": [
+    {
+      "between": [
+        [
+          "rain",
+          "heavy-rain"
+        ],
+        [
+          "sun",
+          "harsh-sun"
+        ]
+      ],
+      "field": "rainbow-field",
+      "message": "The weather created a rainbow!",
+      "refreshMessage": "The weather refreshed the rainbow!"
     }
   ]
 }

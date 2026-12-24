@@ -987,6 +987,12 @@ Cloud Nine raises one random stat (Accuracy and Evasion included, crit rate not)
 `randomBoostEachTurn`); whether Accuracy and Evasion are in the pool is my reading. Pastel Veil halves Poison damage
 to its holder and ally (hook `sideTypeDamageTaken`).
 
+Sun (or harsh sun) replacing rain (or heavy rain), or the reverse, now makes a Rainbow Field for as long as the new
+weather lasts: "The weather created a rainbow!", or "The weather refreshed the rainbow!" with the turns reset if one is
+already up (field_effects.json `weatherSwapFields`). On top of a normal field it goes on as an overlay; with no field
+at all it becomes the field, since the engine's overlays sit on a field. Fields that block rainbows do so through
+their usual overlay blocking.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -1504,9 +1504,29 @@ void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCrea
   else if (const json* ext = source ? get(get(heldOf(*source), "extendsTurns"), id) : nullptr) t = static_cast<int>(ext->get<double>());
   else if (fieldTurns) t = *fieldTurns;
   else t = static_cast<int>(num(get(def, "defaultTurns"), 0));
+  std::optional<Id> prev;
+  if (weather) prev = weather->id;
   weather = Weather{id, t};
   msg(str(get(def, "name")) + " began.");
   syncWeatherTypes();
+  if (prev) weatherSwapField(*prev, id);
+}
+
+void Battle::weatherSwapField(const Id& prev, const Id& now) {
+  const json* rule = nullptr;
+  for (auto& r : data.weatherSwapFields) {
+    const json* bt = get(r, "between");
+    if (!bt || !bt->is_array() || bt->size() < 2) continue;
+    const json& a = (*bt)[0]; const json& b = (*bt)[1];
+    if ((jsonHas(&a, prev) && jsonHas(&b, now)) || (jsonHas(&b, prev) && jsonHas(&a, now))) { rule = &r; break; }
+  }
+  if (!rule || !weather) return;
+  const int turns = weather->turns > 0 ? weather->turns : -1;
+  const Id field = str(get(rule, "field"));
+  if (overlay && overlay->id == field) { overlay->turns = turns; if (truthy(get(rule, "refreshMessage"))) msg(str(get(rule, "refreshMessage"))); return; }
+  if (terrain && terrain->id == field) { terrain->turns = turns; if (truthy(get(rule, "refreshMessage"))) msg(str(get(rule, "refreshMessage"))); return; }
+  if (truthy(get(rule, "message"))) msg(str(get(rule, "message")));
+  setTerrain(field, turns);
 }
 
 bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source, bool force, bool replace) {

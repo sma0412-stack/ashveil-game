@@ -52,6 +52,7 @@ export class GameData {
   volatiles: Map<Id, VolatileDef>;
   /** Pairs of moves that create a field once both have been used (fields.json "fieldCombos"). */
   fieldCombos: NonNullable<FieldsFile["fieldCombos"]>;
+  weatherSwapFields: NonNullable<FieldsFile["weatherSwapFields"]>;
   maps: Map<Id, MapDef>;
   typechart: TypeChartFile;
   progression: ProgressionFile;
@@ -74,6 +75,7 @@ export class GameData {
     this.sideConditions = indexById(f.sideConditions ?? [], "fields.sideConditions");
     this.volatiles = indexById(f.volatiles ?? [], "fields.volatiles");
     this.fieldCombos = f.fieldCombos ?? [];
+    this.weatherSwapFields = f.weatherSwapFields ?? [];
     this.typechart = raw.typechart as TypeChartFile;
     this.progression = raw.progression as ProgressionFile;
     this.world = raw.world as WorldFile;
@@ -325,6 +327,10 @@ export class GameData {
     this.fieldCombos.forEach((c, i) => {
       c.moves.forEach((id) => chk(this.moves.has(id), `fieldCombos[${i}]: unknown move ${id}`));
       chk(this.terrains.has(c.field), `fieldCombos[${i}]: unknown field ${c.field}`);
+    });
+    this.weatherSwapFields.forEach((c, i) => {
+      chk(this.terrains.has(c.field), `weatherSwapFields[${i}]: unknown field ${c.field}`);
+      c.between.flat().forEach((w) => chk(this.weather.has(w), `weatherSwapFields[${i}]: unknown weather ${w}`));
     });
     {
       const pr = this.progression;

@@ -172,6 +172,7 @@ class GameData {
   const json* heldOf(const Id& itemId) const;
   /** Pairs of moves that create a field once both have been used (fields.json "fieldCombos"). */
   json fieldCombos = json::array();
+  json weatherSwapFields = json::array();
 
  private:
   json emptyObject_ = json::object();

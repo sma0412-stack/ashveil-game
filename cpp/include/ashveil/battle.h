@@ -413,6 +413,7 @@ class Battle {
   /** Turns for something `source` starts: explicit turns, else its item's extension, else the default. */
   int turnsFor(const Id& id, std::optional<int> turns, const BattleCreature* source, int def) const;
   bool setTerrain(const Id& id, std::optional<int> turns, const BattleCreature* source = nullptr, bool force = false, bool replace = false);
+  void weatherSwapField(const Id& prev, const Id& now);
   const json* currentPhase() const;
   /** One block of field effects: the field, its current phase, or an overlay. */
   struct FieldPart { const json* mods; const json* field; bool grounded; bool isOverlay; };
