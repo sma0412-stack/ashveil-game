@@ -373,7 +373,7 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
       if (const json* sts = get(p.mods, "subTypes"))
         for (auto& st : *sts) {
           if (!fieldFilterOk(st, user, &target, *move, moveType)) continue;
-          const std::string sub = cycleResolve(str(get(st, "type")));
+          const std::string sub = str(get(st, "type")) == "random" ? rolledSubType : cycleResolve(str(get(st, "type")));
           if (!sub.empty()) for (const auto& t : target.types()) m *= typeCell(sub, t);
         }
   if (m != 0 && move && move->category != "status" && target.hp() >= target.maxHp() && truthy(get(defHooks(user, target), "resistAllAtFullHp"))) m = 0.5;
@@ -509,6 +509,10 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
   if (target.typeGuard && target.typeGuard->type == ctx.moveType) fin *= target.typeGuard->multiplier;
   if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
+  for (const BattleCreature* c : {static_cast<const BattleCreature*>(&target), static_cast<const BattleCreature*>(allyOf(target))}) {
+    const json* sv = c && !c->fainted() ? get(defHooks(&user, *c), "sideTypeDamageTaken") : nullptr;
+    if (sv && jsonHas(get(sv, "types"), ctx.moveType)) fin *= num(get(sv, "multiplier"), 1);
+  }
   if (!ctx.crit) {
     for (const auto& [id, t] : sides[target.side].conditions) {
       const json* red = get(data.sideConditions.find(id), "damageReduction");
@@ -3120,6 +3124,14 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
 
   bool anyLanded = false;
   protectStopped = false;
+  rolledSubType.clear();
+  for (const auto& p : fieldParts())
+    if (const json* sts = get(p.mods, "subTypes"))
+      for (auto& st : *sts) {
+        const json* rf = get(st, "randomFrom");
+        if (str(get(st, "type")) == "random" && rf && rf->is_array() && !rf->empty() && fieldFilterOk(st, &user, nullptr, move, type))
+          rolledSubType = (*rf)[static_cast<size_t>(randInt(rng, 0, static_cast<int>(rf->size()) - 1))].get<std::string>();
+      }
   bool anyKo = false;
   bool fieldMsgShown = false;
   std::optional<MoveDef> perHitMove, restMove;
@@ -3906,7 +3918,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     if (secondary) for (const auto& p : fieldParts()) fieldSec *= num(get(p.mods, "secondaryChanceMultiplier"), 1);
     double sideMult = 1;
     for (const auto& [cid, n] : ownSide(user).conditions) sideMult *= num(get(data.sideConditions.find(cid), "secondaryChanceMultiplier"), 1);
-    const double chanceMult = secondary ? num(get(user.hooks(), "secondaryChanceMultiplier"), 1) * fieldSec * sideMult : 1;
+    bool flinchNoAbility = false;
+    if (str(get(e, "type")) == "volatile" && str(get(e, "volatile")) == "flinch")
+      for (const auto& p : fieldParts()) if (truthy(get(p.mods, "flinchIgnoresAbilityChance"))) flinchNoAbility = true;
+    const double chanceMult = secondary ? (flinchNoAbility ? 1 : num(get(user.hooks(), "secondaryChanceMultiplier"), 1)) * fieldSec * sideMult : 1;
     // `chance` missing = always; present = a percent roll
     auto roll = [&]() {
       if (!e.contains("chance")) return true;
@@ -4934,6 +4949,11 @@ void Battle::endOfTurn() {
     }
     checkThreshold(*c, 2);
     if (truthy(get(c->hooks(), "moody")) && !c->fainted()) moody(*c);
+    if (truthy(get(c->hooks(), "randomBoostEachTurn")) && !c->fainted()) {
+      std::vector<const char*> keys;
+      for (const char* k : {"atk", "def", "spa", "spd", "spe", "acc", "eva"}) if (c->boosts[boostIndex(k)] < 6) keys.push_back(k);
+      if (!keys.empty()) boost(*c, json{{keys[static_cast<size_t>(randInt(rng, 0, static_cast<int>(keys.size()) - 1))], 1}});
+    }
     if (truthy(get(c->hooks(), "fetchesFailedBall")) && !c->fainted() && !c->item && c->side == 0 && failedBall && !ballFetched) {
       c->item = failedBall; ballFetched = true;
       msg("[" + abilityName(*c) + "] " + c->name() + " found a " + itemName(c->item) + "!");

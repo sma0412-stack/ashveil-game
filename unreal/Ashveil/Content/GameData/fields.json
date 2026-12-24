@@ -2793,6 +2793,22 @@
         "bad-dreams": null,
         "wonder-skin": {
           "statusMoveAccuracy": 0
+        },
+        "cloud-nine": {
+          "suppressesWeather": true,
+          "randomBoostEachTurn": true
+        },
+        "pastel-veil": {
+          "allyStatusImmunities": [
+            "psn",
+            "tox"
+          ],
+          "sideTypeDamageTaken": {
+            "types": [
+              "Poison"
+            ],
+            "multiplier": 0.5
+          }
         }
       },
       "moveOverrides": {
@@ -2922,16 +2938,73 @@
           "solar-blade": {
             "charge": null
           }
-        }
+        },
+        "subTypes": [
+          {
+            "types": [
+              "Normal"
+            ],
+            "category": "special",
+            "type": "random",
+            "randomFrom": [
+              "Fighting",
+              "Flying",
+              "Poison",
+              "Ground",
+              "Rock",
+              "Bug",
+              "Ghost",
+              "Steel",
+              "Fire",
+              "Water",
+              "Grass",
+              "Electric",
+              "Psychic",
+              "Ice",
+              "Dragon",
+              "Dark",
+              "Fairy"
+            ]
+          }
+        ],
+        "flinchIgnoresAbilityChance": true
       },
       "notes": [
-        "Not done: the random sub-type of special Normal moves, Serene Grace not stacking for flinches, Cloud Nine's random",
-        "boost, Pastel Veil, Meditate (not in the move data), the overlay made when sun replaces rain (or the reverse). Made",
-        "by the Fire Pledge and Water Pledge combo (fieldCombos)."
+        "Not done: Meditate (not in the move data), the overlay made when sun replaces rain (or the reverse). Made by the",
+        "Fire Pledge and Water Pledge combo (fieldCombos)."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
-      ]
+      ],
+      "subTypes": [
+        {
+          "types": [
+            "Normal"
+          ],
+          "category": "special",
+          "type": "random",
+          "randomFrom": [
+            "Fighting",
+            "Flying",
+            "Poison",
+            "Ground",
+            "Rock",
+            "Bug",
+            "Ghost",
+            "Steel",
+            "Fire",
+            "Water",
+            "Grass",
+            "Electric",
+            "Psychic",
+            "Ice",
+            "Dragon",
+            "Dark",
+            "Fairy"
+          ]
+        }
+      ],
+      "flinchIgnoresAbilityChance": true
     },
     {
       "id": "corrosive-field",

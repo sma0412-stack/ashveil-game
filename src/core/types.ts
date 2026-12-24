@@ -803,6 +803,10 @@ export interface AbilityHooks {
   allyBasePower?: (MoveFilter & { multiplier: number })[];
   /** Damage the holder's ally takes is multiplied by this (Friend Guard). */
   allyDamageTaken?: number;
+  /** Damage from moves of these types to the holder and its ally is multiplied (Pastel Veil on a rainbow). */
+  sideTypeDamageTaken?: { types: string[]; multiplier: number };
+  /** At the end of each turn one stat that can still rise goes up by 1 (Cloud Nine on a rainbow). */
+  randomBoostEachTurn?: boolean;
   /** Status immunities that hold only under a condition (Leaf Guard in sun). */
   statusImmunitiesWhen?: (HookCondition & { blocks: MajorStatus[] })[];
   /** Moves of this type used by anyone get 4/3 power while the holder is out (Dark Aura, Fairy Aura). */
@@ -1252,7 +1256,9 @@ export interface FieldModifiers {
   /** Moves that move a named roll on by one once they have been used (each roll once per move). Rolls never reset. */
   cycleSteps?: (FieldFilter & { cycle: Id })[];
   /** Added types for moves that pass the filter: their effectiveness multiplies in, as with Flying Press. */
-  subTypes?: (FieldFilter & { type: string })[];
+  subTypes?: (FieldFilter & { type: string; /** With type "random": one of these, rolled once per move use. */ randomFrom?: string[] })[];
+  /** A flinch's chance isn't raised by the user's ability (Serene Grace) here, only by the field. */
+  flinchIgnoresAbilityChance?: boolean;
   /** Type chart cells replaced while the field is active: attacking type -> defending type -> multiplier. */
   typeChart?: Record<string, Record<string, number>>;
   /** Weaknesses become resistances and resistances and immunities become weaknesses. */

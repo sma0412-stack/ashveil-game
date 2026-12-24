@@ -980,6 +980,13 @@ it bounces a move (ability `onBounce`; Magic Coat doesn't). Mirror Coat gives +1
 when it lands; Mirror Move gives +1 Accuracy, Attack and Special Attack once it calls a move (callsMove `selfStats`).
 Lax Incense and Bright Powder holders get +1 evasion on switch-in.
 
+Rainbow: special Normal moves get a random extra type for their effectiveness, rolled once per use (field sub-type
+`type: "random"` with `randomFrom`; also in the overlay). **The wiki doesn't list the pool; I used the 17 types other
+than Normal.** Serene Grace no longer doubles flinch chances on top of the field (field `flinchIgnoresAbilityChance`).
+Cloud Nine raises one random stat (Accuracy and Evasion included, crit rate not) by 1 at the end of each turn (hook
+`randomBoostEachTurn`); whether Accuracy and Evasion are in the pool is my reading. Pastel Veil halves Poison damage
+to its holder and ally (hook `sideTypeDamageTaken`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

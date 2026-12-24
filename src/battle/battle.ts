@@ -582,7 +582,7 @@ export class Battle {
     if (move && m !== 0) {
       for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
         if (!this.fieldFilterOk(st, user, target, move, moveType)) continue;
-        const sub = this.cycleResolve(st.type);
+        const sub = st.type === "random" ? this.rolledSubType : this.cycleResolve(st.type);
         if (sub) for (const t of target.types) m *= this.typeCell(sub, t);
       }
     }
@@ -866,6 +866,10 @@ export class Battle {
     if (target.typeGuard && target.typeGuard.type === ctx.moveType) final *= target.typeGuard.multiplier;
     const tAlly = this.allyOf(target);
     if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
+    for (const c of [target, tAlly]) {
+      const sv = c && !c.fainted ? this.defHooks(user, c).sideTypeDamageTaken : undefined;
+      if (sv && sv.types.includes(ctx.moveType)) final *= sv.multiplier;
+    }
     if (!ctx.crit) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
@@ -3162,6 +3166,10 @@ export class Battle {
 
     let anyLanded = false;
     this.protectStopped = false;
+    this.rolledSubType = null;
+    for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? [])
+      if (st.type === "random" && st.randomFrom?.length && this.fieldFilterOk(st, user, undefined, move, type))
+        this.rolledSubType = st.randomFrom[randInt(this.rng, 0, st.randomFrom.length - 1)];
     let anyKo = false;
     let fieldMsgShown = false;
     const perHitMove = move.secondaryPerHit ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance !== undefined) } : null;
@@ -3652,6 +3660,8 @@ export class Battle {
   pierceScale = 0;
   /** A Protect-style move stopped the current move on some target (spares a Mirror Arena crash). */
   protectStopped = false;
+  /** The type a "random" field sub-type rolled for the move being used. */
+  rolledSubType: string | null = null;
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
@@ -4027,7 +4037,8 @@ export class Battle {
       const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
       if (secondary && user.hooks.suppressSecondaries) continue;
       const sideMult = [...this.ownSide(user).conditions.keys()].reduce((m, id) => m * (this.data.sideConditions.get(id)?.secondaryChanceMultiplier ?? 1), 1);
-      const chanceMult = secondary ? (user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult : 1;
+      const flinchNoAbility = e.type === "volatile" && e.volatile === "flinch" && this.fieldParts().some((p) => p.mods.flinchIgnoresAbilityChance);
+      const chanceMult = secondary ? (flinchNoAbility ? 1 : user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
       const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
@@ -4921,6 +4932,10 @@ export class Battle {
       }
       this.checkThreshold(c, "turnEnd");
       if (c.hooks.moody && !c.fainted) this.moody(c);
+      if (c.hooks.randomBoostEachTurn && !c.fainted) {
+        const keys = (["atk", "def", "spa", "spd", "spe", "acc", "eva"] as const).filter((k) => c.boosts[k] < 6);
+        if (keys.length) this.boost(c, { [keys[randInt(this.rng, 0, keys.length - 1)]]: 1 });
+      }
       if (c.hooks.picksUpItems && !c.fainted && !c.item) {
         const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.turn);
         if (from.length) {

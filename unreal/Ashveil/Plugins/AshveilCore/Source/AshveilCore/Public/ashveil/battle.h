@@ -654,6 +654,7 @@ class Battle {
   bool moveKoed = false;  // the move being used knocked out a target
   double pierceScale = 0;  // set by protectedFrom when a piercesProtect move goes through a protection
   bool protectStopped = false;  // a Protect-style move stopped the current move on some target
+  std::string rolledSubType;    // the type a "random" field sub-type rolled for the move being used
   void petrifyDrain(BattleCreature& c);
   void healMI(BattleCreature& c, double amount);
   const json* swallowedHazard(const Id& hz) const;

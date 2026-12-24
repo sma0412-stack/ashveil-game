@@ -1509,3 +1509,31 @@ describe("Mirror Arena mechanics", () => {
     expect(u.boosts.spa).toBe(1);
   });
 });
+
+describe("Rainbow mechanics", () => {
+  it("random sub-type, sideTypeDamageTaken, randomBoostEachTurn, flinchIgnoresAbilityChance", async () => {
+    const data = await load();
+    data.terrains.set("t-rain", { id: "t-rain", name: "Rainbow", defaultTurns: 0, typeMultipliers: {}, flinchIgnoresAbilityChance: true,
+      subTypes: [{ types: ["Normal"], category: "special", type: "random", randomFrom: ["Fire"] }] } as never);
+    data.moves.set("t-ray", { id: "t-ray", name: "t-ray", type: "Normal", category: "special", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-ray"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-rain", 0, undefined, true, true);
+    const u = active(b, 0), t = active(b, 1);
+    b.useMove(u, mv(0));
+    expect(b.rolledSubType).toBe("Fire");
+    t.typeOverride = ["Grass"];
+    expect(b.effectiveness("Normal", t, u, data.getMove("t-ray"))).toBe(2);
+
+    data.abilities.set("t-veil", { id: "t-veil", name: "Veil", description: "", hooks: { sideTypeDamageTaken: { types: ["Poison"], multiplier: 0.5 }, randomBoostEachTurn: true } } as never);
+    data.moves.set("t-tox", { id: "t-tox", name: "t-tox", type: "Poison", category: "special", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const dmg = (ab?: string) => {
+      const b2 = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: ab })]);
+      return b2.computeDamage(active(b2, 0), active(b2, 1), data.getMove("t-tox"), { moveType: "Poison", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
+    };
+    expect(dmg("t-veil")).toBeLessThan(dmg() * 0.6);
+    const b3 = battle(data, [mon(data, "1", 50, { ability: "t-veil" })], [mon(data, "2", 50, {})]);
+    b3.endOfTurn();
+    const c = active(b3, 0);
+    expect(Object.values(c.boosts).reduce((s, v) => s + v, 0)).toBe(1);
+  });
+});
