@@ -1671,7 +1671,9 @@ export class Battle {
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
       const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
       if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
-      if (def.boosts) this.boost(c, def.boosts, setter);
+      let hzBoosts = def.boosts;
+      for (const p of this.fieldParts()) hzBoosts = p.mods.hazardBoosts?.[hz] ?? hzBoosts;
+      if (hzBoosts) this.boost(c, hzBoosts, setter);
     }
     for (const p of this.fieldParts()) for (const rule of p.mods.onSwitchIn ?? []) {
       this.applyFieldRule(rule, p.field.name, [c]);
@@ -2654,6 +2656,10 @@ export class Battle {
     if (c.volatiles.has("flinch")) {
       this.msg(`${c.name} flinched and couldn't move!`);
       if (c.hooks.onFlinch) this.boost(c, c.hooks.onFlinch.stats);
+      for (const p of this.fieldParts()) {
+        const fd = p.mods.flinchDamage;
+        if (fd && !c.fainted && !c.hooks.magicGuard && !fd.exemptAbilities?.includes(c.ability)) this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * fd.percent)), { indirect: true });
+      }
       return false;
     }
     if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
@@ -3956,7 +3962,9 @@ export class Battle {
         case "status":
           for (const t of targets) {
             if (t.fainted || shielded(t) || !roll(e.chance)) continue;
-            const s = e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status;
+            const pickedS = e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status;
+            if (pickedS === "confusion") { if (!t.volatiles.has("confusion")) this.addVolatile(user, t, "confusion"); continue; }
+            const s = pickedS;
             // only a status move announces failure; a damaging move's added effect fails silently
             if (move.category === "status") { if (t.status) this.msg("But it failed!"); else this.inflictStatus(t, s, user); }
             else if (!t.status && !this.statusImmune(t, s, user)) this.inflictStatus(t, s, user);

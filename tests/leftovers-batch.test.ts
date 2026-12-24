@@ -1150,3 +1150,39 @@ describe("typeDamageTaken", () => {
     expect(dmg("t-ice", "Water")).toBe(dmg(undefined, "Water"));
   });
 });
+
+describe("flinchDamage, hazardBoosts and confusion in statusOneOf", () => {
+  it("a flinch costs max HP; exempt abilities are spared", async () => {
+    const data = await load();
+    data.moves.set("t-tap3", { id: "t-tap3", name: "t-tap3", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.abilities.set("t-stead", { id: "t-stead", name: "Stead", description: "", hooks: {} } as never);
+    data.terrains.set("t-rock", { id: "t-rock", name: "Rock", defaultTurns: 0, typeMultipliers: {}, flinchDamage: { percent: 0.25, exemptAbilities: ["t-stead"] } } as never);
+    for (const ab of [undefined, "t-stead"]) {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-tap3"], ability: ab })], [mon(data, "2", 50, {})]);
+      b.setTerrain("t-rock", 0, undefined, true, true);
+      const me = active(b, 0);
+      me.volatiles.set("flinch", 1);
+      b.useMove(me, mv(0));
+      expect(me.hp).toBe(ab ? me.maxHp : me.maxHp - Math.floor(me.maxHp / 4));
+    }
+  });
+  it("hazardBoosts replace a hazard's entry boosts", async () => {
+    const data = await load();
+    data.terrains.set("t-wood", { id: "t-wood", name: "Wood", defaultTurns: 0, typeMultipliers: {}, hazardBoosts: { "t-web": { spe: -2 } } } as never);
+    data.hazards.set("t-web", { id: "t-web", name: "Web", maxLayers: 1, kind: "layered", boosts: { spe: -1 } } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-wood", 0, undefined, true, true);
+    b.sides[0].hazards.set("t-web", 1);
+    b.doSwitch(b.sides[0], 0, 1);
+    expect(active(b, 0).boosts.spe).toBe(-2);
+  });
+  it("statusOneOf can confuse", async () => {
+    const data = await load();
+    data.moves.set("t-mix", { id: "t-mix", name: "t-mix", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "status", status: "brn", statusOneOf: ["confusion"] }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-mix"] })], [mon(data, "2", 50, {})]);
+    b.useMove(active(b, 0), mv(0));
+    expect(active(b, 1).volatiles.has("confusion")).toBe(true);
+    expect(active(b, 1).status).toBe(null);
+  });
+});

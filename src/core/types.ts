@@ -131,7 +131,7 @@ export type MoveEffect =
   /** After `turns` end-of-turn steps, whoever stands in the target's position heals `percent` of the user's max HP (Wish). */
   | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
-  | { type: "status"; status: MajorStatus; statusOneOf?: MajorStatus[]; chance?: number }
+  | { type: "status"; status: MajorStatus; /** Picks one at random; "confusion" confuses instead. */ statusOneOf?: (MajorStatus | "confusion")[]; chance?: number }
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
@@ -1245,6 +1245,10 @@ export interface FieldModifiers {
   weatherTurns?: Record<Id, number>;
   /** Entry hazard damage multipliers (Stealth Rock doubled in a cave). */
   hazardMultipliers?: Record<Id, number>;
+  /** Stat changes a hazard gives on entry, in place of its own (Sticky Web's -2 in a forest). */
+  hazardBoosts?: Record<Id, Partial<Record<BoostKey, number>>>;
+  /** A creature that flinches loses this fraction of max HP, unless it has one of exemptAbilities. */
+  flinchDamage?: { percent: number; exemptAbilities?: Id[] };
   /** Type-scaled hazards that use another type here ("cycle" for the field's cycling type), with their own message. */
   hazardTypes?: Record<Id, { type: string; message?: string }>;
   /**

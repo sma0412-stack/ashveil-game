@@ -897,6 +897,11 @@ hit there; the wiki doesn't give a message, so it reuses the Deux Finalis one). 
 moves, and Perish Body also traps the attacker. Frozen Dimensional: Never-Melt Ice cuts Fire damage taken to 0.67x
 (held `typeDamageTaken`; the wiki says "by 33%").
 
+Black Sludge's heal and damage are doubled on the Corrupted Cave. Crystal Cavern's Secret Power gives a random burn,
+freeze, sleep or confusion (30%, `statusOneOf` can now name "confusion"). Sticky Web gives -2 Speed in a forest (field
+`hazardBoosts`). On the Rocky Field a creature that flinches loses 1/4 of its max HP unless it has Magic Guard, Steadfast
+or Sturdy (field `flinchDamage`; no message, as the wiki gives none). Steadfast still raises Speed there.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

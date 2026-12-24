@@ -4256,10 +4256,17 @@
         }
       },
       "notes": [
-        "Not done: raised Defense or a Substitute giving Bulletproof's effect, flinching costing 1/4 of max HP, Rock Head",
-        "and Gorilla Tactics changing the miss damage (a missed contact move uses the engine's crash message), Coal Furnace,",
-        "Long Reach's accuracy drop, Arenite Wall."
-      ]
+        "Not done: raised Defense or a Substitute giving Bulletproof's effect, Rock Head and Gorilla Tactics changing the",
+        "miss damage (a missed contact move uses the engine's crash message), Coal Furnace, Long Reach's accuracy drop,",
+        "Arenite Wall."
+      ],
+      "flinchDamage": {
+        "percent": 0.25,
+        "exemptAbilities": [
+          "steadfast",
+          "sturdy"
+        ]
+      }
     },
     {
       "id": "mountain-field",
@@ -5018,7 +5025,7 @@
       ],
       "notes": [
         "Not done: Grassy Terrain lasting 8 turns over this field, Honey Gather, Jungle Beat, Wildfire, Sap Sipper's",
-        "message, Silk Trap, Sticky Web's -2. Growth's +2 may stack with sun here, which the wiki says it shouldn't."
+        "message, Silk Trap. Growth's +2 may stack with sun here, which the wiki says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -5029,6 +5036,11 @@
           "moves": [
             "infestation"
           ]
+        }
+      },
+      "hazardBoosts": {
+        "sticky-web": {
+          "spe": -2
         }
       }
     },
@@ -6864,9 +6876,8 @@
         }
       ],
       "notes": [
-        "Not done: Secret Power's random Burn, Freeze, Sleep or Confusion. The crystal type moves on after every damage",
-        "calculation that used it, including Terrain Pulse reading it. The wiki gives two messages for the change to Dark",
-        "Crystal Cavern; the first is used for every move."
+        "The crystal type moves on after every damage calculation that used it, including Terrain Pulse reading it. The wiki",
+        "gives two messages for the change to Dark Crystal Cavern; the first is used for every move."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -6876,6 +6887,17 @@
           "type": "cycle",
           "message": "{name} was hurt by the crystalized stealth rocks!"
         }
+      },
+      "secretPower": {
+        "type": "status",
+        "status": "brn",
+        "statusOneOf": [
+          "brn",
+          "frz",
+          "slp",
+          "confusion"
+        ],
+        "chance": 30
       }
     },
     {
@@ -7319,9 +7341,9 @@
         }
       ],
       "notes": [
-        "Not done: Black Sludge doubled. The field's poisoning uses the usual status line. The 50% blast when the cave",
-        "combusts hits after the field has changed, with the old field's name. The Ingrain damage amount (1/16) and its",
-        "message are taken from the Corrosive Field; the wiki gives neither for this field."
+        "The field's poisoning uses the usual status line. The 50% blast when the cave combusts hits after the field has",
+        "changed, with the old field's name. The Ingrain damage amount (1/16) and its message are taken from the Corrosive",
+        "Field; the wiki gives neither for this field."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -7338,6 +7360,12 @@
         "stealth-rock": {
           "type": "Poison",
           "message": "{name} was hurt by the corrupted stealth rocks!"
+        }
+      },
+      "itemOverrides": {
+        "black-sludge": {
+          "endOfTurnHealPercent": 0.125,
+          "endOfTurnDamagePercent": 0.25
         }
       }
     },

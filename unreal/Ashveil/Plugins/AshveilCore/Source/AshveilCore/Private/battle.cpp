@@ -1249,7 +1249,9 @@ void Battle::onEntry(BattleCreature& c) {
           if (!st.empty() && !c.status() && statusShield(c, st, setter).empty() && !statusImmune(c, st, nullptr)) inflictStatus(c, st, nullptr);
         }
       }
-      if (const json* bs = get(def, "boosts")) boost(c, *bs, setter);
+      const json* bs = get(def, "boosts");
+      for (const auto& p : fieldParts()) if (const json* o = get(get(p.mods, "hazardBoosts"), hz)) bs = o;
+      if (bs) boost(c, *bs, setter);
     }
   }
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
@@ -2427,6 +2429,9 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
   if (c.volatiles.has("flinch")) {
     b.msg(c.name() + " flinched and couldn't move!");
     if (const json* of = get(c.hooks(), "onFlinch")) b.boost(c, *get(of, "stats"));
+    for (const auto& p : b.fieldParts())
+      if (const json* fd = get(p.mods, "flinchDamage"); fd && !c.fainted() && !truthy(get(c.hooks(), "magicGuard")) && !jsonHas(get(fd, "exemptAbilities"), c.ability))
+        b.applyDamage(c, std::max(1.0, jsFloor(c.maxHp() * num(get(fd, "percent"), 0))), {true, nullptr});
     return false;
   }
   if (c.disabledMove && *c.disabledMove == move.id) { b.msg(c.name() + "'s " + move.name + " is disabled!"); return false; }
@@ -3884,6 +3889,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         if (t->fainted() || shielded(t) || !roll()) continue;
         std::string s = oneOf && oneOf->is_array() && !oneOf->empty()
             ? (*oneOf)[randInt(rng, 0, static_cast<int>(oneOf->size()) - 1)].get<std::string>() : str(get(e, "status"));
+        if (s == "confusion") { if (!t->volatiles.has("confusion")) addVolatile(user, *t, "confusion", std::nullopt); continue; }
         // only a status move announces failure; a damaging move's added effect fails silently
         if (move.category == "status") { if (t->status()) msg("But it failed!"); else inflictStatus(*t, s, &user); }
         else if (!t->status() && !statusImmune(*t, s, &user)) inflictStatus(*t, s, &user);
