@@ -213,6 +213,15 @@
               }
             }
           ]
+        },
+        "teravolt": {
+          "onModifyEffectiveness": {
+            "negateImmunities": {
+              "Electric": [
+                "Ground"
+              ]
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -409,8 +418,8 @@
         }
       },
       "notes": [
-        "Not done: Teravolt hitting Ground types, Magnetic Flux's bigger boosts, electrified Spikes, Tectonic Rage ending it",
-        "(Z-moves aren't in the data), Cell Battery. Volt Absorb's end-of-turn heal prints no message."
+        "Not done: Magnetic Flux's bigger boosts, Tectonic Rage ending it (Z-moves aren't in the data), Cell Battery. Volt",
+        "Absorb's end-of-turn heal prints no message."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -425,7 +434,14 @@
       },
       "suppressedByPseudo": [
         "mud-sport"
-      ]
+      ],
+      "hazardTypes": {
+        "spikes": {
+          "type": "Electric",
+          "hitsAirborne": true,
+          "message": "{name} was hurt by the electrified spikes!"
+        }
+      }
     },
     {
       "id": "grassy-terrain",
@@ -3970,7 +3986,14 @@
           ],
           "category": "physical",
           "patch": {
-            "crashOnMiss": 0.125
+            "crashOnMiss": 0.125,
+            "crashMessage": "{name} hit a rock instead!",
+            "crashExemptAbilities": [
+              "rock-head"
+            ],
+            "crashMultiplierFor": {
+              "gorilla-tactics": 2
+            }
           }
         }
       ],
@@ -3985,6 +4008,13 @@
                 "Rock"
               ],
               "multiplier": 2
+            }
+          ]
+        },
+        "long-reach": {
+          "accuracy": [
+            {
+              "multiplier": 0.9
             }
           ]
         }
@@ -4003,9 +4033,7 @@
         }
       },
       "notes": [
-        "Not done: raised Defense or a Substitute giving Bulletproof's effect, Rock Head and Gorilla Tactics changing the",
-        "miss damage (a missed contact move uses the engine's crash message), Coal Furnace, Long Reach's accuracy drop,",
-        "Arenite Wall."
+        "Not done: raised Defense or a Substitute giving Bulletproof's effect, Coal Furnace, Arenite Wall."
       ],
       "flinchDamage": {
         "percent": 0.25,

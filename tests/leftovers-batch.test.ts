@@ -1596,3 +1596,29 @@ describe("locksUser and rest whileAsleep", () => {
     expect(u.hp).toBe(u.maxHp);
   });
 });
+
+describe("typed layered hazards and crashMultiplierFor", () => {
+  it("a field hazard type scales a layered hazard and can hit airborne creatures", async () => {
+    const data = await load();
+    data.hazards.set("t-spk2", { id: "t-spk2", name: "Spk", maxLayers: 3, groundedOnly: true, kind: "layered", layerPercents: [0.125, 0.25, 0.5] } as never);
+    data.terrains.set("t-zap", { id: "t-zap", name: "Zap", defaultTurns: 0, typeMultipliers: {}, hazardTypes: { "t-spk2": { type: "Water", hitsAirborne: true, message: "{name} got zapped!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-zap", 0, undefined, true, true);
+    b.sides[0].hazards.set("t-spk2", 1);
+    b.doSwitch(b.sides[0], 0, 1);
+    const c = active(b, 0);
+    const eff = b.effectiveness("Water", c);
+    expect(c.maxHp - c.hp).toBe(Math.floor(c.maxHp * 0.125 * eff));
+    if (eff > 0) expect(b.log.some((l) => l.includes("got zapped!"))).toBe(true);
+  });
+  it("crash damage is multiplied for listed abilities", async () => {
+    const data = await load();
+    data.abilities.set("t-gorilla", { id: "t-gorilla", name: "G", description: "", hooks: {} } as never);
+    data.moves.set("t-kick2", { id: "t-kick2", name: "t-kick2", type: "Normal", category: "physical", power: 40, accuracy: 1, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect", "contact"], onHitEffects: [],
+      crashOnMiss: 0.125, crashMultiplierFor: { "t-gorilla": 2 } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-kick2"], ability: "t-gorilla" })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0); active(b, 1).boosts.eva = 6;
+    b.useMove(u, mv(0));
+    expect(u.maxHp - u.hp).toBe(Math.floor(u.maxHp * 0.25));
+  });
+});

@@ -1012,6 +1012,12 @@ targets' stat changes, and its 1.5x is the field's Ground boost, so it doesn't a
 Flux and Rototiller give +2 instead of +1. Those last two keep the engine's simplified targets (Magnetic Flux boosts
 only the user, without the Plus/Minus check).
 
+Electric Terrain: Spikes deal damage scaled by Electric effectiveness and hit airborne creatures too, including Spikes
+laid before the terrain ("was hurt by the electrified spikes!"; field `hazardTypes` now also works on layered hazards,
+with `hitsAirborne`). Teravolt's Electric moves hit Ground types neutrally. Rocky: a missed contact move says "{name}
+hit a rock instead!", Rock Head spares the user and Gorilla Tactics doubles the damage to 1/4 (move
+`crashMultiplierFor`); Long Reach's accuracy is multiplied by 0.9.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

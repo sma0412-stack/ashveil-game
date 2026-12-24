@@ -1679,7 +1679,9 @@ export class Battle {
     const side = this.ownSide(c);
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune || this.openingEntries ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
-      if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
+      let hto: { type: string; message?: string; hitsAirborne?: boolean } | undefined;
+      for (const p of this.fieldParts()) hto = p.mods.hazardTypes?.[hz] ?? hto;
+      if (!def || (def.groundedOnly && !this.isGrounded(c) && !hto?.hitsAirborne)) continue;
       if (this.swallowedHazard(hz)) continue;
       if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
         side.hazards.delete(hz);
@@ -1694,7 +1696,14 @@ export class Battle {
           if (o) { ht = this.cycleResolve(o.type) ?? ht; if (o.message) hurtMsg = o.message.replaceAll("{name}", c.name); }
         }
         pct = (def.basePercent ?? 0) * this.effectiveness(ht, c);
-      } else pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+      } else {
+        pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+        if (hto) {
+          const ht = this.cycleResolve(hto.type);
+          if (ht) pct *= this.effectiveness(ht, c);
+          if (hto.message) hurtMsg = hto.message.replaceAll("{name}", c.name);
+        }
+      }
       for (const p of this.fieldParts()) pct *= p.mods.hazardMultipliers?.[hz] ?? 1;
       const dmg = Math.floor(c.maxHp * pct);
       if (dmg > 0 && !c.hooks.magicGuard) { this.msg(hurtMsg); this.applyDamage(c, dmg, { indirect: true }); }
@@ -3406,7 +3415,7 @@ export class Battle {
     // a miss, an immunity or a Protect: the user crashes down
     if (move.crashOnMiss && !anyLanded && !user.fainted && !move.crashExemptAbilities?.includes(user.ability) && !(move.crashSparedByProtect && this.protectStopped)) {
       this.msg(move.crashMessage ? move.crashMessage.replaceAll("{name}", user.name) : `${user.name} kept going and crashed!`);
-      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss * (move.crashMultiplierFor?.[user.ability] ?? 1))), { indirect: true });
     }
     const dd = user.hooks.drainsDamage;
     if (dd && totalDealt > 0 && !user.fainted && user.hp < user.maxHp) {

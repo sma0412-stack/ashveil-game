@@ -420,6 +420,8 @@ export interface MoveDef {
   /** No crash for users with these abilities, or (crashSparedByProtect) when a Protect stopped the move. */
   crashExemptAbilities?: Id[];
   crashSparedByProtect?: boolean;
+  /** The crash damage is multiplied for users with these abilities (Gorilla Tactics on a rocky field). */
+  crashMultiplierFor?: Record<Id, number>;
   /** Ignores the target's Defense / Sp. Def and evasion stages (Sacred Sword, Darkest Lariat). */
   ignoresTargetBoosts?: boolean;
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
@@ -1292,7 +1294,8 @@ export interface FieldModifiers {
   /** A creature that flinches loses this fraction of max HP, unless it has one of exemptAbilities. */
   flinchDamage?: { percent: number; exemptAbilities?: Id[] };
   /** Type-scaled hazards that use another type here ("cycle" for the field's cycling type), with their own message. */
-  hazardTypes?: Record<Id, { type: string; message?: string }>;
+  /** A hazard's damage type here; a layered hazard (Spikes) also becomes scaled by it. hitsAirborne: grounding no longer matters. */
+  hazardTypes?: Record<Id, { type: string; message?: string; hitsAirborne?: boolean }>;
   /**
    * Changes for every move that passes the filter (only the move keys and moveIds count; the move's own
    * type is used): `patch` replaces move fields (Ground moves hitting airborne targets), `addEffects` adds effects.

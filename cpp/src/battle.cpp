@@ -1228,7 +1228,9 @@ void Battle::onEntry(BattleCreature& c) {
   if (!truthy(get(heldOf(c), "hazardImmune")) && !openingEntries) {
     for (const auto& [hz, layers] : side.hazards.snapshot()) {
       const json* def = data.hazards.find(hz);
-      if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c))) continue;
+      const json* hto = nullptr;
+      for (const auto& p : fieldParts()) if (const json* o = get(get(p.mods, "hazardTypes"), hz)) hto = o;
+      if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c) && !truthy(get(hto, "hitsAirborne")))) continue;
       if (swallowedHazard(hz)) continue;
       if (const json* ab = get(def, "absorbedByTypes")) {
         bool absorbs = false;
@@ -1252,6 +1254,11 @@ void Battle::onEntry(BattleCreature& c) {
       } else if (auto lp = get(def, "layerPercents")) {
         int idx = std::min(layers, static_cast<int>(lp->size())) - 1;
         pct = idx >= 0 && idx < static_cast<int>(lp->size()) ? (*lp)[idx].get<double>() : 0;
+        if (hto) {
+          const std::string ht = cycleResolve(str(get(hto, "type")));
+          if (!ht.empty()) pct *= effectiveness(ht, c);
+          if (const json* m = get(hto, "message")) hurtMsg = replaceAll(m->get<std::string>(), "{name}", c.name());
+        }
       }
       for (const auto& p : fieldParts()) if (const json* hm = get(get(p.mods, "hazardMultipliers"), hz)) pct *= hm->get<double>();
       double dmg = jsFloor(c.maxHp() * pct);
@@ -3417,7 +3424,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (move.crashOnMiss > 0 && !anyLanded && !user.fainted() && !jsonHas(get(&move.raw, "crashExemptAbilities"), user.ability)
       && !(truthy(get(&move.raw, "crashSparedByProtect")) && protectStopped)) {
     msg(truthy(get(&move.raw, "crashMessage")) ? replaceAll(str(get(&move.raw, "crashMessage")), "{name}", user.name()) : user.name() + " kept going and crashed!");
-    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
+    applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss * num(get(get(&move.raw, "crashMultiplierFor"), user.ability), 1))), DamageOpts{true});
   }
   if (const json* dd = get(user.hooks(), "drainsDamage"); dd && totalDealt > 0 && !user.fainted() && user.hp() < user.maxHp()) {
     heal(user, std::max(1.0, jsRound(totalDealt * num(get(dd, "fraction"), 0))));
