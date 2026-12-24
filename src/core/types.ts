@@ -681,7 +681,8 @@ export interface AbilityHooks {
     /** One layer of this hazard on the attacker's side (Toxic Debris). */
     setHazardOnAttacker?: Id;
     /** A volatile put on the attacker, with a percent chance (Cursed Body: disable). */
-    attackerVolatile?: { id: Id; chance?: number };
+    /** faintChance: the chance instead when the hit made the holder faint (Cursed Body on a haunted field). */
+    attackerVolatile?: { id: Id; chance?: number; faintChance?: number };
     /** A volatile the holder gains (Electromorphosis, Wind Power: charge). */
     selfVolatile?: Id;
   };

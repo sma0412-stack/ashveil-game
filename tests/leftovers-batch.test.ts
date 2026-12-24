@@ -1784,3 +1784,17 @@ describe("onTryHit cycleStats/cycleHeal and rollFixedBy", () => {
     expect(b.rollIndex("t-roll", 2)).toBe(1);
   });
 });
+
+describe("attackerVolatile faintChance", () => {
+  it("uses the faint chance when the hit knocks the holder out", async () => {
+    const data = await load();
+    const vol = [...data.volatiles.keys()].find((v) => !data.volatiles.get(v)!.passable) ?? [...data.volatiles.keys()][0];
+    data.abilities.set("t-cursed", { id: "t-cursed", name: "Cursed", description: "", hooks: { onDamagingHit: { attackerVolatile: { id: vol, chance: 0, faintChance: 100 } } } } as never);
+    data.moves.set("t-smash", { id: "t-smash", name: "t-smash", type: "Normal", category: "physical", power: 250, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 100, { moves: ["t-smash"] })], [mon(data, "2", 5, { ability: "t-cursed" })]);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(active(b, 1).fainted).toBe(true);
+    expect(u.volatiles.has(vol)).toBe(true);
+  });
+});

@@ -3723,6 +3723,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     if (const json* av = get(dh, "attackerVolatile")) {
       std::string id = str(get(av, "id"));
       const json* ch = get(av, "chance");
+      if (target.fainted() && get(av, "faintChance")) ch = get(av, "faintChance");
       if (!user.fainted() && !user.volatiles.has(id) && (!ch || chance(rng, num(ch, 0) / 100))) addVolatile(target, user, id, std::nullopt);
     }
     if (const json* sv = get(dh, "selfVolatile")) { std::string id = sv->get<std::string>(); if (!target.fainted() && !target.volatiles.has(id)) addVolatile(target, target, id, std::nullopt); }

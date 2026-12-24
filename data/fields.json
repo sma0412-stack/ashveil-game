@@ -10181,6 +10181,20 @@
             "bothVolatile": "perish-song",
             "trapsAttacker": true
           }
+        },
+        "cursed-body": {
+          "onDamagingHit": {
+            "attackerVolatile": {
+              "id": "disable",
+              "chance": 30,
+              "faintChance": 100
+            }
+          }
+        },
+        "shadow-tag": {
+          "onSwitchIn": {
+            "frisk": true
+          }
         }
       },
       "moveOverrides": {
@@ -10342,8 +10356,8 @@
         }
       ],
       "notes": [
-        "Not done: Cursed Body always working on fainting, Resuscitation, Shadow Tag frisking, Soul Eater, Secret Power's",
-        "Curse. The wiki gives four messages for the 1.5x moves; which goes with which is partly a guess."
+        "Not done: Resuscitation and Soul Eater (neither is in the data). The wiki gives four messages for the 1.5x moves;",
+        "which goes with which is partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
@@ -10355,6 +10369,11 @@
         "nightmare": {
           "damagePercent": 0.3333333333333333
         }
+      },
+      "secretPower": {
+        "type": "volatile",
+        "volatile": "field-curse",
+        "chance": 30
       }
     },
     {
@@ -18108,6 +18127,17 @@
             "spe": -1
           }
         }
+      }
+    },
+    {
+      "id": "field-curse",
+      "name": "Curse",
+      "startMessage": "{name} was cursed!",
+      "endMessage": "",
+      "passable": true,
+      "residual": {
+        "damagePercent": 0.25,
+        "message": "{name} is afflicted by the curse!"
       }
     }
   ],

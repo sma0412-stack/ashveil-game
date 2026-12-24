@@ -1067,6 +1067,11 @@ Absorb. The wiki lists no Lightning Rod or Motor Drive change on rolls 1 and 4, 
 Electric Terrain overlaid, the roll stays at the 5th (field `rollFixedBy`). Turning off Electric Terrain's own 1.3x in
 that case isn't done, so Electric moves there get both boosts.
 
+Haunted: Cursed Body always disables the attacker's move when the hit makes its holder faint (`attackerVolatile.faintChance`),
+Shadow Tag also frisks on entry, and Secret Power has a 30% chance to curse. The wiki gives no chance or message for that
+curse: 30% is Secret Power's usual chance and "{name} was cursed!" is my wording (volatile `field-curse`, which
+otherwise works like Curse). Resuscitation and Soul Eater aren't in the ability data.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -137,6 +137,7 @@
     {"id": "electrify", "name": "Electrify", "startMessage": "{name}'s moves have been electrified!", "endMessage": "", "duration": 1, "forceMoveType": "Electric"},
     {"id": "imprison", "name": "Imprison", "startMessage": "{name} sealed any moves its target shares with it!", "endMessage": "", "imprisons": true},
     {"id": "destiny-bond", "name": "Destiny Bond", "startMessage": "{name} is hoping to take its attacker down with it!", "endMessage": "", "endsOnOwnMove": true, "faintTakesAttacker": true, "failsIfRepeated": true},
+    {"id": "field-curse", "name": "Curse", "startMessage": "{name} was cursed!", "endMessage": "", "passable": true, "residual": {"damagePercent": 0.25, "message": "{name} is afflicted by the curse!"}},
     {"id": "curse", "name": "Curse", "startMessage": "{source} cut its own HP and laid a curse on {name}!", "endMessage": "", "passable": true, "residual": {"damagePercent": 0.25, "message": "{name} is afflicted by the curse!"}}
   ]
 }

@@ -4008,7 +4008,8 @@ export class Battle {
     if (dh.stats && !target.fainted && this.moveMatches(dh, move, moveType)) this.boost(target, dh.stats);
     if (this.moveMatches(dh, move, moveType)) {
       const av = dh.attackerVolatile;
-      if (av && !user.fainted && !user.volatiles.has(av.id) && (av.chance === undefined || chance(this.rng, av.chance / 100))) this.addVolatile(target, user, av.id);
+      const avc = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
+      if (av && !user.fainted && !user.volatiles.has(av.id) && (avc === undefined || chance(this.rng, avc / 100))) this.addVolatile(target, user, av.id);
       if (dh.selfVolatile && !target.fainted && !target.volatiles.has(dh.selfVolatile)) this.addVolatile(target, target, dh.selfVolatile);
       if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
       if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
