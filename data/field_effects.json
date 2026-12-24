@@ -15114,6 +15114,42 @@
         },
         "pressure": {
           "pressure": 3
+        },
+        "contrary": {
+          "onImmunity": {
+            "types": [
+              "Ground"
+            ],
+            "airborne": true
+          },
+          "floatsThroughGravity": true
+        },
+        "magnet-pull": {
+          "onImmunity": {
+            "types": [
+              "Ground"
+            ],
+            "airborne": true
+          },
+          "floatsThroughGravity": true
+        },
+        "oblivious": {
+          "onImmunity": {
+            "types": [
+              "Ground"
+            ],
+            "airborne": true
+          },
+          "floatsThroughGravity": true
+        },
+        "unaware": {
+          "onImmunity": {
+            "types": [
+              "Ground"
+            ],
+            "airborne": true
+          },
+          "floatsThroughGravity": true
         }
       },
       "moveOverrides": {
@@ -15190,12 +15226,45 @@
         "The wiki's move multipliers are totals; here they are split into the move's boost and the type or priority boost",
         "(Ancient Power 1.5 x Rock 1.3 = 1.95). Core Enforcer's total is given as 2 but comes to 1.95 this way. It has no",
         "transitions; other fields and overlays can still be set over it (the wiki mentions Grassy Terrain). Gravity is",
-        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: weight doubled (and every",
-        "weight-based move and ability), Contrary, Gravity Control, Magnet Pull, Oblivious and Unaware levitating, Power",
+        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Gravity Control, Power",
         "Construct, Slow Start's halving still applying or not (it is removed here), Gravity becoming a damaging move,",
-        "Rototiller, Topsy-Turvy, Magnetic Flux, the items (Telluric Seed, Float Stone, Iron Ball, Magnet), Burmy. The",
-        "positive-priority penalty applies to the move's base priority only."
-      ]
+        "Rototiller, Topsy-Turvy, Magnetic Flux, the Telluric Seed, Burmy. The positive-priority penalty applies to the",
+        "move's base priority only."
+      ],
+      "weightMultiplier": 2,
+      "weightRatioMultiplier": 2,
+      "onSwitchIn": [
+        {
+          "creature": {
+            "items": [
+              "iron-ball"
+            ]
+          },
+          "boosts": {
+            "spe": -2
+          },
+          "message": "{name}'s Iron Ball is affected by the magnetic field!"
+        },
+        {
+          "creature": {
+            "items": [
+              "magnet"
+            ]
+          },
+          "boosts": {
+            "spa": 1,
+            "spe": -1
+          },
+          "message": "{name}'s Magnet is affected by the magnetic field!"
+        }
+      ],
+      "itemOverrides": {
+        "float-stone": {
+          "statMultipliers": {
+            "spe": 1.2
+          }
+        }
+      }
     }
   ],
   "fieldCombos": [

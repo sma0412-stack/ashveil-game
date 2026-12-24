@@ -292,7 +292,8 @@ double Battle::speed(const BattleCreature& c) const {
 }
 
 bool Battle::forcedGrounded(const BattleCreature& c) const {
-  for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
+  if (!truthy(get(c.hooks(), "floatsThroughGravity")))
+    for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "groundsAll"))) return true;
   if (truthy(get(heldOf(c), "grounds"))) return true;
   return hasVolatileWith(c, "grounds");
 }
@@ -5132,6 +5133,7 @@ double Battle::weightOf(const BattleCreature& c) const {
   const SpeciesDef& sp = c.species();
   double m = num(get(c.hooks(), "weightMultiplier"), 1) * num(get(heldOf(c), "weightMultiplier"), 1);
   for (const auto& [v, n] : c.volatiles.snapshot()) m *= num(get(data.volatiles.find(v), "weightMultiplier"), 1);
+  for (const auto& p : fieldParts()) m *= num(get(p.mods, "weightMultiplier"), 1);
   if (sp.weightKg && *sp.weightKg != 0) return *sp.weightKg * m;
   if (sp.baseDexId) if (const SpeciesDef* base = data.species.find(std::to_string(*sp.baseDexId))) if (base->weightKg) return *base->weightKg * m;
   return 1 * m;
@@ -5220,6 +5222,7 @@ double Battle::variableBase(const BattleCreature& user, const BattleCreature& ta
   }
   if (kind == "weightRatio") {
     double r = weightOf(user) / weightOf(target);
+    for (const auto& p : fieldParts()) r *= num(get(p.mods, "weightRatioMultiplier"), 1);
     return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
   }
   if (kind == "userHpLow") {

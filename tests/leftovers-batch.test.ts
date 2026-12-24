@@ -852,3 +852,26 @@ describe("timed primal weather and fullHp false", () => {
     expect(b.condOk(me, { fullHp: true })).toBe(false);
   });
 });
+
+describe("field weight and gravity floating", () => {
+  it("weightMultiplier and weightRatioMultiplier", async () => {
+    const data = await load();
+    data.terrains.set("t-deep", { id: "t-deep", name: "Deep", defaultTurns: 0, typeMultipliers: {}, weightMultiplier: 2, weightRatioMultiplier: 2 } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const me = active(b, 0);
+    const w = b.weightOf(me);
+    b.setTerrain("t-deep", 0, undefined, true, true);
+    expect(b.weightOf(me)).toBe(2 * w);
+  });
+  it("floatsThroughGravity keeps a levitating holder up under a groundsAll pseudo", async () => {
+    const data = await load();
+    data.pseudo.set("t-heavy", { id: "t-heavy", name: "Heavy", startMessage: "", endMessage: "", groundsAll: true } as never);
+    data.abilities.set("t-float", { id: "t-float", name: "Float", description: "", hooks: { onImmunity: { types: ["Earth"], airborne: true }, floatsThroughGravity: true } } as never);
+    data.abilities.set("t-lev", { id: "t-lev", name: "Lev", description: "", hooks: { onImmunity: { types: ["Earth"], airborne: true } } } as never);
+    for (const [ab, grounded] of [["t-float", false], ["t-lev", true]] as const) {
+      const b = battle(data, [mon(data, "1", 50, { ability: ab })], [mon(data, "2", 50, {})]);
+      b.setPseudo("t-heavy", 5, true, true);
+      expect(b.isGrounded(active(b, 0))).toBe(grounded);
+    }
+  });
+});

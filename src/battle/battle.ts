@@ -503,7 +503,7 @@ export class Battle {
 
   /** Pulled to the ground by Gravity or Smack Down, whatever its type, item or ability. */
   forcedGrounded(c: BattleCreature) {
-    for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.groundsAll) return true;
+    if (!c.hooks.floatsThroughGravity) for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.groundsAll) return true;
     if (this.heldOf(c)?.grounds) return true;
     return this.hasVolatileWith(c, (d) => !!d.grounds);
   }
@@ -3551,6 +3551,7 @@ export class Battle {
     const sp = c.species;
     let m = (c.hooks.weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
     for (const [v] of c.volatiles) m *= this.data.volatiles.get(v)?.weightMultiplier ?? 1;
+    for (const p of this.fieldParts()) m *= p.mods.weightMultiplier ?? 1;
     if (sp.weightKg) return sp.weightKg * m;
     const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
     return (base?.weightKg ?? 1) * m;
@@ -3633,7 +3634,8 @@ export class Battle {
         return w < 10 ? 20 : w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
       }
       case "weightRatio": {
-        const r = this.weightOf(user) / this.weightOf(target);
+        let r = this.weightOf(user) / this.weightOf(target);
+        for (const p of this.fieldParts()) r *= p.mods.weightRatioMultiplier ?? 1;
         return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
       }
       case "userHpLow": {

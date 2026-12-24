@@ -574,6 +574,8 @@ export interface AbilityHooks {
   quickDrawCrit?: boolean;
   /** Every hit against the holder is a critical hit, unless the holder is crit-immune (Rattled on a colosseum). */
   takesCrits?: boolean;
+  /** Gravity (a field's groundsAll pseudo) doesn't bring the holder down (Contrary on a deep earth field). */
+  floatsThroughGravity?: boolean;
   /** The holder's damaging moves get these effectiveness values against these types (Long Reach vs Flying on a sky field). */
   effectivenessOverride?: Record<string, number>;
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
@@ -1287,6 +1289,10 @@ export interface FieldModifiers {
   weatherDamage?: Record<Id, number>;
   /** Burn damage is multiplied by this (halved on an icy field). */
   burnDamageMultiplier?: number;
+  /** Every creature's weight is multiplied by this (doubled on a deep earth field). */
+  weightMultiplier?: number;
+  /** The user/target weight ratio of Heavy Slam-style moves is multiplied by this on top. */
+  weightRatioMultiplier?: number;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

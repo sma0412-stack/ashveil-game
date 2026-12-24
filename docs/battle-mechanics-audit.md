@@ -826,6 +826,13 @@ Volcanic Top (not stacking with the special Flying boost), Gale Wings works at a
 Ball turns Flying on Sky. The special Flying boost shows no message (the wiki gives none). Tailwind under a different
 primal weather (Desolate Land's sun) still sets Tailwind, and the winds fail with that weather's block message.
 
+Deep Earth: every weight is doubled (field `weightMultiplier`, which reaches Low Kick, Grass Knot, Sky Drop's limit and
+the rest), and Heavy Slam and Heat Crash also double the user/target ratio (`weightRatioMultiplier`), which matches
+the wiki's tables. Contrary, Magnet Pull, Oblivious and Unaware make the holder levitate in spite of the field's
+Gravity (hook `floatsThroughGravity`), without the wiki's flavour lines. Iron Ball lowers Speed by 2 on entry and Magnet
+raises Special Attack and lowers Speed, both with "{name}'s [item] is affected by the magnetic field!"; Iron Ball's
+usual halving still applies too (the wiki doesn't say whether it replaces it). Float Stone gives 1.2x Speed.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
