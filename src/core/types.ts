@@ -1405,6 +1405,8 @@ export interface FieldModifiers {
   conditionalFlagImmunities?: { flags: string[]; ifRaised?: BoostKey; ifSubstitute?: boolean }[];
   /** A creature with this stat raised can't flinch (a rocky field's raised Defense). */
   flinchImmuneIfRaised?: BoostKey;
+  /** These hazards, already down, vanish when a creature switches in on their side (a water surface). */
+  vanishingHazards?: { hazards: Id[]; message?: string };
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).

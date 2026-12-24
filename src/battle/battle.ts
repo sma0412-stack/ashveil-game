@@ -1681,6 +1681,8 @@ export class Battle {
       const def = this.data.hazards.get(hz);
       let hto: { type: string; message?: string; hitsAirborne?: boolean } | undefined;
       for (const p of this.fieldParts()) hto = p.mods.hazardTypes?.[hz] ?? hto;
+      const vh = this.fieldParts().find((p) => p.mods.vanishingHazards?.hazards.includes(hz))?.mods.vanishingHazards;
+      if (vh) { side.hazards.delete(hz); if (vh.message) this.msg(vh.message); continue; }
       if (!def || (def.groundedOnly && !this.isGrounded(c) && !hto?.hitsAirborne)) continue;
       if (this.swallowedHazard(hz)) continue;
       if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
@@ -2990,6 +2992,11 @@ export class Battle {
     }
     if (move.charge && !continuing && !zPower) {
       const ch = move.charge, ct = move.carriesTarget;
+      // a field that makes the move fail stops it before it charges (Dig on a water surface)
+      for (const p of this.fieldParts()) {
+        const fm = (p.mods.failMoves ?? []).find((f) => this.fieldFilterOk(f, user, undefined, move, move.type));
+        if (fm) { this.msg(`${user.name} used ${move.name}!`); this.msg((fm.message ?? "But it failed!").replaceAll("{name}", user.name).replaceAll("{field}", p.field.name)); return; }
+      }
       let carried: BattleCreature | undefined;
       if (ct) {
         carried = this.resolveTargets(user, move, a.target)[0];

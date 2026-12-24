@@ -1024,6 +1024,13 @@ More Rocky: a creature with raised Defense, or behind a Substitute, isn't affect
 shows the plain "It doesn't affect..." line, not a Bulletproof one. The Hotshot exception isn't done (Hotshot is not in
 the data).
 
+Water Surface: Spikes and Toxic Spikes already down vanish the next time a creature switches in on their side
+("...The spikes sank into the water and vanished!", field `vanishingHazards`), so they survive a field that comes and
+goes before anyone switches, as the wiki says. A field's failMoves now also stop a two-turn move on its charging
+turn, so Dig fails before going underground (checked against the move's own type, since its type isn't worked out
+until the attack). Life Dew also gives the user Aqua Ring, Splash lowers adjacent creatures' accuracy by 1, and Tar
+Shot's weakness wears off at the end of the turn.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

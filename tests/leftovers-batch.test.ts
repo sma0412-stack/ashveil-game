@@ -1644,3 +1644,25 @@ describe("conditionalFlagImmunities and flinchImmuneIfRaised", () => {
     expect(b.log.some((l) => l.includes("flinched"))).toBe(false);
   });
 });
+
+describe("vanishingHazards and failMoves on the charge turn", () => {
+  it("hazards vanish on the next switch-in; a failing charge move doesn't charge", async () => {
+    const data = await load();
+    data.hazards.set("t-spk3", { id: "t-spk3", name: "Spk", maxLayers: 3, groundedOnly: true, kind: "layered", layerPercents: [0.125, 0.25, 0.5] } as never);
+    data.terrains.set("t-water", { id: "t-water", name: "Water", defaultTurns: 0, typeMultipliers: {}, vanishingHazards: { hazards: ["t-spk3"], message: "Sank!" },
+      failMoves: [{ moveIds: ["t-burrow"], message: "No ground!" }] } as never);
+    data.moves.set("t-burrow", { id: "t-burrow", name: "t-burrow", type: "Normal", category: "physical", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [],
+      charge: { message: "{name} dug in!", invulnerable: "ground" } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-burrow"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-water", 0, undefined, true, true);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(b.log).toContain("No ground!");
+    expect(u.locked).toBeFalsy();
+    b.sides[0].hazards.set("t-spk3", 2);
+    b.doSwitch(b.sides[0], 0, 1);
+    expect(b.log).toContain("Sank!");
+    expect(active(b, 0).hp).toBe(active(b, 0).maxHp);
+    expect(b.sides[0].hazards.has("t-spk3")).toBe(false);
+  });
+});

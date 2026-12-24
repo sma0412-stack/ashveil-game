@@ -5462,6 +5462,47 @@
               }
             }
           ]
+        },
+        "life-dew": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.25
+            },
+            {
+              "type": "volatile",
+              "volatile": "aqua-ring",
+              "toSelf": true
+            }
+          ]
+        },
+        "splash": {
+          "target": "allAdjacent",
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "acc": -1
+              }
+            }
+          ]
+        },
+        "tar-shot": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "spe": -1
+              }
+            },
+            {
+              "type": "volatile",
+              "volatile": "tar-shot",
+              "turns": 1
+            }
+          ]
         }
       },
       "transitions": [
@@ -5498,8 +5539,7 @@
         }
       ],
       "notes": [
-        "Not done: Dig failing on its first turn, Foam Spray, Life Dew adding Aqua Ring, Splash, Spikes already down",
-        "vanishing on the next switch-in, Tar Shot washing off. Wave Crash's recoil uses the wiki's 25%."
+        "Not done: Foam Spray (not in the move data). Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5511,6 +5551,13 @@
             "whirlpool"
           ]
         }
+      },
+      "vanishingHazards": {
+        "hazards": [
+          "spikes",
+          "toxic-spikes"
+        ],
+        "message": "...The spikes sank into the water and vanished!"
       }
     },
     {

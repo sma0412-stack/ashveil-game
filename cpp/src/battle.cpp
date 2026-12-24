@@ -1230,6 +1230,11 @@ void Battle::onEntry(BattleCreature& c) {
       const json* def = data.hazards.find(hz);
       const json* hto = nullptr;
       for (const auto& p : fieldParts()) if (const json* o = get(get(p.mods, "hazardTypes"), hz)) hto = o;
+      {
+        const json* vh = nullptr;
+        for (const auto& p : fieldParts()) if (const json* v = get(p.mods, "vanishingHazards"); v && jsonHas(get(v, "hazards"), hz)) { vh = v; break; }
+        if (vh) { side.hazards.erase(hz); if (truthy(get(vh, "message"))) msg(str(get(vh, "message"))); continue; }
+      }
       if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c) && !truthy(get(hto, "hitsAirborne")))) continue;
       if (swallowedHazard(hz)) continue;
       if (const json* ab = get(def, "absorbedByTypes")) {
@@ -2908,6 +2913,16 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   if (move.charge.is_object() && !continuing && !(zPower && *zPower != 0)) {
     const json& ch = move.charge;
+    // a field that makes the move fail stops it before it charges (Dig on a water surface)
+    for (const auto& p : std::vector<FieldPart>(fieldParts()))
+      if (const json* fms = get(p.mods, "failMoves"))
+        for (auto& fm : *fms)
+          if (fieldFilterOk(fm, &user, nullptr, move, move.type)) {
+            msg(user.name() + " used " + move.name + "!");
+            std::string m = get(fm, "message") ? str(get(fm, "message")) : std::string("But it failed!");
+            msg(replaceAll(replaceAll(m, "{name}", user.name()), "{field}", str(get(p.field, "name"))));
+            return;
+          }
     const json* ct = get(&move.raw, "carriesTarget");
     BattleCreature* carried = nullptr;
     if (ct) {
