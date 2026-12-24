@@ -13938,7 +13938,27 @@
               "multiplier": 1.5,
               "message": "The outraged audience is rioting!"
             }
-          ]
+          ],
+          "fixedPower": {
+            "crush-grip": 1,
+            "dragon-energy": 1,
+            "electro-ball": 40,
+            "eruption": 1,
+            "flail": 20,
+            "frustration": 1,
+            "grass-knot": 20,
+            "gyro-ball": 1,
+            "heat-crash": 40,
+            "heavy-slam": 40,
+            "low-kick": 20,
+            "magnitude": 10,
+            "return": 1,
+            "reversal": 20,
+            "spit-up": 100,
+            "trump-card": 40,
+            "water-spout": 1,
+            "wring-out": 1
+          }
         },
         {
           "id": "low-hype",
@@ -14030,6 +14050,15 @@
                 "slp"
               ],
               "message": "The Concert's noise could wake up even the dead!"
+            },
+            {
+              "creature": {
+                "abilities": [
+                  "comatose"
+                ]
+              },
+              "damagePercent": 0.25,
+              "message": "The Concert's noise could wake up even the dead!"
             }
           ]
         },
@@ -14090,19 +14119,64 @@
                 "slp"
               ],
               "message": "The Concert's noise could wake up even the dead!"
+            },
+            {
+              "creature": {
+                "abilities": [
+                  "comatose"
+                ]
+              },
+              "damagePercent": 0.25,
+              "message": "The Concert's noise could wake up even the dead!"
             }
-          ]
+          ],
+          "fixedPower": {
+            "crush-grip": 120,
+            "dragon-energy": 150,
+            "electro-ball": 150,
+            "eruption": 150,
+            "flail": 200,
+            "frustration": 102,
+            "grass-knot": 120,
+            "gyro-ball": 150,
+            "heat-crash": 120,
+            "heavy-slam": 120,
+            "low-kick": 120,
+            "magnitude": 150,
+            "return": 102,
+            "reversal": 200,
+            "spit-up": 300,
+            "trump-card": 200,
+            "water-spout": 150,
+            "wring-out": 120
+          }
         }
       ],
       "notes": [
         "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say. Not",
-        "done: hype from critical hits, spread moves, missing, and Evasion or Accuracy changes; variable-power moves at",
-        "their lowest at No Hype and highest at Super Hyped!; the Metronome item effect at Super Hyped!; Comatose taking",
-        "1/4; the custom switch-in messages. Which booing message goes with which move is partly a guess. Sound moves on the",
-        "except list still get the 1.5x boost."
+        "done: the Metronome item effect at Super Hyped!; the custom switch-in messages. Which booing message goes with",
+        "which move is partly a guess. Sound moves on the except list still get the 1.5x boost."
       ],
       "volatileTurns": {
         "encore": 6
+      },
+      "stageEvents": {
+        "crit": {
+          "stage": 1,
+          "message": "The critical hit is getting the crowd hyped!"
+        },
+        "spread": {
+          "stage": 1,
+          "message": "The wide area attack is getting the crowd hyped!"
+        },
+        "miss": {
+          "stage": -1,
+          "message": "The crowd is booing!"
+        },
+        "accuracyEvasion": {
+          "stage": -1,
+          "message": "The crowd is booing!"
+        }
       }
     },
     {

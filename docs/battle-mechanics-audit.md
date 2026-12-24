@@ -905,8 +905,7 @@ or Sturdy (field `flinchDamage`; no message, as the wiki gives none). Steadfast 
 Cave collapse: Endure, Stalwart, and Sturdy at full HP leave the creature at 1 HP, and creatures in the air or
 underground in a two-turn move are untouched (field rule `survivors`, creature filter `notInvulnerable` and `fullHp`).
 Corrosive Mist blast: the same, except Endure also needs full HP (the wiki's wording); Damp stops the blast though the
-field still ends, and Neutralizing Gas stops the end-of-turn poisoning (its message still shows, as the rule's message
-is said before it knows who is covered).
+field still ends, and Neutralizing Gas stops the end-of-turn poisoning.
 
 Back Alley: healing from moves and held items is 0.67x (field `moveItemHealMultiplier`, applied through
 `healMI`). Counted as moves or items: healing moves and their added heals, drains, Leech Seed, Ingrain and Aqua Ring,
@@ -917,6 +916,20 @@ side some of these fall on is my reading.
 Back Alley: Covet and Thief have double power when the user has no item and the target's item can be taken (powerBoost
 `canSteal`). A Substitute still blocks the steal after the boosted hit; the wiki says "when successfully stealing", so
 the doubling may not apply then in Rejuvenation.
+
+Concert Venue hype: critical hits and spread moves in doubles raise the hype by 1, and a miss, evasion rising, or
+evasion or accuracy falling lower it by 1 (field `stageEvents`). Each kind of event counts at most once per move and
+takes effect after the move, so a multi-hit move with two crits raises it once; the wiki doesn't say how repeats
+count. Events outside a move (an ability on entry lowering accuracy) take effect at the end of the turn. At Hyped and
+above, Comatose holders take 1/4 of max HP each turn. The variable-power moves the wiki lists have their highest power
+at Super Hyped! and their lowest at No Hype (field `fixedPower`). The numbers are the mainline limits as I know
+them: Crush Grip and Wring Out 120 and 1, Electro Ball 150 and 40, Eruption, Water Spout and Dragon Energy 150 and 1,
+Flail and Reversal 200 and 20, Grass Knot and Low Kick 120 and 20, Heat Crash and Heavy Slam 120 and 40, Gyro Ball 150
+and 1, Magnitude 150 and 10 (its "Magnitude N!" line still shows the rolled number), Return and Frustration 102 and 1,
+Spit Up 300 and 100, Trump Card 200 and 40. Fling and Natural Gift, which depend on the item, are left as they are.
+Fixed: a field rule's shared message (one without {name}) used to show even when the rule covered nobody, so the
+concert's "wake up even the dead" line, for example, showed every turn at Hyped. It now shows only when someone is
+covered.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

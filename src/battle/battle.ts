@@ -1,5 +1,5 @@
 import type { GameData } from "../core/data";
-import type { GulpCatch, FieldRole, RoleMatch, FieldChange, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
+import type { GulpCatch, FieldRole, RoleMatch, FieldChange, StageEvent, FieldCounter, FieldModifiers, TerrainDef, ItemDef, CreatureFilter, FieldFilter, HookCondition, MoveFilter, FieldPhase, FieldRule, FieldSeedEffect,
   AbilityHooks, BoostKey, BossDef, BossEffect, BossSideChange, Id, MajorStatus, MoveDef, MoveEffect, Stats, VolatileDef, StatKey, TrainerDef,
 } from "../core/types";
 import { type Creature, calcStats, displayName, evYieldOf, friendshipOf, gainEvs, gainExp } from "../core/creature";
@@ -381,6 +381,17 @@ export class Battle {
   weatherAge: { id: Id; turns: number } | null = null;
   /** Delayed field changes waiting for the end of the turn, each at most once. */
   pendingFieldChanges: { tr: FieldChange & FieldCounter; from: FieldPart }[] = [];
+  /** Stage events seen during the current move (or outside one), applied by flushStageEvents. */
+  stageEventQueue: StageEvent[] = [];
+  queueStageEvent(k: StageEvent) { if (!this.stageEventQueue.includes(k)) this.stageEventQueue.push(k); }
+  flushStageEvents() {
+    const q = this.stageEventQueue;
+    this.stageEventQueue = [];
+    for (const k of q) for (const p of [...this.fieldParts()]) {
+      const tr = p.mods.stageEvents?.[k];
+      if (tr && this.stageTarget(tr) !== null) { this.runTransition(tr, p); break; }
+    }
+  }
   /** Position in the field's cycling type list (Crystal Cavern's crystal type); one counter for every move. */
   fieldCycle = 0;
   /** Set when the cycling type was read since the move started; a damage calculation then moves it on. */
@@ -1462,6 +1473,7 @@ export class Battle {
   }
   /** Blunder Policy style: the holder's move missed on accuracy. */
   missItem(user: BattleCreature) {
+    this.queueStageEvent("miss");
     const st = this.heldOf(user)?.onMissStats;
     if (!st || user.fainted) return;
     this.msg(`${user.name}'s ${this.data.getItem(user.item!).name} activated!`);
@@ -1552,6 +1564,7 @@ export class Battle {
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before) c.loweredTurn = this.turn;
       if (c.boosts[k] > before) c.raisedTurn = this.turn;
+      if ((k === "eva" && c.boosts[k] > before) || ((k === "eva" || k === "acc") && c.boosts[k] < before)) this.queueStageEvent("accuracyEvasion");
       if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
       if (c.boosts[k] < before && !c.fainted && this.heldOf(c)?.ejectOnStatDrop) this.queueEject({ holder: c });
@@ -2188,6 +2201,7 @@ export class Battle {
   }
   /** At the end of a turn: the delayed field changes, in the order they were set off. */
   runPendingFieldChanges() {
+    this.flushStageEvents();
     const list = this.pendingFieldChanges;
     this.pendingFieldChanges = [];
     for (const { tr, from } of list) this.runTransition(tr, from, undefined, true);
@@ -2328,7 +2342,7 @@ export class Battle {
       && (!rule.weakOnly || !rule.typeScaled || this.effectiveness(rule.typeScaled, c) > 1));
     // a message naming the creature is said for each one affected, in place of the default lines
     const each = !!rule.message?.includes("{name}");
-    if (rule.message && !each) this.msg(rule.message);
+    if (rule.message && !each && covered.length) this.msg(rule.message);
     for (const c of covered) {
       if (c.fainted) continue;
       let said = false;
@@ -2710,6 +2724,7 @@ export class Battle {
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
+    this.flushStageEvents();
     this.petrifyDrain(user);
     // a move that just ran out of PP gets some back (Leppa Berry)
     const slot = user.ref.moves[a.moveIndex], leppa = this.heldOf(user)?.ppRestore;
@@ -3131,6 +3146,7 @@ export class Battle {
       if (pb.consumedOnUse) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     }
     const spread = this.format === "doubles" && targets.length > 1;
+    if (spread) this.queueStageEvent("spread");
     let totalDealt = 0;
     const onceDone = new Set<string>();
 
@@ -3178,7 +3194,8 @@ export class Battle {
         if (!isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
         return;
       }
-      const variable = this.basePowerFor(user, target, move);
+      let variable = this.basePowerFor(user, target, move);
+      for (const p of this.fieldParts()) { const fp = p.mods.fixedPower?.[move.id]; if (fp !== undefined) variable = fp; }
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
@@ -3234,6 +3251,7 @@ export class Battle {
           : (zPower ?? variable) + (mh?.powerRampPerHit ?? 0) * i;
         const power = Math.floor(basePower * powerMult * powerScale);
         const crit = this.rollCrit(move.critRate, user, target);
+        if (crit) this.queueStageEvent("crit");
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart, bondMultiplier: bond && i > 0 ? pb : undefined });
         // a damage calculation that used the field's cycling type moves it on

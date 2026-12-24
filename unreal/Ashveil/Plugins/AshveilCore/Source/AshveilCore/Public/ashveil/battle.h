@@ -471,6 +471,9 @@ class Battle {
   struct PendingFieldChange { const json* tr; bool fromOverlay; const json* fromField; };
   std::vector<PendingFieldChange> pendingFieldChanges;
   void runPendingFieldChanges();
+  std::vector<std::string> stageEventQueue;  // stage events seen during the current move
+  void queueStageEvent(const std::string& k) { if (std::find(stageEventQueue.begin(), stageEventQueue.end(), k) == stageEventQueue.end()) stageEventQueue.push_back(k); }
+  void flushStageEvents();
   void weatherTransition();
   struct FieldMods {
     std::vector<const json*> typeMultipliers;

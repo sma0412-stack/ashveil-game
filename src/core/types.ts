@@ -1346,6 +1346,10 @@ export interface FieldModifiers {
   /** Moves that change the field: to another field, or (to: null) back to the field underneath or none. */
   /** keepTurns: the new field gets the turns the old one had left ("inherits its timer"). */
   transitions?: (FieldFilter & FieldChange & FieldCounter)[];
+  /** Stage changes set off by battle events (the concert's hype): each happens at most once per move, after it. */
+  stageEvents?: Partial<Record<StageEvent, FieldChange>>;
+  /** Base power these moves always have here, in place of what their own rule works out (the concert's extremes). */
+  fixedPower?: Record<Id, number>;
   /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
    * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
   weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];
@@ -1355,6 +1359,9 @@ export interface FieldModifiers {
  * keepTurns: the new field gets the turns the old one had left. rule: applied to every active creature
  * after the change (a combusting field hurting everyone).
  */
+/** crit: a critical hit; spread: a move aimed at more than one target in doubles; miss: a move missing a target;
+ *  accuracyEvasion: evasion rising, or evasion or accuracy falling. */
+export type StageEvent = "crit" | "spread" | "miss" | "accuracyEvasion";
 export interface FieldChange {
   /** Left out: the field stays and only the message and rule happen (a cave collapsing). */
   to?: Id | null;

@@ -1236,3 +1236,53 @@ describe("powerBoost canSteal", () => {
     expect(pow("t-trinket", "t-trinket")).toBeLessThan(pow(undefined, undefined) * 1.3);
   });
 });
+
+describe("stageEvents", () => {
+  const phased = { id: "t-gig", name: "Gig", defaultTurns: 0, typeMultipliers: {}, startStage: 1,
+    phases: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }],
+    stageEvents: { miss: { stage: -1, message: "Boo!" }, accuracyEvasion: { stage: -1, message: "Boo!" }, crit: { stage: 1, message: "Yeah!" } } };
+  it("a miss moves the stage down once, after the move", async () => {
+    const data = await load();
+    data.terrains.set("t-gig", phased as never);
+    data.moves.set("t-wild", { id: "t-wild", name: "t-wild", type: "Normal", category: "physical", power: 40, accuracy: 1, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-wild"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-gig", 0, undefined, true, true);
+    b.terrain!.phase = 1;
+    b.useMove(active(b, 0), mv(0));
+    expect(b.terrain!.phase).toBe(0);
+    expect(b.log).toContain("Boo!");
+  });
+  it("evasion rising counts, attack rising doesn't; crits raise it", async () => {
+    const data = await load();
+    data.terrains.set("t-gig", phased as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-gig", 0, undefined, true, true);
+    b.terrain!.phase = 1;
+    b.boost(active(b, 0), { atk: 1 });
+    b.flushStageEvents();
+    expect(b.terrain!.phase).toBe(1);
+    b.boost(active(b, 0), { eva: 1 });
+    b.flushStageEvents();
+    expect(b.terrain!.phase).toBe(0);
+    b.queueStageEvent("crit"); b.queueStageEvent("crit");
+    b.flushStageEvents();
+    expect(b.terrain!.phase).toBe(1);
+  });
+});
+
+describe("fixedPower", () => {
+  it("replaces a move's worked-out power", async () => {
+    const data = await load();
+    data.moves.set("t-heft", { id: "t-heft", name: "t-heft", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-loud", { id: "t-loud", name: "Loud", defaultTurns: 0, typeMultipliers: {}, damageRoll: "max", fixedPower: { "t-heft": 120 } } as never);
+    data.terrains.set("t-quiet", { id: "t-quiet", name: "Quiet", defaultTurns: 0, typeMultipliers: {}, damageRoll: "max" } as never);
+    const hp = (field: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-heft"] })], [mon(data, "2", 100, {})]);
+      b.setTerrain(field, 0, undefined, true, true);
+      b.rollCrit = () => false;
+      b.useMove(active(b, 0), mv(0));
+      return active(b, 1).maxHp - active(b, 1).hp;
+    };
+    expect(hp("t-loud")).toBeGreaterThan(hp("t-quiet") * 2.3);
+  });
+});

@@ -1100,6 +1100,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     }
     if (c.boosts[i] < before) c.loweredTurn = turn;
     if (c.boosts[i] > before) c.raisedTurn = turn;
+    if ((k == "eva" && c.boosts[i] > before) || ((k == "eva" || k == "acc") && c.boosts[i] < before)) queueStageEvent("accuracyEvasion");
     if (c.boosts[i] < before && source && source != &c) droppedByFoe = true;
     if (c.boosts[i] > before) gained[k] = num(get(&gained, k), 0) + (c.boosts[i] - before);
     if (c.boosts[i] < before && !c.fainted() && truthy(get(heldOf(c), "ejectOnStatDrop"))) queueEject({&c, nullptr, nullptr});
@@ -1973,7 +1974,20 @@ void Battle::afterMoveField(const FieldTrigger& ft) {
   setTerrain(cfield, cturns, ft.user);
 }
 
+void Battle::flushStageEvents() {
+  auto q = stageEventQueue;
+  stageEventQueue.clear();
+  for (const auto& k : q) {
+    const std::vector<FieldPart> parts = fieldParts();
+    for (const auto& p : parts) {
+      const json* tr = get(get(p.mods, "stageEvents"), k);
+      if (tr && stageTarget(*tr)) { const json copy = *tr; runTransition(copy, p.isOverlay, p.field, nullptr, false); break; }
+    }
+  }
+}
+
 void Battle::runPendingFieldChanges() {
+  flushStageEvents();
   auto list = pendingFieldChanges;
   pendingFieldChanges.clear();
   for (auto& x : list) runTransition(*x.tr, x.fromOverlay, x.fromField, nullptr, true);
@@ -2066,7 +2080,7 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
   const json* message = get(rule, "message");
   // a message naming the creature is said for each one affected, in place of the default lines
   const bool each = truthy(message) && message->get<std::string>().find("{name}") != std::string::npos;
-  if (truthy(message) && !each) msg(message->get<std::string>());
+  if (truthy(message) && !each && !covered.empty()) msg(message->get<std::string>());
   for (auto* c : covered) {
     if (c->fainted()) continue;
     bool said = false;
@@ -2586,6 +2600,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
+  flushStageEvents();
   petrifyDrain(user);
   // a move that just ran out of PP gets some back (Leppa Berry)
   const bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
@@ -3091,6 +3106,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
 
   bool spread = format == "doubles" && targets.size() > 1;
+  if (spread) queueStageEvent("spread");
   double totalDealt = 0;
   std::vector<int> onceDone;
 
@@ -3152,7 +3168,8 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       if (!isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
       return;
     }
-    const double variable = zPower ? *zPower : basePowerFor(user, target, move);
+    double variable = zPower ? *zPower : basePowerFor(user, target, move);
+    if (!zPower) for (const auto& p : fieldParts()) if (const json* fp = get(get(p.mods, "fixedPower"), move.id); fp && fp->is_number()) variable = fp->get<double>();
     // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
     const std::optional<MultiHitDef> mh = (zPower && *zPower != 0) ? std::nullopt : move.multiHit;
     if (!(mh && mh->perHitAccuracy) && !isSplash && !accuracyCheck(user, target, move.accuracy, &move)) {
@@ -3216,6 +3233,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
         : variable + (mh ? mh->powerRampPerHit.value_or(0) : 0) * i;
       double power = jsFloor(basePower * rt.powerMult * powerScale);
       bool crit = rollCrit(move.critRate, &user, &target);
+      if (crit) queueStageEvent("crit");
       int roll = fieldRoll(randInt(rng, 0, 15));
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart, bond && i > 0 ? pb : 0});
       // a damage calculation that used the field's cycling type moves it on
@@ -3741,6 +3759,7 @@ void Battle::activationItems() {
 }
 
 void Battle::missItem(BattleCreature& user) {
+  queueStageEvent("miss");
   const json* st = get(heldOf(user), "onMissStats");
   if (!st || user.fainted()) return;
   msg(user.name() + "'s " + itemName(user.item) + " activated!");
