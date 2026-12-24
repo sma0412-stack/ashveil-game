@@ -14734,7 +14734,8 @@
                   "queen"
                 ]
               }
-            ]
+            ],
+            "spreadModifier": 1.25
           }
         }
       ],
@@ -14880,7 +14881,10 @@
           "blocksPriority": true,
           "damageDealt": [
             {
-              "multiplier": 1.5
+              "multiplier": 1.5,
+              "exceptUserRoles": [
+                "queen"
+              ]
             }
           ]
         },
@@ -14904,7 +14908,8 @@
             {
               "multiplier": 1.2
             }
-          ]
+          ],
+          "critStageAgainst": 1
         },
         "reckless": {
           "basePower": [
@@ -14917,7 +14922,8 @@
             {
               "multiplier": 1.2
             }
-          ]
+          ],
+          "critStageAgainst": 1
         },
         "merciless": {
           "critStageByTargetHp": [
@@ -14934,6 +14940,15 @@
               "stage": 3
             }
           ]
+        },
+        "competitive": {
+          "onStatDropped": {
+            "stats": {}
+          },
+          "lowHpDamage": {
+            "max": 2,
+            "at": 0.2
+          }
         }
       },
       "moveOverrides": {
@@ -14975,17 +14990,53 @@
               "chance": 100
             }
           ]
+        },
+        "false-surrender": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "taunt",
+              "chance": 100
+            }
+          ]
+        },
+        "kings-shield": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "kings-shield-full"
+            }
+          ]
+        },
+        "obstruct": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "obstruct-full"
+            }
+          ]
+        },
+        "poltergeist": {
+          "needsTargetItem": false,
+          "message": "The Chess piece came to life!"
         }
       },
       "notes": [
         "The pieces are field roles (roles), worked out once the battle starts; the message and stats come on every entry.",
-        "'Lowest max HP' is over the whole party. Not done: two teams on one side, King's priority moves working on Psychic",
-        "Terrain, Knight's spread bonus, Queenly Majesty not stacking with the Queen boost, Illusion, Stance Change,",
-        "Competitive's HP scaling, Gorilla Tactics and Reckless raising crits against the user, Ally Switch, False",
-        "Surrender, King's Shield and Obstruct changes, Kowtow Cleave through protection, Poltergeist, the rampage moves",
-        "raising crits against the user. My reading of 'canceled out by confusion': a confused target takes the 2x whatever",
-        "its ability."
-      ]
+        "'Lowest max HP' is over the whole party. Tag battles (two trainers on one side) don't exist in the engine, so roles",
+        "are per side. Not done: King's priority moves working on Psychic Terrain, Illusion, Stance Change, Ally Switch,",
+        "Kowtow Cleave through protection. My reading of 'canceled out by confusion': a confused target takes the 2x",
+        "whatever its ability."
+      ],
+      "critStageAgainstLastMove": {
+        "moves": [
+          "outrage",
+          "raging-fury",
+          "stomping-tantrum",
+          "thrash"
+        ],
+        "stage": 1
+      }
     },
     {
       "id": "deux-finalis-field",

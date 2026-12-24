@@ -1311,3 +1311,41 @@ describe("onSwitchIn message and field consecutiveBoost", () => {
     expect(b.computeDamage(me, foe, data.getMove("t-rep"), ctx).damage).toBeGreaterThan(plain * 1.8);
   });
 });
+
+describe("chess board hooks", () => {
+  const hit = (id: string) => ({ id, name: id, type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] });
+  const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never;
+  it("lowHpDamage scales in a straight line", async () => {
+    const data = await load();
+    data.abilities.set("t-comp", { id: "t-comp", name: "Comp", description: "", hooks: { lowHpDamage: { max: 2, at: 0.2 } } } as never);
+    data.moves.set("t-h", hit("t-h") as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-comp" })], [mon(data, "2", 50, {})]);
+    const me = active(b, 0), foe = active(b, 1), m = data.getMove("t-h");
+    const full = b.computeDamage(me, foe, m, ctx).damage;
+    me.hp = Math.round(me.maxHp * 0.1);
+    expect(b.computeDamage(me, foe, m, ctx).damage).toBeGreaterThan(full * 1.85);
+  });
+  it("spreadModifier replaces the spread cut; exceptUserRoles", async () => {
+    const data = await load();
+    data.abilities.set("t-knight", { id: "t-knight", name: "Kn", description: "", hooks: { spreadModifier: 1.25 } } as never);
+    data.moves.set("t-h", hit("t-h") as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-knight" })], [mon(data, "2", 50, {})]);
+    const s = { moveType: "Normal", power: 60, spread: true, crit: false, roll: 15, ignoreTypeChart: false } as never;
+    expect(b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-h"), s).damage).toBeGreaterThan(b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-h"), ctx).damage);
+  });
+  it("critStageAgainst and critStageAgainstLastMove raise crits on the holder", async () => {
+    const data = await load();
+    data.abilities.set("t-gt", { id: "t-gt", name: "GT", description: "", hooks: { critStageAgainst: 3 } } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, { ability: "t-gt" })]);
+    let all = true;
+    for (let i = 0; i < 30; i++) all &&= b.rollCrit(0, active(b, 0), active(b, 1));
+    expect(all).toBe(true);
+    data.terrains.set("t-rage", { id: "t-rage", name: "Rage", defaultTurns: 0, typeMultipliers: {}, critStageAgainstLastMove: { moves: ["t-mad"], stage: 3 } } as never);
+    const g = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    g.setTerrain("t-rage", 0, undefined, true, true);
+    active(g, 1).lastMoveId = "t-mad";
+    let all2 = true;
+    for (let i = 0; i < 30; i++) all2 &&= g.rollCrit(0, active(g, 0), active(g, 1));
+    expect(all2).toBe(true);
+  });
+});

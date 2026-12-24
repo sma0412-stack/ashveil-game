@@ -79,6 +79,7 @@
     {"id": "baneful-bunker", "name": "Baneful Bunker", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"contact": {"status": "psn"}}},
     {"id": "burning-bulwark", "name": "Burning Bulwark", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"status": "brn"}}},
     {"id": "kings-shield", "name": "King's Shield", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"atk": -1}}}},
+    {"id": "kings-shield-full", "name": "King's Shield", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"contact": {"stats": {"atk": -1, "spa": -1}}}},
     {"id": "obstruct", "name": "Obstruct", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"def": -2}}}},
     {"id": "obstruct-full", "name": "Obstruct", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"contact": {"stats": {"def": -2}}}},
     {"id": "silk-trap", "name": "Silk Trap", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"spe": -1}}}},

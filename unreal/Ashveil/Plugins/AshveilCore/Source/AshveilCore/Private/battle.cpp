@@ -453,7 +453,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
       && (*user.terastallized == "Stellar" ? !user.stellarBoosted.count(ctx.moveType) : user.hasType(ctx.moveType))) power = 60;
   double dmg = jsTrunc(jsTrunc(jsTrunc(jsTrunc((2.0 * user.ref->level) / 5 + 2) * power * A) / D) / 50) + 2;
 
-  if (ctx.spread) dmg = modify(dmg, 0.75);
+  if (ctx.spread) dmg = modify(dmg, num(get(user.hooks(), "spreadModifier"), 0.75));
   else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
   if (activeWeather() && !truthy(get(heldOf(target), "ignoresWeather"))) {
     const json* ov = get(get(&move.raw, "weatherMultiplierOverride"), activeWeather()->id);
@@ -489,12 +489,15 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   fin *= num(get(get(heldOf(target), "typeDamageTaken"), ctx.moveType), 1);
   const json* dm = get(get(user.hooks(), "onModifyDamage"), "damageMultiplier");
   if (truthy(dm)) fin *= dm->get<double>();
+  if (const json* lhd = get(user.hooks(), "lowHpDamage"))
+    fin *= 1 + (num(get(lhd, "max"), 1) - 1) * std::max(0.0, std::min(1.0, (1 - user.hp() / static_cast<double>(user.maxHp())) / (1 - num(get(lhd, "at"), 0))));
   HitInfo hit{eff, ctx.crit};
   if (auto dd = get(user.hooks(), "damageDealt"))
     for (auto& d : *dd) {
       if (!condOk(user, d) || !moveMatches(d, move, ctx.moveType, &hit)) continue;
       if (const json* tr = get(d, "targetRoles")) { const json* role = roleOf(target); if (!jsonHas(tr, role ? str(get(role, "id")) : std::string())) continue; }
       if (const json* os = get(d, "otherStatuses")) if (!(target.status() && jsonHas(os, *target.status()))) continue;
+      if (const json* ex = get(d, "exceptUserRoles")) { const json* role = roleOf(user); if (jsonHas(ex, role ? str(get(role, "id")) : std::string())) continue; }
       fin *= num(get(d, "multiplier"), 1);
     }
   if (auto dt = get(tHooks, "damageTaken"))
@@ -3435,6 +3438,11 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
     int best = 0;
     for (const auto& t : *cs) if (target->hp() < target->maxHp() * num(get(t, "below"), 0)) best = std::max(best, static_cast<int>(num(get(t, "stage"), 0)));
     stage += best;
+  }
+  if (target) {
+    stage += static_cast<int>(num(get(defHooks(user, *target), "critStageAgainst"), 0));
+    for (const auto& p : fieldParts()) if (const json* ca = get(p.mods, "critStageAgainstLastMove"))
+      if (target->lastMoveId && jsonHas(get(ca, "moves"), *target->lastMoveId)) stage += static_cast<int>(num(get(ca, "stage"), 0));
   }
   if (target && user && target->status() && jsonHas(get(user->hooks(), "alwaysCritAgainst"), *target->status())) stage = 3;
   if (user) if (const json* ac = get(user->hooks(), "alwaysCrit")) if ((ac->is_boolean() && ac->get<bool>()) || (ac->is_object() && condOk(*user, *ac))) stage = 3;

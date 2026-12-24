@@ -936,6 +936,17 @@ repeat-use boost (field `consecutiveBoost`; one held Metronome doesn't add a sec
 show the wiki's lines ("{name} is accustomed to the music due to {ability}!", "{name} wants to get away from the
 noise!") through the new `onSwitchIn.message`.
 
+Chess Board: the engine has no tag battles (two trainers on one side), so "roles are assigned separately for the two
+teams" can't come up; roles are per side. Knights' spread moves get 1.25x instead of the usual 0.75x (hook
+`spreadModifier`; the wiki says "targets both opponents", and I also apply it to spread moves that hit an ally).
+Queenly Majesty's 1.5x no longer stacks with the Queen's (damageDealt `exceptUserRoles`). Competitive raises damage in a
+straight line from 1x at full HP to 2x at 20% HP and below, and no longer raises Special Attack when a stat is lowered
+(hook `lowHpDamage`). Gorilla Tactics and Reckless deal 1.2x more but take +1 crit stage (hook `critStageAgainst`).
+Outrage, Raging Fury, Stomping Tantrum and Thrash give +1 crit stage against their user while it was the last move
+it used (field `critStageAgainstLastMove`). False Surrender taunts, King's Shield and Obstruct also block status moves
+(King's Shield's contact drop is -1 Attack and -1 Special Attack: my reading of "lowers Special Attack"), and
+Poltergeist works whatever the target holds.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -824,7 +824,7 @@ export class Battle {
     let dmg = tr(tr(tr(tr((2 * user.ref.level) / 5 + 2) * power * A) / D) / 50) + 2;
 
     // Order follows the games: spread, weather, field, crit, random, STAB, type, burn, then final modifiers.
-    if (ctx.spread) dmg = modify(dmg, 0.75);
+    if (ctx.spread) dmg = modify(dmg, user.hooks.spreadModifier ?? 0.75);
     else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
     if (this.activeWeather && !this.heldOf(target)?.ignoresWeather)
       dmg = modify(dmg, move.weatherMultiplierOverride?.[this.activeWeather.id] ?? this.data.weather.get(this.activeWeather.id)?.typeMultipliers[ctx.moveType] ?? 1);
@@ -851,9 +851,12 @@ export class Battle {
     if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= this.berryMult(target) >= 2 ? 0.25 : 0.5;
     final *= this.heldOf(target)?.typeDamageTaken?.[ctx.moveType] ?? 1;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
+    const lhd = user.hooks.lowHpDamage;
+    if (lhd) final *= 1 + (lhd.max - 1) * Math.max(0, Math.min(1, (1 - user.hp / user.maxHp) / (1 - lhd.at)));
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) {
-      if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? "")) && (!d.otherStatuses || (!!target.status && d.otherStatuses.includes(target.status)))) final *= d.multiplier;
+      if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? "")) && (!d.otherStatuses || (!!target.status && d.otherStatuses.includes(target.status)))
+        && (!d.exceptUserRoles || !d.exceptUserRoles.includes(this.roleOf(user)?.id ?? ""))) final *= d.multiplier;
     }
     for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.otherStatuses || (!!user.status && d.otherStatuses.includes(user.status)))) final *= d.multiplier;
     for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
@@ -3436,6 +3439,10 @@ export class Battle {
       let best = 0;
       for (const t of user.hooks.critStageByTargetHp ?? []) if (target.hp < target.maxHp * t.below) best = Math.max(best, t.stage);
       stage += best;
+    }
+    if (target) {
+      stage += this.defHooks(user, target).critStageAgainst ?? 0;
+      for (const p of this.fieldParts()) { const ca = p.mods.critStageAgainstLastMove; if (ca && target.lastMoveId && ca.moves.includes(target.lastMoveId)) stage += ca.stage; }
     }
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
     const ac = user?.hooks.alwaysCrit;

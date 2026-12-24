@@ -706,7 +706,14 @@ export interface AbilityHooks {
   /** Multiplies the base power of the holder's moves that match (Technician, Iron Fist, Blaze...). */
   basePower?: (HookCondition & MoveFilter & { multiplier: number })[];
   /** Final multiplier on damage the holder deals (Tinted Lens, Sniper...). */
-  damageDealt?: (HookCondition & MoveFilter & { multiplier: number; /** Only against creatures with these field roles. */ targetRoles?: Id[] })[];
+  damageDealt?: (HookCondition & MoveFilter & { multiplier: number; /** Only against creatures with these field roles. */ targetRoles?: Id[];
+    /** Not while the holder has one of these field roles (Queenly Majesty not stacking with the Queen). */ exceptUserRoles?: Id[] })[];
+  /** Replaces the 0.75 spread-move damage modifier for the holder's moves (a Knight's 1.25). */
+  spreadModifier?: number;
+  /** Critical-hit stages added to moves aimed at the holder (Gorilla Tactics on a chess board). */
+  critStageAgainst?: number;
+  /** Damage dealt grows as HP falls: 1x at full HP up to `max` at `at` of max HP or lower, in a straight line. */
+  lowHpDamage?: { max: number; at: number };
   /** Final multiplier on damage the holder takes (Multiscale, Filter, Thick Fat...). */
   damageTaken?: (HookCondition & MoveFilter & { multiplier: number })[];
   /** Replaces the 1.5x same-type bonus (Adaptability: 2). */
@@ -1354,6 +1361,8 @@ export interface FieldModifiers {
   fixedPower?: Record<Id, number>;
   /** Every creature gets the Metronome item's repeat-use boost here (a held one doesn't stack with it). */
   consecutiveBoost?: { step: number; max: number };
+  /** Crit stages added against a creature whose last move was one of these (a rampage on a chess board). */
+  critStageAgainstLastMove?: { moves: Id[]; stage: number };
   /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
    * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
   weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];
