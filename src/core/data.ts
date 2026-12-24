@@ -271,7 +271,7 @@ export class GameData {
           typeList(x.notTypes, what);
         };
         m.powerMods?.forEach((x) => filt(x, "powerMods"));
-        m.subTypes?.forEach((x) => { filt(x, "subTypes"); if (x.type !== "cycle") typeList([x.type], "subTypes"); });
+        m.subTypes?.forEach((x) => { filt(x, "subTypes"); if (x.type !== "cycle" && x.type !== "random") typeList([x.type], "subTypes"); if (x.randomFrom) typeList(x.randomFrom, "subTypes"); });
         typeList(m.cycleTypes, "cycleTypes");
         m.failMoves?.forEach((x) => filt(x, "failMoves"));
         m.movePatches?.forEach((x) => filt(x, "movePatches"));
