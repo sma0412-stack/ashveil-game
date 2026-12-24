@@ -1820,3 +1820,17 @@ describe("ignoresAccEvaStages and onDamagingHit.attackerStats", () => {
     expect(b.accuracyCheck(u, t, 100)).toBe(false);
   });
 });
+
+describe("onSwitchIn.clearWeather", () => {
+  it("ends the weather on entry", async () => {
+    const data = await load();
+    const w = [...data.weather.keys()][0];
+    data.abilities.set("t-clear", { id: "t-clear", name: "Clear", description: "", hooks: { onSwitchIn: { clearWeather: "{name} cleared the sky!" } } } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, { ability: "t-clear" })], [mon(data, "2", 50, {})]);
+    b.setWeather(w, 5);
+    expect(b.weather?.id).toBe(w);
+    b.doSwitch(b.sides[0], 0, 1);
+    expect(b.weather).toBeNull();
+    expect(b.log.some((l) => l.endsWith("cleared the sky!"))).toBe(true);
+  });
+});

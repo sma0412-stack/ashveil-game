@@ -1339,6 +1339,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (!si) return;
   if (const json* w = get(si, "when"); w && !condOk(c, *w)) return;
   auto turns = optInt(get(si, "turns"));
+  if (truthy(get(si, "clearWeather")) && weather) { msg(replaceAll(str(get(si, "clearWeather")), "{name}", c.name())); weather.reset(); syncWeatherTypes(); }
   if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns, &c);
   if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns, &c);
   if (truthy(get(si, "setPseudo"))) {

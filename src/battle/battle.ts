@@ -1773,6 +1773,7 @@ export class Battle {
     const si = c.hooks.onSwitchIn;
     if (!si || (si.when && !this.condOk(c, si.when))) return;
     const turns = si.turns;
+    if (si.clearWeather && this.weather) { this.msg(si.clearWeather.replaceAll("{name}", c.name)); this.weather = null; this.syncWeatherTypes(); }
     if (si.setWeather) this.setWeather(si.setWeather, turns, c);
     if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);

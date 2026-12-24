@@ -515,6 +515,8 @@ export interface AbilityHooks {
   onSwitchIn?: {
     /** All of these switch-in effects need this condition (Zero to Hero in its Hero form). */
     when?: HookCondition;
+    /** Ends the weather, with this message ({name}: the holder) (Cloud Nine on a sky field). */
+    clearWeather?: string;
     setWeather?: Id;
     setTerrain?: Id;
     setPseudo?: Id;

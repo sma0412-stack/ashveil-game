@@ -6415,6 +6415,12 @@
           "effectivenessOverride": {
             "Flying": 2
           }
+        },
+        "cloud-nine": {
+          "suppressesWeather": false,
+          "onSwitchIn": {
+            "clearWeather": "{name}'s Cloud Nine removed all weather effects!"
+          }
         }
       },
       "moveOverrides": {
@@ -6467,6 +6473,17 @@
             },
             "powerMultiplier": 2
           }
+        },
+        "mirror-move": {
+          "callsMove": {
+            "from": "targetLast",
+            "requireFlag": "mirror",
+            "selfStats": {
+              "atk": 1,
+              "spa": 1,
+              "spe": 1
+            }
+          }
         }
       },
       "transitions": [
@@ -6484,8 +6501,8 @@
         }
       ],
       "notes": [
-        "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Flying Press ignoring resistances, Mirror",
-        "Move's boosts. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
+        "Not done: Lunar Idol and Solar Idol and Flying Press ignoring resistances. The Big Pecks and Levitate boosts show",
+        "the stat message, not the wiki's."
       ]
     },
     {
@@ -10588,6 +10605,18 @@
               "def": 1
             }
           }
+        },
+        "fairy-aura": {
+          "aura": "Fairy",
+          "sureHit": true
+        },
+        "soul-heart": {
+          "onAnyFaint": {
+            "stats": {
+              "spa": 1,
+              "spd": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -10781,11 +10810,18 @@
               }
             }
           ]
+        },
+        "kings-shield": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "fairy-kings-shield"
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: Fairy Aura skipping accuracy checks, Soul Heart's Special Defense, Stance Change's stat swaps between",
-        "forms, King's Shield. Switch-in boosts show the stat messages, not the wiki's."
+        "Not done: Stance Change's stat swaps between forms. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -11678,7 +11714,16 @@
             {
               "multiplier": 1.5
             }
+          ],
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
           ]
+        },
+        "mirror-armor": {
+          "mirrorStats": true,
+          "blocksPriority": true
         }
       },
       "moveOverrides": {
@@ -11773,8 +11818,7 @@
       "transitions": [],
       "notes": [
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Not",
-        "done: the weather-blocked message, Illuminate's Spotlight, Mirror Armor blocking priority, Victory Star boosting",
-        "allies. Room turns depend on the room data."
+        "done: the weather-blocked message and Illuminate's Spotlight. Room turns depend on the room data."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -18212,6 +18256,20 @@
       "residual": {
         "damagePercent": 0.25,
         "message": "{name} is afflicted by the curse!"
+      }
+    },
+    {
+      "id": "fairy-kings-shield",
+      "name": "King's Shield",
+      "startMessage": "The fairy king's shield protects {name}!",
+      "endMessage": "",
+      "duration": 1,
+      "protect": {
+        "contact": {
+          "stats": {
+            "spa": -2
+          }
+        }
       }
     }
   ],

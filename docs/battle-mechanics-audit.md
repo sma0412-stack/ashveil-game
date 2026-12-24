@@ -1078,6 +1078,14 @@ that limit, so a regional form with a zen form would change too. Sand Spit also 
 accuracy and evasion stages when attacking, unless the target has Unnerve or As One (hook `ignoresAccEvaStages`; the
 check looks at the target's ability id, so a suppressed Unnerve still counts). Shell Bell heals 1/4 of the damage dealt.
 
+Sky: Cloud Nine ends the weather when it enters ("{name}'s Cloud Nine removed all weather effects!", switch-in
+`clearWeather`) and no longer suppresses weather set later, which is my reading of "terminates instead of disabling".
+Mirror Move raises Attack, Special Attack and Speed by 1. Fairy Tale: Fairy Aura's holder never misses, Soul Heart also
+raises Special Defense, and King's Shield blocks status moves too and lowers a contact attacker's Special Attack by 2
+(volatile `fairy-kings-shield`, saying "The fairy king's shield protects {name}!"). Starlight Arena: Mirror Armor blocks
+priority moves like Queenly Majesty, and Victory Star gives allies a 1.5x power boost. The wiki says damage, and I used
+the ally base-power hook, so it applies before the damage formula rather than after.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
