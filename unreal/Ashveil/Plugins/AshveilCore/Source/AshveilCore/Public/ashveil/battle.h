@@ -662,6 +662,7 @@ class Battle {
   const json* swallowedHazard(const Id& hz) const;
   const json* firstFieldMod(const char* key) const;
   std::optional<int> randomTurns(const std::string& kind);
+  int rollIndex(const Id& cycle, size_t n) const;
   void bounceBoost(BattleCreature& c);
   void holdAltMode(BattleCreature& c);
   bool randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const;

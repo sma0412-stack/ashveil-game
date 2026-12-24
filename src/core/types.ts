@@ -660,6 +660,8 @@ export interface AbilityHooks {
   onTryHit?: {
     /** Moves of this type are absorbed: no damage, heal, and reflect part of what would have been dealt. */
     absorbType: string;
+    /** With a field roll (Short-Circuit): stats and heal (fraction of max HP) picked by the roll's index, replacing stats and healPercent. */
+    cycle?: Id; cycleStats?: Partial<Record<BoostKey, number>>[]; cycleHeal?: number[];
     /** Fraction of max HP (0.25). Values above 1 are read as percentages (25 => 0.25). */
     healPercent?: number;
     reflectPercent?: number;
@@ -1350,6 +1352,8 @@ export interface FieldModifiers {
   blocksOverlays?: Id[];
   /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
   overlayTurns?: Record<Id, number>;
+  /** While this overlay is up, the named roll stays at this index (Electric Terrain over a short-circuit field). */
+  rollFixedBy?: { cycle: Id; overlay: Id; index: number };
   /** Pseudo-weathers and overlays with these ids that are up when this field starts never end while it lasts. */
   freezesOnArrival?: Id[];
   /** Weather, the listed pseudo-weathers and overlays started here last a random min..max turns unless a turn count is given. */

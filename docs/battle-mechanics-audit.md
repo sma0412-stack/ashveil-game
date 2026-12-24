@@ -1061,6 +1061,12 @@ the field makes fail never end if they were already up when it arrived (field `f
 until something removes them, even after the field is gone, which the wiki doesn't cover. Shadow Sky isn't in the
 data.
 
+Short-Circuit: Lightning Rod, Motor Drive and Volt Absorb follow the field's roll (ability `onTryHit.cycle` with
+`cycleStats` and `cycleHeal`): +1/+2/none/+1/+3 for the first two, and 20%, 37.5%, 12.5%, 30% and 50% healing for Volt
+Absorb. The wiki lists no Lightning Rod or Motor Drive change on rolls 1 and 4, so those keep the normal +1. With
+Electric Terrain overlaid, the roll stays at the 5th (field `rollFixedBy`). Turning off Electric Terrain's own 1.3x in
+that case isn't done, so Electric moves there get both boosts.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -8431,7 +8431,19 @@
             {
               "healPercent": 0.0625
             }
-          ]
+          ],
+          "onTryHit": {
+            "absorbType": "Electric",
+            "healPercent": 25,
+            "cycle": "short-circuit",
+            "cycleHeal": [
+              0.2,
+              0.375,
+              0.125,
+              0.3,
+              0.5
+            ]
+          }
         },
         "plus": {
           "statMultipliers": [
@@ -8482,6 +8494,54 @@
               }
             }
           ]
+        },
+        "lightning-rod": {
+          "onTryHit": {
+            "absorbType": "Electric",
+            "stats": {
+              "spa": 1
+            },
+            "cycle": "short-circuit",
+            "cycleStats": [
+              {
+                "spa": 1
+              },
+              {
+                "spa": 2
+              },
+              {},
+              {
+                "spa": 1
+              },
+              {
+                "spa": 3
+              }
+            ]
+          }
+        },
+        "motor-drive": {
+          "onTryHit": {
+            "absorbType": "Electric",
+            "stats": {
+              "spe": 1
+            },
+            "cycle": "short-circuit",
+            "cycleStats": [
+              {
+                "spe": 1
+              },
+              {
+                "spe": 2
+              },
+              {},
+              {
+                "spe": 1
+              },
+              {
+                "spe": 3
+              }
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -8550,12 +8610,17 @@
       ],
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
-        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Lightning Rod,",
-        "Motor Drive and Volt Absorb changing with the roll, Electric Terrain fixing the roll at the 5th, Defragment, Super",
-        "U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
+        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Electric",
+        "Terrain's 1.3x being turned off over the field, Defragment, Super U.M.D. Move. The wiki gives several messages for",
+        "the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
+      },
+      "rollFixedBy": {
+        "cycle": "short-circuit",
+        "overlay": "electric-terrain",
+        "index": 4
       }
     },
     {

@@ -1761,3 +1761,26 @@ describe("weatherReplacements, fixedAltMode, freezesOnArrival", () => {
     expect(b.pseudo.get(ps)).toBe(-1);
   });
 });
+
+describe("onTryHit cycleStats/cycleHeal and rollFixedBy", () => {
+  it("absorb effects follow the field roll; an overlay can hold the roll", async () => {
+    const data = await load();
+    data.abilities.set("t-rod", { id: "t-rod", name: "Rod", description: "", hooks: { onTryHit: { absorbType: "Fire", cycle: "t-roll", cycleStats: [{ spa: 1 }, { spa: 3 }] } } } as never);
+    data.terrains.set("t-ov", { id: "t-ov", name: "Ov", defaultTurns: 5, typeMultipliers: {}, overlayable: true } as never);
+    data.terrains.set("t-sc", { id: "t-sc", name: "SC", defaultTurns: 0, typeMultipliers: {}, rollFixedBy: { cycle: "t-roll", overlay: "t-ov", index: 1 } } as never);
+    data.moves.set("t-burn", { id: "t-burn", name: "t-burn", type: "Fire", category: "special", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-burn"] })], [mon(data, "2", 50, { ability: "t-rod" })]);
+    b.setTerrain("t-sc", 0, undefined, true, true);
+    const t = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(t.boosts.spa).toBe(1);
+    b.fieldRolls.set("t-roll", 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(t.boosts.spa).toBe(4);
+    b.fieldRolls.set("t-roll", 0);
+    expect(b.rollIndex("t-roll", 2)).toBe(0);
+    b.setTerrain("t-ov", 5);
+    expect(b.overlay?.id).toBe("t-ov");
+    expect(b.rollIndex("t-roll", 2)).toBe(1);
+  });
+});

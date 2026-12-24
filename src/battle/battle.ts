@@ -2275,9 +2275,17 @@ export class Battle {
   }
   /** The messages of the field power changes that apply to this hit, one per field part. */
   /** A powerMods entry's multiplier and message now: with `cycle`, the entries at the roll's current position. */
+  /** Where a named field roll stands, out of n steps; an overlay can hold it (rollFixedBy). */
+  rollIndex(cycle: Id, n: number): number {
+    for (const p of this.fieldParts()) {
+      const fx = p.mods.rollFixedBy;
+      if (fx && fx.cycle === cycle && this.overlay?.id === fx.overlay) return fx.index % n;
+    }
+    return (this.fieldRolls.get(cycle) ?? 0) % n;
+  }
   powerModNow(pm: NonNullable<FieldModifiers["powerMods"]>[number]): { multiplier: number; message?: string } {
     if (!pm.cycle || !pm.cycleMultipliers?.length) return pm;
-    const i = (this.fieldRolls.get(pm.cycle) ?? 0) % pm.cycleMultipliers.length;
+    const i = this.rollIndex(pm.cycle, pm.cycleMultipliers.length);
     return { multiplier: pm.cycleMultipliers[i], message: pm.cycleMessages?.[i] ?? pm.message };
   }
   fieldPowerMessages(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string) {
@@ -3303,8 +3311,11 @@ export class Battle {
         const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? variable) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
         const abName = this.data.abilities.get(target.ability)?.name;
         this.msg(`[${abName}] ${target.name} absorbed the attack!`);
-        if (th.healPercent) this.healMI(target, target.maxHp * frac(th.healPercent));
-        if (th.stats) this.boost(target, th.stats);
+        const ri = th.cycle ? this.rollIndex(th.cycle, Math.max(th.cycleStats?.length ?? 0, th.cycleHeal?.length ?? 0, 1)) : -1;
+        const heal = ri >= 0 && th.cycleHeal ? th.cycleHeal[ri % th.cycleHeal.length] : th.healPercent;
+        const stats = ri >= 0 && th.cycleStats ? th.cycleStats[ri % th.cycleStats.length] : th.stats;
+        if (heal) this.healMI(target, target.maxHp * frac(heal));
+        if (stats && Object.keys(stats).length) this.boost(target, stats);
         if (th.volatile && !target.volatiles.has(th.volatile)) this.addVolatile(target, target, th.volatile);
         if (th.reflectPercent) {
           const refl = Math.floor(preview * frac(th.reflectPercent));

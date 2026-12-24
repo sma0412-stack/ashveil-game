@@ -1794,22 +1794,25 @@ void Battle::fieldChanged() {
   pendingFieldChanges.clear();
 }
 
-static int rollIndex(const std::map<Id, int>& rolls, const json& pm, size_t n) {
-  auto it = rolls.find(str(get(pm, "cycle")));
-  return static_cast<int>(static_cast<size_t>(it == rolls.end() ? 0 : it->second) % n);
+int Battle::rollIndex(const Id& cycle, size_t n) const {
+  for (const auto& p : fieldParts())
+    if (const json* fx = get(p.mods, "rollFixedBy"); fx && str(get(fx, "cycle")) == cycle && overlay && overlay->id == str(get(fx, "overlay")))
+      return static_cast<int>(static_cast<size_t>(num(get(fx, "index"), 0)) % n);
+  auto it = fieldRolls.find(cycle);
+  return static_cast<int>(static_cast<size_t>(it == fieldRolls.end() ? 0 : it->second) % n);
 }
 
 double Battle::powerModMultiplier(const json& pm) const {
   const json* cm = get(pm, "cycleMultipliers");
   if (!truthy(get(pm, "cycle")) || !cm || !cm->is_array() || cm->empty()) return num(get(pm, "multiplier"), 1);
-  return (*cm)[rollIndex(fieldRolls, pm, cm->size())].get<double>();
+  return (*cm)[rollIndex(str(get(pm, "cycle")), cm->size())].get<double>();
 }
 
 const json* Battle::powerModMessage(const json& pm) const {
   const json* cm = get(pm, "cycleMultipliers");
   if (!truthy(get(pm, "cycle")) || !cm || !cm->is_array() || cm->empty()) return get(pm, "message");
   const json* msgs = get(pm, "cycleMessages");
-  const int i = rollIndex(fieldRolls, pm, cm->size());
+  const int i = rollIndex(str(get(pm, "cycle")), cm->size());
   if (msgs && msgs->is_array() && static_cast<size_t>(i) < msgs->size()) return &(*msgs)[i];
   return get(pm, "message");
 }
@@ -3315,8 +3318,18 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       double preview = computeDamage(user, target, move, {type, jsFloor(variable * rt.powerMult * powerScale), spread, false, 15, rt.ignoreTypeChart}).damage;
       const json* abDef = data.abilities.find(target.ability);
       msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] " + target.name() + " absorbed the attack!");
-      if (truthy(get(th, "healPercent"))) healMI(target, target.maxHp() * frac(get(th, "healPercent")));
-      if (auto s = get(th, "stats")) boost(target, *s);
+      const json* heal = get(th, "healPercent");
+      const json* stats = get(th, "stats");
+      if (truthy(get(th, "cycle"))) {
+        const json* cs = get(th, "cycleStats");
+        const json* chl = get(th, "cycleHeal");
+        const size_t n = std::max<size_t>({cs ? cs->size() : 0, chl ? chl->size() : 0, 1});
+        const int ri = rollIndex(str(get(th, "cycle")), n);
+        if (chl && !chl->empty()) heal = &(*chl)[ri % chl->size()];
+        if (cs && !cs->empty()) stats = &(*cs)[ri % cs->size()];
+      }
+      if (truthy(heal)) healMI(target, target.maxHp() * frac(heal));
+      if (stats && stats->is_object() && !stats->empty()) { json copy = *stats; boost(target, copy); }
       if (const json* tv = get(th, "volatile")) if (!target.volatiles.has(tv->get<std::string>())) addVolatile(target, target, tv->get<std::string>(), std::nullopt);
       if (truthy(get(th, "reflectPercent"))) {
         double refl = jsFloor(preview * frac(get(th, "reflectPercent")));
