@@ -947,6 +947,14 @@ it used (field `critStageAgainstLastMove`). False Surrender taunts, King's Shiel
 (King's Shield's contact drop is -1 Attack and -1 Special Attack: my reading of "lowers Special Attack"), and
 Poltergeist works whatever the target holds.
 
+More Chess Board: Kowtow Cleave goes through Protect-style moves at 1/4 power ("couldn't fully protect itself and got
+hurt!", move `piercesProtect`; the wiki says 1/4 of the damage, and scaling the power instead can differ by a point or
+two). The King's priority moves aren't stopped by Psychic Terrain (hook `priorityIgnoresTerrain`). Illusion deals 1.2x
+while the disguise holds (condition `illusionActive`). Ally Switch castles once per side per battle: the user gets +1
+Defense and Special Defense, its partner +1 Attack and Special Attack ("{name} castled with {ally}!",
+`swapPositions.castle`); the wiki says "once per team per game", and a battle is as far as the engine can track.
+Still open there: Stance Change's swapping boost.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

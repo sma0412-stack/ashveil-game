@@ -14678,7 +14678,8 @@
               {
                 "amount": 1
               }
-            ]
+            ],
+            "priorityIgnoresTerrain": true
           }
         },
         {
@@ -14949,6 +14950,14 @@
             "max": 2,
             "at": 0.2
           }
+        },
+        "illusion": {
+          "damageDealt": [
+            {
+              "illusionActive": true,
+              "multiplier": 1.2
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -15019,13 +15028,34 @@
         "poltergeist": {
           "needsTargetItem": false,
           "message": "The Chess piece came to life!"
+        },
+        "kowtow-cleave": {
+          "piercesProtect": 0.25
+        },
+        "ally-switch": {
+          "onHitEffects": [
+            {
+              "type": "swapPositions",
+              "stall": true,
+              "castle": {
+                "self": {
+                  "def": 1,
+                  "spd": 1
+                },
+                "ally": {
+                  "atk": 1,
+                  "spa": 1
+                },
+                "message": "{name} castled with {ally}!"
+              }
+            }
+          ]
         }
       },
       "notes": [
         "The pieces are field roles (roles), worked out once the battle starts; the message and stats come on every entry.",
         "'Lowest max HP' is over the whole party. Tag battles (two trainers on one side) don't exist in the engine, so roles",
-        "are per side. Not done: King's priority moves working on Psychic Terrain, Illusion, Stance Change, Ally Switch,",
-        "Kowtow Cleave through protection. My reading of 'canceled out by confusion': a confused target takes the 2x",
+        "are per side. Not done: Stance Change. My reading of 'canceled out by confusion': a confused target takes the 2x",
         "whatever its ability."
       ],
       "critStageAgainstLastMove": {

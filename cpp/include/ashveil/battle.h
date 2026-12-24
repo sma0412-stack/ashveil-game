@@ -211,6 +211,7 @@ struct Side {
   bool zUsed = false;
   bool teraUsed = false;
   int lastFaintTurn = -1;  // turn a creature on this side last fainted (Retaliate)
+  bool castled = false;    // a swapPositions castle has been used by this side
   const json* trainer = nullptr;
 };
 
@@ -651,6 +652,7 @@ class Battle {
   bool canSwitchOut(const BattleCreature& c) const;
   bool statusWaived(const std::string& v) const;
   bool moveKoed = false;  // the move being used knocked out a target
+  double pierceScale = 0;  // set by protectedFrom when a piercesProtect move goes through a protection
   void petrifyDrain(BattleCreature& c);
   void healMI(BattleCreature& c, double amount);  // healing from a move or held item; fields can scale it
 

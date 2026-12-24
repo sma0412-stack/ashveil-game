@@ -182,7 +182,9 @@ export type MoveEffect =
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp">; multiplier?: number }
   /** The user and its partner on the field trade places (Ally Switch). */
   /** stall: shares Protect's counter, so using it again in a row may fail (Gen 9). */
-  | { type: "swapPositions"; stall?: boolean }
+  | { type: "swapPositions"; stall?: boolean;
+      /** Once per side per battle the swap also boosts both ({name} the user, {ally} the partner): castling on a chess board. */
+      castle?: { self: Partial<Record<BoostKey, number>>; ally: Partial<Record<BoostKey, number>>; message: string } }
   /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
   | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
@@ -254,6 +256,8 @@ export interface MoveDef {
   delayed?: { turns: number; message: string };
   /** Removes the target's protection (Protect, Detect, King's Shield...) before hitting; the move itself ignores protection anyway by lacking the "protect" flag (Feint, Shadow Force). */
   breaksProtect?: { message?: string };
+  /** Goes through Protect-style moves at this fraction of its power (Kowtow Cleave on a chess board). */
+  piercesProtect?: number;
   /** Hits airborne targets (Flying types for neutral damage, Levitate, Air Balloon) with a move whose type they'd be immune to (Thousand Arrows). */
   hitsAirborne?: boolean;
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
@@ -712,6 +716,8 @@ export interface AbilityHooks {
   spreadModifier?: number;
   /** Critical-hit stages added to moves aimed at the holder (Gorilla Tactics on a chess board). */
   critStageAgainst?: number;
+  /** The holder's priority moves aren't stopped by a terrain that blocks priority (a chess King). */
+  priorityIgnoresTerrain?: boolean;
   /** Damage dealt grows as HP falls: 1x at full HP up to `max` at `at` of max HP or lower, in a straight line. */
   lowHpDamage?: { max: number; at: number };
   /** Final multiplier on damage the holder takes (Multiscale, Filter, Thick Fat...). */
@@ -922,6 +928,8 @@ export interface HookCondition {
   targetSwitchedIn?: boolean;
   /** damageDealt / damageTaken only: the other creature in the hit has one of these major statuses. */
   otherStatuses?: MajorStatus[];
+  /** The holder is (true) or isn't (false) disguised by Illusion. */
+  illusionActive?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {

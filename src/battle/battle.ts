@@ -312,6 +312,8 @@ export interface Side {
   teraUsed: boolean;
   /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */
   lastFaintTurn: number;
+  /** A swapPositions castle has been used by this side. */
+  castled?: boolean;
   trainer?: TrainerDef;
 }
 
@@ -595,6 +597,7 @@ export class Battle {
     return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : target.hooks;
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
+    if (k.illusionActive !== undefined && !!c.illusionOf !== k.illusionActive) return false;
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
     if (k.grounded !== undefined && this.isGrounded(c) !== k.grounded) return false;
     if (k.inForm !== undefined && c.resolveForm(k.inForm) !== c.formId) return false;
@@ -716,7 +719,7 @@ export class Battle {
       const guard = [target, this.allyOf(target)].find((x) => x && !x.fainted && this.defHooks(user, x).blocksPriority);
       if (guard) { this.msg(`[${this.abilityName(guard)}] ${user.name} cannot use ${move.name}!`); return true; }
     }
-    if (this.terrain && this.data.terrains.get(this.terrain.id)?.blockPriority && this.isGrounded(target)
+    if (this.terrain && this.data.terrains.get(this.terrain.id)?.blockPriority && this.isGrounded(target) && !user.hooks.priorityIgnoresTerrain
         && move.priority + this.priorityBonus(user, move) > 0) {
       this.msg(`${target.name} is protected by the ${this.data.terrains.get(this.terrain.id)!.name}!`);
       return true;
@@ -3162,7 +3165,9 @@ export class Battle {
     const restMove = perHitMove ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance === undefined) } : move;
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
+      this.pierceScale = 0;
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
+      if (this.pierceScale) { powerScale *= this.pierceScale; this.pierceScale = 0; }
       if (move.needsSharedType && !target.types.some((t) => user.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
       if (move.carriesTarget?.immuneTypes?.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
       if (move.healsAllies && target.side === user.side && target !== user) {
@@ -3563,6 +3568,11 @@ export class Battle {
     for (const [v] of target.volatiles) {
       const p = this.data.volatiles.get(v)?.protect;
       if (!p || (p.damagingOnly && move.category === "status")) continue;
+      if (move.piercesProtect && move.category !== "status") {
+        this.msg(`${target.name} couldn't fully protect itself and got hurt!`);
+        this.pierceScale = move.piercesProtect;
+        return false;
+      }
       this.msg(`${target.name} protected itself!`);
       const k = p.contact;
       if (k && this.makesContact(user, move) && !user.fainted) {
@@ -3597,6 +3607,8 @@ export class Battle {
     for (const p of this.fieldParts()) m *= p.mods.moveItemHealMultiplier ?? 1;
     this.heal(c, m === 1 ? amount : amount * m);
   }
+  /** Set by protectedFrom when a piercesProtect move goes through a protection: the hit's power scale. */
+  pierceScale = 0;
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
@@ -4294,6 +4306,12 @@ export class Battle {
             else if (e.c === ally) e.a = { ...e.a, slot: i };
           }
           this.msg(`${user.name} and ${ally.name} switched places!`);
+          if (e.castle && !side.castled) {
+            side.castled = true;
+            this.msg(e.castle.message.replaceAll("{name}", user.name).replaceAll("{ally}", ally.name));
+            this.boost(user, e.castle.self);
+            this.boost(ally, e.castle.ally, user);
+          }
           break;
         }
         case "transform": {

@@ -1349,3 +1349,55 @@ describe("chess board hooks", () => {
     expect(all2).toBe(true);
   });
 });
+
+describe("piercesProtect", () => {
+  it("hits through Protect at the given fraction", async () => {
+    const data = await load();
+    data.moves.set("t-cleave", { id: "t-cleave", name: "t-cleave", type: "Normal", category: "physical", power: 120, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [], piercesProtect: 0.25 } as never);
+    data.volatiles.set("t-guard", { id: "t-guard", name: "Guard", startMessage: "", endMessage: "", duration: 1, protect: {} } as never);
+    const dealt = (guard: boolean) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-cleave"] })], [mon(data, "2", 100, {})]);
+      b.rollCrit = () => false;
+      if (guard) active(b, 1).volatiles.set("t-guard", 1);
+      b.useMove(active(b, 0), mv(0));
+      return { d: active(b, 1).maxHp - active(b, 1).hp, log: b.log };
+    };
+    const g = dealt(true), n = dealt(false);
+    expect(g.d).toBeGreaterThan(0);
+    expect(g.d).toBeLessThan(n.d * 0.4);
+    expect(g.log.some((l) => l.includes("couldn't fully protect itself"))).toBe(true);
+  });
+});
+
+describe("castle, priorityIgnoresTerrain, illusionActive", () => {
+  it("castling boosts both once per side", async () => {
+    const data = await load();
+    data.moves.set("t-castle", { id: "t-castle", name: "t-castle", type: "Psychic", category: "status", power: 0, accuracy: null, pp: 15, priority: 2, target: "self", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "swapPositions", castle: { self: { def: 1 }, ally: { atk: 1 }, message: "{name} castled with {ally}!" } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-castle"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    const me = active(b, 0, 0), pal = active(b, 0, 1);
+    b.useMove(me, mv(0));
+    expect(me.boosts.def).toBe(1); expect(pal.boosts.atk).toBe(1);
+    b.useMove(me, mv(0));
+    expect(me.boosts.def).toBe(1);
+    expect(b.log.filter((l) => l.includes("castled with")).length).toBe(1);
+  });
+  it("priorityIgnoresTerrain and illusionActive", async () => {
+    const data = await load();
+    data.abilities.set("t-king", { id: "t-king", name: "King", description: "", hooks: { priorityIgnoresTerrain: true } } as never);
+    data.terrains.set("t-psy", { id: "t-psy", name: "Psy", defaultTurns: 0, typeMultipliers: {}, blockPriority: true } as never);
+    data.moves.set("t-quick", { id: "t-quick", name: "t-quick", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 1, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    for (const ab of [undefined, "t-king"]) {
+      const b = battle(data, [mon(data, "1", 50, { ability: ab })], [mon(data, "2", 50, {})]);
+      b.setTerrain("t-psy", 0, undefined, true, true);
+      const t = active(b, 1);
+      const blocked = b.isGrounded(t) && b.priorityBlocked(active(b, 0), t, data.getMove("t-quick"), "Normal");
+      expect(blocked).toBe(ab ? false : b.isGrounded(t));
+    }
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const c = active(b, 0);
+    expect(b.condOk(c, { illusionActive: true })).toBe(false);
+    c.illusionOf = b.sides[1].party[0].ref;
+    expect(b.condOk(c, { illusionActive: true })).toBe(true);
+  });
+});

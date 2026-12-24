@@ -3127,7 +3127,9 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
+    pierceScale = 0;
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
+    if (pierceScale != 0) { powerScale *= pierceScale; pierceScale = 0; }
     if (const json* ct = get(get(&move.raw, "carriesTarget"), "immuneTypes")) {
       bool imm = false;
       for (const auto& t : *ct) if (target.hasType(t.get<std::string>())) imm = true;
@@ -4255,6 +4257,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       side.active[i] = ally; side.active[j] = &user;
       if (turnQueue) for (auto& e : *turnQueue) { if (e.c == &user) e.a.slot = j; else if (e.c == ally) e.a.slot = i; }
       msg(user.name() + " and " + ally->name() + " switched places!");
+      if (const json* cs = get(e, "castle"); cs && !side.castled) {
+        side.castled = true;
+        msg(replaceAll(replaceAll(str(get(cs, "message")), "{name}", user.name()), "{ally}", ally->name()));
+        if (const json* s1 = get(cs, "self")) boost(user, *s1);
+        if (const json* s2 = get(cs, "ally")) boost(*ally, *s2, &user);
+      }
     } else if (type == "transform") {
       if (done()) continue;
       mark();
@@ -5064,6 +5072,7 @@ const json* Battle::heldOf(const BattleCreature& c) const {
 }
 
 bool Battle::condOk(const BattleCreature& c, const json& k) const {
+  if (const json* ia = get(k, "illusionActive")) if (ia->is_boolean() && (c.illusionOf != nullptr) != ia->get<bool>()) return false;
   if (const json* g = get(k, "grounded")) if (g->is_boolean() && isGrounded(c) != g->get<bool>()) return false;
   if (const json* f = get(k, "inForm")) if (c.resolveForm(f->get<std::string>()) != std::optional<Id>(c.formId)) return false;
   if (const json* sts = get(k, "statuses")) if (!(c.status() && jsonHas(sts, *c.status()))) return false;
@@ -5141,7 +5150,7 @@ bool Battle::priorityBlocked(BattleCreature& user, BattleCreature& target, const
   }
   if (terrain) {
     const json* td = data.terrains.find(terrain->id);
-    if (truthy(get(td, "blockPriority")) && isGrounded(target) && move.priority + priorityBonus(user, move) > 0) {
+    if (truthy(get(td, "blockPriority")) && isGrounded(target) && !truthy(get(user.hooks(), "priorityIgnoresTerrain")) && move.priority + priorityBonus(user, move) > 0) {
       msg(target.name() + " is protected by the " + str(get(td, "name")) + "!");
       return true;
     }
@@ -5474,6 +5483,11 @@ bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const M
   for (const auto& [v, n] : target.volatiles.snapshot()) {
     const json* p = get(data.volatiles.find(v), "protect");
     if (!p || (truthy(get(p, "damagingOnly")) && move.category == "status")) continue;
+    if (const double pp = num(get(&move.raw, "piercesProtect"), 0); pp != 0 && move.category != "status") {
+      msg(target.name() + " couldn't fully protect itself and got hurt!");
+      pierceScale = pp;
+      return false;
+    }
     msg(target.name() + " protected itself!");
     const json* k = get(p, "contact");
     if (k && makesContact(user, move) && !user.fainted()) {
