@@ -1004,6 +1004,14 @@ lock is on the move slot chosen, so Rage called by another move locks that move 
 is already asleep, so Sleep Talk into Rest heals and restarts the two-turn sleep (rest `whileAsleep`). Still open: the
 Drives giving Genesect abilities.
 
+Psychic Terrain: Magician caps status moves aimed at its holder at 50% accuracy, and Zen Mode is always on (it
+switches on entry and at the end of each turn; after the terrain ends the usual 50% HP rule takes over at the end of
+a turn). Deep Earth: Gravity becomes a physical spread move on adjacent foes that takes half their current HP;
+Topsy-Turvy becomes a physical Ground spread move with weight-based power (Grass Knot's table) that also reverses the
+targets' stat changes, and its 1.5x is the field's Ground boost, so it doesn't apply against Ground types; Magnetic
+Flux and Rototiller give +2 instead of +1. Those last two keep the engine's simplified targets (Magnetic Flux boosts
+only the user, without the Plus/Minus check).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

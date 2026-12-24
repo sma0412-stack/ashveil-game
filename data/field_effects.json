@@ -1190,6 +1190,19 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "magician": {
+          "stealsOnHit": true,
+          "statusMoveAccuracy": 50
+        },
+        "zen-mode": {
+          "onHpThreshold": {
+            "threshold": 1,
+            "aboveForm": "base",
+            "belowForm": "zen",
+            "atEndOfTurn": true,
+            "onEntry": true
+          }
         }
       },
       "moveOverrides": {
@@ -1369,9 +1382,8 @@
         }
       },
       "notes": [
-        "Not done: Magician's accuracy drop, Zen Mode always on, Esper Wing, Meditate, Miracle Eye and Telekinesis (not in",
-        "the move data), Shattered Psyche confusing. The wiki's Anticipation and Forewarn boosts replace those abilities'",
-        "own (stub) effects here."
+        "Not done: Esper Wing, Meditate, Miracle Eye and Telekinesis (not in the move data), Shattered Psyche confusing. The",
+        "wiki's Anticipation and Forewarn boosts replace those abilities' own (stub) effects here."
       ]
     },
     {
@@ -16428,6 +16440,65 @@
             "min": 100,
             "max": 200
           }
+        },
+        "gravity": {
+          "category": "physical",
+          "target": "allAdjacentFoes",
+          "accuracy": null,
+          "fixedDamage": {
+            "kind": "targetHpFraction",
+            "value": 0.5
+          },
+          "flags": [
+            "metronome",
+            "nonsky",
+            "protect",
+            "mirror"
+          ],
+          "onHitEffects": []
+        },
+        "topsy-turvy": {
+          "type": "Ground",
+          "category": "physical",
+          "target": "allAdjacent",
+          "variablePower": {
+            "kind": "targetWeight"
+          },
+          "flags": [
+            "metronome",
+            "mirror",
+            "protect"
+          ],
+          "onHitEffects": [
+            {
+              "type": "invertBoosts"
+            }
+          ]
+        },
+        "magnetic-flux": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2,
+                "spd": 2
+              }
+            }
+          ]
+        },
+        "rototiller": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": 2,
+                "spa": 2
+              },
+              "chance": 100
+            }
+          ]
         }
       },
       "notes": [
@@ -16435,9 +16506,8 @@
         "(Ancient Power 1.5 x Rock 1.3 = 1.95). Core Enforcer's total is given as 2 but comes to 1.95 this way. It has no",
         "transitions; other fields and overlays can still be set over it (the wiki mentions Grassy Terrain). Gravity is",
         "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Gravity Control, Power",
-        "Construct, Slow Start's halving still applying or not (it is removed here), Gravity becoming a damaging move,",
-        "Rototiller, Topsy-Turvy, Magnetic Flux, the Telluric Seed, Burmy. The positive-priority penalty applies to the",
-        "move's base priority only."
+        "Construct, Slow Start's halving still applying or not (it is removed here), the Telluric Seed, Burmy. The positive-",
+        "priority penalty applies to the move's base priority only."
       ],
       "weightMultiplier": 2,
       "weightRatioMultiplier": 2,
