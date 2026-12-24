@@ -1054,6 +1054,13 @@ on the charge turn, and Sky Drop costs its target the same (charge `selfDamagePe
 Guard spares it, and there are no Shadow creatures to exempt. Rage becomes a 60 power Dark move that always raises
 the user's Attack by 1.
 
+Frozen Dimensional: snow started there becomes hail (field `weatherReplacements`), hail deals 1/8 a turn, Ice Face
+blocks moves of either category, Hunger Switch stays in Hangry Mode (hook `fixedAltMode`, set on entry and at each
+turn's end), and Rage becomes the same 60 power Dark move as on Dimensional. The rooms, Gravity and terrain overlays
+the field makes fail never end if they were already up when it arrived (field `freezesOnArrival`); they then last
+until something removes them, even after the field is gone, which the wiki doesn't cover. Shadow Sky isn't in the
+data.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

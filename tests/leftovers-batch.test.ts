@@ -1741,3 +1741,23 @@ describe("randomTurns and charge selfDamagePercent", () => {
     expect(u.locked?.kind).toBe("charge");
   });
 });
+
+describe("weatherReplacements, fixedAltMode, freezesOnArrival", () => {
+  it("replaces a weather, holds the second mode, and freezes pseudo-weathers already up", async () => {
+    const data = await load();
+    const [w1, w2] = [...data.weather.keys()];
+    const ps = [...data.pseudo.keys()][0];
+    data.abilities.set("t-hangry", { id: "t-hangry", name: "Hangry", description: "", hooks: { fixedAltMode: true } } as never);
+    data.terrains.set("t-frozen", { id: "t-frozen", name: "Frozen", defaultTurns: 0, typeMultipliers: {}, weatherReplacements: { [w1]: w2 }, freezesOnArrival: [ps] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-hangry" })], [mon(data, "2", 50, {})]);
+    expect(active(b, 0).altMode).toBe(true);
+    b.setPseudo(ps, 5);
+    b.setTerrain("t-frozen", 0, undefined, true, true);
+    expect(b.pseudo.get(ps)).toBe(-1);
+    b.setWeather(w1, 5);
+    expect(b.weather?.id).toBe(w2);
+    b.endOfTurn();
+    expect(active(b, 0).altMode).toBe(true);
+    expect(b.pseudo.get(ps)).toBe(-1);
+  });
+});

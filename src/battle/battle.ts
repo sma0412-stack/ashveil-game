@@ -1769,6 +1769,7 @@ export class Battle {
     this.linkCommanders();
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
+    if (c.hooks.fixedAltMode) this.holdAltMode(c);
     const si = c.hooks.onSwitchIn;
     if (!si || (si.when && !this.condOk(c, si.when))) return;
     const turns = si.turns;
@@ -1931,6 +1932,7 @@ export class Battle {
   }
 
   setWeather(id: Id, turns?: number, source?: BattleCreature) {
+    for (const p of this.fieldParts()) id = p.mods.weatherReplacements?.[id] ?? id;
     const def = this.data.weather.get(id);
     if (!def) return;
     const cur = this.weather ? this.data.weather.get(this.weather.id) : undefined;
@@ -1980,6 +1982,10 @@ export class Battle {
     this.terrain = this.newTerrainState(id, t);
     this.fieldChanged();
     if (this.overlay && (def.blocksOverlays?.includes(this.overlay.id) || def.overlayable)) this.overlay = null;
+    for (const fid of def.freezesOnArrival ?? []) {
+      if (this.pseudo.has(fid)) this.pseudo.set(fid, -1);
+      if (this.overlay?.id === fid) this.overlay.turns = -1;
+    }
     this.msg(`${def.name} spread across the battlefield.`);
     const ph = this.currentPhase();
     if (ph) this.msg(ph.message ?? `${ph.name} began.`);
@@ -3678,6 +3684,13 @@ export class Battle {
     return dealt;
   }
 
+  /** fixedAltMode: puts the holder in its second mode and form. */
+  holdAltMode(c: BattleCreature) {
+    if (c.fainted || c.terastallized) return;
+    c.altMode = true;
+    const mf = c.hooks.altModeForm ? c.resolveForm(c.hooks.altModeForm) : null;
+    if (mf && mf !== c.formId && !c.megaEvolved) c.changeForm(mf, false);
+  }
   /** An ability's onBounce stat changes, after it bounced a move back. */
   bounceBoost(c: BattleCreature) {
     const ob = c.hooks.onBounce;
@@ -5015,6 +5028,7 @@ export class Battle {
         c.item = this.failedBall; this.ballFetched = true;
         this.msg(`[${this.abilityName(c)}] ${c.name} found a ${this.data.getItem(c.item).name}!`);
       }
+      if (c.hooks.fixedAltMode) this.holdAltMode(c);
       if (c.hooks.alternatesMode && !c.fainted && !c.terastallized) {
         c.altMode = !c.altMode;
         const mf = c.hooks.altModeForm ? c.resolveForm(c.altMode ? c.hooks.altModeForm : "base") : null;

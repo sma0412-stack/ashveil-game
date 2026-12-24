@@ -819,6 +819,8 @@ export interface AbilityHooks {
   sideTypeDamageTaken?: { types: string[]; multiplier: number };
   /** At the end of each turn one stat that can still rise goes up by 1 (Cloud Nine on a rainbow). */
   randomBoostEachTurn?: boolean;
+  /** The holder stays in its second mode (Hunger Switch always Hangry); set on entry and each turn's end. */
+  fixedAltMode?: boolean;
   /** Stat changes after the holder uses a move with this flag (Dancer on a big top). */
   afterMoveStats?: { flag: string; stats: Partial<Record<BoostKey, number>> };
   /** Status immunities that hold only under a condition (Leaf Guard in sun). */
@@ -1300,6 +1302,8 @@ export interface FieldModifiers {
   onSwitchIn?: FieldRule[];
   /** Weather lasts this many turns when it starts on this field. */
   weatherTurns?: Record<Id, number>;
+  /** A weather started here becomes another one (snow becoming hail). */
+  weatherReplacements?: Record<Id, Id>;
   /** Entry hazard damage multipliers (Stealth Rock doubled in a cave). */
   hazardMultipliers?: Record<Id, number>;
   /** Stat changes a hazard gives on entry, in place of its own (Sticky Web's -2 in a forest). */
@@ -1346,6 +1350,8 @@ export interface FieldModifiers {
   blocksOverlays?: Id[];
   /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
   overlayTurns?: Record<Id, number>;
+  /** Pseudo-weathers and overlays with these ids that are up when this field starts never end while it lasts. */
+  freezesOnArrival?: Id[];
   /** Weather, the listed pseudo-weathers and overlays started here last a random min..max turns unless a turn count is given. */
   randomTurns?: { min: number; max: number; weather?: boolean; overlays?: boolean; pseudo?: Id[] };
   /** Every damage roll is the highest or the lowest. */

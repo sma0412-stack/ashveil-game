@@ -1334,6 +1334,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   linkCommanders();
   if (truthy(get(c.hooks(), "neutralizesAbilities"))) msg("[" + abilityName(c) + "] A strange gas filled the area!");
   if (truthy(get(c.hooks(), "suppressesWeather")) && weather) msg("[" + abilityName(c) + "] The effects of the weather disappeared.");
+  if (truthy(get(c.hooks(), "fixedAltMode"))) holdAltMode(c);
   const json* si = get(c.hooks(), "onSwitchIn");
   if (!si) return;
   if (const json* w = get(si, "when"); w && !condOk(c, *w)) return;
@@ -1514,7 +1515,9 @@ int Battle::turnsFor(const Id& id, std::optional<int> turns, const BattleCreatur
   return def;
 }
 
-void Battle::setWeather(const Id& id, std::optional<int> turns, const BattleCreature* source) {
+void Battle::setWeather(const Id& wanted, std::optional<int> turns, const BattleCreature* source) {
+  Id id = wanted;
+  for (const auto& p : fieldParts()) if (const json* r = get(get(p.mods, "weatherReplacements"), id); r && r->is_string()) id = r->get<std::string>();
   const json* def = data.weather.find(id);
   if (!def) return;
   const json* cur = weather ? data.weather.find(weather->id) : nullptr;
@@ -1583,6 +1586,11 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   terrain = newTerrainState(id, t);
   fieldChanged();
   if (overlay && (jsonHas(get(def, "blocksOverlays"), overlay->id) || truthy(get(def, "overlayable")))) overlay.reset();
+  if (const json* fz = get(def, "freezesOnArrival")) for (auto& f : *fz) {
+    const Id fid = f.get<std::string>();
+    if (pseudo.has(fid)) pseudo.set(fid, -1);
+    if (overlay && overlay->id == fid) overlay->turns = -1;
+  }
   msg(name + " spread across the battlefield.");
   if (const json* ph = currentPhase()) msg(get(ph, "message") ? str(get(ph, "message")) : str(get(ph, "name")) + " began.");
   endBlockedWeather();
@@ -5050,6 +5058,7 @@ void Battle::endOfTurn() {
       c->item = failedBall; ballFetched = true;
       msg("[" + abilityName(*c) + "] " + c->name() + " found a " + itemName(c->item) + "!");
     }
+    if (truthy(get(c->hooks(), "fixedAltMode"))) holdAltMode(*c);
     if (truthy(get(c->hooks(), "alternatesMode")) && !c->fainted() && !c->terastallized) {
       c->altMode = !c->altMode;
       if (const json* amf = get(c->hooks(), "altModeForm")) {
@@ -5702,6 +5711,15 @@ std::optional<int> Battle::randomTurns(const std::string& kind) {
 const json* Battle::firstFieldMod(const char* key) const {
   for (const auto& p : fieldParts()) if (const json* v = get(p.mods, key)) return v;
   return nullptr;
+}
+
+void Battle::holdAltMode(BattleCreature& c) {
+  if (c.fainted() || c.terastallized) return;
+  c.altMode = true;
+  if (const json* amf = get(c.hooks(), "altModeForm")) {
+    auto mf = c.resolveForm(amf->get<std::string>());
+    if (mf && *mf != c.formId && !c.megaEvolved) c.changeForm(*mf, false);
+  }
 }
 
 void Battle::bounceBoost(BattleCreature& c) {

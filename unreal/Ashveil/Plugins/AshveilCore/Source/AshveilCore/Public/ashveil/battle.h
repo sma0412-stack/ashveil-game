@@ -663,6 +663,7 @@ class Battle {
   const json* firstFieldMod(const char* key) const;
   std::optional<int> randomTurns(const std::string& kind);
   void bounceBoost(BattleCreature& c);
+  void holdAltMode(BattleCreature& c);
   bool randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const;
   void burstSwallowedHazards(const std::vector<BattleCreature*>& order);  // healing from a move or held item; fields can scale it
 

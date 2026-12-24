@@ -12896,6 +12896,20 @@
             "fraction": 0.25,
             "message": "{name} restored a little HP using its Dark Aura!"
           }
+        },
+        "ice-face": {
+          "decoy": {
+            "message": "{name}'s ice face took the hit!",
+            "restoreInWeather": [
+              "snow",
+              "hail"
+            ],
+            "brokenForm": "noice"
+          }
+        },
+        "hunger-switch": {
+          "alternatesMode": false,
+          "fixedAltMode": true
         }
       },
       "moveOverrides": {
@@ -12971,6 +12985,19 @@
         },
         "power-trip": {
           "powerPerBoost": 40
+        },
+        "rage": {
+          "type": "Dark",
+          "power": 60,
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -13010,8 +13037,7 @@
         }
       ],
       "notes": [
-        "Not done: Snow turning into Hail, Hail and Shadow Sky doing 1/8, effects already up never ending, Hunger Switch,",
-        "Ice Face blocking every move, Rage, Soul Dew. Parting Shot's Speed drop is added after its switch effect."
+        "Not done: Soul Dew. Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -13029,7 +13055,23 @@
             "Fire": 0.67
           }
         }
-      }
+      },
+      "weatherReplacements": {
+        "snow": "hail"
+      },
+      "weatherDamage": {
+        "hail": 0.125
+      },
+      "freezesOnArrival": [
+        "electric-terrain",
+        "grassy-terrain",
+        "gravity",
+        "magic-room",
+        "misty-terrain",
+        "psychic-terrain",
+        "trick-room",
+        "wonder-room"
+      ]
     },
     {
       "id": "new-world-field",
