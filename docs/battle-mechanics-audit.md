@@ -861,7 +861,7 @@ keep their own effects), Glare petrifies instead of paralysing, Secret Power pet
 chance), Perish Body petrifies the attacker instead of its usual effect, and petrified creatures lose 1 Speed each
 turn ("{name}'s speed sank..."). Dimensional: Ruination petrifies. Not done: the drain message is my wording (the
 wiki gives none); "the target's opponent" is read as the first active foe, not necessarily the one that caused it;
-Wonder Guard's exemption on Colosseum; Amulet Coin on Dragon's Den and Obstruct on Dimensional blocking it; the Ruin
+the Ruin
 abilities ignoring the field's defense boost. In the battle UI it shows as PTR in grey.
 On Deux Finalis the Ruin abilities now read it: Beads of Ruin deals 1.3x to petrified targets, Tablets of Ruin and
 Vessel of Ruin cut special and physical damage from petrified attackers to 1/1.3 (the wiki says the holder's Special
@@ -878,6 +878,14 @@ raises Attack, Brine and Smelling Salts always have double power (written as bas
 Salts still cures paralysis), Scale Shot keeps its Defense, Dragon Cheer gives +2 crit stages (+3 for Dragon types,
 volatile `dragon-cheer-plus`), Lucky Chant also sets Mist, and Salt Cure deals 1/4 per turn (still doubled on Water
 and Steel types; the wiki doesn't say whether that doubling stays).
+
+Petrification blockers: Wonder Guard isn't drained on Colosseum (field `petrifyDrainExempt`), and Obstruct (the turn it is
+used) on Dimensional blocks it (field `statusImmunities`). On Dragon's Den, Amulet Coin blocks every major status,
+Petrification included, with the wiki's message.
+
+Deux Finalis Obstruct also blocks status moves (volatile `obstruct-full`, which shares Obstruct's Defense drop on
+contact), and Amulet Coin stops critical hits doing their 1.5x to its holder's side (held `critShieldsSide`; the crit
+still ignores stat stages as usual). `obstruct-full` is a guard volatile, so repeated use has the usual Protect odds.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

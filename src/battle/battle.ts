@@ -823,7 +823,7 @@ export class Battle {
       const gt = this.data.terrains.get(this.terrain.id)?.groundedTargetTypeMultipliers?.[ctx.moveType];
       if (gt !== undefined && this.isGrounded(target)) dmg = modify(dmg, gt);
     }
-    if (ctx.crit) dmg = tr(dmg * 1.5);
+    if (ctx.crit && !this.sides[target.side].active.some((a) => a && !a.fainted && this.heldOf(a)?.critShieldsSide)) dmg = tr(dmg * 1.5);
     dmg = tr((dmg * (85 + ctx.roll)) / 100);
 
     const stab = this.stabFor(user, ctx.moveType);
@@ -3552,6 +3552,7 @@ export class Battle {
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
   petrifyDrain(c: BattleCreature) {
     if (c.status !== "ptr" || c.fainted || this.moveKoed || c.hooks.magicGuard) return;
+    if (this.fieldParts().some((p) => p.mods.petrifyDrainExempt && this.creatureOk(c, p.mods.petrifyDrainExempt))) return;
     const amt = Math.max(1, Math.floor(c.maxHp / 8));
     this.msg(`${c.name}'s petrification drained its HP!`);
     this.applyDamage(c, amt, { indirect: true });

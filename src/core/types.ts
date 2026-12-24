@@ -1023,6 +1023,8 @@ export interface ItemDef {
     flinchChance?: number;
     /** Multiplies HP drained by the holder's moves. */
     drainMultiplier?: number;
+    /** Critical hits on the holder's side do no extra damage (Amulet Coin on a field). */
+    critShieldsSide?: boolean;
     /** Fraction of the attacker's max HP dealt to it when it hits the holder with a contact move. */
     contactDamagePercent?: number;
     /** End of turn: the holder gets this major status if it can (Flame Orb, Toxic Orb). */
@@ -1308,6 +1310,8 @@ export interface FieldModifiers {
   petrifyHealMultiplier?: number;
   /** Ruin abilities (Sword of Ruin...) only lower the stats of foes, not allies. */
   ruinSparesAllies?: boolean;
+  /** Petrified creatures passing this filter aren't drained (Wonder Guard on a colosseum). */
+  petrifyDrainExempt?: CreatureFilter;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

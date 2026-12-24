@@ -464,7 +464,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     const json* gt = get(get(tdef, "groundedTargetTypeMultipliers"), ctx.moveType);
     if (gt && gt->is_number() && isGrounded(target)) dmg = modify(dmg, gt->get<double>());
   }
-  if (ctx.crit) dmg = jsTrunc(dmg * 1.5);
+  bool critShield = false;
+  for (auto* a : sides[target.side].active) if (a && !a->fainted() && truthy(get(heldOf(*a), "critShieldsSide"))) critShield = true;
+  if (ctx.crit && !critShield) dmg = jsTrunc(dmg * 1.5);
   dmg = jsTrunc((dmg * (85 + ctx.roll)) / 100);
 
   {
@@ -5466,6 +5468,7 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
 
 void Battle::petrifyDrain(BattleCreature& c) {
   if (!c.hasStatus("ptr") || c.fainted() || moveKoed || truthy(get(c.hooks(), "magicGuard"))) return;
+  for (const auto& p : fieldParts()) if (const json* ex = get(p.mods, "petrifyDrainExempt")) if (creatureOk(c, ex)) return;
   const double amt = std::max(1.0, jsFloor(c.maxHp() / 8.0));
   msg(c.name() + "'s petrification drained its HP!");
   applyDamage(c, amt, {true, nullptr});

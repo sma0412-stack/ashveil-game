@@ -1072,3 +1072,36 @@ describe("deux finalis engine pieces", () => {
     expect(foe.boosts.atk).toBe(0);
   });
 });
+
+describe("petrification blockers", () => {
+  it("field statusImmunities and petrifyDrainExempt", async () => {
+    const data = await load();
+    data.items.set("t-coin", { id: "t-coin", name: "Coin", category: "held", description: "", held: {} } as never);
+    data.abilities.set("t-wg", { id: "t-wg", name: "WG", description: "", hooks: {} } as never);
+    data.moves.set("t-pass2", { id: "t-pass2", name: "t-pass2", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-den", { id: "t-den", name: "Den", defaultTurns: 0, typeMultipliers: {}, statusImmunities: [{ items: ["t-coin"], blocks: ["ptr"] }], petrifyDrainExempt: { abilities: ["t-wg"] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { item: "t-coin" })], [mon(data, "2", 50, { ability: "t-wg", moves: ["t-pass2"] })]);
+    b.setTerrain("t-den", 0, undefined, true, true);
+    b.inflictStatus(active(b, 0), "ptr");
+    expect(active(b, 0).status).toBe(null);
+    const foe = active(b, 1);
+    b.inflictStatus(foe, "ptr");
+    expect(foe.status).toBe("ptr");
+    b.useMove(foe, mv(0));
+    expect(foe.hp).toBe(foe.maxHp);
+  });
+});
+
+describe("critShieldsSide", () => {
+  it("a crit on the holder's side does no extra damage", async () => {
+    const data = await load();
+    data.items.set("t-amulet", { id: "t-amulet", name: "Amulet", category: "held", description: "", held: { critShieldsSide: true } } as never);
+    data.moves.set("t-cut", { id: "t-cut", name: "t-cut", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    const dmg = (item: string | undefined, crit: boolean) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-cut"] })], [mon(data, "2", 50, { item })]);
+      return b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-cut"), { moveType: "Normal", power: 60, spread: false, crit, roll: 15, ignoreTypeChart: false } as never).damage;
+    };
+    expect(dmg(undefined, true)).toBeGreaterThan(dmg(undefined, false));
+    expect(dmg("t-amulet", true)).toBe(dmg("t-amulet", false));
+  });
+});

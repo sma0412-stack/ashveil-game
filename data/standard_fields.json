@@ -80,6 +80,7 @@
     {"id": "burning-bulwark", "name": "Burning Bulwark", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"status": "brn"}}},
     {"id": "kings-shield", "name": "King's Shield", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"atk": -1}}}},
     {"id": "obstruct", "name": "Obstruct", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"def": -2}}}},
+    {"id": "obstruct-full", "name": "Obstruct", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"contact": {"stats": {"def": -2}}}},
     {"id": "silk-trap", "name": "Silk Trap", "startMessage": "{name} protected itself!", "endMessage": "", "duration": 1, "protect": {"damagingOnly": true, "contact": {"stats": {"spe": -1}}}},
     {"id": "endure", "name": "Endure", "startMessage": "{name} braced itself!", "endMessage": "", "duration": 1, "endure": true},
     {"id": "substitute", "name": "Substitute", "startMessage": "{name} put in a substitute!", "endMessage": "", "substitute": {"costPercent": 0.25}, "passable": true},

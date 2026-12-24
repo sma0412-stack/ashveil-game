@@ -7656,8 +7656,8 @@
         }
       ],
       "notes": [
-        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Shed Skin's heal and stat changes, Amulet Coin",
-        "blocking status. Shed Skin here cures every turn with its usual message."
+        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Shed Skin's heal and stat changes. Shed Skin here",
+        "cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -7672,7 +7672,8 @@
           "type": "Fire",
           "message": "{name} was hurt by the molten stealth rocks!"
         }
-      }
+      },
+      "statusImmunities": []
     },
     {
       "id": "factory-field",
@@ -11738,7 +11739,17 @@
           "damagePercent": 0.0625,
           "message": "{name} is hurt by its Heal Block!"
         }
-      }
+      },
+      "statusImmunities": [
+        {
+          "volatiles": [
+            "obstruct"
+          ],
+          "blocks": [
+            "ptr"
+          ]
+        }
+      ]
     },
     {
       "id": "frozen-dimensional-field",
@@ -13620,7 +13631,12 @@
         "double damage, the custom switch-in messages. The knock-out boost uses the fallen creature's highest raw stat.",
         "Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and the Whirlwind message names the user",
         "(the wiki doesn't say who)."
-      ]
+      ],
+      "petrifyDrainExempt": {
+        "abilities": [
+          "wonder-guard"
+        ]
+      }
     },
     {
       "id": "concert-venue-field",
@@ -15459,14 +15475,21 @@
               "toAllies": true
             }
           ]
+        },
+        "obstruct": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "obstruct-full"
+            }
+          ]
         }
       },
       "notes": [
         "Not done: the Ruin abilities ignoring the field's defense boost, the auras only affecting their own side, Dark",
         "Aura's drain and accuracy, Soul Eater, Normal moves against the Salt Form, Judgment and similar moves picking their",
-        "category, Obstruct, Purify, Arenite Wall, Amulet Coin, Soul Dew. The Primordial Sea change is written as a switch-",
-        "in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted",
-        "move is partly a guess."
+        "category, Purify, Arenite Wall, Soul Dew. The Primordial Sea change is written as a switch- in change. The As One",
+        "forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -15504,7 +15527,8 @@
         "salt-cure": {
           "damagePercent": 0.25
         }
-      }
+      },
+      "itemOverrides": {}
     },
     {
       "id": "deep-earth-field",
@@ -16734,6 +16758,20 @@
           "Dragon"
         ],
         "stage": 3
+      }
+    },
+    {
+      "id": "obstruct-full",
+      "name": "Obstruct",
+      "startMessage": "{name} protected itself!",
+      "endMessage": "",
+      "duration": 1,
+      "protect": {
+        "contact": {
+          "stats": {
+            "def": -2
+          }
+        }
       }
     }
   ],
