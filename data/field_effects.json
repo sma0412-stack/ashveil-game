@@ -7240,6 +7240,16 @@
               "def": 1
             }
           }
+        },
+        "good-as-gold": {
+          "neutralizesWeaknessOf": [
+            "Steel"
+          ]
+        },
+        "multiscale": {
+          "neutralizesWeaknessOf": [
+            "Dragon"
+          ]
         }
       },
       "moveOverrides": {
@@ -7353,9 +7363,8 @@
         }
       ],
       "notes": [
-        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Good as Gold and Multiscale negating weaknesses,",
-        "Shed Skin's heal and stat changes, Amulet Coin blocking status. Shed Skin here cures every turn with its usual",
-        "message."
+        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Shed Skin's heal and stat changes, Amulet Coin",
+        "blocking status. Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -8473,6 +8482,11 @@
               }
             }
           ]
+        },
+        "pursuit": {
+          "koStats": {
+            "spe": 1
+          }
         }
       },
       "transitions": [
@@ -8489,10 +8503,9 @@
         }
       ],
       "notes": [
-        "Not done: healing from moves and held items cut by 33%, Frisk stealing, Covet and Thief doubling, Pursuit's Speed",
-        "boost on a knockout, Snatch, Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash and Burn,",
-        "Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the",
-        "stat messages, not the wiki's."
+        "Not done: healing from moves and held items cut by 33%, Frisk stealing, Covet and Thief doubling, Snatch,",
+        "Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and",
+        "Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -10109,8 +10122,8 @@
       },
       "notes": [
         "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
-        "creature, the typeless ??? type for RKS System and Quark Drive, recharge skipped on a knockout, Explosion halving",
-        "Defense, Rage, Rest through Sleep Talk, the Genesect drives. The category split uses each move's own type."
+        "creature, the typeless ??? type for RKS System and Quark Drive, Explosion halving Defense, Rage, Rest through Sleep",
+        "Talk, the Genesect drives. The category split uses each move's own type."
       ],
       "naturalType": "???",
       "abilityOverrides": {
@@ -10121,7 +10134,8 @@
             }
           }
         }
-      }
+      },
+      "noRechargeOnKo": true
     },
     {
       "id": "mirror-arena-field",

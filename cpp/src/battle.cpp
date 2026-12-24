@@ -3060,6 +3060,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   std::vector<int> onceDone;
 
   bool anyLanded = false;
+  bool anyKo = false;
   bool fieldMsgShown = false;
   std::optional<MoveDef> perHitMove, restMove;
   if (truthy(get(&move.raw, "secondaryPerHit"))) {
@@ -3216,6 +3217,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
       target.item.reset();
     }
+    if (landed > 0 && target.fainted()) anyKo = true;
     if (landed > 0 && target.fainted() && !user.fainted()) if (const json* ks = get(&move.raw, "koStats")) boost(user, *ks);
     if (landed > 0 && truthy(get(&move.raw, "flingsItem")) && !subbed && !target.fainted() && user.item) {
       const Id flungId = *user.item;
@@ -3298,7 +3300,9 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     msg(user.name() + " kept going and crashed!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
   }
-  if (move.recharge && totalDealt > 0 && !user.fainted()) user.volatiles.set("recharge", -1);
+  bool koSkip = false;
+  if (anyKo) for (const auto& p : fieldParts()) if (truthy(get(p.mods, "noRechargeOnKo"))) koSkip = true;
+  if (move.recharge && totalDealt > 0 && !user.fainted() && !koSkip) user.volatiles.set("recharge", -1);
   if (const json* lt = get(&move.raw, "lockTurns"); lt && !user.fainted()) {
     auto say = [&](const char* key) { if (const json* m = get(lt, key)) msg(replaceAll(m->get<std::string>(), "{name}", user.name())); };
     if (!anyLanded) user.locked.reset();

@@ -3113,6 +3113,7 @@ export class Battle {
     const onceDone = new Set<string>();
 
     let anyLanded = false;
+    let anyKo = false;
     let fieldMsgShown = false;
     const perHitMove = move.secondaryPerHit ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance !== undefined) } : null;
     const restMove = perHitMove ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance === undefined) } : move;
@@ -3247,6 +3248,7 @@ export class Battle {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
       }
+      if (landed > 0 && target.fainted) anyKo = true;
       if (landed > 0 && move.koStats && target.fainted && !user.fainted) this.boost(user, move.koStats);
       if (landed > 0 && move.flingsItem && !subbed && !target.fainted && user.item) {
         const it = this.data.items.get(user.item), fl = it?.fling;
@@ -3316,7 +3318,7 @@ export class Battle {
       this.msg(`${user.name} kept going and crashed!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
     }
-    if (move.recharge && totalDealt > 0 && !user.fainted) user.volatiles.set("recharge", -1);
+    if (move.recharge && totalDealt > 0 && !user.fainted && !(anyKo && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", -1);
     const lt = move.lockTurns;
     if (lt && !user.fainted) {
       const say = (m?: string) => { if (m) this.msg(m.replace(/\{name\}/g, user.name)); };

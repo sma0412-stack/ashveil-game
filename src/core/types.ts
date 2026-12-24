@@ -1297,6 +1297,8 @@ export interface FieldModifiers {
   weightMultiplier?: number;
   /** The user/target weight ratio of Heavy Slam-style moves is multiplied by this on top. */
   weightRatioMultiplier?: number;
+  /** Moves with a recharge turn skip it when they knock out a target (a glitch field). */
+  noRechargeOnKo?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

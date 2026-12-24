@@ -847,6 +847,10 @@ fields, Power Trip gets 40 per boost on Frozen Dimensional (on top of its base 2
 base changes), Strength Sap heals 30% more on Forest, Leech Seed drains 30% more on Grassy Terrain, and Big Root gives
 60% there.
 
+Glitch: recharge moves skip the recharge when they knock out a target (field `noRechargeOnKo`). Dragon's Den: Good
+as Gold makes the Steel type's weaknesses neutral and Multiscale the Dragon type's, at any HP. Back Alley: Pursuit
+raises Speed by 1 when it knocks out its target (`koStats`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -939,3 +939,19 @@ describe("healing multipliers and wish boosts", () => {
     expect(active(g, 0).boosts.atk).toBe(1);
   });
 });
+
+describe("noRechargeOnKo", () => {
+  it("skips the recharge when the move knocks out its target", async () => {
+    const data = await load();
+    data.moves.set("t-beam", { id: "t-beam", name: "t-beam", type: "Normal", category: "special", power: 250, accuracy: null, pp: 5, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [], recharge: true } as never);
+    data.terrains.set("t-bug", { id: "t-bug", name: "Bug", defaultTurns: 0, typeMultipliers: {}, noRechargeOnKo: true } as never);
+    for (const field of [false, true]) {
+      const b = battle(data, [mon(data, "1", 100, { moves: ["t-beam"] })], [mon(data, "2", 1, { moves: ["t-wait"] }), mon(data, "3", 1, {})]);
+      if (field) b.setTerrain("t-bug", 0, undefined, true, true);
+      const me = active(b, 0);
+      b.useMove(me, mv(0));
+      expect(active(b, 1).fainted).toBe(true);
+      expect(me.volatiles.has("recharge")).toBe(!field);
+    }
+  });
+});
