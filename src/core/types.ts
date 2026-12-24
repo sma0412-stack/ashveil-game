@@ -1401,6 +1401,10 @@ export interface FieldModifiers {
   specialStatsUseHigher?: boolean;
   /** +crit stages when the attacker's Speed, before stat stages, is above the target's. */
   critStageIfFaster?: number;
+  /** Moves with these flags don't affect a creature with a raised `ifRaised` stat or (ifSubstitute) behind a substitute. */
+  conditionalFlagImmunities?: { flags: string[]; ifRaised?: BoostKey; ifSubstitute?: boolean }[];
+  /** A creature with this stat raised can't flinch (a rocky field's raised Defense). */
+  flinchImmuneIfRaised?: BoostKey;
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).

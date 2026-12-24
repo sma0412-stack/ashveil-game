@@ -2717,6 +2717,8 @@ export class Battle {
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
     if (c.hooks.truant && c.truantLoaf) { c.truantLoaf = false; this.msg(`${c.name} is loafing around!`); return false; }
+    const fir = this.fieldParts().find((p) => p.mods.flinchImmuneIfRaised)?.mods.flinchImmuneIfRaised;
+    if (fir && c.volatiles.has("flinch") && c.boosts[fir] > 0) c.volatiles.delete("flinch");
     if (c.volatiles.has("flinch")) {
       this.msg(`${c.name} flinched and couldn't move!`);
       if (c.hooks.onFlinch) this.boost(c, c.hooks.onFlinch.stats);
@@ -4017,7 +4019,9 @@ export class Battle {
   /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
   flagImmune(target: BattleCreature, move: MoveDef): boolean {
     const fi = this.data.typechart.flagImmunities, hi = this.heldOf(target)?.flagImmunities;
-    if (!move.flags.some((f) => fi?.[f]?.some((t) => target.types.includes(t)) || hi?.includes(f))) return false;
+    const cfi = this.fieldParts().flatMap((p) => p.mods.conditionalFlagImmunities ?? [])
+      .filter((r) => (r.ifRaised && target.boosts[r.ifRaised] > 0) || (r.ifSubstitute && target.substituteHp > 0));
+    if (!move.flags.some((f) => fi?.[f]?.some((t) => target.types.includes(t)) || hi?.includes(f) || cfi.some((r) => r.flags.includes(f)))) return false;
     this.msg(`It doesn't affect ${target.name}...`);
     return true;
   }

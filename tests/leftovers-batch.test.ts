@@ -1622,3 +1622,25 @@ describe("typed layered hazards and crashMultiplierFor", () => {
     expect(u.maxHp - u.hp).toBe(Math.floor(u.maxHp * 0.25));
   });
 });
+
+describe("conditionalFlagImmunities and flinchImmuneIfRaised", () => {
+  it("raised Defense or a substitute blocks flagged moves; raised Defense stops flinching", async () => {
+    const data = await load();
+    data.terrains.set("t-rock", { id: "t-rock", name: "Rock", defaultTurns: 0, typeMultipliers: {}, flinchImmuneIfRaised: "def",
+      conditionalFlagImmunities: [{ flags: ["t-ball"], ifRaised: "def" }, { flags: ["t-ball"], ifSubstitute: true }] } as never);
+    data.moves.set("t-ballmove", { id: "t-ballmove", name: "t-ballmove", type: "Normal", category: "special", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect", "t-ball"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-rock", 0, undefined, true, true);
+    const t = active(b, 1), m = data.getMove("t-ballmove");
+    expect(b.flagImmune(t, m)).toBe(false);
+    t.boosts.def = 1;
+    expect(b.flagImmune(t, m)).toBe(true);
+    t.boosts.def = 0; t.substituteHp = 10;
+    expect(b.flagImmune(t, m)).toBe(true);
+    t.substituteHp = 0;
+    const u = active(b, 0);
+    u.boosts.def = 1; u.volatiles.set("flinch", 1);
+    b.useMove(u, mv(0));
+    expect(b.log.some((l) => l.includes("flinched"))).toBe(false);
+  });
+});

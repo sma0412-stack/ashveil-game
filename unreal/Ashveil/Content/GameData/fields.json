@@ -4409,7 +4409,7 @@
         }
       },
       "notes": [
-        "Not done: raised Defense or a Substitute giving Bulletproof's effect, Coal Furnace, Arenite Wall."
+        "Not done: Coal Furnace, Arenite Wall."
       ],
       "flinchDamage": {
         "percent": 0.25,
@@ -4417,7 +4417,22 @@
           "steadfast",
           "sturdy"
         ]
-      }
+      },
+      "conditionalFlagImmunities": [
+        {
+          "flags": [
+            "bullet"
+          ],
+          "ifRaised": "def"
+        },
+        {
+          "flags": [
+            "bullet"
+          ],
+          "ifSubstitute": true
+        }
+      ],
+      "flinchImmuneIfRaised": "def"
     },
     {
       "id": "mountain-field",

@@ -2498,6 +2498,7 @@ bool canAct(Battle& b, BattleCreature& c, const MoveDef& move) {
     else { b.msg(c.name() + " is frozen solid!"); return false; }
   }
   if (truthy(get(c.hooks(), "truant")) && c.truantLoaf) { c.truantLoaf = false; b.msg(c.name() + " is loafing around!"); return false; }
+  if (const json* fir = b.firstFieldMod("flinchImmuneIfRaised"); fir && fir->is_string() && c.volatiles.has("flinch") && c.boosts[boostIndex(fir->get<std::string>())] > 0) c.volatiles.erase("flinch");
   if (c.volatiles.has("flinch")) {
     b.msg(c.name() + " flinched and couldn't move!");
     if (const json* of = get(c.hooks(), "onFlinch")) b.boost(c, *get(of, "stats"));
@@ -3872,6 +3873,11 @@ bool Battle::flagImmune(BattleCreature& target, const MoveDef& move) {
   for (const auto& f : move.flags) {
     if (const json* ts = get(fi, f)) for (auto& t : *ts) if (target.hasType(t.get<std::string>())) hit = true;
     if (jsonHas(hi, f)) hit = true;
+    for (const auto& p : fieldParts()) if (const json* cf = get(p.mods, "conditionalFlagImmunities")) for (auto& r : *cf) {
+      const json* ir = get(r, "ifRaised");
+      const bool on = (ir && ir->is_string() && target.boosts[boostIndex(ir->get<std::string>())] > 0) || (truthy(get(r, "ifSubstitute")) && target.substituteHp > 0);
+      if (on && jsonHas(get(r, "flags"), f)) hit = true;
+    }
     if (hit) break;
   }
   if (!hit) return false;
