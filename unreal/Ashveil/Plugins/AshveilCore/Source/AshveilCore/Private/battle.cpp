@@ -157,6 +157,7 @@ void BattleCreature::resetOnSwitchOut() {
   toxicCounter = 0;
   lastMoveId.reset();
   lockedMove.reset();
+  moveLock.reset();
   isActive = false;
   if (!megaEvolved && formId != ref->speciesId) {
     formId = ref->speciesId;
@@ -2212,6 +2213,7 @@ Battle::Usable Battle::canUseMove(const BattleCreature& c, int i) const {
   if (imprisoned(c, mv.id)) return {false, "imprisoned"};
   if (c.encoreMove && *c.encoreMove != mv.id && std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.encoreMove && m.pp > 0; })) return {false, "encored"};
   if (mv.category == "status" && truthy(get(heldOf(c), "blocksStatusMoves"))) return {false, "its item prevents status moves"};
+  if (c.moveLock && *c.moveLock != mv.id && std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.moveLock && m.pp > 0; })) return {false, "locked into its move"};
   if (c.lockedMove && *c.lockedMove != mv.id && truthy(get(heldOf(c), "lockMove"))) {
     bool lockedUsable = std::any_of(c.ref->moves.begin(), c.ref->moves.end(), [&](const MoveSlot& m) { return m.id == *c.lockedMove && m.pp > 0; });
     if (lockedUsable) return {false, "locked in by its item"};
@@ -2824,6 +2826,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   user.lastMoveId = move.id;
   user.movesUsed.insert(move.id);
   if (truthy(get(heldOf(user), "lockMove")) && !user.lockedMove && move.id != fallbackMove().id) user.lockedMove = hasSlot ? user.ref->moves[a.moveIndex].id : move.id;
+  if (truthy(get(&move.raw, "locksUser")) && hasSlot) user.moveLock = user.ref->moves[a.moveIndex].id;
   if (const json* cm = get(&move.raw, "callsMove")) {
     const MoveDef* called = calledMove(user, move, a);
     msg(user.name() + " used " + move.name + "!");
@@ -4447,7 +4450,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
     } else if (type == "rest") {
       if (done()) continue;
       mark();
-      if (user.hp() >= user.maxHp() || user.hasStatus("slp") || statusImmune(user, "slp", &user)) { msg("But it failed!"); continue; }
+      if (user.hp() >= user.maxHp() || (user.hasStatus("slp") && !truthy(get(e, "whileAsleep"))) || statusImmune(user, "slp", &user)) { msg("But it failed!"); continue; }
       user.setStatus(std::string("slp")); user.setSleepTurns(truthy(get(user.hooks(), "earlyBird")) ? 1 : 2); user.toxicCounter = 0;
       healMI(user, user.maxHp());
       msg(user.name() + " slept and became healthy!");

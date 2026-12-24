@@ -195,7 +195,7 @@ export type MoveEffect =
   /** removesSubstitutes: every creature on the field loses its substitute (Tidy Up); message is shown at the end. */
   | { type: "clearHazards"; sides: "own" | "both"; conditions?: Id[]; volatiles?: Id[]; removesSubstitutes?: boolean; message?: string }
   /** Full heal and sleep for two turns; fails at full HP or when the user can't fall asleep. */
-  | { type: "rest" }
+  | { type: "rest"; /** Also works on a user that is already asleep (through Sleep Talk on a glitch field). */ whileAsleep?: boolean }
   /** Every active creature's stat stages go back to 0. */
   | { type: "clearAllBoosts"; targetOnly?: boolean }
   /** Drags the target out (a random benched creature comes in); ends a wild battle. */
@@ -413,6 +413,8 @@ export interface MoveDef {
   crashOnMiss?: number;
   /** The target's Defense counts as half in this move's damage (Explosion on a glitch field). */
   halvesTargetDefense?: boolean;
+  /** Once used, the user can use no other move until it leaves the field or runs out of PP for it (Rage on a glitch field). */
+  locksUser?: boolean;
   /** Said in place of "kept going and crashed!" ({name}). */
   crashMessage?: string;
   /** No crash for users with these abilities, or (crashSparedByProtect) when a Protect stopped the move. */

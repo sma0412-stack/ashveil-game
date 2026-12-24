@@ -10600,10 +10600,21 @@
         },
         "self-destruct": {
           "halvesTargetDefense": true
+        },
+        "rage": {
+          "locksUser": true
+        },
+        "rest": {
+          "onHitEffects": [
+            {
+              "type": "rest",
+              "whileAsleep": true
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: Rage, Rest through Sleep Talk, the Genesect drives. The category split uses each move's own type."
+        "Not done: the Genesect drives. The category split uses each move's own type."
       ],
       "naturalType": "???",
       "abilityOverrides": {

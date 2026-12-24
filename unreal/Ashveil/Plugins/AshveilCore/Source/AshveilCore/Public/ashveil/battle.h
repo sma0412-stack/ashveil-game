@@ -102,6 +102,7 @@ class BattleCreature {
   void restoreMimicked();
   std::optional<Id> lastMoveId;
   std::optional<Id> lockedMove;
+  std::optional<Id> moveLock;  // a locksUser move this creature is stuck using
   int toxicCounter = 0;
   bool isActive = false;
   /** Sent out when the battle started (field roles). */

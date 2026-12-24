@@ -999,6 +999,11 @@ Glitch: in damage, Special Attack and Special Defense both count as the higher o
 count. Explosion and Self-Destruct halve the target's Defense in their damage (move `halvesTargetDefense`). RKS System
 and Quark Drive make their holder ??? type on entry (ability `onSwitchIn.setType`), and Quark Drive's boost is always on.
 
+More Glitch: Rage locks its user into Rage until it leaves the field or Rage runs out of PP (move `locksUser`; the
+lock is on the move slot chosen, so Rage called by another move locks that move instead). Rest works on a user that
+is already asleep, so Sleep Talk into Rest heals and restarts the two-turn sleep (rest `whileAsleep`). Still open: the
+Drives giving Genesect abilities.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

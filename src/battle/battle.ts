@@ -107,6 +107,8 @@ export class BattleCreature {
   lastMoveId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
+  /** A locksUser move this creature is stuck using. */
+  moveLock: Id | null = null;
   toxicCounter = 0;
   isActive = false;
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
@@ -284,6 +286,7 @@ export class BattleCreature {
     this.toxicCounter = 0;
     this.lastMoveId = null;
     this.lockedMove = null;
+    this.moveLock = null;
     this.isActive = false;
     if (!this.megaEvolved && this.formId !== this.ref.speciesId) {
       this.formId = this.ref.speciesId;
@@ -2461,6 +2464,7 @@ export class Battle {
     if (this.imprisoned(c, mv.id)) return { ok: false, reason: "imprisoned" };
     if (c.encoreMove && c.encoreMove !== mv.id && c.ref.moves.some((m) => m.id === c.encoreMove && m.pp > 0)) return { ok: false, reason: "encored" };
     if (mv.category === "status" && this.heldOf(c)?.blocksStatusMoves) return { ok: false, reason: "its item prevents status moves" };
+    if (c.moveLock && c.moveLock !== mv.id && c.ref.moves.some((m) => m.id === c.moveLock && m.pp > 0)) return { ok: false, reason: "locked into its move" };
     if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       return { ok: false, reason: "locked in by its item" };
     }
@@ -2961,6 +2965,7 @@ export class Battle {
     const streakBefore = user.moveStreak?.id === move.id ? user.moveStreak.n : 0;
     if (user.moveStreak && user.moveStreak.id !== move.id) user.moveStreak = null;
     if (this.heldOf(user)?.lockMove && !user.lockedMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
+    if (move.locksUser && slot) user.moveLock = slot.id;
 
     // Z-crystal: single-use power-up, consumes the crystal
     let zPower: number | null = null;
@@ -4494,7 +4499,7 @@ export class Battle {
         }
         case "rest":
           if (once.has(key)) break; once.add(key);
-          if (user.hp >= user.maxHp || user.status === "slp" || this.statusImmune(user, "slp", user)) { this.msg("But it failed!"); break; }
+          if (user.hp >= user.maxHp || (user.status === "slp" && !e.whileAsleep) || this.statusImmune(user, "slp", user)) { this.msg("But it failed!"); break; }
           user.status = "slp"; user.sleepTurns = user.hooks.earlyBird ? 1 : 2; user.toxicCounter = 0;
           this.healMI(user, user.maxHp);
           this.msg(`${user.name} slept and became healthy!`);

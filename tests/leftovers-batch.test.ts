@@ -1578,3 +1578,21 @@ describe("Glitch mechanics", () => {
     expect(active(b2, 0).types).toEqual(["???"]);
   });
 });
+
+describe("locksUser and rest whileAsleep", () => {
+  it("locks the user into the move until it switches; Rest works while asleep", async () => {
+    const data = await load();
+    data.moves.set("t-rage", { id: "t-rage", name: "t-rage", type: "Normal", category: "physical", power: 20, accuracy: null, pp: 20, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [], locksUser: true } as never);
+    data.moves.set("t-nap", { id: "t-nap", name: "t-nap", type: "Psychic", category: "status", power: 0, accuracy: null, pp: 5, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "rest", whileAsleep: true }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-rage", "t-nap"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(b.canUseMove(u, 1).ok).toBe(false);
+    expect(b.canUseMove(u, 0).ok).toBe(true);
+    b.doSwitch(b.sides[0], 0, 1); b.doSwitch(b.sides[0], 0, 0);
+    expect(b.canUseMove(u, 1).ok).toBe(true);
+    u.status = "slp"; u.sleepTurns = 1; u.hp = 1;
+    b.applyEffects(u, data.getMove("t-nap"), [u], new Set(), 0);
+    expect(u.hp).toBe(u.maxHp);
+  });
+});
