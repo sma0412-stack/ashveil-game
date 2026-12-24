@@ -384,6 +384,8 @@ export class Battle {
   fieldCounters = new Map<Id, number>();
   /** How many end-of-turns in a row the current weather has been active (weatherTransitions afterTurns). */
   weatherAge: { id: Id; turns: number } | null = null;
+  /** The attacker while the damage formula reads the target's defense (statMods ignoredByAttackerAbilities). */
+  statAttacker: BattleCreature | null = null;
   /** A weather-made field waiting to turn back (weatherTransitions revertMessage). */
   weatherRevert: { field: Id; to: Id; weather: Id[]; message: string } | null = null;
   /** Delayed field changes waiting for the end of the turn, each at most once. */
@@ -499,7 +501,10 @@ export class Battle {
     for (const sm of this.fieldMods().statModifiers) {
       if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     }
-    for (const p of this.fieldParts()) for (const sm of p.mods.statMods ?? []) if (this.creatureOk(c, sm)) v *= sm.stats[key] ?? 1;
+    for (const p of this.fieldParts()) for (const sm of p.mods.statMods ?? []) {
+      if (this.statAttacker && sm.ignoredByAttackerAbilities?.includes(this.statAttacker.ability)) continue;
+      if (this.creatureOk(c, sm)) v *= sm.stats[key] ?? 1;
+    }
     const held = this.heldOf(c);
     if (!held?.onlyIfCanEvolve || c.species.evolutions.length > 0) v *= held?.statMultipliers?.[key] ?? 1;
     for (const sm of c.hooks.statMultipliers ?? []) if (this.condOk(c, sm)) v *= sm.stats[key] ?? 1;
@@ -798,7 +803,9 @@ export class Battle {
     const dmgStat = (c: BattleCreature, k: Exclude<StatKey, "hp">, ig: "none" | "positive" | "negative" | "all") =>
       highSpecial && (k === "spa" || k === "spd") ? Math.max(this.stat(c, "spa", ig), this.stat(c, "spd", ig)) : this.stat(c, k, ig);
     const A = dmgStat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
+    this.statAttacker = user;
     let D = dmgStat(target, defKey, user.hooks.unaware || move.ignoresTargetBoosts ? "all" : ctx.crit ? "positive" : "none");
+    this.statAttacker = null;
     if (move.halvesTargetDefense && defKey === "def") D = Math.max(1, Math.floor(D / 2));
     const held = this.heldOf(user);
     let power = ctx.power;
@@ -4609,10 +4616,12 @@ export class Battle {
         case "cureTarget": {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
-          if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (!e.quiet) this.msg("But it failed!"); break; }
+          const healUser = () => { if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.healMI(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); } };
+          if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (e.alwaysHealUser) healUser(); else if (!e.quiet) this.msg("But it failed!"); break; }
           t.status = null;
           this.msg(e.message ? e.message.replace(/\{name\}/g, t.name) : `${t.name} was cured of its status!`);
-          if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.healMI(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); }
+          healUser();
+          if (e.selfStatsOnCure) this.boost(user, e.selfStatsOnCure);
           break;
         }
         case "healByTargetStat": {

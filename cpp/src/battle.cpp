@@ -262,7 +262,10 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
   }
   for (const auto& p : fieldParts())
     if (const json* sms = get(p.mods, "statMods"))
-      for (auto& sm : *sms) if (creatureOk(c, &sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
+      for (auto& sm : *sms) {
+        if (statAttacker && jsonHas(get(sm, "ignoredByAttackerAbilities"), statAttacker->ability)) continue;
+        if (creatureOk(c, &sm)) v *= num(get(get(sm, "stats"), STAT_NAMES[key]), 1);
+      }
   const json* held = heldOf(c);
   if (!truthy(get(held, "onlyIfCanEvolve")) || !c.species().evolutions.empty()) v *= num(get(get(held, "statMultipliers"), STAT_NAMES[key]), 1);
   if (auto sms = get(c.hooks(), "statMultipliers"))
@@ -420,7 +423,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     return highSpecial && (k == SPA || k == SPD) ? std::max(stat(c, SPA, ig), stat(c, SPD, ig)) : stat(c, k, ig);
   };
   double A = dmgStat(str(get(ss, "attacker")) == "target" ? target : user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
+  statAttacker = &user;
   double D = dmgStat(target, defKey, truthy(get(user.hooks(), "unaware")) || move.ignoresTargetBoosts ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
+  statAttacker = nullptr;
   if (truthy(get(&move.raw, "halvesTargetDefense")) && defKey == DEF) D = std::max(1.0, jsFloor(D / 2));
   const json* held = heldOf(user);
   double power = ctx.power;
@@ -4575,11 +4580,16 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       BattleCreature* t = nullptr;
       for (auto* x : targets) if (!x->fainted() && x != &user) { t = x; break; }
-      if (!t || !t->status() || (get(e, "statuses") && !jsonHas(get(e, "statuses"), *t->status()))) { if (!truthy(get(e, "quiet"))) msg("But it failed!"); continue; }
+      const double hu = num(get(e, "healUser"), 0);
+      auto healUser = [&] { if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { healMI(user, user.maxHp() * hu); msg(user.name() + " regained health!"); } };
+      if (!t || !t->status() || (get(e, "statuses") && !jsonHas(get(e, "statuses"), *t->status()))) {
+        if (truthy(get(e, "alwaysHealUser"))) healUser(); else if (!truthy(get(e, "quiet"))) msg("But it failed!");
+        continue;
+      }
       t->setStatus(std::nullopt);
       if (const json* cm = get(e, "message")) msg(replaceAll(cm->get<std::string>(), "{name}", t->name())); else msg(t->name() + " was cured of its status!");
-      const double hu = num(get(e, "healUser"), 0);
-      if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { healMI(user, user.maxHp() * hu); msg(user.name() + " regained health!"); }
+      healUser();
+      if (const json* ss = get(e, "selfStatsOnCure")) boost(user, *ss);
     } else if (type == "healByTargetStat") {
       if (done()) continue;
       mark();

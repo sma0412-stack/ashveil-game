@@ -1889,3 +1889,31 @@ describe("single-move fieldCombos", () => {
     expect(b.terrain?.id).toBe("t-other");
   });
 });
+
+describe("statMods ignoredByAttackerAbilities and cureTarget alwaysHealUser", () => {
+  it("an attacker with a listed ability skips the field's defense boost; the cure move heals anyway", async () => {
+    const data = await load();
+    data.abilities.set("t-sword", { id: "t-sword", name: "Sword", description: "", hooks: {} } as never);
+    data.terrains.set("t-wall", { id: "t-wall", name: "Wall", defaultTurns: 0, typeMultipliers: {}, statMods: [{ stats: { def: 2 }, ignoredByAttackerAbilities: ["t-sword"] }] } as never);
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.moves.set("t-purge", { id: "t-purge", name: "t-purge", type: "Poison", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "cureTarget", healUser: 0.5, alwaysHealUser: true, selfStatsOnCure: { def: 1 } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit", "t-purge"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0), t = active(b, 1);
+    const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15 };
+    const plain = b.computeDamage(u, t, data.moves.get("t-hit")!, ctx).damage;
+    b.setTerrain("t-wall", 0, undefined, true, true);
+    const walled = b.computeDamage(u, t, data.moves.get("t-hit")!, ctx).damage;
+    expect(walled).toBeLessThan(plain);
+    u.ability = "t-sword";
+    expect(b.computeDamage(u, t, data.moves.get("t-hit")!, ctx).damage).toBe(plain);
+    expect(b.stat(t, "def")).toBe(Math.floor(t.stats.def) * 2);
+    u.hp = 10;
+    b.useMove(u, mv(1));
+    expect(u.hp).toBeGreaterThan(10);
+    expect(u.boosts.def).toBe(0);
+    t.status = "psn";
+    b.useMove(u, mv(1));
+    expect(t.status).toBeNull();
+    expect(u.boosts.def).toBe(1);
+  });
+});

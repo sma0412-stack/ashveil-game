@@ -13705,6 +13705,16 @@
               "withAllies": true
             }
           ]
+        },
+        "heart-swap": {
+          "onHitEffects": [
+            {
+              "type": "swapBoosts"
+            },
+            {
+              "type": "splitHp"
+            }
+          ]
         }
       },
       "transitions": [
@@ -13727,8 +13737,8 @@
       ],
       "notes": [
         "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set), World",
-        "of Nightmares, Flash, Heart Swap, the field and weather messages. Gravity changes the field when the move is used,",
-        "not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
+        "of Nightmares, the field and weather messages. Gravity changes the field when the move is used, not \"while Gravity",
+        "is active\". The wiki gives several messages for the boosted moves; one is used each."
       ],
       "guardType": "Dark"
     },
@@ -16669,6 +16679,10 @@
           ],
           "exemptFieldAbilities": [
             "damp"
+          ],
+          "ignoredByAttackerAbilities": [
+            "beads-of-ruin",
+            "sword-of-ruin"
           ]
         },
         {
@@ -16693,6 +16707,10 @@
           ],
           "exemptFieldAbilities": [
             "damp"
+          ],
+          "ignoredByAttackerAbilities": [
+            "beads-of-ruin",
+            "sword-of-ruin"
           ]
         }
       ],
@@ -17025,11 +17043,32 @@
               "volatile": "obstruct-full"
             }
           ]
+        },
+        "purify": {
+          "onHitEffects": [
+            {
+              "type": "cureTarget",
+              "healUser": 0.5,
+              "alwaysHealUser": true,
+              "selfStatsOnCure": {
+                "def": 1,
+                "spd": 1
+              }
+            }
+          ]
+        },
+        "judgment": {
+          "categoryByBetterStat": true
+        },
+        "multi-attack": {
+          "categoryByBetterStat": true
+        },
+        "techno-blast": {
+          "categoryByBetterStat": true
         }
       },
       "notes": [
-        "Not done: the Ruin abilities ignoring the field's defense boost, Soul Eater, Normal moves against the Salt Form,",
-        "Judgment and similar moves picking their category, Purify, Arenite Wall, Soul Dew. The Primordial Sea change is",
+        "Not done: Soul Eater, Normal moves against the Salt Form, Arenite Wall, Soul Dew. The Primordial Sea change is",
         "written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes",
         "with which boosted move is partly a guess."
       ],

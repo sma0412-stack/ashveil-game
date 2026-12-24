@@ -1108,6 +1108,13 @@ engine runs the boost even if Recycle restored nothing; the wiki says "if succes
 "Reduce, reuse, recycle!" line isn't shown. Blessed: Curse ends at the end of the turn it was laid (field
 `volatileTurns`). I haven't checked whether its damage lands once or not at all before it ends.
 
+Deux Finalis: Beads of Ruin and Sword of Ruin attack as if the field's 1.3x defense boost weren't there (statMods
+`ignoredByAttackerAbilities`). Purify heals its user by half even with nothing to cure, and raises its Defense and
+Special Defense by 1 when it does cure (cureTarget `alwaysHealUser`, `selfStatsOnCure`). Judgment, Multi-Attack and
+Techno Blast pick whichever category does more damage, using the same rule as Shell Side Arm, so they also make
+contact when they go physical; the wiki doesn't say whether they should. New World: Heart Swap also splits HP like Pain
+Split, after swapping stat changes.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -188,7 +188,8 @@ export type MoveEffect =
   /** The user becomes a copy of the target: form, stats but HP, types, ability, stat stages, and its moves at 5 PP; undone on leaving (Transform). */
   | { type: "transform" }
   /** Cures the target's major status; fails if it has none. `healUser`: then heal the user by this share of its max HP (Purify). */
-  | { type: "cureTarget"; healUser?: number;
+  /** alwaysHealUser: heal the user even with nothing to cure; selfStatsOnCure: the user's stat changes after a cure (Purify on Deux Finalis). */
+  | { type: "cureTarget"; healUser?: number; alwaysHealUser?: boolean; selfStatsOnCure?: Partial<Record<BoostKey, number>>;
       /** Only these statuses; quiet: no "But it failed!" when there is nothing to cure; message may use {name}. */
       statuses?: MajorStatus[]; quiet?: boolean; message?: string }
   /** Removes hazards from the user's side ("own") or both sides, these side conditions from the target's side, and these volatiles from the user (Rapid Spin, Defog). */
@@ -1308,7 +1309,8 @@ export interface FieldModifiers {
   /** Per-item changes: these held-item fields replace the item's own of the same name. */
   itemOverrides?: Record<Id, Partial<NonNullable<ItemDef["held"]>>>;
   /** Stat multipliers with conditions on the holder (grounded, airborne, exempt abilities...). */
-  statMods?: (CreatureFilter & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** ignoredByAttackerAbilities: an attacker with one of these abilities doesn't face the multiplier (Sword of Ruin). */
+  statMods?: (CreatureFilter & { stats: Partial<Record<Exclude<StatKey, "hp">, number>>; ignoredByAttackerAbilities?: Id[] })[];
   /** Statuses that creatures passing the filter can't get. Volatile ids ("confusion") work too. */
   statusImmunities?: (CreatureFilter & { blocks: (MajorStatus | Id)[]; message?: string })[];
   /** Rules applied to each creature as it comes in (Corrosive Field's entry damage). */
