@@ -526,7 +526,10 @@
         {
           "groundedOnly": true,
           "healPercent": 0.0625,
-          "message": "The grassy terrain healed the Pokémon on the field."
+          "message": "The grassy terrain healed the Pokémon on the field.",
+          "creature": {
+            "notInvulnerable": true
+          }
         }
       ],
       "abilityOverrides": {
@@ -738,8 +741,7 @@
         ]
       },
       "notes": [
-        "Not done: Wildfire, healing skipping creatures in the air or underground, and the 8 turns it lasts when laid over a",
-        "Forest or Bewitched Woods field."
+        "Not done: Wildfire (not in the move data)."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -5626,9 +5628,8 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show), Tar Shot washing off at the end of the turn.",
-        "The wiki gives no per-creature line for the grime knocking out non-Poison, non- Steel creatures; that message is",
-        "made up."
+        "Not done: the weather and terrain messages (the engine's own show). The wiki gives no per-creature line for the",
+        "grime knocking out non-Poison, non- Steel creatures; that message is made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5646,6 +5647,9 @@
             "spd": -2
           }
         }
+      },
+      "volatileTurns": {
+        "tar-shot": 1
       }
     },
     {
@@ -5953,6 +5957,24 @@
         "venoshock": {
           "power": 130,
           "powerBoost": []
+        },
+        "shore-up": {
+          "onHitEffects": [
+            {
+              "type": "heal",
+              "percent": 0.5,
+              "weather": {
+                "sandstorm": 0.667
+              }
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -5995,7 +6017,7 @@
         }
       ],
       "notes": [
-        "Not done: Dive taking 4x field damage, Shore Up and Water Compaction."
+        "Not done: Dive taking 4x field damage."
       ]
     },
     {
@@ -9903,6 +9925,12 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "rks-system": {
+          "onSwitchIn": {
+            "setType": "Dark"
+          },
+          "typeFromItem": false
         }
       },
       "moveOverrides": {
@@ -9985,7 +10013,7 @@
         }
       ],
       "notes": [
-        "Not done: creatures avoiding their allies' damaging moves, RKS System turning Dark."
+        "Not done: creatures avoiding their allies' damaging moves."
       ],
       "volatileTurns": {
         "curse": 1
@@ -10992,7 +11020,10 @@
       "notes": [
         " The wiki's healing line names no creature (\"The woods healed the grass Pokémon on the field.\"); this one is said",
         "per creature."
-      ]
+      ],
+      "overlayTurns": {
+        "grassy-terrain": 8
+      }
     },
     {
       "id": "inverse-field",

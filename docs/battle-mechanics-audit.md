@@ -1133,6 +1133,12 @@ elsewhere; the old note saying they didn't was wrong.) King's Shield lowers a co
 Attack by 2, and Spiky Shield deals 1/4 instead of 1/8. Ejection by Eject Button and Emergency Exit isn't treated as
 forced, since the holder's own side switches.
 
+Blessed: RKS System is always Dark. Murkwater Surface: Shore Up also raises Defense by 2 (Water Compaction's effect).
+Underwater: Tar Shot put on while the field is up ends at the end of that turn (field `volatileTurns`); tar already on a
+creature when the field arrives stays, which the wiki doesn't cover. Grassy Terrain's end-of-turn heal skips creatures
+in the semi-invulnerable turn of a move (the existing `notInvulnerable` filter). Grassy Terrain laid over Bewitched
+Woods lasts 8 turns, as over a Forest.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
