@@ -931,6 +931,11 @@ Fixed: a field rule's shared message (one without {name}) used to show even when
 concert's "wake up even the dead" line, for example, showed every turn at Hyped. It now shows only when someone is
 covered.
 
+Concert Venue, finished apart from the guesses noted: at Super Hyped! every creature gets the Metronome item's
+repeat-use boost (field `consecutiveBoost`; one held Metronome doesn't add a second), and the ability switch-in boosts
+show the wiki's lines ("{name} is accustomed to the music due to {ability}!", "{name} wants to get away from the
+noise!") through the new `onSwitchIn.message`.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

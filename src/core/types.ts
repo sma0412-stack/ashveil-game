@@ -505,6 +505,8 @@ export interface AbilityHooks {
     selfVolatile?: Id;
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
+    /** Said before selfStats; {name} is the holder, {ability} its ability. */
+    message?: string;
     /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
     /** Download: +1 Attack or Sp. Atk by the foes' defences; `stages` changes the amount, `both` raises both. */
     download?: boolean | { stages?: number; both?: boolean };
@@ -1350,6 +1352,8 @@ export interface FieldModifiers {
   stageEvents?: Partial<Record<StageEvent, FieldChange>>;
   /** Base power these moves always have here, in place of what their own rule works out (the concert's extremes). */
   fixedPower?: Record<Id, number>;
+  /** Every creature gets the Metronome item's repeat-use boost here (a held one doesn't stack with it). */
+  consecutiveBoost?: { step: number; max: number };
   /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
    * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
   weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];

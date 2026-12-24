@@ -1286,3 +1286,28 @@ describe("fixedPower", () => {
     expect(hp("t-loud")).toBeGreaterThan(hp("t-quiet") * 2.3);
   });
 });
+
+describe("onSwitchIn message and field consecutiveBoost", () => {
+  it("says the switch-in message before the boost", async () => {
+    const data = await load();
+    data.abilities.set("t-rocker", { id: "t-rocker", name: "Rocker", description: "", hooks: { onSwitchIn: { message: "{name} rocks with {ability}!", selfStats: { def: 1 } } } } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, { ability: "t-rocker" })], [mon(data, "2", 50, {})]);
+    b.doSwitch(b.sides[0], 0, 1);
+    const c = active(b, 0);
+    const i = b.log.indexOf(`${c.name} rocks with Rocker!`);
+    expect(i).toBeGreaterThan(-1);
+    expect(b.log.slice(i).some((l) => l.includes("Defense rose"))).toBe(true);
+  });
+  it("a field's consecutiveBoost works without the item", async () => {
+    const data = await load();
+    data.moves.set("t-rep", { id: "t-rep", name: "t-rep", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 30, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-encore", { id: "t-encore", name: "Encore", defaultTurns: 0, typeMultipliers: {}, consecutiveBoost: { step: 0.5, max: 2 } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-rep"] })], [mon(data, "2", 50, {})]);
+    const me = active(b, 0), foe = active(b, 1);
+    const ctx = { moveType: "Normal", power: 40, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never;
+    me.lastMoveId = "t-rep"; me.consecutiveUses = 2;
+    const plain = b.computeDamage(me, foe, data.getMove("t-rep"), ctx).damage;
+    b.setTerrain("t-encore", 0, undefined, true, true);
+    expect(b.computeDamage(me, foe, data.getMove("t-rep"), ctx).damage).toBeGreaterThan(plain * 1.8);
+  });
+});

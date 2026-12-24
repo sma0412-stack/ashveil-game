@@ -13739,7 +13739,8 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
-            }
+            },
+            "message": "{name} is accustomed to the music due to {ability}!"
           }
         },
         "punk-rock": {
@@ -13762,7 +13763,8 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
-            }
+            },
+            "message": "{name} is accustomed to the music due to {ability}!"
           }
         },
         "rock-head": {
@@ -13770,7 +13772,8 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
-            }
+            },
+            "message": "{name} is accustomed to the music due to {ability}!"
           }
         },
         "solid-rock": {
@@ -13783,7 +13786,8 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
-            }
+            },
+            "message": "{name} is accustomed to the music due to {ability}!"
           }
         },
         "soundproof": {
@@ -13795,7 +13799,8 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
-            }
+            },
+            "message": "{name} is accustomed to the music due to {ability}!"
           }
         },
         "technician": {
@@ -13968,7 +13973,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             },
             "run-away": {
@@ -13976,7 +13982,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             }
           },
@@ -14002,7 +14009,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             },
             "run-away": {
@@ -14010,7 +14018,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             },
             "rattled": {
@@ -14027,7 +14036,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 2
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             }
           },
@@ -14071,7 +14081,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             },
             "run-away": {
@@ -14079,7 +14090,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 1
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             },
             "rattled": {
@@ -14096,7 +14108,8 @@
               "onSwitchIn": {
                 "selfStats": {
                   "spe": 2
-                }
+                },
+                "message": "{name} wants to get away from the noise!"
               }
             }
           },
@@ -14149,13 +14162,16 @@
             "trump-card": 200,
             "water-spout": 150,
             "wring-out": 120
+          },
+          "consecutiveBoost": {
+            "step": 0.2,
+            "max": 2
           }
         }
       ],
       "notes": [
-        "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say. Not",
-        "done: the Metronome item effect at Super Hyped!; the custom switch-in messages. Which booing message goes with",
-        "which move is partly a guess. Sound moves on the except list still get the 1.5x boost."
+        "The hype stages are the field's phases. The starting stage (Low Hype) is my assumption; the wiki doesn't say. Which",
+        "booing message goes with which move is partly a guess. Sound moves on the except list still get the 1.5x boost."
       ],
       "volatileTurns": {
         "encore": 6

@@ -846,7 +846,8 @@ export class Battle {
     let final = 1;
     if (held?.damageMultiplier) final *= held.damageMultiplier;
     if (held?.superEffectiveMultiplier && eff > 1) final *= held.superEffectiveMultiplier;
-    if (held?.consecutiveBoost && user.lastMoveId === move.id) final *= Math.min(held.consecutiveBoost.max, 1 + held.consecutiveBoost.step * user.consecutiveUses);
+    const cb = held?.consecutiveBoost ?? this.fieldParts().find((p) => p.mods.consecutiveBoost)?.mods.consecutiveBoost;
+    if (cb && user.lastMoveId === move.id) final *= Math.min(cb.max, 1 + cb.step * user.consecutiveUses);
     if (this.resistBerryApplies(target, ctx.moveType, eff)) final *= this.berryMult(target) >= 2 ? 0.25 : 0.5;
     final *= this.heldOf(target)?.typeDamageTaken?.[ctx.moveType] ?? 1;
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
@@ -1763,6 +1764,7 @@ export class Battle {
         this.boost(f, orb);
       }
     }
+    if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", this.abilityName(c)));
     if (si.selfStats) this.boost(c, si.selfStats);
     if (si.clearScreens) {
       let any = false;

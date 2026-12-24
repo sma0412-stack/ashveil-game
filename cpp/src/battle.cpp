@@ -481,7 +481,9 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   double fin = 1;
   if (truthy(get(held, "damageMultiplier"))) fin *= num(get(held, "damageMultiplier"), 1);
   if (truthy(get(held, "superEffectiveMultiplier")) && eff > 1) fin *= num(get(held, "superEffectiveMultiplier"), 1);
-  if (const json* cb = get(held, "consecutiveBoost")) if (user.lastMoveId && *user.lastMoveId == move.id)
+  const json* cb = get(held, "consecutiveBoost");
+  if (!cb) for (const auto& p : fieldParts()) if (const json* f = get(p.mods, "consecutiveBoost")) { cb = f; break; }
+  if (cb) if (user.lastMoveId && *user.lastMoveId == move.id)
     fin *= std::min(num(get(cb, "max"), 1), 1 + num(get(cb, "step"), 0) * user.consecutiveUses);
   if (resistBerryApplies(target, ctx.moveType, eff)) fin *= berryMult(target) >= 2 ? 0.25 : 0.5;
   fin *= num(get(get(heldOf(target), "typeDamageTaken"), ctx.moveType), 1);
@@ -1340,6 +1342,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
       boost(*f, *orb);
     }
   }
+  if (const json* m = get(si, "message"); truthy(m)) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", c.name()), "{ability}", abilityName(c)));
   if (auto ss = get(si, "selfStats")) boost(c, *ss);
   if (truthy(get(si, "clearScreens"))) {
     bool any = false;
