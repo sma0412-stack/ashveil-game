@@ -321,7 +321,7 @@ const json* Battle::rawWeatherDef() const {
 
 void Battle::primalCheck(const BattleCreature* leaving) {
   const json* def = weather ? data.weather.find(weather->id) : nullptr;
-  if (!truthy(get(def, "primal"))) return;
+  if (!truthy(get(def, "primal")) || weather->turns > 0) return;  // a timed one (Tailwind's strong winds) runs out by itself
   const std::string id = weather->id;
   for (auto* c : allActive()) if (c != leaving && !c->fainted() && str(get(get(c->hooks(), "onSwitchIn"), "setWeather")) == id) return;
   msg(get(def, "endMessage") ? str(get(def, "endMessage")) : "The " + str(get(def, "name")) + " ended.");
@@ -4981,7 +4981,7 @@ bool Battle::condOk(const BattleCreature& c, const json& k) const {
   if (const json* w = get(k, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
   if (const json* st = get(k, "statused")) if (st->is_boolean() && static_cast<bool>(c.status()) != st->get<bool>()) return false;
   if (const json* h = get(k, "hpAtMost")) if (h->is_number() && c.hp() > c.maxHp() * h->get<double>()) return false;
-  if (truthy(get(k, "fullHp")) && c.hp() < c.maxHp()) return false;
+  if (const json* fh = get(k, "fullHp"); fh && fh->is_boolean() && (c.hp() >= c.maxHp()) != fh->get<bool>()) return false;
   if (const json* il = get(k, "itemLost")) if (il->is_boolean() && (c.ref->item.has_value() && !c.item.has_value()) != il->get<bool>()) return false;
   if (const json* vs = get(k, "volatiles")) {
     bool any = false;

@@ -880,6 +880,7 @@ export interface HookCondition {
   /** The holder's HP is at most this fraction of max HP. */
   hpAtMost?: number;
   /** The holder is at full HP. */
+  /** true: only at full HP; false: only below it. */
   fullHp?: boolean;
   /** The holder started the battle with an item and no longer has it (Unburden). */
   itemLost?: boolean;

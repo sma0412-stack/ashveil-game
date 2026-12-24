@@ -817,6 +817,15 @@ Bewitched Woods: Prankster works on Dark types, Flower Veil guards allies of eve
 `types`), Flower Gift is always on. Fairy Tale: Strange Steam always confuses, Power of Alchemy raises Defense and
 Special Defense on entry and Stance Change raises Defense on entry (its stat swaps between forms are not done).
 
+Strong Winds from Tailwind: on Mountain, Snowy Mountain and Volcanic Top, Tailwind lasts 6 turns, and on Sky 8, and
+it raises strong winds for the same number of turns. A primal weather with a turn count now runs out by itself and
+isn't ended by its setter leaving. While it blows: special Flying moves get 1.5x on the three mountain fields, the
+wind moves listed for Mountain get another 1.5x ("The wind strengthened the attack!"), wind moves get 1.5x on
+Volcanic Top (not stacking with the special Flying boost), Gale Wings works at any HP on the three mountain fields
+(HookCondition `fullHp: false`), Wind Power charges and Wind Rider raises Attack each turn on Volcanic Top, and Weather
+Ball turns Flying on Sky. The special Flying boost shows no message (the wiki gives none). Tailwind under a different
+primal weather (Desolate Land's sun) still sets Tailwind, and the winds fail with that weather's block message.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

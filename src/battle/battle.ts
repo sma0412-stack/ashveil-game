@@ -527,7 +527,7 @@ export class Battle {
   /** A primal weather ends once nothing on the field (besides leaving) sets it. */
   primalCheck(leaving?: BattleCreature) {
     const def = this.weather ? this.data.weather.get(this.weather.id) : undefined;
-    if (!def?.primal) return;
+    if (!def?.primal || this.weather!.turns > 0) return; // a timed one (Tailwind's strong winds) runs out by itself
     if (this.allActive().some((c) => c !== leaving && !c.fainted && c.hooks.onSwitchIn?.setWeather === def.id)) return;
     this.msg(def.endMessage ?? `The ${def.name} ended.`);
     this.weather = null;
@@ -588,7 +588,7 @@ export class Battle {
     if (k.inForm !== undefined && c.resolveForm(k.inForm) !== c.formId) return false;
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
     if (k.hpAtMost !== undefined && c.hp > c.maxHp * k.hpAtMost) return false;
-    if (k.fullHp && c.hp < c.maxHp) return false;
+    if (k.fullHp !== undefined && (c.hp >= c.maxHp) !== k.fullHp) return false;
     if (k.itemLost !== undefined && (!!c.ref.item && !c.item) !== k.itemLost) return false;
     if (k.statuses && !(c.status && k.statuses.includes(c.status))) return false;
     if (k.terrain && !this.fieldIs(k.terrain)) return false;

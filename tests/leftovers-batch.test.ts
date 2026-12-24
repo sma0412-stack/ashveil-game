@@ -828,3 +828,27 @@ describe("allyGuard without types", () => {
     }
   });
 });
+
+describe("timed primal weather and fullHp false", () => {
+  it("a primal weather set with turns isn't ended by primalCheck", async () => {
+    const data = await load();
+    data.weather.set("t-gale", { id: "t-gale", name: "Gale", defaultTurns: 0, typeMultipliers: {}, primal: true } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setWeather("t-gale", 3);
+    b.primalCheck();
+    expect(b.weather?.id).toBe("t-gale");
+    b.setWeather("t-gale");
+    b.weather = { id: "t-gale", turns: 0 } as never;
+    b.primalCheck();
+    expect(b.weather).toBe(null);
+  });
+  it("fullHp false matches only below full HP", async () => {
+    const data = await load();
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const me = active(b, 0);
+    expect(b.condOk(me, { fullHp: false })).toBe(false);
+    me.hp -= 1;
+    expect(b.condOk(me, { fullHp: false })).toBe(true);
+    expect(b.condOk(me, { fullHp: true })).toBe(false);
+  });
+});

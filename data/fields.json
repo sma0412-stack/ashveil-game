@@ -4313,6 +4313,32 @@
           ],
           "multiplier": 1.5,
           "message": "The wind strengthened the attack!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "category": "special",
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5
+        },
+        {
+          "moveIds": [
+            "fairy-wind",
+            "gust",
+            "icy-wind",
+            "ominous-wind",
+            "razor-wind",
+            "silver-wind",
+            "twister"
+          ],
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5,
+          "message": "The wind strengthened the attack!"
         }
       ],
       "weatherTurns": {
@@ -4335,11 +4361,46 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "gale-wings": {
+          "priority": [
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": true,
+              "amount": 1
+            },
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": false,
+              "weather": [
+                "strong-winds"
+              ],
+              "amount": 1
+            }
+          ]
         }
       },
       "moveOverrides": {
         "thunder": {
           "accuracy": null
+        },
+        "tailwind": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "tailwind",
+              "turns": 6
+            },
+            {
+              "type": "setWeather",
+              "weather": "strong-winds",
+              "turns": 6
+            }
+          ]
         }
       },
       "transitions": [
@@ -4385,8 +4446,7 @@
         }
       ],
       "notes": [
-        "Not done: everything tied to Strong Winds (not a weather here), Tailwind lasting 6 turns and making Strong Winds.",
-        "Snow counts as the wiki's hail."
+        " Snow counts as the wiki's hail."
       ]
     },
     {
@@ -4483,6 +4543,16 @@
           ],
           "multiplier": 0.5,
           "message": "The cold softened the attack..."
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "category": "special",
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5
         }
       ],
       "subTypes": [
@@ -4552,6 +4622,27 @@
           "neutralizesWeaknessOf": [
             "Ice"
           ]
+        },
+        "gale-wings": {
+          "priority": [
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": true,
+              "amount": 1
+            },
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": false,
+              "weather": [
+                "strong-winds"
+              ],
+              "amount": 1
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4572,6 +4663,20 @@
               "type": "status",
               "status": "frz",
               "chance": 10
+            }
+          ]
+        },
+        "tailwind": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "tailwind",
+              "turns": 6
+            },
+            {
+              "type": "setWeather",
+              "weather": "strong-winds",
+              "turns": 6
             }
           ]
         }
@@ -4622,7 +4727,7 @@
         }
       ],
       "notes": [
-        "Not done: everything tied to Strong Winds, Tailwind lasting 6 turns, Ball Fetch's Snowball."
+        "Not done: Ball Fetch's Snowball."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -6070,6 +6175,33 @@
           "effectivenessOverride": {
             "Flying": 2
           }
+        },
+        "tailwind": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "tailwind",
+              "turns": 8
+            },
+            {
+              "type": "setWeather",
+              "weather": "strong-winds",
+              "turns": 8
+            }
+          ]
+        },
+        "weather-ball": {
+          "typeByField": {
+            "weather": {
+              "rain": "Water",
+              "sun": "Fire",
+              "sandstorm": "Rock",
+              "snow": "Ice",
+              "hail": "Ice",
+              "strong-winds": "Flying"
+            },
+            "powerMultiplier": 2
+          }
         }
       },
       "transitions": [
@@ -6088,8 +6220,7 @@
       ],
       "notes": [
         "Not done: Cloud Nine ending the weather, Lunar Idol and Solar Idol, Flying Press ignoring resistances, Mirror",
-        "Move's boosts, Tailwind lasting 8 turns and making Strong Winds, Weather Ball in Strong Winds. The Big Pecks and",
-        "Levitate boosts show the stat message, not the wiki's."
+        "Move's boosts. The Big Pecks and Levitate boosts show the stat message, not the wiki's."
       ]
     },
     {
@@ -6204,6 +6335,41 @@
           ],
           "multiplier": 0.5,
           "message": "Steam shot up from the field!"
+        },
+        {
+          "types": [
+            "Flying"
+          ],
+          "category": "special",
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5
+        },
+        {
+          "flags": [
+            "wind"
+          ],
+          "notTypes": [
+            "Flying"
+          ],
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5
+        },
+        {
+          "flags": [
+            "wind"
+          ],
+          "types": [
+            "Flying"
+          ],
+          "category": "physical",
+          "weather": [
+            "strong-winds"
+          ],
+          "multiplier": 1.5
         }
       ],
       "subTypes": [
@@ -6288,6 +6454,49 @@
             "brokenForm": "noice",
             "meltsOnEntry": "{name}'s ice face melted!"
           }
+        },
+        "gale-wings": {
+          "priority": [
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": true,
+              "amount": 1
+            },
+            {
+              "types": [
+                "Flying"
+              ],
+              "fullHp": false,
+              "weather": [
+                "strong-winds"
+              ],
+              "amount": 1
+            }
+          ]
+        },
+        "wind-power": {
+          "onResidual": [
+            {
+              "weather": [
+                "strong-winds"
+              ],
+              "volatile": "charge"
+            }
+          ]
+        },
+        "wind-rider": {
+          "onResidual": [
+            {
+              "weather": [
+                "strong-winds"
+              ],
+              "stats": {
+                "atk": 1
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -6331,6 +6540,20 @@
         },
         "thrash": {
           "rampageTurns": 1
+        },
+        "tailwind": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "tailwind",
+              "turns": 6
+            },
+            {
+              "type": "setWeather",
+              "weather": "strong-winds",
+              "turns": 6
+            }
+          ]
         }
       },
       "transitions": [
@@ -6462,10 +6685,9 @@
       ],
       "notes": [
         "Not done: Desolate Land erupting every turn, the \"immune to the eruption\" line, Wide Guard and Arenite Wall",
-        "blocking it, Blaze and Flash Fire activating after it, Strong Winds and everything tied to them (Gale Wings, Wind",
-        "Power, Wind Rider, Tailwind), Coal Furnace, Fire Mane. The steam moves get both the 0.9x Water and the 0.5x steam",
-        "changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the",
-        "wiki's."
+        "blocking it, Blaze and Flash Fire activating after it, Coal Furnace, Fire Mane. The steam moves get both the 0.9x",
+        "Water and the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the",
+        "stat message, not the wiki's."
       ],
       "hazardTypes": {
         "stealth-rock": {
