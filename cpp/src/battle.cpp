@@ -413,8 +413,14 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   if (const json* k = get(ss, "attackStat")) atkKey = statIdx(k->get<std::string>());
   if (const json* k = get(ss, "defenseStat")) defKey = statIdx(k->get<std::string>());
   const json& tHooks = defHooks(&user, target);
-  double A = stat(str(get(ss, "attacker")) == "target" ? target : user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
-  double D = stat(target, defKey, truthy(get(user.hooks(), "unaware")) || move.ignoresTargetBoosts ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
+  bool highSpecial = false;
+  for (const auto& p : fieldParts()) if (truthy(get(p.mods, "specialStatsUseHigher"))) highSpecial = true;
+  auto dmgStat = [&](const BattleCreature& c, int k, IgnoreBoost ig) {
+    return highSpecial && (k == SPA || k == SPD) ? std::max(stat(c, SPA, ig), stat(c, SPD, ig)) : stat(c, k, ig);
+  };
+  double A = dmgStat(str(get(ss, "attacker")) == "target" ? target : user, atkKey, truthy(get(tHooks, "unaware")) ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Negative : IgnoreBoost::None);
+  double D = dmgStat(target, defKey, truthy(get(user.hooks(), "unaware")) || move.ignoresTargetBoosts ? IgnoreBoost::All : ctx.crit ? IgnoreBoost::Positive : IgnoreBoost::None);
+  if (truthy(get(&move.raw, "halvesTargetDefense")) && defKey == DEF) D = std::max(1.0, jsFloor(D / 2));
   const json* held = heldOf(user);
   double power = ctx.power;
   const json* tb = get(held, "typeBoost");
@@ -1402,6 +1408,10 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   }
   if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
   if (const json* sv = get(si, "selfVolatile")) if (!c.volatiles.has(sv->get<std::string>())) addVolatile(c, c, sv->get<std::string>(), std::nullopt);
+  if (const json* st = get(si, "setType"); st && st->is_string() && !c.terastallized && !(c.types().size() == 1 && c.types()[0] == st->get<std::string>())) {
+    c.typeOverride = std::vector<std::string>{st->get<std::string>()};
+    msg("[" + abilityName(c) + "] " + c.name() + " became the " + st->get<std::string>() + " type!");
+  }
   if (truthy(get(si, "download"))) {
     double def = 0, spd = 0; bool any = false;
     for (auto* f : foeSide(c).active) if (f && !f->fainted()) { any = true; def += stat(*f, DEF); spd += stat(*f, SPD); }
@@ -3490,6 +3500,8 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
     stage += static_cast<int>(num(get(defHooks(user, *target), "critStageAgainst"), 0));
     for (const auto& p : fieldParts()) if (const json* ca = get(p.mods, "critStageAgainstLastMove"))
       if (target->lastMoveId && jsonHas(get(ca, "moves"), *target->lastMoveId)) stage += static_cast<int>(num(get(ca, "stage"), 0));
+    if (user) for (const auto& p : fieldParts())
+      if (const double cf = num(get(p.mods, "critStageIfFaster"), 0); cf != 0 && stat(*user, SPE, IgnoreBoost::All) > stat(*target, SPE, IgnoreBoost::All)) stage += static_cast<int>(cf);
     if (user && truthy(firstFieldMod("critStageFromAccEva")))
       stage += std::max(0, user->boosts[boostIndex("acc")]) + std::max(0, user->boosts[boostIndex("eva")])
              + std::max(0, -target->boosts[boostIndex("acc")]) + std::max(0, -target->boosts[boostIndex("eva")]);

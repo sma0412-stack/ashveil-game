@@ -993,6 +993,12 @@ already up (field_effects.json `weatherSwapFields`). On top of a normal field it
 at all it becomes the field, since the engine's overlays sit on a field. Fields that block rainbows do so through
 their usual overlay blocking.
 
+Glitch: in damage, Special Attack and Special Defense both count as the higher of the two after stages and items
+(field `specialStatsUseHigher`). An attacker whose Speed before stat stages is above the target's gets +1 crit stage
+(field `critStageIfFaster`); I read "unmodified" as "ignoring stages", so items and abilities that change Speed still
+count. Explosion and Self-Destruct halve the target's Defense in their damage (move `halvesTargetDefense`). RKS System
+and Quark Drive make their holder ??? type on entry (ability `onSwitchIn.setType`), and Quark Drive's boost is always on.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

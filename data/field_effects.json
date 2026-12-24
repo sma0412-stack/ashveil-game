@@ -10594,12 +10594,16 @@
             "message": "Waggling a finger let it use {move}!",
             "minPower": 70
           }
+        },
+        "explosion": {
+          "halvesTargetDefense": true
+        },
+        "self-destruct": {
+          "halvesTargetDefense": true
         }
       },
       "notes": [
-        "Not done: Special Attack and Special Defense both counting as the higher of the two, the crit boost for the faster",
-        "creature, the typeless ??? type for RKS System and Quark Drive, Explosion halving Defense, Rage, Rest through Sleep",
-        "Talk, the Genesect drives. The category split uses each move's own type."
+        "Not done: Rage, Rest through Sleep Talk, the Genesect drives. The category split uses each move's own type."
       ],
       "naturalType": "???",
       "abilityOverrides": {
@@ -10609,9 +10613,29 @@
               "both": true
             }
           }
+        },
+        "rks-system": {
+          "cantBeCopied": true,
+          "cantBeReplaced": true,
+          "onSwitchIn": {
+            "setType": "???"
+          },
+          "typeFromItem": false
+        },
+        "quark-drive": {
+          "cantBeCopied": true,
+          "boostHighestStat": {
+            "multiplier": 1.3,
+            "speMultiplier": 1.5
+          },
+          "onSwitchIn": {
+            "setType": "???"
+          }
         }
       },
-      "noRechargeOnKo": true
+      "noRechargeOnKo": true,
+      "specialStatsUseHigher": true,
+      "critStageIfFaster": 1
     },
     {
       "id": "mirror-arena-field",

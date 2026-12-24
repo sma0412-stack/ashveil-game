@@ -1554,3 +1554,27 @@ describe("weatherSwapFields", () => {
     expect(b.log).toContain("Bow again!");
   });
 });
+
+describe("Glitch mechanics", () => {
+  it("specialStatsUseHigher, halvesTargetDefense, critStageIfFaster, setType", async () => {
+    const data = await load();
+    data.terrains.set("t-glitch", { id: "t-glitch", name: "Glitch", defaultTurns: 0, typeMultipliers: {}, specialStatsUseHigher: true, critStageIfFaster: 3 } as never);
+    data.moves.set("t-sp", { id: "t-sp", name: "t-sp", type: "Normal", category: "special", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.moves.set("t-boom", { id: "t-boom", name: "t-boom", type: "Normal", category: "physical", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [], halvesTargetDefense: true } as never);
+    data.moves.set("t-phys", { id: "t-phys", name: "t-phys", type: "Normal", category: "physical", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const u = active(b, 0), t = active(b, 1);
+    const ctx = { moveType: "Normal", power: 80, spread: false, crit: false, roll: 15, ignoreTypeChart: true };
+    const before = b.computeDamage(u, t, data.getMove("t-sp"), ctx).damage;
+    b.setTerrain("t-glitch", 0, undefined, true, true);
+    u.boosts.spd = 6;
+    const after = b.computeDamage(u, t, data.getMove("t-sp"), ctx).damage;
+    expect(after).toBeGreaterThan(before);
+    expect(b.computeDamage(u, t, data.getMove("t-boom"), ctx).damage).toBeGreaterThan(b.computeDamage(u, t, data.getMove("t-phys"), ctx).damage);
+    const fast = b.stat(u, "spe", "all") > b.stat(t, "spe", "all") ? u : t, slow = fast === u ? t : u;
+    if (b.stat(fast, "spe", "all") > b.stat(slow, "spe", "all")) expect(b.rollCrit(0, fast, slow)).toBe(true);
+    data.abilities.set("t-rks", { id: "t-rks", name: "RKS", description: "", hooks: { onSwitchIn: { setType: "???" } } } as never);
+    const b2 = battle(data, [mon(data, "1", 50, { ability: "t-rks" })], [mon(data, "2", 50, {})]);
+    expect(active(b2, 0).types).toEqual(["???"]);
+  });
+});

@@ -789,8 +789,12 @@ export class Battle {
     const atkKey = ss?.attackStat ?? (phys ? "atk" : "spa");
     const defKey = ss?.defenseStat ?? (phys ? "def" : "spd");
     const tHooks = this.defHooks(user, target);
-    const A = this.stat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
-    const D = this.stat(target, defKey, user.hooks.unaware || move.ignoresTargetBoosts ? "all" : ctx.crit ? "positive" : "none");
+    const highSpecial = this.fieldParts().some((p) => p.mods.specialStatsUseHigher);
+    const dmgStat = (c: BattleCreature, k: Exclude<StatKey, "hp">, ig: "none" | "positive" | "negative" | "all") =>
+      highSpecial && (k === "spa" || k === "spd") ? Math.max(this.stat(c, "spa", ig), this.stat(c, "spd", ig)) : this.stat(c, k, ig);
+    const A = dmgStat(ss?.attacker === "target" ? target : user, atkKey, tHooks.unaware ? "all" : ctx.crit ? "negative" : "none");
+    let D = dmgStat(target, defKey, user.hooks.unaware || move.ignoresTargetBoosts ? "all" : ctx.crit ? "positive" : "none");
+    if (move.halvesTargetDefense && defKey === "def") D = Math.max(1, Math.floor(D / 2));
     const held = this.heldOf(user);
     let power = ctx.power;
     // type-boosting held items raise base power, as in the games
@@ -1820,6 +1824,10 @@ export class Battle {
     }
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
+    if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
+      c.typeOverride = [si.setType];
+      this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
+    }
     if (si.download) {
       const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
       if (foes.length) {
@@ -3475,6 +3483,8 @@ export class Battle {
     if (target) {
       stage += this.defHooks(user, target).critStageAgainst ?? 0;
       for (const p of this.fieldParts()) { const ca = p.mods.critStageAgainstLastMove; if (ca && target.lastMoveId && ca.moves.includes(target.lastMoveId)) stage += ca.stage; }
+      if (user) for (const p of this.fieldParts())
+        if (p.mods.critStageIfFaster && this.stat(user, "spe", "all") > this.stat(target, "spe", "all")) stage += p.mods.critStageIfFaster;
       if (user && this.fieldParts().some((p) => p.mods.critStageFromAccEva))
         stage += Math.max(0, user.boosts.acc) + Math.max(0, user.boosts.eva) + Math.max(0, -target.boosts.acc) + Math.max(0, -target.boosts.eva);
     }

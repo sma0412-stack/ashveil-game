@@ -411,6 +411,8 @@ export interface MoveDef {
   userFaints?: "always" | "ifHit";
   /** On a miss, or when every target was immune or protected, the user loses this share of its max HP (High Jump Kick). */
   crashOnMiss?: number;
+  /** The target's Defense counts as half in this move's damage (Explosion on a glitch field). */
+  halvesTargetDefense?: boolean;
   /** Said in place of "kept going and crashed!" ({name}). */
   crashMessage?: string;
   /** No crash for users with these abilities, or (crashSparedByProtect) when a Protect stopped the move. */
@@ -516,6 +518,8 @@ export interface AbilityHooks {
     selfVolatile?: Id;
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
+    /** The holder becomes this single type on entry (RKS System as ??? on a glitch field). */
+    setType?: string;
     /** Said before selfStats; {name} is the holder, {ability} its ability. */
     message?: string;
     /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
@@ -1388,6 +1392,10 @@ export interface FieldModifiers {
   critStageAgainstLastMove?: { moves: Id[]; stage: number };
   /** +1 crit stage per attacker accuracy/evasion boost and per defender accuracy/evasion drop (a mirror arena). */
   critStageFromAccEva?: boolean;
+  /** In damage, Special Attack and Special Defense both count as the higher of the two (a glitch field). */
+  specialStatsUseHigher?: boolean;
+  /** +crit stages when the attacker's Speed, before stat stages, is above the target's. */
+  critStageIfFaster?: number;
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).
