@@ -6864,11 +6864,14 @@
                 "Fire"
               ],
               "message": "{name} is hurt by the eruption!",
-              "creature": {
-                "exemptVolatiles": [
-                  "aqua-ring"
-                ],
-                "exemptAbilities": [
+              "abilityMultipliers": {
+                "thick-fat": 0.5
+              },
+              "volatileMultipliers": {
+                "tar-shot": 2
+              },
+              "immune": {
+                "abilities": [
                   "battle-armor",
                   "blaze",
                   "flame-body",
@@ -6882,13 +6885,14 @@
                   "sturdy",
                   "water-bubble",
                   "wonder-guard"
-                ]
-              },
-              "abilityMultipliers": {
-                "thick-fat": 0.5
-              },
-              "volatileMultipliers": {
-                "tar-shot": 2
+                ],
+                "volatiles": [
+                  "aqua-ring"
+                ],
+                "sideConditions": [
+                  "wide-guard"
+                ],
+                "message": "{name} is immune to the eruption!"
               }
             },
             {
@@ -6932,22 +6936,158 @@
                   "magma-armor"
                 ]
               }
+            },
+            {
+              "addVolatile": "flash-fire",
+              "creature": {
+                "abilities": [
+                  "flash-fire"
+                ]
+              }
+            },
+            {
+              "addVolatile": "blaze-surge",
+              "creature": {
+                "abilities": [
+                  "blaze"
+                ]
+              }
             }
           ]
         }
       ],
       "notes": [
-        "Not done: Desolate Land erupting every turn, the \"immune to the eruption\" line, Wide Guard and Arenite Wall",
-        "blocking it, Blaze and Flash Fire activating after it, Coal Furnace, Fire Mane. The steam moves get both the 0.9x",
-        "Water and the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the",
-        "stat message, not the wiki's."
+        "Not done: Coal Furnace, Fire Mane. The steam moves get both the 0.9x Water and the 0.5x steam changes here; the",
+        "wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the wiki's."
       ],
       "hazardTypes": {
         "stealth-rock": {
           "type": "Fire",
           "message": "{name} was hurt by the molten stealth rocks!"
         }
-      }
+      },
+      "endOfTurn": [
+        {
+          "damagePercent": 0.125,
+          "typeScaled": "Fire",
+          "exemptTypes": [
+            "Fire"
+          ],
+          "message": "{name} is hurt by the eruption!",
+          "abilityMultipliers": {
+            "thick-fat": 0.5
+          },
+          "volatileMultipliers": {
+            "tar-shot": 2
+          },
+          "immune": {
+            "abilities": [
+              "battle-armor",
+              "blaze",
+              "flame-body",
+              "flare-boost",
+              "flash-fire",
+              "magic-guard",
+              "magma-armor",
+              "prism-armor",
+              "shell-armor",
+              "solid-rock",
+              "sturdy",
+              "water-bubble",
+              "wonder-guard"
+            ],
+            "volatiles": [
+              "aqua-ring"
+            ],
+            "sideConditions": [
+              "wide-guard"
+            ],
+            "message": "{name} is immune to the eruption!"
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "cureStatuses": [
+            "slp"
+          ],
+          "message": "{name} woke up due to the eruption!",
+          "creature": {
+            "exemptAbilities": [
+              "soundproof"
+            ]
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "clearHazards": true,
+          "message": "The eruption removed all hazards from the field!",
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "removeVolatiles": [
+            "leech-seed"
+          ],
+          "message": "{name}'s Leech Seed burned away in the eruption!",
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "boosts": {
+            "spa": 1
+          },
+          "creature": {
+            "abilities": [
+              "flare-boost"
+            ]
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "boosts": {
+            "def": 1,
+            "spd": 1
+          },
+          "creature": {
+            "abilities": [
+              "magma-armor"
+            ]
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "addVolatile": "flash-fire",
+          "creature": {
+            "abilities": [
+              "flash-fire"
+            ]
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        },
+        {
+          "addVolatile": "blaze-surge",
+          "creature": {
+            "abilities": [
+              "blaze"
+            ]
+          },
+          "whileAbilityActive": [
+            "desolate-land"
+          ]
+        }
+      ]
     },
     {
       "id": "crystal-cavern-field",
@@ -17720,6 +17860,18 @@
             "spa": -1
           }
         }
+      }
+    },
+    {
+      "id": "blaze-surge",
+      "name": "Blaze",
+      "startMessage": "{name}'s Blaze flared up from the eruption!",
+      "endMessage": "",
+      "powerBoost": {
+        "types": [
+          "Fire"
+        ],
+        "multiplier": 1.5
       }
     }
   ],

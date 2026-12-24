@@ -1031,6 +1031,13 @@ turn, so Dig fails before going underground (checked against the move's own type
 until the attack). Life Dew also gives the user Aqua Ring, Splash lowers adjacent creatures' accuracy by 1, and Tar
 Shot's weakness wears off at the end of the turn.
 
+Volcanic Top: creatures spared by an eruption now say "{name} is immune to the eruption!" (FieldRule `immune`), and Wide
+Guard on a side spares it too (Arenite Wall isn't in the data). Flash Fire switches on after an eruption (FieldRule
+`addVolatile`). Blaze "activates" as a new volatile, blaze-surge, giving 1.5x to Fire moves until the creature leaves
+the field; **the wiki only says Blaze is activated, so the duration and the line "{name}'s Blaze flared up from the
+eruption!" are mine.** While a Desolate Land holder is out, the volcano erupts at the end of every turn (the same
+rules, gated by FieldRule `whileAbilityActive`), without the "going to erupt" warning.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

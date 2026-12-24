@@ -1666,3 +1666,27 @@ describe("vanishingHazards and failMoves on the charge turn", () => {
     expect(b.sides[0].hazards.has("t-spk3")).toBe(false);
   });
 });
+
+describe("FieldRule immune, addVolatile, whileAbilityActive", () => {
+  it("only runs while the ability is out, spares immune creatures with a message, adds volatiles", async () => {
+    const data = await load();
+    data.abilities.set("t-desolate", { id: "t-desolate", name: "Desolate", description: "", hooks: { cantBeCopied: true } } as never);
+    data.abilities.set("t-armor2", { id: "t-armor2", name: "Armor", description: "", hooks: {} } as never);
+    data.volatiles.set("t-fire-up", { id: "t-fire-up", name: "Fire up", startMessage: "", endMessage: "" } as never);
+    data.terrains.set("t-volc", { id: "t-volc", name: "Volc", defaultTurns: 0, typeMultipliers: {}, endOfTurn: [
+      { damagePercent: 0.25, message: "{name} is hurt by the eruption!", whileAbilityActive: ["t-desolate"], immune: { abilities: ["t-armor2"], message: "{name} is immune!" } },
+      { addVolatile: "t-fire-up", whileAbilityActive: ["t-desolate"] },
+    ] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-armor2" })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-volc", 0, undefined, true, true);
+    const u = active(b, 0), t = active(b, 1);
+    b.endOfTurn();
+    expect(t.hp).toBe(t.maxHp);
+    t.ability = "t-desolate";
+    b.endOfTurn();
+    expect(u.hp).toBe(u.maxHp);
+    expect(b.log.some((l) => l.includes("is immune!"))).toBe(true);
+    expect(t.maxHp - t.hp).toBe(Math.floor(t.maxHp * 0.25));
+    expect(t.volatiles.has("t-fire-up")).toBe(true);
+  });
+});

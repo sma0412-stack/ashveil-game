@@ -1237,6 +1237,13 @@ export interface FieldRule {
   cureStatuses?: MajorStatus[];
   /** Removes these volatiles (Leech Seed burned away). */
   removeVolatiles?: Id[];
+  /** Creatures with one of these abilities or volatiles, or on a side with one of these conditions, are spared
+   *  and the message ({name}) is said for each. Checked after the creature filter. */
+  immune?: { abilities?: Id[]; volatiles?: Id[]; sideConditions?: Id[]; message?: string };
+  /** Gives each creature covered this volatile (Flash Fire switching on after an eruption). */
+  addVolatile?: Id;
+  /** The rule only runs while an active creature has one of these abilities (Desolate Land's eruptions). */
+  whileAbilityActive?: Id[];
   /** Clears every entry hazard on both sides. The whole rule is skipped when there are none. */
   clearHazards?: boolean;
   /** When the rule covers a creature, every active creature's stat stages reset; the text is said first. */

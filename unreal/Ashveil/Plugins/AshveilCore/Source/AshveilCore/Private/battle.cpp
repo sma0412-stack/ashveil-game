@@ -2119,6 +2119,11 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
     return false;
   };
   if (const json* ws = get(rule, "weather")) if (!activeWeather() || !jsonHas(ws, activeWeather()->id)) return;
+  if (const json* wa = get(rule, "whileAbilityActive")) {
+    bool on = false;
+    for (auto* o : allActive()) if (!o->fainted() && jsonHas(wa, o->ability) && !o->hooks().empty()) on = true;
+    if (!on) return;
+  }
   const json* only = get(rule, "onlyTypes");
   bool grounded = truthy(get(rule, "groundedOnly"));
   if (truthy(get(rule, "clearHazards"))) {
@@ -2137,8 +2142,15 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
   if (truthy(message) && !each && !covered.empty()) msg(message->get<std::string>());
   for (auto* c : covered) {
     if (c->fainted()) continue;
+    if (const json* im = get(rule, "immune")) {
+      bool imm = jsonHas(get(im, "abilities"), c->ability);
+      if (const json* vs = get(im, "volatiles")) for (auto& v : *vs) if (c->volatiles.has(v.get<std::string>())) imm = true;
+      if (const json* scs = get(im, "sideConditions")) for (auto& s : *scs) if (sides[c->side].conditions.has(s.get<std::string>())) imm = true;
+      if (imm) { if (truthy(get(im, "message"))) msg(replaceAll(str(get(im, "message")), "{name}", c->name())); continue; }
+    }
     bool said = false;
     auto say = [&]() { if (each && !said) { said = true; msg(replaceAll(message->get<std::string>(), "{name}", c->name())); } };
+    if (const json* av = get(rule, "addVolatile"); av && av->is_string() && !c->volatiles.has(av->get<std::string>())) addVolatile(*c, *c, av->get<std::string>(), std::nullopt);
     bool exempt = has(*c, get(rule, "exemptTypes"));
     if (truthy(get(rule, "damagePercent")) && !exempt) {
       const std::string ts = str(get(rule, "typeScaled"));

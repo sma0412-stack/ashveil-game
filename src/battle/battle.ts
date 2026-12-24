@@ -2380,6 +2380,7 @@ export class Battle {
   /** Applies one field rule to every active creature it covers, fastest first. */
   applyFieldRule(rule: FieldRule, fieldName: string, order: BattleCreature[]) {
     if (rule.weather && !(this.activeWeather && rule.weather.includes(this.activeWeather.id))) return;
+    if (rule.whileAbilityActive && !this.allActive().some((o) => !o.fainted && rule.whileAbilityActive!.includes(o.ability) && Object.keys(o.hooks).length)) return;
     const has = (c: BattleCreature, ts?: string[]) => !!ts?.some((t) => c.types.includes(t));
     if (rule.clearHazards) {
       if (!this.sides.some((s) => s.hazards.size > 0)) return;
@@ -2392,8 +2393,14 @@ export class Battle {
     if (rule.message && !each && covered.length) this.msg(rule.message);
     for (const c of covered) {
       if (c.fainted) continue;
+      const im = rule.immune;
+      if (im && (im.abilities?.includes(c.ability) || im.volatiles?.some((v) => c.volatiles.has(v)) || im.sideConditions?.some((s) => this.ownSide(c).conditions.has(s)))) {
+        if (im.message) this.msg(im.message.replaceAll("{name}", c.name));
+        continue;
+      }
       let said = false;
       const say = () => { if (each && !said) { said = true; this.msg(rule.message!.replaceAll("{name}", c.name)); } };
+      if (rule.addVolatile && !c.volatiles.has(rule.addVolatile)) this.addVolatile(c, c, rule.addVolatile);
       const exempt = has(c, rule.exemptTypes);
       if (rule.damagePercent && !exempt) {
         let pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
