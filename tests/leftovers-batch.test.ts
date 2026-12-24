@@ -1457,3 +1457,55 @@ describe("randomStatus rules and Swallow's cure", () => {
     expect(u.status).toBe(null);
   });
 });
+
+describe("Mirror Arena mechanics", () => {
+  const field = (extra: object) => ({ id: "t-mirror", name: "Mirror", defaultTurns: 0, typeMultipliers: {}, ...extra });
+  it("critStageFromAccEva makes accuracy boosts crit", async () => {
+    const data = await load();
+    data.terrains.set("t-mirror", field({ critStageFromAccEva: true }) as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-mirror", 0, undefined, true, true);
+    const u = active(b, 0), t = active(b, 1);
+    u.boosts.acc = 2; t.boosts.eva = -1;
+    let n = 0;
+    for (let i = 0; i < 40; i++) if (b.rollCrit(0, u, t)) n++;
+    expect(n).toBe(40);
+  });
+  it("missReflect hits anyway and boosts listed moves; crash message and exemptions", async () => {
+    const data = await load();
+    data.terrains.set("t-mirror", field({ missReflect: { chance: 100, message: "Reflected!", boost: { moveIds: ["t-beam"], multiplier: 2, message: "Focused!" } } }) as never);
+    data.moves.set("t-beam", { id: "t-beam", name: "t-beam", type: "Normal", category: "special", power: 40, accuracy: 1, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.moves.set("t-kick", { id: "t-kick", name: "t-kick", type: "Normal", category: "physical", power: 40, accuracy: 1, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect", "contact"], onHitEffects: [],
+      crashOnMiss: 0.25, crashMessage: "{name} hit a mirror!", crashExemptAbilities: ["t-armor"] } as never);
+    data.abilities.set("t-armor", { id: "t-armor", name: "Armor", description: "", hooks: {} } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-beam", "t-kick"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-mirror", 0, undefined, true, true);
+    const u = active(b, 0), t = active(b, 1);
+    t.boosts.eva = 6;
+    b.useMove(u, mv(0));
+    expect(b.log).toContain("Reflected!"); expect(b.log).toContain("Focused!");
+    expect(t.hp).toBeLessThan(t.maxHp);
+    b.useMove(u, mv(1));
+    expect(b.log.some((l) => l.includes("hit a mirror!"))).toBe(true);
+    const hp = u.hp;
+    u.ability = "t-armor";
+    b.useMove(u, mv(1));
+    expect(u.hp).toBe(hp);
+  });
+  it("onBounce boosts the bouncer; callsMove selfStats boosts the caller", async () => {
+    const data = await load();
+    data.abilities.set("t-bounce", { id: "t-bounce", name: "Bounce", description: "", hooks: { reflectsStatusMoves: true, onBounce: { stats: { eva: 1 }, message: "{name} shone!" } } } as never);
+    data.moves.set("t-growl", { id: "t-growl", name: "t-growl", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect", "reflectable"],
+      onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] } as never);
+    data.moves.set("t-call", { id: "t-call", name: "t-call", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [], callsMove: { from: "targetLast", selfStats: { spa: 1 } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-growl", "t-call"] })], [mon(data, "2", 50, { ability: "t-bounce" })]);
+    const u = active(b, 0), t = active(b, 1);
+    b.useMove(u, mv(0));
+    expect(t.boosts.eva).toBe(1); expect(u.boosts.atk).toBe(-1);
+    t.lastMoveId = "t-growl";
+    b.useMove(u, mv(1));
+    if (u.boosts.spa !== 1) console.log(b.log.slice(-5));
+    expect(u.boosts.spa).toBe(1);
+  });
+});

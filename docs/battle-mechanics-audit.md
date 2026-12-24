@@ -970,6 +970,16 @@ with three Stockpiles also cures the user's status, which lets it work at full H
 line comes from those moves' power boost, which is where the wiki shows it; Acid Downpour isn't in the data, so its
 version is not done. Secret Power's 30% is my reading of "7.5% chance per status" over four statuses.
 
+Mirror Arena: each accuracy or evasion boost on the attacker and each accuracy or evasion drop on the defender adds a
+crit stage (field `critStageFromAccEva`). A missed single-target, non-contact special move "was reflected by the
+mirror!" and hits anyway (field `missReflect`); the listed beams then deal 2x. **The wiki gives no chance for the
+reflection: I used 50%, which is a guess to check against the game.** A missed physical contact move now says
+"{name} hit a mirror instead! The mirror shattered!", and Shell Armor, Battle Armor or a Protect that stopped it spare
+the user (move `crashMessage`, `crashExemptAbilities`, `crashSparedByProtect`). Magic Bounce gains +1 evasion each time
+it bounces a move (ability `onBounce`; Magic Coat doesn't). Mirror Coat gives +1 Evasion, Defense and Special Defense
+when it lands; Mirror Move gives +1 Accuracy, Attack and Special Attack once it calls a move (callsMove `selfStats`).
+Lax Incense and Bright Powder holders get +1 evasion on switch-in.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -411,6 +411,11 @@ export interface MoveDef {
   userFaints?: "always" | "ifHit";
   /** On a miss, or when every target was immune or protected, the user loses this share of its max HP (High Jump Kick). */
   crashOnMiss?: number;
+  /** Said in place of "kept going and crashed!" ({name}). */
+  crashMessage?: string;
+  /** No crash for users with these abilities, or (crashSparedByProtect) when a Protect stopped the move. */
+  crashExemptAbilities?: Id[];
+  crashSparedByProtect?: boolean;
   /** Ignores the target's Defense / Sp. Def and evasion stages (Sacred Sword, Darkest Lariat). */
   ignoresTargetBoosts?: boolean;
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
@@ -426,6 +431,8 @@ export interface MoveDef {
    *  Moves with `excludeFlag`, two-turn, rampage, recharge and other move-calling moves are never picked. */
   /** targetChosen: the damaging move the target picked this turn and hasn't used yet, aimed at the target, with power times `powerMultiplier` (Me First). */
   callsMove?: { from: "any" | "ownMoves" | "lastUsed" | "targetLast" | "party" | "targetChosen"; requireFlag?: string; excludeFlag?: string; whileAsleep?: boolean; message?: string; powerMultiplier?: number;
+    /** The caller's stat changes once a move has been called. */
+    selfStats?: Partial<Record<BoostKey, number>>;
     /** Only moves with at least this base power can be called (Metronome on a glitch field). */
     minPower?: number };
   naturePower?: Id;
@@ -832,6 +839,8 @@ export interface AbilityHooks {
   reuseBerry?: boolean;
   /** Status moves flagged "reflectable" aimed at the holder (or its side) bounce back at the user (Magic Bounce). */
   reflectsStatusMoves?: boolean;
+  /** Stat changes (and a message, {name}) each time this ability bounces a move back. */
+  onBounce?: { stats: Partial<Record<BoostKey, number>>; message?: string };
   /** Foes can't switch out or run (Shadow Tag, Arena Trap, Magnet Pull). Ghost types always can. */
   /** status: only foes with this status (Bad Dreams on an infernal field); ghosts: Ghost types are caught too. */
   trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id; status?: MajorStatus; ghosts?: boolean };
@@ -1371,6 +1380,10 @@ export interface FieldModifiers {
   consecutiveBoost?: { step: number; max: number };
   /** Crit stages added against a creature whose last move was one of these (a rampage on a chess board). */
   critStageAgainstLastMove?: { moves: Id[]; stage: number };
+  /** +1 crit stage per attacker accuracy/evasion boost and per defender accuracy/evasion drop (a mirror arena). */
+  critStageFromAccEva?: boolean;
+  /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
+  missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).
    *  message: said when one is laid; burstMessage: said as it acts; byLayer: the rule for 1, 2, 3... layers. */
   swallowsHazards?: Record<Id, { message?: string; burstMessage?: string; byLayer: FieldRule[] }>;

@@ -653,9 +653,12 @@ class Battle {
   bool statusWaived(const std::string& v) const;
   bool moveKoed = false;  // the move being used knocked out a target
   double pierceScale = 0;  // set by protectedFrom when a piercesProtect move goes through a protection
+  bool protectStopped = false;  // a Protect-style move stopped the current move on some target
   void petrifyDrain(BattleCreature& c);
   void healMI(BattleCreature& c, double amount);
   const json* swallowedHazard(const Id& hz) const;
+  const json* firstFieldMod(const char* key) const;
+  void bounceBoost(BattleCreature& c);
   bool randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const;
   void burstSwallowedHazards(const std::vector<BattleCreature*>& order);  // healing from a move or held item; fields can scale it
 

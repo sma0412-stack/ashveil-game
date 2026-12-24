@@ -2928,6 +2928,7 @@ export class Battle {
       this.msg(`${user.name} used ${move.name}!`);
       if (!called) { this.msg("But it failed!"); this.lastMoveUsedId = move.id; return; }
       if (move.callsMove.message) this.msg(move.callsMove.message.replace(/\{name\}/g, user.name).replace(/\{move\}/g, called.name));
+      if (move.callsMove.selfStats) this.boost(user, move.callsMove.selfStats);
       move = called.naturePower ? this.naturePowerMove(called) : this.fieldMove(called);
       if (move.callsMove === undefined && moveCaller.callsMove!.powerMultiplier) this.calledBoost = moveCaller.callsMove!.powerMultiplier;
       if (moveCaller.callsMove!.from !== "targetChosen") a = { ...a, target: undefined };
@@ -3160,6 +3161,7 @@ export class Battle {
     const onceDone = new Set<string>();
 
     let anyLanded = false;
+    this.protectStopped = false;
     let anyKo = false;
     let fieldMsgShown = false;
     const perHitMove = move.secondaryPerHit ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance !== undefined) } : null;
@@ -3210,7 +3212,11 @@ export class Battle {
       // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
       const mh = zPower ? null : move.multiHit;
       if (!mh?.perHitAccuracy && !isSplash && !this.accuracyCheck(user, target, move.accuracy, move)) {
-        this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return;
+        const mr = this.fieldParts().find((p) => p.mods.missReflect)?.mods.missReflect;
+        if (mr && !spread && move.category === "special" && !this.makesContact(user, move) && chance(this.rng, mr.chance / 100)) {
+          this.msg(mr.message);
+          if (mr.boost?.moveIds.includes(move.id)) { powerScale *= mr.boost.multiplier; if (mr.boost.message) this.msg(mr.boost.message); }
+        } else { this.msg(`${user.name}'s attack missed ${target.name}!`); this.missItem(user); return; }
       }
       if (move.breaksScreens) {
         const side = this.sides[target.side];
@@ -3365,8 +3371,8 @@ export class Battle {
     }
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
     // a miss, an immunity or a Protect: the user crashes down
-    if (move.crashOnMiss && !anyLanded && !user.fainted) {
-      this.msg(`${user.name} kept going and crashed!`);
+    if (move.crashOnMiss && !anyLanded && !user.fainted && !move.crashExemptAbilities?.includes(user.ability) && !(move.crashSparedByProtect && this.protectStopped)) {
+      this.msg(move.crashMessage ? move.crashMessage.replaceAll("{name}", user.name) : `${user.name} kept going and crashed!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss)), { indirect: true });
     }
     const dd = user.hooks.drainsDamage;
@@ -3449,6 +3455,8 @@ export class Battle {
     if (target) {
       stage += this.defHooks(user, target).critStageAgainst ?? 0;
       for (const p of this.fieldParts()) { const ca = p.mods.critStageAgainstLastMove; if (ca && target.lastMoveId && ca.moves.includes(target.lastMoveId)) stage += ca.stage; }
+      if (user && this.fieldParts().some((p) => p.mods.critStageFromAccEva))
+        stage += Math.max(0, user.boosts.acc) + Math.max(0, user.boosts.eva) + Math.max(0, -target.boosts.acc) + Math.max(0, -target.boosts.eva);
     }
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
     const ac = user?.hooks.alwaysCrit;
@@ -3569,7 +3577,9 @@ export class Battle {
     for (const [v] of target.volatiles) {
       const p = this.data.volatiles.get(v)?.protect;
       if (!p || (p.damagingOnly && move.category === "status")) continue;
+      this.protectStopped = true;
       if (move.piercesProtect && move.category !== "status") {
+        this.protectStopped = false;
         this.msg(`${target.name} couldn't fully protect itself and got hurt!`);
         this.pierceScale = move.piercesProtect;
         return false;
@@ -3602,6 +3612,13 @@ export class Battle {
     return dealt;
   }
 
+  /** An ability's onBounce stat changes, after it bounced a move back. */
+  bounceBoost(c: BattleCreature) {
+    const ob = c.hooks.onBounce;
+    if (!ob || this.hasVolatileWith(c, (d) => !!d.reflectsStatusMoves)) return;
+    if (ob.message) this.msg(ob.message.replaceAll("{name}", c.name));
+    this.boost(c, ob.stats);
+  }
   /** A field's random status can't reach this target. */
   randomStatusBlocked(r: RandomStatusRules, user: BattleCreature, t: BattleCreature): boolean {
     if (r.immuneTypes?.some((ty) => t.types.includes(ty)) && !r.immuneTypesIgnoredBy?.includes(user.ability)) return true;
@@ -3633,6 +3650,8 @@ export class Battle {
   }
   /** Set by protectedFrom when a piercesProtect move goes through a protection: the hit's power scale. */
   pierceScale = 0;
+  /** A Protect-style move stopped the current move on some target (spares a Mirror Arena crash). */
+  protectStopped = false;
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
@@ -3971,13 +3990,14 @@ export class Battle {
     const bounceTag = (t: BattleCreature) => this.hasVolatileWith(t, (d) => !!d.reflectsStatusMoves) ? "" : `[${this.abilityName(t)}] `;
     if (move.target === "foeSide") {
       const mirror = this.foeSide(user).active.find((f): f is BattleCreature => !!f && reflects(f));
-      if (mirror) { this.msg(`${bounceTag(mirror)}${mirror.name} bounced the ${move.name} back!`); this.applyStatusMove(mirror, move, targets, moveType, true); return; }
+      if (mirror) { this.msg(`${bounceTag(mirror)}${mirror.name} bounced the ${move.name} back!`); this.bounceBoost(mirror); this.applyStatusMove(mirror, move, targets, moveType, true); return; }
     }
     if (needsTarget) targets = targets.filter((t) => { if (!this.invulnerableTo(user, t, move)) return true; this.msg(`${user.name}'s move missed!`); return false; });
     if (needsTarget) targets = targets.filter((t) => t === user || (!this.bossImmune(t, move) && !this.protectedFrom(user, t, move) && !this.priorityBlocked(user, t, move, moveType)));
     if (needsTarget) targets = targets.filter((t) => {
       if (!reflects(t)) return true;
       this.msg(`${bounceTag(t)}${t.name} bounced the ${move.name} back!`);
+      this.bounceBoost(t);
       this.applyStatusMove(t, move, [user], moveType, true);
       return false;
     });

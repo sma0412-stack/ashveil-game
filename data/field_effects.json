@@ -10588,7 +10588,13 @@
           ],
           "category": "physical",
           "patch": {
-            "crashOnMiss": 0.25
+            "crashOnMiss": 0.25,
+            "crashMessage": "{name} hit a mirror instead! The mirror shattered!",
+            "crashExemptAbilities": [
+              "shell-armor",
+              "battle-armor"
+            ],
+            "crashSparedByProtect": true
           }
         },
         {
@@ -10650,6 +10656,12 @@
             "selfStats": {
               "eva": 1
             }
+          },
+          "onBounce": {
+            "stats": {
+              "eva": 1
+            },
+            "message": "{name}'s Magic Bounce increased its evasion!"
           }
         },
         "color-change": {
@@ -10742,6 +10754,30 @@
               }
             }
           ]
+        },
+        "mirror-coat": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "eva": 1,
+                "def": 1,
+                "spd": 1
+              }
+            }
+          ]
+        },
+        "mirror-move": {
+          "callsMove": {
+            "from": "targetLast",
+            "requireFlag": "mirror",
+            "selfStats": {
+              "acc": 1,
+              "atk": 1,
+              "spa": 1
+            }
+          }
         }
       },
       "transitions": [
@@ -10762,13 +10798,44 @@
         }
       ],
       "notes": [
-        "The description is made up; the wiki page has no quote. Not done: crit stages from accuracy and evasion changes,",
-        "missed special moves reflecting and hitting (and the 2x beams), Shell Armor, Battle Armor and Protect sparing a",
-        "missed contact move's recoil (it uses the engine's crash message), Magic Bounce's evasion on a bounce, Mirror Coat",
-        "and Mirror Move's boosts, Lax Incense and Bright Powder. Switch-in boosts show the stat messages."
+        "The description is made up; the wiki page has no quote.  Switch-in boosts show the stat messages."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
+      ],
+      "critStageFromAccEva": true,
+      "missReflect": {
+        "chance": 50,
+        "message": "The attack was reflected by the mirror!",
+        "boost": {
+          "moveIds": [
+            "charge-beam",
+            "solar-beam",
+            "psybeam",
+            "tri-attack",
+            "ice-beam",
+            "hyper-beam",
+            "bubble-beam",
+            "origin-pulse",
+            "fleur-cannon",
+            "moongeist-beam"
+          ],
+          "multiplier": 2,
+          "message": "The beam was focused from the reflection!"
+        }
+      },
+      "onSwitchIn": [
+        {
+          "boosts": {
+            "eva": 1
+          },
+          "creature": {
+            "items": [
+              "lax-incense",
+              "bright-powder"
+            ]
+          }
+        }
       ]
     },
     {

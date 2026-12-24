@@ -2795,6 +2795,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     msg(user.name() + " used " + move.name + "!");
     if (!called) { msg("But it failed!"); lastMoveUsedId = move.id; return; }
     if (const json* m = get(cm, "message")) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", user.name()), "{move}", called->name));
+    if (const json* ss = get(cm, "selfStats")) boost(user, *ss);
     const MoveDef& np = called->naturePower.empty() ? fieldMove(*called) : naturePowerMove(*called);
     std::optional<MoveDef> tc;
     if (np.teraBlast && user.terastallized) tc = teraBlastFor(user, np);
@@ -3118,6 +3119,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   std::vector<int> onceDone;
 
   bool anyLanded = false;
+  protectStopped = false;
   bool anyKo = false;
   bool fieldMsgShown = false;
   std::optional<MoveDef> perHitMove, restMove;
@@ -3182,9 +3184,18 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     // Accuracy (multi-hit with perHitAccuracy rolls per hit instead)
     const std::optional<MultiHitDef> mh = (zPower && *zPower != 0) ? std::nullopt : move.multiHit;
     if (!(mh && mh->perHitAccuracy) && !isSplash && !accuracyCheck(user, target, move.accuracy, &move)) {
-      msg(user.name() + "'s attack missed " + target.name() + "!");
-      missItem(user);
-      return;
+      const json* mr = firstFieldMod("missReflect");
+      if (mr && !spread && move.category == "special" && !makesContact(user, move) && chance(rng, num(get(mr, "chance"), 0) / 100)) {
+        msg(str(get(mr, "message")));
+        if (const json* bo = get(mr, "boost"); bo && jsonHas(get(bo, "moveIds"), move.id)) {
+          powerScale *= num(get(bo, "multiplier"), 1);
+          if (truthy(get(bo, "message"))) msg(str(get(bo, "message")));
+        }
+      } else {
+        msg(user.name() + "'s attack missed " + target.name() + "!");
+        missItem(user);
+        return;
+      }
     }
     if (const json* bs = get(&move.raw, "breaksScreens")) {
       Side& side = sides[target.side];
@@ -3358,8 +3369,9 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if (get(&move.raw, "consecutivePower")) { if (anyLanded) user.moveStreak = BattleCreature::Streak{move.id, streakBefore + 1}; else user.moveStreak.reset(); }
   if (move.userFaints == "ifHit" && anyLanded) faintSelf(user);
   // a miss, an immunity or a Protect: the user crashes down
-  if (move.crashOnMiss > 0 && !anyLanded && !user.fainted()) {
-    msg(user.name() + " kept going and crashed!");
+  if (move.crashOnMiss > 0 && !anyLanded && !user.fainted() && !jsonHas(get(&move.raw, "crashExemptAbilities"), user.ability)
+      && !(truthy(get(&move.raw, "crashSparedByProtect")) && protectStopped)) {
+    msg(truthy(get(&move.raw, "crashMessage")) ? replaceAll(str(get(&move.raw, "crashMessage")), "{name}", user.name()) : user.name() + " kept going and crashed!");
     applyDamage(user, std::max(1.0, jsFloor(user.maxHp() * move.crashOnMiss)), DamageOpts{true});
   }
   if (const json* dd = get(user.hooks(), "drainsDamage"); dd && totalDealt > 0 && !user.fainted() && user.hp() < user.maxHp()) {
@@ -3446,6 +3458,9 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
     stage += static_cast<int>(num(get(defHooks(user, *target), "critStageAgainst"), 0));
     for (const auto& p : fieldParts()) if (const json* ca = get(p.mods, "critStageAgainstLastMove"))
       if (target->lastMoveId && jsonHas(get(ca, "moves"), *target->lastMoveId)) stage += static_cast<int>(num(get(ca, "stage"), 0));
+    if (user && truthy(firstFieldMod("critStageFromAccEva")))
+      stage += std::max(0, user->boosts[boostIndex("acc")]) + std::max(0, user->boosts[boostIndex("eva")])
+             + std::max(0, -target->boosts[boostIndex("acc")]) + std::max(0, -target->boosts[boostIndex("eva")]);
   }
   if (target && user && target->status() && jsonHas(get(user->hooks(), "alwaysCritAgainst"), *target->status())) stage = 3;
   if (user) if (const json* ac = get(user->hooks(), "alwaysCrit")) if ((ac->is_boolean() && ac->get<bool>()) || (ac->is_object() && condOk(*user, *ac))) stage = 3;
@@ -3829,6 +3844,7 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
   if (move.target == "foeSide") {
     for (auto* f : foeSide(user).active) if (f && reflects(f)) {
       msg(bounceTag(f) + f->name() + " bounced the " + move.name + " back!");
+      bounceBoost(*f);
       applyStatusMove(*f, move, targets, moveType, true);
       return;
     }
@@ -3846,6 +3862,7 @@ void Battle::applyStatusMove(BattleCreature& user, const MoveDef& move, std::vec
     for (auto* t : targets) {
       if (!reflects(t)) { kept.push_back(t); continue; }
       msg(bounceTag(t) + t->name() + " bounced the " + move.name + " back!");
+      bounceBoost(*t);
       applyStatusMove(*t, move, {&user}, moveType, true);
     }
     targets = kept;
@@ -5500,7 +5517,9 @@ bool Battle::protectedFrom(BattleCreature& user, BattleCreature& target, const M
   for (const auto& [v, n] : target.volatiles.snapshot()) {
     const json* p = get(data.volatiles.find(v), "protect");
     if (!p || (truthy(get(p, "damagingOnly")) && move.category == "status")) continue;
+    protectStopped = true;
     if (const double pp = num(get(&move.raw, "piercesProtect"), 0); pp != 0 && move.category != "status") {
+      protectStopped = false;
       msg(target.name() + " couldn't fully protect itself and got hurt!");
       pierceScale = pp;
       return false;
@@ -5558,6 +5577,18 @@ bool Battle::randomStatusBlocked(const json& r, const BattleCreature& user, cons
   if (const json* ab = get(&r, "immuneAbilities")) if (&defHooks(&user, t) == &t.hooks() && jsonHas(ab, t.ability)) return true;
   if (t.item) if (jsonHas(get(&r, "immuneItems"), *t.item)) return true;
   return false;
+}
+
+const json* Battle::firstFieldMod(const char* key) const {
+  for (const auto& p : fieldParts()) if (const json* v = get(p.mods, key)) return v;
+  return nullptr;
+}
+
+void Battle::bounceBoost(BattleCreature& c) {
+  const json* ob = get(c.hooks(), "onBounce");
+  if (!ob || hasVolatileWith(c, "reflectsStatusMoves")) return;
+  if (truthy(get(ob, "message"))) msg(replaceAll(str(get(ob, "message")), "{name}", c.name()));
+  if (const json* st = get(ob, "stats")) boost(c, *st);
 }
 
 const json* Battle::swallowedHazard(const Id& hz) const {
