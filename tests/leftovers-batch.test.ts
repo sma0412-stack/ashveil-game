@@ -1937,3 +1937,22 @@ describe("stat effect allWithTypes", () => {
     expect(t.boosts.spa).toBe(1);
   });
 });
+
+describe("allyDamageTakenTypes", () => {
+  it("the ally guard only covers allies of the listed types", async () => {
+    const data = await load();
+    const tp = data.species.get("1")!.types[0];
+    expect(data.species.get("4")!.types.includes(tp)).toBe(false);
+    data.abilities.set("t-veil", { id: "t-veil", name: "Veil", description: "", hooks: { allyDamageTaken: 0.5, allyDamageTakenTypes: [tp] } } as never);
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
+    const mvDef = data.moves.get("t-hit")!;
+    const dmg = (a0?: string, a1?: string) => {
+      const b = battle(data, [mon(data, "4", 50, {}), mon(data, "4", 50, {})], [mon(data, "1", 50, { ability: a0 }), mon(data, "4", 50, { ability: a1 })], doubles);
+      return [b.computeDamage(active(b, 0), active(b, 1, 0), mvDef, ctx).damage, b.computeDamage(active(b, 0), active(b, 1, 1), mvDef, ctx).damage];
+    };
+    const base = dmg(undefined, undefined);
+    expect(dmg(undefined, "t-veil")[0]).toBeLessThan(base[0]);
+    expect(dmg("t-veil", undefined)[1]).toBe(base[1]);
+  });
+});

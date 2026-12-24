@@ -881,7 +881,10 @@ export class Battle {
     for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
     if (target.typeGuard && target.typeGuard.type === ctx.moveType) final *= target.typeGuard.multiplier;
     const tAlly = this.allyOf(target);
-    if (tAlly && !tAlly.fainted) final *= this.defHooks(user, tAlly).allyDamageTaken ?? 1;
+    if (tAlly && !tAlly.fainted) {
+      const ah = this.defHooks(user, tAlly);
+      if (!ah.allyDamageTakenTypes || ah.allyDamageTakenTypes.some((t) => target.types.includes(t))) final *= ah.allyDamageTaken ?? 1;
+    }
     for (const c of [target, tAlly]) {
       const sv = c && !c.fainted ? this.defHooks(user, c).sideTypeDamageTaken : undefined;
       if (sv && sv.types.includes(ctx.moveType)) final *= sv.multiplier;

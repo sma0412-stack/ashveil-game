@@ -520,7 +520,13 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     }
   for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
   if (target.typeGuard && target.typeGuard->type == ctx.moveType) fin *= target.typeGuard->multiplier;
-  if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
+  if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) {
+    const json* ah = defHooks(&user, *ta);
+    const json* adt = get(ah, "allyDamageTakenTypes");
+    bool ok = !adt;
+    if (adt) for (auto& t : *adt) if (target.hasType(t.get<std::string>())) ok = true;
+    if (ok) fin *= num(get(ah, "allyDamageTaken"), 1);
+  }
   for (const BattleCreature* c : {static_cast<const BattleCreature*>(&target), static_cast<const BattleCreature*>(allyOf(target))}) {
     const json* sv = c && !c->fainted() ? get(defHooks(&user, *c), "sideTypeDamageTaken") : nullptr;
     if (sv && jsonHas(get(sv, "types"), ctx.moveType)) fin *= num(get(sv, "multiplier"), 1);

@@ -14045,6 +14045,10 @@
                 {
                   "multiplier": 0.5
                 }
+              ],
+              "allyDamageTaken": 0.5,
+              "allyDamageTakenTypes": [
+                "Grass"
               ]
             },
             "overgrow": {
@@ -14252,6 +14256,10 @@
                 {
                   "multiplier": 0.5
                 }
+              ],
+              "allyDamageTaken": 0.5,
+              "allyDamageTakenTypes": [
+                "Grass"
               ]
             },
             "overgrow": {
@@ -14485,6 +14493,10 @@
                 {
                   "multiplier": 0.5
                 }
+              ],
+              "allyDamageTaken": 0.5,
+              "allyDamageTakenTypes": [
+                "Grass"
               ]
             },
             "overgrow": {
@@ -14636,10 +14648,9 @@
       ],
       "notes": [
         "The stages are the field's phases, moved by field changes (stage up and down) rather than by time. Not done: Flower",
-        "Veil also guarding Grass allies and its message, the stage-5 spread powders. Cut's super effectiveness on Grass is",
-        "written as a 2x power boost. The reduced damage to Grass types is a base power change. The wiki gives Ripen's +2",
-        "for moves only; it is used with the same message. Growth's sun boost is not separated: the field's stages replace",
-        "it."
+        "Veil's message, the stage-5 spread powders. Cut's super effectiveness on Grass is written as a 2x power boost. The",
+        "reduced damage to Grass types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the",
+        "same message. Growth's sun boost is not separated: the field's stages replace it."
       ]
     },
     {

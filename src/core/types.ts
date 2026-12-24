@@ -830,6 +830,8 @@ export interface AbilityHooks {
   allyBasePower?: (MoveFilter & { multiplier: number })[];
   /** Damage the holder's ally takes is multiplied by this (Friend Guard). */
   allyDamageTaken?: number;
+  /** allyDamageTaken only for allies of these types (Flower Veil guarding Grass allies). */
+  allyDamageTakenTypes?: string[];
   /** Damage from moves of these types to the holder and its ally is multiplied (Pastel Veil on a rainbow). */
   sideTypeDamageTaken?: { types: string[]; multiplier: number };
   /** At the end of each turn one stat that can still rise goes up by 1 (Cloud Nine on a rainbow). */

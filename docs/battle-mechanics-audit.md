@@ -1123,6 +1123,9 @@ Deep Earth: Slow Start's halving no longer applies there (the wiki lists the ent
 Construct raises every stat by 1 when it changes form. The Telluric Seed note was out of date: it already works there,
 and now says "{name}'s weight increased!". Its weight doubling stacks with the field's own, for 4x in all.
 
+Flower Garden: from the third stage, Flower Veil also halves damage to its Grass-type ally (hook `allyDamageTaken` with
+`allyDamageTakenTypes`). "The Flower Veil softened the attack!" isn't shown.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
