@@ -1501,10 +1501,13 @@ export class Battle {
   /** Throat Spray style: the holder used a move with the item's flag that hit. */
   afterMoveItem(user: BattleCreature, move: MoveDef) {
     const am = this.heldOf(user)?.afterMoveStats;
-    if (!am || user.fainted || !move.flags.includes(am.flag)) return;
-    this.msg(`${user.name}'s ${this.data.getItem(user.item!).name} activated!`);
-    this.consumeItem(user);
-    this.boost(user, am.stats);
+    if (am && !user.fainted && move.flags.includes(am.flag)) {
+      this.msg(`${user.name}'s ${this.data.getItem(user.item!).name} activated!`);
+      this.consumeItem(user);
+      this.boost(user, am.stats);
+    }
+    const ha = user.hooks.afterMoveStats;
+    if (ha && !user.fainted && move.flags.includes(ha.flag)) this.boost(user, ha.stats);
   }
 
   /** Set once start() has sent the leads out (field roles wait for it). */
@@ -1767,7 +1770,7 @@ export class Battle {
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     const si = c.hooks.onSwitchIn;
-    if (!si) return;
+    if (!si || (si.when && !this.condOk(c, si.when))) return;
     const turns = si.turns;
     if (si.setWeather) this.setWeather(si.setWeather, turns, c);
     if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);

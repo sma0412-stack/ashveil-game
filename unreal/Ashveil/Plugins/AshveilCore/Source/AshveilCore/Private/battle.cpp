@@ -1336,6 +1336,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (truthy(get(c.hooks(), "suppressesWeather")) && weather) msg("[" + abilityName(c) + "] The effects of the weather disappeared.");
   const json* si = get(c.hooks(), "onSwitchIn");
   if (!si) return;
+  if (const json* w = get(si, "when"); w && !condOk(c, *w)) return;
   auto turns = optInt(get(si, "turns"));
   if (truthy(get(si, "setWeather"))) setWeather(idOf(*get(si, "setWeather")), turns, &c);
   if (truthy(get(si, "setTerrain"))) setTerrain(idOf(*get(si, "setTerrain")), turns, &c);
@@ -3888,11 +3889,14 @@ void Battle::missItem(BattleCreature& user) {
 
 void Battle::afterMoveItem(BattleCreature& user, const MoveDef& move) {
   const json* am = get(heldOf(user), "afterMoveStats");
-  if (!am || user.fainted() || !move.hasFlag(str(get(am, "flag")))) return;
-  msg(user.name() + "'s " + itemName(user.item) + " activated!");
-  json copy = (*am)["stats"];
-  consumeItem(user);
-  boost(user, copy);
+  if (am && !user.fainted() && move.hasFlag(str(get(am, "flag")))) {
+    msg(user.name() + "'s " + itemName(user.item) + " activated!");
+    json copy = (*am)["stats"];
+    consumeItem(user);
+    boost(user, copy);
+  }
+  const json* ha = get(user.hooks(), "afterMoveStats");
+  if (ha && !user.fainted() && move.hasFlag(str(get(ha, "flag")))) { json copy = (*ha)["stats"]; boost(user, copy); }
 }
 
 bool Battle::flagImmune(BattleCreature& target, const MoveDef& move) {

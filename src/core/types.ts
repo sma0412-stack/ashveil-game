@@ -511,6 +511,8 @@ export interface AbilityHooks {
   /** The holder can inflict statuses on types normally immune to them (Corrosion). */
   ignoreStatusImmunity?: boolean;
   onSwitchIn?: {
+    /** All of these switch-in effects need this condition (Zero to Hero in its Hero form). */
+    when?: HookCondition;
     setWeather?: Id;
     setTerrain?: Id;
     setPseudo?: Id;
@@ -815,6 +817,8 @@ export interface AbilityHooks {
   sideTypeDamageTaken?: { types: string[]; multiplier: number };
   /** At the end of each turn one stat that can still rise goes up by 1 (Cloud Nine on a rainbow). */
   randomBoostEachTurn?: boolean;
+  /** Stat changes after the holder uses a move with this flag (Dancer on a big top). */
+  afterMoveStats?: { flag: string; stats: Partial<Record<BoostKey, number>> };
   /** Status immunities that hold only under a condition (Leaf Guard in sun). */
   statusImmunitiesWhen?: (HookCondition & { blocks: MajorStatus[] })[];
   /** Moves of this type used by anyone get 4/3 power while the holder is out (Dark Aura, Fairy Aura). */

@@ -1704,3 +1704,19 @@ describe("overlayTurns", () => {
     expect(b.overlay?.turns).toBe(3);
   });
 });
+
+describe("ability afterMoveStats and onSwitchIn.when", () => {
+  it("boosts after a flagged move; switch-in effects wait for the condition", async () => {
+    const data = await load();
+    data.abilities.set("t-dancer", { id: "t-dancer", name: "Dancer", description: "", hooks: { afterMoveStats: { flag: "t-dance", stats: { spe: 1 } } } } as never);
+    data.moves.set("t-jig", { id: "t-jig", name: "t-jig", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: ["t-dance"], onHitEffects: [{ type: "stat", target: "self", stats: { atk: 1 } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-dancer", moves: ["t-jig"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(u.boosts.spe).toBe(1);
+    data.abilities.set("t-hero", { id: "t-hero", name: "Hero", description: "", hooks: { onSwitchIn: { when: { grounded: false }, selfStats: { def: 1 } } } } as never);
+    const b2 = battle(data, [mon(data, "1", 50, { ability: "t-hero" })], [mon(data, "2", 50, {})]);
+    const c = active(b2, 0);
+    expect(c.boosts.def).toBe(b2.isGrounded(c) ? 0 : 1);
+  });
+});

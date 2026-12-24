@@ -1042,6 +1042,11 @@ Forest: Grassy Terrain laid over it lasts 8 turns (field `overlayTurns`; an expl
 still wins). Silk Trap also blocks status moves (volatile silk-trap-full). Sap Sipper's heal says "{name} drank tree
 sap to recover!". Honey Gather's guaranteed Honey isn't done: the after-battle item roll doesn't look at the field.
 
+Big Top: Chilly Reception says "Boo! Get off the stage!". Dancer gives +1 Special Attack and Speed after its holder uses
+a dance move (ability `afterMoveStats`). Zero to Hero gives Helping Hand on switch-in in its Hero form (switch-in
+condition `onSwitchIn.when`); Helping Hand lasts to the end of that turn, so it only helps if the creature still moves
+that turn. Spotlight also gives +1 Attack and Special Attack to the user and its target. The money bonus isn't done.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

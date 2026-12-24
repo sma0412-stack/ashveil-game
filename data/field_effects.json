@@ -15164,6 +15164,24 @@
               "spa": 1
             }
           }
+        },
+        "dancer": {
+          "copiesDanceMoves": true,
+          "afterMoveStats": {
+            "flag": "dance",
+            "stats": {
+              "spa": 1,
+              "spe": 1
+            }
+          }
+        },
+        "zero-to-hero": {
+          "onSwitchIn": {
+            "when": {
+              "inForm": "hero"
+            },
+            "selfVolatile": "helping-hand"
+          }
         }
       },
       "moveOverrides": {
@@ -15290,7 +15308,8 @@
             {
               "type": "selfSwitch"
             }
-          ]
+          ],
+          "message": "Boo! Get off the stage!"
         },
         "victory-dance": {
           "onHitEffects": [
@@ -15320,12 +15339,36 @@
               }
             }
           ]
+        },
+        "spotlight": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "redirect"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": 1,
+                "spa": 1
+              }
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 1,
+                "spa": 1
+              }
+            }
+          ]
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
-        "done: Chilly Reception's \"Boo! Get off the stage!\" message, the money bonus, Dancer, Zero to Hero's Helping Hand,",
-        "Aquabatics, Spotlight. Which message goes with which boosted move is partly a guess."
+        "done: the money bonus, Aquabatics (not in the move data). Which message goes with which boosted move is partly a",
+        "guess."
       ],
       "volatileTurns": {
         "encore": 6
