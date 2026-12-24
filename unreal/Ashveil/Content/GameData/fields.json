@@ -9053,7 +9053,8 @@
         "leech-seed": {
           "damagePercent": 0.25
         }
-      }
+      },
+      "petrifyHealMultiplier": 2
     },
     {
       "id": "blessed-field",
@@ -11674,6 +11675,15 @@
               "volatile": "trapped"
             }
           ]
+        },
+        "ruination": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            }
+          ]
         }
       },
       "transitions": [
@@ -11721,8 +11731,7 @@
       "notes": [
         "Not done: Shadow-type moves and Shadow Sky, weather, rooms, Gravity and overlays lasting 3 to 8 turns at random,",
         "the Ruin abilities sparing allies, Dark Aura's draining, Download's random type, Perish Body, Soul Eater, charge",
-        "turns costing 25% HP, Obstruct blocking status moves, Ruination's petrification, Rage, Soul Dew. Switch-in boosts",
-        "show the stat messages."
+        "turns costing 25% HP, Obstruct blocking status moves, Rage, Soul Dew. Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -15220,6 +15229,14 @@
               "spd": -1
             }
           }
+        },
+        "perish-body": {
+          "onContact": {
+            "statuses": [
+              "ptr"
+            ],
+            "chance": 100
+          }
         }
       },
       "moveOverrides": {
@@ -15236,7 +15253,14 @@
           "accuracy": null
         },
         "ruination": {
-          "accuracy": 100
+          "accuracy": 100,
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            }
+          ]
         },
         "scale-shot": {
           "accuracy": 100
@@ -15265,18 +15289,99 @@
               "hpCost": 0.25
             }
           ]
+        },
+        "bitter-blade": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            },
+            {
+              "type": "drain",
+              "percentOfDamage": 0.5
+            }
+          ]
+        },
+        "bitter-malice": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "atk": -1
+              },
+              "chance": 100
+            }
+          ]
+        },
+        "freezing-glare": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            },
+            {
+              "type": "status",
+              "status": "frz",
+              "chance": 10
+            }
+          ]
+        },
+        "oblivion-wing": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr",
+              "chance": 100
+            },
+            {
+              "type": "drain",
+              "percentOfDamage": 0.75
+            }
+          ]
+        },
+        "glare": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "ptr"
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: Petrification (a Rejuvenation status the engine doesn't have) and everything that gives or reads it",
-        "(Secret Power, Glare, Bitter Blade, Bitter Malice, Freezing Glare, Oblivion Wing, Ruination, Perish Body, the Ruin",
-        "abilities, Fairy Aura), the defense boosts lapsing in rain or with Damp (they always apply here), the auras only",
-        "affecting their own side, Dark Aura's drain and accuracy, the Ruin abilities sparing allies, Soul Eater, Soul-",
-        "Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves against the Salt Form, Brine and Smelling",
-        "Salts always doubled, Scale Shot keeping its Defense, Dragon Cheer, Judgment and similar moves picking their",
-        "category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall, Amulet Coin, Soul Dew. The Primordial Sea",
-        "change is written as a switch-in change. The As One forms' neighs aren't separate abilities in the data. Which",
-        "message goes with which boosted move is partly a guess."
+        "Not done: the Ruin abilities and Fairy Aura reading Petrification, the defense boosts lapsing in rain or with Damp",
+        "(they always apply here), the auras only affecting their own side, Dark Aura's drain and accuracy, the Ruin",
+        "abilities sparing allies, Soul Eater, Soul- Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves",
+        "against the Salt Form, Brine and Smelling Salts always doubled, Scale Shot keeping its Defense, Dragon Cheer,",
+        "Judgment and similar moves picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall,",
+        "Amulet Coin, Soul Dew. The Primordial Sea change is written as a switch-in change. The As One forms' neighs aren't",
+        "separate abilities in the data. Which message goes with which boosted move is partly a guess."
+      ],
+      "secretPower": {
+        "type": "status",
+        "status": "ptr",
+        "chance": 30
+      },
+      "endOfTurn": [
+        {
+          "creature": {
+            "statuses": [
+              "ptr"
+            ]
+          },
+          "boosts": {
+            "spe": -1
+          },
+          "message": "{name}'s speed sank..."
+        }
       ]
     },
     {

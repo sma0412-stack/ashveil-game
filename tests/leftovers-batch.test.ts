@@ -955,3 +955,53 @@ describe("noRechargeOnKo", () => {
     }
   });
 });
+
+describe("petrification", () => {
+  const hit = (id: string, power: number) => ({ id, name: id, type: "Normal", category: "physical", power, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] });
+  it("drains 1/8 after the petrified creature's move and heals the foe", async () => {
+    const data = await load();
+    data.moves.set("t-tap", hit("t-tap", 10) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-tap"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    const me = active(b, 0), foe = active(b, 1);
+    b.inflictStatus(me, "ptr");
+    expect(me.status).toBe("ptr");
+    expect(b.log).toContain(`${me.name} is petrified!`);
+    const before = me.hp;
+    b.useMove(me, mv(0));
+    expect(foe.fainted).toBe(false);
+    expect(me.hp).toBe(before - Math.floor(me.maxHp / 8));
+  });
+  it("heals the foe by the drained amount, scaled by petrifyHealMultiplier", async () => {
+    const data = await load();
+    data.moves.set("t-pass", { ...hit("t-pass", 0), category: "status", target: "self" } as never);
+    data.terrains.set("t-waste", { id: "t-waste", name: "Waste", defaultTurns: 0, typeMultipliers: {}, petrifyHealMultiplier: 2 } as never);
+    for (const field of [false, true]) {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-pass"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+      if (field) b.setTerrain("t-waste", 0, undefined, true, true);
+      const me = active(b, 0), foe = active(b, 1);
+      b.inflictStatus(me, "ptr");
+      foe.hp = 1;
+      b.useMove(me, mv(0));
+      expect(foe.hp - 1).toBe(Math.floor(me.maxHp / 8) * (field ? 2 : 1));
+    }
+  });
+  it("no drain after a knockout or with Magic Guard; type immunity from the chart", async () => {
+    const data = await load();
+    data.moves.set("t-smash", hit("t-smash", 250) as never);
+    const b = battle(data, [mon(data, "1", 100, { moves: ["t-smash"] })], [mon(data, "2", 1, { moves: ["t-wait"] }), mon(data, "3", 1, {})]);
+    const me = active(b, 0);
+    b.inflictStatus(me, "ptr");
+    b.useMove(me, mv(0));
+    expect(active(b, 1).fainted).toBe(true);
+    expect(me.hp).toBe(me.maxHp);
+    data.abilities.set("t-guard", { id: "t-guard", name: "Guard", description: "", hooks: { magicGuard: true } } as never);
+    data.moves.set("t-tap2", hit("t-tap2", 1) as never);
+    const g = battle(data, [mon(data, "1", 50, { moves: ["t-tap2"], ability: "t-guard" })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
+    g.inflictStatus(active(g, 0), "ptr");
+    g.useMove(active(g, 0), mv(0));
+    expect(active(g, 0).hp).toBe(active(g, 0).maxHp);
+    data.typechart.statusImmunities = { ...(data.typechart.statusImmunities ?? {}), ptr: ["Water"] };
+    const r = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    expect(r.statusImmune(active(r, 1), "ptr")).toBe(true);
+  });
+});

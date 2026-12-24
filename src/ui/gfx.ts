@@ -44,7 +44,7 @@ export function typeColor(t: string) {
 }
 export const STATUS_STYLE: Record<string, { label: string; color: string }> = {
   psn: { label: "PSN", color: "#a040a0" }, tox: { label: "TOX", color: "#6a1f8a" }, brn: { label: "BRN", color: "#e8682a" },
-  par: { label: "PAR", color: "#d8b020" }, slp: { label: "SLP", color: "#8a8a9a" }, frz: { label: "FRZ", color: "#58b8d8" },
+  par: { label: "PAR", color: "#d8b020" }, slp: { label: "SLP", color: "#8a8a9a" }, frz: { label: "FRZ", color: "#58b8d8" }, ptr: { label: "PTR", color: "#8c8478" },
   fnt: { label: "FNT", color: "#c83030" },
 };
 

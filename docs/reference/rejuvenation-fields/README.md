@@ -11,3 +11,5 @@ game's own field data in `data/` is written separately.
 
 The wiki describes itself as mostly but not entirely accurate (the developers' game files are
 the real source). Where the two disagree, the game files win.
+
+`Petrification.wiki` (the status page the Deux Finalis and Dimensional pages link to) was added on 2026-12-24.

@@ -112,7 +112,7 @@ function randomMon(data: GameData, usable: string[], abilityPool: string[], held
     c.item = pick(berryPool);
     if (maybe(0.6)) c.hp = Math.max(1, Math.floor(c.hp * 0.55));
   }
-  if (maybe(0.12)) c.status = pick(["brn", "par", "psn", "tox", "slp", "frz"] as const);
+  if (maybe(0.12)) c.status = pick(["brn", "par", "psn", "tox", "slp", "frz", "ptr"] as const);
   if (c.status === "slp") c.sleepTurns = int(0, 3);
   if (maybe(0.15)) c.hp = Math.max(1, Math.floor(c.hp * R.next()));
   if (maybe(0.08)) for (const m of c.moves) m.pp = int(0, 2);

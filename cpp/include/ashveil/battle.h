@@ -647,6 +647,8 @@ class Battle {
   /** Trapping volatiles keep a creature in; Ghost types always get out. */
   bool canSwitchOut(const BattleCreature& c) const;
   bool statusWaived(const std::string& v) const;
+  bool moveKoed = false;  // the move being used knocked out a target
+  void petrifyDrain(BattleCreature& c);
 
   // items / capture / run
   void useItem(Side& side, const Id& itemId, int partyIndex);

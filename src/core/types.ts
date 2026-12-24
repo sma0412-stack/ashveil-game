@@ -460,7 +460,8 @@ export interface MoveDef {
 export type EffectCondition = "oppositeGender" | "sameGender" | "targetFemale" | "targetMale";
 
 /** "tox" is badly poisoned: damage grows by 1/16 of max HP each turn. */
-export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz";
+/** "ptr" is petrified (a Rejuvenation status): after each of its moves it loses 1/8 of max HP to a foe. */
+export type MajorStatus = "brn" | "par" | "psn" | "tox" | "slp" | "frz" | "ptr";
 /** A form the creature takes as it enters battle (Griseous Core, Primal Reversion, Tera Shift). */
 export interface EntryForm {
   form: Id; adoptAbility?: boolean; message?: string;
@@ -1299,6 +1300,8 @@ export interface FieldModifiers {
   weightRatioMultiplier?: number;
   /** Moves with a recharge turn skip it when they knock out a target (a glitch field). */
   noRechargeOnKo?: boolean;
+  /** HP a foe gets back from a petrified creature's drain is multiplied by this (doubled on a wasteland). */
+  petrifyHealMultiplier?: number;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */

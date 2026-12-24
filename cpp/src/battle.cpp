@@ -2534,6 +2534,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   }
   const size_t logStart = log.size();
   moveLanded.reset();
+  moveKoed = false;
   BattleCreature* prevUser = currentMoveUser;
   currentMoveUser = &user;
   try { useMoveInner(user, a); } catch (...) { currentMoveUser = prevUser; abilityIgnorer = nullptr; powerRoll.reset(); gemBoost.reset(); volatileBoosts.reset(); rolledPower.reset(); levelRoll.reset(); calledBoost.reset(); categoryShift.reset(); activeCombo.reset(); throw; }
@@ -2552,6 +2553,7 @@ void Battle::useMove(BattleCreature& user, const Action& a) {
   std::optional<FieldTrigger> ft = std::move(fieldTrigger);
   fieldTrigger.reset();
   if (ft && ft->used) afterMoveField(*ft);
+  petrifyDrain(user);
   // a move that just ran out of PP gets some back (Leppa Berry)
   const bool hasSlot = a.moveIndex >= 0 && a.moveIndex < static_cast<int>(user.ref->moves.size());
   if (const double leppa = num(get(heldOf(user), "ppRestore"), 0); leppa != 0 && hasSlot && user.ref->moves[a.moveIndex].pp == 0 && !user.fainted() && canEatBerry(user)) {
@@ -3217,7 +3219,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       msg(user.name() + " knocked off " + target.name() + "'s " + itemName(target.item) + "!");
       target.item.reset();
     }
-    if (landed > 0 && target.fainted()) anyKo = true;
+    if (landed > 0 && target.fainted()) { anyKo = true; moveKoed = true; }
     if (landed > 0 && target.fainted() && !user.fainted()) if (const json* ks = get(&move.raw, "koStats")) boost(user, *ks);
     if (landed > 0 && truthy(get(&move.raw, "flingsItem")) && !subbed && !target.fainted() && user.item) {
       const Id flungId = *user.item;
@@ -4475,7 +4477,7 @@ void Battle::inflictStatus(BattleCreature& t, const std::string& s, const Battle
   t.setStatus(s);
   if (s == "slp") { t.setSleepTurns(randInt(rng, 1, 3)); if (truthy(get(t.hooks(), "earlyBird"))) t.setSleepTurns(t.sleepTurns() / 2); }
   if (s == "tox") t.toxicCounter = 0;
-  std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : "undefined";
+  std::string word = s == "brn" ? "burned" : s == "par" ? "paralyzed" : s == "psn" ? "poisoned" : s == "tox" ? "badly poisoned" : s == "slp" ? "asleep" : s == "frz" ? "frozen" : s == "ptr" ? "petrified" : "undefined";
   msg(t.name() + " is " + word + "!");
   if (const json* pp = source ? get(source->hooks(), "onPoisonInflicted") : nullptr) {
     const std::string vid = str(get(pp, "volatile"));
@@ -5445,6 +5447,19 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
     for (const auto& m : f->ref->moves) if (m.id == moveId) return true;
   }
   return false;
+}
+
+void Battle::petrifyDrain(BattleCreature& c) {
+  if (!c.hasStatus("ptr") || c.fainted() || moveKoed || truthy(get(c.hooks(), "magicGuard"))) return;
+  const double amt = std::max(1.0, jsFloor(c.maxHp() / 8.0));
+  msg(c.name() + "'s petrification drained its HP!");
+  applyDamage(c, amt, {true, nullptr});
+  BattleCreature* foe = nullptr;
+  for (auto* f : foeSide(c).active) if (f && !f->fainted()) { foe = f; break; }
+  if (!foe || foe->hp() >= foe->maxHp()) return;
+  double mult = num(get(heldOf(*foe), "drainMultiplier"), 1);
+  for (const auto& p : fieldParts()) mult *= num(get(p.mods, "petrifyHealMultiplier"), 1);
+  heal(*foe, mult == 1 ? amt : jsRound(amt * mult));
 }
 
 bool Battle::statusWaived(const std::string& v) const {

@@ -851,6 +851,19 @@ Glitch: recharge moves skip the recharge when they knock out a target (field `no
 as Gold makes the Steel type's weaknesses neutral and Multiscale the Dragon type's, at any HP. Back Alley: Pursuit
 raises Speed by 1 when it knocks out its target (`koStats`).
 
+Petrification (Rejuvenation's PTR status, from `docs/reference/rejuvenation-fields/Petrification.wiki`) is a new
+major status, "ptr". Right after each move the petrified creature uses, it loses 1/8 of its max HP and the first
+active foe gets that much back (Big Root on the foe adds 30%, a Wasteland doubles the heal). No drain when that
+move knocked out a target, or with Magic Guard. Rock types can't be petrified (type chart `statusImmunities`); the
+usual status rules cover Substitute, Safeguard, Misty Terrain, Comatose and an existing status; Synchronize passes
+it on. Deux Finalis: Bitter Blade, Bitter Malice, Freezing Glare, Oblivion Wing and Ruination always petrify (and
+keep their own effects), Glare petrifies instead of paralysing, Secret Power petrifies (30%, my guess at the
+chance), Perish Body petrifies the attacker instead of its usual effect, and petrified creatures lose 1 Speed each
+turn ("{name}'s speed sank..."). Dimensional: Ruination petrifies. Not done: the drain message is my wording (the
+wiki gives none); "the target's opponent" is read as the first active foe, not necessarily the one that caused it;
+Wonder Guard's exemption on Colosseum; Amulet Coin on Dragon's Den and Obstruct on Dimensional blocking it; the Ruin
+abilities and Fairy Aura reading it. In the battle UI it shows as PTR in grey.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

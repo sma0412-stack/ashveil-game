@@ -305,7 +305,7 @@ export class GameData {
       const rule = (r: import("./types").FieldRule, where: string) => {
         for (const k of ["onlyTypes", "exemptTypes", "healTypes"] as const) typeList(r[k], `${where} ${k}`);
         r.weather?.forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id}`));
-        if (r.status) chk(["brn", "par", "psn", "tox", "slp", "frz"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
+        if (r.status) chk(["brn", "par", "psn", "tox", "slp", "frz", "ptr"].includes(r.status), `${w}${where}: unknown status ${r.status}`);
       };
       mods(f, "");
       if (f.overlay) mods(f.overlay, " overlay");

@@ -67,7 +67,7 @@ function placement(side: number, slot: number, count: number) {
   return { cx: xs[slot] ?? 128, ground: 256, size: count > 1 ? 100 : 118, platform: { x: count > 1 ? 144 : 128, y: 240, rx: count > 1 ? 132 : 104, ry: 21 } };
 }
 
-const STATUS_COLOR: Record<string, string> = { psn: "#b04ac8", tox: "#7a2aa8", brn: "#ff7a2a", par: "#ffe040", slp: "#b8c0d8", frz: "#8ee8ff" };
+const STATUS_COLOR: Record<string, string> = { psn: "#b04ac8", tox: "#7a2aa8", brn: "#ff7a2a", par: "#ffe040", slp: "#b8c0d8", frz: "#8ee8ff", ptr: "#9a9a9a" };
 
 export class BattleScene {
   /** Lines written by the engine and not yet shown. main.ts moves them into its message queue. */
@@ -201,7 +201,7 @@ export class BattleScene {
     if (/ (rose|fell)( sharply| harshly| drastically)?!$/.test(line.text) && who) this.anims.push({ kind: "stat", t0: now, dur: 0.7, ...who, up: / rose/.test(line.text) });
     else if (/critical hit/.test(line.text)) this.anims.push({ kind: "flash", t0: now, dur: 0.18, side: 0, slot: 0 });
     else if (who && /was (badly )?poisoned|was burned|is paralyzed|was paralyzed|fell asleep|was frozen|is hurt by (poison|its burn)/.test(line.text)) {
-      const st = /burn/.test(line.text) ? "brn" : /paraly/.test(line.text) ? "par" : /asleep/.test(line.text) ? "slp" : /frozen/.test(line.text) ? "frz" : /badly/.test(line.text) ? "tox" : "psn";
+      const st = /burn/.test(line.text) ? "brn" : /paraly/.test(line.text) ? "par" : /asleep/.test(line.text) ? "slp" : /frozen/.test(line.text) ? "frz" : /petrified/.test(line.text) ? "ptr" : /badly/.test(line.text) ? "tox" : "psn";
       this.anims.push({ kind: "status", t0: now, dur: 0.6, ...who, color: STATUS_COLOR[st] });
     } else if (who && /restored|regained|healed|recovered|absorbed/.test(line.text)) this.anims.push({ kind: "heal", t0: now, dur: 0.7, ...who });
   }

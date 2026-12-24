@@ -2681,6 +2681,7 @@ export class Battle {
     }
     const logStart = this.log.length;
     this.moveLanded = null;
+    this.moveKoed = false;
     const prevUser = this.currentMoveUser;
     this.currentMoveUser = user;
     try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
@@ -2689,6 +2690,7 @@ export class Battle {
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
+    this.petrifyDrain(user);
     // a move that just ran out of PP gets some back (Leppa Berry)
     const slot = user.ref.moves[a.moveIndex], leppa = this.heldOf(user)?.ppRestore;
     if (leppa && slot && slot.pp === 0 && !user.fainted && this.canEatBerry(user)) {
@@ -3248,7 +3250,7 @@ export class Battle {
         this.msg(`${user.name} knocked off ${target.name}'s ${this.data.getItem(target.item!).name}!`);
         target.item = null;
       }
-      if (landed > 0 && target.fainted) anyKo = true;
+      if (landed > 0 && target.fainted) { anyKo = true; this.moveKoed = true; }
       if (landed > 0 && move.koStats && target.fainted && !user.fainted) this.boost(user, move.koStats);
       if (landed > 0 && move.flingsItem && !subbed && !target.fainted && user.item) {
         const it = this.data.items.get(user.item), fl = it?.fling;
@@ -3535,6 +3537,21 @@ export class Battle {
       this.msg(`${target.name}'s substitute faded!`);
     }
     return dealt;
+  }
+
+  /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
+  moveKoed = false;
+  /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
+  petrifyDrain(c: BattleCreature) {
+    if (c.status !== "ptr" || c.fainted || this.moveKoed || c.hooks.magicGuard) return;
+    const amt = Math.max(1, Math.floor(c.maxHp / 8));
+    this.msg(`${c.name}'s petrification drained its HP!`);
+    this.applyDamage(c, amt, { indirect: true });
+    const foe = this.foeSide(c).active.find((f): f is BattleCreature => !!f && !f.fainted);
+    if (!foe || foe.hp >= foe.maxHp) return;
+    let mult = this.heldOf(foe)?.drainMultiplier ?? 1;
+    for (const p of this.fieldParts()) mult *= p.mods.petrifyHealMultiplier ?? 1;
+    this.heal(foe, mult === 1 ? amt : Math.round(amt * mult));
   }
 
   /** A field lets this volatile stay without its needsStatus (waivesStatusFor). */
@@ -4488,7 +4505,7 @@ export class Battle {
     t.status = s;
     if (s === "slp") { t.sleepTurns = randInt(this.rng, 1, 3); if (t.hooks.earlyBird) t.sleepTurns = Math.floor(t.sleepTurns / 2); }
     if (s === "tox") t.toxicCounter = 0;
-    const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen" };
+    const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen", ptr: "petrified" };
     this.msg(`${t.name} is ${names[s]}!`);
     const pp = source?.hooks.onPoisonInflicted;
     if (pp && source !== t && (s === "psn" || s === "tox") && this.currentMoveUser === source && !t.volatiles.has(pp.volatile)) this.addVolatile(source!, t, pp.volatile);
