@@ -4100,6 +4100,18 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (dw && activeWeather() && jsonHas(dw, activeWeather()->id)) {
         if (!done()) { json st = json::object(); for (auto& [k, v] : stats.items()) st[k] = v.get<double>() * 2; boost(user, st); }
         mark();
+      } else if (const json* awt = get(e, "allWithTypes")) {
+        if (done()) continue;
+        mark();
+        std::vector<BattleCreature*> hit;
+        for (auto* c : allActive()) {
+          if (c->fainted()) continue;
+          bool typed = false;
+          for (auto& t : *awt) if (c->hasType(t.get<std::string>())) typed = true;
+          if ((truthy(get(e, "includeUser")) && c == &user) || (typed && (!truthy(get(e, "grounded")) || isGrounded(*c)))) hit.push_back(c);
+        }
+        if (hit.empty()) { msg("But it failed!"); continue; }
+        for (auto* c : hit) boost(*c, stats, c == &user ? nullptr : &user);
       } else if (str(get(e, "target")) == "self") { if (!done() && roll()) boost(user, stats); mark(); }
       else {
         const json* its = get(e, "ifTargetStatus");

@@ -1899,7 +1899,7 @@ describe("statMods ignoredByAttackerAbilities and cureTarget alwaysHealUser", ()
     data.moves.set("t-purge", { id: "t-purge", name: "t-purge", type: "Poison", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "cureTarget", healUser: 0.5, alwaysHealUser: true, selfStatsOnCure: { def: 1 } }] } as never);
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit", "t-purge"] })], [mon(data, "2", 50, {})]);
     const u = active(b, 0), t = active(b, 1);
-    const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15 };
+    const ctx = { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false };
     const plain = b.computeDamage(u, t, data.moves.get("t-hit")!, ctx).damage;
     b.setTerrain("t-wall", 0, undefined, true, true);
     const walled = b.computeDamage(u, t, data.moves.get("t-hit")!, ctx).damage;
@@ -1915,5 +1915,25 @@ describe("statMods ignoredByAttackerAbilities and cureTarget alwaysHealUser", ()
     b.useMove(u, mv(1));
     expect(t.status).toBeNull();
     expect(u.boosts.def).toBe(1);
+  });
+});
+
+describe("stat effect allWithTypes", () => {
+  it("boosts every active creature of the types (grounded only if asked), the user too with includeUser", async () => {
+    const data = await load();
+    const tp = data.species.get("2")!.types[0];
+    data.moves.set("t-till", { id: "t-till", name: "t-till", type: "Ground", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "field", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "stat", target: "target", stats: { atk: 1 }, allWithTypes: [tp] }] } as never);
+    data.moves.set("t-till2", { id: "t-till2", name: "t-till2", type: "Ground", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "field", critRate: 0, multiHit: null, flags: [],
+      onHitEffects: [{ type: "stat", target: "target", stats: { spa: 1 }, allWithTypes: [tp], includeUser: true }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-till", "t-till2"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0), t = active(b, 1);
+    const userTyped = u.types.includes(tp);
+    b.useMove(u, mv(0));
+    expect(t.boosts.atk).toBe(1);
+    expect(u.boosts.atk).toBe(userTyped ? 1 : 0);
+    b.useMove(u, mv(1));
+    expect(u.boosts.spa).toBe(1);
+    expect(t.boosts.spa).toBe(1);
   });
 });

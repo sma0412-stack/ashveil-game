@@ -1115,6 +1115,14 @@ Techno Blast pick whichever category does more damage, using the same rule as Sh
 contact when they go physical; the wiki doesn't say whether they should. New World: Heart Swap also splits HP like Pain
 Split, after swapping stat changes.
 
+Fixed: Rototiller and Flower Shield did nothing at all before, because whole-field moves have no targets for their
+stat effect. They now boost every active Grass type (only grounded ones for Rototiller) and fail if there is none (stat
+effect `allWithTypes`, `grounded`, `includeUser`). Flower Garden: from the second stage, both also boost the user
+whatever its type, and Flower Gift's 1.5x Attack and Special Defense for its side is always on, without sun.
+Deep Earth: Slow Start's halving no longer applies there (the wiki lists the entry boosts in place of it), and Power
+Construct raises every stat by 1 when it changes form. The Telluric Seed note was out of date: it already works there,
+and now says "{name}'s weight increased!". Its weight doubling stacks with the field's own, for 4x in all.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

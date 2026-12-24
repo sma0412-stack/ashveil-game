@@ -102,7 +102,10 @@ export interface MultiHitDef {
 /** Every effect also takes ifTargetRaisedThisTurn (Burning Jealousy, Alluring Voice) and ifTargetMoved (Core Enforcer): it only applies to targets that pass. */
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[] }
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[];
+      /** Every active creature of these types instead of the targets (grounded: only those on the ground; includeUser: the
+       *  user too, whatever its type). Fails when nobody qualifies (Rototiller, Flower Shield). */
+      allWithTypes?: string[]; grounded?: boolean; includeUser?: boolean }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
    *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
   /** copyTargetToTeam: the user and its allies on the field take the target's ability (Doodle). */

@@ -5878,7 +5878,9 @@
         "stats": {
           "def": 1
         },
-        "chance": 100
+        "allWithTypes": [
+          "Grass"
+        ]
       }
     ],
     "flags": [
@@ -13236,7 +13238,10 @@
           "atk": 1,
           "spa": 1
         },
-        "chance": 100
+        "allWithTypes": [
+          "Grass"
+        ],
+        "grounded": true
       }
     ],
     "flags": [

@@ -13825,6 +13825,16 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "flower-gift": {
+          "allyStatMultipliers": [
+            {
+              "stats": {
+                "atk": 1.5,
+                "spd": 1.5
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -13849,7 +13859,11 @@
                 "atk": 2,
                 "spa": 2
               },
-              "chance": 100
+              "allWithTypes": [
+                "Grass"
+              ],
+              "includeUser": true,
+              "grounded": true
             }
           ]
         }
@@ -13931,7 +13945,10 @@
                     "def": 1,
                     "spd": 1
                   },
-                  "chance": 100
+                  "allWithTypes": [
+                    "Grass"
+                  ],
+                  "includeUser": true
                 }
               ]
             }
@@ -14061,7 +14078,10 @@
                     "def": 2,
                     "spd": 2
                   },
-                  "chance": 100
+                  "allWithTypes": [
+                    "Grass"
+                  ],
+                  "includeUser": true
                 }
               ]
             },
@@ -14274,7 +14294,10 @@
                     "def": 2,
                     "spd": 2
                   },
-                  "chance": 100
+                  "allWithTypes": [
+                    "Grass"
+                  ],
+                  "includeUser": true
                 }
               ]
             },
@@ -14504,7 +14527,10 @@
                     "def": 2,
                     "spd": 2
                   },
-                  "chance": 100
+                  "allWithTypes": [
+                    "Grass"
+                  ],
+                  "includeUser": true
                 }
               ]
             },
@@ -14610,7 +14636,6 @@
       ],
       "notes": [
         "The stages are the field's phases, moved by field changes (stage up and down) rather than by time. Not done: Flower",
-        "Gift (no effect in the engine yet), Rototiller and Flower Shield also hitting the user whatever its type, Flower",
         "Veil also guarding Grass allies and its message, the stage-5 spread powders. Cut's super effectiveness on Grass is",
         "written as a 2x power boost. The reduced damage to Grass types is a base power change. The wiki gives Ripen's +2",
         "for moves only; it is used with the same message. Growth's sun boost is not separated: the field's stages replace",
@@ -17292,7 +17317,8 @@
               "spe": -6,
               "eva": -6
             }
-          }
+          },
+          "statMultipliers": []
         },
         "power-spot": {
           "allyBasePower": [
@@ -17339,6 +17365,20 @@
             "airborne": true
           },
           "floatsThroughGravity": true
+        },
+        "power-construct": {
+          "onHpThreshold": {
+            "threshold": 0.5,
+            "formChange": "complete",
+            "atEndOfTurn": true,
+            "stats": {
+              "atk": 1,
+              "def": 1,
+              "spa": 1,
+              "spd": 1,
+              "spe": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -17474,9 +17514,9 @@
         "The wiki's move multipliers are totals; here they are split into the move's boost and the type or priority boost",
         "(Ancient Power 1.5 x Rock 1.3 = 1.95). Core Enforcer's total is given as 2 but comes to 1.95 this way. It has no",
         "transitions; other fields and overlays can still be set over it (the wiki mentions Grassy Terrain). Gravity is",
-        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Gravity Control, Power",
-        "Construct, Slow Start's halving still applying or not (it is removed here), the Telluric Seed, Burmy. The positive-",
-        "priority penalty applies to the move's base priority only."
+        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Gravity Control (not in the",
+        "ability data), Burmy (a cloak change outside battle). The positive- priority penalty applies to the move's base",
+        "priority only."
       ],
       "weightMultiplier": 2,
       "weightRatioMultiplier": 2,
@@ -18028,7 +18068,7 @@
     {
       "id": "heavier",
       "name": "Heavier",
-      "startMessage": "{name} became heavier!",
+      "startMessage": "{name}'s weight increased!",
       "endMessage": "",
       "weightMultiplier": 2
     },

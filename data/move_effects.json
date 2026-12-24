@@ -1,471 +1,4058 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
-  "judgment": { "typeFromItem": true },
-  "scale-shot": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spe": 1 } }] },
-  "chilling-water": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1 }, "chance": 100 }] },
-  "pounce": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "spe": -1 }, "chance": 100 }] },
-  "no-retreat": { "failsIfUserHas": ["no-retreat"], "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 } }, { "type": "volatile", "volatile": "no-retreat" }] },
-  "clangorous-soul": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 }, "hpCost": 0.33 }] },
-  "fillet-away": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 2, "spa": 2, "spe": 2 }, "hpCost": 0.5 }] },
-  "chloroblast": { "onHitEffects": [{ "type": "recoil", "percentOfMaxHp": 0.5 }] },
-  "twineedle": { "secondaryPerHit": true },
-  "double-iron-bash": { "secondaryPerHit": true },
-  "order-up": { "commandedStats": { "atk": 1 } },
-  "sky-drop": { "charge": { "message": "{name} took {target} into the sky!", "invulnerable": "air" }, "carriesTarget": { "weightLimit": 200, "immuneTypes": ["Flying"], "freeMessage": "{name} was freed from the Sky Drop!" } },
-  "fire-pledge": { "combo": { "partners": { "grass-pledge": { "type": "Fire", "power": 150, "condition": "sea-of-fire", "side": "foe" }, "water-pledge": { "type": "Water", "power": 150, "condition": "rainbow", "side": "user" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },
-  "grass-pledge": { "combo": { "partners": { "fire-pledge": { "type": "Fire", "power": 150, "condition": "sea-of-fire", "side": "foe" }, "water-pledge": { "type": "Grass", "power": 150, "condition": "swamp", "side": "foe" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },
-  "water-pledge": { "combo": { "partners": { "fire-pledge": { "type": "Water", "power": 150, "condition": "rainbow", "side": "user" }, "grass-pledge": { "type": "Grass", "power": 150, "condition": "swamp", "side": "foe" } }, "waitMessage": "{name} is waiting for {ally}'s move...", "comboMessage": "The two moves have become one! It's a combined move!" } },
-  "burning-jealousy": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 100, "ifTargetRaisedThisTurn": true }] },
-  "alluring-voice": { "onHitEffects": [{ "type": "volatile", "volatile": "confusion", "chance": 100, "ifTargetRaisedThisTurn": true }] },
-  "core-enforcer": { "onHitEffects": [{ "type": "volatile", "volatile": "gastro-acid", "ifTargetMoved": true }] },
-  "psyblade": { "powerBoost": [{ "when": "terrain", "terrains": ["electric-terrain"], "multiplier": 1.5 }] },
-  "hydro-steam": { "weatherMultiplierOverride": { "sun": 1.5 } },
-  "fickle-beam": { "powerChance": { "chance": 30, "multiplier": 2, "message": "{name} is going all out for this attack!" } },
-  "fusion-flare": { "powerIfPrecededBy": { "moves": ["fusion-bolt"], "multiplier": 2 } },
-  "fusion-bolt": { "powerIfPrecededBy": { "moves": ["fusion-flare"], "multiplier": 2 } },
-  "hidden-power": { "typeFromIvs": ["Fighting", "Flying", "Poison", "Ground", "Rock", "Bug", "Ghost", "Steel", "Fire", "Water", "Grass", "Electric", "Psychic", "Ice", "Dragon", "Dark"] },
-  "pollen-puff": { "healsAllies": 0.5 },
-  "flame-burst": { "damagesTargetAllies": 0.0625 },
-  "glaive-rush": { "onHitEffects": [{ "type": "volatile", "volatile": "glaive-rush", "toSelf": true }] },
-  "salt-cure": { "onHitEffects": [{ "type": "volatile", "volatile": "salt-cure", "chance": 100 }] },
-  "sparkling-aria": { "countsAsSecondary": true, "curesTargetStatus": ["brn"] },
-  "thousand-waves": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped" }] },
-  "snipe-shot": { "flags": ["metronome", "mirror", "protect", "snipe"] },
-  "round": { "chainsWithAllies": true },
-  "snatch": { "onHitEffects": [{ "type": "volatile", "volatile": "snatch" }] },
-  "bestow": { "onHitEffects": [{ "type": "giveItem" }] },
-  "celebrate": { "onHitEffects": [{ "type": "nothing", "message": "Congratulations!" }] },
-  "hold-hands": { "onHitEffects": [{ "type": "nothing", "needsAlly": true, "message": "{name} and {target} held hands!" }] },
-  "happy-hour": { "onHitEffects": [{ "type": "prizeMultiplier", "multiplier": 2 }] },
-  "pay-day": { "scattersMoney": 5 },
-  "plasma-fists": { "onHitEffects": [{ "type": "turnRetype", "from": "Normal", "to": "Electric", "message": "A deluge of ions showers the battlefield!" }] },
-  "ion-deluge": { "onHitEffects": [{ "type": "turnRetype", "from": "Normal", "to": "Electric", "message": "A deluge of ions showers the battlefield!" }] },
-  "revelation-dance": { "typeFromUser": true },
-  "synchronoise": { "needsSharedType": true },
-  "misty-explosion": { "userFaints": "always", "powerBoost": [{ "when": "terrain", "terrains": ["misty-terrain"], "grounded": "user", "multiplier": 1.5 }] },
-  "shell-side-arm": { "categoryByBetterStat": true },
-  "mat-block": { "firstTurnOnly": true, "onHitEffects": [{ "type": "setSideCondition", "condition": "mat-block" }] },
-  "powder": { "onHitEffects": [{ "type": "volatile", "volatile": "powder" }] },
-  "me-first": { "callsMove": { "from": "targetChosen", "excludeFlag": "failmefirst", "powerMultiplier": 1.5 } },
-  "ally-switch": { "onHitEffects": [{ "type": "swapPositions", "stall": true }] },
-  "bide": { "storesDamage": { "turns": 2, "multiplier": 2 } },
-  "shed-tail": { "needsBench": true, "onHitEffects": [{ "type": "volatile", "volatile": "substitute", "substituteCost": 0.5, "substituteHp": 0.25 }, { "type": "selfSwitch", "passSubstitute": true }] },
-  "doodle": { "onHitEffects": [{ "type": "setAbility", "mode": "copyTargetToTeam" }] },
-  "transform": { "onHitEffects": [{ "type": "transform" }] },
-  "pursuit": { "hitsSwitchingTarget": true },
-  "fling": { "flingsItem": true },
-  "natural-gift": { "naturalGift": true },
-  "secret-power": { "secretPower": true, "onHitEffects": [{ "type": "status", "status": "par", "chance": 30 }] },
-  "psywave": { "fixedDamage": { "kind": "levelRandom" } },
-  "purify": { "onHitEffects": [{ "type": "cureTarget", "healUser": 0.5 }] },
-  "snore": { "asleepOnly": true, "onHitEffects": [{ "type": "volatile", "volatile": "flinch", "chance": 30 }] },
-  "roost": { "onHitEffects": [{ "type": "heal", "percent": 0.5 }, { "type": "volatile", "volatile": "roost" }] },
-  "temper-flare": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
-  "stomping-tantrum": { "powerBoost": [{ "when": "userFailedLastTurn", "multiplier": 2 }] },
-  "venom-drench": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1, "spe": -1 }, "ifTargetStatus": ["psn", "tox"] }] },
-  "clear-smog": { "onHitEffects": [{ "type": "clearAllBoosts", "targetOnly": true }] },
-  "strength-sap": { "onHitEffects": [{ "type": "healByTargetStat", "stat": "atk" }, { "type": "stat", "target": "target", "stats": { "atk": -1 } }] },
-  "floral-healing": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "target": "target", "terrain": { "grassy-terrain": 0.667 } }] },
-  "heal-pulse": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "target": "target" }] },
-  "nightmare": { "onHitEffects": [{ "type": "volatile", "volatile": "nightmare" }] },
-  "embargo": { "onHitEffects": [{ "type": "volatile", "volatile": "embargo" }] },
-  "tar-shot": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "spe": -1 } }, { "type": "volatile", "volatile": "tar-shot" }] },
-  "psychic-noise": { "onHitEffects": [{ "type": "volatile", "volatile": "heal-block", "turns": 2, "chance": 100 }] },
-  "heal-block": { "onHitEffects": [{ "type": "volatile", "volatile": "heal-block" }] },
-  "throat-chop": { "onHitEffects": [{ "type": "volatile", "volatile": "throat-chop", "chance": 100 }] },
-  "jaw-lock": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped" }, { "type": "volatile", "volatile": "trapped", "toSelf": true }] },
-  "anchor-shot": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped", "chance": 100 }] },
-  "spirit-shackle": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped", "chance": 100 }] },
-  "razor-wind": { "charge": { "message": "{name} whipped up a whirlwind!" } },
-  "meteor-beam": { "charge": { "message": "{name} is overflowing with space power!", "selfStats": { "spa": 1 } } },
-  "mind-blown": { "onHitEffects": [{ "type": "recoil", "percentOfMaxHp": 0.5 }] },
-  "steel-beam": { "onHitEffects": [{ "type": "recoil", "percentOfMaxHp": 0.5 }] },
-  "hard-press": { "variablePower": { "kind": "targetHpHigh", "max": 100 } },
-  "trump-card": { "variablePower": { "kind": "ppLeft" } },
-  "punishment": { "variablePower": { "kind": "targetBoosts", "max": 200 } },
-  "last-respects": { "powerPerFaintedAlly": 50 },
-  "electro-drift": { "powerBoost": [{ "when": "superEffective", "multiplier": 1.3333 }] },
-  "collision-course": { "powerBoost": [{ "when": "superEffective", "multiplier": 1.3333 }] },
-  "grassy-glide": { "priorityInTerrain": { "terrains": ["grassy-terrain"], "amount": 1 } },
-  "expanding-force": { "powerBoost": [{ "when": "terrain", "terrains": ["psychic-terrain"], "grounded": "user", "multiplier": 1.5 }] },
-  "rising-voltage": { "powerBoost": [{ "when": "terrain", "terrains": ["electric-terrain"], "grounded": "target", "multiplier": 2 }] },
-  "lash-out": { "powerBoost": [{ "when": "userLoweredThisTurn", "multiplier": 2 }] },
-  "upper-hand": { "needsTargetPriority": true, "onHitEffects": [{ "type": "volatile", "volatile": "flinch", "chance": 100 }] },
-  "double-shock": { "usesUpType": { "message": "{name} used up all its electricity!" } },
-  "burn-up": { "usesUpType": { "message": "{name} burned itself out!" } },
-  "wake-up-slap": { "powerBoost": [{ "when": "targetStatus", "statuses": ["slp"], "multiplier": 2 }], "curesTargetStatus": ["slp"] },
-  "smelling-salts": { "powerBoost": [{ "when": "targetStatus", "statuses": ["par"], "multiplier": 2 }], "curesTargetStatus": ["par"] },
-  "triple-axel": { "multiHit": { "hits": 3, "perHitAccuracy": true, "powerRampPerHit": 20 } },
-  "triple-kick": { "multiHit": { "hits": 3, "perHitAccuracy": true, "powerRampPerHit": 10 } },
-  "minimize": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "eva": 2 } }, { "type": "volatile", "volatile": "minimize" }] },
-  "fell-stinger": { "koStats": { "atk": 3 } },
-  "thief": { "stealsTargetItem": true },
-  "covet": { "stealsTargetItem": true },
-  "frustration": { "variablePower": { "kind": "unfriendship" } },
-  "return": { "variablePower": { "kind": "friendship" } },
-  "blizzard": { "weatherAccuracy": { "hail": null, "snow": null } },
-  "growth": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "spa": 1 }, "doubledInWeather": ["sun"] }] },
-  "shore-up": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "weather": { "sandstorm": 0.667 } }] },
-  "synthesis": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "weather": { "sun": 0.667 }, "otherWeather": 0.25 }] },
-  "morning-sun": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "weather": { "sun": 0.667 }, "otherWeather": 0.25 }] },
-  "moonlight": { "onHitEffects": [{ "type": "heal", "percent": 0.5, "weather": { "sun": 0.667 }, "otherWeather": 0.25 }] },
-  "freeze-dry": { "effectivenessOverride": { "Water": 2 } },
-  "hold-back": { "leavesOneHp": true },
-  "false-swipe": { "leavesOneHp": true },
-  "raging-bull": { "breaksScreens": ["reflect", "light-screen", "aurora-veil"] },
-  "psychic-fangs": { "breaksScreens": ["reflect", "light-screen", "aurora-veil"] },
-  "brick-break": { "breaksScreens": ["reflect", "light-screen", "aurora-veil"] },
-  "tidy-up": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "spe": 1 } }, { "type": "clearHazards", "sides": "both", "removesSubstitutes": true, "message": "Tidying up complete!" }] },
-  "dragon-rage": { "fixedDamage": { "kind": "amount", "value": 40 } },
-  "sonic-boom": { "fixedDamage": { "kind": "amount", "value": 20 } },
-  "jump-kick": { "crashOnMiss": 0.5 },
-  "freeze-shock": { "charge": { "message": "{name} became cloaked in a freezing light!" } },
-  "ice-burn": { "charge": { "message": "{name} became cloaked in freezing air!" } },
-  "eternabeam": { "recharge": true },
-  "sky-uppercut": { "hitsInvulnerable": ["air"] },
-  "chip-away": { "ignoresTargetBoosts": true },
-  "ice-ball": { "lockTurns": { "turns": 5, "doublesEachTurn": true, "doubledByVolatile": "defense-curl" } },
-  "magnitude": { "randomPower": [{ "weight": 5, "power": 10 }, { "weight": 10, "power": 30 }, { "weight": 20, "power": 50 }, { "weight": 30, "power": 70 }, { "weight": 20, "power": 90 }, { "weight": 10, "power": 110 }, { "weight": 5, "power": 150 }], "hitsInvulnerable": ["ground"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["ground"], "multiplier": 2 }] },
-  "miracle-eye": { "onHitEffects": [{ "type": "volatile", "volatile": "miracle-eye" }] },
-  "spider-web": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped" }] },
-  "eerie-spell": { "onHitEffects": [{ "type": "reducePp", "amount": 3, "chance": 100 }] },
-  "triple-arrows": { "critRate": 1, "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "def": -1 }, "chance": 50 }, { "type": "volatile", "volatile": "flinch", "chance": 30 }] },
-  "mountain-gale": { "onHitEffects": [{ "type": "volatile", "volatile": "flinch", "chance": 30 }] },
-  "esper-wing": { "critRate": 1, "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }] },
-  "infernal-parade": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 30 }], "powerBoost": [{ "when": "targetStatus", "multiplier": 2 }] },
-  "victory-dance": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spe": 1 } }] },
-  "shelter": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 2 } }, { "type": "fieldTypeGuard", "multiplier": 0.5 }] },
-  "power-shift": { "onHitEffects": [{ "type": "swapStats", "own": ["atk", "def"], "message": "{name} switched its Attack and Defense!" }] },
-  "chilly-reception": { "preTurn": { "message": "{name} is preparing to tell a chillingly bad joke!" }, "onHitEffects": [{ "type": "setWeather", "weather": "snow" }, { "type": "selfSwitch" }] },
-  "blazing-torque": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 30 }] },
-  "combat-torque": { "onHitEffects": [{ "type": "status", "status": "par", "chance": 30 }] },
-  "magical-torque": { "onHitEffects": [{ "type": "volatile", "volatile": "confusion", "chance": 30 }] },
-  "noxious-torque": { "onHitEffects": [{ "type": "status", "status": "psn", "chance": 30 }] },
-  "wicked-torque": { "onHitEffects": [{ "type": "status", "status": "slp", "chance": 10 }] },
-  "ceaseless-edge": { "countsAsSecondary": true, "onHitEffects": [{ "type": "setHazard", "hazard": "spikes" }] },
-  "stone-axe": { "countsAsSecondary": true, "onHitEffects": [{ "type": "setHazard", "hazard": "stealth-rock" }] },
-  "dragon-tail": { "onHitEffects": [{ "type": "forceSwitch" }] },
-  "circle-throw": { "onHitEffects": [{ "type": "forceSwitch" }] },
-  "rollout": { "lockTurns": { "turns": 5, "doublesEachTurn": true, "doubledByVolatile": "defense-curl" } },
-  "uproar": { "lockTurns": { "turns": 3, "blocksSleep": true, "startMessage": "{name} caused an uproar!", "continueMessage": "{name} is making an uproar!", "endMessage": "{name} calmed down." } },
-  "defense-curl": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 1 } }, { "type": "volatile", "volatile": "defense-curl" }] },
-  "stockpile": { "onHitEffects": [{ "type": "stockpile", "max": 3, "stats": { "def": 1, "spd": 1 } }] },
-  "spit-up": { "stockpilePower": 100, "needsStockpile": true },
-  "swallow": { "needsStockpile": true, "onHitEffects": [{ "type": "releaseStockpile", "heals": [0.25, 0.5, 1] }] },
-  "present": { "randomPower": [{ "weight": 2, "healPercent": 0.25 }, { "weight": 4, "power": 40 }, { "weight": 3, "power": 80 }, { "weight": 1, "power": 120 }] },
-  "beat-up": { "partyHits": { "base": 5, "divisor": 10 } },
-  "focus-punch": { "preTurn": { "message": "{name} is tightening its focus!" }, "failsIfHit": { "message": "{name} lost its focus and couldn't move!" } },
-  "beak-blast": { "preTurn": { "volatile": "beak-blast", "message": "{name} started heating up its beak!" } },
-  "shell-trap": { "preTurn": { "volatile": "shell-trap", "message": "{name} set a shell trap!" }, "needsSprung": { "message": "{name}'s shell trap didn't work!" } },
-  "fury-cutter": { "consecutivePower": { "multiplier": 2, "max": 160 } },
-  "echoed-voice": { "fieldStreakPower": { "maxMultiplier": 5 } },
-  "rage-fist": { "powerPerTimesHit": { "step": 50, "max": 350 } },
-  "rage": { "onHitEffects": [{ "type": "volatile", "volatile": "rage", "toSelf": true }] },
-  "last-resort": { "needsOtherMovesUsed": true },
-  "belch": { "needsBerryEaten": true },
-  "stuff-cheeks": { "needsBerry": true, "onHitEffects": [{ "type": "eatBerries", "ownOnly": true }, { "type": "stat", "target": "self", "stats": { "def": 2 } }] },
-  "after-you": { "onHitEffects": [{ "type": "turnOrder", "position": "next", "message": "{name} took the kind offer!" }] },
-  "quash": { "onHitEffects": [{ "type": "turnOrder", "position": "last", "message": "{name}'s move was postponed!" }] },
-  "instruct": { "onHitEffects": [{ "type": "repeatMove" }] },
-  "grudge": { "onHitEffects": [{ "type": "volatile", "volatile": "grudge" }] },
-  "dragon-cheer": { "onHitEffects": [{ "type": "volatile", "volatile": "dragon-cheer", "toAllies": true }] },
-  "teatime": { "onHitEffects": [{ "type": "eatBerries", "message": "It's teatime! Everyone dug in to their Berries!" }] },
-  "mimic": { "onHitEffects": [{ "type": "copyMove" }] },
-  "sketch": { "onHitEffects": [{ "type": "copyMove", "permanent": true }] },
-  "bug-bite": { "eatsTargetBerry": true },
-  "pluck": { "eatsTargetBerry": true },
-  "incinerate": { "burnsTargetItem": { "berries": true, "gems": true } },
-  "quick-guard": { "onHitEffects": [{ "type": "setSideCondition", "condition": "quick-guard" }] },
-  "wide-guard": { "onHitEffects": [{ "type": "setSideCondition", "condition": "wide-guard" }] },
-  "crafty-shield": { "onHitEffects": [{ "type": "setSideCondition", "condition": "crafty-shield" }] },
-  "imprison": { "onHitEffects": [{ "type": "volatile", "volatile": "imprison" }] },
-  "fairy-lock": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "fairy-lock" }] },
-  "healing-wish": { "onHitEffects": [{ "type": "healingWish" }] },
-  "lunar-dance": { "onHitEffects": [{ "type": "healingWish", "restorePp": true, "message": "{name} became cloaked in mystical moonlight!" }] },
-  "lunar-blessing": { "onHitEffects": [{ "type": "heal", "percent": 0.25, "withAllies": true }, { "type": "cureStatus", "quiet": true, "withAllies": true }] },
-  "conversion-2": { "onHitEffects": [{ "type": "setTypes", "resistTargetLast": true }] },
-  "revival-blessing": { "onHitEffects": [{ "type": "revive", "percent": 0.5 }] },
-  "court-change": { "onHitEffects": [{ "type": "swapSides" }] },
-  "metronome": { "callsMove": { "from": "any", "requireFlag": "metronome", "message": "Waggling a finger let it use {move}!" } },
-  "sleep-talk": { "callsMove": { "from": "ownMoves", "excludeFlag": "nosleeptalk", "whileAsleep": true } },
-  "copycat": { "callsMove": { "from": "lastUsed", "excludeFlag": "failcopycat" } },
-  "mirror-move": { "callsMove": { "from": "targetLast", "requireFlag": "mirror" } },
-  "assist": { "callsMove": { "from": "party", "excludeFlag": "noassist" } },
-  "magic-room": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "magic-room" }] },
-  "wonder-room": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "wonder-room" }] },
-  "water-sport": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "water-sport" }] },
-  "mud-sport": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "mud-sport" }] },
-  "trick": { "onHitEffects": [{ "type": "swapItems" }] },
-  "switcheroo": { "onHitEffects": [{ "type": "swapItems" }] },
-  "corrosive-gas": { "onHitEffects": [{ "type": "removeItem" }] },
-  "recycle": { "onHitEffects": [{ "type": "restoreItem" }] },
-  "follow-me": { "onHitEffects": [{ "type": "volatile", "volatile": "redirect" }] },
-  "rage-powder": { "onHitEffects": [{ "type": "volatile", "volatile": "redirect" }] },
-  "spotlight": { "onHitEffects": [{ "type": "volatile", "volatile": "redirect" }] },
-  "foresight": { "onHitEffects": [{ "type": "volatile", "volatile": "foresight" }] },
-  "odor-sleuth": { "onHitEffects": [{ "type": "volatile", "volatile": "foresight" }] },
-  "lock-on": { "onHitEffects": [{ "type": "volatile", "volatile": "lock-on" }] },
-  "mind-reader": { "onHitEffects": [{ "type": "volatile", "volatile": "lock-on" }] },
-  "telekinesis": { "onHitEffects": [{ "type": "volatile", "volatile": "telekinesis" }] },
-  "octolock": { "onHitEffects": [{ "type": "volatile", "volatile": "octolock" }] },
-  "gastro-acid": { "onHitEffects": [{ "type": "volatile", "volatile": "gastro-acid" }] },
-  "electrify": { "onHitEffects": [{ "type": "volatile", "volatile": "electrify" }] },
-  "destiny-bond": { "onHitEffects": [{ "type": "volatile", "volatile": "destiny-bond" }] },
-  "curse": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": -1, "atk": 1, "def": 1 }, "notUserTypes": ["Ghost"] }, { "type": "volatile", "volatile": "curse", "toFoe": true, "hpCost": 0.5, "userTypes": ["Ghost"] }] },
-  "magic-powder": { "onHitEffects": [{ "type": "setTypes", "types": ["Psychic"] }] },
-  "refresh": { "onHitEffects": [{ "type": "cureStatus", "statuses": ["psn", "tox", "par", "brn"] }] },
-  "psycho-shift": { "onHitEffects": [{ "type": "transferStatus" }] },
-  "spite": { "onHitEffects": [{ "type": "reducePp", "amount": 4 }] },
-  "lucky-chant": { "onHitEffects": [{ "type": "setSideCondition", "condition": "lucky-chant" }] },
-  "worry-seed": { "onHitEffects": [{ "type": "setAbility", "ability": "insomnia" }] },
-  "simple-beam": { "onHitEffects": [{ "type": "setAbility", "ability": "simple" }] },
-  "entrainment": { "onHitEffects": [{ "type": "setAbility", "mode": "giveUsers" }] },
-  "role-play": { "onHitEffects": [{ "type": "setAbility", "mode": "copyTarget" }] },
-  "skill-swap": { "onHitEffects": [{ "type": "setAbility", "mode": "swap" }] },
-  "soak": { "onHitEffects": [{ "type": "setTypes", "types": ["Water"] }] },
-  "forests-curse": { "onHitEffects": [{ "type": "setTypes", "addType": "Grass" }] },
-  "trick-or-treat": { "onHitEffects": [{ "type": "setTypes", "addType": "Ghost" }] },
-  "reflect-type": { "onHitEffects": [{ "type": "setTypes", "copyTarget": true }] },
-  "conversion": { "onHitEffects": [{ "type": "setTypes", "fromFirstMove": true }] },
-  "heal-bell": { "onHitEffects": [{ "type": "cureTeam", "message": "A bell chimed!" }] },
-  "aromatherapy": { "onHitEffects": [{ "type": "cureTeam", "message": "A soothing aroma wafted through the area!" }] },
-  "belly-drum": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 12 }, "hpCost": 0.5, "message": "{name} cut its own HP and maximized its Attack!" }] },
-  "acupressure": { "onHitEffects": [{ "type": "randomStat", "stats": ["atk", "def", "spa", "spd", "spe", "acc", "eva"], "amount": 2 }] },
-  "guard-swap": { "onHitEffects": [{ "type": "swapBoosts", "stats": ["def", "spd"], "message": "{name} switched all changes to its Defense and Sp. Def with its target!" }] },
-  "power-swap": { "onHitEffects": [{ "type": "swapBoosts", "stats": ["atk", "spa"], "message": "{name} switched all changes to its Attack and Sp. Atk with its target!" }] },
-  "heart-swap": { "onHitEffects": [{ "type": "swapBoosts" }] },
-  "psych-up": { "onHitEffects": [{ "type": "copyBoosts" }] },
-  "topsy-turvy": { "onHitEffects": [{ "type": "invertBoosts" }] },
-  "guard-split": { "onHitEffects": [{ "type": "splitStats", "stats": ["def", "spd"], "message": "{name} shared its guard with the target!" }] },
-  "power-split": { "onHitEffects": [{ "type": "splitStats", "stats": ["atk", "spa"], "message": "{name} shared its power with the target!" }] },
-  "speed-swap": { "onHitEffects": [{ "type": "swapStats", "stats": ["spe"], "message": "{name} switched Speed with its target!" }] },
-  "power-trick": { "onHitEffects": [{ "type": "swapStats", "own": ["atk", "def"], "message": "{name} switched its Attack and Defense!" }] },
-  "pain-split": { "onHitEffects": [{ "type": "splitHp" }] },
-  "charge": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spd": 1 } }, { "type": "volatile", "volatile": "charge" }] },
-  "helping-hand": { "onHitEffects": [{ "type": "volatile", "volatile": "helping-hand" }] },
-  "laser-focus": { "onHitEffects": [{ "type": "volatile", "volatile": "laser-focus" }] },
-  "magnet-rise": { "onHitEffects": [{ "type": "volatile", "volatile": "magnet-rise" }] },
-  "magic-coat": { "onHitEffects": [{ "type": "volatile", "volatile": "magic-coat" }] },
-  "wish": { "onHitEffects": [{ "type": "delayedHeal", "turns": 2, "percent": 0.5 }] },
-  "multi-attack": { "typeFromItem": true },
-  "techno-blast": { "typeFromItem": true },
-  "rain-dance": { "onHitEffects": [{ "type": "setWeather", "weather": "rain" }] },
-  "sunny-day": { "onHitEffects": [{ "type": "setWeather", "weather": "sun" }] },
-  "sandstorm": { "onHitEffects": [{ "type": "setWeather", "weather": "sandstorm" }] },
-  "hail": { "onHitEffects": [{ "type": "setWeather", "weather": "hail" }] },
-  "snowscape": { "onHitEffects": [{ "type": "setWeather", "weather": "snow" }] },
-  "electric-terrain": { "onHitEffects": [{ "type": "setTerrain", "terrain": "electric-terrain" }] },
-  "grassy-terrain": { "onHitEffects": [{ "type": "setTerrain", "terrain": "grassy-terrain" }] },
-  "misty-terrain": { "onHitEffects": [{ "type": "setTerrain", "terrain": "misty-terrain" }] },
-  "psychic-terrain": { "onHitEffects": [{ "type": "setTerrain", "terrain": "psychic-terrain" }] },
-  "trick-room": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "trick-room" }] },
-  "gravity": { "onHitEffects": [{ "type": "setPseudo", "pseudo": "gravity" }] },
-  "reflect": { "onHitEffects": [{ "type": "setSideCondition", "condition": "reflect" }] },
-  "light-screen": { "onHitEffects": [{ "type": "setSideCondition", "condition": "light-screen" }] },
-  "aurora-veil": { "onHitEffects": [{ "type": "setSideCondition", "condition": "aurora-veil" }] },
-  "tailwind": { "onHitEffects": [{ "type": "setSideCondition", "condition": "tailwind" }] },
-  "safeguard": { "onHitEffects": [{ "type": "setSideCondition", "condition": "safeguard" }] },
-  "mist": { "onHitEffects": [{ "type": "setSideCondition", "condition": "mist" }] },
-  "stealth-rock": { "onHitEffects": [{ "type": "setHazard", "hazard": "stealth-rock" }] },
-  "spikes": { "onHitEffects": [{ "type": "setHazard", "hazard": "spikes" }] },
-  "toxic-spikes": { "onHitEffects": [{ "type": "setHazard", "hazard": "toxic-spikes" }] },
-  "sticky-web": { "onHitEffects": [{ "type": "setHazard", "hazard": "sticky-web" }] },
-  "seismic-toss": { "fixedDamage": { "kind": "userLevel" } },
-  "night-shade": { "fixedDamage": { "kind": "userLevel" } },
-  "super-fang": { "fixedDamage": { "kind": "targetHpFraction", "value": 0.5 } },
-  "natures-madness": { "fixedDamage": { "kind": "targetHpFraction", "value": 0.5 } },
-  "ruination": { "fixedDamage": { "kind": "targetHpFraction", "value": 0.5 } },
-  "endeavor": { "fixedDamage": { "kind": "hpDifference" } },
-  "final-gambit": { "fixedDamage": { "kind": "userHp" } },
-  "fissure": { "fixedDamage": { "kind": "ohko" } },
-  "guillotine": { "fixedDamage": { "kind": "ohko" } },
-  "horn-drill": { "fixedDamage": { "kind": "ohko" } },
-  "sheer-cold": { "fixedDamage": { "kind": "ohko", "immuneTypes": ["Ice"] } },
-  "low-kick": { "variablePower": { "kind": "targetWeight" } },
-  "grass-knot": { "variablePower": { "kind": "targetWeight" } },
-  "heavy-slam": { "variablePower": { "kind": "weightRatio" } },
-  "heat-crash": { "variablePower": { "kind": "weightRatio" } },
-  "flail": { "variablePower": { "kind": "userHpLow" } },
-  "reversal": { "variablePower": { "kind": "userHpLow" } },
-  "wring-out": { "variablePower": { "kind": "targetHpHigh", "max": 120 } },
-  "crush-grip": { "variablePower": { "kind": "targetHpHigh", "max": 120 } },
-  "gyro-ball": { "variablePower": { "kind": "slowerIsStronger" } },
-  "electro-ball": { "variablePower": { "kind": "fasterIsStronger" } },
-  "protect": { "onHitEffects": [{ "type": "volatile", "volatile": "protect" }] },
-  "detect": { "onHitEffects": [{ "type": "volatile", "volatile": "protect" }] },
-  "spiky-shield": { "onHitEffects": [{ "type": "volatile", "volatile": "spiky-shield" }] },
-  "baneful-bunker": { "onHitEffects": [{ "type": "volatile", "volatile": "baneful-bunker" }] },
-  "burning-bulwark": { "onHitEffects": [{ "type": "volatile", "volatile": "burning-bulwark" }], "accuracy": null },
-  "kings-shield": { "onHitEffects": [{ "type": "volatile", "volatile": "kings-shield" }] },
-  "obstruct": { "onHitEffects": [{ "type": "volatile", "volatile": "obstruct" }] },
-  "silk-trap": { "onHitEffects": [{ "type": "volatile", "volatile": "silk-trap" }] },
-  "endure": { "onHitEffects": [{ "type": "volatile", "volatile": "endure" }] },
-  "substitute": { "onHitEffects": [{ "type": "volatile", "volatile": "substitute" }] },
-  "focus-energy": { "onHitEffects": [{ "type": "volatile", "volatile": "focus-energy" }] },
-  "aqua-ring": { "onHitEffects": [{ "type": "volatile", "volatile": "aqua-ring" }] },
-  "taunt": { "onHitEffects": [{ "type": "volatile", "volatile": "taunt", "turns": 3 }] },
-  "encore": { "onHitEffects": [{ "type": "volatile", "volatile": "encore" }] },
-  "mean-look": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped" }] },
-  "block": { "onHitEffects": [{ "type": "volatile", "volatile": "trapped" }] },
-  "rest": { "onHitEffects": [{ "type": "rest" }] },
-  "haze": { "onHitEffects": [{ "type": "clearAllBoosts" }] },
-  "splash": { "onHitEffects": [{ "type": "nothing" }] },
-  "roar": { "onHitEffects": [{ "type": "forceSwitch" }] },
-  "whirlwind": { "onHitEffects": [{ "type": "forceSwitch" }] },
-  "perish-song": { "target": "all", "onHitEffects": [{ "type": "volatile", "volatile": "perish-song" }] },
-  "facade": { "flags": ["contact", "metronome", "mirror", "protect", "ignoresBurn"], "powerBoost": [{ "when": "userStatus", "statuses": ["brn", "par", "psn", "tox"], "multiplier": 2 }] },
-  "hex": { "powerBoost": [{ "when": "targetStatus", "multiplier": 2 }] },
-  "venoshock": { "powerBoost": [{ "when": "targetStatus", "statuses": ["psn", "tox"], "multiplier": 2 }] },
-  "barb-barrage": { "powerBoost": [{ "when": "targetStatus", "statuses": ["psn", "tox"], "multiplier": 2 }], "onHitEffects": [{ "type": "status", "status": "psn", "chance": 50 }] },
-  "brine": { "powerBoost": [{ "when": "targetBelowHalf", "multiplier": 2 }] },
-  "acrobatics": { "powerBoost": [{ "when": "userNoItem", "multiplier": 2 }] },
-  "knock-off": { "powerBoost": [{ "when": "targetHasItem", "multiplier": 1.5 }], "removesTargetItem": true },
-  "stored-power": { "powerPerBoost": 20 },
-  "power-trip": { "powerPerBoost": 20 },
-  "foul-play": { "statSource": { "attacker": "target" } },
-  "body-press": { "statSource": { "attackStat": "def" } },
-  "psyshock": { "statSource": { "defenseStat": "def" } },
-  "psystrike": { "statSource": { "defenseStat": "def" } },
-  "secret-sword": { "statSource": { "defenseStat": "def" } },
-  "fake-out": { "firstTurnOnly": true },
-  "first-impression": { "firstTurnOnly": true },
-  "sucker-punch": { "needsTargetAttacking": true },
-  "thunderclap": { "needsTargetAttacking": true },
-  "u-turn": { "onHitEffects": [{ "type": "selfSwitch" }] },
-  "volt-switch": { "onHitEffects": [{ "type": "selfSwitch" }] },
-  "flip-turn": { "onHitEffects": [{ "type": "selfSwitch" }] },
-  "parting-shot": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1, "spa": -1 } }, { "type": "selfSwitch" }] },
-  "teleport": { "onHitEffects": [{ "type": "selfSwitch", "fleesWild": true }] },
-  "baton-pass": { "onHitEffects": [{ "type": "selfSwitch", "passBoosts": true }] },
-  "revenge": { "powerBoost": [{ "when": "userHitByTarget", "multiplier": 2 }] },
-  "avalanche": { "powerBoost": [{ "when": "userHitByTarget", "multiplier": 2 }] },
-  "payback": { "powerBoost": [{ "when": "targetMoved", "multiplier": 2 }] },
-  "assurance": { "powerBoost": [{ "when": "targetDamaged", "multiplier": 2 }] },
-  "bolt-beak": { "powerBoost": [{ "when": "targetNotMoved", "multiplier": 2 }] },
-  "fishious-rend": { "powerBoost": [{ "when": "targetNotMoved", "multiplier": 2 }] },
-  "fly": { "charge": { "message": "{name} flew up high!", "invulnerable": "air" } },
-  "bounce": { "charge": { "message": "{name} sprang up!", "invulnerable": "air" } },
-  "dig": { "charge": { "message": "{name} burrowed its way under the ground!", "invulnerable": "ground" } },
-  "dive": { "charge": { "message": "{name} hid underwater!", "invulnerable": "water" } },
-  "phantom-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" }, "breaksProtect": {} },
-  "shadow-force": { "charge": { "message": "{name} vanished instantly!", "invulnerable": "vanished" }, "breaksProtect": {} },
-  "skull-bash": { "charge": { "message": "{name} tucked in its head!", "selfStats": { "def": 1 } } },
-  "sky-attack": { "charge": { "message": "{name} became cloaked in a harsh light!" } },
-  "solar-beam": { "charge": { "message": "{name} absorbed light!", "skipInWeather": ["sun"] }, "powerBoost": [{ "when": "weather", "weathers": ["rain", "sandstorm", "snow", "hail"], "multiplier": 0.5 }] },
-  "solar-blade": { "charge": { "message": "{name} absorbed light!", "skipInWeather": ["sun"] }, "powerBoost": [{ "when": "weather", "weathers": ["rain", "sandstorm", "snow", "hail"], "multiplier": 0.5 }] },
-  "electro-shot": { "charge": { "message": "{name} absorbed electricity!", "skipInWeather": ["rain"], "selfStats": { "spa": 1 } }, "onHitEffects": [] },
-  "geomancy": { "charge": { "message": "{name} is absorbing power!" } },
-  "gust": { "hitsInvulnerable": ["air"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["air"], "multiplier": 2 }] },
-  "twister": { "hitsInvulnerable": ["air"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["air"], "multiplier": 2 }] },
-  "thunder": { "hitsInvulnerable": ["air"], "weatherAccuracy": { "rain": null, "sun": 50 } },
-  "hurricane": { "hitsInvulnerable": ["air"], "weatherAccuracy": { "rain": null, "sun": 50 } },
-  "earthquake": { "hitsInvulnerable": ["ground"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["ground"], "multiplier": 2 }] },
-  "surf": { "hitsInvulnerable": ["water"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["water"], "multiplier": 2 }] },
-  "whirlpool": { "hitsInvulnerable": ["water"], "powerBoost": [{ "when": "targetInvulnerable", "tags": ["water"], "multiplier": 2 }], "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "outrage": { "rampage": true },
-  "thrash": { "rampage": true },
-  "petal-dance": { "rampage": true },
-  "raging-fury": { "rampage": true },
-  "toxic": { "sureHitForTypes": ["Poison"] },
-  "weather-ball": { "typeByField": { "weather": { "rain": "Water", "sun": "Fire", "sandstorm": "Rock", "snow": "Ice", "hail": "Ice" }, "powerMultiplier": 2 } },
-  "terrain-pulse": { "typeByField": { "natural": true, "groundedOnly": true, "powerMultiplier": 2 } },
-  "nature-power": { "naturePower": "tri-attack" },
-  "camouflage": { "onHitEffects": [{ "type": "fieldType", "fallback": "Normal" }] },
-  "ice-spinner": { "clearsOverlay": true },
-  "steel-roller": { "clearsOverlay": true },
-  "defog": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "eva": -1 } }, { "type": "clearHazards", "sides": "both", "conditions": ["reflect", "light-screen", "aurora-veil", "safeguard", "mist"] }], "clearsOverlay": true },
-  "counter": { "target": "normal", "fixedDamage": { "kind": "counter", "category": "physical", "value": 2 } },
-  "mirror-coat": { "target": "normal", "fixedDamage": { "kind": "counter", "category": "special", "value": 2 } },
-  "metal-burst": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
-  "comeuppance": { "target": "normal", "fixedDamage": { "kind": "counter", "value": 1.5 } },
-  "retaliate": { "powerBoost": [{ "when": "allyFaintedLastTurn", "multiplier": 2 }] },
-  "smack-down": { "hitsInvulnerable": ["air"], "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] },
-  "future-sight": { "delayed": { "turns": 3, "message": "{name} foresaw an attack!" } },
-  "doom-desire": { "delayed": { "turns": 3, "message": "{name} chose Doom Desire as its destiny!" } },
-  "feint": { "breaksProtect": { "message": "{name} fell for the feint!" } },
-  "hyperspace-hole": { "breaksProtect": {} },
-  "hyperspace-fury": { "breaksProtect": {}, "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1 } }] },
-  "thousand-arrows": { "hitsAirborne": true, "onHitEffects": [{ "type": "volatile", "volatile": "smacked-down" }] },
-  "ancient-power": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 }, "chance": 10 }] },
-  "aqua-cutter": { "critRate": 1 },
-  "aqua-step": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }] },
-  "armor-cannon": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spd": -1 } }] },
-  "aura-wheel": { "typeByUserMode": ["Electric", "Dark"], "usableBy": ["877"], "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }] },
-  "axe-kick": { "onHitEffects": [{"type": "volatile", "volatile": "confusion", "chance": 30}], "crashOnMiss": 0.5 },
-  "bind": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "bitter-blade": { "onHitEffects": [{ "type": "drain", "percentOfDamage": 0.5 }] },
-  "bleakwind-storm": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "spe": -1 }, "chance": 30 }], "weatherAccuracy": { "rain": null } },
-  "charge-beam": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": 1 }, "chance": 70 }] },
-  "clamp": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "clanging-scales": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1 } }] },
-  "close-combat": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spd": -1 } }] },
-  "diamond-storm": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 2 }, "chance": 50 }] },
-  "dragon-ascent": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spd": -1 } }] },
-  "fiery-dance": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": 1 }, "chance": 50 }] },
-  "fire-spin": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "flame-charge": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }] },
-  "fleur-cannon": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -2 } }] },
-  "flower-trick": { "critRate": 6 },
-  "hammer-arm": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": -1 } }] },
-  "headlong-rush": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": -1, "spd": -1 } }] },
-  "ice-hammer": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": -1 } }] },
-  "infestation": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "ivy-cudgel": { "critRate": 1 },
-  "leaf-storm": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -2 } }] },
-  "lumina-crash": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "spd": -2 }, "chance": 100 }] },
-  "magma-storm": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "make-it-rain": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -1 } }] },
-  "malignant-chain": { "onHitEffects": [{ "type": "status", "status": "tox", "chance": 50 }] },
-  "matcha-gotcha": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 20 }, { "type": "drain", "percentOfDamage": 0.5 }] },
-  "metal-claw": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1 }, "chance": 10 }] },
-  "meteor-mash": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1 }, "chance": 20 }] },
-  "mortal-spin": { "onHitEffects": [{ "type": "status", "status": "psn", "chance": 100 }, { "type": "clearHazards", "sides": "own", "volatiles": ["bound", "leech-seed"] }] },
-  "mystical-power": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": 1 }, "chance": 100 }] },
-  "overheat": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -2 } }] },
-  "population-bomb": { "multiHit": { "hits": 10, "perHitAccuracy": true } },
-  "power-up-punch": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1 }, "chance": 100 }] },
-  "psycho-boost": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -2 } }] },
-  "psyshield-bash": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 1 }, "chance": 100 }] },
-  "rapid-spin": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }, { "type": "clearHazards", "sides": "own", "volatiles": ["bound", "leech-seed"] }] },
-  "sand-tomb": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "sandsear-storm": { "onHitEffects": [{ "type": "status", "status": "brn", "chance": 20 }], "weatherAccuracy": { "rain": null } },
-  "silver-wind": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 }, "chance": 10 }] },
-  "spin-out": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": -2 } }] },
-  "springtide-storm": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1 }, "chance": 30 }] },
-  "steel-wing": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "def": 1 }, "chance": 10 }] },
-  "superpower": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": -1, "def": -1 } }] },
-  "tachyon-cutter": { "accuracy": null, "multiHit": { "hits": 2 } },
-  "take-heart": { "pp": 15, "onHitEffects": [{ "type": "cureStatus", "quiet": true }, { "type": "stat", "target": "self", "stats": { "spa": 1, "spd": 1 } }] },
-  "thunder-cage": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "torch-song": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": 1 }, "chance": 100 }] },
-  "triple-dive": { "multiHit": { "hits": 3 } },
-  "twin-beam": { "multiHit": { "hits": 2 } },
-  "v-create": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": -1, "def": -1, "spd": -1 } }] },
-  "vice-grip": { "flags": ["contact", "protect"] },
-  "wave-crash": { "onHitEffects": [{ "type": "recoil", "percentOfDamage": 0.33 }] },
-  "wildbolt-storm": { "onHitEffects": [{ "type": "status", "status": "par", "chance": 20 }], "weatherAccuracy": { "rain": null } },
-  "wrap": { "onHitEffects": [{ "type": "volatile", "volatile": "bound" }] },
-  "ominous-wind": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1 }, "chance": 10 }] },
-  "bitter-malice": { "onHitEffects": [{ "type": "stat", "target": "target", "stats": { "atk": -1 }, "chance": 100 }], "flags": ["protect"] },
-  "draco-meteor": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spa": -2 } }], "flags": ["protect"] },
-  "mud-bomb": { "flags": ["bullet", "protect"] },
-  "poltergeist": { "needsTargetItem": true },
-  "shadow-bone": { "flags": ["protect"] },
-  "trailblaze": { "onHitEffects": [{ "type": "stat", "target": "self", "stats": { "spe": 1 }, "chance": 100 }], "flags": ["contact", "protect"] },
-  "explosion": { "userFaints": "always" },
-  "self-destruct": { "userFaints": "always" },
-  "eruption": { "variablePower": {"kind": "userHpHigh", "max": 150} },
-  "water-spout": { "variablePower": {"kind": "userHpHigh", "max": 150} },
-  "dragon-energy": { "variablePower": {"kind": "userHpHigh", "max": 150} },
-  "tri-attack": { "onHitEffects": [{"type": "status", "status": "brn", "statusOneOf": ["brn", "par", "frz"], "chance": 20}] },
-  "dire-claw": { "onHitEffects": [{"type": "status", "status": "psn", "statusOneOf": ["psn", "par", "slp"], "chance": 50}] },
-  "high-jump-kick": { "crashOnMiss": 0.5 },
-  "supercell-slam": { "crashOnMiss": 0.5 },
-  "sacred-sword": { "ignoresTargetBoosts": true },
-  "darkest-lariat": { "ignoresTargetBoosts": true },
-  "sunsteel-strike": { "ignoresAbility": true },
-  "moongeist-beam": { "ignoresAbility": true },
-  "photon-geyser": { "ignoresAbility": true },
-  "flying-press": { "extraType": "Flying" },
-  "tera-blast": { "teraBlast": true }
+  "judgment": {
+    "typeFromItem": true
+  },
+  "scale-shot": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spe": 1
+        }
+      }
+    ]
+  },
+  "chilling-water": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "pounce": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "no-retreat": {
+    "failsIfUserHas": [
+      "no-retreat"
+    ],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "no-retreat"
+      }
+    ]
+  },
+  "clangorous-soul": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "hpCost": 0.33
+      }
+    ]
+  },
+  "fillet-away": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 2,
+          "spa": 2,
+          "spe": 2
+        },
+        "hpCost": 0.5
+      }
+    ]
+  },
+  "chloroblast": {
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ]
+  },
+  "twineedle": {
+    "secondaryPerHit": true
+  },
+  "double-iron-bash": {
+    "secondaryPerHit": true
+  },
+  "order-up": {
+    "commandedStats": {
+      "atk": 1
+    }
+  },
+  "sky-drop": {
+    "charge": {
+      "message": "{name} took {target} into the sky!",
+      "invulnerable": "air"
+    },
+    "carriesTarget": {
+      "weightLimit": 200,
+      "immuneTypes": [
+        "Flying"
+      ],
+      "freeMessage": "{name} was freed from the Sky Drop!"
+    }
+  },
+  "fire-pledge": {
+    "combo": {
+      "partners": {
+        "grass-pledge": {
+          "type": "Fire",
+          "power": 150,
+          "condition": "sea-of-fire",
+          "side": "foe"
+        },
+        "water-pledge": {
+          "type": "Water",
+          "power": 150,
+          "condition": "rainbow",
+          "side": "user"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
+  },
+  "grass-pledge": {
+    "combo": {
+      "partners": {
+        "fire-pledge": {
+          "type": "Fire",
+          "power": 150,
+          "condition": "sea-of-fire",
+          "side": "foe"
+        },
+        "water-pledge": {
+          "type": "Grass",
+          "power": 150,
+          "condition": "swamp",
+          "side": "foe"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
+  },
+  "water-pledge": {
+    "combo": {
+      "partners": {
+        "fire-pledge": {
+          "type": "Water",
+          "power": 150,
+          "condition": "rainbow",
+          "side": "user"
+        },
+        "grass-pledge": {
+          "type": "Grass",
+          "power": 150,
+          "condition": "swamp",
+          "side": "foe"
+        }
+      },
+      "waitMessage": "{name} is waiting for {ally}'s move...",
+      "comboMessage": "The two moves have become one! It's a combined move!"
+    }
+  },
+  "burning-jealousy": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 100,
+        "ifTargetRaisedThisTurn": true
+      }
+    ]
+  },
+  "alluring-voice": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 100,
+        "ifTargetRaisedThisTurn": true
+      }
+    ]
+  },
+  "core-enforcer": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "gastro-acid",
+        "ifTargetMoved": true
+      }
+    ]
+  },
+  "psyblade": {
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "electric-terrain"
+        ],
+        "multiplier": 1.5
+      }
+    ]
+  },
+  "hydro-steam": {
+    "weatherMultiplierOverride": {
+      "sun": 1.5
+    }
+  },
+  "fickle-beam": {
+    "powerChance": {
+      "chance": 30,
+      "multiplier": 2,
+      "message": "{name} is going all out for this attack!"
+    }
+  },
+  "fusion-flare": {
+    "powerIfPrecededBy": {
+      "moves": [
+        "fusion-bolt"
+      ],
+      "multiplier": 2
+    }
+  },
+  "fusion-bolt": {
+    "powerIfPrecededBy": {
+      "moves": [
+        "fusion-flare"
+      ],
+      "multiplier": 2
+    }
+  },
+  "hidden-power": {
+    "typeFromIvs": [
+      "Fighting",
+      "Flying",
+      "Poison",
+      "Ground",
+      "Rock",
+      "Bug",
+      "Ghost",
+      "Steel",
+      "Fire",
+      "Water",
+      "Grass",
+      "Electric",
+      "Psychic",
+      "Ice",
+      "Dragon",
+      "Dark"
+    ]
+  },
+  "pollen-puff": {
+    "healsAllies": 0.5
+  },
+  "flame-burst": {
+    "damagesTargetAllies": 0.0625
+  },
+  "glaive-rush": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "glaive-rush",
+        "toSelf": true
+      }
+    ]
+  },
+  "salt-cure": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "salt-cure",
+        "chance": 100
+      }
+    ]
+  },
+  "sparkling-aria": {
+    "countsAsSecondary": true,
+    "curesTargetStatus": [
+      "brn"
+    ]
+  },
+  "thousand-waves": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ]
+  },
+  "snipe-shot": {
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect",
+      "snipe"
+    ]
+  },
+  "round": {
+    "chainsWithAllies": true
+  },
+  "snatch": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "snatch"
+      }
+    ]
+  },
+  "bestow": {
+    "onHitEffects": [
+      {
+        "type": "giveItem"
+      }
+    ]
+  },
+  "celebrate": {
+    "onHitEffects": [
+      {
+        "type": "nothing",
+        "message": "Congratulations!"
+      }
+    ]
+  },
+  "hold-hands": {
+    "onHitEffects": [
+      {
+        "type": "nothing",
+        "needsAlly": true,
+        "message": "{name} and {target} held hands!"
+      }
+    ]
+  },
+  "happy-hour": {
+    "onHitEffects": [
+      {
+        "type": "prizeMultiplier",
+        "multiplier": 2
+      }
+    ]
+  },
+  "pay-day": {
+    "scattersMoney": 5
+  },
+  "plasma-fists": {
+    "onHitEffects": [
+      {
+        "type": "turnRetype",
+        "from": "Normal",
+        "to": "Electric",
+        "message": "A deluge of ions showers the battlefield!"
+      }
+    ]
+  },
+  "ion-deluge": {
+    "onHitEffects": [
+      {
+        "type": "turnRetype",
+        "from": "Normal",
+        "to": "Electric",
+        "message": "A deluge of ions showers the battlefield!"
+      }
+    ]
+  },
+  "revelation-dance": {
+    "typeFromUser": true
+  },
+  "synchronoise": {
+    "needsSharedType": true
+  },
+  "misty-explosion": {
+    "userFaints": "always",
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "misty-terrain"
+        ],
+        "grounded": "user",
+        "multiplier": 1.5
+      }
+    ]
+  },
+  "shell-side-arm": {
+    "categoryByBetterStat": true
+  },
+  "mat-block": {
+    "firstTurnOnly": true,
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "mat-block"
+      }
+    ]
+  },
+  "powder": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "powder"
+      }
+    ]
+  },
+  "me-first": {
+    "callsMove": {
+      "from": "targetChosen",
+      "excludeFlag": "failmefirst",
+      "powerMultiplier": 1.5
+    }
+  },
+  "ally-switch": {
+    "onHitEffects": [
+      {
+        "type": "swapPositions",
+        "stall": true
+      }
+    ]
+  },
+  "bide": {
+    "storesDamage": {
+      "turns": 2,
+      "multiplier": 2
+    }
+  },
+  "shed-tail": {
+    "needsBench": true,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "substitute",
+        "substituteCost": 0.5,
+        "substituteHp": 0.25
+      },
+      {
+        "type": "selfSwitch",
+        "passSubstitute": true
+      }
+    ]
+  },
+  "doodle": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "copyTargetToTeam"
+      }
+    ]
+  },
+  "transform": {
+    "onHitEffects": [
+      {
+        "type": "transform"
+      }
+    ]
+  },
+  "pursuit": {
+    "hitsSwitchingTarget": true
+  },
+  "fling": {
+    "flingsItem": true
+  },
+  "natural-gift": {
+    "naturalGift": true
+  },
+  "secret-power": {
+    "secretPower": true,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ]
+  },
+  "psywave": {
+    "fixedDamage": {
+      "kind": "levelRandom"
+    }
+  },
+  "purify": {
+    "onHitEffects": [
+      {
+        "type": "cureTarget",
+        "healUser": 0.5
+      }
+    ]
+  },
+  "snore": {
+    "asleepOnly": true,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ]
+  },
+  "roost": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5
+      },
+      {
+        "type": "volatile",
+        "volatile": "roost"
+      }
+    ]
+  },
+  "temper-flare": {
+    "powerBoost": [
+      {
+        "when": "userFailedLastTurn",
+        "multiplier": 2
+      }
+    ]
+  },
+  "stomping-tantrum": {
+    "powerBoost": [
+      {
+        "when": "userFailedLastTurn",
+        "multiplier": 2
+      }
+    ]
+  },
+  "venom-drench": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1,
+          "spa": -1,
+          "spe": -1
+        },
+        "ifTargetStatus": [
+          "psn",
+          "tox"
+        ]
+      }
+    ]
+  },
+  "clear-smog": {
+    "onHitEffects": [
+      {
+        "type": "clearAllBoosts",
+        "targetOnly": true
+      }
+    ]
+  },
+  "strength-sap": {
+    "onHitEffects": [
+      {
+        "type": "healByTargetStat",
+        "stat": "atk"
+      },
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        }
+      }
+    ]
+  },
+  "floral-healing": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "target": "target",
+        "terrain": {
+          "grassy-terrain": 0.667
+        }
+      }
+    ]
+  },
+  "heal-pulse": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "target": "target"
+      }
+    ]
+  },
+  "nightmare": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "nightmare"
+      }
+    ]
+  },
+  "embargo": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "embargo"
+      }
+    ]
+  },
+  "tar-shot": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "tar-shot"
+      }
+    ]
+  },
+  "psychic-noise": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "heal-block",
+        "turns": 2,
+        "chance": 100
+      }
+    ]
+  },
+  "heal-block": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "heal-block"
+      }
+    ]
+  },
+  "throat-chop": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "throat-chop",
+        "chance": 100
+      }
+    ]
+  },
+  "jaw-lock": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      },
+      {
+        "type": "volatile",
+        "volatile": "trapped",
+        "toSelf": true
+      }
+    ]
+  },
+  "anchor-shot": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped",
+        "chance": 100
+      }
+    ]
+  },
+  "spirit-shackle": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped",
+        "chance": 100
+      }
+    ]
+  },
+  "razor-wind": {
+    "charge": {
+      "message": "{name} whipped up a whirlwind!"
+    }
+  },
+  "meteor-beam": {
+    "charge": {
+      "message": "{name} is overflowing with space power!",
+      "selfStats": {
+        "spa": 1
+      }
+    }
+  },
+  "mind-blown": {
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ]
+  },
+  "steel-beam": {
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfMaxHp": 0.5
+      }
+    ]
+  },
+  "hard-press": {
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 100
+    }
+  },
+  "trump-card": {
+    "variablePower": {
+      "kind": "ppLeft"
+    }
+  },
+  "punishment": {
+    "variablePower": {
+      "kind": "targetBoosts",
+      "max": 200
+    }
+  },
+  "last-respects": {
+    "powerPerFaintedAlly": 50
+  },
+  "electro-drift": {
+    "powerBoost": [
+      {
+        "when": "superEffective",
+        "multiplier": 1.3333
+      }
+    ]
+  },
+  "collision-course": {
+    "powerBoost": [
+      {
+        "when": "superEffective",
+        "multiplier": 1.3333
+      }
+    ]
+  },
+  "grassy-glide": {
+    "priorityInTerrain": {
+      "terrains": [
+        "grassy-terrain"
+      ],
+      "amount": 1
+    }
+  },
+  "expanding-force": {
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "psychic-terrain"
+        ],
+        "grounded": "user",
+        "multiplier": 1.5
+      }
+    ]
+  },
+  "rising-voltage": {
+    "powerBoost": [
+      {
+        "when": "terrain",
+        "terrains": [
+          "electric-terrain"
+        ],
+        "grounded": "target",
+        "multiplier": 2
+      }
+    ]
+  },
+  "lash-out": {
+    "powerBoost": [
+      {
+        "when": "userLoweredThisTurn",
+        "multiplier": 2
+      }
+    ]
+  },
+  "upper-hand": {
+    "needsTargetPriority": true,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 100
+      }
+    ]
+  },
+  "double-shock": {
+    "usesUpType": {
+      "message": "{name} used up all its electricity!"
+    }
+  },
+  "burn-up": {
+    "usesUpType": {
+      "message": "{name} burned itself out!"
+    }
+  },
+  "wake-up-slap": {
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "slp"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "curesTargetStatus": [
+      "slp"
+    ]
+  },
+  "smelling-salts": {
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "par"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "curesTargetStatus": [
+      "par"
+    ]
+  },
+  "triple-axel": {
+    "multiHit": {
+      "hits": 3,
+      "perHitAccuracy": true,
+      "powerRampPerHit": 20
+    }
+  },
+  "triple-kick": {
+    "multiHit": {
+      "hits": 3,
+      "perHitAccuracy": true,
+      "powerRampPerHit": 10
+    }
+  },
+  "minimize": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "eva": 2
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "minimize"
+      }
+    ]
+  },
+  "fell-stinger": {
+    "koStats": {
+      "atk": 3
+    }
+  },
+  "thief": {
+    "stealsTargetItem": true
+  },
+  "covet": {
+    "stealsTargetItem": true
+  },
+  "frustration": {
+    "variablePower": {
+      "kind": "unfriendship"
+    }
+  },
+  "return": {
+    "variablePower": {
+      "kind": "friendship"
+    }
+  },
+  "blizzard": {
+    "weatherAccuracy": {
+      "hail": null,
+      "snow": null
+    }
+  },
+  "growth": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "spa": 1
+        },
+        "doubledInWeather": [
+          "sun"
+        ]
+      }
+    ]
+  },
+  "shore-up": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "weather": {
+          "sandstorm": 0.667
+        }
+      }
+    ]
+  },
+  "synthesis": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
+      }
+    ]
+  },
+  "morning-sun": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
+      }
+    ]
+  },
+  "moonlight": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.5,
+        "weather": {
+          "sun": 0.667
+        },
+        "otherWeather": 0.25
+      }
+    ]
+  },
+  "freeze-dry": {
+    "effectivenessOverride": {
+      "Water": 2
+    }
+  },
+  "hold-back": {
+    "leavesOneHp": true
+  },
+  "false-swipe": {
+    "leavesOneHp": true
+  },
+  "raging-bull": {
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
+  },
+  "psychic-fangs": {
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
+  },
+  "brick-break": {
+    "breaksScreens": [
+      "reflect",
+      "light-screen",
+      "aurora-veil"
+    ]
+  },
+  "tidy-up": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "spe": 1
+        }
+      },
+      {
+        "type": "clearHazards",
+        "sides": "both",
+        "removesSubstitutes": true,
+        "message": "Tidying up complete!"
+      }
+    ]
+  },
+  "dragon-rage": {
+    "fixedDamage": {
+      "kind": "amount",
+      "value": 40
+    }
+  },
+  "sonic-boom": {
+    "fixedDamage": {
+      "kind": "amount",
+      "value": 20
+    }
+  },
+  "jump-kick": {
+    "crashOnMiss": 0.5
+  },
+  "freeze-shock": {
+    "charge": {
+      "message": "{name} became cloaked in a freezing light!"
+    }
+  },
+  "ice-burn": {
+    "charge": {
+      "message": "{name} became cloaked in freezing air!"
+    }
+  },
+  "eternabeam": {
+    "recharge": true
+  },
+  "sky-uppercut": {
+    "hitsInvulnerable": [
+      "air"
+    ]
+  },
+  "chip-away": {
+    "ignoresTargetBoosts": true
+  },
+  "ice-ball": {
+    "lockTurns": {
+      "turns": 5,
+      "doublesEachTurn": true,
+      "doubledByVolatile": "defense-curl"
+    }
+  },
+  "magnitude": {
+    "randomPower": [
+      {
+        "weight": 5,
+        "power": 10
+      },
+      {
+        "weight": 10,
+        "power": 30
+      },
+      {
+        "weight": 20,
+        "power": 50
+      },
+      {
+        "weight": 30,
+        "power": 70
+      },
+      {
+        "weight": 20,
+        "power": 90
+      },
+      {
+        "weight": 10,
+        "power": 110
+      },
+      {
+        "weight": 5,
+        "power": 150
+      }
+    ],
+    "hitsInvulnerable": [
+      "ground"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "ground"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "miracle-eye": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "miracle-eye"
+      }
+    ]
+  },
+  "spider-web": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ]
+  },
+  "eerie-spell": {
+    "onHitEffects": [
+      {
+        "type": "reducePp",
+        "amount": 3,
+        "chance": 100
+      }
+    ]
+  },
+  "triple-arrows": {
+    "critRate": 1,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -1
+        },
+        "chance": 50
+      },
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ]
+  },
+  "mountain-gale": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ]
+  },
+  "esper-wing": {
+    "critRate": 1,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "infernal-parade": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ],
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "multiplier": 2
+      }
+    ]
+  },
+  "victory-dance": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spe": 1
+        }
+      }
+    ]
+  },
+  "shelter": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        }
+      },
+      {
+        "type": "fieldTypeGuard",
+        "multiplier": 0.5
+      }
+    ]
+  },
+  "power-shift": {
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "own": [
+          "atk",
+          "def"
+        ],
+        "message": "{name} switched its Attack and Defense!"
+      }
+    ]
+  },
+  "chilly-reception": {
+    "preTurn": {
+      "message": "{name} is preparing to tell a chillingly bad joke!"
+    },
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "snow"
+      },
+      {
+        "type": "selfSwitch"
+      }
+    ]
+  },
+  "blazing-torque": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 30
+      }
+    ]
+  },
+  "combat-torque": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ]
+  },
+  "magical-torque": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      }
+    ]
+  },
+  "noxious-torque": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 30
+      }
+    ]
+  },
+  "wicked-torque": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "slp",
+        "chance": 10
+      }
+    ]
+  },
+  "ceaseless-edge": {
+    "countsAsSecondary": true,
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "spikes"
+      }
+    ]
+  },
+  "stone-axe": {
+    "countsAsSecondary": true,
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "stealth-rock"
+      }
+    ]
+  },
+  "dragon-tail": {
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ]
+  },
+  "circle-throw": {
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ]
+  },
+  "rollout": {
+    "lockTurns": {
+      "turns": 5,
+      "doublesEachTurn": true,
+      "doubledByVolatile": "defense-curl"
+    }
+  },
+  "uproar": {
+    "lockTurns": {
+      "turns": 3,
+      "blocksSleep": true,
+      "startMessage": "{name} caused an uproar!",
+      "continueMessage": "{name} is making an uproar!",
+      "endMessage": "{name} calmed down."
+    }
+  },
+  "defense-curl": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "defense-curl"
+      }
+    ]
+  },
+  "stockpile": {
+    "onHitEffects": [
+      {
+        "type": "stockpile",
+        "max": 3,
+        "stats": {
+          "def": 1,
+          "spd": 1
+        }
+      }
+    ]
+  },
+  "spit-up": {
+    "stockpilePower": 100,
+    "needsStockpile": true
+  },
+  "swallow": {
+    "needsStockpile": true,
+    "onHitEffects": [
+      {
+        "type": "releaseStockpile",
+        "heals": [
+          0.25,
+          0.5,
+          1
+        ]
+      }
+    ]
+  },
+  "present": {
+    "randomPower": [
+      {
+        "weight": 2,
+        "healPercent": 0.25
+      },
+      {
+        "weight": 4,
+        "power": 40
+      },
+      {
+        "weight": 3,
+        "power": 80
+      },
+      {
+        "weight": 1,
+        "power": 120
+      }
+    ]
+  },
+  "beat-up": {
+    "partyHits": {
+      "base": 5,
+      "divisor": 10
+    }
+  },
+  "focus-punch": {
+    "preTurn": {
+      "message": "{name} is tightening its focus!"
+    },
+    "failsIfHit": {
+      "message": "{name} lost its focus and couldn't move!"
+    }
+  },
+  "beak-blast": {
+    "preTurn": {
+      "volatile": "beak-blast",
+      "message": "{name} started heating up its beak!"
+    }
+  },
+  "shell-trap": {
+    "preTurn": {
+      "volatile": "shell-trap",
+      "message": "{name} set a shell trap!"
+    },
+    "needsSprung": {
+      "message": "{name}'s shell trap didn't work!"
+    }
+  },
+  "fury-cutter": {
+    "consecutivePower": {
+      "multiplier": 2,
+      "max": 160
+    }
+  },
+  "echoed-voice": {
+    "fieldStreakPower": {
+      "maxMultiplier": 5
+    }
+  },
+  "rage-fist": {
+    "powerPerTimesHit": {
+      "step": 50,
+      "max": 350
+    }
+  },
+  "rage": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "rage",
+        "toSelf": true
+      }
+    ]
+  },
+  "last-resort": {
+    "needsOtherMovesUsed": true
+  },
+  "belch": {
+    "needsBerryEaten": true
+  },
+  "stuff-cheeks": {
+    "needsBerry": true,
+    "onHitEffects": [
+      {
+        "type": "eatBerries",
+        "ownOnly": true
+      },
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        }
+      }
+    ]
+  },
+  "after-you": {
+    "onHitEffects": [
+      {
+        "type": "turnOrder",
+        "position": "next",
+        "message": "{name} took the kind offer!"
+      }
+    ]
+  },
+  "quash": {
+    "onHitEffects": [
+      {
+        "type": "turnOrder",
+        "position": "last",
+        "message": "{name}'s move was postponed!"
+      }
+    ]
+  },
+  "instruct": {
+    "onHitEffects": [
+      {
+        "type": "repeatMove"
+      }
+    ]
+  },
+  "grudge": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "grudge"
+      }
+    ]
+  },
+  "dragon-cheer": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "dragon-cheer",
+        "toAllies": true
+      }
+    ]
+  },
+  "teatime": {
+    "onHitEffects": [
+      {
+        "type": "eatBerries",
+        "message": "It's teatime! Everyone dug in to their Berries!"
+      }
+    ]
+  },
+  "mimic": {
+    "onHitEffects": [
+      {
+        "type": "copyMove"
+      }
+    ]
+  },
+  "sketch": {
+    "onHitEffects": [
+      {
+        "type": "copyMove",
+        "permanent": true
+      }
+    ]
+  },
+  "bug-bite": {
+    "eatsTargetBerry": true
+  },
+  "pluck": {
+    "eatsTargetBerry": true
+  },
+  "incinerate": {
+    "burnsTargetItem": {
+      "berries": true,
+      "gems": true
+    }
+  },
+  "quick-guard": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "quick-guard"
+      }
+    ]
+  },
+  "wide-guard": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "wide-guard"
+      }
+    ]
+  },
+  "crafty-shield": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "crafty-shield"
+      }
+    ]
+  },
+  "imprison": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "imprison"
+      }
+    ]
+  },
+  "fairy-lock": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "fairy-lock"
+      }
+    ]
+  },
+  "healing-wish": {
+    "onHitEffects": [
+      {
+        "type": "healingWish"
+      }
+    ]
+  },
+  "lunar-dance": {
+    "onHitEffects": [
+      {
+        "type": "healingWish",
+        "restorePp": true,
+        "message": "{name} became cloaked in mystical moonlight!"
+      }
+    ]
+  },
+  "lunar-blessing": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.25,
+        "withAllies": true
+      },
+      {
+        "type": "cureStatus",
+        "quiet": true,
+        "withAllies": true
+      }
+    ]
+  },
+  "conversion-2": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "resistTargetLast": true
+      }
+    ]
+  },
+  "revival-blessing": {
+    "onHitEffects": [
+      {
+        "type": "revive",
+        "percent": 0.5
+      }
+    ]
+  },
+  "court-change": {
+    "onHitEffects": [
+      {
+        "type": "swapSides"
+      }
+    ]
+  },
+  "metronome": {
+    "callsMove": {
+      "from": "any",
+      "requireFlag": "metronome",
+      "message": "Waggling a finger let it use {move}!"
+    }
+  },
+  "sleep-talk": {
+    "callsMove": {
+      "from": "ownMoves",
+      "excludeFlag": "nosleeptalk",
+      "whileAsleep": true
+    }
+  },
+  "copycat": {
+    "callsMove": {
+      "from": "lastUsed",
+      "excludeFlag": "failcopycat"
+    }
+  },
+  "mirror-move": {
+    "callsMove": {
+      "from": "targetLast",
+      "requireFlag": "mirror"
+    }
+  },
+  "assist": {
+    "callsMove": {
+      "from": "party",
+      "excludeFlag": "noassist"
+    }
+  },
+  "magic-room": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "magic-room"
+      }
+    ]
+  },
+  "wonder-room": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "wonder-room"
+      }
+    ]
+  },
+  "water-sport": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "water-sport"
+      }
+    ]
+  },
+  "mud-sport": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "mud-sport"
+      }
+    ]
+  },
+  "trick": {
+    "onHitEffects": [
+      {
+        "type": "swapItems"
+      }
+    ]
+  },
+  "switcheroo": {
+    "onHitEffects": [
+      {
+        "type": "swapItems"
+      }
+    ]
+  },
+  "corrosive-gas": {
+    "onHitEffects": [
+      {
+        "type": "removeItem"
+      }
+    ]
+  },
+  "recycle": {
+    "onHitEffects": [
+      {
+        "type": "restoreItem"
+      }
+    ]
+  },
+  "follow-me": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "redirect"
+      }
+    ]
+  },
+  "rage-powder": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "redirect"
+      }
+    ]
+  },
+  "spotlight": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "redirect"
+      }
+    ]
+  },
+  "foresight": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "foresight"
+      }
+    ]
+  },
+  "odor-sleuth": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "foresight"
+      }
+    ]
+  },
+  "lock-on": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "lock-on"
+      }
+    ]
+  },
+  "mind-reader": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "lock-on"
+      }
+    ]
+  },
+  "telekinesis": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "telekinesis"
+      }
+    ]
+  },
+  "octolock": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "octolock"
+      }
+    ]
+  },
+  "gastro-acid": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "gastro-acid"
+      }
+    ]
+  },
+  "electrify": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "electrify"
+      }
+    ]
+  },
+  "destiny-bond": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "destiny-bond"
+      }
+    ]
+  },
+  "curse": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": -1,
+          "atk": 1,
+          "def": 1
+        },
+        "notUserTypes": [
+          "Ghost"
+        ]
+      },
+      {
+        "type": "volatile",
+        "volatile": "curse",
+        "toFoe": true,
+        "hpCost": 0.5,
+        "userTypes": [
+          "Ghost"
+        ]
+      }
+    ]
+  },
+  "magic-powder": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "types": [
+          "Psychic"
+        ]
+      }
+    ]
+  },
+  "refresh": {
+    "onHitEffects": [
+      {
+        "type": "cureStatus",
+        "statuses": [
+          "psn",
+          "tox",
+          "par",
+          "brn"
+        ]
+      }
+    ]
+  },
+  "psycho-shift": {
+    "onHitEffects": [
+      {
+        "type": "transferStatus"
+      }
+    ]
+  },
+  "spite": {
+    "onHitEffects": [
+      {
+        "type": "reducePp",
+        "amount": 4
+      }
+    ]
+  },
+  "lucky-chant": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "lucky-chant"
+      }
+    ]
+  },
+  "worry-seed": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "ability": "insomnia"
+      }
+    ]
+  },
+  "simple-beam": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "ability": "simple"
+      }
+    ]
+  },
+  "entrainment": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "giveUsers"
+      }
+    ]
+  },
+  "role-play": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "copyTarget"
+      }
+    ]
+  },
+  "skill-swap": {
+    "onHitEffects": [
+      {
+        "type": "setAbility",
+        "mode": "swap"
+      }
+    ]
+  },
+  "soak": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "types": [
+          "Water"
+        ]
+      }
+    ]
+  },
+  "forests-curse": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "addType": "Grass"
+      }
+    ]
+  },
+  "trick-or-treat": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "addType": "Ghost"
+      }
+    ]
+  },
+  "reflect-type": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "copyTarget": true
+      }
+    ]
+  },
+  "conversion": {
+    "onHitEffects": [
+      {
+        "type": "setTypes",
+        "fromFirstMove": true
+      }
+    ]
+  },
+  "heal-bell": {
+    "onHitEffects": [
+      {
+        "type": "cureTeam",
+        "message": "A bell chimed!"
+      }
+    ]
+  },
+  "aromatherapy": {
+    "onHitEffects": [
+      {
+        "type": "cureTeam",
+        "message": "A soothing aroma wafted through the area!"
+      }
+    ]
+  },
+  "belly-drum": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 12
+        },
+        "hpCost": 0.5,
+        "message": "{name} cut its own HP and maximized its Attack!"
+      }
+    ]
+  },
+  "acupressure": {
+    "onHitEffects": [
+      {
+        "type": "randomStat",
+        "stats": [
+          "atk",
+          "def",
+          "spa",
+          "spd",
+          "spe",
+          "acc",
+          "eva"
+        ],
+        "amount": 2
+      }
+    ]
+  },
+  "guard-swap": {
+    "onHitEffects": [
+      {
+        "type": "swapBoosts",
+        "stats": [
+          "def",
+          "spd"
+        ],
+        "message": "{name} switched all changes to its Defense and Sp. Def with its target!"
+      }
+    ]
+  },
+  "power-swap": {
+    "onHitEffects": [
+      {
+        "type": "swapBoosts",
+        "stats": [
+          "atk",
+          "spa"
+        ],
+        "message": "{name} switched all changes to its Attack and Sp. Atk with its target!"
+      }
+    ]
+  },
+  "heart-swap": {
+    "onHitEffects": [
+      {
+        "type": "swapBoosts"
+      }
+    ]
+  },
+  "psych-up": {
+    "onHitEffects": [
+      {
+        "type": "copyBoosts"
+      }
+    ]
+  },
+  "topsy-turvy": {
+    "onHitEffects": [
+      {
+        "type": "invertBoosts"
+      }
+    ]
+  },
+  "guard-split": {
+    "onHitEffects": [
+      {
+        "type": "splitStats",
+        "stats": [
+          "def",
+          "spd"
+        ],
+        "message": "{name} shared its guard with the target!"
+      }
+    ]
+  },
+  "power-split": {
+    "onHitEffects": [
+      {
+        "type": "splitStats",
+        "stats": [
+          "atk",
+          "spa"
+        ],
+        "message": "{name} shared its power with the target!"
+      }
+    ]
+  },
+  "speed-swap": {
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "stats": [
+          "spe"
+        ],
+        "message": "{name} switched Speed with its target!"
+      }
+    ]
+  },
+  "power-trick": {
+    "onHitEffects": [
+      {
+        "type": "swapStats",
+        "own": [
+          "atk",
+          "def"
+        ],
+        "message": "{name} switched its Attack and Defense!"
+      }
+    ]
+  },
+  "pain-split": {
+    "onHitEffects": [
+      {
+        "type": "splitHp"
+      }
+    ]
+  },
+  "charge": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spd": 1
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "charge"
+      }
+    ]
+  },
+  "helping-hand": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "helping-hand"
+      }
+    ]
+  },
+  "laser-focus": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "laser-focus"
+      }
+    ]
+  },
+  "magnet-rise": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "magnet-rise"
+      }
+    ]
+  },
+  "magic-coat": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "magic-coat"
+      }
+    ]
+  },
+  "wish": {
+    "onHitEffects": [
+      {
+        "type": "delayedHeal",
+        "turns": 2,
+        "percent": 0.5
+      }
+    ]
+  },
+  "multi-attack": {
+    "typeFromItem": true
+  },
+  "techno-blast": {
+    "typeFromItem": true
+  },
+  "rain-dance": {
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "rain"
+      }
+    ]
+  },
+  "sunny-day": {
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "sun"
+      }
+    ]
+  },
+  "sandstorm": {
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "sandstorm"
+      }
+    ]
+  },
+  "hail": {
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "hail"
+      }
+    ]
+  },
+  "snowscape": {
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "snow"
+      }
+    ]
+  },
+  "electric-terrain": {
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "electric-terrain"
+      }
+    ]
+  },
+  "grassy-terrain": {
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "grassy-terrain"
+      }
+    ]
+  },
+  "misty-terrain": {
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "misty-terrain"
+      }
+    ]
+  },
+  "psychic-terrain": {
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "psychic-terrain"
+      }
+    ]
+  },
+  "trick-room": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "trick-room"
+      }
+    ]
+  },
+  "gravity": {
+    "onHitEffects": [
+      {
+        "type": "setPseudo",
+        "pseudo": "gravity"
+      }
+    ]
+  },
+  "reflect": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "reflect"
+      }
+    ]
+  },
+  "light-screen": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "light-screen"
+      }
+    ]
+  },
+  "aurora-veil": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "aurora-veil"
+      }
+    ]
+  },
+  "tailwind": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "tailwind"
+      }
+    ]
+  },
+  "safeguard": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "safeguard"
+      }
+    ]
+  },
+  "mist": {
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "mist"
+      }
+    ]
+  },
+  "stealth-rock": {
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "stealth-rock"
+      }
+    ]
+  },
+  "spikes": {
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "spikes"
+      }
+    ]
+  },
+  "toxic-spikes": {
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "toxic-spikes"
+      }
+    ]
+  },
+  "sticky-web": {
+    "onHitEffects": [
+      {
+        "type": "setHazard",
+        "hazard": "sticky-web"
+      }
+    ]
+  },
+  "seismic-toss": {
+    "fixedDamage": {
+      "kind": "userLevel"
+    }
+  },
+  "night-shade": {
+    "fixedDamage": {
+      "kind": "userLevel"
+    }
+  },
+  "super-fang": {
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
+  },
+  "natures-madness": {
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
+  },
+  "ruination": {
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.5
+    }
+  },
+  "endeavor": {
+    "fixedDamage": {
+      "kind": "hpDifference"
+    }
+  },
+  "final-gambit": {
+    "fixedDamage": {
+      "kind": "userHp"
+    }
+  },
+  "fissure": {
+    "fixedDamage": {
+      "kind": "ohko"
+    }
+  },
+  "guillotine": {
+    "fixedDamage": {
+      "kind": "ohko"
+    }
+  },
+  "horn-drill": {
+    "fixedDamage": {
+      "kind": "ohko"
+    }
+  },
+  "sheer-cold": {
+    "fixedDamage": {
+      "kind": "ohko",
+      "immuneTypes": [
+        "Ice"
+      ]
+    }
+  },
+  "low-kick": {
+    "variablePower": {
+      "kind": "targetWeight"
+    }
+  },
+  "grass-knot": {
+    "variablePower": {
+      "kind": "targetWeight"
+    }
+  },
+  "heavy-slam": {
+    "variablePower": {
+      "kind": "weightRatio"
+    }
+  },
+  "heat-crash": {
+    "variablePower": {
+      "kind": "weightRatio"
+    }
+  },
+  "flail": {
+    "variablePower": {
+      "kind": "userHpLow"
+    }
+  },
+  "reversal": {
+    "variablePower": {
+      "kind": "userHpLow"
+    }
+  },
+  "wring-out": {
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 120
+    }
+  },
+  "crush-grip": {
+    "variablePower": {
+      "kind": "targetHpHigh",
+      "max": 120
+    }
+  },
+  "gyro-ball": {
+    "variablePower": {
+      "kind": "slowerIsStronger"
+    }
+  },
+  "electro-ball": {
+    "variablePower": {
+      "kind": "fasterIsStronger"
+    }
+  },
+  "protect": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "protect"
+      }
+    ]
+  },
+  "detect": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "protect"
+      }
+    ]
+  },
+  "spiky-shield": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "spiky-shield"
+      }
+    ]
+  },
+  "baneful-bunker": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "baneful-bunker"
+      }
+    ]
+  },
+  "burning-bulwark": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "burning-bulwark"
+      }
+    ],
+    "accuracy": null
+  },
+  "kings-shield": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "kings-shield"
+      }
+    ]
+  },
+  "obstruct": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "obstruct"
+      }
+    ]
+  },
+  "silk-trap": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "silk-trap"
+      }
+    ]
+  },
+  "endure": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "endure"
+      }
+    ]
+  },
+  "substitute": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "substitute"
+      }
+    ]
+  },
+  "focus-energy": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "focus-energy"
+      }
+    ]
+  },
+  "aqua-ring": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "aqua-ring"
+      }
+    ]
+  },
+  "taunt": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "taunt",
+        "turns": 3
+      }
+    ]
+  },
+  "encore": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "encore"
+      }
+    ]
+  },
+  "mean-look": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ]
+  },
+  "block": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ]
+  },
+  "rest": {
+    "onHitEffects": [
+      {
+        "type": "rest"
+      }
+    ]
+  },
+  "haze": {
+    "onHitEffects": [
+      {
+        "type": "clearAllBoosts"
+      }
+    ]
+  },
+  "splash": {
+    "onHitEffects": [
+      {
+        "type": "nothing"
+      }
+    ]
+  },
+  "roar": {
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ]
+  },
+  "whirlwind": {
+    "onHitEffects": [
+      {
+        "type": "forceSwitch"
+      }
+    ]
+  },
+  "perish-song": {
+    "target": "all",
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "perish-song"
+      }
+    ]
+  },
+  "facade": {
+    "flags": [
+      "contact",
+      "metronome",
+      "mirror",
+      "protect",
+      "ignoresBurn"
+    ],
+    "powerBoost": [
+      {
+        "when": "userStatus",
+        "statuses": [
+          "brn",
+          "par",
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "hex": {
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "multiplier": 2
+      }
+    ]
+  },
+  "venoshock": {
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "barb-barrage": {
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "statuses": [
+          "psn",
+          "tox"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 50
+      }
+    ]
+  },
+  "brine": {
+    "powerBoost": [
+      {
+        "when": "targetBelowHalf",
+        "multiplier": 2
+      }
+    ]
+  },
+  "acrobatics": {
+    "powerBoost": [
+      {
+        "when": "userNoItem",
+        "multiplier": 2
+      }
+    ]
+  },
+  "knock-off": {
+    "powerBoost": [
+      {
+        "when": "targetHasItem",
+        "multiplier": 1.5
+      }
+    ],
+    "removesTargetItem": true
+  },
+  "stored-power": {
+    "powerPerBoost": 20
+  },
+  "power-trip": {
+    "powerPerBoost": 20
+  },
+  "foul-play": {
+    "statSource": {
+      "attacker": "target"
+    }
+  },
+  "body-press": {
+    "statSource": {
+      "attackStat": "def"
+    }
+  },
+  "psyshock": {
+    "statSource": {
+      "defenseStat": "def"
+    }
+  },
+  "psystrike": {
+    "statSource": {
+      "defenseStat": "def"
+    }
+  },
+  "secret-sword": {
+    "statSource": {
+      "defenseStat": "def"
+    }
+  },
+  "fake-out": {
+    "firstTurnOnly": true
+  },
+  "first-impression": {
+    "firstTurnOnly": true
+  },
+  "sucker-punch": {
+    "needsTargetAttacking": true
+  },
+  "thunderclap": {
+    "needsTargetAttacking": true
+  },
+  "u-turn": {
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ]
+  },
+  "volt-switch": {
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ]
+  },
+  "flip-turn": {
+    "onHitEffects": [
+      {
+        "type": "selfSwitch"
+      }
+    ]
+  },
+  "parting-shot": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1,
+          "spa": -1
+        }
+      },
+      {
+        "type": "selfSwitch"
+      }
+    ]
+  },
+  "teleport": {
+    "onHitEffects": [
+      {
+        "type": "selfSwitch",
+        "fleesWild": true
+      }
+    ]
+  },
+  "baton-pass": {
+    "onHitEffects": [
+      {
+        "type": "selfSwitch",
+        "passBoosts": true
+      }
+    ]
+  },
+  "revenge": {
+    "powerBoost": [
+      {
+        "when": "userHitByTarget",
+        "multiplier": 2
+      }
+    ]
+  },
+  "avalanche": {
+    "powerBoost": [
+      {
+        "when": "userHitByTarget",
+        "multiplier": 2
+      }
+    ]
+  },
+  "payback": {
+    "powerBoost": [
+      {
+        "when": "targetMoved",
+        "multiplier": 2
+      }
+    ]
+  },
+  "assurance": {
+    "powerBoost": [
+      {
+        "when": "targetDamaged",
+        "multiplier": 2
+      }
+    ]
+  },
+  "bolt-beak": {
+    "powerBoost": [
+      {
+        "when": "targetNotMoved",
+        "multiplier": 2
+      }
+    ]
+  },
+  "fishious-rend": {
+    "powerBoost": [
+      {
+        "when": "targetNotMoved",
+        "multiplier": 2
+      }
+    ]
+  },
+  "fly": {
+    "charge": {
+      "message": "{name} flew up high!",
+      "invulnerable": "air"
+    }
+  },
+  "bounce": {
+    "charge": {
+      "message": "{name} sprang up!",
+      "invulnerable": "air"
+    }
+  },
+  "dig": {
+    "charge": {
+      "message": "{name} burrowed its way under the ground!",
+      "invulnerable": "ground"
+    }
+  },
+  "dive": {
+    "charge": {
+      "message": "{name} hid underwater!",
+      "invulnerable": "water"
+    }
+  },
+  "phantom-force": {
+    "charge": {
+      "message": "{name} vanished instantly!",
+      "invulnerable": "vanished"
+    },
+    "breaksProtect": {}
+  },
+  "shadow-force": {
+    "charge": {
+      "message": "{name} vanished instantly!",
+      "invulnerable": "vanished"
+    },
+    "breaksProtect": {}
+  },
+  "skull-bash": {
+    "charge": {
+      "message": "{name} tucked in its head!",
+      "selfStats": {
+        "def": 1
+      }
+    }
+  },
+  "sky-attack": {
+    "charge": {
+      "message": "{name} became cloaked in a harsh light!"
+    }
+  },
+  "solar-beam": {
+    "charge": {
+      "message": "{name} absorbed light!",
+      "skipInWeather": [
+        "sun"
+      ]
+    },
+    "powerBoost": [
+      {
+        "when": "weather",
+        "weathers": [
+          "rain",
+          "sandstorm",
+          "snow",
+          "hail"
+        ],
+        "multiplier": 0.5
+      }
+    ]
+  },
+  "solar-blade": {
+    "charge": {
+      "message": "{name} absorbed light!",
+      "skipInWeather": [
+        "sun"
+      ]
+    },
+    "powerBoost": [
+      {
+        "when": "weather",
+        "weathers": [
+          "rain",
+          "sandstorm",
+          "snow",
+          "hail"
+        ],
+        "multiplier": 0.5
+      }
+    ]
+  },
+  "electro-shot": {
+    "charge": {
+      "message": "{name} absorbed electricity!",
+      "skipInWeather": [
+        "rain"
+      ],
+      "selfStats": {
+        "spa": 1
+      }
+    },
+    "onHitEffects": []
+  },
+  "geomancy": {
+    "charge": {
+      "message": "{name} is absorbing power!"
+    }
+  },
+  "gust": {
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "air"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "twister": {
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "air"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "thunder": {
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "weatherAccuracy": {
+      "rain": null,
+      "sun": 50
+    }
+  },
+  "hurricane": {
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "weatherAccuracy": {
+      "rain": null,
+      "sun": 50
+    }
+  },
+  "earthquake": {
+    "hitsInvulnerable": [
+      "ground"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "ground"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "surf": {
+    "hitsInvulnerable": [
+      "water"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "water"
+        ],
+        "multiplier": 2
+      }
+    ]
+  },
+  "whirlpool": {
+    "hitsInvulnerable": [
+      "water"
+    ],
+    "powerBoost": [
+      {
+        "when": "targetInvulnerable",
+        "tags": [
+          "water"
+        ],
+        "multiplier": 2
+      }
+    ],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "outrage": {
+    "rampage": true
+  },
+  "thrash": {
+    "rampage": true
+  },
+  "petal-dance": {
+    "rampage": true
+  },
+  "raging-fury": {
+    "rampage": true
+  },
+  "toxic": {
+    "sureHitForTypes": [
+      "Poison"
+    ]
+  },
+  "weather-ball": {
+    "typeByField": {
+      "weather": {
+        "rain": "Water",
+        "sun": "Fire",
+        "sandstorm": "Rock",
+        "snow": "Ice",
+        "hail": "Ice"
+      },
+      "powerMultiplier": 2
+    }
+  },
+  "terrain-pulse": {
+    "typeByField": {
+      "natural": true,
+      "groundedOnly": true,
+      "powerMultiplier": 2
+    }
+  },
+  "nature-power": {
+    "naturePower": "tri-attack"
+  },
+  "camouflage": {
+    "onHitEffects": [
+      {
+        "type": "fieldType",
+        "fallback": "Normal"
+      }
+    ]
+  },
+  "ice-spinner": {
+    "clearsOverlay": true
+  },
+  "steel-roller": {
+    "clearsOverlay": true
+  },
+  "defog": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "eva": -1
+        }
+      },
+      {
+        "type": "clearHazards",
+        "sides": "both",
+        "conditions": [
+          "reflect",
+          "light-screen",
+          "aurora-veil",
+          "safeguard",
+          "mist"
+        ]
+      }
+    ],
+    "clearsOverlay": true
+  },
+  "counter": {
+    "target": "normal",
+    "fixedDamage": {
+      "kind": "counter",
+      "category": "physical",
+      "value": 2
+    }
+  },
+  "mirror-coat": {
+    "target": "normal",
+    "fixedDamage": {
+      "kind": "counter",
+      "category": "special",
+      "value": 2
+    }
+  },
+  "metal-burst": {
+    "target": "normal",
+    "fixedDamage": {
+      "kind": "counter",
+      "value": 1.5
+    }
+  },
+  "comeuppance": {
+    "target": "normal",
+    "fixedDamage": {
+      "kind": "counter",
+      "value": 1.5
+    }
+  },
+  "retaliate": {
+    "powerBoost": [
+      {
+        "when": "allyFaintedLastTurn",
+        "multiplier": 2
+      }
+    ]
+  },
+  "smack-down": {
+    "hitsInvulnerable": [
+      "air"
+    ],
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "smacked-down"
+      }
+    ]
+  },
+  "future-sight": {
+    "delayed": {
+      "turns": 3,
+      "message": "{name} foresaw an attack!"
+    }
+  },
+  "doom-desire": {
+    "delayed": {
+      "turns": 3,
+      "message": "{name} chose Doom Desire as its destiny!"
+    }
+  },
+  "feint": {
+    "breaksProtect": {
+      "message": "{name} fell for the feint!"
+    }
+  },
+  "hyperspace-hole": {
+    "breaksProtect": {}
+  },
+  "hyperspace-fury": {
+    "breaksProtect": {},
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1
+        }
+      }
+    ]
+  },
+  "thousand-arrows": {
+    "hitsAirborne": true,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "smacked-down"
+      }
+    ]
+  },
+  "ancient-power": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "chance": 10
+      }
+    ]
+  },
+  "aqua-cutter": {
+    "critRate": 1
+  },
+  "aqua-step": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "armor-cannon": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ]
+  },
+  "aura-wheel": {
+    "typeByUserMode": [
+      "Electric",
+      "Dark"
+    ],
+    "usableBy": [
+      "877"
+    ],
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "axe-kick": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion",
+        "chance": 30
+      }
+    ],
+    "crashOnMiss": 0.5
+  },
+  "bind": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "bitter-blade": {
+    "onHitEffects": [
+      {
+        "type": "drain",
+        "percentOfDamage": 0.5
+      }
+    ]
+  },
+  "bleakwind-storm": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 30
+      }
+    ],
+    "weatherAccuracy": {
+      "rain": null
+    }
+  },
+  "charge-beam": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1
+        },
+        "chance": 70
+      }
+    ]
+  },
+  "clamp": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "clanging-scales": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1
+        }
+      }
+    ]
+  },
+  "close-combat": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ]
+  },
+  "diamond-storm": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 2
+        },
+        "chance": 50
+      }
+    ]
+  },
+  "dragon-ascent": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ]
+  },
+  "fiery-dance": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1
+        },
+        "chance": 50
+      }
+    ]
+  },
+  "fire-spin": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "flame-charge": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "fleur-cannon": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -2
+        }
+      }
+    ]
+  },
+  "flower-trick": {
+    "critRate": 6
+  },
+  "hammer-arm": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": -1
+        }
+      }
+    ]
+  },
+  "headlong-rush": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ]
+  },
+  "ice-hammer": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": -1
+        }
+      }
+    ]
+  },
+  "infestation": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "ivy-cudgel": {
+    "critRate": 1
+  },
+  "leaf-storm": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -2
+        }
+      }
+    ]
+  },
+  "lumina-crash": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spd": -2
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "magma-storm": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "make-it-rain": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -1
+        }
+      }
+    ]
+  },
+  "malignant-chain": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "tox",
+        "chance": 50
+      }
+    ]
+  },
+  "matcha-gotcha": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 20
+      },
+      {
+        "type": "drain",
+        "percentOfDamage": 0.5
+      }
+    ]
+  },
+  "metal-claw": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1
+        },
+        "chance": 10
+      }
+    ]
+  },
+  "meteor-mash": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1
+        },
+        "chance": 20
+      }
+    ]
+  },
+  "mortal-spin": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "chance": 100
+      },
+      {
+        "type": "clearHazards",
+        "sides": "own",
+        "volatiles": [
+          "bound",
+          "leech-seed"
+        ]
+      }
+    ]
+  },
+  "mystical-power": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "overheat": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -2
+        }
+      }
+    ]
+  },
+  "population-bomb": {
+    "multiHit": {
+      "hits": 10,
+      "perHitAccuracy": true
+    }
+  },
+  "power-up-punch": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "psycho-boost": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -2
+        }
+      }
+    ]
+  },
+  "psyshield-bash": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "rapid-spin": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      },
+      {
+        "type": "clearHazards",
+        "sides": "own",
+        "volatiles": [
+          "bound",
+          "leech-seed"
+        ]
+      }
+    ]
+  },
+  "sand-tomb": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "sandsear-storm": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 20
+      }
+    ],
+    "weatherAccuracy": {
+      "rain": null
+    }
+  },
+  "silver-wind": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "chance": 10
+      }
+    ]
+  },
+  "spin-out": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": -2
+        }
+      }
+    ]
+  },
+  "springtide-storm": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 30
+      }
+    ]
+  },
+  "steel-wing": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1
+        },
+        "chance": 10
+      }
+    ]
+  },
+  "superpower": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": -1,
+          "def": -1
+        }
+      }
+    ]
+  },
+  "tachyon-cutter": {
+    "accuracy": null,
+    "multiHit": {
+      "hits": 2
+    }
+  },
+  "take-heart": {
+    "pp": 15,
+    "onHitEffects": [
+      {
+        "type": "cureStatus",
+        "quiet": true
+      },
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1,
+          "spd": 1
+        }
+      }
+    ]
+  },
+  "thunder-cage": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "torch-song": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": 1
+        },
+        "chance": 100
+      }
+    ]
+  },
+  "triple-dive": {
+    "multiHit": {
+      "hits": 3
+    }
+  },
+  "twin-beam": {
+    "multiHit": {
+      "hits": 2
+    }
+  },
+  "v-create": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": -1,
+          "def": -1,
+          "spd": -1
+        }
+      }
+    ]
+  },
+  "vice-grip": {
+    "flags": [
+      "contact",
+      "protect"
+    ]
+  },
+  "wave-crash": {
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfDamage": 0.33
+      }
+    ]
+  },
+  "wildbolt-storm": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 20
+      }
+    ],
+    "weatherAccuracy": {
+      "rain": null
+    }
+  },
+  "wrap": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
+      }
+    ]
+  },
+  "ominous-wind": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "chance": 10
+      }
+    ]
+  },
+  "bitter-malice": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "protect"
+    ]
+  },
+  "draco-meteor": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spa": -2
+        }
+      }
+    ],
+    "flags": [
+      "protect"
+    ]
+  },
+  "mud-bomb": {
+    "flags": [
+      "bullet",
+      "protect"
+    ]
+  },
+  "poltergeist": {
+    "needsTargetItem": true
+  },
+  "shadow-bone": {
+    "flags": [
+      "protect"
+    ]
+  },
+  "trailblaze": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "contact",
+      "protect"
+    ]
+  },
+  "explosion": {
+    "userFaints": "always"
+  },
+  "self-destruct": {
+    "userFaints": "always"
+  },
+  "eruption": {
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
+  },
+  "water-spout": {
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
+  },
+  "dragon-energy": {
+    "variablePower": {
+      "kind": "userHpHigh",
+      "max": 150
+    }
+  },
+  "tri-attack": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "statusOneOf": [
+          "brn",
+          "par",
+          "frz"
+        ],
+        "chance": 20
+      }
+    ]
+  },
+  "dire-claw": {
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "psn",
+        "statusOneOf": [
+          "psn",
+          "par",
+          "slp"
+        ],
+        "chance": 50
+      }
+    ]
+  },
+  "high-jump-kick": {
+    "crashOnMiss": 0.5
+  },
+  "supercell-slam": {
+    "crashOnMiss": 0.5
+  },
+  "sacred-sword": {
+    "ignoresTargetBoosts": true
+  },
+  "darkest-lariat": {
+    "ignoresTargetBoosts": true
+  },
+  "sunsteel-strike": {
+    "ignoresAbility": true
+  },
+  "moongeist-beam": {
+    "ignoresAbility": true
+  },
+  "photon-geyser": {
+    "ignoresAbility": true
+  },
+  "flying-press": {
+    "extraType": "Flying"
+  },
+  "tera-blast": {
+    "teraBlast": true
+  },
+  "rototiller": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": 1,
+          "spa": 1
+        },
+        "allWithTypes": [
+          "Grass"
+        ],
+        "grounded": true
+      }
+    ]
+  },
+  "flower-shield": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": 1
+        },
+        "allWithTypes": [
+          "Grass"
+        ]
+      }
+    ]
+  }
 }
