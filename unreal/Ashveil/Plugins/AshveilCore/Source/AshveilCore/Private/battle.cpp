@@ -2123,6 +2123,15 @@ void Battle::fieldSwitchIn(BattleCreature& c) {
 }
 
 void Battle::weatherTransition() {
+  if (weatherRevert && !(terrain && terrain->id == weatherRevert->field)) weatherRevert.reset();
+  else if (weatherRevert && !(activeWeather() && jsonHas(&weatherRevert->weather, activeWeather()->id))) {
+    const WeatherRevert rv = *weatherRevert;
+    weatherRevert.reset();
+    msg(rv.message);
+    setTerrain(rv.to, terrain->turns, nullptr, true, true);
+    if (!activeWeather()) weatherAge.reset();
+    return;
+  }
   if (!activeWeather()) { weatherAge.reset(); return; }
   const Id w = activeWeather()->id;
   weatherAge = std::make_pair(w, weatherAge && weatherAge->first == w ? weatherAge->second + 1 : 1);
@@ -2130,7 +2139,14 @@ void Battle::weatherTransition() {
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* wts = get(p.mods, "weatherTransitions"))
       for (auto& tr : *wts)
-        if (jsonHas(get(tr, "weather"), w) && age >= num(get(tr, "afterTurns"), 0)) { json copy = tr; runTransition(copy, p.isOverlay, p.field, nullptr); return; }
+        if (jsonHas(get(tr, "weather"), w) && age >= num(get(tr, "afterTurns"), 0)) {
+          json copy = tr;
+          runTransition(copy, p.isOverlay, p.field, nullptr);
+          const json* to = get(copy, "to");
+          if (truthy(get(copy, "revertMessage")) && to && to->is_string() && !p.isOverlay && terrain && terrain->id == to->get<std::string>())
+            weatherRevert = WeatherRevert{to->get<std::string>(), str(get(p.field, "id")), copy["weather"], str(get(copy, "revertMessage"))};
+          return;
+        }
 }
 
 void Battle::applyFieldRule(const json& rule, const std::string& fieldName, const std::vector<BattleCreature*>& order) {
@@ -5062,6 +5078,10 @@ void Battle::endOfTurn() {
         if (truthy(get(r, "cureStatusChance")) && c->status() && chance(rng, num(get(r, "cureStatusChance"), 0) / 100)) {
           c->setStatus(std::nullopt);
           msg("[" + abilityName(*c) + "] " + c->name() + " cured its status!");
+          if (const json* oc = get(r, "onCure")) {
+            if (truthy(get(oc, "healPercent")) && c->hp() < c->maxHp()) heal(*c, c->maxHp() * frac(get(oc, "healPercent")));
+            if (const json* os = get(oc, "stats")) boost(*c, *os);
+          }
         }
         if (auto st = get(r, "stats")) boost(*c, *st);
         if (const json* rv = get(r, "volatile")) if (!c->fainted() && !c->volatiles.has(rv->get<std::string>())) addVolatile(*c, *c, rv->get<std::string>(), std::nullopt);

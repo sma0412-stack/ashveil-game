@@ -761,7 +761,9 @@ export interface AbilityHooks {
   /** When the holder switches out (not when it faints). */
   onSwitchOut?: { healPercent?: number; cureStatus?: boolean };
   /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
-  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number; message?: string; /** The holder gains this volatile if it lacks it. */ volatile?: Id })[];
+  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number; message?: string;
+    /** After cureStatusChance cures a status: heal this share of max HP and apply these stat changes (Shed Skin in a dragon's den). */
+    onCure?: { healPercent?: number; stats?: Partial<Record<BoostKey, number>> }; /** The holder gains this volatile if it lacks it. */ volatile?: Id })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
@@ -1450,7 +1452,9 @@ export interface FieldModifiers {
   swallowsHazards?: Record<Id, { message?: string; burstMessage?: string; byLayer: FieldRule[] }>;
   /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
    * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
-  weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];
+  weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number;
+    /** Once none of the weathers is active, the new field turns back into this one, with this message (Crystal Cavern going dark). */
+    revertMessage?: string })[];
 }
 /**
  * A change of field. `to: null` ends the field (or the overlay) and the one underneath returns.

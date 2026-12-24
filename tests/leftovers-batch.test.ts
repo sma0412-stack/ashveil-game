@@ -1838,10 +1838,37 @@ describe("onSwitchIn.clearWeather", () => {
 describe("onSwitchIn.friskSteals", () => {
   it("an empty-handed frisker takes the foe's item", async () => {
     const data = await load();
-    const item = [...data.items.keys()].find((i) => data.items.get(i)!.held && !data.items.get(i)!.held!.megaStone) ?? [...data.items.keys()][0];
+    const item = [...data.items.keys()].find((i) => data.items.get(i)!.held) ?? [...data.items.keys()][0];
     data.abilities.set("t-thief", { id: "t-thief", name: "Thief", description: "", hooks: { onSwitchIn: { frisk: true, friskSteals: true } } } as never);
     const b = battle(data, [mon(data, "1", 50, { ability: "t-thief" })], [mon(data, "2", 50, { item })]);
     expect(active(b, 0).item).toBe(item);
     expect(active(b, 1).item).toBeNull();
+  });
+});
+
+describe("weatherTransitions revertMessage and onResidual onCure", () => {
+  it("a weather-made field turns back once the weather goes; a residual cure can heal and boost", async () => {
+    const data = await load();
+    const w = [...data.weather.keys()][0];
+    data.terrains.set("t-dark", { id: "t-dark", name: "Dark", defaultTurns: 0, typeMultipliers: {}, weatherTransitions: [{ weather: [w], to: "t-lit", keepTurns: true, message: "lit", revertMessage: "dark again" }] } as never);
+    data.terrains.set("t-lit", { id: "t-lit", name: "Lit", defaultTurns: 0, typeMultipliers: {} } as never);
+    data.abilities.set("t-shed", { id: "t-shed", name: "Shed", description: "", hooks: { onResidual: [{ cureStatusChance: 100, onCure: { healPercent: 0.25, stats: { spe: 1 } } }] } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-shed" })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-dark", 0, undefined, true, true);
+    b.setWeather(w, 5);
+    b.weatherTransition();
+    expect(b.terrain?.id).toBe("t-lit");
+    b.weatherTransition();
+    expect(b.terrain?.id).toBe("t-lit");
+    b.weather = null;
+    b.weatherTransition();
+    expect(b.terrain?.id).toBe("t-dark");
+    expect(b.log).toContain("dark again");
+    const c = active(b, 0);
+    c.status = "brn";
+    c.hp = Math.floor(c.maxHp / 2);
+    b.endOfTurn();
+    expect(c.status).toBeNull();
+    expect(c.boosts.spe).toBe(1);
   });
 });

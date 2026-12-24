@@ -1093,6 +1093,13 @@ Snatch raises a random stat by 2 when used, before anything is snatched. Electri
 raise Attack by 1 as soon as its holder is out on the terrain, which also covers the terrain starting later; the wiki
 only says "on switch in".
 
+Dark Crystal Cavern: harsh sun as well as sun lights it into Crystal Cavern, and that Crystal Cavern turns back at
+the end of a turn with neither weather (weather transition `revertMessage`; the wiki gives no message for turning
+back, so "The crystal cavern grew dark again." is mine). A Crystal Cavern that came from anywhere else doesn't turn
+back. New World: Victory Star gives allies 1.5x power, as on Starlight Arena. Desert: Sand Spit lowers the attacker's
+accuracy by 1, as on Beach. Dragon's Den: Shed Skin cures every turn and, when it does, heals 1/4 of max HP, raises
+Special Attack and Speed by 1 and lowers Defense and Special Defense by 1 (residual `onCure`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

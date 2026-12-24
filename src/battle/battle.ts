@@ -384,6 +384,8 @@ export class Battle {
   fieldCounters = new Map<Id, number>();
   /** How many end-of-turns in a row the current weather has been active (weatherTransitions afterTurns). */
   weatherAge: { id: Id; turns: number } | null = null;
+  /** A weather-made field waiting to turn back (weatherTransitions revertMessage). */
+  weatherRevert: { field: Id; to: Id; weather: Id[]; message: string } | null = null;
   /** Delayed field changes waiting for the end of the turn, each at most once. */
   pendingFieldChanges: { tr: FieldChange & FieldCounter; from: FieldPart }[] = [];
   /** Stage events seen during the current move (or outside one), applied by flushStageEvents. */
@@ -2267,12 +2269,25 @@ export class Battle {
   /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */
   weatherTransition() {
     const w = this.activeWeather?.id;
+    const rv = this.weatherRevert;
+    if (rv && this.terrain?.id !== rv.field) this.weatherRevert = null;
+    else if (rv && !(w && rv.weather.includes(w))) {
+      this.weatherRevert = null;
+      this.msg(rv.message);
+      this.setTerrain(rv.to, this.terrain!.turns, undefined, true, true);
+      if (!w) this.weatherAge = null;
+      return;
+    }
     if (!w) { this.weatherAge = null; return; }
     this.weatherAge = this.weatherAge?.id === w ? { id: w, turns: this.weatherAge.turns + 1 } : { id: w, turns: 1 };
     const age = this.weatherAge.turns;
     for (const p of this.fieldParts()) {
       const tr = p.mods.weatherTransitions?.find((x) => x.weather.includes(w) && age >= (x.afterTurns ?? 0));
-      if (tr) { this.runTransition(tr, p); return; }
+      if (tr) {
+        this.runTransition(tr, p);
+        if (tr.revertMessage && tr.to && !p.isOverlay && this.terrain?.id === tr.to) this.weatherRevert = { field: tr.to, to: p.field.id, weather: tr.weather, message: tr.revertMessage };
+        return;
+      }
     }
   }
   /** The messages of the field power changes that apply to this hit, one per field part. */
@@ -5024,7 +5039,12 @@ export class Battle {
       for (const r of c.hooks.onResidual ?? []) {
         if (c.fainted || !this.condOk(c, r)) continue;
         if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }
-        if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`); }
+        if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) {
+          c.status = null;
+          this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`);
+          if (r.onCure?.healPercent && c.hp < c.maxHp) this.heal(c, c.maxHp * frac(r.onCure.healPercent));
+          if (r.onCure?.stats) this.boost(c, r.onCure.stats);
+        }
         if (r.stats) this.boost(c, r.stats);
         if (r.volatile && !c.fainted && !c.volatiles.has(r.volatile)) this.addVolatile(c, c, r.volatile);
       }

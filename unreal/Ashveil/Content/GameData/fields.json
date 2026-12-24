@@ -3783,6 +3783,14 @@
         },
         "dry-skin": {
           "onResidual": []
+        },
+        "sand-spit": {
+          "onDamagingHit": {
+            "setWeather": "sandstorm",
+            "attackerStats": {
+              "acc": -1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -3820,8 +3828,8 @@
         }
       ],
       "notes": [
-        "Not done: Grass and Water types healing from Water moves in sun, Sand Spit lowering accuracy, Arenite Wall. The sun",
-        "damage happens even on the turn the sun ends. Dry Skin's rain healing is off here."
+        "Not done: Grass and Water types healing from Water moves in sun, Arenite Wall. The sun damage happens even on the",
+        "turn the sun ends. Dry Skin's rain healing is off here."
       ],
       "volatileResiduals": {
         "bound": {
@@ -7492,17 +7500,18 @@
       "weatherTransitions": [
         {
           "weather": [
-            "sun"
+            "sun",
+            "harsh-sun"
           ],
           "to": "crystal-cavern-field",
           "keepTurns": true,
-          "message": "The sun lit up the crystal cavern!"
+          "message": "The sun lit up the crystal cavern!",
+          "revertMessage": "The crystal cavern grew dark again."
         }
       ],
       "notes": [
-        "Not done: changing back from Crystal Cavern once the sun is gone. The wiki lists four messages for the 1.5x moves",
-        "without saying which goes with which; the light and darkness split here is a guess. Moonlight, Morning Sun and",
-        "Synthesis may still be changed by weather on top of these amounts."
+        "The wiki lists four messages for the 1.5x moves without saying which goes with which; the light and darkness split",
+        "here is a guess. Moonlight, Morning Sun and Synthesis may still be changed by weather on top of these amounts."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -7972,7 +7981,16 @@
         "shed-skin": {
           "onResidual": [
             {
-              "cureStatusChance": 100
+              "cureStatusChance": 100,
+              "onCure": {
+                "healPercent": 0.25,
+                "stats": {
+                  "spa": 1,
+                  "spe": 1,
+                  "def": -1,
+                  "spd": -1
+                }
+              }
             }
           ]
         },
@@ -8102,8 +8120,8 @@
         }
       ],
       "notes": [
-        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize, Shed Skin's heal and stat changes. Shed Skin here",
-        "cures every turn with its usual message."
+        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize. Shed Skin here cures every turn with its usual",
+        "message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -13563,6 +13581,11 @@
             {
               "multiplier": 1.5
             }
+          ],
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
           ]
         }
       },
@@ -13660,10 +13683,9 @@
         }
       ],
       "notes": [
-        "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set),",
-        "Victory Star boosting allies, World of Nightmares, Flash, Heart Swap, the field and weather messages. Gravity",
-        "changes the field when the move is used, not \"while Gravity is active\". The wiki gives several messages for the",
-        "boosted moves; one is used each."
+        "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set), World",
+        "of Nightmares, Flash, Heart Swap, the field and weather messages. Gravity changes the field when the move is used,",
+        "not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
       ],
       "guardType": "Dark"
     },
