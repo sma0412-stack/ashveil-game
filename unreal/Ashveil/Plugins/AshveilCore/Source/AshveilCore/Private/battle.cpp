@@ -1218,6 +1218,7 @@ void Battle::onEntry(BattleCreature& c) {
     for (const auto& [hz, layers] : side.hazards.snapshot()) {
       const json* def = data.hazards.find(hz);
       if (!def || (truthy(get(def, "groundedOnly")) && !isGrounded(c))) continue;
+      if (swallowedHazard(hz)) continue;
       if (const json* ab = get(def, "absorbedByTypes")) {
         bool absorbs = false;
         for (auto& t : *ab) if (c.hasType(t.get<std::string>())) absorbs = true;
@@ -4333,6 +4334,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (cur >= max) { if (move.category == "status") msg(str(get(def, "name")) + " can't be stacked any higher."); continue; }
       side.hazards.set(hz, std::min(max, cur + static_cast<int>(num(get(e, "layers"), 1))));
       msg(str(get(def, "name")) + " scattered around the opposing side!");
+      if (const json* sw = swallowedHazard(hz)) if (truthy(get(sw, "message"))) msg(str(get(sw, "message")));
     } else if (type == "setWeather") {
       if (done()) continue;
       mark();
@@ -4833,6 +4835,7 @@ void Battle::endOfTurn() {
   const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* rules = get(p.mods, "endOfTurn")) for (auto& rule : *rules) applyFieldRule(rule, str(get(p.field, "name")), order);
+  burstSwallowedHazards(order);
   if (terr) {
     std::string tname = str(get(terr, "name"));
     const json* ph = currentPhase();
@@ -5530,6 +5533,31 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
     for (const auto& m : f->ref->moves) if (m.id == moveId) return true;
   }
   return false;
+}
+
+const json* Battle::swallowedHazard(const Id& hz) const {
+  for (const auto& p : fieldParts()) if (const json* sw = get(get(p.mods, "swallowsHazards"), hz)) return sw;
+  return nullptr;
+}
+
+void Battle::burstSwallowedHazards(const std::vector<BattleCreature*>& order) {
+  for (int si = 0; si < 2; si++) {
+    Side& side = sides[si];
+    for (const auto& [hz, layers] : side.hazards.snapshot()) {
+      const json* sw = swallowedHazard(hz);
+      if (!sw) continue;
+      const json swc = *sw;  // the field may change while it acts
+      side.hazards.erase(hz);
+      if (truthy(get(&swc, "burstMessage"))) msg(str(get(&swc, "burstMessage")));
+      const json* by = get(&swc, "byLayer");
+      if (!by || !by->is_array() || by->empty()) continue;
+      const json& rule = (*by)[static_cast<size_t>(std::min<int>(layers, static_cast<int>(by->size())) - 1)];
+      std::vector<BattleCreature*> mine;
+      for (auto* c : order) if (c->side == si) mine.push_back(c);
+      const json* terr = terrain ? data.terrains.find(terrain->id) : nullptr;
+      applyFieldRule(rule, terr ? str(get(terr, "name")) : std::string("field"), mine);
+    }
+  }
 }
 
 void Battle::healMI(BattleCreature& c, double amount) {

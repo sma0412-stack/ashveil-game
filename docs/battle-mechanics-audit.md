@@ -955,6 +955,13 @@ Defense and Special Defense, its partner +1 Attack and Special Attack ("{name} c
 `swapPositions.castle`); the wiki says "once per team per game", and a battle is as far as the engine can track.
 Still open there: Stance Change's swapping boost.
 
+Wasteland swallows entry hazards (field `swallowsHazards`): a hazard laid there says "The waste swallowed up..." and
+does nothing to creatures coming in; at the end of the turn it acts once on its side and is gone. Spikes deal 1/3 of
+max HP per layer to grounded creatures, Stealth Rock twice its usual damage (1/4 scaled by Rock effectiveness), Sticky
+Web -4 Speed to everyone, Toxic Spikes 1/8 per layer plus poison (one layer) or bad poison (two) to grounded creatures
+that aren't Poison or Steel. Magic Guard holders and creatures in the air or underground mid-move are spared. Defog
+and Rapid Spin still clear them before they act. The swallow line is only said for hazards laid by a move.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

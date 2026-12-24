@@ -1401,3 +1401,22 @@ describe("castle, priorityIgnoresTerrain, illusionActive", () => {
     expect(b.condOk(c, { illusionActive: true })).toBe(true);
   });
 });
+
+describe("swallowsHazards", () => {
+  it("does nothing on entry, then acts once at the end of the turn by layer", async () => {
+    const data = await load();
+    data.hazards.set("t-spk", { id: "t-spk", name: "Spk", maxLayers: 3, kind: "layered", layerPercents: [0.125, 0.25, 0.5] } as never);
+    data.terrains.set("t-waste2", { id: "t-waste2", name: "Waste", defaultTurns: 0, typeMultipliers: {},
+      swallowsHazards: { "t-spk": { message: "Gulp!", burstMessage: "Burst!", byLayer: [{ damagePercent: 0.1 }, { damagePercent: 0.5 }] } } } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-waste2", 0, undefined, true, true);
+    b.sides[0].hazards.set("t-spk", 2);
+    b.doSwitch(b.sides[0], 0, 1);
+    const c = active(b, 0);
+    expect(c.hp).toBe(c.maxHp);
+    b.endOfTurn();
+    expect(b.log).toContain("Burst!");
+    expect(c.hp).toBe(c.maxHp - Math.floor(c.maxHp * 0.5));
+    expect(b.sides[0].hazards.has("t-spk")).toBe(false);
+  });
+});

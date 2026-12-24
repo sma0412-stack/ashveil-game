@@ -9129,17 +9129,123 @@
         }
       ],
       "notes": [
-        "Not done: entry hazards being swallowed and acting once at the end of the turn, the random-status message, Poison",
-        "and Steel types, Immunity, Shield Dust and Covert Cloak resisting the random statuses, Toxic Boost and Poison Heal",
-        "holders only getting poisoned, Corrosion's 10% random status, Gooey poisoning, Swallow.; Toxic Boost works on the",
-        "ground and in the air here."
+        "Not done: the random-status message, Poison and Steel types, Immunity, Shield Dust and Covert Cloak resisting the",
+        "random statuses, Toxic Boost and Poison Heal holders only getting poisoned, Corrosion's 10% random status, Gooey",
+        "poisoning, Swallow.; Toxic Boost works on the ground and in the air here."
       ],
       "volatileResiduals": {
         "leech-seed": {
           "damagePercent": 0.25
         }
       },
-      "petrifyHealMultiplier": 2
+      "petrifyHealMultiplier": 2,
+      "swallowsHazards": {
+        "spikes": {
+          "message": "The waste swallowed up the spikes!",
+          "burstMessage": "...Stalagmites burst up from the ground!",
+          "byLayer": [
+            {
+              "groundedOnly": true,
+              "damagePercent": 0.3333333333333333,
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            },
+            {
+              "groundedOnly": true,
+              "damagePercent": 0.6666666666666666,
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            },
+            {
+              "groundedOnly": true,
+              "damagePercent": 1,
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            }
+          ]
+        },
+        "stealth-rock": {
+          "message": "The waste swallowed up the pointed stones!",
+          "burstMessage": "...Rocks spewed out from the ground below!",
+          "byLayer": [
+            {
+              "typeScaled": "Rock",
+              "damagePercent": 0.25,
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            }
+          ]
+        },
+        "sticky-web": {
+          "message": "The waste swallowed up the sticky web!",
+          "burstMessage": "...Sticky string shot out of the ground!",
+          "byLayer": [
+            {
+              "boosts": {
+                "spe": -4
+              },
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            }
+          ]
+        },
+        "toxic-spikes": {
+          "message": "The waste swallowed up the poison spikes!",
+          "burstMessage": "...Poison needles shot up from the ground!",
+          "byLayer": [
+            {
+              "groundedOnly": true,
+              "exemptTypes": [
+                "Poison",
+                "Steel"
+              ],
+              "damagePercent": 0.125,
+              "status": "psn",
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            },
+            {
+              "groundedOnly": true,
+              "exemptTypes": [
+                "Poison",
+                "Steel"
+              ],
+              "damagePercent": 0.25,
+              "status": "tox",
+              "creature": {
+                "exemptAbilities": [
+                  "magic-guard"
+                ],
+                "notInvulnerable": true
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "blessed-field",

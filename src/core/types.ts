@@ -1371,6 +1371,9 @@ export interface FieldModifiers {
   consecutiveBoost?: { step: number; max: number };
   /** Crit stages added against a creature whose last move was one of these (a rampage on a chess board). */
   critStageAgainstLastMove?: { moves: Id[]; stage: number };
+  /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).
+   *  message: said when one is laid; burstMessage: said as it acts; byLayer: the rule for 1, 2, 3... layers. */
+  swallowsHazards?: Record<Id, { message?: string; burstMessage?: string; byLayer: FieldRule[] }>;
   /** The field changes at the end of a turn while one of these weathers is active (rain puts out a fire),
    * or once it has been active for `afterTurns` end-of-turns in a row (3 turns of hail snow over a mountain). */
   weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number })[];

@@ -1669,6 +1669,7 @@ export class Battle {
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune || this.openingEntries ? [] : side.hazards) {
       const def = this.data.hazards.get(hz);
       if (!def || (def.groundedOnly && !this.isGrounded(c))) continue;
+      if (this.swallowedHazard(hz)) continue;
       if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
         side.hazards.delete(hz);
         this.msg(`${c.name} absorbed the ${def.name}!`);
@@ -3601,6 +3602,22 @@ export class Battle {
     return dealt;
   }
 
+  /** The field's swallowsHazards entry for this hazard, if a field part has one. */
+  swallowedHazard(hz: Id) {
+    for (const p of this.fieldParts()) { const sw = p.mods.swallowsHazards?.[hz]; if (sw) return sw; }
+    return undefined;
+  }
+  /** End of turn: each swallowed hazard acts once on the creatures of its side, then is gone. */
+  burstSwallowedHazards(order: BattleCreature[]) {
+    for (const side of this.sides) for (const [hz, layers] of [...side.hazards]) {
+      const sw = this.swallowedHazard(hz);
+      if (!sw) continue;
+      side.hazards.delete(hz);
+      if (sw.burstMessage) this.msg(sw.burstMessage);
+      const rule = sw.byLayer[Math.min(layers, sw.byLayer.length) - 1];
+      if (rule) this.applyFieldRule(rule, this.terrain ? this.data.terrains.get(this.terrain.id)?.name ?? "field" : "field", order.filter((c) => c.side === this.sides.indexOf(side)));
+    }
+  }
   /** heal() for healing that comes from a move or a held item: a field can scale it. */
   healMI(c: BattleCreature, amount: number) {
     let m = 1;
@@ -4380,6 +4397,8 @@ export class Battle {
           if (cur >= def.maxLayers) { if (move.category === "status") this.msg(`${def.name} can't be stacked any higher.`); break; }
           side.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1)));
           this.msg(`${def.name} scattered around the opposing side!`);
+          const sw = this.swallowedHazard(e.hazard);
+          if (sw?.message) this.msg(sw.message);
           break;
         }
         case "setWeather":
@@ -4814,6 +4833,7 @@ export class Battle {
     this.landWishes();
     const terr = this.terrain && this.data.terrains.get(this.terrain.id);
     for (const p of this.fieldParts()) for (const rule of p.mods.endOfTurn ?? []) this.applyFieldRule(rule, p.field.name, order);
+    this.burstSwallowedHazards(order);
     if (terr) {
       const phaseId = this.currentPhase()?.id;
       for (const ev of terr.events ?? []) {
