@@ -14915,7 +14915,14 @@
           "stats": {
             "def": 1.3,
             "spd": 1.3
-          }
+          },
+          "notWeather": [
+            "rain",
+            "heavy-rain"
+          ],
+          "exemptFieldAbilities": [
+            "damp"
+          ]
         },
         {
           "abilities": [
@@ -14932,7 +14939,14 @@
           "stats": {
             "def": 1.3,
             "spd": 1.3
-          }
+          },
+          "notWeather": [
+            "rain",
+            "heavy-rain"
+          ],
+          "exemptFieldAbilities": [
+            "damp"
+          ]
         }
       ],
       "switchInChanges": [
@@ -15079,6 +15093,21 @@
             "status": "ptr",
             "chance": 100
           }
+        },
+        "power-spot": {
+          "allyBasePower": [
+            {
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "soul-heart": {
+          "onAnyFaint": {
+            "stats": {
+              "spa": 1,
+              "atk": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -15108,7 +15137,16 @@
           ]
         },
         "scale-shot": {
-          "accuracy": 100
+          "accuracy": 100,
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
         },
         "clanging-scales": {
           "onHitEffects": []
@@ -15199,16 +15237,43 @@
               "status": "ptr"
             }
           ]
+        },
+        "brine": {
+          "power": 130,
+          "powerBoost": []
+        },
+        "smelling-salts": {
+          "power": 140,
+          "powerBoost": []
+        },
+        "lucky-chant": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "lucky-chant"
+            },
+            {
+              "type": "setSideCondition",
+              "condition": "mist"
+            }
+          ]
+        },
+        "dragon-cheer": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "dragon-cheer-plus",
+              "toAllies": true
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: the Ruin abilities ignoring the field's defense boost, the defense boosts lapsing in rain or with Damp",
-        "(they always apply here), the auras only affecting their own side, Dark Aura's drain and accuracy, the Ruin",
-        "abilities sparing allies, Soul Eater, Soul- Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves",
-        "against the Salt Form, Brine and Smelling Salts always doubled, Scale Shot keeping its Defense, Dragon Cheer,",
-        "Judgment and similar moves picking their category, Lucky Chant, Obstruct, Purify, Salt Cure's 1/4, Arenite Wall,",
-        "Amulet Coin, Soul Dew. The Primordial Sea change is written as a switch-in change. The As One forms' neighs aren't",
-        "separate abilities in the data. Which message goes with which boosted move is partly a guess."
+        "Not done: the Ruin abilities ignoring the field's defense boost, the auras only affecting their own side, Dark",
+        "Aura's drain and accuracy, Soul Eater, Normal moves against the Salt Form, Judgment and similar moves picking their",
+        "category, Obstruct, Purify, Arenite Wall, Amulet Coin, Soul Dew. The Primordial Sea change is written as a switch-",
+        "in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted",
+        "move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -15230,7 +15295,23 @@
           },
           "message": "{name}'s speed sank..."
         }
-      ]
+      ],
+      "ruinSparesAllies": true,
+      "onSwitchIn": [
+        {
+          "creature": {
+            "abilities": [
+              "neutralizing-gas"
+            ]
+          },
+          "clearAllBoosts": "All stat changes have been cleared!"
+        }
+      ],
+      "volatileResiduals": {
+        "salt-cure": {
+          "damagePercent": 0.25
+        }
+      }
     },
     {
       "id": "deep-earth-field",

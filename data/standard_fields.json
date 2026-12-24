@@ -120,6 +120,7 @@
     {"id": "rage", "name": "Rage", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "boostWhenHit": {"atk": 1}},
     {"id": "grudge", "name": "Grudge", "startMessage": "{name} wants its target to bear a grudge!", "endMessage": "", "endsOnOwnMove": true, "faintDrainsPp": true},
     {"id": "dragon-cheer", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 1, "critStageIfTypes": {"types": ["Dragon"], "stage": 2}},
+    {"id": "dragon-cheer-plus", "name": "Dragon Cheer", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 2, "critStageIfTypes": {"types": ["Dragon"], "stage": 3}},
     {"id": "laser-focus", "name": "Laser Focus", "startMessage": "{name} concentrated intensely!", "endMessage": "", "duration": 2, "critStage": 3},
     {"id": "magnet-rise", "name": "Magnet Rise", "startMessage": "{name} levitated with electromagnetism!", "endMessage": "{name}'s electromagnetism wore off!", "duration": 5, "airborne": true},
     {"id": "magic-coat", "name": "Magic Coat", "startMessage": "{name} shrouded itself with Magic Coat!", "endMessage": "", "duration": 1, "reflectsStatusMoves": true},

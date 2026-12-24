@@ -1191,6 +1191,8 @@ export interface FieldRule {
   removeVolatiles?: Id[];
   /** Clears every entry hazard on both sides. The whole rule is skipped when there are none. */
   clearHazards?: boolean;
+  /** When the rule covers a creature, every active creature's stat stages reset; the text is said first. */
+  clearAllBoosts?: string;
 }
 /** The parts of a field that a phase can add on top of the base field. */
 export interface FieldModifiers {
@@ -1304,6 +1306,8 @@ export interface FieldModifiers {
   noRechargeOnKo?: boolean;
   /** HP a foe gets back from a petrified creature's drain is multiplied by this (doubled on a wasteland). */
   petrifyHealMultiplier?: number;
+  /** Ruin abilities (Sword of Ruin...) only lower the stats of foes, not allies. */
+  ruinSparesAllies?: boolean;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */
   pseudo?: Id[];
   /** The field's natural type: Camouflage, Mimicry, Terrain Pulse and similar moves use it. "cycle" means the cycling type. */
@@ -1405,6 +1409,10 @@ export interface CreatureFilter {
   weather?: Id[];
   /** Left out while it or an active ally has one of these abilities (Fairy Aura sparing its side). */
   exemptSideAbilities?: Id[];
+  /** Left out while any active creature has one of these abilities (Damp). */
+  exemptFieldAbilities?: Id[];
+  /** Left out while one of these weathers is active. */
+  notWeather?: Id[];
 }
 /**
  * A role a field gives some creatures of each team. Roles are handed out in list order, so an earlier role

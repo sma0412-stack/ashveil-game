@@ -1036,3 +1036,39 @@ describe("otherStatuses and exemptSideAbilities", () => {
     expect(active(b, 1, 0).boosts.spe).toBe(-1);
   });
 });
+
+describe("deux finalis engine pieces", () => {
+  it("notWeather and exemptFieldAbilities switch a stat mod off", async () => {
+    const data = await load();
+    data.abilities.set("t-damp", { id: "t-damp", name: "Damp", description: "", hooks: {} } as never);
+    data.terrains.set("t-salt", { id: "t-salt", name: "Salt", defaultTurns: 0, typeMultipliers: {}, statMods: [{ stats: { def: 2 }, notWeather: ["t-wet"], exemptFieldAbilities: ["t-damp"] }] } as never);
+    data.weather.set("t-wet", { id: "t-wet", name: "Wet", defaultTurns: 5, typeMultipliers: {} } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    const me = active(b, 0);
+    const plain = b.stat(me, "def");
+    b.setTerrain("t-salt", 0, undefined, true, true);
+    expect(b.stat(me, "def")).toBe(plain * 2);
+    b.weather = { id: "t-wet", turns: 5 } as never;
+    expect(b.stat(me, "def")).toBe(plain);
+    b.weather = null;
+    active(b, 1).ability = "t-damp";
+    expect(b.stat(me, "def")).toBe(plain);
+  });
+  it("ruinSparesAllies and clearAllBoosts", async () => {
+    const data = await load();
+    data.abilities.set("t-ruin", { id: "t-ruin", name: "Ruin", description: "", hooks: { ruin: "def" } } as never);
+    data.abilities.set("t-gas", { id: "t-gas", name: "Gas", description: "", hooks: {} } as never);
+    data.terrains.set("t-final", { id: "t-final", name: "Final", defaultTurns: 0, typeMultipliers: {}, ruinSparesAllies: true,
+      onSwitchIn: [{ creature: { abilities: ["t-gas"] }, clearAllBoosts: "All stat changes have been cleared!" }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-ruin" }), mon(data, "3", 50, {}), mon(data, "5", 50, { ability: "t-gas" })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    const ally = active(b, 0, 1), foe = active(b, 1, 0);
+    const a0 = b.stat(ally, "def"), f0 = b.stat(foe, "def");
+    b.setTerrain("t-final", 0, undefined, true, true);
+    expect(b.stat(ally, "def")).toBeGreaterThan(a0);
+    expect(b.stat(foe, "def")).toBe(f0);
+    foe.boosts.atk = 2; ally.boosts.spe = -1;
+    b.doSwitch(b.sides[0], 1, 2);
+    expect(b.log).toContain("All stat changes have been cleared!");
+    expect(foe.boosts.atk).toBe(0);
+  });
+});

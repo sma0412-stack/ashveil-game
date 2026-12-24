@@ -870,6 +870,15 @@ Ruin's moves petrify every target they hit (the wiki gives no chance; I read it 
 per-turn Speed loss for its whole side. New hook pieces: `otherStatuses` on damageDealt and damageTaken, and
 `exemptSideAbilities` on field creature filters.
 
+More Deux Finalis: the field's 1.3x defenses (for Dark, Dragon and Normal types, and for the aura and Purifying Salt
+holders) lapse in rain or heavy rain and while any creature on the field has Damp (creature filter `notWeather` and
+`exemptFieldAbilities`). The Ruin abilities only weaken foes (field `ruinSparesAllies`). Neutralizing Gas resets every
+active creature's stat stages when it comes in (field rule `clearAllBoosts`). Power Spot gives 1.5x, Soul-Heart also
+raises Attack, Brine and Smelling Salts always have double power (written as base power 130 and 140, so Smelling
+Salts still cures paralysis), Scale Shot keeps its Defense, Dragon Cheer gives +2 crit stages (+3 for Dragon types,
+volatile `dragon-cheer-plus`), Lucky Chant also sets Mist, and Salt Cure deals 1/4 per turn (still doubled on Water
+and Steel types; the wiki doesn't say whether that doubling stays).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

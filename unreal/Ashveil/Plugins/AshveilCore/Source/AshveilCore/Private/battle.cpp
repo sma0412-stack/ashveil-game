@@ -272,8 +272,11 @@ double Battle::stat(const BattleCreature& c, int key, IgnoreBoost ignore) const 
     if ((c.boosterActive || condOk(c, *bh)) && highestStat(c) == key) v *= num(get(bh, key == SPE ? "speMultiplier" : "multiplier"), 1);
   {
     const std::string sk = STAT_NAMES[key];
-    if (str(get(c.hooks(), "ruin")) != sk)
-      for (auto* o : allActive()) if (o != &c && !o->fainted() && str(get(o->hooks(), "ruin")) == sk) { v *= 0.75; break; }
+    if (str(get(c.hooks(), "ruin")) != sk) {
+      bool spare = false;
+      for (const auto& p : fieldParts()) if (truthy(get(p.mods, "ruinSparesAllies"))) spare = true;
+      for (auto* o : allActive()) if (o != &c && !o->fainted() && str(get(o->hooks(), "ruin")) == sk && !(spare && o->side == c.side)) { v *= 0.75; break; }
+    }
   }
   if (activeWeather()) if (auto wsm = get(data.weather.find(activeWeather()->id), "statModifiers"))
     for (auto& sm : *wsm) {
@@ -1603,6 +1606,8 @@ bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
   if (const json* x = get(f, "exemptItems")) if (c.item && jsonHas(x, *c.item)) return false;
   if (const json* x = get(f, "boosted")) if (truthy(x) && !(c.boosts[boostIndex(x->get<std::string>())] > 0)) return false;
   if (const json* x = get(f, "exemptSideAbilities")) for (const auto* a : sides[c.side].active) if (a && !a->fainted() && jsonHas(x, a->ability)) return false;
+  if (const json* x = get(f, "exemptFieldAbilities")) for (const auto& sd : sides) for (const auto* a : sd.active) if (a && !a->fainted() && jsonHas(x, a->ability)) return false;
+  if (const json* x = get(f, "notWeather")) if (activeWeather() && jsonHas(x, activeWeather()->id)) return false;
   return true;
 }
 
@@ -2073,6 +2078,10 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
     if (truthy(get(rule, "healPercent")) && (!healTypes || has(*c, healTypes)) && c->hp() < c->maxHp()) {
       heal(*c, c->maxHp() * num(get(rule, "healPercent"), 0));
       if (each) say(); else msg(c->name() + " was restored by the " + fieldName + ".");
+    }
+    if (const json* cab = get(rule, "clearAllBoosts"); truthy(cab)) {
+      msg(cab->get<std::string>());
+      for (auto* o : allActive()) o->boosts.fill(0);
     }
     if (auto b = get(rule, "boosts")) if (!exempt) { say(); boost(*c, *b); }
     const json* st = get(rule, "status");

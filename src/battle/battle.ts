@@ -488,7 +488,8 @@ export class Battle {
     for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of g.hooks.allyStatMultipliers ?? []) if (this.condOk(g, sm)) v *= sm.stats[key] ?? 1;
     const bh = c.hooks.boostHighestStat;
     if (bh && (c.boosterActive || this.condOk(c, bh)) && this.highestStat(c) === key) v *= key === "spe" ? bh.speMultiplier : bh.multiplier;
-    if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key)) v *= 0.75;
+    const spare = c.hooks.ruin !== key && this.fieldParts().some((p) => p.mods.ruinSparesAllies);
+    if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key && !(spare && o.side === c.side))) v *= 0.75;
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     return Math.floor(v);
@@ -2005,6 +2006,8 @@ export class Battle {
     if (f.boosted && !(c.boosts[f.boosted] > 0)) return false;
     if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
     if (f.exemptSideAbilities && this.sides[c.side].active.some((a) => a && !a.fainted && f.exemptSideAbilities!.includes(a.ability))) return false;
+    if (f.exemptFieldAbilities && this.allActive().some((a) => !a.fainted && f.exemptFieldAbilities!.includes(a.ability))) return false;
+    if (f.notWeather && this.activeWeather && f.notWeather.includes(this.activeWeather.id)) return false;
     return true;
   }
   /** A move use passes a field rule's filter. Target conditions fail when there is no target. */
@@ -2337,6 +2340,10 @@ export class Battle {
       if (rule.healPercent && (!rule.healTypes || has(c, rule.healTypes)) && c.hp < c.maxHp) {
         this.heal(c, c.maxHp * rule.healPercent);
         if (each) say(); else this.msg(`${c.name} was restored by the ${fieldName}.`);
+      }
+      if (rule.clearAllBoosts) {
+        this.msg(rule.clearAllBoosts);
+        for (const o of this.allActive()) for (const k of Object.keys(o.boosts) as BoostKey[]) o.boosts[k] = 0;
       }
       if (rule.boosts && !exempt) { say(); this.boost(c, rule.boosts); }
       if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) { say(); this.inflictStatus(c, rule.status); }
