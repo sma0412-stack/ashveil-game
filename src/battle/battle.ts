@@ -838,9 +838,9 @@ export class Battle {
     if (user.hooks.onModifyDamage?.damageMultiplier) final *= user.hooks.onModifyDamage.damageMultiplier;
     const hit = { eff, crit: ctx.crit };
     for (const d of user.hooks.damageDealt ?? []) {
-      if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? ""))) final *= d.multiplier;
+      if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? "")) && (!d.otherStatuses || (!!target.status && d.otherStatuses.includes(target.status)))) final *= d.multiplier;
     }
-    for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit)) final *= d.multiplier;
+    for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.otherStatuses || (!!user.status && d.otherStatuses.includes(user.status)))) final *= d.multiplier;
     for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
     if (target.typeGuard && target.typeGuard.type === ctx.moveType) final *= target.typeGuard.multiplier;
     const tAlly = this.allyOf(target);
@@ -2004,6 +2004,7 @@ export class Battle {
     if (f.exemptItems && c.item && f.exemptItems.includes(c.item)) return false;
     if (f.boosted && !(c.boosts[f.boosted] > 0)) return false;
     if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
+    if (f.exemptSideAbilities && this.sides[c.side].active.some((a) => a && !a.fainted && f.exemptSideAbilities!.includes(a.ability))) return false;
     return true;
   }
   /** A move use passes a field rule's filter. Target conditions fail when there is no target. */

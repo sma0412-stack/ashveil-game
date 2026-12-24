@@ -905,6 +905,8 @@ export interface HookCondition {
   vsGender?: "same" | "opposite";
   /** Power hooks only: the target has not yet finished a turn on the field (Stakeout). */
   targetSwitchedIn?: boolean;
+  /** damageDealt / damageTaken only: the other creature in the hit has one of these major statuses. */
+  otherStatuses?: MajorStatus[];
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {
@@ -1401,6 +1403,8 @@ export interface CreatureFilter {
   boosted?: BoostKey;
   /** Only while one of these weathers is active. */
   weather?: Id[];
+  /** Left out while it or an active ally has one of these abilities (Fairy Aura sparing its side). */
+  exemptSideAbilities?: Id[];
 }
 /**
  * A role a field gives some creatures of each team. Roles are handed out in list order, so an earlier role

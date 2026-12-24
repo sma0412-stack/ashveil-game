@@ -862,7 +862,13 @@ chance), Perish Body petrifies the attacker instead of its usual effect, and pet
 turn ("{name}'s speed sank..."). Dimensional: Ruination petrifies. Not done: the drain message is my wording (the
 wiki gives none); "the target's opponent" is read as the first active foe, not necessarily the one that caused it;
 Wonder Guard's exemption on Colosseum; Amulet Coin on Dragon's Den and Obstruct on Dimensional blocking it; the Ruin
-abilities and Fairy Aura reading it. In the battle UI it shows as PTR in grey.
+abilities ignoring the field's defense boost. In the battle UI it shows as PTR in grey.
+On Deux Finalis the Ruin abilities now read it: Beads of Ruin deals 1.3x to petrified targets, Tablets of Ruin and
+Vessel of Ruin cut special and physical damage from petrified attackers to 1/1.3 (the wiki says the holder's Special
+Defense or Defense is raised 1.3x; I apply it to the damage, which can differ by a point of rounding), and Sword of
+Ruin's moves petrify every target they hit (the wiki gives no chance; I read it as always). Fairy Aura stops the
+per-turn Speed loss for its whole side. New hook pieces: `otherStatuses` on damageDealt and damageTaken, and
+`exemptSideAbilities` on field creature filters.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

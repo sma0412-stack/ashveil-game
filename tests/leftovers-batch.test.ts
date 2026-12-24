@@ -1005,3 +1005,34 @@ describe("petrification", () => {
     expect(r.statusImmune(active(r, 1), "ptr")).toBe(true);
   });
 });
+
+describe("otherStatuses and exemptSideAbilities", () => {
+  it("damageDealt and damageTaken can depend on the other creature's status", async () => {
+    const data = await load();
+    data.moves.set("t-thump", { id: "t-thump", name: "t-thump", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.abilities.set("t-beads", { id: "t-beads", name: "Beads", description: "", hooks: { damageDealt: [{ otherStatuses: ["ptr"], multiplier: 2 }] } } as never);
+    data.abilities.set("t-vessel", { id: "t-vessel", name: "Vessel", description: "", hooks: { damageTaken: [{ otherStatuses: ["ptr"], category: "physical", multiplier: 0.5 }] } } as never);
+    const dmg = (ab: string, who: "user" | "target") => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-thump"], ability: ab === "t-beads" ? ab : undefined })], [mon(data, "2", 50, { ability: ab === "t-vessel" ? ab : undefined })]);
+      const u = active(b, 0), t = active(b, 1);
+      if (who === "target") t.status = "ptr"; else u.status = "ptr";
+      return b.computeDamage(u, t, data.getMove("t-thump"), { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never).damage;
+    };
+    const base = (() => { const b = battle(data, [mon(data, "1", 50, { moves: ["t-thump"] })], [mon(data, "2", 50, {})]); return b.computeDamage(active(b, 0), active(b, 1), data.getMove("t-thump"), { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never).damage; })();
+    expect(dmg("t-beads", "target")).toBeGreaterThan(base * 1.8);
+    expect(dmg("t-beads", "user")).toBe(base);
+    expect(dmg("t-vessel", "user")).toBeLessThan(base * 0.6);
+    expect(dmg("t-vessel", "target")).toBe(base);
+  });
+  it("exemptSideAbilities leaves the whole side out of a field rule", async () => {
+    const data = await load();
+    data.abilities.set("t-aura", { id: "t-aura", name: "Aura", description: "", hooks: {} } as never);
+    data.terrains.set("t-sink", { id: "t-sink", name: "Sink", defaultTurns: 0, typeMultipliers: {}, endOfTurn: [{ creature: { statuses: ["ptr"], exemptSideAbilities: ["t-aura"] }, boosts: { spe: -1 } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, { ability: "t-aura" })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    b.setTerrain("t-sink", 0, undefined, true, true);
+    active(b, 0, 0).status = "ptr"; active(b, 1, 0).status = "ptr";
+    b.endOfTurn();
+    expect(active(b, 0, 0).boosts.spe).toBe(0);
+    expect(active(b, 1, 0).boosts.spe).toBe(-1);
+  });
+});

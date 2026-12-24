@@ -484,10 +484,15 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     for (auto& d : *dd) {
       if (!condOk(user, d) || !moveMatches(d, move, ctx.moveType, &hit)) continue;
       if (const json* tr = get(d, "targetRoles")) { const json* role = roleOf(target); if (!jsonHas(tr, role ? str(get(role, "id")) : std::string())) continue; }
+      if (const json* os = get(d, "otherStatuses")) if (!(target.status() && jsonHas(os, *target.status()))) continue;
       fin *= num(get(d, "multiplier"), 1);
     }
   if (auto dt = get(tHooks, "damageTaken"))
-    for (auto& d : *dt) if (condOk(target, d) && moveMatches(d, move, ctx.moveType, &hit)) fin *= num(get(d, "multiplier"), 1);
+    for (auto& d : *dt) {
+      if (!condOk(target, d) || !moveMatches(d, move, ctx.moveType, &hit)) continue;
+      if (const json* os = get(d, "otherStatuses")) if (!(user.status() && jsonHas(os, *user.status()))) continue;
+      fin *= num(get(d, "multiplier"), 1);
+    }
   for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
   if (target.typeGuard && target.typeGuard->type == ctx.moveType) fin *= target.typeGuard->multiplier;
   if (const BattleCreature* ta = allyOf(target)) if (!ta->fainted()) fin *= num(get(defHooks(&user, *ta), "allyDamageTaken"), 1);
@@ -1597,6 +1602,7 @@ bool Battle::creatureOk(const BattleCreature& c, const json* f) const {
   if (const json* x = get(f, "items")) if (!(c.item && jsonHas(x, *c.item))) return false;
   if (const json* x = get(f, "exemptItems")) if (c.item && jsonHas(x, *c.item)) return false;
   if (const json* x = get(f, "boosted")) if (truthy(x) && !(c.boosts[boostIndex(x->get<std::string>())] > 0)) return false;
+  if (const json* x = get(f, "exemptSideAbilities")) for (const auto* a : sides[c.side].active) if (a && !a->fainted() && jsonHas(x, a->ability)) return false;
   return true;
 }
 

@@ -15237,6 +15237,44 @@
             ],
             "chance": 100
           }
+        },
+        "beads-of-ruin": {
+          "damageDealt": [
+            {
+              "otherStatuses": [
+                "ptr"
+              ],
+              "multiplier": 1.3
+            }
+          ]
+        },
+        "tablets-of-ruin": {
+          "damageTaken": [
+            {
+              "otherStatuses": [
+                "ptr"
+              ],
+              "category": "special",
+              "multiplier": 0.7692307692307692
+            }
+          ]
+        },
+        "vessel-of-ruin": {
+          "damageTaken": [
+            {
+              "otherStatuses": [
+                "ptr"
+              ],
+              "category": "physical",
+              "multiplier": 0.7692307692307692
+            }
+          ]
+        },
+        "sword-of-ruin": {
+          "onHitDealt": {
+            "status": "ptr",
+            "chance": 100
+          }
         }
       },
       "moveOverrides": {
@@ -15357,7 +15395,7 @@
         }
       },
       "notes": [
-        "Not done: the Ruin abilities and Fairy Aura reading Petrification, the defense boosts lapsing in rain or with Damp",
+        "Not done: the Ruin abilities ignoring the field's defense boost, the defense boosts lapsing in rain or with Damp",
         "(they always apply here), the auras only affecting their own side, Dark Aura's drain and accuracy, the Ruin",
         "abilities sparing allies, Soul Eater, Soul- Heart, Neutralizing Gas clearing stats, Power Spot's 1.5x, Normal moves",
         "against the Salt Form, Brine and Smelling Salts always doubled, Scale Shot keeping its Defense, Dragon Cheer,",
@@ -15375,6 +15413,9 @@
           "creature": {
             "statuses": [
               "ptr"
+            ],
+            "exemptSideAbilities": [
+              "fairy-aura"
             ]
           },
           "boosts": {
