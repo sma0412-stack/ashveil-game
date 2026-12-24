@@ -11707,7 +11707,14 @@
             {
               "multiplier": 0.8
             }
-          ]
+          ],
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
+          }
         },
         "water-compaction": {
           "onDamagingHit": {
@@ -11718,6 +11725,68 @@
               "def": 2,
               "spd": 2
             }
+          }
+        },
+        "zen-mode": {
+          "onHpThreshold": {
+            "threshold": 1,
+            "aboveForm": "base",
+            "belowForm": "zen",
+            "atEndOfTurn": true,
+            "onEntry": true
+          }
+        },
+        "sand-spit": {
+          "onDamagingHit": {
+            "setWeather": "sandstorm",
+            "attackerStats": {
+              "acc": -1
+            }
+          }
+        },
+        "inner-focus": {
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
+          }
+        },
+        "own-tempo": {
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
+          }
+        },
+        "pure-power": {
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
+          }
+        },
+        "stalwart": {
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
+          }
+        },
+        "steadfast": {
+          "ignoresAccEvaStages": {
+            "unlessTargetAbilities": [
+              "unnerve",
+              "as-one-glastrier",
+              "as-one-spectrier"
+            ]
           }
         }
       },
@@ -11816,8 +11885,8 @@
         }
       ],
       "notes": [
-        "Not done: Zen Mode, Sand Spit, the accuracy-ignoring abilities, Arenite Wall, Shell Bell. The wiki gives six",
-        "messages for the 1.5x moves; which goes with which is partly a guess."
+        "Not done: Arenite Wall (not in the move data). The wiki gives six messages for the 1.5x moves; which goes with",
+        "which is partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
@@ -11827,6 +11896,11 @@
           "stats": {
             "acc": -1
           }
+        }
+      },
+      "itemOverrides": {
+        "shell-bell": {
+          "healOnDamagePercent": 0.25
         }
       }
     },

@@ -1072,6 +1072,12 @@ Shadow Tag also frisks on entry, and Secret Power has a 30% chance to curse. The
 curse: 30% is Secret Power's usual chance and "{name} was cursed!" is my wording (volatile `field-curse`, which
 otherwise works like Curse). Resuscitation and Soul Eater aren't in the ability data.
 
+Beach: Zen Mode is always on (as on Psychic Terrain); the wiki limits that to the Unovan form, and I haven't added
+that limit, so a regional form with a zen form would change too. Sand Spit also lowers the attacker's accuracy by 1
+(`onDamagingHit.attackerStats`). Inner Focus, Own Tempo, Pure Power, Sand Veil, Stalwart and Steadfast ignore all
+accuracy and evasion stages when attacking, unless the target has Unnerve or As One (hook `ignoresAccEvaStages`; the
+check looks at the target's ability id, so a suppressed Unnerve still counts). Shell Bell heals 1/4 of the damage dealt.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

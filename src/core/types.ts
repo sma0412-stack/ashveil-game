@@ -681,6 +681,8 @@ export interface AbilityHooks {
     /** One layer of this hazard on the attacker's side (Toxic Debris). */
     setHazardOnAttacker?: Id;
     /** A volatile put on the attacker, with a percent chance (Cursed Body: disable). */
+    /** Stat changes for the attacker (Sand Spit on a beach). */
+    attackerStats?: Partial<Record<BoostKey, number>>;
     /** faintChance: the chance instead when the hit made the holder faint (Cursed Body on a haunted field). */
     attackerVolatile?: { id: Id; chance?: number; faintChance?: number };
     /** A volatile the holder gains (Electromorphosis, Wind Power: charge). */
@@ -824,6 +826,8 @@ export interface AbilityHooks {
   randomBoostEachTurn?: boolean;
   /** The holder stays in its second mode (Hunger Switch always Hangry); set on entry and each turn's end. */
   fixedAltMode?: boolean;
+  /** The holder's moves ignore its accuracy and the target's evasion stages, good or bad, unless the target has one of these abilities. */
+  ignoresAccEvaStages?: { unlessTargetAbilities?: Id[] };
   /** Stat changes after the holder uses a move with this flag (Dancer on a big top). */
   afterMoveStats?: { flag: string; stats: Partial<Record<BoostKey, number>> };
   /** Status immunities that hold only under a condition (Leaf Guard in sun). */

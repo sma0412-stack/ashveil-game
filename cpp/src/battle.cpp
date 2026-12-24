@@ -3600,7 +3600,10 @@ bool Battle::accuracyCheck(const BattleCreature& user, const BattleCreature& tar
   if (move) for (const auto& t : move->sureHitForTypes) if (user.hasType(t)) return true;
   int eva = move && move->ignoresTargetBoosts ? 0 : target.boosts[B_EVA];
   if (eva > 0 && (hasVolatileWith(target, "ignoresEvasion") || truthy(get(user.hooks(), "ignoresEvasion")))) eva = 0;
-  double acc = *accuracy * accStageMult(std::max(-6, std::min(6, user.boosts[B_ACC] - eva)));
+  const json* iae = get(user.hooks(), "ignoresAccEvaStages");
+  const bool flat = iae && !jsonHas(get(iae, "unlessTargetAbilities"), target.ability);
+  if (flat) eva = 0;
+  double acc = *accuracy * accStageMult(std::max(-6, std::min(6, (flat ? 0 : user.boosts[B_ACC]) - eva)));
   acc *= num(get(heldOf(user), "accuracyMultiplier"), 1);
   for (const auto& [v, n] : user.volatiles.snapshot()) {
     const double nm = num(get(data.volatiles.find(v), "nextAccuracyMultiplier"), 0);
@@ -3726,6 +3729,7 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
       if (target.fainted() && get(av, "faintChance")) ch = get(av, "faintChance");
       if (!user.fainted() && !user.volatiles.has(id) && (!ch || chance(rng, num(ch, 0) / 100))) addVolatile(target, user, id, std::nullopt);
     }
+    if (const json* as = get(dh, "attackerStats")) if (!user.fainted()) boost(user, *as, &target);
     if (const json* sv = get(dh, "selfVolatile")) { std::string id = sv->get<std::string>(); if (!target.fainted() && !target.volatiles.has(id)) addVolatile(target, target, id, std::nullopt); }
     if (const json* os = get(dh, "othersStats")) for (auto* o : allActive()) if (o != &target && !o->fainted()) boost(*o, *os, &target);
     if (const json* sw = get(dh, "setWeather")) { Id w = idOf(*sw); if (!(weather && weather->id == w)) setWeather(w, std::nullopt, &target); }

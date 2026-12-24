@@ -3558,7 +3558,10 @@ export class Battle {
     if (move?.sureHitForTypes?.some((t) => user.types.includes(t))) return true;
     let eva = move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
     if (eva > 0 && (this.hasVolatileWith(target, (d) => !!d.ignoresEvasion) || user.hooks.ignoresEvasion)) eva = 0;
-    let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, user.boosts.acc - eva)));
+    const iae = user.hooks.ignoresAccEvaStages;
+    const flat = !!iae && !iae.unlessTargetAbilities?.includes(target.ability);
+    if (flat) eva = 0;
+    let acc = accuracy * this.accStageMult(Math.max(-6, Math.min(6, (flat ? 0 : user.boosts.acc) - eva)));
     acc *= this.heldOf(user)?.accuracyMultiplier ?? 1;
     for (const [v] of [...user.volatiles]) {
       const nm = this.data.volatiles.get(v)?.nextAccuracyMultiplier;
@@ -4010,6 +4013,7 @@ export class Battle {
       const av = dh.attackerVolatile;
       const avc = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
       if (av && !user.fainted && !user.volatiles.has(av.id) && (avc === undefined || chance(this.rng, avc / 100))) this.addVolatile(target, user, av.id);
+      if (dh.attackerStats && !user.fainted) this.boost(user, dh.attackerStats, target);
       if (dh.selfVolatile && !target.fainted && !target.volatiles.has(dh.selfVolatile)) this.addVolatile(target, target, dh.selfVolatile);
       if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
       if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);

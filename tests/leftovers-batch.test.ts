@@ -1798,3 +1798,25 @@ describe("attackerVolatile faintChance", () => {
     expect(u.volatiles.has(vol)).toBe(true);
   });
 });
+
+describe("ignoresAccEvaStages and onDamagingHit.attackerStats", () => {
+  it("ignores accuracy and evasion stages unless the target has a listed ability; lowers the attacker's stats", async () => {
+    const data = await load();
+    data.abilities.set("t-flat", { id: "t-flat", name: "Flat", description: "", hooks: { ignoresAccEvaStages: { unlessTargetAbilities: ["t-nerve"] } } } as never);
+    data.abilities.set("t-nerve", { id: "t-nerve", name: "Nerve", description: "", hooks: {} } as never);
+    data.abilities.set("t-spit", { id: "t-spit", name: "Spit", description: "", hooks: { onDamagingHit: { attackerStats: { acc: -1 } } } } as never);
+    data.moves.set("t-tap", { id: "t-tap", name: "t-tap", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-flat", moves: ["t-tap"] })], [mon(data, "2", 50, { ability: "t-spit" })], {}, new ScriptedRng([], 0.99));
+    const u = active(b, 0), t = active(b, 1);
+    t.boosts.eva = 6;
+    u.boosts.acc = -6;
+    expect(b.accuracyCheck(u, t, 100)).toBe(true);
+    u.boosts.acc = 0;
+    t.boosts.eva = 6;
+    b.useMove(u, mv(0));
+    expect(u.boosts.acc).toBe(-1);
+    t.ability = "t-nerve";
+    t.boosts.eva = 6;
+    expect(b.accuracyCheck(u, t, 100)).toBe(false);
+  });
+});
