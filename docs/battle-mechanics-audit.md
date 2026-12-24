@@ -908,6 +908,12 @@ Corrosive Mist blast: the same, except Endure also needs full HP (the wiki's wor
 field still ends, and Neutralizing Gas stops the end-of-turn poisoning (its message still shows, as the rule's message
 is said before it knows who is covered).
 
+Back Alley: healing from moves and held items is 0.67x (field `moveItemHealMultiplier`, applied through
+`healMI`). Counted as moves or items: healing moves and their added heals, drains, Leech Seed, Ingrain and Aqua Ring,
+Wish, Stockpile and Swallow, Present, Pollen Puff, berries, Leftovers, Black Sludge and Shell Bell. Not counted: bag
+items (as the wiki says), abilities (Dark Aura, Poison Heal and so on), field heals and Petrification's drain. Which
+side some of these fall on is my reading.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

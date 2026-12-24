@@ -8587,10 +8587,11 @@
         }
       ],
       "notes": [
-        "Not done: healing from moves and held items cut by 33%, Frisk stealing, Covet and Thief doubling, Snatch,",
-        "Switcheroo and Trick's stat changes, Z-Conversion. Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and",
-        "Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
-      ]
+        "Not done: Frisk stealing, Covet and Thief doubling, Snatch, Switcheroo and Trick's stat changes, Z-Conversion.",
+        "Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the",
+        "data. Switch-in boosts show the stat messages, not the wiki's."
+      ],
+      "moveItemHealMultiplier": 0.67
     },
     {
       "id": "wasteland-field",

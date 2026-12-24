@@ -741,7 +741,7 @@ void Battle::afterHitItems(BattleCreature& user, BattleCreature& target, const M
   } else if (truthy(get(th, "superEffectiveHeal")) && eff > 1 && !target.fainted() && canEatBerry(target)) {
     const double pct = num(get(th, "superEffectiveHeal"), 0);
     consumeItem(target);
-    heal(target, target.maxHp() * pct * berryMult(target));
+    healMI(target, target.maxHp() * pct * berryMult(target));
     msg(target.name() + " restored HP using its " + tName + "!");
   } else if (const json* oh = get(th, "onHitStats"); oh && !target.fainted() && move.category != "status"
              && (!get(oh, "categories") || jsonHas(get(oh, "categories"), move.category))
@@ -787,7 +787,7 @@ void Battle::checkPinchHeal(BattleCreature& c) {
     const json* amt = get(h, "amount");
     consumeItem(c);
     const std::string lowers = str(get(h, "confuseIfLowers"));
-    heal(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(h, "healPercent")) * m);
+    healMI(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(h, "healPercent")) * m);
     msg(c.name() + " restored HP using its " + name + "!");
     if (!lowers.empty()) {
       const NatureDef* nd = data.natures.find(c.ref->nature);
@@ -859,14 +859,14 @@ void Battle::applyBerry(BattleCreature& c, const Id& id) {
   double m = berryMult(c);
   if (const json* ph = get(h, "pinchHeal")) {
     const json* amt = get(ph, "amount");
-    heal(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(ph, "healPercent")) * m);
+    healMI(c, amt ? amt->get<double>() * m : c.maxHp() * frac(get(ph, "healPercent")) * m);
     const std::string lowers = str(get(ph, "confuseIfLowers"));
     if (!lowers.empty()) {
       const NatureDef* nd = data.natures.find(c.ref->nature);
       if (nd && nd->minus >= 0 && nd->minus == statIndex(lowers) && !c.volatiles.has("confusion")) addVolatile(c, c, "confusion", std::nullopt);
     }
   }
-  if (const json* se = get(h, "superEffectiveHeal"); se && num(se, 0) != 0) heal(c, c.maxHp() * se->get<double>() * m);
+  if (const json* se = get(h, "superEffectiveHeal"); se && num(se, 0) != 0) healMI(c, c.maxHp() * se->get<double>() * m);
   if (const json* ps = get(h, "pinchStats")) {
     if (const json* pst = get(ps, "stats")) boost(c, scaled(*pst, m));
     const double rs = num(get(ps, "randomStat"), 0);
@@ -3118,7 +3118,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
     if (const json* ha = get(&move.raw, "healsAllies"); ha && target.side == user.side && &target != &user) {
       if (target.hp() >= target.maxHp() || hasVolatileWith(target, "blocksHealing")) { msg("But it failed!"); return; }
-      heal(target, target.maxHp() * ha->get<double>());
+      healMI(target, target.maxHp() * ha->get<double>());
       msg(target.name() + "'s HP was restored.");
       anyLanded = true;
       return;
@@ -3167,7 +3167,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
     if (get(&move.raw, "randomPower") && rolledPower && get(&*rolledPower, "healPercent")) {
       if (target.hp() >= target.maxHp()) msg("But it failed!");
-      else { heal(target, target.maxHp() * num(get(&*rolledPower, "healPercent"), 0)); msg(target.name() + " regained health!"); }
+      else { healMI(target, target.maxHp() * num(get(&*rolledPower, "healPercent"), 0)); msg(target.name() + " regained health!"); }
       return;
     }
     // onTryHit: elemental absorb + reflect
@@ -3176,7 +3176,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       double preview = computeDamage(user, target, move, {type, jsFloor(variable * rt.powerMult * powerScale), spread, false, 15, rt.ignoreTypeChart}).damage;
       const json* abDef = data.abilities.find(target.ability);
       msg("[" + (abDef ? str(get(abDef, "name"), "undefined") : std::string("undefined")) + "] " + target.name() + " absorbed the attack!");
-      if (truthy(get(th, "healPercent"))) heal(target, target.maxHp() * frac(get(th, "healPercent")));
+      if (truthy(get(th, "healPercent"))) healMI(target, target.maxHp() * frac(get(th, "healPercent")));
       if (auto s = get(th, "stats")) boost(target, *s);
       if (const json* tv = get(th, "volatile")) if (!target.volatiles.has(tv->get<std::string>())) addVolatile(target, target, tv->get<std::string>(), std::nullopt);
       if (truthy(get(th, "reflectPercent"))) {
@@ -3375,7 +3375,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     applyDamage(user, jsFloor(user.maxHp() * num(get(held, "recoilPercent"), 0)), {true, nullptr});
   const double hd = num(get(heldOf(user), "healOnDamagePercent"), 0);
   if (hd != 0 && totalDealt > 0 && !user.fainted() && user.hp() < user.maxHp()) {
-    heal(user, std::max(1.0, jsFloor(totalDealt * hd)));
+    healMI(user, std::max(1.0, jsFloor(totalDealt * hd)));
     msg(user.name() + " restored a little HP using its " + itemName(user.item) + "!");
   }
   if (anyLanded) afterMoveItem(user, move);
@@ -4191,7 +4191,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (const json* hs = get(e, "heals"); hs && hs->is_array() && !hs->empty()) {
         if (user.hp() >= user.maxHp()) { msg("But it failed!"); continue; }
         const size_t n = std::min(static_cast<size_t>(user.stockpile), hs->size());
-        heal(user, user.maxHp() * (*hs)[n - 1].get<double>());
+        healMI(user, user.maxHp() * (*hs)[n - 1].get<double>());
         msg(user.name() + " regained health!");
       }
       releaseStockpile(user);
@@ -4331,7 +4331,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       mark();
       if (user.hp() >= user.maxHp() || user.hasStatus("slp") || statusImmune(user, "slp", &user)) { msg("But it failed!"); continue; }
       user.setStatus(std::string("slp")); user.setSleepTurns(truthy(get(user.hooks(), "earlyBird")) ? 1 : 2); user.toxicCounter = 0;
-      heal(user, user.maxHp());
+      healMI(user, user.maxHp());
       msg(user.name() + " slept and became healthy!");
     } else if (type == "clearAllBoosts") {
       if (done()) continue;
@@ -4351,7 +4351,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       t->setStatus(std::nullopt);
       if (const json* cm = get(e, "message")) msg(replaceAll(cm->get<std::string>(), "{name}", t->name())); else msg(t->name() + " was cured of its status!");
       const double hu = num(get(e, "healUser"), 0);
-      if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { heal(user, user.maxHp() * hu); msg(user.name() + " regained health!"); }
+      if (hu != 0 && user.hp() < user.maxHp() && !hasVolatileWith(user, "blocksHealing")) { healMI(user, user.maxHp() * hu); msg(user.name() + " regained health!"); }
     } else if (type == "healByTargetStat") {
       if (done()) continue;
       mark();
@@ -4360,7 +4360,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!t) continue;
       const double amt = jsRound(stat(*t, boostIndex(str(get(e, "stat"))) + 1) * num(get(e, "multiplier"), 1) * num(get(heldOf(user), "drainMultiplier"), 1));
       if (hasVolatileWith(user, "blocksHealing")) continue;
-      if (user.hp() < user.maxHp()) { heal(user, amt); msg(user.name() + " regained health!"); }
+      if (user.hp() < user.maxHp()) { healMI(user, amt); msg(user.name() + " regained health!"); }
     } else if (type == "fieldType") {
       if (done()) continue;
       mark();
@@ -4439,7 +4439,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       for (auto* c : who) {
         if (move.category == "status" && c->hp() >= c->maxHp()) { msg(c->name() + "'s HP is full!"); continue; }
         if (hasVolatileWith(*c, "blocksHealing")) { msg("But it failed!"); continue; }
-        heal(*c, c->maxHp() * pct);
+        healMI(*c, c->maxHp() * pct);
         if (c != &user) msg(c->name() + "'s HP was restored.");
       }
     } else if (type == "recoil") {
@@ -4459,7 +4459,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         BattleCreature* ooze = nullptr;
         for (auto* t : targets) if (!ooze && truthy(get(t->hooks(), "drainHurts"))) ooze = t;
         if (ooze) { msg(user.name() + " sucked up the liquid ooze!"); applyDamage(user, jsFloor(amt * oozeMultiplier(*ooze)), {true, nullptr}); }
-        else heal(user, amt);
+        else healMI(user, amt);
       }
     }
   }
@@ -4735,7 +4735,7 @@ void Battle::landWishes() {
     BattleCreature* t = sides[w.side].active[w.slot];
     if (!t || t->fainted() || t->hp() >= t->maxHp()) continue;
     msg(w.from + "'s wish came true!");
-    heal(*t, w.amount);
+    healMI(*t, w.amount);
   }
 }
 
@@ -4819,7 +4819,7 @@ void Battle::endOfTurn() {
     if (healTypes) for (auto& t : *healTypes) if (c->hasType(t.get<std::string>())) healsThis = true;
     std::string iname = itemName(c->item);
     if (truthy(get(hh, "endOfTurnHealPercent")) && healsThis && c->hp() < c->maxHp()) {
-      heal(*c, c->maxHp() * num(get(hh, "endOfTurnHealPercent"), 0));
+      healMI(*c, c->maxHp() * num(get(hh, "endOfTurnHealPercent"), 0));
       msg(c->name() + " restored a little HP using its " + iname + ".");
     } else if (truthy(get(hh, "endOfTurnDamagePercent")) && !healsThis && !truthy(get(c->hooks(), "magicGuard"))) {
       msg(c->name() + " is hurt by its " + iname + "!");
@@ -5407,12 +5407,12 @@ void Battle::volatileResiduals(BattleCreature& c) {
       if (truthy(get(r, "drainToSource")) && src && src->slot >= 0 && src->slot < static_cast<int>(sides[src->side].active.size())) healer = sides[src->side].active[src->slot];
       if (healer && !healer->fainted() && dealt > 0) {
         if (truthy(get(c.hooks(), "drainHurts"))) { msg(healer->name() + " sucked up the liquid ooze!"); applyDamage(*healer, jsFloor(dealt * oozeMultiplier(c)), {true, nullptr}); }
-        else heal(*healer, jsRound(dealt * num(get(r, "drainHealMultiplier"), 1) * (truthy(get(r, "rootBoosted")) ? num(get(heldOf(*healer), "drainMultiplier"), 1) : 1)));
+        else healMI(*healer, jsRound(dealt * num(get(r, "drainHealMultiplier"), 1) * (truthy(get(r, "rootBoosted")) ? num(get(heldOf(*healer), "drainMultiplier"), 1) : 1)));
       }
     }
     if (truthy(get(r, "healPercent")) && c.hp() < c.maxHp()) {
       const double rm = truthy(get(r, "rootBoosted")) ? num(get(heldOf(c), "drainMultiplier"), 1) : 1;
-      heal(c, rm == 1 ? c.maxHp() * num(get(r, "healPercent"), 0) : jsRound(jsFloor(c.maxHp() * num(get(r, "healPercent"), 0)) * rm));
+      healMI(c, rm == 1 ? c.maxHp() * num(get(r, "healPercent"), 0) : jsRound(jsFloor(c.maxHp() * num(get(r, "healPercent"), 0)) * rm));
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
     }
   }
@@ -5485,6 +5485,12 @@ bool Battle::imprisoned(const BattleCreature& c, const Id& moveId) const {
     for (const auto& m : f->ref->moves) if (m.id == moveId) return true;
   }
   return false;
+}
+
+void Battle::healMI(BattleCreature& c, double amount) {
+  double m = 1;
+  for (const auto& p : fieldParts()) m *= num(get(p.mods, "moveItemHealMultiplier"), 1);
+  heal(c, m == 1 ? amount : amount * m);
 }
 
 void Battle::petrifyDrain(BattleCreature& c) {

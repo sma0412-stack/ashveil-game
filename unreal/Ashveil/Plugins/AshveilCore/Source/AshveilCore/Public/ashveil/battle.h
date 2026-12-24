@@ -649,6 +649,7 @@ class Battle {
   bool statusWaived(const std::string& v) const;
   bool moveKoed = false;  // the move being used knocked out a target
   void petrifyDrain(BattleCreature& c);
+  void healMI(BattleCreature& c, double amount);  // healing from a move or held item; fields can scale it
 
   // items / capture / run
   void useItem(Side& side, const Id& itemId, int partyIndex);

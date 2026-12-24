@@ -1324,6 +1324,8 @@ export interface FieldModifiers {
   ruinSparesAllies?: boolean;
   /** Dark Aura and Fairy Aura only boost moves used by their own side. */
   aurasOwnSide?: boolean;
+  /** Healing from moves and held items is multiplied by this (Back Alley's 0.67); bag items, abilities and fields aren't. */
+  moveItemHealMultiplier?: number;
   /** Petrified creatures passing this filter aren't drained (Wonder Guard on a colosseum). */
   petrifyDrainExempt?: CreatureFilter;
   /** Battle-wide effects (pseudo ids such as gravity) that count as active for as long as the field is. */

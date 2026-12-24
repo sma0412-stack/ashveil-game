@@ -928,10 +928,10 @@ export class Battle {
     const m = this.berryMult(c);
     const scaled = (st: Partial<Record<BoostKey, number>>) => Object.fromEntries(Object.entries(st).map(([k, v]) => [k, v * m]));
     if (h.pinchHeal) {
-      this.heal(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
+      this.healMI(c, h.pinchHeal.amount !== undefined ? h.pinchHeal.amount * m : c.maxHp * frac(h.pinchHeal.healPercent ?? 0) * m);
       if (h.pinchHeal.confuseIfLowers && this.data.natures.get(c.ref.nature)?.minus === h.pinchHeal.confuseIfLowers && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
     }
-    if (h.superEffectiveHeal) this.heal(c, c.maxHp * h.superEffectiveHeal * m);
+    if (h.superEffectiveHeal) this.healMI(c, c.maxHp * h.superEffectiveHeal * m);
     if (h.pinchStats?.stats) this.boost(c, scaled(h.pinchStats.stats));
     if (h.pinchStats?.randomStat) {
       const open = (["atk", "def", "spa", "spd", "spe"] as BoostKey[]).filter((k) => c.boosts[k] < 6);
@@ -1164,7 +1164,7 @@ export class Battle {
       this.boost(target, th.superEffectiveStats);
     } else if (th?.superEffectiveHeal && eff > 1 && !target.fainted && this.canEatBerry(target)) {
       this.consumeItem(target);
-      this.heal(target, target.maxHp * th.superEffectiveHeal * this.berryMult(target));
+      this.healMI(target, target.maxHp * th.superEffectiveHeal * this.berryMult(target));
       this.msg(`${target.name} restored HP using its ${tName}!`);
     } else if (th?.onHitStats && !target.fainted && move.category !== "status"
       && (!th.onHitStats.categories || th.onHitStats.categories.includes(move.category))
@@ -1204,7 +1204,7 @@ export class Battle {
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
       const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
       this.consumeItem(c);
-      this.heal(c, h.amount !== undefined ? h.amount * m : c.maxHp * frac(h.healPercent ?? 0) * m);
+      this.healMI(c, h.amount !== undefined ? h.amount * m : c.maxHp * frac(h.healPercent ?? 0) * m);
       this.msg(`${c.name} restored HP using its ${name}!`);
       if (h.confuseIfLowers && this.data.natures.get(c.ref.nature)?.minus === h.confuseIfLowers && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
     } else if (ps && c.hp <= c.maxHp * this.pinchAt(c, ps.belowPercent)) {
@@ -3146,7 +3146,7 @@ export class Battle {
       if (move.carriesTarget?.immuneTypes?.some((t) => target.types.includes(t))) { this.msg(`It doesn't affect ${target.name}...`); return; }
       if (move.healsAllies && target.side === user.side && target !== user) {
         if (target.hp >= target.maxHp || this.hasVolatileWith(target, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); return; }
-        this.heal(target, target.maxHp * move.healsAllies);
+        this.healMI(target, target.maxHp * move.healsAllies);
         this.msg(`${target.name}'s HP was restored.`);
         anyLanded = true;
         return;
@@ -3190,7 +3190,7 @@ export class Battle {
       }
       if (move.randomPower && this.rolledPower?.healPercent !== undefined) {
         if (target.hp >= target.maxHp) this.msg("But it failed!");
-        else { this.heal(target, target.maxHp * this.rolledPower.healPercent); this.msg(`${target.name} regained health!`); }
+        else { this.healMI(target, target.maxHp * this.rolledPower.healPercent); this.msg(`${target.name} regained health!`); }
         return;
       }
       // onTryHit: elemental absorb + reflect
@@ -3199,7 +3199,7 @@ export class Battle {
         const preview = this.computeDamage(user, target, move, { moveType: type, power: Math.floor((zPower ?? variable) * powerMult * powerScale), spread, crit: false, roll: 15, ignoreTypeChart }).damage;
         const abName = this.data.abilities.get(target.ability)?.name;
         this.msg(`[${abName}] ${target.name} absorbed the attack!`);
-        if (th.healPercent) this.heal(target, target.maxHp * frac(th.healPercent));
+        if (th.healPercent) this.healMI(target, target.maxHp * frac(th.healPercent));
         if (th.stats) this.boost(target, th.stats);
         if (th.volatile && !target.volatiles.has(th.volatile)) this.addVolatile(target, target, th.volatile);
         if (th.reflectPercent) {
@@ -3380,7 +3380,7 @@ export class Battle {
     }
     const hd = this.heldOf(user)?.healOnDamagePercent;
     if (hd && totalDealt > 0 && !user.fainted && user.hp < user.maxHp) {
-      this.heal(user, Math.max(1, Math.floor(totalDealt * hd)));
+      this.healMI(user, Math.max(1, Math.floor(totalDealt * hd)));
       this.msg(`${user.name} restored a little HP using its ${this.data.getItem(user.item!).name}!`);
     }
     if (anyLanded) this.afterMoveItem(user, move);
@@ -3504,12 +3504,12 @@ export class Battle {
         const healer = r.drainToSource && src ? this.sides[src.side].active[src.slot] : null;
         if (healer && !healer.fainted && dealt > 0) {
           if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, Math.floor(dealt * this.oozeMultiplier(c)), { indirect: true }); }
-          else this.heal(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.heldOf(healer)?.drainMultiplier ?? 1 : 1)));
+          else this.healMI(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.heldOf(healer)?.drainMultiplier ?? 1 : 1)));
         }
       }
       if (r.healPercent && c.hp < c.maxHp) {
         const rm = r.rootBoosted ? this.heldOf(c)?.drainMultiplier ?? 1 : 1;
-        this.heal(c, rm === 1 ? c.maxHp * r.healPercent : Math.round(Math.floor(c.maxHp * r.healPercent) * rm));
+        this.healMI(c, rm === 1 ? c.maxHp * r.healPercent : Math.round(Math.floor(c.maxHp * r.healPercent) * rm));
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
       }
     }
@@ -3564,6 +3564,12 @@ export class Battle {
     return dealt;
   }
 
+  /** heal() for healing that comes from a move or a held item: a field can scale it. */
+  healMI(c: BattleCreature, amount: number) {
+    let m = 1;
+    for (const p of this.fieldParts()) m *= p.mods.moveItemHealMultiplier ?? 1;
+    this.heal(c, m === 1 ? amount : amount * m);
+  }
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
@@ -4225,7 +4231,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           if (e.heals?.length) {
             if (user.hp >= user.maxHp) { this.msg("But it failed!"); break; }
-            this.heal(user, user.maxHp * e.heals[Math.min(user.stockpile, e.heals.length) - 1]);
+            this.healMI(user, user.maxHp * e.heals[Math.min(user.stockpile, e.heals.length) - 1]);
             this.msg(`${user.name} regained health!`);
           }
           this.releaseStockpile(user);
@@ -4356,7 +4362,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           if (user.hp >= user.maxHp || user.status === "slp" || this.statusImmune(user, "slp", user)) { this.msg("But it failed!"); break; }
           user.status = "slp"; user.sleepTurns = user.hooks.earlyBird ? 1 : 2; user.toxicCounter = 0;
-          this.heal(user, user.maxHp);
+          this.healMI(user, user.maxHp);
           this.msg(`${user.name} slept and became healthy!`);
           break;
         case "clearAllBoosts":
@@ -4374,7 +4380,7 @@ export class Battle {
           if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (!e.quiet) this.msg("But it failed!"); break; }
           t.status = null;
           this.msg(e.message ? e.message.replace(/\{name\}/g, t.name) : `${t.name} was cured of its status!`);
-          if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.heal(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); }
+          if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.healMI(user, user.maxHp * e.healUser); this.msg(`${user.name} regained health!`); }
           break;
         }
         case "healByTargetStat": {
@@ -4383,7 +4389,7 @@ export class Battle {
           if (!t) break;
           const amt = Math.round(this.stat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
           if (this.hasVolatileWith(user, (d) => !!d.blocksHealing)) break;
-          if (user.hp < user.maxHp) { this.heal(user, amt); this.msg(`${user.name} regained health!`); }
+          if (user.hp < user.maxHp) { this.healMI(user, amt); this.msg(`${user.name} regained health!`); }
           break;
         }
         case "fieldType": {
@@ -4456,7 +4462,7 @@ export class Battle {
             for (const c of e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals]) {
               if (move.category === "status" && c.hp >= c.maxHp) { this.msg(`${c.name}'s HP is full!`); continue; }
               if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.msg("But it failed!"); continue; }
-              this.heal(c, c.maxHp * pct);
+              this.healMI(c, c.maxHp * pct);
               if (c !== user) this.msg(`${c.name}'s HP was restored.`);
             }
           }
@@ -4475,7 +4481,7 @@ export class Battle {
           const amt = Math.round(damageDealt * e.percentOfDamage * (this.heldOf(user)?.drainMultiplier ?? 1));
           const ooze = targets.find((t) => t.hooks.drainHurts);
           if (ooze) { this.msg(`${user.name} sucked up the liquid ooze!`); this.applyDamage(user, Math.floor(amt * this.oozeMultiplier(ooze)), { indirect: true }); }
-          else this.heal(user, amt);
+          else this.healMI(user, amt);
         } break;
       }
     }
@@ -4714,7 +4720,7 @@ export class Battle {
       const t = this.sides[w.side].active[w.slot];
       if (!t || t.fainted || t.hp >= t.maxHp) continue;
       this.msg(`${w.from}'s wish came true!`);
-      this.heal(t, w.amount);
+      this.healMI(t, w.amount);
     }
   }
   /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
@@ -4779,7 +4785,7 @@ export class Battle {
       const hh = held ? this.heldOf(c) : undefined;
       const healsThis = !hh?.endOfTurnHealTypes || hh.endOfTurnHealTypes.some((t) => c.types.includes(t));
       if (hh?.endOfTurnHealPercent && healsThis && c.hp < c.maxHp) {
-        this.heal(c, c.maxHp * hh.endOfTurnHealPercent);
+        this.healMI(c, c.maxHp * hh.endOfTurnHealPercent);
         this.msg(`${c.name} restored a little HP using its ${held!.name}.`);
       } else if (hh?.endOfTurnDamagePercent && !healsThis && !c.hooks.magicGuard) {
         this.msg(`${c.name} is hurt by its ${held!.name}!`);

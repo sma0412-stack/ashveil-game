@@ -1201,3 +1201,21 @@ describe("field rule survivors and notInvulnerable", () => {
     expect(flyer.hp).toBe(flyer.maxHp);
   });
 });
+
+describe("moveItemHealMultiplier", () => {
+  it("scales move and held-item healing", async () => {
+    const data = await load();
+    data.moves.set("t-mend", { id: "t-mend", name: "t-mend", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: ["heal"],
+      onHitEffects: [{ type: "heal", percent: 0.5 }] } as never);
+    data.terrains.set("t-alley", { id: "t-alley", name: "Alley", defaultTurns: 0, typeMultipliers: {}, moveItemHealMultiplier: 0.5 } as never);
+    const healed = (field: boolean) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-mend"] })], [mon(data, "2", 50, {})]);
+      if (field) b.setTerrain("t-alley", 0, undefined, true, true);
+      const me = active(b, 0); me.hp = 1;
+      b.useMove(me, mv(0));
+      return me.hp - 1;
+    };
+    expect(healed(false)).toBeGreaterThan(10);
+    expect(healed(true)).toBe(Math.floor(healed(false) / 2));
+  });
+});
