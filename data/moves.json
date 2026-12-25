@@ -156,7 +156,8 @@
     "powerBoost": [
       {
         "when": "userNoItem",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -169,7 +170,7 @@
     "accuracy": null,
     "pp": 30,
     "priority": 0,
-    "target": "self",
+    "target": "selfOrAlly",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
@@ -749,7 +750,8 @@
     "powerBoost": [
       {
         "when": "targetDamaged",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -988,7 +990,8 @@
     "powerBoost": [
       {
         "when": "userHitByTarget",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -1571,7 +1574,8 @@
     "powerBoost": [
       {
         "when": "targetNotMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -3121,7 +3125,6 @@
       {
         "type": "volatile",
         "volatile": "curse",
-        "toFoe": true,
         "hpCost": 0.5,
         "userTypes": [
           "Ghost"
@@ -3132,7 +3135,13 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Ghosts pay half their max HP to hurt the target every turn.  Others decrease Speed but raise Attack and Defense."
+    "description": "Ghosts pay half their max HP to hurt the target every turn.  Others decrease Speed but raise Attack and Defense.",
+    "targetWhen": {
+      "userTypes": [
+        "Ghost"
+      ],
+      "target": "foe"
+    }
   },
   {
     "id": "cut",
@@ -3361,7 +3370,8 @@
         "target": "target",
         "stats": {
           "eva": -1
-        }
+        },
+        "notThroughSubstitute": true
       },
       {
         "type": "clearHazards",
@@ -3667,7 +3677,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "foe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
@@ -4005,7 +4015,8 @@
       "noparentalbond",
       "protect"
     ],
-    "description": "Hits twice in one turn. In Double Battles, this move will hit both enemy targets. If it would fail to hit one of the targets, the other target will be hit twice."
+    "description": "Hits twice in one turn. In Double Battles, this move will hit both enemy targets. If it would fail to hit one of the targets, the other target will be hit twice.",
+    "splitsHits": true
   },
   {
     "id": "dragon-energy",
@@ -4438,7 +4449,8 @@
         "tags": [
           "ground"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -4867,7 +4879,21 @@
         "grounded": "user",
         "multiplier": 1.5
       }
-    ]
+    ],
+    "terrainTarget": {
+      "terrains": [
+        "psychic-terrain"
+      ],
+      "grounded": true,
+      "target": "allAdjacentFoes"
+    },
+    "targetWhen": {
+      "terrains": [
+        "psychic-terrain"
+      ],
+      "grounded": true,
+      "target": "allAdjacentFoes"
+    }
   },
   {
     "id": "explosion",
@@ -5513,7 +5539,8 @@
     "powerBoost": [
       {
         "when": "targetNotMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -6992,7 +7019,8 @@
         "tags": [
           "air"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -7468,7 +7496,8 @@
     "powerBoost": [
       {
         "when": "targetStatus",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -7663,13 +7692,13 @@
     "accuracy": null,
     "pp": 40,
     "priority": 0,
-    "target": "allySide",
+    "target": "allies",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "self",
+        "target": "target",
         "stats": {
           "atk": 1
         }
@@ -8481,20 +8510,19 @@
     "accuracy": null,
     "pp": 10,
     "priority": 0,
-    "target": "allySide",
+    "target": "allies",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "heal",
+        "target": "target",
         "percent": 0.25,
-        "withAllies": true,
         "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
-        "quiet": true,
-        "withAllies": true
+        "target": "target"
       }
     ],
     "flags": [
@@ -8940,14 +8968,14 @@
     "accuracy": null,
     "pp": 10,
     "priority": 0,
-    "target": "allySide",
+    "target": "allies",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.25,
-        "withAllies": true
+        "target": "target",
+        "percent": 0.25
       }
     ],
     "flags": [
@@ -9154,20 +9182,19 @@
     "accuracy": null,
     "pp": 5,
     "priority": 0,
-    "target": "allySide",
+    "target": "allies",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "heal",
+        "target": "target",
         "percent": 0.25,
-        "withAllies": true,
         "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
-        "quiet": true,
-        "withAllies": true
+        "target": "target"
       }
     ],
     "flags": [
@@ -9530,7 +9557,7 @@
     "accuracy": 90,
     "pp": 15,
     "priority": 0,
-    "target": "normal",
+    "target": "allAdjacentFoes",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
@@ -10914,7 +10941,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "randomFoe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -11107,7 +11134,8 @@
     "powerBoost": [
       {
         "when": "targetMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -11190,7 +11218,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "randomFoe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -12481,7 +12509,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "redirect"
+        "volatile": "powder-redirect"
       }
     ],
     "flags": [
@@ -12525,7 +12553,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "randomFoe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -12870,7 +12898,8 @@
     "powerBoost": [
       {
         "when": "userHitByTarget",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -12948,7 +12977,8 @@
           "electric-terrain"
         ],
         "grounded": "target",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -15556,7 +15586,8 @@
     "powerBoost": [
       {
         "when": "userFailedLastTurn",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -16051,7 +16082,8 @@
         "tags": [
           "water"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -16511,7 +16543,7 @@
     "accuracy": null,
     "pp": 15,
     "priority": 0,
-    "target": "allySide",
+    "target": "self",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
@@ -16878,7 +16910,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "randomFoe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -17671,7 +17703,8 @@
         "tags": [
           "air"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -17709,7 +17742,7 @@
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
-    "target": "normal",
+    "target": "randomFoe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -17862,6 +17895,8 @@
     "onHitEffects": [],
     "flags": [
       "contact",
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": "Inflicts regular damage with no additional effect."
@@ -17958,7 +17993,8 @@
         "statuses": [
           "slp"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ],
     "curesTargetStatus": [
@@ -18201,7 +18237,8 @@
         "tags": [
           "water"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -19092,6 +19129,8 @@
       }
     ],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": ""
@@ -19118,6 +19157,8 @@
       }
     ],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": "Lowers the user’s Special Attack by two stages after inflicting damage."
@@ -19146,6 +19187,8 @@
     ],
     "flags": [
       "bullet",
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": "Has a chance to lower the target’s accuracy by one stage."
@@ -19164,6 +19207,8 @@
     "multiHit": null,
     "onHitEffects": [],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": "Fails if the target has no held item.",
@@ -19192,6 +19237,8 @@
       }
     ],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ],
     "description": "Has a chance to lower the target’s Defense by one stage."
@@ -19220,6 +19267,7 @@
     ],
     "flags": [
       "contact",
+      "mirror",
       "protect"
     ],
     "description": ""
@@ -19418,17 +19466,16 @@
     "type": "Dragon",
     "category": "status",
     "power": 0,
-    "accuracy": 0,
+    "accuracy": null,
     "pp": 15,
     "priority": 0,
-    "target": "allySide",
+    "target": "ally",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "dragon-cheer",
-        "toAllies": true
+        "volatile": "dragon-cheer"
       }
     ],
     "flags": [
@@ -19699,7 +19746,7 @@
     "accuracy": null,
     "pp": 20,
     "priority": 0,
-    "target": "normal",
+    "target": "foe",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -20024,7 +20071,8 @@
         "statuses": [
           "par"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ],
     "curesTargetStatus": [
@@ -20072,7 +20120,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "redirect"
+        "volatile": "spotlight"
       }
     ],
     "flags": [
@@ -20155,7 +20203,8 @@
     "powerBoost": [
       {
         "when": "userFailedLastTurn",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -21158,7 +21207,8 @@
     "powerBoost": [
       {
         "when": "targetStatus",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -21367,7 +21417,8 @@
         "tags": [
           "ground"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },

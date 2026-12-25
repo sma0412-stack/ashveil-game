@@ -55,8 +55,8 @@ describe("two-turn moves", () => {
     const { b: b2, me: me2 } = await duel(["soar"], ["plain", "gale"]);
     me2.stats.spe = 999;
     const seen: number[] = [];
-    const orig = b2.basePowerFor.bind(b2);
-    b2.basePowerFor = (u, t, m) => { const p = orig(u, t, m); if (m.id === "gale") seen.push(p); return p; };
+    const orig = b2.powerOf.bind(b2);
+    b2.powerOf = (u, t, m) => { const o = orig(u, t, m); if (m.id === "gale") seen.push(o.mods.reduce((p, x) => p * x, o.power)); return o; };
     b2.runTurn([move()], [move(1)]);
     expect(me2.hp).toBeLessThan(999);
     expect(seen).toEqual([80]);

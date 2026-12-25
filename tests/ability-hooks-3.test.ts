@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadGameDataFromDir } from "../src/core/nodeReader";
 import type { AbilityHooks, MoveDef } from "../src/core/types";
+import { modify } from "../src/battle/util";
 import { active, battle, FIXTURE_DIR, mon } from "./helpers";
 
 // Invented abilities for the third batch of generic ability hooks.
@@ -32,7 +33,7 @@ describe("ability hooks, third batch", () => {
     const me = active(b, 0), foe = active(b, 1);
     const fd = b.stat(foe, "def"), md = b.stat(me, "def");
     me.ability = "ruin-def";
-    expect(b.stat(foe, "def")).toBe(Math.floor(fd * 0.75));
+    expect(b.stat(foe, "def")).toBe(modify(fd, 0.75));
     expect(b.stat(me, "def")).toBe(md);
   });
   it("trapping abilities, with their type, grounded and same-ability exceptions", async () => {

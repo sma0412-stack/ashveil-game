@@ -128,6 +128,7 @@ export class Battle {
     // creatures already out when the battle begins did not switch in, so hazards laid now (a field seed) wait for later switch-ins
     this.openingEntries = true;
     try { for (const c of entrants) this.onEntry(c); } finally { this.openingEntries = false; }
+    this.settleBoosts();
     this.runEjects();
   }
   openingEntries = false;
@@ -187,7 +188,7 @@ export class Battle {
   powerRoll: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
   /** A gem used up by the move being used; cleared when the move is done. */
   gemBoost: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
-  volatileBoosts: { user: BattleCreature; moveId: Id; multipliers: number[] } | null = null;
+  volatileBoosts: { user: BattleCreature; moveId: Id; power: number[]; stat: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
   rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
   /** Power multiplier a move-calling move gives the move it calls (Me First). */
@@ -209,6 +210,8 @@ export class Battle {
 
   /** The creature that drew in the last move whose targets were worked out (Follow Me, Lightning Rod). */
   drewIn: BattleCreature | null = null;
+  /** Whom the last move went for, the last of them if there were several: an ally's Dancer copies a dance onto it. */
+  lastTarget: BattleCreature | null = null;
 
   /** A move a creature uses that isn't one of its own slots (Dancer); read once by useMoveInner. */
   externalMove: { user: BattleCreature; move: MoveDef } | null = null;

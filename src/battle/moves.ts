@@ -1,6 +1,6 @@
 /** Using a move: which can be chosen, whether the user can act, its targets, everything up to the hits, and status moves. */
 import { chance, randInt } from "../core/rng";
-import type { AbilityHooks, Id, MoveDef } from "../core/types";
+import type { MajorStatus, AbilityHooks, Id, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { Action, FieldTrigger, MoveUse, SideId, SlotRef } from "./types";
 import { part } from "./util";
@@ -41,11 +41,15 @@ export const moves = part({
   validMoves(c: BattleCreature): number[] {
     return c.ref.moves.map((_, i) => i).filter((i) => this.canUseMove(c, i).ok);
   },
-  /** The name of a volatile on c that stops this move by its flags (Throat Chop, Heal Block), or undefined. */
+  /** What stops this move for c by one of its flags: a volatile on c (Throat Chop, Heal Block) or a condition of the whole field (Gravity). */
   flagDisabledBy(c: BattleCreature, mv: MoveDef): string | undefined {
     for (const [v] of c.volatiles) {
       const d = this.data.volatiles.get(v);
       if (d?.disablesFlags?.some((f) => mv.flags.includes(f))) return d.name;
+    }
+    for (const id of this.activePseudo()) {
+      const d = this.data.pseudo.get(id);
+      if (d?.disabledFlags?.some((f) => mv.flags.includes(f))) return d.name;
     }
     return undefined;
   },
@@ -59,7 +63,8 @@ export const moves = part({
     if (slot.pp <= 0) return { ok: false, reason: "no PP" };
     const mv = this.data.getMove(slot.id);
     if (c.volatiles.has("taunt") && mv.category === "status") return { ok: false, reason: "taunted" };
-    if (this.flagDisabledBy(c, mv)) return { ok: false, reason: "disabled by a condition" };
+    const stopped = this.flagDisabledBy(c, mv);
+    if (stopped) return { ok: false, reason: `prevented by ${stopped}` };
     if (c.volatiles.has("torment") && c.lastMoveId === mv.id) return { ok: false, reason: "tormented" };
     if (c.disabledMove === mv.id) return { ok: false, reason: "disabled" };
     if (this.imprisoned(c, mv.id)) return { ok: false, reason: "imprisoned" };
@@ -72,20 +77,20 @@ export const moves = part({
     if (c.lockedMove && c.lockedMove !== mv.id && this.heldOf(c)?.lockMove && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       return { ok: false, reason: "locked in by its item" };
     }
-    for (const id of this.activePseudo()) {
-      if (this.data.pseudo.get(id)?.disabledFlags?.some((f) => mv.flags.includes(f))) return { ok: false, reason: "disabled by field" };
-    }
     return { ok: true };
   },
-  /** A creature locked into a two-turn move or rampage repeats that move whatever was chosen. */
+  /**
+   * The action a creature really takes this turn, settled as the turn begins: one locked into a two-turn move or a rampage repeats that
+   * move whatever was chosen, and one that can't use any of its moves struggles (move index -1).
+   */
   lockedAction(side: SideId, a: Action): Action {
     const c = this.sides[side].active[a.slot];
-    if (!c?.locked || c.fainted) return a;
-    const idx = c.ref.moves.findIndex((m) => m.id === c.locked!.moveId);
-    if (idx < 0) { c.locked = null; return a; }
-    return { kind: "move", slot: a.slot, moveIndex: idx, target: c.locked.target };
+    if (!c || c.fainted) return a;
+    const idx = c.locked ? c.ref.moves.findIndex((m) => m.id === c.locked!.moveId) : -1;
+    if (idx >= 0) return { kind: "move", slot: a.slot, moveIndex: idx, target: c.locked!.target };
+    c.locked = null;
+    return a.kind === "move" && !this.canUseMove(c, a.moveIndex).ok && !this.validMoves(c).length ? { ...a, moveIndex: -1 } : a;
   },
-  /** The target is out of reach (flying, underground...) and this move can't follow it there. */
   /** Lets go of whatever `carrier` holds in the air; say: it was interrupted. */
   freeCarried(carrier: BattleCreature, say: boolean) {
     for (const s of this.sides) for (const c of s.party) if (c.carriedBy === carrier) {
@@ -94,61 +99,102 @@ export const moves = part({
       if (say && !c.fainted) this.msg((ct?.freeMessage ?? "{name} was freed!").replaceAll("{name}", c.name));
     }
   },
+  /** Where a creature is while it can't be reached ("air", "ground"...): by its own two-turn move, or by that of whoever is holding it. */
+  hiddenIn(c: BattleCreature): string | undefined {
+    const by = c.locked?.kind === "charge" ? c : c.carriedBy;
+    return by?.locked?.kind === "charge" ? by.locked.invulnerable : undefined;
+  },
+  /** The target is out of reach (flying, underground...) and this move can't follow it there. */
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     if (target.commanding && target !== user) return true;
     if (move.sureHitForTypes?.some((t) => user.types.includes(t))) return false;
-    const carrier = target.carriedBy;
-    const tag = target.locked?.kind === "charge" ? target.locked.invulnerable : carrier?.locked?.kind === "charge" ? carrier.locked.invulnerable : undefined;
-    if (!tag || target === user) return false;
+    const tag = this.hiddenIn(target);
+    if (!tag || target === user || this.aimedBy(user, target)) return false;
     if (move.hitsInvulnerable?.includes(tag)) return false;
     return !(user.hooks.noGuard || target.hooks.noGuard);
   },
   moveFor(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
-    if (!this.canUseMove(c, a.moveIndex).ok && this.validMoves(c).length === 0) return this.fallbackMove;
     const slot = c.ref.moves[a.moveIndex];
     if (!slot) return this.fallbackMove;
     const m = this.data.getMove(slot.id);
     return m.naturePower ? this.naturePowerMove(m) : this.fieldMove(m);
   },
+  /** Powder and the like don't work on this creature (by its type, item or ability). */
+  immuneToFlag(c: BattleCreature, flag: string): boolean {
+    return !!this.data.typechart.flagImmunities?.[flag]?.some((t) => c.types.includes(t)) || !!this.heldOf(c)?.flagImmunities?.includes(flag)
+      || !!c.hooks.onImmunity?.flags?.includes(flag);
+  },
   /**
-   * Doubles redirection: a foe with the "redirect" volatile, or an onRedirect ability matching the
-   * move's type, draws in single-target moves aimed at its side. Moves flagged "snipe" ignore it.
+   * Doubles: someone else draws in a move aimed at a single creature. A foe that is the center of attention does (Spotlight before Follow
+   * Me), and so does an ability that draws in moves of that type, an ally's too (Lightning Rod). Moves flagged "snipe" ignore it.
    */
   redirect(user: BattleCreature, move: MoveDef, moveType: string, target: BattleCreature): BattleCreature {
-    if (this.format !== "doubles" || target.side === user.side || move.flags.includes("snipe") || user.hooks.ignoresRedirection) return target;
-    const foes = this.foeSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
-    const to = foes.find((f) => f.volatiles.has("redirect"))
-      ?? foes.find((f) => { const r = f.hooks.onRedirect; return !!r && (!r.types || r.types.includes(moveType)); });
+    if (this.format !== "doubles" || move.flags.includes("snipe") || user.hooks.ignoresRedirection) return target;
+    const others = this.bySpeed().filter((c) => c !== user && !c.carriedBy);
+    const draws = (first: boolean) => others.find((c) => c.side !== user.side && this.hasVolatileWith(c, (d) => !!d.drawsMoves && !!d.drawsMoves.first === first
+      && !(d.drawsMoves.unlessImmuneTo && this.immuneToFlag(user, d.drawsMoves.unlessImmuneTo))));
+    const to = draws(true) ?? draws(false)
+      ?? (move.flags.includes("pledgecombo") ? undefined : others.find((c) => { const r = this.defHooks(user, c).onRedirect; return !!r && (!r.types || r.types.includes(moveType)); }));
     if (!to || to === target) return target;
     this.drewIn = to;
     return to;
   },
+  /** A foe still standing, at random if there are two. */
+  randomFoe(user: BattleCreature): BattleCreature | undefined {
+    const foes = this.foeSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
+    return foes.length > 1 ? foes[randInt(this.rng, 0, foes.length - 1)] : foes[0];
+  },
+  /** Who a move for one creature goes for, before anyone draws it in. A foe that has fainted is swapped for another one, an ally isn't. */
+  aimFor(user: BattleCreature, move: MoveDef, chosen?: SlotRef): BattleCreature | undefined {
+    const t = chosen && move.target !== "randomFoe" ? this.sides[chosen.side].active[chosen.slot] ?? undefined : undefined, own = t?.side === user.side;
+    if (move.target === "selfOrAlly") return own && !t!.fainted ? t : user;
+    if (own && move.target !== "foe") return t === user || t!.fainted ? undefined : t;
+    if (t && !own && !t.fainted) return t;
+    // a delayed attack only needs the position, whoever stands there when it lands
+    return this.randomFoe(user) ?? (move.delayed ? this.foeSide(user).active[chosen && !own ? chosen.slot : 0] ?? undefined : undefined);
+  },
+  /** Everyone a move goes for, in the order it reaches them: the user's side before the foes. */
   resolveTargets(user: BattleCreature, move: MoveDef, chosen?: SlotRef, moveType = move.type): BattleCreature[] {
     this.drewIn = null;
-    const single = (t: BattleCreature | undefined): BattleCreature[] => (t ? [this.redirect(user, move, moveType, t)] : []);
     const foes = this.foeSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
-    const ally = this.allyOf(user);
+    const ally = this.allyOf(user), team = this.ownSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted);
     switch (move.target) {
       case "self": return [user];
       case "ally": return ally ? [ally] : [];
+      case "allies": return team;
       case "allAdjacentFoes": return foes;
-      case "allAdjacent": return ally ? [...foes, ally] : foes;
-      case "all": return this.allActive().filter((c) => !c.fainted);
+      case "allAdjacent": return ally ? [ally, ...foes] : foes;
+      case "all": return [...team, ...foes];
       case "allySide": case "foeSide": case "field": return [];
-      case "normal": case "any": default: {
-        if (chosen) {
-          const t = this.sides[chosen.side].active[chosen.slot];
-          if (t && !t.fainted && t !== user) return single(t);
-          if (chosen.side === user.side) return ally ? [ally] : single(foes[0]); // ally fainted -> no redirect to self
-        }
-        return single(foes[0]);
+      default: {
+        const aim = this.aimFor(user, move, chosen);
+        if (!aim || move.target === "selfOrAlly") return aim ? [aim] : [];
+        const t = this.redirect(user, move, moveType, aim);
+        const pal = move.splitsHits && t === aim ? this.sides[t.side].active.find((x) => x && x !== t && x !== user && !x.fainted) : undefined;
+        return pal ? [t, pal] : [t];
       }
     }
   },
+  /** Whom a Counter-style move strikes back at: whoever last hurt the user this turn, wherever the choice was aimed. Undefined for other moves. */
+  counterTargets(user: BattleCreature, move: MoveDef, type: string): BattleCreature[] | undefined {
+    const by = this.counterRecord(user, move);
+    if (!by) return undefined;
+    this.drewIn = null;
+    let t: BattleCreature | null | undefined = this.sides[by.side].active[by.slot];
+    // one that answers a single category (Counter) goes for that position only; one that answers any hit finds another foe
+    if ((!t || t.fainted) && !move.fixedDamage!.category) t = this.randomFoe(user);
+    return t && !t.fainted ? [this.redirect(user, move, type, t)] : [];
+  },
+  /** The foes whose Pressure costs this move extra PP: those it was aimed at, or all of them for a move on the whole field. */
+  pressuring(user: BattleCreature, move: MoveDef, targets: BattleCreature[]): BattleCreature[] {
+    const all = move.target === "field" || move.flags.includes("mustpressure");
+    return (all ? this.foeSide(user).active : targets).filter((t): t is BattleCreature => !!t && t.side !== user.side && !t.fainted && !!t.hooks.pressure);
+  },
   /** Pre-move checks for status conditions and volatiles. Returns false if the creature can't act. */
   canAct(c: BattleCreature, move: MoveDef): boolean {
-    // Same order as the games: recharge, sleep, freeze, flinch, taunt/torment, confusion, infatuation, paralysis.
-    if (c.carriedBy || c.commanding) return false;
+    // The order is the games': recharge, sleep and freeze, loafing, flinch, Disable, then what stops moves by flag, Taunt, Imprison, confusion,
+    // infatuation, paralysis. Torment only limits what can be chosen.
+    if (c.carriedBy || c.commanding) { if (c.carriedBy) c.moveActions--; return false; }
     if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     if (c.status === "slp") {
       if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
@@ -171,10 +217,9 @@ export const moves = part({
       return false;
     }
     if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
-    if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
     { const v = this.flagDisabledBy(c, move); if (v) { this.msg(`${c.name} can't use ${move.name} because of ${v}!`); return false; } }
+    if (c.volatiles.has("taunt") && move.category === "status") { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
     if (this.imprisoned(c, move.id)) { this.msg(`${c.name} can't use its sealed ${move.name}!`); return false; }
-    if (c.volatiles.has("torment") && c.lastMoveId === move.id) { this.msg(`${c.name} can't use the same move twice in a row due to the torment!`); return false; }
     for (const [v, n] of [...c.volatiles]) {
       const def = this.data.volatiles.get(v);
       if (!def?.selfHit) continue;
@@ -185,9 +230,7 @@ export const moves = part({
       this.msg(this.fmtVolatile(def.selfHit.message ?? "{name} is affected by {volatile}!", c, def));
       if (chance(this.rng, def.selfHit.chance)) {
         this.msg(this.fmtVolatile(def.selfHit.hitMessage ?? "It hurt itself!", c, def));
-        const selfMove: MoveDef = { ...this.fallbackMove, id: "__self-hit", name: def.name, type: "???", category: "physical", power: def.selfHit.power, onHitEffects: [], flags: [], multiHit: null, fixedDamage: undefined, variablePower: undefined };
-        const { damage } = this.computeDamage(c, c, selfMove, { moveType: "???", power: def.selfHit.power, spread: false, crit: false, roll: randInt(this.rng, 0, 15), ignoreTypeChart: true });
-        this.applyDamage(c, damage, {});
+        this.applyDamage(c, this.selfHitDamage(c, def.selfHit.power, randInt(this.rng, 0, 15)), { selfHit: true });
         return false;
       }
     }
@@ -212,14 +255,14 @@ export const moves = part({
     const prevUser = this.currentMoveUser;
     this.currentMoveUser = user;
     this.faintHold++;
-    try { this.useMoveInner(user, a); } finally { this.faintHold--; this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
+    try { this.useMoveInner(user, a); this.settleBoosts(); } finally { this.faintHold--; this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
     // not being able to move counts as failing; being stopped by a guard or an ability doesn't
     user.failedTurn = this.moveAborted || (this.failSaid && !this.moveLanded) ? this.turn : -1;
     const worked = this.moveLanded ?? (this.moveReached && !this.failSaid);
     this.moveLanded = null;
     this.failSaid = failBefore;
     this.processFaints();
-    if (worked) this.dance(user, a);
+    if (worked) this.dance(user);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
@@ -227,29 +270,32 @@ export const moves = part({
     this.petrifyDrain(user);
     this.update();
     this.runSymbiosis();
-    if (this.pendingDrags.includes(user) || this.pendingEjects.some((p) => p.by === user || p.holder === user)) this.selfSwitch = null;
+    const leaver = this.selfSwitch?.c;
+    if (leaver && (this.pendingDrags.includes(leaver) || this.pendingEjects.some((p) => p.by === leaver || p.holder === leaver))) this.selfSwitch = null;
     this.runDrags();
     this.finishSelfSwitch(user, a);
     this.runEjects();
   },
-  /** After a dance-flagged move works, each creature with copiesDanceMoves uses it too, fastest first (Dancer). */
-  dance(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+  /** After a dance-flagged move works, each creature with copiesDanceMoves uses it too, the one with the lowest Speed stat first (Dancer). */
+  dance(user: BattleCreature) {
     const id = this.lastMoveUsedId;
     if (this.dancing || this.ended || !id || !this.data.moves.has(id)) return;
     const move = this.data.getMove(id);
     if (!move.flags.includes("dance")) return;
-    const dancers = this.allActive().filter((d) => d !== user && !d.fainted && d.hooks.copiesDanceMoves).sort((x, y) => this.speed(y) - this.speed(x));
+    const danced = this.lastTarget;
+    const dancers = this.allActive().filter((d) => d !== user && d.hooks.copiesDanceMoves && !this.hiddenIn(d)).sort((x, y) => x.stats.spe - y.stats.spe);
     for (const d of dancers) {
       if (d.fainted || this.ended) continue;
-      const aim = d.side === user.side && a.target && a.target.side !== d.side ? a.target : { side: user.side, slot: this.sides[user.side].active.indexOf(user) };
+      // an ally of the first dancer goes for the same target, anyone else for the first dancer
+      const aim = d.side === user.side && danced && danced.side !== d.side ? danced : user, slot = this.sides[aim.side].active.indexOf(aim);
       this.msg(`[${this.abilityName(d)}] ${d.name} joined in the dance!`);
       this.dancing = true;
       this.externalMove = { user: d, move };
-      try { this.useMove(d, { kind: "move", slot: this.sides[d.side].active.indexOf(d), moveIndex: -1, target: aim.slot >= 0 ? aim : undefined }); }
+      try { this.useMove(d, { kind: "move", slot: this.sides[d.side].active.indexOf(d), moveIndex: -1, target: slot >= 0 ? { side: aim.side, slot } : undefined }); }
       finally { this.dancing = false; this.externalMove = null; }
     }
   },
-  /** Foes that chose a hitsSwitchingTarget move aimed at c and haven't acted strike it now, before it leaves (Pursuit). */
+  /** Foes that chose a hitsSwitchingTarget move and haven't acted strike c now, before it leaves, whoever they were aiming at (Pursuit). */
   pursue(c: BattleCreature) {
     const q = this.turnQueue;
     if (!q) return;
@@ -257,8 +303,10 @@ export const moves = part({
     for (let i = this.turnPos + 1; i < q.length && !c.fainted && !this.ended; i++) {
       const e = q[i];
       if (e.a.kind !== "move" || e.c.side === c.side || e.c.fainted || e.side.active[e.a.slot] !== e.c) continue;
-      if (!this.moveFor(e.c, e.a).hitsSwitchingTarget || (e.a.target && (e.a.target.side !== c.side || e.a.target.slot !== slot))) continue;
+      if (!this.moveFor(e.c, e.a).hitsSwitchingTarget) continue;
       q.splice(i, 1); i--;
+      if (e.a.mega) this.megaEvolve(e.c);
+      if (e.a.tera) this.terastallize(e.c);
       e.c.movedThisTurn = true;
       e.c.moveActions++;
       this.pursued = c;
@@ -278,23 +326,19 @@ export const moves = part({
     this.msg(`${user.name} was damaged by recoil!`);
     this.applyDamage(user, Math.max(1, Math.round(user.maxHp * move.costsHp)), { indirect: true });
   },
-  /** Picks the move a move-calling move (Metronome, Sleep Talk, Copycat, Mirror Move, Assist) uses, or null if there is none. */
-  calledMove(user: BattleCreature, move: MoveDef, a: Extract<Action, { kind: "move" }>): MoveDef | null {
+  /** Picks the move a move-calling move (Metronome, Sleep Talk, Copycat, Mirror Move, Assist) uses, or null if there is none. t: who it was aimed at. */
+  calledMove(user: BattleCreature, move: MoveDef, t: BattleCreature | undefined): MoveDef | null {
     const cm = move.callsMove!;
     let pool: Id[] = [];
     if (cm.from === "any") pool = [...this.data.moves.keys()].sort();
-    else if (cm.from === "ownMoves") pool = user.status === "slp" ? user.ref.moves.map((m) => m.id) : [];
+    else if (cm.from === "ownMoves") pool = this.asleep(user) ? user.ref.moves.map((m) => m.id) : [];
     else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user).flatMap((p) => p.ref.moves.map((m) => m.id));
     else if (cm.from === "lastUsed") pool = this.lastMoveUsedId ? [this.lastMoveUsedId] : [];
     else if (cm.from === "targetChosen") {
-      const t = a.target ? this.sides[a.target.side].active[a.target.slot] : this.foeSide(user).active.find((f) => f && !f.fainted);
       const ta = t ? this.chosen.get(t) : undefined;
-      const tm = t && !t.fainted && !t.movedThisTurn && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
+      const tm = t && !t.movedThisTurn && ta?.kind === "move" ? this.moveFor(t, ta) : undefined;
       pool = tm && tm.category !== "status" ? [tm.id] : [];
-    } else {
-      const t = a.target ? this.sides[a.target.side].active[a.target.slot] : this.foeSide(user).active.find((f) => f && !f.fainted);
-      pool = t && !t.fainted && t.lastMoveId ? [t.lastMoveId] : [];
-    }
+    } else pool = t?.lastMoveId ? [t.lastMoveId] : [];
     const list = pool.filter((id) => this.data.moves.has(id)).map((id) => this.data.getMove(id)).filter((m) => m.id !== this.fallbackMove.id
       && !m.callsMove && !m.charge && !m.rampage && !m.recharge
       && (!cm.requireFlag || m.flags.includes(cm.requireFlag)) && (!cm.excludeFlag || !m.flags.includes(cm.excludeFlag))
@@ -308,12 +352,16 @@ export const moves = part({
     const ext = this.externalMove?.user === user ? this.externalMove.move : null;
     this.externalMove = null;
     let move = ext ? this.fieldMove(ext) : this.moveFor(user, a);
+    // Encore takes the place of whatever move was chosen, at a random target; when in the turn it comes stays as it was
+    const encored = !ext && user.encoreMove && move.id !== this.fallbackMove.id && user.ref.moves[a.moveIndex]?.id !== user.encoreMove ? user.ref.moves.findIndex((m) => m.id === user.encoreMove) : -1;
+    if (encored >= 0) { a = { ...a, moveIndex: encored, target: undefined }; move = this.moveFor(user, a); }
     if (!move.onHitEffects?.some((e) => (e.type === "volatile" && this.isGuard(e.volatile)) || (e.type === "swapPositions" && e.stall))) user.protectStreak = 0;
-    const continuing = user.locked?.moveId === move.id;
-    if (user.locked && !continuing) user.locked = null;
+    const continuing = !ext && user.locked?.moveId === move.id, lockBefore = user.locked;
+    if (user.locked && !continuing && !ext) user.locked = null;
     const resting = !!user.carriedBy || !!user.commanding || user.volatiles.has("recharge");
     if (!this.canAct(user, move)) {
       this.moveAborted = !resting;
+      if (ext) return;
       if (user.locked?.kind === "rampage" && !this.lockRunsOn(user)) {
         // stopped on what would have been its last turn, a rampage still ends in confusion, at the end of the turn
         if (move.rampage && !move.rampageNoConfusion && user.locked.turns <= 1) user.rampageOver = true;
@@ -343,7 +391,10 @@ export const moves = part({
     if (move.failsIfHit && user.hitBy.size) { this.msg(move.failsIfHit.message.replace(/\{name\}/g, user.name)); this.moveAborted = true; return; }
     const slot = ext ? undefined : user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
-    if (move.id !== this.fallbackMove.id && slot && !continuing) slot.pp = Math.max(0, slot.pp - 1);
+    if (move.id !== this.fallbackMove.id && slot && !continuing) {
+      if (slot.pp <= 0) { this.msg(`${user.name} has no PP left for ${move.name}!`); this.moveAborted = true; return; }
+      slot.pp--;
+    }
     user.consecutiveUses = user.lastMoveId === move.id ? user.consecutiveUses + 1 : 0;
     user.lastMoveId = move.id;
     user.movesUsed.add(move.id);
@@ -351,15 +402,17 @@ export const moves = part({
     let whileAsleep = !!move.asleepOnly;
     if (move.callsMove) {
       whileAsleep ||= !!move.callsMove.whileAsleep;
-      const moveCaller = move;
-      const called = this.calledMove(user, move, a);
+      const moveCaller = move, aim = move.callsMove.from.startsWith("target") ? this.resolveTargets(user, move, a.target)[0] : undefined;
+      const called = this.calledMove(user, move, aim);
       this.msg(`${user.name} used ${move.name}!`);
       if (!called) { this.fail(); this.lastMoveUsedId = move.id; return; }
       if (move.callsMove.message) this.msg(move.callsMove.message.replace(/\{name\}/g, user.name).replace(/\{move\}/g, called.name));
       if (move.callsMove.selfStats) this.boost(user, move.callsMove.selfStats);
       move = called.naturePower ? this.naturePowerMove(called) : this.fieldMove(called);
       if (move.callsMove === undefined && moveCaller.callsMove!.powerMultiplier) this.calledBoost = moveCaller.callsMove!.powerMultiplier;
-      if (moveCaller.callsMove!.from !== "targetChosen") a = { ...a, target: undefined };
+      a = { ...a, target: aim ? { side: aim.side, slot: this.sides[aim.side].active.indexOf(aim) } : undefined };
+      const stopped = this.flagDisabledBy(user, move);
+      if (stopped) { this.lastMoveUsedId = move.id; this.fail(`${user.name} can't use ${move.name} because of ${stopped}!`); return; }
     }
     this.lastMoveUsedId = move.id;
     const streakBefore = user.moveStreak?.id === move.id ? user.moveStreak.n : 0;
@@ -386,7 +439,7 @@ export const moves = part({
       }
       let carried: BattleCreature | undefined;
       if (ct) {
-        carried = this.resolveTargets(user, move, a.target)[0];
+        carried = this.aimFor(user, move, a.target);
         if (!carried || carried.fainted || carried.side === user.side || this.hasVolatileWith(carried, (d) => !!d.substitute)
           || (ct.weightLimit !== undefined && this.weightOf(carried) >= ct.weightLimit) || carried.locked?.kind === "charge" || carried.carriedBy) {
           this.msg(`${user.name} used ${move.name}!`);
@@ -425,9 +478,13 @@ export const moves = part({
       const st = user.stored;
       user.stored = null;
       this.msg(`${user.name} unleashed its energy!`);
-      const t = st.from;
-      if (!st.damage || !t || t.fainted || !t.isActive) { this.fail(); return; }
-      this.applyDamage(t, st.damage * sd.multiplier, { source: user, category: move.category === "status" ? "physical" : move.category });
+      // what it took goes back, multiplied, to whoever hurt it last (or another foe, if that one has left), as a plain hit that can't miss
+      const t = st.from?.isActive ? st.from : this.randomFoe(user);
+      if (!st.damage || !st.from || !t || t.fainted) { this.fail(); return; }
+      const blow: MoveDef = { ...move, target: "normal", accuracy: null, onHitEffects: [], storesDamage: undefined, fixedDamage: { kind: "amount", value: st.damage * sd.multiplier } };
+      const u = this.moveUse(user, blow, blow.type);
+      this.strike(u, [t]);
+      this.moveLanded = u.landed;
       return;
     }
     this.cycleUsed = false;
@@ -452,19 +509,15 @@ export const moves = part({
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
-    if (this.teraBlastActive(user, move)) move = this.teraBlastFor(user, move);
-    if (move.categoryByAttack && this.attacksPhysically(user)) move = { ...move, category: "physical" };
+    move = this.asUsedBy(user, move);
     // a damaging move that changes the field hits 1.3x harder
     const transition = this.fieldTransition(user, move, type);
     if (transition && transition.to !== undefined && move.category !== "status") powerMult *= 1.3;
     this.abilityIgnorer = move.ignoresAbility || (move.category === "status" && user.hooks.statusMovesIgnoreAbilities) ? user : null;
-    let targets = this.resolveTargets(user, move, a.target, type);
-    const drewIn = this.drewIn;
-    // Counter-style moves strike whoever last hurt the user this turn
-    const struckBy = this.counterRecord(user, move), counterTarget = struckBy && this.sides[struckBy.side].active[struckBy.slot];
-    if (counterTarget && !counterTarget.fainted) targets = [this.redirect(user, move, type, counterTarget)];
+    const targets = this.counterTargets(user, move, type) ?? this.resolveTargets(user, move, a.target, type), drewIn = this.drewIn;
+    this.lastTarget = targets[targets.length - 1] ?? null;
     if (!continuing && slot && move.id !== this.fallbackMove.id)
-      for (const t of targets) if (t.side !== user.side && !t.fainted && t.hooks.pressure) slot.pp = Math.max(0, slot.pp - (typeof t.hooks.pressure === "number" ? t.hooks.pressure - 1 : 1));
+      for (const t of this.pressuring(user, move, targets)) slot.pp = Math.max(0, slot.pp - (typeof t.hooks.pressure === "number" ? t.hooks.pressure - 1 : 1));
     // an ability on the field stops the whole move before it is made
     const damp = move.explodes ? this.allActive().find((o) => this.defHooks(user, o).preventsSelfKO) : undefined;
     const stopper = damp ?? this.priorityWard(user, move, targets);
@@ -529,9 +582,10 @@ export const moves = part({
       this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);
     }
     if (move.categoryByBetterStat && targets[0] && move.category !== "status") {
+      // from the stats and their stages alone
       const t = targets[0], base = Math.floor((2 * user.ref.level) / 5 + 2) * move.power;
-      const phys = Math.floor(Math.floor(base * this.stat(user, "atk")) / this.stat(t, "def"));
-      const spec = Math.floor(Math.floor(base * this.stat(user, "spa")) / this.stat(t, "spd"));
+      const phys = Math.floor(Math.floor((base * this.stagedStat(user, "atk")) / this.stagedStat(t, "def")) / 50);
+      const spec = Math.floor(Math.floor((base * this.stagedStat(user, "spa")) / this.stagedStat(t, "spd")) / 50);
       this.categoryShift = { user, moveId: move.id, category: phys > spec || (phys === spec && randInt(this.rng, 0, 1) === 0) ? "physical" : "special" };
     }
     if (move.category === "status") { this.fieldTrigger.used = true; this.applyStatusMove(user, move, targets, type); return; }
@@ -558,10 +612,10 @@ export const moves = part({
     for (const [v] of [...user.volatiles]) {
       const pb = this.data.volatiles.get(v)?.powerBoost;
       if (!pb || (pb.types && !pb.types.includes(type))) continue;
-      (this.volatileBoosts ??= { user, moveId: move.id, multipliers: [] }).multipliers.push(pb.multiplier);
+      (this.volatileBoosts ??= { user, moveId: move.id, power: [], stat: [] })[pb.as ?? "power"].push(pb.multiplier);
       if (pb.consumedOnUse) { user.volatiles.delete(v); user.volatileSource.delete(v); }
     }
-    const spread = this.format === "doubles" && targets.length > 1;
+    const spread = this.format === "doubles" && targets.length > 1 && !move.splitsHits;
     if (spread) this.queueStageEvent("spread");
     this.protectStopped = false;
     this.rolledSubType = null;
@@ -569,7 +623,7 @@ export const moves = part({
       if (st.type === "random" && st.randomFrom?.length && this.fieldFilterOk(st, user, undefined, move, type))
         this.rolledSubType = st.randomFrom[randInt(this.rng, 0, st.randomFrom.length - 1)];
 
-    const u: MoveUse = { user, move, type, powerMult, ignoreTypeChart, zPower, spread, whileAsleep, dealt: 0, subDealt: 0, landed: false, ko: false, fieldSaid: false, paid: false, once: new Set(), struck: [] };
+    const u = this.moveUse(user, move, type, { powerMult, ignoreTypeChart, zPower, spread, whileAsleep });
     this.strike(u, targets);
     if (!u.paid) this.payHp(user, move);
     // Doubles splash: single-target hits also strike the target's ally at reduced power
@@ -590,6 +644,12 @@ export const moves = part({
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * move.crashOnMiss * (move.crashMultiplierFor?.[user.ability] ?? 1))), { indirect: true });
     }
     this.countLockedMove(user, move, a, continuing, u.landed);
+    if (ext) user.locked = lockBefore; // a copied dance doesn't tie the dancer to it
+  },
+  /** A move about to be carried out on its targets. */
+  moveUse(user: BattleCreature, move: MoveDef, type: string, more: Partial<MoveUse> = {}): MoveUse {
+    return { user, move, type, powerMult: 1, ignoreTypeChart: false, zPower: null, spread: false, whileAsleep: false, dealt: 0, subDealt: 0,
+      landed: false, ko: false, fieldSaid: false, paid: false, once: new Set(), struck: [], ...more };
   },
   /** Conditions of the move itself that aren't met, so it fails before it gets to anyone (Fake Out, Sucker Punch, Counter...). */
   wontWork(user: BattleCreature, move: MoveDef, type: string, targets: BattleCreature[]): boolean {
@@ -603,14 +663,16 @@ export const moves = part({
     if (move.needsTargetItem && !targets[0]?.item) return true;
     if (move.asleepOnly && !this.asleep(user)) return true;
     if (move.needsTerrain && !this.terrain && !this.overlay) return true;
-    if (move.usableBy && !move.usableBy.some((id) => id === user.species.id || id === user.species.baseSpecies || (user.species.baseDexId != null && id === String(user.species.baseDexId)))) return true;
+    if (move.usableBy && !this.isSpecies(user, move.usableBy)) return true;
     if (move.needsBench && !this.benchFor(user.side).length) return true;
     if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) return true;
     if (move.needsTargetPriority || move.needsTargetAttacking) {
       const t = targets[0], ta = t ? this.chosen.get(t) : undefined;
       if (!t || t.movedThisTurn || ta?.kind !== "move") return true;
       const tm = this.moveFor(t, ta);
-      if (tm.category === "status" || (move.needsTargetPriority && tm.priority + this.priorityBonus(t, tm) <= 0)) return true;
+      if (move.needsTargetAttacking && t.volatiles.has("recharge")) return true;
+      // a move that takes over the target's attack counts as attacking (Me First)
+      if ((tm.category === "status" && tm.callsMove?.from !== "targetChosen") || (move.needsTargetPriority && tm.priority + this.priorityBonus(t, tm) <= 0)) return true;
     }
     return false;
   },
@@ -699,11 +761,22 @@ export const moves = part({
   },
   /** Asleep, or counted as asleep because of its ability (Comatose). */
   asleep(c: BattleCreature): boolean { return c.status === "slp" || !!c.hooks.countsAsleep; },
+  hasStatus(c: BattleCreature, s: MajorStatus): boolean { return c.status === s || (s === "slp" && this.asleep(c)); },
+  /** The creature is one of these species, in any of its forms. */
+  isSpecies(c: BattleCreature, ids: Id[]): boolean {
+    const sp = c.species;
+    return ids.some((id) => id === sp.id || id === sp.baseSpecies || (sp.baseDexId != null && id === String(sp.baseDexId)));
+  },
   /** The move only affects creatures in a certain state, and the target isn't in it (Dream Eater, Captivate). */
   needsUnmet(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     const ok = (!move.needsTargetAsleep || this.asleep(target)) && (!move.needsOppositeGender || this.effectConditionMet("oppositeGender", user, target));
     if (!ok) this.fail(`It doesn't affect ${target.name}...`);
     return !ok;
+  },
+  /** `user` has taken aim at the target: its moves can't miss it, even out of reach (Lock-On). */
+  aimedBy(user: BattleCreature, target: BattleCreature): boolean {
+    for (const [v, src] of target.volatileSource) if (src.c === user && this.data.volatiles.get(v)?.sureHitAgainst === "source" && target.volatiles.has(v)) return true;
+    return false;
   },
   /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
   flagImmune(target: BattleCreature, move: MoveDef): boolean {
@@ -721,7 +794,7 @@ export const moves = part({
     return true;
   },
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type, bounced = false) {
-    const aimed = ["normal", "any", "allAdjacentFoes", "allAdjacent", "ally"].includes(move.target);
+    const aimed = !["self", "allySide", "foeSide", "field", "all"].includes(move.target);
     const keep = (ok: (t: BattleCreature) => boolean) => { targets = targets.filter(ok); };
     if (aimed && !targets.length) { this.fail(); return; }
     const reflects = (t: BattleCreature) => !bounced && t !== user && t.side !== user.side && !t.fainted && move.flags.includes("reflectable") && (!!this.defHooks(user, t).reflectsStatusMoves || this.hasVolatileWith(t, (d) => !!d.reflectsStatusMoves));
@@ -750,6 +823,9 @@ export const moves = part({
       if (targets.length < n) this.missItem(user);
       keep((t) => { if (!this.subBlocks(user, t, move)) return true; this.fail(); return false; });
       if (!targets.length) return;
+    } else if (move.target === "all") {
+      // everyone it can get to: not those out of reach, nor those immune to it
+      keep((t) => t === user || !(this.invulnerableTo(user, t, move) || this.bossImmune(t, move) || this.abilityImmune(t, move, moveType, user)));
     }
     if (!bounced) this.moveReached = true;
     this.applyEffects(user, move, targets, new Set(), 0);

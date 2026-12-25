@@ -578,7 +578,9 @@ export const fields = part({
       if (!this.sides.some((s) => s.hazards.size > 0)) return;
       for (const s of this.sides) s.hazards.clear();
     }
-    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || this.isGrounded(c)) && this.creatureOk(c, rule.creature)
+    // what comes from the ground passes by a creature that is flying, underground or underwater, unless the rule says what it does there
+    const inReach = (c: BattleCreature) => { const at = this.hiddenIn(c); return !at || !!rule.invulnerableMultipliers?.[at]; };
+    const covered = order.filter((c) => !c.fainted && (!rule.onlyTypes || has(c, rule.onlyTypes)) && (!rule.groundedOnly || (this.isGrounded(c) && inReach(c))) && this.creatureOk(c, rule.creature)
       && (!rule.weakOnly || !rule.typeScaled || this.effectiveness(rule.typeScaled, c) > 1));
     // a message naming the creature is said for each one affected, in place of the default lines
     const each = !!rule.message?.includes("{name}");
@@ -648,6 +650,7 @@ export const fields = part({
         c.locked = null; down = true;
       }
       if (c.carriedBy) { c.carriedBy = null; down = true; }
+      if (down) this.cancelMove(c);
       for (const v of bd.volatiles ?? []) if (c.volatiles.has(v)) { c.volatiles.delete(v); c.volatileSource.delete(v); down = true; }
       if (down) this.msg(bd.message.replaceAll("{name}", c.name));
     }

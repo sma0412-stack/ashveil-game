@@ -71,10 +71,14 @@ export type MoveCategory = "physical" | "special" | "status";
 export type MoveTarget =
   | "normal" // one adjacent creature
   | "any" // one creature anywhere (same as normal in 2v2)
+  | "foe" // one foe, never an ally (Me First)
+  | "randomFoe" // a foe that isn't chosen (Outrage, Struggle)
   | "allAdjacentFoes" // spread, both foes in doubles
   | "allAdjacent" // spread, foes and ally
   | "self"
   | "ally"
+  | "selfOrAlly" // the user, or its ally if chosen (Acupressure)
+  | "allies" // the user and its ally on the field, each as a target (Howl, Life Dew)
   | "allySide"
   | "foeSide"
   | "field"
@@ -114,6 +118,8 @@ export interface MultiHitDef {
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[];
+      /** A substitute keeps it out even if the rest of the move goes through (Defog's evasion drop). */
+      notThroughSubstitute?: boolean;
       /** Every active creature of these types instead of the targets (grounded: only those on the ground; includeUser: the
        *  user too, whatever its type). Fails when nobody qualifies (Rototiller, Flower Shield). */
       allWithTypes?: string[]; grounded?: boolean; includeUser?: boolean;
@@ -155,8 +161,8 @@ export type MoveEffect =
   /** turns: how long it lasts in place of its own duration, a number or [min, max] to roll. */
   | { type: "volatile"; volatile: string; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
-  /** withAllies: the user's allies are cured too (Lunar Blessing). */
-  | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
+  /** withAllies: the user's allies are cured too. target "target": every target is cured instead, and it never fails (Lunar Blessing). */
+  | { type: "cureStatus"; target?: "self" | "target"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
   /** Moves the user's major status to the target, curing the user (Psycho Shift). */
   | { type: "transferStatus" }
   /** Takes PP from the target's last used move (Spite). */
@@ -261,6 +267,8 @@ export interface MoveDef {
   /** Crit stage: 0 = 1/24, 1 = 1/8, 2 = 1/2, 3+ = always */
   critRate: number;
   multiHit?: MultiHitDef | null;
+  /** Doubles: its hits are shared out, one to each foe; if one of them is out of it, the other takes them all (Dragon Darts). */
+  splitsHits?: boolean;
   onHitEffects: MoveEffect[];
   /** contact, sound, punch, protect, etc. Free-form strings checked by abilities/items. */
   flags: string[];
@@ -301,6 +309,8 @@ export interface MoveDef {
    * Base power multipliers that apply when their condition holds. targetStatus / userStatus: has a major status
    * (any, or one of `statuses`). targetBelowHalf: target at half HP or less. userNoItem: user holds nothing.
    * targetHasItem: target holds an item that can be removed.
+   * as: "base" changes the base power itself (Hex; Technician then looks at the doubled power), "damage" the damage at the end
+   * (Earthquake on a digging target); otherwise it chains with the other power multipliers (Facade).
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
     | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn"
@@ -308,7 +318,7 @@ export interface MoveDef {
     /** The user has no item and the target's can be taken (Covet on a back alley). */
     | "canSteal";
     statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[];
-    /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; multiplier: number }[];
+    /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; as?: "base" | "damage"; multiplier: number }[];
   /** Priority added while one of these terrains is up and the user is grounded (Grassy Glide). */
   priorityInTerrain?: { terrains: Id[]; amount: number };
   /** Power added for each fainted member of the user's party (Last Respects). */
@@ -476,6 +486,9 @@ export interface MoveDef {
   teraStellarPlain?: boolean;
   /** For a teraBlast move: its target once the Tera behaviour applies (Tera Starstorm hits both foes). */
   teraTarget?: MoveTarget;
+  /** Another target when all of this holds: one of these fields is up, the user is on the ground, it has one of these types
+   *  (Expanding Force on Psychic Terrain, a Ghost's Curse). */
+  targetWhen?: { terrains?: Id[]; grounded?: boolean; userTypes?: string[]; target: MoveTarget };
   /** The move takes its type from the user's held item's `itemType` (Judgment, Multi-Attack, Techno Blast). */
   typeFromItem?: boolean;
   /** Removes an overlay field (not the field under it) after it is used. */
@@ -808,10 +821,11 @@ export interface AbilityHooks {
   };
 
   // ---- generic hooks (data/ability_hooks.json). Each list entry applies when all its conditions hold.
-  /** Multiplies the holder's stats (Huge Power, Swift Swim, Guts...). */
-  statMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
-  /** Multiplies the base power of the holder's moves that match (Technician, Iron Fist, Blaze...). */
-  basePower?: (HookCondition & MoveFilter & { multiplier: number })[];
+  /** Multiplies the holder's stats (Huge Power, Swift Swim, Guts...). alone: applied by itself before the others are chained (Hustle). */
+  statMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>>; alone?: boolean })[];
+  /** Multiplies the base power of the holder's moves that match (Technician, Iron Fist...). as "stat": it is the attacking stat that is
+   *  multiplied, which rounds differently and doesn't get a weak move past other limits (Blaze, Water Bubble). */
+  basePower?: (HookCondition & MoveFilter & { multiplier: number; as?: "stat" })[];
   /** Final multiplier on damage the holder deals (Tinted Lens, Sniper...). */
   damageDealt?: (HookCondition & MoveFilter & { multiplier: number; /** Only against creatures with these field roles. */ targetRoles?: Id[];
     /** Not while the holder has one of these field roles (Queenly Majesty not stacking with the Queen). */ exceptUserRoles?: Id[] })[];
@@ -823,12 +837,14 @@ export interface AbilityHooks {
   priorityIgnoresTerrain?: boolean;
   /** Damage dealt grows as HP falls: 1x at full HP up to `max` at `at` of max HP or lower, in a straight line. */
   lowHpDamage?: { max: number; at: number };
-  /** Final multiplier on damage the holder takes (Multiscale, Filter, Thick Fat...). */
-  damageTaken?: (HookCondition & MoveFilter & { multiplier: number })[];
+  /** Multiplier on damage the holder takes (Multiscale, Filter...). as "stat": on the attacker's stat instead (Thick Fat); "power": on the move's power (Dry Skin). */
+  damageTaken?: (HookCondition & MoveFilter & { multiplier: number; as?: "stat" | "power" })[];
   /** Replaces the 1.5x same-type bonus (Adaptability: 2). */
   stabMultiplier?: number;
   /** A burn doesn't halve the holder's physical damage (Guts). */
   ignoreBurnDrop?: boolean;
+  /** Paralysis doesn't halve the holder's Speed (Quick Feet). */
+  ignoreParalysisDrop?: boolean;
   /** Ignores the other side's stat stages when attacking or being attacked (Unaware). */
   unaware?: boolean;
   /** The holder's moves ignore the target's defensive ability hooks (Mold Breaker). */
@@ -1299,6 +1315,10 @@ export interface WeatherDef {
   typeMultipliers: Record<string, number>;
   endOfTurnDamagePercent?: number;
   immuneTypes?: string[];
+  /** Creatures hidden in one of these places ("ground", "water") aren't hurt by it. */
+  sparesInvulnerable?: string[];
+  /** Nobody can get these statuses while it lasts (sun: freezing). */
+  preventsStatus?: MajorStatus[];
   defaultTurns: number;
   /** Stat multipliers for creatures of the listed types while the weather lasts (sand: Rock Sp. Def). */
   statModifiers?: { types: string[]; stats: Partial<Record<Exclude<StatKey, "hp">, number>> }[];
@@ -1930,12 +1950,15 @@ export interface VolatileDef {
   disablesLastMove?: boolean;
   /** Holder can only use its last move while it lasts (Encore). */
   locksLastMove?: boolean;
+  /** It fails if the last move has this flag (Encore: failencore). */
+  notForFlag?: string;
   /** Status moves aimed at the holder bounce back to their user (Magic Coat), as the ability hook does. */
   reflectsStatusMoves?: boolean;
   /** The holder floats: not grounded unless something forces it down, and it cannot be given while forced down (Magnet Rise). */
   airborne?: boolean;
   /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
-  powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean };
+  /** as "stat": on the user's attacking stat (Flash Fire). */
+  powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean; as?: "stat" };
   /** Foes can't use moves the holder also knows (Imprison). */
   imprisons?: boolean;
   /** Moves of these types hit the holder despite these type immunities (Foresight: Normal and Fighting on Ghost). */
@@ -1943,7 +1966,17 @@ export interface VolatileDef {
   /** The holder's raised evasion is ignored (Foresight). */
   ignoresEvasion?: boolean;
   /** Moves aimed at the holder always hit (Telekinesis, Lock-On). */
-  sureHitAgainst?: boolean;
+  /** "source": only moves of whoever set it, which then reach the holder wherever it is; one target at a time (Lock-On). */
+  sureHitAgainst?: boolean | "source";
+  /** sureHitAgainst doesn't help one-hit KO moves (Telekinesis). */
+  exceptOhko?: boolean;
+  /** Creatures of these species can't get it, whatever their form (Telekinesis on Diglett). */
+  immuneSpecies?: Id[];
+  /** Volatiles that end without a word when this one starts (a substitute frees its maker from binding). */
+  endsVolatiles?: Id[];
+  /** Doubles: moves foes aim at a single creature go for the holder instead (Follow Me). first: before any other (Spotlight).
+   *  unlessImmuneTo: not those of users that moves with this flag don't work on (Rage Powder: powder). */
+  drawsMoves?: { first?: boolean; unlessImmuneTo?: string };
   /** Stat changes applied to the holder at the end of each turn, credited to the source (Octolock). */
   residualStats?: Partial<Record<BoostKey, number>>;
   /** The holder's ability does nothing (Gastro Acid). Abilities marked cantBeReplaced refuse it. */

@@ -123,6 +123,10 @@ export class BattleCreature {
   lastHits: { any?: HitRecord; physical?: HitRecord; special?: HitRecord } = {};
   /** A single hit just took HP from this holder of an afterHitBelow ability: its healing items wait until the ability has had its turn (Berserk). */
   healsWait = false;
+  /** Answers to stat changes that wait until the move is over: its own fell (Eject Pack), and what a foe gained, for its ability and its item. */
+  waiting: { dropped?: boolean; ability?: Partial<Record<BoostKey, number>>; item?: Partial<Record<BoostKey, number>> } = {};
+  /** The stat its boostHighestStat ability picked when it started, kept until it stops (Protosynthesis). */
+  bestStat: "atk" | "def" | "spa" | "spd" | "spe" | null = null;
   /** Its decoy just took a hit: it breaks, and costs what it costs, as soon as the hit is over. */
   decoyBreaking = false;
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
@@ -279,6 +283,8 @@ export class BattleCreature {
     this.truantLoaf = false;
     this.boosterActive = false;
     this.lastHits = {};
+    this.waiting = {};
+    this.bestStat = null;
     this.setTypes(null);
     this.contactStacks = 0;
     this.toxicCounter = 0;

@@ -63,6 +63,7 @@ export const abilities = part({
   /** Weather-dependent types (Forecast): set or cleared to match the weather now. */
   syncWeatherTypes() {
     for (const c of this.allActive()) {
+      this.syncBestStat(c);
       if (c.fainted || c.terastallized) continue;
       const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
       const want = (wt && this.activeWeather ? wt[this.activeWeather.id] : undefined)

@@ -805,5 +805,15 @@
       "message": "Fire and water made a prism of light!",
       "refreshMessage": "The prism shone brighter!"
     }
+  ],
+  "volatiles": [
+    {
+      "id": "redirect",
+      "name": "Center of Attention",
+      "startMessage": "{name} became the center of attention!",
+      "endMessage": "",
+      "duration": 1,
+      "drawsMoves": {}
+    }
   ]
 }

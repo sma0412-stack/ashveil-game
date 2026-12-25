@@ -125,7 +125,7 @@ describe("other rules", () => {
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-flame"] })], [mon(data, "4", 80)]);
     const u = active(b, 0);
     u.ref.moves[0].pp = 0;
-    use(b, 0, "t-flame");
+    b.useMove(u, { kind: "move", slot: 0, moveIndex: -1 });
     expect(u.maxHp - u.hp).toBe(Math.round(u.maxHp / 4));
   });
 

@@ -104,7 +104,7 @@ export class BattleScene {
         offer: / wants to learn .+, but it already knows four moves\.$/.test(line) ? this.offerNow(b) : undefined,
         move: u ? {
           uid: u.user.ref.uid, side: u.user.side, type: u.type, category: u.move.category, power: u.move.power,
-          selfTarget: ["self", "allySide", "allies", "adjacentAllyOrSelf", "entireField", "all"].includes(target),
+          selfTarget: ["self", "ally", "selfOrAlly", "allies", "allySide", "field", "all"].includes(target),
           contact: u.move.flags.includes("contact"),
         } : undefined,
       });

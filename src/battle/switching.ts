@@ -24,10 +24,11 @@ export const switching = part({
       const { holder: h, how } = this.pendingEjects.shift()!;
       if (this.ended || h.fainted || !h.isActive) continue;
       if (how === "ability" && this.opts.wild && h.side === 1) { this.msg(`[${this.abilityName(h)}] ${h.name} fled!`); this.fled = true; this.finish(); return; }
+      if (!this.benchFor(h.side).length) continue;
+      this.pursue(h);
       const bench = this.benchFor(h.side);
-      if (!bench.length || (how === "pack" && !this.heldOf(h)?.ejectOnStatDrop)) continue;
+      if (!bench.length || this.ended || h.fainted || !h.isActive) continue;
       if (how === "ability") this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
-      if (how === "pack") { this.msg(`${h.name} is switched out with the ${this.data.getItem(h.item!).name}!`); this.consumeItem(h); }
       const side = this.sides[h.side];
       this.doSwitch(side, side.active.indexOf(h), bench[0]);
     }
@@ -46,6 +47,7 @@ export const switching = part({
       this.msg(hw.message.replace(/\{name\}/g, c.name));
       if (hw.stats) this.boost(c, hw.stats);
     }
+    const hpOnEntry = c.hp;
     this.noteMatchups();
     const side = this.ownSide(c);
     for (const [hz, layers] of this.heldOf(c)?.hazardImmune || this.openingEntries ? [] : side.hazards) {
@@ -119,6 +121,8 @@ export const switching = part({
       c.bossEntryDone = true;
       this.applyBossEffect(c, c.boss.onEntry);
     }
+    if (!this.openingEntries) this.settleBoosts();
+    this.exitIfHurt(c, hpOnEntry);
   },
   doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
     const incoming = side.party[partyIndex];
@@ -156,18 +160,23 @@ export const switching = part({
       o.volatileSource.delete(v);
     }
   },
-  /** Carries out a pending selfSwitch for `user` after its move. */
-  finishSelfSwitch(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+  /** After mover's move: whoever it takes out leaves. That is mover, or a foe that sent the move back (Parting Shot). a: the action it was used in. */
+  finishSelfSwitch(mover: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     const p = this.selfSwitch;
     this.selfSwitch = null;
-    if (!p || p.c !== user || user.fainted || this.ended) return;
+    if (!p || p.c.fainted || this.ended) return;
+    const user = p.c;
     if (this.sides[1 - user.side].party.every((c) => c.fainted)) return; // the battle is already won
     const side = this.sides[user.side], slot = side.active.indexOf(user);
     if (slot < 0) return;
     if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.finish(); return; }
+    if (!p.passBoosts && this.benchFor(user.side).length) {
+      this.pursue(user);
+      if (user.fainted || this.ended || side.active[slot] !== user) return;
+    }
     const bench = this.benchFor(user.side);
     if (!bench.length) return;
-    const to = a.switchTo !== undefined && bench.includes(a.switchTo) ? a.switchTo : bench[0];
+    const to = a.switchTo !== undefined && user === mover && bench.includes(a.switchTo) ? a.switchTo : bench[0];
     this.doSwitch(side, slot, to, p.passBoosts);
   },
   /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
@@ -199,6 +208,7 @@ export const switching = part({
     if (ot?.clearTerrain && this.terrain) { this.endField(); }
     if (ot?.selfStats) this.boost(c, ot.selfStats);
     this.syncWeatherTypes();
+    this.settleBoosts();
   },
   canMega(c: BattleCreature): Id | null {
     if (c.megaEvolved || c.transformed || this.ownSide(c).megaUsed || !c.item) return null;
@@ -216,6 +226,7 @@ export const switching = part({
     this.ownSide(c).megaUsed = true;
     this.msg(`${c.name} mega evolved into ${c.species.name}!`);
     this.runSwitchInAbility(c);
+    this.settleBoosts();
     return true;
   },
   canZ(c: BattleCreature, move: MoveDef) {
@@ -267,6 +278,7 @@ export const switching = part({
     this.disguise(c);
     this.msg(`${c.name} was sent out!`);
     this.onEntry(c);
+    this.runEjects();
     this.checkEnd();
   },
   autoReplace(side: SideId) {

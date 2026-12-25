@@ -16,7 +16,10 @@
       "typeMultipliers": {
         "Fire": 1.5,
         "Water": 0.5
-      }
+      },
+      "preventsStatus": [
+        "frz"
+      ]
     },
     {
       "id": "sandstorm",
@@ -28,6 +31,10 @@
         "Rock",
         "Ground",
         "Steel"
+      ],
+      "sparesInvulnerable": [
+        "ground",
+        "water"
       ],
       "statModifiers": [
         {
@@ -64,6 +71,10 @@
       "endOfTurnDamagePercent": 0.0625,
       "immuneTypes": [
         "Ice"
+      ],
+      "sparesInvulnerable": [
+        "ground",
+        "water"
       ]
     },
     {
@@ -18110,7 +18121,7 @@
       "noToggle": true,
       "name": "Gravity",
       "defaultTurns": 5,
-      "accuracyMultiplier": 1.6666666666666667,
+      "accuracyMultiplier": 1.669921875,
       "groundsAll": true,
       "negateImmunities": {
         "Ground": [
@@ -18449,6 +18460,9 @@
       "substitute": {
         "costPercent": 0.25
       },
+      "endsVolatiles": [
+        "bound"
+      ],
       "passable": true
     },
     {
@@ -18483,6 +18497,7 @@
         "damagePercent": 0.125,
         "message": "{name} is hurt by the binding!"
       },
+      "passable": true,
       "turnEnd": 13
     },
     {
@@ -18559,6 +18574,7 @@
       "endMessage": "{name}'s encore ended!",
       "duration": 3,
       "locksLastMove": true,
+      "notForFlag": "failencore",
       "turnEnd": 16,
       "extraTurnIfMoved": true
     },
@@ -18666,7 +18682,8 @@
       "name": "Center of Attention",
       "startMessage": "{name} became the center of attention!",
       "endMessage": "",
-      "duration": 1
+      "duration": 1,
+      "drawsMoves": {}
     },
     {
       "id": "foresight",
@@ -18689,7 +18706,8 @@
       "startMessage": "{source} took aim at {name}!",
       "endMessage": "",
       "duration": 2,
-      "sureHitAgainst": true
+      "sureHitAgainst": "source",
+      "endsWhenSourceLeaves": true
     },
     {
       "id": "telekinesis",
@@ -18699,12 +18717,22 @@
       "duration": 3,
       "airborne": true,
       "sureHitAgainst": true,
+      "exceptOhko": true,
+      "immuneSpecies": [
+        "50",
+        "51",
+        "769",
+        "770"
+      ],
       "passable": true,
       "turnEnd": 19
     },
     {
       "id": "octolock",
       "name": "Octolock",
+      "immuneTypes": [
+        "Ghost"
+      ],
       "startMessage": "{name} can no longer escape because of Octolock!",
       "endMessage": "",
       "trapsHolder": true,
@@ -18975,7 +19003,8 @@
         "types": [
           "Fire"
         ],
-        "multiplier": 1.5
+        "multiplier": 1.5,
+        "as": "stat"
       }
     },
     {
@@ -19040,7 +19069,8 @@
         "types": [
           "Fire"
         ],
-        "multiplier": 1.5
+        "multiplier": 1.5,
+        "as": "stat"
       }
     },
     {
@@ -19121,6 +19151,26 @@
       "endsWhenSourceLeaves": true,
       "residualStats": {
         "spe": -1
+      }
+    },
+    {
+      "id": "powder-redirect",
+      "name": "Center of Attention",
+      "startMessage": "{name} became the center of attention!",
+      "endMessage": "",
+      "duration": 1,
+      "drawsMoves": {
+        "unlessImmuneTo": "powder"
+      }
+    },
+    {
+      "id": "spotlight",
+      "name": "Spotlight",
+      "startMessage": "{name} became the center of attention!",
+      "endMessage": "",
+      "duration": 1,
+      "drawsMoves": {
+        "first": true
       }
     }
   ],

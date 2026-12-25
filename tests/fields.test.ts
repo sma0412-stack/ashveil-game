@@ -178,7 +178,7 @@ describe("held items", async () => {
     u.hp = 10;
     b.endOfTurn();
     expect(u.hp).toBe(10 + Math.floor(u.maxHp * data.getItem("regen-moss").held!.endOfTurnHealPercent!));
-    b.applyDamage(t, 9999);
+    b.applyDamage(t, 9999, { source: u, category: "physical" });
     expect(t.hp).toBe(1);
     expect(t.item).toBeNull();
   });

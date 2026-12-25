@@ -46,6 +46,8 @@ export const hits = part({
     if (move.breaksProtect) for (const { t } of list) if (t !== user) this.breakGuards(t, move);
     if (move.stealsBoosts && list[0]) this.stealBoosts(user, list[0].t);
     if (!list.length) return;
+    // a move that splits its hits gives each target one, unless one of the two fell out on the way: then the other takes them all
+    const each = !!move.splitsHits && targets.length > 1 && list.length === targets.length;
     if (!splash) { if (!move.charge) this.takeGulpCatch(user, move); this.useGem(u); }
 
     const mh = u.zPower ? null : move.multiHit, pb = user.hooks.parentalBond;
@@ -58,14 +60,14 @@ export const hits = part({
       if (list.every((s) => s.t.fainted) || (n > 0 && user.status === "slp" && !u.whileAsleep)) break;
       if (n > 0 && perHit && !this.laterHitConnects(user, list[0].t, move, n + 1)) break;
       const base = party && !u.zPower ? move.partyHits!.base + Math.floor(party[n].species.baseStats.atk / move.partyHits!.divisor) : undefined;
-      if (!this.oneHit(u, list, n, base, bond, splash)) break;
+      if (!this.oneHit(u, each ? [list[n]] : list, n, base, bond, splash)) break;
       n++;
       if (move.costsHp && !u.paid) { u.paid = true; this.payHp(user, move); }
       this.update();
       if (user.fainted && list.length === 1) break;
     }
     this.processFaints();
-    if (n && (mh || bond || party)) this.msg(`Hit ${n} time(s)!`);
+    if (n && (mh || bond || party) && !each) this.msg(`Hit ${n} time(s)!`);
     if (!n) return;
     if (list.some((s) => s.landed && s.t.fainted)) u.ko = this.moveKoed = true;
     if (!splash) this.recoilFrom(u, u.dealt);
@@ -113,7 +115,7 @@ export const hits = part({
     if (no <= (mh.min ?? 1)) return true;
     const decay = Math.max(0, no - (mh.accuracyDecayStartHit ?? 2) + 1), steps = mh.accuracyDecaySteps;
     const penalty = steps?.length ? (decay > 0 ? steps[Math.min(decay, steps.length) - 1] : 0) : (mh.accuracyDecayPerHit ?? 0) * decay;
-    return this.accuracyCheck(user, t, move.accuracy === null ? null : Math.max(0, move.accuracy - penalty), move);
+    return this.accuracyCheck(user, t, move.accuracy === null ? null : Math.max(0, move.accuracy - penalty), move, true);
   },
   /** A move that breaks protection takes the target's guards down, its side's too (Feint). */
   breakGuards(t: BattleCreature, move: MoveDef): void {
@@ -144,8 +146,7 @@ export const hits = part({
     }
     const th = this.defHooks(user, t).onTryHit;
     if (!th || th.absorbType !== type) return false;
-    const power = th.reflectPercent ? Math.floor((u.zPower ?? this.basePowerFor(user, t, move)) * u.powerMult * s.scale) : 0;
-    const preview = th.reflectPercent ? this.computeDamage(user, t, move, { moveType: type, power, spread: u.spread, crit: false, roll: 15, ignoreTypeChart: u.ignoreTypeChart }).damage : 0;
+    const preview = th.reflectPercent ? this.computeDamage(user, t, move, { moveType: type, ...this.powerNow(u, s), spread: u.spread, crit: false, roll: 15, ignoreTypeChart: u.ignoreTypeChart }).damage : 0;
     this.msg(`[${this.abilityName(t)}] ${t.name} absorbed the attack!`);
     const ri = th.cycle ? this.rollIndex(th.cycle, Math.max(th.cycleStats?.length ?? 0, th.cycleHeal?.length ?? 0, 1)) : -1;
     const heal = ri >= 0 && th.cycleHeal ? th.cycleHeal[ri % th.cycleHeal.length] : th.healPercent;
@@ -157,10 +158,18 @@ export const hits = part({
     if (refl > 0) { this.msg(`${user.name} was hit by the reflected energy!`); this.applyDamage(user, refl, { indirect: true }); }
     return true;
   },
+  /** The power of hit number i on this target and what multiplies it; base: worked out beforehand. */
+  powerNow(u: MoveUse, s: Strike, i = 0, base = u.zPower): { power: number; mods: number[]; damageMods: number[] } {
+    const more = [u.powerMult, s.scale].filter((x) => x !== 1);
+    if (base !== null) return { power: base, mods: more, damageMods: [] };
+    const o = this.powerOf(u.user, s.t, u.move);
+    for (const f of this.fieldParts()) { const fixed = f.mods.fixedPower?.[u.move.id]; if (fixed !== undefined) { o.power = fixed; o.mods = []; o.damageMods = []; } }
+    return { power: o.power + (u.move.multiHit?.powerRampPerHit ?? 0) * i, mods: [...more, ...o.mods], damageMods: o.damageMods };
+  },
   /** A gem of the move's type is used up as the first hit lands. */
   useGem(u: MoveUse): void {
     const { user, move } = u, gem = this.heldOf(user)?.typeGem;
-    if (!gem || gem.type !== u.type || move.fixedDamage || move.combo) return;
+    if (!gem || gem.type !== u.type || move.fixedDamage || move.combo || !user.isActive) return;
     this.msg(`The ${this.data.getItem(user.item!).name} strengthened ${move.name}'s power!`);
     this.consumeItem(user);
     this.gemBoost = { user, moveId: move.id, multiplier: gem.multiplier };
@@ -252,12 +261,6 @@ export const hits = part({
       s.damage = amount;
       return true;
     }
-    let p = base ?? u.zPower;
-    if (p === null) {
-      p = this.basePowerFor(user, t, move);
-      for (const f of this.fieldParts()) p = f.mods.fixedPower?.[move.id] ?? p;
-      p += (move.multiHit?.powerRampPerHit ?? 0) * i;
-    }
     const decoy = !s.sub && this.decoyHolds(user, t, this.catOf(user, move));
     const crit = this.rollCrit(move.critRate, user, t) && !decoy;
     if (crit) this.queueStageEvent("crit");
@@ -268,7 +271,7 @@ export const hits = part({
       if (typeof shell === "object") this.msg(shell.message.replaceAll("{name}", t.name));
     }
     this.veilNote = null;
-    const { damage, eff } = this.computeDamage(user, t, move, { moveType: type, power: Math.floor(p * u.powerMult * s.scale), spread: u.spread, crit, roll, ignoreTypeChart: u.ignoreTypeChart, bondMultiplier, sub: s.sub });
+    const { damage, eff } = this.computeDamage(user, t, move, { moveType: type, ...this.powerNow(u, s, i, base), spread: u.spread, crit, roll, ignoreTypeChart: u.ignoreTypeChart, bondMultiplier, sub: s.sub });
     s.damage = damage; s.eff = decoy ? 1 : eff; s.crit = crit; s.veil = this.veilNote;
     this.veilNote = null;
     // a damage calculation that used the field's cycling type moves it on

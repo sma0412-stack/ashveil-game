@@ -20,7 +20,7 @@ export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
 }
 
 function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveIndex: number) {
-  const mv = b.data.getMove(user.ref.moves[moveIndex].id);
+  const mv = b.asUsedBy(user, b.data.getMove(user.ref.moves[moveIndex].id));
   if (mv.category === "status") return 0;
   if (mv.firstTurnOnly && user.moveActions > 0) return 0;
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);
@@ -38,8 +38,9 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
     const worth = mv.fixedDamage.kind === "userHp" && d < target.hp ? d / 2 : d;
     return worth * ((mv.accuracy ?? 100) / 100);
   }
+  const own = b.powerOf(user, target, mv);
   const { damage, eff } = b.computeDamage(user, target, mv, {
-    moveType: type, power: Math.floor(b.basePowerFor(user, target, mv) * powerMult), spread: false, crit: false, roll: 7, ignoreTypeChart,
+    moveType: type, power: own.power, mods: [powerMult, ...own.mods], damageMods: own.damageMods, spread: false, crit: false, roll: 7, ignoreTypeChart,
   });
   if (eff === 0) return 0;
   const absorbed = target.hooks.onTryHit?.absorbType === type;
@@ -101,9 +102,10 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
   return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z, tera };
 }
 
-const TARGETED = ["normal", "any", "allAdjacentFoes", "allAdjacent"];
+/** Moves that go for foes, and moves that go for the user, its ally or both. */
+const AT_FOES = ["normal", "any", "foe", "randomFoe", "allAdjacentFoes", "allAdjacent"];
+const AT_OWN = ["self", "ally", "selfOrAlly", "allies"];
 
-/** How useful a status move is right now; 0 when it would fail or do nothing. */
 /** How useful putting this volatile on `h` is right now (0 when it would fail). */
 function volatileScore(b: Battle, c: BattleCreature, h: BattleCreature, v: string): number {
   if (h.volatiles.has(v)) return 0;
@@ -121,8 +123,12 @@ function volatileScore(b: Battle, c: BattleCreature, h: BattleCreature, v: strin
   return 35;
 }
 
+/** How useful a status move is right now; 0 when it would fail or do nothing. t: the foe being considered. */
 function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCreature): number {
-  if (TARGETED.includes(mv.target) && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
+  if (AT_FOES.includes(mv.target) && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
+  // whom the move's effects on its target land on
+  const on = mv.target === "ally" ? b.allyOf(c) : AT_OWN.includes(mv.target) ? c : t;
+  if (!on) return 0;
   const foeSide = b.foeSide(c);
   const foesLeft = foeSide.party.filter((x) => !x.fainted).length;
   let score = 0;
@@ -142,17 +148,19 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
         if ((foeSide.hazards.get(e.hazard) ?? 0) < max) score += foesLeft > 1 ? 50 : 5;
         break;
       }
-      case "stat":
-        if (e.target === "self") {
-          const ups = Object.entries(e.stats).filter(([, v]) => (v ?? 0) > 0) as [keyof typeof c.boosts, number][];
-          if (ups.some(([k]) => c.boosts[k] < 6)) score += ups.every(([k]) => c.boosts[k] >= 2) ? 10 : 45;
+      case "stat": {
+        const h = e.target === "self" ? c : on;
+        if (h.side === c.side) {
+          const ups = Object.entries(e.stats).filter(([, v]) => (v ?? 0) > 0) as [keyof typeof h.boosts, number][];
+          if (ups.some(([k]) => h.boosts[k] < 6)) score += ups.every(([k]) => h.boosts[k] >= 2) ? 10 : 45;
         } else {
           const downs = Object.entries(e.stats).filter(([, v]) => (v ?? 0) < 0) as [keyof typeof t.boosts, number][];
           // lowering a foe's stats is a low priority, and only worth it once
           if (downs.every(([k]) => t.boosts[k] >= 0)) score += 10;
         }
         break;
-      case "volatile": score += volatileScore(b, c, mv.target === "self" ? c : t, e.volatile); break;
+      }
+      case "volatile": score += volatileScore(b, c, on, e.volatile); break;
       case "rest": if (c.hp < c.maxHp * 0.4 && c.status !== "slp" && !b.statusImmune(c, "slp", c)) score += 65; break;
       case "clearAllBoosts": {
         const up = (x: BattleCreature) => Object.values(x.boosts).reduce((n, v) => n + Math.max(0, v), 0);
@@ -172,7 +180,11 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
         break;
       }
       case "status": if (!t.status && !b.statusImmune(t, e.status, c)) score += 55; break;
-      case "heal": if (c.hp < c.maxHp / 2) score += 70; else if (c.hp < c.maxHp) score += 15; break;
+      case "heal": {
+        const h = e.target === "target" ? on : c;
+        if (h.side === c.side) score += h.hp < h.maxHp / 2 ? 70 : h.hp < h.maxHp ? 15 : 0;
+        break;
+      }
     }
   }
   return score;

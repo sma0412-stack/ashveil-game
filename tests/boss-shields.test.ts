@@ -60,8 +60,8 @@ describe("shield damage rules", () => {
 
   it("a survive-at-full-HP item is used before the shield and stops the break", () => {
     const foe = mon(data, "3", 50, { ability: "steady", moves: ["3"], item: "last-thread" });
-    const { b, boss } = bossBattle({ shields: 1 }, foe);
-    b.applyDamage(boss, 99999);
+    const { b, boss, me } = bossBattle({ shields: 1 }, foe);
+    b.applyDamage(boss, 99999, { source: me, category: "physical" });
     expect(boss.hp).toBe(1);
     expect(boss.item).toBeNull();
     expect(boss.shields).toBe(1);

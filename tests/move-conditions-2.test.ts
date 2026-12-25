@@ -29,14 +29,15 @@ describe("field-typed and situational moves", () => {
   it("takes its type and doubled power from the weather, or the terrain when grounded", async () => {
     const data = await setup();
     const b = battle(data, [mon(data, "3", 50, { moves: ["sky-orb"] })], [mon(data, "1", 50)]);
-    const me = active(b, 0), mv = data.getMove("sky-orb");
-    expect(b.resolveMoveType(me, mv)).toMatchObject({ type: "Normal", powerMult: 1 });
+    const me = active(b, 0), foe = active(b, 1), mv = data.getMove("sky-orb"), listed = b.basePowerFor(me, foe, mv);
+    const now = () => [b.resolveMoveType(me, mv).type, b.basePowerFor(me, foe, mv) / listed];
+    expect(now()).toEqual(["Normal", 1]);
     b.weather = { id: "rain", turns: 3 };
-    expect(b.resolveMoveType(me, mv)).toMatchObject({ type: "Water", powerMult: 2 });
+    expect(now()).toEqual(["Water", 2]);
     b.weather = null; b.terrain = { id: "spark-field", turns: 3 };
-    expect(b.resolveMoveType(me, mv)).toMatchObject({ type: "Fire", powerMult: 2 });
+    expect(now()).toEqual(["Fire", 2]);
     me.typeOverride = ["Air"];
-    expect(b.resolveMoveType(me, mv).type).toBe("Normal");
+    expect(now()).toEqual(["Normal", 1]);
   });
   it("Counter-style moves return the last hit of the right category, and fail without one", async () => {
     const data = await setup();

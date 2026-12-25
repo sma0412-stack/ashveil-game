@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { active, battle, fixtureData, mon } from "./helpers";
 import { ScriptedRng } from "../src/core/rng";
+import type { Battle } from "../src/battle/battle";
+import type { BattleCreature } from "../src/battle/creature";
+import { modify } from "../src/battle/util";
 
 // The fields used here are invented fixtures (tests/fixtures/data/fields.json):
 // "mire-test" (permanent, most rules), "prism-test" (5 turns, can overlay) and "still-test" (blocks changes).
@@ -96,7 +99,7 @@ describe("field rules for creatures", () => {
     const data = await fixtureData();
     const plain = battle(data, [mon(data, "3")], [mon(data, "2")]);
     const mire = battle(data, [mon(data, "3")], [mon(data, "2")], { startTerrain: "mire-test" });
-    expect(mire.stat(active(mire, 0), "spe")).toBe(Math.floor(plain.stat(active(plain, 0), "spe") * 0.75));
+    expect(mire.stat(active(mire, 0), "spe")).toBe(modify(plain.stat(active(plain, 0), "spe"), 0.75));
     // Water types and the exempt ability are left alone
     expect(mire.stat(active(mire, 1), "spe")).toBe(plain.stat(active(plain, 1), "spe"));
     const ex = battle(data, [mon(data, "3", 50, { ability: "steady" })], [mon(data, "2")], { startTerrain: "mire-test" });
@@ -250,13 +253,13 @@ describe("field transitions and combos", () => {
 describe("field-dependent moves and counters", () => {
   const hit = { kind: "move" as const, slot: 0, moveIndex: 0, target: { side: 1 as const, slot: 0 } };
   it("a natural-type move takes the field's type, the overlay's first, and keeps its own with no field", async () => {
-    const { b, me, data } = await pair("3", "2", "mire-test");
-    const mv = data.getMove("20");
-    expect(b.resolveMoveType(me, mv)).toMatchObject({ type: "Water", powerMult: 2 });
+    const { b, me, foe, data } = await pair("3", "2", "mire-test");
+    const mv = data.getMove("20"), now = (x: { b: Battle; me: BattleCreature; foe: BattleCreature }) => [x.b.resolveMoveType(x.me, mv).type, x.b.basePowerFor(x.me, x.foe, mv) / mv.power];
+    expect(now({ b, me, foe })).toEqual(["Water", 2]);
     b.setTerrain("prism-test");
     expect(b.resolveMoveType(me, mv).type).toBe("Air");
     const plain = await pair("3", "2");
-    expect(plain.b.resolveMoveType(plain.me, mv)).toMatchObject({ type: "Normal", powerMult: 1 });
+    expect(now(plain)).toEqual(["Normal", 1]);
   });
   it("a field-type move turns the user into the field's natural type", async () => {
     const { b, me } = await pair("3", "2", "mire-test", ["21"]);

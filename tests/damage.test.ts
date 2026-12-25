@@ -99,7 +99,7 @@ describe("fallback move when out of PP", async () => {
     const b = battle(data, [mon(data, "1")], [mon(data, "4")]);
     const u = active(b, 0), t = active(b, 1);
     u.ref.moves.forEach((m) => (m.pp = 0));
-    b.useMove(u, { kind: "move", slot: 0, moveIndex: 0 });
+    b.useMove(u, b.lockedAction(0, { kind: "move", slot: 0, moveIndex: 0 }) as never); // settled as the turn begins
     expect(t.hp).toBeLessThan(t.maxHp);
     expect(u.hp).toBeLessThan(u.maxHp);
     expect(b.log.some((l) => l.includes(b.fallbackMove.name))).toBe(true);

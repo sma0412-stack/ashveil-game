@@ -18,6 +18,11 @@ export function modify(value: number, mult: number): number {
   return tr((tr(value * m) + 2048 - 1) / 4096);
 }
 
+/** Several multipliers on one value are first chained together, rounding to the nearest 1/4096 each time, and then applied once. A chain starts at ONE. */
+export const ONE = 4096;
+export const link = (chain: number, mult: number) => Math.floor((chain * Math.round(mult * 4096) + 2048) / 4096);
+export const applyChain = (value: number, chain: number) => (chain === ONE ? value : tr((tr(value * chain) + 2047) / 4096));
+
 /** Two sets of stat changes added together; undefined when neither is given. */
 export const addStats = (a: StatChanges | undefined, b: StatChanges | undefined): StatChanges | undefined => {
   if (!a || !b) return a ?? b;
@@ -40,6 +45,6 @@ export const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])
  */
 export const FALLBACK_MOVE: MoveDef = {
   id: "__fallback", name: "Frantic Swipe", type: "???", category: "physical", power: 50, accuracy: null, pp: 1,
-  priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["contact"],
+  priority: 0, target: "randomFoe", critRate: 0, multiHit: null, flags: ["contact"],
   onHitEffects: [{ type: "recoil", percentOfMaxHp: 0.25, direct: true }],
 };

@@ -10,42 +10,45 @@ import { BOOST_KEYS, NEGATIVE_VOLATILES, VOLATILE_ALIASES, part, zeroBoosts } fr
 export const faints = part({
   /**
    * Applies damage. Returns HP actually removed. Overflow past current HP is always discarded.
-   * Order: survive-at-full-HP items first, then boss shields, then normal HP loss.
+   * Order: what lets the target hold on first, then boss shields, then normal HP loss.
+   * source: whose move it was; selfHit: it struck itself in its confusion, which counts as a move without a category.
    */
-  applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature; category?: "physical" | "special" | "status" } = {}): number {
+  applyDamage(target: BattleCreature, amount: number, opts: { indirect?: boolean; source?: BattleCreature; category?: "physical" | "special" | "status"; selfHit?: boolean } = {}): number {
     if (amount <= 0 || target.fainted) return 0;
     if (opts.indirect && target.hooks.magicGuard) return 0;
-    if (opts.source && !opts.indirect && this.decoyHolds(opts.source, target, opts.category)) {
+    const byMove = !!opts.selfHit || (!!opts.source && !opts.indirect);
+    const decoy = target.hooks.decoy;
+    if (byMove && (opts.selfHit ? !!decoy && !target.decoyUsed && !decoy.category : this.decoyHolds(opts.source, target, opts.category))) {
       target.decoyUsed = target.decoyBreaking = true;
       this.msg(target.hooks.decoy!.message.replace(/\{name\}/g, target.name));
       return 0;
     }
     let amt = Math.min(Math.floor(amount), target.hp);
-    if (opts.source && !opts.indirect && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
+    if (byMove && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
       amt = target.hp - 1;
       const sm = this.defHooks(opts.source, target).sturdyMessage;
       this.msg(sm ? sm.replaceAll("{name}", target.name) : `[${this.abilityName(target)}] ${target.name} endured the hit!`);
     }
-    if (opts.source && !opts.indirect && amt >= target.hp && this.hasVolatileWith(target, (d) => !!d.endure)) {
+    if (byMove && amt >= target.hp && this.hasVolatileWith(target, (d) => !!d.endure)) {
       amt = target.hp - 1;
       this.msg(`${target.name} endured the hit!`);
     }
     const held = this.heldOf(target) ? this.data.items.get(target.item!) : undefined;
-    if (amt >= target.hp && target.hp === target.maxHp && held && this.heldOf(target)?.surviveAtFullHp) {
+    if (byMove && amt >= target.hp && target.hp === target.maxHp && held && this.heldOf(target)?.surviveAtFullHp) {
       amt = target.hp - 1;
       target.item = null;
       this.msg(`${target.name} hung on using its ${held.name}!`);
     }
     const sc = held ? this.heldOf(target)?.surviveChance : undefined;
-    if (sc && opts.source && !opts.indirect && amt >= target.hp && chance(this.rng, sc / 100)) {
+    if (sc && byMove && amt >= target.hp && chance(this.rng, sc / 100)) {
       amt = target.hp - 1;
       this.msg(`${target.name} hung on using its ${held!.name}!`);
     }
     if (amt > 0) {
       target.damagedThisTurn = true;
       if (opts.source && !opts.indirect) target.hitBy.add(opts.source);
+      if (target.stored && opts.source && !opts.indirect && opts.source !== target) { target.stored.damage += amt; target.stored.from = opts.source; }
       if (opts.source && !opts.indirect && opts.category && opts.source.side !== target.side) {
-        if (target.stored) { target.stored.damage += amt; target.stored.from = opts.source; }
         const cat = opts.category;
         if (!target.sprung && this.hasVolatileWith(target, (d) => !!d.springsOnHit?.categories.includes(cat as "physical"))) {
           target.sprung = true;
@@ -168,7 +171,8 @@ export const faints = part({
     const downed: { c: BattleCreature; by?: BattleCreature }[] = [];
     while (this.faintQueue.length) {
       const { c, by } = this.faintQueue.shift()!;
-      const foe = by && by.side !== c.side ? by : undefined;
+      // only a move being used right now is answered, not one from turns ago that lands (Future Sight)
+      const foe = by && by.side !== c.side && this.fieldTrigger?.user === by ? by : undefined;
       const takesDown = !!foe && this.hasVolatileWith(c, (d) => !!d.faintTakesAttacker);
       const grudge = !!foe && this.hasVolatileWith(c, (d) => !!d.faintDrainsPp);
       this.onFaint(c);
@@ -185,13 +189,13 @@ export const faints = part({
   /** What a creature gets for striking others down: Moxie-type boosts scaled by how many went down together, and a field's koBoost for each. */
   koRewards(downed: { c: BattleCreature; by?: BattleCreature }[]) {
     const src = downed[downed.length - 1].by, n = downed.length;
-    let ko = src && !src.fainted ? src.hooks.onKO : undefined;
+    let ko = src && !src.fainted && src.isActive ? src.hooks.onKO : undefined;
     if (ko?.once) { if (src!.koBoosted) ko = undefined; else src!.koBoosted = true; }
     if (ko?.stats) this.boost(src!, ko.once ? ko.stats : Object.fromEntries(Object.entries(ko.stats).map(([k, v]) => [k, v! * n])));
     if (ko?.highestStat) this.boost(src!, { [this.highestStat(src!)]: ko.highestStat * n });
     let kb = 0;
     for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
-    if (kb) for (const { c, by } of downed) if (by && !by.fainted) this.boost(by, { [this.highestStat(c)]: kb });
+    if (kb) for (const { c, by } of downed) if (by && !by.fainted && by.isActive) this.boost(by, { [this.highestStat(c)]: kb });
   },
   onFaint(c: BattleCreature) {
     c.falling = false;

@@ -841,7 +841,7 @@ function battleInput(m: BattleMode, k: string) {
       const chk = b.canUseMove(c, m.cursor);
       if (!chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
       const mv = data.getMove(c.ref.moves[m.cursor].id);
-      if (b.format === "doubles" && mv.target === "normal") { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
+      if (b.format === "doubles" && ASKS_TARGET.includes(b.asUsedBy(c, mv).target)) { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
       queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv), tera: m.tera && b.canTera(c) });
       break;
     }
@@ -914,11 +914,13 @@ function bagItems(m: BattleMode): Id[] {
     return it && (it.heal || (it.capture && m.wild)) && (state.d.bag[id] - m.actions.filter((a) => "itemId" in a && a.itemId === id).length) > 0;
   });
 }
+/** Moves whose target the player picks in a double battle. */
+const ASKS_TARGET = ["normal", "any", "foe", "selfOrAlly"];
 function targetOptions(m: BattleMode) {
-  const b = m.b, me = cur(m);
+  const b = m.b, me = cur(m), at = b.asUsedBy(me, data.getMove(me.ref.moves[m.pendingMove!].id)).target;
   const list: { label: string; ref: { side: SideId; slot: number } }[] = [];
-  b.sides[1].active.forEach((c, i) => c && !c.fainted && list.push({ label: c.name, ref: { side: 1, slot: i } }));
-  b.sides[0].active.forEach((c, i) => c && !c.fainted && c !== me && list.push({ label: `${c.name} (ally)`, ref: { side: 0, slot: i } }));
+  if (at !== "selfOrAlly") b.sides[1].active.forEach((c, i) => c && !c.fainted && list.push({ label: c.name, ref: { side: 1, slot: i } }));
+  if (at !== "foe") b.sides[0].active.forEach((c, i) => c && !c.fainted && (c !== me || at === "selfOrAlly") && list.push({ label: c === me ? c.name : `${c.name} (ally)`, ref: { side: 0, slot: i } }));
   return list;
 }
 

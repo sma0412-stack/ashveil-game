@@ -393,7 +393,7 @@ export class GameData {
       for (const k of ["hp", "atk", "def", "spa", "spd", "spe"] as const)
         chk(typeof s.baseStats?.[k] === "number", `species ${s.id}: baseStats.${k} missing`);
     }
-    const targets = ["normal", "any", "allAdjacentFoes", "allAdjacent", "self", "ally", "allySide", "foeSide", "field", "all"];
+    const targets = ["normal", "any", "foe", "randomFoe", "allAdjacentFoes", "allAdjacent", "self", "ally", "selfOrAlly", "allies", "allySide", "foeSide", "field", "all"];
     // volatiles the engine knows by name; everything else must be defined in fields.json "volatiles"
     const builtIn = ["flinch", "infatuation", "attract", "torment", "taunt", "redirect", "trapped"];
     for (const m of this.moves.values()) {
@@ -405,6 +405,8 @@ export class GameData {
         chk(this.species.has(form), `move ${m.id}: typeByForm names unknown species ${form}`);
         chk(types.has(t), `move ${m.id}: typeByForm names unknown type ${t}`);
       }
+      for (const id of m.targetWhen?.terrains ?? []) chk(this.terrains.has(id), `move ${m.id}: targetWhen names unknown field ${id}`);
+      if (m.targetWhen) chk(targets.includes(m.targetWhen.target), `move ${m.id}: targetWhen has unknown target ${m.targetWhen.target}`);
       for (const form of m.teraForms ?? []) chk(this.species.has(form), `move ${m.id}: teraForms names unknown species ${form}`);
       for (const e of m.onHitEffects ?? []) {
         if (e.type === "setHazard") chk(this.hazards.has(e.hazard), `move ${m.id}: unknown hazard ${e.hazard}`);

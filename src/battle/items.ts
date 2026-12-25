@@ -115,6 +115,7 @@ export const items = part({
         this.msg(`${c.name} used its ${this.data.getItem(c.item!).name} to activate its ${this.abilityName(c)}!`);
         this.consumeItem(c);
         c.boosterActive = true;
+        this.syncBestStat(c);
       }
       const fs = this.heldOf(c)?.fieldSeeds;
       const seedField = fs && [this.terrain?.id, this.overlay?.id].find((f) => f && fs[f]);

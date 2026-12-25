@@ -61,6 +61,9 @@ export interface DamageContext {
   bondMultiplier?: number;
   /** A substitute takes the hit: the target's berry doesn't weaken it. */
   sub?: boolean;
+  /** Further multipliers on the power (the move's own conditions, a changed type, a splash) and on the damage. */
+  mods?: number[];
+  damageMods?: number[];
 }
 /** One block of field effects: the field itself, its current phase, or an overlay. */
 export interface FieldPart { mods: FieldModifiers; field: TerrainDef; grounded: boolean; isOverlay: boolean }

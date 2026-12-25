@@ -194,11 +194,11 @@ describe("recharging", () => {
 });
 
 describe("turn-order power", () => {
-  // The battle log doesn't print power, so these read basePowerFor at the moment the move runs.
+  // The battle log doesn't print power, so these read it at the moment the move runs.
   function spy(b: Awaited<ReturnType<typeof duel>>["b"], id: string) {
     const seen: number[] = [];
-    const orig = b.basePowerFor.bind(b);
-    b.basePowerFor = (u, t, m) => { const p = orig(u, t, m); if (m.id === id) seen.push(p); return p; };
+    const orig = b.powerOf.bind(b);
+    b.powerOf = (u, t, m) => { const o = orig(u, t, m); if (m.id === id) seen.push(o.mods.reduce((p, x) => p * x, o.power)); return o; };
     return seen;
   }
   it("Payback doubles only if the target already moved", async () => {

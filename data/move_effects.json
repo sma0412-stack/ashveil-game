@@ -427,7 +427,8 @@
       "from": "targetChosen",
       "excludeFlag": "failmefirst",
       "powerMultiplier": 1.5
-    }
+    },
+    "target": "foe"
   },
   "ally-switch": {
     "onHitEffects": [
@@ -464,7 +465,8 @@
         "type": "setAbility",
         "mode": "copyTargetToTeam"
       }
-    ]
+    ],
+    "target": "foe"
   },
   "transform": {
     "onHitEffects": [
@@ -531,7 +533,8 @@
     "powerBoost": [
       {
         "when": "userFailedLastTurn",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -539,7 +542,8 @@
     "powerBoost": [
       {
         "when": "userFailedLastTurn",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -771,7 +775,14 @@
         "grounded": "user",
         "multiplier": 1.5
       }
-    ]
+    ],
+    "targetWhen": {
+      "terrains": [
+        "psychic-terrain"
+      ],
+      "grounded": true,
+      "target": "allAdjacentFoes"
+    }
   },
   "rising-voltage": {
     "powerBoost": [
@@ -781,7 +792,8 @@
           "electric-terrain"
         ],
         "grounded": "target",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -820,7 +832,8 @@
         "statuses": [
           "slp"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ],
     "curesTargetStatus": [
@@ -834,7 +847,8 @@
         "statuses": [
           "par"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ],
     "curesTargetStatus": [
@@ -1099,7 +1113,8 @@
         "tags": [
           "ground"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -1179,7 +1194,8 @@
     "powerBoost": [
       {
         "when": "targetStatus",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -1329,7 +1345,8 @@
       "startMessage": "{name} caused an uproar!",
       "continueMessage": "{name} is making an uproar!",
       "endMessage": "{name} calmed down."
-    }
+    },
+    "target": "randomFoe"
   },
   "defense-curl": {
     "onHitEffects": [
@@ -1509,10 +1526,11 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "dragon-cheer",
-        "toAllies": true
+        "volatile": "dragon-cheer"
       }
-    ]
+    ],
+    "target": "ally",
+    "accuracy": null
   },
   "teatime": {
     "onHitEffects": [
@@ -1609,16 +1627,16 @@
     "onHitEffects": [
       {
         "type": "heal",
+        "target": "target",
         "percent": 0.25,
-        "withAllies": true,
         "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
-        "quiet": true,
-        "withAllies": true
+        "target": "target"
       }
-    ]
+    ],
+    "target": "allies"
   },
   "conversion-2": {
     "onHitEffects": [
@@ -1747,7 +1765,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "redirect"
+        "volatile": "powder-redirect"
       }
     ]
   },
@@ -1755,7 +1773,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "redirect"
+        "volatile": "spotlight"
       }
     ]
   },
@@ -1848,13 +1866,19 @@
       {
         "type": "volatile",
         "volatile": "curse",
-        "toFoe": true,
         "hpCost": 0.5,
         "userTypes": [
           "Ghost"
         ]
       }
-    ]
+    ],
+    "target": "self",
+    "targetWhen": {
+      "userTypes": [
+        "Ghost"
+      ],
+      "target": "foe"
+    }
   },
   "magic-powder": {
     "onHitEffects": [
@@ -2028,7 +2052,8 @@
         ],
         "amount": 2
       }
-    ]
+    ],
+    "target": "selfOrAlly"
   },
   "guard-swap": {
     "onHitEffects": [
@@ -2672,7 +2697,8 @@
     "powerBoost": [
       {
         "when": "targetStatus",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2719,7 +2745,8 @@
     "powerBoost": [
       {
         "when": "userNoItem",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2831,7 +2858,8 @@
     "powerBoost": [
       {
         "when": "userHitByTarget",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2839,7 +2867,8 @@
     "powerBoost": [
       {
         "when": "userHitByTarget",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2847,7 +2876,8 @@
     "powerBoost": [
       {
         "when": "targetMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2855,7 +2885,8 @@
     "powerBoost": [
       {
         "when": "targetDamaged",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2863,7 +2894,8 @@
     "powerBoost": [
       {
         "when": "targetNotMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2871,7 +2903,8 @@
     "powerBoost": [
       {
         "when": "targetNotMoved",
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "base"
       }
     ]
   },
@@ -2993,7 +3026,8 @@
         "tags": [
           "air"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -3007,7 +3041,8 @@
         "tags": [
           "air"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -3039,7 +3074,8 @@
         "tags": [
           "ground"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -3053,7 +3089,8 @@
         "tags": [
           "water"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ]
   },
@@ -3067,7 +3104,8 @@
         "tags": [
           "water"
         ],
-        "multiplier": 2
+        "multiplier": 2,
+        "as": "damage"
       }
     ],
     "onHitEffects": [
@@ -3078,16 +3116,20 @@
     ]
   },
   "outrage": {
-    "rampage": true
+    "rampage": true,
+    "target": "randomFoe"
   },
   "thrash": {
-    "rampage": true
+    "rampage": true,
+    "target": "randomFoe"
   },
   "petal-dance": {
-    "rampage": true
+    "rampage": true,
+    "target": "randomFoe"
   },
   "raging-fury": {
-    "rampage": true
+    "rampage": true,
+    "target": "randomFoe"
   },
   "toxic": {
     "sureHitForTypes": [
@@ -3138,7 +3180,8 @@
         "target": "target",
         "stats": {
           "eva": -1
-        }
+        },
+        "notThroughSubstitute": true
       },
       {
         "type": "clearHazards",
@@ -3581,7 +3624,8 @@
         "percentOfDamage": 0.5
       }
     ],
-    "thawsTarget": true
+    "thawsTarget": true,
+    "target": "allAdjacentFoes"
   },
   "metal-claw": {
     "onHitEffects": [
@@ -3812,7 +3856,8 @@
           "spd": 1
         }
       }
-    ]
+    ],
+    "target": "self"
   },
   "thunder-cage": {
     "onHitEffects": [
@@ -3860,6 +3905,8 @@
   "vice-grip": {
     "flags": [
       "contact",
+      "metronome",
+      "mirror",
       "protect"
     ]
   },
@@ -3919,6 +3966,8 @@
       }
     ],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ]
   },
@@ -3933,20 +3982,31 @@
       }
     ],
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ]
   },
   "mud-bomb": {
     "flags": [
       "bullet",
+      "metronome",
+      "mirror",
       "protect"
     ]
   },
   "poltergeist": {
-    "needsTargetItem": true
+    "needsTargetItem": true,
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ]
   },
   "shadow-bone": {
     "flags": [
+      "metronome",
+      "mirror",
       "protect"
     ]
   },
@@ -3963,6 +4023,7 @@
     ],
     "flags": [
       "contact",
+      "mirror",
       "protect"
     ]
   },
@@ -4163,25 +4224,26 @@
     "onHitEffects": [
       {
         "type": "heal",
+        "target": "target",
         "percent": 0.25,
-        "withAllies": true,
         "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
-        "quiet": true,
-        "withAllies": true
+        "target": "target"
       }
-    ]
+    ],
+    "target": "allies"
   },
   "life-dew": {
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.25,
-        "withAllies": true
+        "target": "target",
+        "percent": 0.25
       }
-    ]
+    ],
+    "target": "allies"
   },
   "scald": {
     "thawsTarget": true
@@ -4194,5 +4256,20 @@
   },
   "spectral-thief": {
     "stealsBoosts": true
+  },
+  "howl": {
+    "target": "allies",
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
+  },
+  "dragon-darts": {
+    "splitsHits": true
   }
 }

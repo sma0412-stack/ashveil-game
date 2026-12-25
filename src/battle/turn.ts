@@ -55,6 +55,8 @@ export const turn = part({
       }
       this.runEjects();
       this.activationItems();
+      this.settleBoosts();
+      this.runEjects();
       this.seekTraces();
       this.checkEnd();
       this.update();
@@ -97,6 +99,11 @@ export const turn = part({
     }
     q.push(...rest.sort((x, y) => x.order - y.order || y.prio - x.prio || y.spe - x.spe || x.tie - y.tie));
   },
+  /** A creature knocked out of the air loses the move it had coming this turn (Gravity, Smack Down). */
+  cancelMove(c: BattleCreature) {
+    const q = this.turnQueue ?? [];
+    for (let i = q.length - 1; i > this.turnPos; i--) if (q[i].c === c && q[i].a.kind === "move") q.splice(i, 1);
+  },
   /** Moves a waiting action up to right after the current one. */
   actNext(e: TurnEntry) {
     const q = this.turnQueue!;
@@ -133,6 +140,7 @@ export const turn = part({
     if (this.ended) return;
     for (const c of this.bySpeed()) {
       if (c.fainted) continue;
+      this.syncBestStat(c);
       if (c.decoyBreaking) {
         c.decoyBreaking = false;
         const pct = c.hooks.decoy?.damagePercent;
@@ -183,18 +191,15 @@ export const turn = part({
       this.futureAttacks.splice(this.futureAttacks.indexOf(f), 1);
       const t = this.sides[f.side].active[f.slot];
       if (!t || t.fainted) continue;
-      const move = this.data.getMove(f.moveId);
+      if (t === f.user) continue; // it stands where its own attack was aimed
+      const move = this.data.getMove(f.moveId), user = f.user;
       this.msg(`${t.name} took the ${move.name} attack!`);
-      if (!this.accuracyCheck(f.user, t, move.accuracy, move)) { this.msg(`${f.user.name}'s attack missed ${t.name}!`); continue; }
-      const crit = this.rollCrit(move.critRate, f.user, t);
-      const roll = this.fieldRoll(randInt(this.rng, 0, 15));
-      const { damage, eff } = this.computeDamage(f.user, t, move, { moveType: f.type, power: move.power, spread: false, crit, roll, ignoreTypeChart: false });
-      if (eff === 0) { this.msg(`It doesn't affect ${t.name}...`); continue; }
-      if (crit) this.msg("A critical hit!");
-      if (eff > 1) this.msg("It's super effective!");
-      if (eff < 1) this.msg("It's not very effective...");
-      if (this.subBlocks(f.user, t, move)) this.hitSubstitute(t, damage);
-      else this.applyDamage(t, damage, { source: f.user });
+      // guards don't stop it; everything else about a hit goes as usual
+      for (const v of [...t.volatiles.keys()]) if (this.isGuard(v)) { t.volatiles.delete(v); t.volatileSource.delete(v); }
+      const u = this.moveUse(user, move, f.type);
+      this.strike(u, [t]);
+      const orb = this.heldOf(user)?.recoilPercent;
+      if (orb && u.landed && user.isActive && !user.fainted) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * orb)), { indirect: true });
     }
   },
   /**
@@ -225,7 +230,10 @@ export const turn = part({
       one(c, 28, 2, () => this.abilityTurnEnd(c));
       one(c, 28, 3, () => this.orbTurnEnd(c));
       one(c, 29, 0, () => this.formTurnEnd(c));
+      one(c, 29, 1, () => this.settleBoosts(c));
       one(c, 100, 0, () => {
+        // whoever falls asleep in the middle of a rampage calms down, without the confusion
+        if (c.status === "slp" && c.locked?.kind === "rampage" && this.data.getMove(c.locked.moveId).rampage) c.locked = null;
         if (c.rampageOver && c.status !== "slp" && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
         c.rampageOver = false;
       });
@@ -277,6 +285,7 @@ export const turn = part({
       if (c.fainted) continue;
       this.residualHooks(c, "weather");
       if (!pct || c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
+      if (c.locked?.invulnerable && w.sparesInvulnerable?.includes(c.locked.invulnerable)) continue;
       this.msg(`${c.name} is buffeted by the ${w.name}!`);
       this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
     }
@@ -403,7 +412,7 @@ export const turn = part({
     if (c.hooks.randomTypeEachTurn) this.setRandomType(c);
     const bd = c.hooks.damagesSleepingFoes;
     if (bd) for (const f of this.foeSide(c).active) {
-      if (!f || f.fainted || f.status !== "slp" || f.hooks.magicGuard) continue;
+      if (!f || f.fainted || !this.asleep(f) || f.hooks.magicGuard) continue;
       this.msg(`[${this.abilityName(c)}] ${f.name} is tormented!`);
       this.applyDamage(f, Math.max(1, Math.floor(f.maxHp * bd)), { indirect: true });
     }

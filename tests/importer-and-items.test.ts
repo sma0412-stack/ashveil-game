@@ -330,6 +330,8 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50, { item: "t-herb" })], [mon(data, "3", 50, { item: "t-amulet" })]);
     const me = active(b, 0), foe = active(b, 1);
     b.boost(me, { atk: -2, spe: 1 }, foe);
+    expect(me.boosts.atk).toBe(-2); // the item waits until the move is over
+    b.settleBoosts();
     expect(me.boosts.atk).toBe(0);
     expect(me.boosts.spe).toBe(1);
     expect(me.item).toBeNull();
@@ -493,10 +495,12 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-mirror" })]);
     const me = active(b, 0), t = active(b, 1);
     b.boost(me, { atk: 2, def: -1 });
+    b.settleBoosts();
     expect(t.boosts.atk).toBe(2);
     expect(t.boosts.def).toBe(0);
     expect(t.item).toBeNull();
     b.boost(me, { spe: 1 });
+    b.settleBoosts();
     expect(t.boosts.spe).toBe(0);
   });
 
@@ -512,10 +516,12 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-pack" }), mon(data, "4", 50)]);
     const holder = active(b, 1);
     b.boost(holder, { def: -1 }, active(b, 0));
+    b.settleBoosts();
     b.runEjects();
     expect(active(b, 1)).not.toBe(holder);
     const b2 = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-pack" })]);
     b2.boost(active(b2, 1), { def: -1 }, active(b2, 0));
+    b2.settleBoosts();
     b2.runEjects();
     expect(active(b2, 1).item).toBe("t-pack");
   });

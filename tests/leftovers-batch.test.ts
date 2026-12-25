@@ -732,7 +732,7 @@ describe("fixed damage, Metronome floor and quiet target cures", () => {
     data.moves.set("t-wag", atk("t-wag", { category: "status", callsMove: { from: "any", requireFlag: "t-pick", minPower: 70 } }) as never);
     for (let i = 0; i < 5; i++) {
       const b = battle(data, [mon(data, "1", 50, { moves: ["t-wag"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
-      expect(b.calledMove(active(b, 0), data.moves.get("t-wag")!, mv(0))?.id).toBe("t-strong");
+      expect(b.calledMove(active(b, 0), data.moves.get("t-wag")!, undefined)?.id).toBe("t-strong");
     }
   });
   it("cureTarget statuses, quiet and message", async () => {

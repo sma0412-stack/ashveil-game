@@ -11,7 +11,7 @@ const MOVES: Partial<MoveDef>[] = [
   caller("t-wave", { from: "any", requireFlag: "t-callable", message: "{name} waved up {move}!" }),
   caller("t-mumble", { from: "ownMoves", excludeFlag: "t-nocall", whileAsleep: true }),
   caller("t-echo", { from: "lastUsed" }),
-  caller("t-mirror", { from: "targetLast" }),
+  { ...caller("t-mirror", { from: "targetLast" }), target: "normal" },
   caller("t-borrow", { from: "party" }),
 ];
 
