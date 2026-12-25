@@ -58,7 +58,10 @@
       },
       {
         "type": "volatile",
-        "volatile": "no-retreat"
+        "volatile": "no-retreat",
+        "unlessHas": [
+          "trapped"
+        ]
       }
     ]
   },
@@ -76,7 +79,8 @@
         },
         "hpCost": 0.33
       }
-    ]
+    ],
+    "needsHpOver": 0.33
   },
   "fillet-away": {
     "onHitEffects": [
@@ -90,7 +94,8 @@
         },
         "hpCost": 0.5
       }
-    ]
+    ],
+    "needsHpOver": 0.5
   },
   "chloroblast": {
     "onHitEffects": [
@@ -105,7 +110,8 @@
   "order-up": {
     "commandedStats": {
       "atk": 1
-    }
+    },
+    "boostedAsSecondary": true
   },
   "sky-drop": {
     "charge": {
@@ -674,7 +680,10 @@
       {
         "type": "volatile",
         "volatile": "trapped",
-        "both": true
+        "both": true,
+        "unlessHas": [
+          "no-retreat"
+        ]
       }
     ]
   },
@@ -3013,7 +3022,8 @@
         "spa": 1
       }
     },
-    "onHitEffects": []
+    "onHitEffects": [],
+    "boostedAsSecondary": true
   },
   "geomancy": {
     "charge": {
@@ -3174,7 +3184,7 @@
     "clearsOverlay": true
   },
   "steel-roller": {
-    "clearsOverlay": true,
+    "clearsOverlay": "asItHits",
     "needsTerrain": true
   },
   "defog": {
@@ -4287,6 +4297,30 @@
           "gravity"
         ],
         "multiplier": 1.5
+      }
+    ]
+  },
+  "autotomize": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "spe": 2
+        }
+      },
+      {
+        "type": "loseWeight",
+        "kg": 100,
+        "message": "{name} became nimble!"
+      }
+    ]
+  },
+  "snap-trap": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "bound"
       }
     ]
   }

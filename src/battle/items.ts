@@ -23,7 +23,7 @@ export const items = part({
     const id = c.item;
     const berry = !!this.heldOf(c)?.berry;
     c.item = null;
-    if (id) { c.lastConsumed = id; c.itemUsedTurn = this.turn; }
+    if (id) { c.lastConsumed = id; c.itemUsedTurn = this.thisTurn(); }
     if (id && this.allyOf(c)?.hooks.passesItemToAlly && !this.symbiosisQueue.includes(c)) this.symbiosisQueue.push(c);
     if (!id || !berry) return;
     c.lastBerry = id;
@@ -67,6 +67,7 @@ export const items = part({
     for (const v of h.curesVolatiles ?? []) if (c.volatiles.has(v)) this.endVolatile(c, v);
   },
   heldOf(c: BattleCreature) {
+    if (c.away) return undefined;
     if (c.item && c.volatiles.size && this.hasVolatileWith(c, (d) => !!d.suppressesItem)) return undefined;
     if (c.item && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
     const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
@@ -143,7 +144,7 @@ export const items = part({
       for (const side of this.sides) if (!side.hazards.has(h)) side.hazards.set(h, 1);
       this.msg(`${def.name} was laid on both sides!`);
     }
-    if (s.recharge && !c.fainted) c.volatiles.set("recharge", -1);
+    if (s.recharge && !c.fainted) c.volatiles.set("recharge", 2);
   },
   /** Blunder Policy style: the holder's move missed on accuracy. */
   missItem(user: BattleCreature) {

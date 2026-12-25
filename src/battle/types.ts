@@ -15,7 +15,8 @@ export type Action =
   | { kind: "run"; slot: number };
 /** One entry of a turn's action order. */
 /** order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket (Quick Claw, Stall). */
-export type TurnEntry = { a: Action; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number };
+/** at: who stood where a move was aimed as the turn began. */
+export type TurnEntry = { a: Action; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
 export interface Side {
   id: SideId;
   party: BattleCreature[];

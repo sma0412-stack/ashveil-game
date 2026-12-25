@@ -18,7 +18,8 @@ export const abilities = part({
   abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; },
   /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
   defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
-    return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : target.hooks;
+    const h = target.hooks;
+    return user && user !== target && !h.notIgnorable && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : h;
   },
   /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
   abilityNeutralized(c: BattleCreature): boolean {
@@ -68,7 +69,8 @@ export const abilities = part({
       const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
       const want = wt?.[this.weatherFor(c) ?? ""]
         ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined)
-        ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : undefined))(this.naturalType()) : undefined);
+        // without a field, a creature that transformed into one with Mimicry gets the types it had before
+        ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : c.transformed ? this.data.getSpecies(c.preTransformForm).types : undefined))(this.naturalType()) : undefined);
       if (want) {
         if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
         c.setTypes(want); c.weatherTyped = true;
@@ -380,7 +382,11 @@ export const abilities = part({
     this.decoyForm(c);
   },
   /** How much Liquid Ooze multiplies the drain it turns into damage (a number on drainHurts; 1 otherwise). */
-  oozeMultiplier(c: BattleCreature) { return typeof c.hooks.drainHurts === "number" ? c.hooks.drainHurts : 1; },
+  /** Whoever would drain c is hurt instead (Liquid Ooze). */
+  oozeHurts(drainer: BattleCreature, c: BattleCreature, amount: number) {
+    this.msg(`${drainer.name} sucked up the liquid ooze!`);
+    this.applyDamage(drainer, Math.max(1, Math.floor(amount * (typeof c.hooks.drainHurts === "number" ? c.hooks.drainHurts : 1))), { indirect: true });
+  },
   /** Gulp Missile: one of its moves makes the holder catch something (if its mouth is empty). */
   takeGulpCatch(user: BattleCreature, move: MoveDef) {
     const g = user.hooks.gulpMissile;

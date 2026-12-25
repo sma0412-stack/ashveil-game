@@ -18995,8 +18995,7 @@
       "name": "No Retreat",
       "startMessage": "{name} can no longer escape because it used No Retreat!",
       "endMessage": "",
-      "trapsHolder": true,
-      "passable": true
+      "trapsHolder": true
     },
     {
       "id": "flash-fire",

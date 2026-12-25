@@ -24,8 +24,10 @@ export const damage = part({
     let chain = ONE;
     const by = (m: number | undefined) => { if (m !== undefined && m !== 1) chain = link(chain, m); };
     more.forEach(by);
-    for (const sm of c.hooks.statMultipliers ?? []) if (sm.stats[key] !== undefined && this.condOk(c, sm)) { if (sm.alone) value = modify(value, sm.stats[key]!); else by(sm.stats[key]); }
-    for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of g.hooks.allyStatMultipliers ?? []) if (this.condOk(g, sm)) by(sm.stats[key]);
+    // attacked by something that ignores abilities, what an ability does for the defenses doesn't count
+    const hooksOf = (x: BattleCreature) => this.statAttacker ? this.defHooks(this.statAttacker, x) : x.hooks;
+    for (const sm of hooksOf(c).statMultipliers ?? []) if (sm.stats[key] !== undefined && this.condOk(c, sm)) { if (sm.alone) value = modify(value, sm.stats[key]!); else by(sm.stats[key]); }
+    for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of hooksOf(g).allyStatMultipliers ?? []) if (this.condOk(g, sm) && (!sm.species || this.isSpecies(g, sm.species))) by(sm.stats[key]);
     const bh = c.hooks.boostHighestStat;
     if (bh && (c.boosterActive || this.condOk(c, bh)) && (c.bestStat ?? this.bestStatNow(c)) === key) by(key === "spe" ? bh.speMultiplier : bh.multiplier);
     const held = this.heldOf(c);
@@ -137,7 +139,8 @@ export const damage = part({
     if (k.allyAbilities) { const al = this.allyOf(c); if (!al || al.fainted || !k.allyAbilities.includes(al.ability)) return false; }
     return true;
   },
-  hasRecoil(move: MoveDef) { return (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); },
+  /** Recoil, or a crash when it misses (Reckless counts both). */
+  hasRecoil(move: MoveDef) { return move.crashOnMiss !== undefined || (move.onHitEffects ?? []).some((e) => e.type === "recoil" && !e.percentOfMaxHp); },
   hasSecondary(move: MoveDef) {
     return move.category !== "status" && (!!move.countsAsSecondary || (move.onHitEffects ?? []).some((e) => (e as { chance?: number }).chance !== undefined));
   },
@@ -150,7 +153,7 @@ export const damage = part({
     if (f.minPriority !== undefined && move.priority < f.minPriority) return false;
     if (f.multiHit && !move.multiHit) return false;
     if (f.recoil && !this.hasRecoil(move)) return false;
-    if (f.secondary && !this.hasSecondary(move)) return false;
+    if (f.secondary && !move.boostedAsSecondary && !this.hasSecondary(move)) return false;
     if (f.healing && !move.flags.includes("heal")) return false;
     if (f.contact && !move.flags.includes("contact")) return false;
     if (f.superEffective && !(hit && hit.eff > 1)) return false;
@@ -207,7 +210,7 @@ export const damage = part({
     const pfa = user.hooks.powerPerFaintedAlly;
     if (pfa) onPower(1 + pfa.step * Math.min(pfa.max, user.fallen));
     const ownAuras = parts.some((p) => p.mods.aurasOwnSide);
-    if (present.some((o) => o.hooks.aura === type && (!ownAuras || o.side === user.side))) onPower(present.some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096);
+    if (present.some((o) => o.hooks.aura === type && (!ownAuras || o.side === user.side))) onPower(present.some((o) => this.defHooks(user, o).auraBreak) ? 3072 / 4096 : 5448 / 4096);
     if (held?.typeBoost?.type === type) onPower(held.typeBoost.multiplier);
     if (held?.powerBoost && (!held.powerBoost.types || held.powerBoost.types.includes(type))) onPower(held.powerBoost.multiplier);
     if (held?.categoryBoost?.category === move.category) onPower(held.categoryBoost.multiplier);
@@ -515,15 +518,14 @@ export const damage = part({
     }
     return this.rng.next() * 100 < acc;
   },
-  /** Weight in kg; a custom form without one uses its base dex species. */
-  weightOf(c: BattleCreature): number {
+  /** Weight in tenths of a kg, always a whole number; a custom form without one uses its base dex species. by: whoever goes by it, with a move. */
+  weightOf(c: BattleCreature, by?: BattleCreature): number {
     const sp = c.species;
-    let m = (c.hooks.weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
+    let m = (this.defHooks(by, c).weightMultiplier ?? 1) * (this.heldOf(c)?.weightMultiplier ?? 1);
     for (const [v] of c.volatiles) m *= this.data.volatiles.get(v)?.weightMultiplier ?? 1;
     for (const p of this.fieldParts()) m *= p.mods.weightMultiplier ?? 1;
-    if (sp.weightKg) return sp.weightKg * m;
-    const base = sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined;
-    return (base?.weightKg ?? 1) * m;
+    const kg = sp.weightKg || (sp.baseDexId != null ? this.data.species.get(String(sp.baseDexId)) : undefined)?.weightKg || 1;
+    return Math.max(1, Math.floor(Math.max(1, Math.round(kg * 10) - c.weightLost) * m));
   },
   /** The move's power with its own conditions counted in: what a player would call its power right now. */
   basePowerFor(user: BattleCreature, target: BattleCreature, move: MoveDef): number {
@@ -582,7 +584,7 @@ export const damage = part({
       case "targetInvulnerable": { const at = this.hiddenIn(target); return !!at && (!pb.tags || pb.tags.includes(at)); }
       case "weather": { const w = this.weatherFor(user); return !!w && (!pb.weathers || pb.weathers.includes(w)); }
       case "allyFaintedLastTurn": { const n = this.sides[user.side].lastFaintTurn; return n >= 0 && n === this.turn - 1; }
-      case "userLoweredThisTurn": return user.loweredTurn === this.turn;
+      case "userLoweredThisTurn": return user.loweredTurn === this.thisTurn();
       case "userFailedLastTurn": return user.failedTurn >= 0 && user.failedTurn === this.turn - 1;
       case "canSteal": return !user.item && this.itemRemovable(target) && !target.hooks.stickyHold;
       case "pseudo": return this.activePseudo().some((id) => !!pb.pseudo?.includes(id));
@@ -595,13 +597,14 @@ export const damage = part({
     if (!vp) return move.power;
     switch (vp.kind) {
       case "targetWeight": {
-        const w = this.weightOf(target);
-        return w < 10 ? 20 : w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
+        const w = this.weightOf(target, user);
+        return w < 100 ? 20 : w < 250 ? 40 : w < 500 ? 60 : w < 1000 ? 80 : w < 2000 ? 100 : 120;
       }
       case "weightRatio": {
-        let r = this.weightOf(user) / this.weightOf(target);
-        for (const p of this.fieldParts()) r *= p.mods.weightRatioMultiplier ?? 1;
-        return r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
+        let w = this.weightOf(user);
+        const than = this.weightOf(target, user);
+        for (const p of this.fieldParts()) w *= p.mods.weightRatioMultiplier ?? 1;
+        return w >= than * 5 ? 120 : w >= than * 4 ? 100 : w >= than * 3 ? 80 : w >= than * 2 ? 60 : 40;
       }
       case "userHpLow": {
         const p = Math.floor((48 * user.hp) / user.maxHp);

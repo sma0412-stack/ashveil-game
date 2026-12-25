@@ -102,6 +102,12 @@ export class BattleCreature {
   movedThisTurn = false;
   /** Creatures that hurt this one with a move this turn, and whether it took any damage this turn. */
   hitBy = new Set<BattleCreature>();
+  /** An attack got through to it this turn, whether or not it lost HP (Disguise takes the damage, but not the focus of Focus Punch). */
+  struck = false;
+  /** Tenths of a kg it has shed (Autotomize). */
+  weightLost = 0;
+  /** Off the field while an attack it left behind lands (Future Sight): its ability and item don't count. */
+  away = false;
   damagedThisTurn = false;
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
@@ -212,6 +218,7 @@ export class BattleCreature {
   /** Its types were set by weatherTypes (Forecast). */
   weatherTyped = false;
   get hooks(): AbilityHooks {
+    if (this.away) return {};
     for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
     if (this.gassed?.(this)) return {};
     if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return {};
@@ -292,7 +299,7 @@ export class BattleCreature {
     this.volatileSource.clear();
     this.critTyped.clear();
     this.substituteHp = 0;
-    this.protectStreak = this.swapStreak = 0;
+    this.protectStreak = this.swapStreak = this.weightLost = 0;
     this.disabledMove = null;
     this.encoreMove = null;
     this.moveActions = 0;

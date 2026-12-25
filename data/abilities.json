@@ -743,6 +743,9 @@
       "inertWhenTransformed": true,
       "allyStatMultipliers": [
         {
+          "species": [
+            "421"
+          ],
           "weather": [
             "sun"
           ],
@@ -842,7 +845,8 @@
     "name": "Full Metal Body",
     "description": "Other Pokémon cannot lower this Pokémon's stats.",
     "hooks": {
-      "preventStatDrops": true
+      "preventStatDrops": true,
+      "notIgnorable": true
     }
   },
   {
@@ -2008,6 +2012,7 @@
     "name": "Prism Armor",
     "description": "Reduces super-effective damage to 0.75×.",
     "hooks": {
+      "notIgnorable": true,
       "damageTaken": [
         {
           "superEffective": true,
@@ -2484,6 +2489,7 @@
     "name": "Shadow Shield",
     "description": "When this Pokémon has full HP, regular damage from moves is halved.",
     "hooks": {
+      "notIgnorable": true,
       "damageTaken": [
         {
           "fullHp": true,

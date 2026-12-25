@@ -477,6 +477,20 @@ export const fields = part({
     return null;
   },
   /** After a move goes through: the field transition it triggers, then any field combo it completes. */
+  clearOverlay() {
+    if (!this.overlay) return;
+    this.msg(`The ${this.data.terrains.get(this.overlay.id)?.name ?? "overlay"} was cleared away!`);
+    this.overlay = null;
+    this.fieldMoveCache.clear();
+  },
+  /** A move takes the field away right as it hits (Steel Roller), not once it is over. */
+  clearFieldNow() {
+    this.clearOverlay();
+    const ft = this.fieldTrigger, tr = ft?.transition;
+    if (!tr || tr.delayed) return;
+    ft.transition = null;
+    this.runTransition(tr, tr.from, ft.user);
+  },
   afterMoveField(ft: FieldTrigger) {
     // named rolls move on once the move is done, each once
     const stepped = new Set<Id>();
@@ -485,11 +499,7 @@ export const fields = part({
       stepped.add(st.cycle);
       this.fieldRolls.set(st.cycle, (this.fieldRolls.get(st.cycle) ?? 0) + 1);
     }
-    if (ft.move.clearsOverlay && this.overlay) {
-      this.msg(`The ${this.data.terrains.get(this.overlay.id)?.name ?? "overlay"} was cleared away!`);
-      this.overlay = null;
-      this.fieldMoveCache.clear();
-    }
+    if (ft.move.clearsOverlay === true) this.clearOverlay();
     const tr = ft.transition;
     if (!tr) {
       // moves that count toward a transition without reaching it yet: each counter once per use

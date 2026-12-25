@@ -960,6 +960,11 @@
         "stats": {
           "spe": 2
         }
+      },
+      {
+        "type": "loseWeight",
+        "kg": 100,
+        "message": "{name} became nimble!"
       }
     ],
     "flags": [
@@ -2415,7 +2420,8 @@
       "snatch",
       "sound"
     ],
-    "description": "User loses 33% of its Max HP. Raises all of the user’s stats by one stage."
+    "description": "User loses 33% of its Max HP. Raises all of the user’s stats by one stage.",
+    "needsHpOver": 0.33
   },
   {
     "id": "clear-smog",
@@ -4638,7 +4644,8 @@
       "selfStats": {
         "spa": 1
       }
-    }
+    },
+    "boostedAsSecondary": true
   },
   {
     "id": "electroweb",
@@ -5328,7 +5335,8 @@
     "flags": [
       "snatch"
     ],
-    "description": ""
+    "description": "",
+    "needsHpOver": 0.5
   },
   {
     "id": "final-gambit",
@@ -8455,7 +8463,10 @@
       {
         "type": "volatile",
         "volatile": "trapped",
-        "both": true
+        "both": true,
+        "unlessHas": [
+          "no-retreat"
+        ]
       }
     ],
     "flags": [
@@ -10694,7 +10705,10 @@
       },
       {
         "type": "volatile",
-        "volatile": "no-retreat"
+        "volatile": "no-retreat",
+        "unlessHas": [
+          "trapped"
+        ]
       }
     ],
     "flags": [
@@ -10918,7 +10932,8 @@
     "description": "",
     "commandedStats": {
       "atk": 1
-    }
+    },
+    "boostedAsSecondary": true
   },
   {
     "id": "origin-pulse",
@@ -15461,7 +15476,7 @@
       "protect"
     ],
     "description": "Ends the effect of Electric, Grassy, Misty, or Psychic Terrains. Fails if no Terrain is active. ",
-    "clearsOverlay": true,
+    "clearsOverlay": "asItHits",
     "needsTerrain": true
   },
   {
@@ -21951,8 +21966,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "bound",
-        "chance": 100
+        "volatile": "bound"
       }
     ],
     "flags": [

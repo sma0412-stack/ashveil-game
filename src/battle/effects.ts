@@ -30,7 +30,7 @@ export const effects = part({
   /** Changes c's stats; true if any of them moved (or the change was thrown back at its source). */
   boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false): boolean {
     if (c.fainted || !c.isActive) return false;
-    const mult = c.hooks.statChangeMultiplier ?? 1;
+    const mult = this.defHooks(this.currentMoveUser ?? undefined, c).statChangeMultiplier ?? 1;
     let moved = false;
     const gained: Partial<Record<BoostKey, number>> = {};
     for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
@@ -59,8 +59,8 @@ export const effects = part({
       if (custom !== undefined) { if (custom) this.msg(custom.replaceAll("{name}", c.name)); }
       else if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
-      if (c.boosts[k] < before) c.loweredTurn = this.turn;
-      if (c.boosts[k] > before) c.raisedTurn = this.turn;
+      if (c.boosts[k] < before) c.loweredTurn = this.thisTurn();
+      if (c.boosts[k] > before) c.raisedTurn = this.thisTurn();
       if ((k === "eva" && c.boosts[k] > before) || ((k === "eva" || k === "acc") && c.boosts[k] < before)) this.queueStageEvent("accuracyEvasion");
       if (c.boosts[k] !== before) moved = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
@@ -193,7 +193,7 @@ export const effects = part({
       if (r.typeMultiplier?.types.some((t) => c.types.includes(t))) pct *= r.typeMultiplier.multiplier;
       const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
       if (healer && dealt > 0) {
-        if (c.hooks.drainHurts) { this.msg(`${healer.name} sucked up the liquid ooze!`); this.applyDamage(healer, Math.floor(dealt * this.oozeMultiplier(c)), { indirect: true }); }
+        if (c.hooks.drainHurts) this.oozeHurts(healer, c, dealt);
         else this.healMI(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.heldOf(healer)?.drainMultiplier ?? 1 : 1)));
       }
     }
@@ -239,7 +239,7 @@ export const effects = part({
       if (phase && this.phaseOf(e) !== phase) continue;
       const key = `${i}`;
       const tf = e as { ifTargetRaisedThisTurn?: boolean; ifTargetMoved?: boolean };
-      const targets = allTargets.filter((t) => (!tf.ifTargetRaisedThisTurn || t.raisedTurn === this.turn) && (!tf.ifTargetMoved || t.movedThisTurn));
+      const targets = allTargets.filter((t) => (!tf.ifTargetRaisedThisTurn || t.raisedTurn === this.thisTurn()) && (!tf.ifTargetMoved || t.movedThisTurn));
       if ((tf.ifTargetRaisedThisTurn || tf.ifTargetMoved) && !targets.length) continue;
       const secondary = move.category !== "status" && (e as { chance?: number }).chance !== undefined;
       if (secondary && user.hooks.suppressSecondaries) continue;
@@ -316,7 +316,7 @@ export const effects = part({
           const immune = (c: BattleCreature) => !!this.data.volatiles.get(e.volatile)?.immuneTypes?.some((x) => c.types.includes(x));
           if (e.both) {
             const t = targets[0];
-            if (!t || t === user || [t, user].some((c) => c.fainted || c.volatiles.has(e.volatile) || immune(c))) { this.effectMissed = true; break; }
+            if (!t || t === user || [t, user].some((c) => c.fainted || c.volatiles.has(e.volatile) || immune(c) || e.unlessHas?.some((v) => c.volatiles.has(v)))) { this.effectMissed = true; break; }
             this.addVolatile(t, user, e.volatile);
             this.addVolatile(user, t, e.volatile);
             break;
@@ -329,10 +329,13 @@ export const effects = part({
           if (move.target === "all" && targets.length && targets.every((t) => t.volatiles.has(e.volatile))) { this.fail(); break; }
           each(foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets, (t) => {
             if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) return false;
-            if (t === user && user.repeatGuard === e.volatile && !this.fieldParts().some((p) => p.mods.allowsRepeats)) { this.fail(); return; }
             const had = t.volatiles.has(e.volatile);
             if (had && move.target === "all") return false;
-            if (had && move.category !== "status" && !this.data.volatiles.get(e.volatile)?.refreshes) return false;
+            if (had && move.category !== "status" && !this.data.volatiles.get(e.volatile)?.refreshes) {
+              this.bringDown(t, e.volatile); // one that took off again after it (Smack Down on Fly)
+              return false;
+            }
+            if (e.unlessHas?.some((v) => t.volatiles.has(v))) return;
             if ((e.unlessFailed && this.failSaid) || (move.category !== "status" && immune(t))) return false;
             if (!roll(e.chance)) return false;
             this.addVolatile(user, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
@@ -366,6 +369,7 @@ export const effects = part({
         case "reducePp": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0];
+          if (t && shielded(t)) break;
           const slot = t && !t.fainted && t.lastMoveId ? t.ref.moves.find((m) => m.id === t.lastMoveId) : undefined;
           if (!slot || slot.pp <= 0) { this.fail(); break; }
           const n = Math.min(e.amount, slot.pp);
@@ -576,9 +580,14 @@ export const effects = part({
           this.msg(`${t.name} followed ${user.name}'s instructions!`);
           break;
         }
+        case "loseWeight":
+          if (once.has(key)) break; once.add(key);
+          if (!this.effectWorked || user.weightLost + 1 >= Math.round((user.species.weightKg ?? 0) * 10)) { this.effectMissed = true; break; }
+          user.weightLost += e.kg * 10;
+          this.msg(e.message.replaceAll("{name}", user.name));
+          break;
         case "stockpile": {
           if (once.has(key)) break; once.add(key);
-          if (user.stockpile >= e.max) { this.fail(`${user.name} can't stockpile any more!`); break; }
           user.stockpile++;
           this.msg(`${user.name} stockpiled ${user.stockpile}!`);
           const before = { ...user.boosts };
@@ -628,9 +637,6 @@ export const effects = part({
           for (const q of this.turnQueue ?? []) {
             if (q.c === user) q.a = { ...q.a, slot: j };
             else if (q.c === ally) q.a = { ...q.a, slot: i };
-            // a move that can't be drawn away follows its target to the new place (Snipe Shot, Stalwart)
-            else if (q.a.kind === "move" && q.a.target?.side === user.side && (this.moveFor(q.c, q.a).flags.includes("snipe") || q.c.hooks.ignoresRedirection))
-              q.a = { ...q.a, target: { side: user.side, slot: q.a.target.slot === i ? j : i } };
           }
           this.msg(`${user.name} and ${ally.name} switched places!`);
           if (e.castle && !side.castled) {
@@ -673,7 +679,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const t = targets[0];
           const movable = (c: BattleCreature) => !c.item || this.itemRemovable(c);
-          if (!t || t.fainted || (!user.item && !t.item) || !movable(user) || !movable(t) || (t.item && t.hooks.stickyHold)) { this.fail(); break; }
+          if (!t || t.fainted || (!user.item && !t.item) || !movable(user) || !movable(t) || (t.item && this.defHooks(user, t).stickyHold)) { this.fail(); break; }
           [user.item, t.item] = [t.item, user.item];
           for (const c of [user, t]) if (!c.hooks.locksMove) c.lockedMove = null; // a new item starts without a lock
           this.msg(`${user.name} switched items with its target!`);
@@ -683,7 +689,7 @@ export const effects = part({
         }
         case "removeItem":
           each(targets, (t) => {
-            if (t.fainted || !t.item || !this.itemRemovable(t) || t.hooks.stickyHold) return false;
+            if (t.fainted || !t.item || !this.itemRemovable(t) || this.defHooks(user, t).stickyHold) return false;
             this.msg(`${user.name} corroded ${t.name}'s ${this.data.getItem(t.item).name}!`);
             t.item = null;
             if (e.statsOnRemoval) this.boost(t, e.statsOnRemoval, user);
@@ -739,9 +745,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition) || (def.requiresWeather && !def.requiresWeather.includes(this.activeWeather?.id ?? "")
-            && !this.fieldParts().some((p) => p.mods.waivesWeatherFor?.includes(e.condition)))) { this.fail(); break; }
-          if (def.guards && !this.willAct()) { this.fail(); break; }
+          if (side.conditions.has(e.condition)) { this.fail(); break; }
           if (def.guards?.countsAsGuard) this.countGuard(user);
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
@@ -787,6 +791,7 @@ export const effects = part({
           const t = targets.find((x) => !x.fainted && x !== user);
           if (!t || t.boosts[e.stat] <= -6) { this.fail(); over = true; break; } // it can't be sapped any further
           const amt = Math.round(this.stagedStat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
+          if (t.hooks.drainHurts) { this.oozeHurts(user, t, amt); break; }
           if (user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.effectMissed = true; break; }
           this.healMI(user, amt);
           this.msg(`${user.name} regained health!`);
@@ -850,8 +855,8 @@ export const effects = part({
             if (t.fainted || t === user || user.fainted || this.ended) return false;
             const quiet = move.category !== "status";
             const bfs = this.fieldParts().find((p) => p.mods.blocksForcedSwitches)?.mods.blocksForcedSwitches;
-            if (bfs && !this.standsFirm(t)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); return false; }
-            if (bfs || this.standsFirm(t) || !(this.opts.wild || this.benchFor(t.side).length)) { if (!quiet) this.fail(); return false; }
+            if (bfs && !this.standsFirm(t, user)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); return false; }
+            if (bfs || this.standsFirm(t, user) || !(this.opts.wild || this.benchFor(t.side).length)) { if (!quiet) this.fail(); return false; }
             if (!this.pendingDrags.includes(t)) this.pendingDrags.push(t);
           });
           break;
@@ -919,7 +924,7 @@ export const effects = part({
   /** Its own ability, or an ally's, keeps the status away. */
   statusWarded(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     const covers = (list?: MajorStatus[]) => !!list?.some((x) => x === s || (s === "tox" && x === "psn"));
-    if (this.allyGuardFor(t, source)) return true;
+    if (s !== ("confusion" as string) && this.allyGuardFor(t, source)) return true; // a guard against every status is one against the lasting ones (Flower Veil)
     if (this.ownSide(t).active.some((g) => g && !g.fainted && covers(this.defHooks(source, g).allyStatusImmunities))) return true;
     const own = this.defHooks(source, t);
     return covers(own.statusImmunities) || !!own.statusImmunitiesWhen?.some((w) => covers(w.blocks) && this.condOk(t, w));
@@ -968,6 +973,14 @@ export const effects = part({
       default: return false;
     }
   },
+  /** Pulls c out of the place a two-turn move took it to, if volatile v does that: the move is off. */
+  bringDown(c: BattleCreature, v: string): boolean {
+    if (!c.locked?.invulnerable || !this.data.volatiles.get(v)?.endsInvulnerable?.includes(c.locked.invulnerable)) return false;
+    c.locked = null;
+    this.freeCarried(c, true);
+    this.cancelMove(c);
+    return true;
+  },
   addVolatile(user: BattleCreature, t: BattleCreature, v: string, turns?: number | [number, number], sub?: { cost: number; hp: number }) {
     v = VOLATILE_ALIASES[v] ?? v;
     const turnCount = (d: number | [number, number] | undefined) => Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d;
@@ -992,15 +1005,8 @@ export const effects = part({
       if (def.sureHitAgainst === "source" && this.allActive().some((o) => o.volatileSource.get(v)?.c === user)) { this.fail(); return; }
       if (def.airborne && this.forcedGrounded(t)) { this.fail(); return; }
       if (def.suppressesAbility && (this.data.abilities.get(t.ability)?.hooks?.cantBeReplaced || this.heldOf(t)?.abilityShield)) { this.fail(); return; }
-      if (def.protect || def.endure) {
-        if (!this.willAct() || !this.guardHolds(t)) { this.fail(); return; }
-      }
     }
-    if (def?.onlyIfAirborne) {
-      const inAir = !!t.locked?.invulnerable && !!def.endsInvulnerable?.includes(t.locked.invulnerable);
-      if (!inAir && this.isGrounded(t)) return;
-      if (inAir) { t.locked = null; this.freeCarried(t, true); this.cancelMove(t); }
-    }
+    if (def?.onlyIfAirborne && !this.bringDown(t, v) && this.isGrounded(t)) return;
     if (def?.refreshes && typeof def.duration === "number" && t.volatiles.has(v)) {
       t.volatiles.set(v, turnCount(turns) ?? def.duration);
       if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{source\}/g, user.name));

@@ -161,7 +161,10 @@ export type MoveEffect =
   /** turns: how long it lasts in place of its own duration, a number or [min, max] to roll. */
   /** unlessFailed: not once an earlier effect of the move has failed (Roost at full HP). */
   /** both: takes hold of user and target together, or of neither if one of them can't be held or already is (Jaw Lock). */
-  | { type: "volatile"; volatile: string; both?: boolean; unlessFailed?: boolean; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  /** The user gets lighter by so many kg (Autotomize). */
+  | { type: "loseWeight"; kg: number; message: string }
+  /** unlessHas: not to one that already has one of these (No Retreat, for a user that can't leave anyway). */
+  | { type: "volatile"; volatile: string; both?: boolean; unlessFailed?: boolean; unlessHas?: string[]; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   /** withAllies: the user's allies are cured too. target "target": every target is cured instead, and it never fails (Lunar Blessing). */
   | { type: "cureStatus"; target?: "self" | "target"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
@@ -400,6 +403,8 @@ export interface MoveDef {
   firstTurnOnly?: boolean;
   /** Counts as having an added effect (Sheer Force boosts it) though nothing of it is a chance roll (Stone Axe). */
   countsAsSecondary?: boolean;
+  /** Powered up like a move with an extra effect, though it gives nothing up for it (Order Up with Sheer Force). */
+  boostedAsSecondary?: boolean;
   /** The move fails if the user already has one of these volatiles (No Retreat). */
   failsIfUserHas?: Id[];
   /** Fails unless the target has chosen a damaging move and not used it yet this turn (Sucker Punch). */
@@ -498,8 +503,10 @@ export interface MoveDef {
   targetWhen?: { terrains?: Id[]; grounded?: boolean; userTypes?: string[]; target: MoveTarget };
   /** The move takes its type from the user's held item's `itemType`; a name takes only items of that `itemTypeKind` (Judgment, Multi-Attack, Techno Blast). */
   typeFromItem?: boolean | string;
-  /** Removes an overlay field (not the field under it) after it is used. */
-  clearsOverlay?: boolean;
+  /** Removes an overlay field (not the field under it) after it is used, or right as it hits, before what the target does about it (Steel Roller). */
+  clearsOverlay?: boolean | "asItHits";
+  /** Fails if the user has no more than this fraction of its max HP (Clangorous Soul). */
+  needsHpOver?: number;
   /** Becomes the active field's `naturePower` move; this move id when there is no field or none is set. */
   /** The move calls another move: a random one with `requireFlag` (Metronome), one of the user's own (Sleep Talk, usable
    *  while asleep), the last move anyone used (Copycat), the target's last move (Mirror Move) or a party member's (Assist).
@@ -705,12 +712,14 @@ export interface AbilityHooks {
   floatsThroughGravity?: boolean;
   /** The holder's damaging moves get these effectiveness values against these types (Long Reach vs Flying on a sky field). */
   effectivenessOverride?: Record<string, number>;
+  /** Mold Breaker and moves that ignore abilities don't get past this one (Shadow Shield). */
+  notIgnorable?: boolean;
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
   resistAllAtFullHp?: boolean | { message: string };
   /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
   onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
-  /** Stat multipliers for the holder and its allies, while the condition holds for the holder (Flower Gift). */
-  allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** Stat multipliers for the holder and its allies, while the condition holds for the holder and it is of one of the species (Flower Gift). */
+  allyStatMultipliers?: (HookCondition & { species?: Id[]; stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
   alternatesMode?: boolean;
   /** The holder takes this form as it enters battle (Tera Shift). */

@@ -23,7 +23,7 @@ export const turn = part({
       if (!c || c.fainted) continue;
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
       const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : ORDER.leave;
-      queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next() });
+      queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
     }
     this.chosen = new Map(queue.map((q) => [q.c, q.a]));
     this.clearTurnFlags();
@@ -51,7 +51,7 @@ export const turn = part({
         case "item": this.useItem(side, a.itemId, a.partyIndex); break;
         case "capture": this.tryCapture(c, a.itemId); break;
         case "run": this.tryRun(c); break;
-        case "move": c.moveActions++; this.useMove(c, a); break;
+        case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;
       }
       this.runEjects();
       this.activationItems();
@@ -110,6 +110,12 @@ export const turn = part({
     e.order = ORDER.next;
     q.splice(q.indexOf(e), 1);
     q.splice(this.turnPos + 1, 0, e);
+  },
+  /** A move that can't be drawn away stays with whoever it was aimed at as the turn began, wherever they stand now (Snipe Shot, Stalwart). */
+  tracking(q: TurnEntry, a: Extract<Action, { kind: "move" }>): Extract<Action, { kind: "move" }> {
+    const t = q.at;
+    if (!t?.isActive || t.fainted || !(q.c.hooks.ignoresRedirection || this.moveFor(q.c, a).flags.includes("snipe"))) return a;
+    return { ...a, target: { side: t.side, slot: this.sides[t.side].active.indexOf(t) } };
   },
   /** Between the switches and the moves: Mega Evolution, then Terastallization, then moves that show themselves early (Focus Punch). */
   beforeMoves(queue: TurnEntry[]) {
@@ -172,7 +178,7 @@ export const turn = part({
     }
   },
   clearTurnFlags() {
-    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHits = {}; c.sprung = false; }
+    for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = c.struck = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHits = {}; c.sprung = false; }
   },
   /** Counts down delayed heals; one that is due heals whoever stands in that position now. */
   landWishes() {
@@ -198,7 +204,9 @@ export const turn = part({
       // guards don't stop it; everything else about a hit goes as usual
       for (const v of [...t.volatiles.keys()]) if (this.isGuard(v)) { t.volatiles.delete(v); t.volatileSource.delete(v); }
       const u = this.moveUse(user, move, f.type);
-      this.strike(u, [t]);
+      if (user.fainted) user.resetOnSwitchOut(); // back in its own form
+      user.away = user.fainted || !user.isActive;
+      try { this.strike(u, [t]); } finally { user.away = false; }
       const orb = this.heldOf(user)?.recoilPercent;
       if (orb && u.landed && user.isActive && !user.fainted) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * orb)), { indirect: true });
     }
@@ -396,13 +404,15 @@ export const turn = part({
     const dmg = Math.floor(Math.max(1, Math.floor(c.maxHp / 16)) * mult);
     if (dmg > 0) this.applyDamage(c, dmg, { indirect: true });
   },
+  /** The turn something counts for: what happens as the battle opens belongs to the first turn. */
+  thisTurn(): number { return Math.max(1, this.turn); },
   /** The creature is locked into a move that keeps counting down whatever happens to it (Uproar). */
   lockRunsOn(c: BattleCreature) { return !!c.locked && !!this.data.moves.get(c.locked.moveId)?.lockTurns?.runsOn; },
-  /** A lock that runs on whether or not the move gets through (Uproar) counts down here. */
+  /** A lock that runs on whether or not the move gets through (Uproar) counts down here. It is over when the move is kept from being used (Throat Chop). */
   lockTurnEnd(c: BattleCreature) {
-    const lt = c.locked ? this.data.moves.get(c.locked.moveId)?.lockTurns : undefined;
+    const move = c.locked ? this.data.moves.get(c.locked.moveId) : undefined, lt = move?.lockTurns;
     if (!lt?.runsOn || !c.locked) return;
-    const over = --c.locked.turns <= 0, line = over ? lt.endMessage : lt.continueMessage;
+    const over = --c.locked.turns <= 0 || !!this.flagDisabledBy(c, move!), line = over ? lt.endMessage : lt.continueMessage;
     if (over) c.locked = null;
     if (line) this.msg(line.replaceAll("{name}", c.name));
   },
@@ -432,7 +442,7 @@ export const turn = part({
     }
     if (c.cudChew && --c.cudChew.turns <= 0) { const id = c.cudChew.item; c.cudChew = null; this.eatBerryAgain(c, id); }
     if (c.hooks.picksUpItems && !c.item) {
-      const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.turn);
+      const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.thisTurn());
       if (from.length) {
         const o = from.length === 1 ? from[0] : from[randInt(this.rng, 0, from.length - 1)];
         c.item = o.lastConsumed; o.lastConsumed = null;

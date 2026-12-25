@@ -310,7 +310,7 @@ export const hits = part({
     for (const e of move.onHitEffects ?? []) {
       if (e.type !== "drain") continue;
       const n = sub ? Math.ceil(dealt * e.percentOfDamage) : Math.round(dealt * e.percentOfDamage);
-      if (t.hooks.drainHurts) { this.msg(`${user.name} sucked up the liquid ooze!`); this.applyDamage(user, Math.max(1, Math.floor(n * this.oozeMultiplier(t))), { indirect: true }); }
+      if (t.hooks.drainHurts) this.oozeHurts(user, t, n);
       else this.healMI(user, modify(n, this.heldOf(user)?.drainMultiplier ?? 1));
     }
   },
@@ -332,6 +332,8 @@ export const hits = part({
   /** What a hit does to the target as it lands, besides damage and data effects, then what the target does about it. */
   whenHit(u: MoveUse, s: Strike): void {
     const { user, move } = u, t = s.t;
+    t.struck = true;
+    if (move.clearsOverlay === "asItHits") this.clearFieldNow();
     const theirs = (move.eatsTargetBerry || move.burnsTargetItem) && this.itemTakeable(user, t) ? this.data.items.get(t.item!)?.held : undefined;
     if (theirs?.berry && move.eatsTargetBerry && !user.fainted) {
       const id = t.item!;
@@ -557,7 +559,7 @@ export const hits = part({
     }
   },
   /** Can't be forced out of battle (Suction Cups, Ingrain, a boss). */
-  standsFirm(c: BattleCreature): boolean { return !!c.boss || !!c.hooks.anchored || this.hasVolatileWith(c, (d) => !!d.anchored); },
+  standsFirm(c: BattleCreature, by?: BattleCreature): boolean { return !!c.boss || !!this.defHooks(by, c).anchored || this.hasVolatileWith(c, (d) => !!d.anchored); },
 
   /** The end of a damaging move that landed: what it leaves behind, then the user's ability and item. */
   afterLanding(u: MoveUse): void {
@@ -601,7 +603,7 @@ export const hits = part({
       this.heal(user, Math.max(1, Math.round(all * dd.fraction)));
       if (dd.message) this.msg(dd.message.replaceAll("{name}", user.name));
     }
-    if (move.recharge && !user.fainted && !(u.ko && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", -1);
+    if (move.recharge && !user.fainted && !(u.ko && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", 2);
     // a cure that counts as an added effect comes last; with one target Shield Dust stops it (Sparkling Aria)
     if (move.curesTargetStatus && this.hasSecondary(move) && !this.sheered(user, move)) for (const { t } of u.struck)
       if (u.struck.length > 1 || !(this.defHooks(user, t).blockSecondaries || this.heldOf(t)?.blockSecondaries)) this.cureHit(move, t);
@@ -615,7 +617,7 @@ export const hits = part({
       const lock = (turns: number) => { user.locked = { moveId: move.id, kind: "rampage", turns, target: a.target, hits: 1 }; };
       if (lt.runsOn) { if (landed && !continuing) { lock(lt.turns); say(lt.startMessage); } }
       else if (!landed) user.locked = null;
-      else if (!continuing) { if (lt.turns > 1) lock(lt.turns - 1); say(lt.startMessage); }
+      else if (!continuing) { if (lt.turns > 1 && user.status !== "slp") lock(lt.turns - 1); say(lt.startMessage); }
       else if (user.locked) {
         user.locked.hits = (user.locked.hits ?? 1) + 1;
         if (--user.locked.turns <= 0) { user.locked = null; say(lt.endMessage); } else say(lt.continueMessage);

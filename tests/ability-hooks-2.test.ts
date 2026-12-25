@@ -69,7 +69,7 @@ describe("ability hooks, second batch", () => {
       [mon(data, "1", 50, { ability: "heavy" }), mon(data, "2", 50)]);
     const me = active(b, 0), foe = active(b, 1);
     const w = data.species.get("1")!.weightKg ?? 1;
-    expect(b.weightOf(foe)).toBe(w * 2);
+    expect(b.weightOf(foe)).toBe(w * 2 * 10); // in tenths of a kg
     foe.stats.hp = 999; foe.hp = 999;
     b.useMove(me, move(0));
     expect(me.hp).toBe(me.maxHp);
