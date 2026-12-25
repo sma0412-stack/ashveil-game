@@ -193,6 +193,8 @@ export class BattleCreature {
   get status() { return this.ref.status; }
   set status(s: MajorStatus | null) { this.ref.status = s; }
   get fainted() { return this.ref.hp <= 0; }
+  /** Its HP is gone but the battle hasn't dealt with the faint yet (Battle.processFaints): abilities that fill the field still work. */
+  falling = false;
   get sleepTurns() { return this.ref.sleepTurns ?? 0; }
   set sleepTurns(v: number) { this.ref.sleepTurns = v; }
   /** Its types before Terastallizing (still count for STAB afterwards). */
@@ -535,6 +537,10 @@ export class Battle {
   allActive(): BattleCreature[] {
     return this.sides.flatMap((s) => s.active.filter((c): c is BattleCreature => !!c && !c.fainted));
   }
+  /** allActive plus those whose faint hasn't been dealt with yet: what they do to the whole field (Cloud Nine, auras) lasts until then. */
+  present(): BattleCreature[] {
+    return this.sides.flatMap((s) => s.active.filter((c): c is BattleCreature => !!c && (!c.fainted || c.falling)));
+  }
   foeSide(c: BattleCreature) { return this.sides[c.side === 0 ? 1 : 0]; }
   ownSide(c: BattleCreature) { return this.sides[c.side]; }
   allyOf(c: BattleCreature) {
@@ -567,7 +573,7 @@ export class Battle {
     const bh = c.hooks.boostHighestStat;
     if (bh && (c.boosterActive || this.condOk(c, bh)) && this.highestStat(c) === key) v *= key === "spe" ? bh.speMultiplier : bh.multiplier;
     const spare = c.hooks.ruin !== key && this.fieldParts().some((p) => p.mods.ruinSparesAllies);
-    if (c.hooks.ruin !== key && this.allActive().some((o) => o !== c && !o.fainted && o.hooks.ruin === key && !(spare && o.side === c.side))) v *= 0.75;
+    if (c.hooks.ruin !== key && this.present().some((o) => o !== c && o.hooks.ruin === key && !(spare && o.side === c.side))) v *= 0.75;
     const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) v *= sm.stats[key] ?? 1;
     return Math.floor(v);
@@ -605,13 +611,13 @@ export class Battle {
   }
   /** The weather, unless an ability on the field suppresses its effects (Cloud Nine). It still counts down. */
   get activeWeather() {
-    const w = this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.weather : null;
+    const w = this.weather && !this.present().some((c) => c.hooks.suppressesWeather) ? this.weather : null;
     const as = w ? this.data.weather.get(w.id)?.countsAs : undefined;
     return w && as ? { ...w, id: as } : w;
   }
   /** The weather actually in place (not what it counts as), while it isn't suppressed. */
   get rawWeatherDef() {
-    return this.weather && !this.allActive().some((c) => !c.fainted && c.hooks.suppressesWeather) ? this.data.weather.get(this.weather.id) : undefined;
+    return this.weather && !this.present().some((c) => c.hooks.suppressesWeather) ? this.data.weather.get(this.weather.id) : undefined;
   }
   /** A primal weather ends once nothing on the field (besides leaving) sets it. */
   primalCheck(leaving?: BattleCreature) {
@@ -724,7 +730,7 @@ export class Battle {
   abilityNeutralized(c: BattleCreature): boolean {
     const raw = (x: BattleCreature) => this.data.abilities.get(x.ability)?.hooks;
     if (raw(c)?.cantBeReplaced || (c.item && this.fieldHeld(c.item)?.abilityShield)) return false;
-    for (const s of this.sides) for (const o of s.active) if (o && o !== c && !o.fainted && this.gasses(o)) return true;
+    for (const s of this.sides) for (const o of s.active) if (o && o !== c && (!o.fainted || o.falling) && this.gasses(o)) return true;
     return false;
   }
   /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
@@ -904,8 +910,8 @@ export class Battle {
       if (this.condOk(user, bp) && this.vsTargetOk(user, target, bp) && this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     }
     const ownAuras = this.fieldParts().some((p) => p.mods.aurasOwnSide);
-    const auras = this.allActive().filter((o) => o.hooks.aura === ctx.moveType && (!ownAuras || o.side === user.side));
-    if (auras.length) power = Math.max(1, modify(power, this.allActive().some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096));
+    const auras = this.present().filter((o) => o.hooks.aura === ctx.moveType && (!ownAuras || o.side === user.side));
+    if (auras.length) power = Math.max(1, modify(power, this.present().some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096));
     const uAlly = this.allyOf(user);
     if (uAlly && !uAlly.fainted) for (const bp of uAlly.hooks.allyBasePower ?? []) if (this.moveMatches(bp, move, ctx.moveType)) power = Math.max(1, modify(power, bp.multiplier));
     const pfa = user.hooks.powerPerFaintedAlly;
@@ -1194,30 +1200,8 @@ export class Battle {
     const dealt = before - target.hp;
     const struck = !!opts.source && !opts.indirect && opts.source !== target;
     if (struck) target.timesHit++;
-    if (target.fainted) {
-      const takesDown = !!opts.source && !opts.indirect && opts.source.side !== target.side && this.hasVolatileWith(target, (d) => !!d.faintTakesAttacker);
-      this.onFaint(target);
-      if (takesDown && !opts.source!.fainted) { this.msg(`${target.name} took its attacker down with it!`); this.faintSelf(opts.source!); }
-      const ft = this.fieldTrigger;
-      if (opts.source && !opts.indirect && opts.source.side !== target.side && ft?.user === opts.source && this.hasVolatileWith(target, (d) => !!d.faintDrainsPp)) {
-        const slot = opts.source.ref.moves.find((x) => x.id === ft.move.id);
-        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${opts.source.name}'s ${ft.move.name} lost all its PP due to the grudge!`); }
-      }
-      const src = opts.source;
-      let ko = src && src !== target && !src.fainted ? src.hooks.onKO : undefined;
-      if (ko?.once) { if (src!.koBoosted) ko = undefined; else src!.koBoosted = true; }
-      if (src && ko?.stats) this.boost(src, ko.stats);
-      if (src && ko?.highestStat) {
-        let best: "atk" | "def" | "spa" | "spd" | "spe" = "atk";
-        for (const k of ["def", "spa", "spd", "spe"] as const) if (src.stats[k] > src.stats[best]) best = k;
-        this.boost(src, { [best]: ko.highestStat });
-      }
-      if (src && src !== target && !src.fainted) {
-        let kb = 0;
-        for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
-        if (kb) this.boost(src, { [this.highestStat(target)]: kb });
-      }
-    } else {
+    if (target.fainted) this.goDown(target, struck ? opts.source : undefined);
+    else {
       if (struck) for (const v of [...target.volatiles.keys()]) { const bw = this.data.volatiles.get(v)?.boostWhenHit; if (bw) this.boost(target, bw); }
       this.checkThreshold(target);
       const so = target.hooks.switchOutBelow;
@@ -1657,6 +1641,7 @@ export class Battle {
   /** Set by computeDamage when a veilMessage hook softened the hit; shown once for the real hit. */
   veilNote: string | null = null;
   boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false) {
+    if (c.fainted) return;
     const mult = c.hooks.statChangeMultiplier ?? 1;
     let droppedByFoe = false;
     const gained: Partial<Record<BoostKey, number>> = {};
@@ -1714,9 +1699,50 @@ export class Battle {
     }
   }
 
+  /** Creatures whose HP has run out and whose fainting is still to be dealt with; `by` is whoever struck them down with a move. */
+  private faintQueue: { c: BattleCreature; by?: BattleCreature }[] = [];
+  /** Above 0 while something is being carried out (a move, an end-of-turn effect): faints wait until it is done. */
+  private faintHold = 0;
+  /** c's HP has run out. */
+  private goDown(c: BattleCreature, by?: BattleCreature) {
+    c.falling = true;
+    this.faintQueue.push({ c, by });
+    if (!this.faintHold) this.processFaints();
+  }
+  /** Deals with the creatures that have run out of HP, in the order they did: Destiny Bond, Soul-Heart, exp and so on, then Moxie-type boosts once for all of them. */
+  processFaints() {
+    const downed: { c: BattleCreature; by?: BattleCreature }[] = [];
+    while (this.faintQueue.length) {
+      const { c, by } = this.faintQueue.shift()!;
+      const foe = by && by.side !== c.side ? by : undefined;
+      const takesDown = !!foe && this.hasVolatileWith(c, (d) => !!d.faintTakesAttacker);
+      const grudge = !!foe && this.hasVolatileWith(c, (d) => !!d.faintDrainsPp);
+      this.onFaint(c);
+      if (takesDown && !foe!.fainted) { this.msg(`${c.name} took its attacker down with it!`); this.faintSelf(foe!); }
+      const ft = this.fieldTrigger;
+      if (grudge && ft?.user === foe) {
+        const slot = foe!.ref.moves.find((x) => x.id === ft!.move.id);
+        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${foe!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
+      }
+      downed.push({ c, by });
+    }
+    if (downed.length) this.koRewards(downed);
+  }
+  /** What a creature gets for striking others down: Moxie-type boosts scaled by how many went down together, and a field's koBoost for each. */
+  private koRewards(downed: { c: BattleCreature; by?: BattleCreature }[]) {
+    const src = downed[downed.length - 1].by, n = downed.length;
+    let ko = src && !src.fainted ? src.hooks.onKO : undefined;
+    if (ko?.once) { if (src!.koBoosted) ko = undefined; else src!.koBoosted = true; }
+    if (ko?.stats) this.boost(src!, ko.once ? ko.stats : Object.fromEntries(Object.entries(ko.stats).map(([k, v]) => [k, v! * n])));
+    if (ko?.highestStat) this.boost(src!, { [this.highestStat(src!)]: ko.highestStat * n });
+    let kb = 0;
+    for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
+    if (kb) for (const { c, by } of downed) if (by && !by.fainted) this.boost(by, { [this.highestStat(c)]: kb });
+  }
   /** Whoever fainted last: if both sides are out of creatures at once, its side wins (so blowing up with your last one loses). */
   lastFainted: BattleCreature | null = null;
   onFaint(c: BattleCreature) {
+    c.falling = false;
     this.lastFainted = c;
     this.msg(`${c.name} fainted!`);
     this.restartAbilities(this.gasLeaving(c));
@@ -3069,12 +3095,14 @@ export class Battle {
     this.moveKoed = false;
     const prevUser = this.currentMoveUser;
     this.currentMoveUser = user;
-    try { this.useMoveInner(user, a); } finally { this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
+    this.faintHold++;
+    try { this.useMoveInner(user, a); } finally { this.faintHold--; this.currentMoveUser = prevUser; this.abilityIgnorer = null; this.powerRoll = null; this.gemBoost = null; this.volatileBoosts = null; this.rolledPower = null; this.levelRoll = null; this.calledBoost = null; this.categoryShift = null; this.activeCombo = null; }
     // not being able to move counts as failing; being stopped by a guard or an ability doesn't
     user.failedTurn = this.moveAborted || (this.failSaid && !this.moveLanded) ? this.turn : -1;
     const worked = this.moveLanded ?? (this.moveReached && !this.failSaid);
     this.moveLanded = null;
     this.failSaid = failBefore;
+    this.processFaints();
     if (worked) this.dance(user, a);
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
@@ -3198,7 +3226,7 @@ export class Battle {
   faintSelf(c: BattleCreature) {
     if (c.fainted) return;
     c.hp = 0;
-    this.onFaint(c);
+    this.goDown(c);
   }
 
   /** The HP a move costs its user however it goes (Mind Blown). */
@@ -3931,16 +3959,18 @@ export class Battle {
   /** End-of-turn damage and healing from all of a creature's volatiles (Leech Seed, binding, Ingrain), without counting them down. */
   volatileResiduals(c: BattleCreature) { for (const v of [...c.volatiles.keys()]) this.volatileResidual(c, v); }
   /** A volatile's turn at the end of the turn: it counts down and may end; if not, it does what it does every turn. */
-  private volatileTurnEnd(c: BattleCreature, v: string) {
+  /** One volatile's turn end; true if it only ran out. */
+  private volatileTurnEnd(c: BattleCreature, v: string): boolean {
     const n = c.volatiles.get(v), def = this.data.volatiles.get(v);
-    if (n === undefined) return;
-    if (v === "flinch") { c.volatiles.delete(v); return; }
+    if (n === undefined) return true;
+    if (v === "flinch") { c.volatiles.delete(v); return true; }
     if (n > 0 && !def?.countOnMove) {
       if (def?.countdownMessage) this.msg(this.fmtVolatile(def.countdownMessage, c, def).replace(/\{n\}/g, String(n - 1)));
-      if (n <= 1) { this.endVolatile(c, v); return; }
+      if (n <= 1) { this.endVolatile(c, v); return true; }
       c.volatiles.set(v, n - 1);
     }
     this.volatileResidual(c, v);
+    return false;
   }
   private volatileResidual(c: BattleCreature, v: string) {
     const def = this.data.volatiles.get(v);
@@ -5392,9 +5422,10 @@ export class Battle {
     this.comboWaiting.clear();
     const order = this.bySpeed(), spe = new Map(order.map((c) => [c, this.turnSpeed(c)]));
     const hpAtStart = new Map(order.map((c) => [c, c.hp]));
-    const steps: { at: number; sub: number; spe: number; c: BattleCreature | null; run: () => void }[] = [];
-    const all = (at: number, sub: number, run: () => void) => steps.push({ at, sub, spe: 0, c: null, run });
-    const one = (c: BattleCreature, at: number, sub: number, run: () => void) => steps.push({ at, sub, spe: spe.get(c)!, c, run });
+    // a step that returns true only ran something out: whoever that takes down (Perish Song) waits for the next step to be dealt with
+    const steps: { at: number; sub: number; spe: number; c: BattleCreature | null; run: () => unknown }[] = [];
+    const all = (at: number, sub: number, run: () => unknown) => steps.push({ at, sub, spe: 0, c: null, run });
+    const one = (c: BattleCreature, at: number, sub: number, run: () => unknown) => steps.push({ at, sub, spe: spe.get(c)!, c, run });
     all(1, 0, () => this.weatherTurnEnd(order));
     all(3, 0, () => this.landFutureAttacks());
     all(4, 0, () => this.landWishes());
@@ -5429,10 +5460,17 @@ export class Battle {
     steps.sort((x, y) => x.at - y.at || y.spe - x.spe || x.sub - y.sub);
     for (const st of steps) {
       if (st.c && (st.c.fainted || !st.c.isActive)) continue;
-      st.run();
+      this.faintHold++;
+      let ranOut: unknown;
+      try { ranOut = st.run(); } finally { this.faintHold--; }
+      if (ranOut === true) continue;
+      this.processFaints();
       this.checkEnd();
       if (this.ended) return;
     }
+    this.processFaints();
+    this.checkEnd();
+    if (this.ended) return;
     for (const s of this.sides) for (const c of s.party) if (c.guardTurn !== this.turn) c.protectStreak = 0;
     this.syncWeatherTypes();
     this.update();
@@ -5461,8 +5499,6 @@ export class Battle {
       if (!pct || c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
       this.msg(`${c.name} is buffeted by the ${w.name}!`);
       this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
-      this.checkEnd();
-      if (this.ended) return;
     }
     this.update();
   }
