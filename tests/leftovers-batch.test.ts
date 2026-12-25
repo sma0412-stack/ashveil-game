@@ -2340,3 +2340,20 @@ describe("mutedOverlayTypes", () => {
     expect(muted).toContain("Charged!");
   });
 });
+
+describe("switchInMoveOrder", () => {
+  it("a slower switch waits for a faster foe's move", async () => {
+    const data = await load();
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.terrains.set("t-arena", { id: "t-arena", name: "Arena", defaultTurns: 0, typeMultipliers: {}, switchInMoveOrder: true } as never);
+    const run = (arena: boolean) => {
+      const b = battle(data, [mon(data, "1", 5, { moves: ["t-hit"] }), mon(data, "3", 5, {})], [mon(data, "2", 90, { moves: ["t-hit"] })]);
+      if (arena) b.setTerrain("t-arena", 0, undefined, true, true);
+      const lead = active(b, 0);
+      b.runTurn([{ kind: "switch", slot: 0, partyIndex: 1 } as never], [mv(0)]);
+      return lead.hp < lead.maxHp;
+    };
+    expect(run(false)).toBe(false);
+    expect(run(true)).toBe(true);
+  });
+});

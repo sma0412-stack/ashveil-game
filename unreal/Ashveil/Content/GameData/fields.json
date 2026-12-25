@@ -15404,9 +15404,8 @@
         }
       },
       "notes": [
-        "Not done: switching in attack order. The knock-out boost uses the fallen creature's highest raw stat. Which of 'For",
-        "Glory!' and 'For Honor!' goes with which list is a guess, and the message for a blocked forced switch names its",
-        "target (the wiki doesn't say who)."
+        "The knock-out boost uses the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes with",
+        "which list is a guess, and the message for a blocked forced switch names its target (the wiki doesn't say who)."
       ],
       "petrifyDrainExempt": {
         "abilities": [
@@ -15415,7 +15414,8 @@
       },
       "blocksForcedSwitches": {
         "message": "{name} stands their ground in the arena!!"
-      }
+      },
+      "switchInMoveOrder": true
     },
     {
       "id": "concert-venue-field",

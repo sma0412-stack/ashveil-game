@@ -1409,6 +1409,8 @@ export interface FieldModifiers {
   overlayTurns?: Record<Id, number>;
   /** An overlay on top of this field loses its powerMods for these move types (Electric Terrain on Short-Circuit). */
   mutedOverlayTypes?: Record<Id, string[]>;
+  /** Switching happens in speed order among the moves (priority 0) instead of before them. */
+  switchInMoveOrder?: boolean;
   /** Creatures passing the filter absorb moves of moveType like Water Absorb: no damage, heal healPercent of max HP. */
   typeAbsorb?: (CreatureFilter & { moveType: string; healPercent: number; message?: string })[];
   /** Nothing can force a foe out here (Dragon Tail, Roar, Red Card); a status move that tries says message ({name}: its target). */

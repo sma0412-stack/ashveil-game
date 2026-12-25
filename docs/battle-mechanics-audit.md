@@ -1230,6 +1230,10 @@ Swamp: the end-of-turn Speed drop says "{name}'s Speed sank...!" in place of the
 Short-Circuit: an Electric Terrain overlay on top loses its boost to Electric-type moves (field `mutedOverlayTypes`);
 its other boosted moves keep theirs. That replaces my earlier note that the 1.3x stayed on.
 
+Colosseum: switching happens in speed order alongside priority-0 moves instead of before all moves (field
+`switchInMoveOrder`), so a faster foe hits the creature that was about to leave. I treat a switch as priority 0, so
+priority moves still go first and Trick Room reverses switches too; the wiki only says "in attacking order".
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

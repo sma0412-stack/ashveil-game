@@ -2493,7 +2493,8 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
       BattleCreature* c = sides[sid].active[a.slot];
       if (!c || c->fainted()) continue;
       double prio = 0;
-      if (a.kind == Action::Switch || a.kind == Action::Run) prio = 7;
+      if (a.kind == Action::Switch) prio = firstFieldMod("switchInMoveOrder") && truthy(firstFieldMod("switchInMoveOrder")) ? 0 : 7;
+      else if (a.kind == Action::Run) prio = 7;
       else if (a.kind == Action::Item || a.kind == Action::Capture) prio = 6;
       else { const MoveDef& mv = moveFor(*c, a); prio = mv.priority + priorityBonus(*c, mv) - (truthy(get(c->hooks(), "stall")) || (truthy(get(c->hooks(), "statusMovesLast")) && mv.category == "status") ? 0.1 : 0); }
       if (const json* ih = heldOf(*c); a.kind == Action::Move && truthy(get(ih, "movesLast"))) prio -= 0.1;

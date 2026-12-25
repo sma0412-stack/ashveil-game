@@ -2674,7 +2674,8 @@ export class Battle {
         const c = side.active[a.slot];
         if (!c || c.fainted) continue;
         let prio = 0;
-        if (a.kind === "switch" || a.kind === "run") prio = 7;
+        if (a.kind === "switch") prio = this.fieldParts().some((p) => p.mods.switchInMoveOrder) ? 0 : 7;
+        else if (a.kind === "run") prio = 7;
         else if (a.kind === "item" || a.kind === "capture") prio = 6;
         else { const mv = this.moveFor(c, a); prio = mv.priority + this.priorityBonus(c, mv) - (c.hooks.stall || (c.hooks.statusMovesLast && mv.category === "status") ? 0.1 : 0); }
         const ih = this.heldOf(c);
