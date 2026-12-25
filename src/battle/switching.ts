@@ -1,0 +1,278 @@
+/** Who is on the field: switching, being dragged out, entry effects, replacements, and Mega Evolution, Terastallization and Z-Moves. */
+import { randInt } from "../core/rng";
+import type { Id, MoveDef } from "../core/types";
+import type { BattleCreature } from "./creature";
+import type { Action, Side, SideId } from "./types";
+import { part } from "./util";
+
+export const switching = part({
+  runDrags() {
+    for (const c of this.pendingDrags.splice(0)) {
+      if (this.ended || c.fainted || !c.isActive) continue;
+      if (this.opts.wild) { this.msg(`${c.name} was blown away!`); this.fled = true; this.finish(); return; }
+      const bench = this.benchFor(c.side);
+      if (!bench.length) continue;
+      const side = this.sides[c.side], to = bench[randInt(this.rng, 0, bench.length - 1)];
+      this.msg(`${c.name} was dragged out!`);
+      this.doSwitch(side, side.active.indexOf(c), to);
+    }
+  },
+  /** Carries out the waiting switches: whoever is dragged out first, then the others in the order they were triggered. */
+  runEjects() {
+    this.runDrags();
+    while (this.pendingEjects.length) {
+      const { holder: h, how } = this.pendingEjects.shift()!;
+      if (this.ended || h.fainted || !h.isActive) continue;
+      if (how === "ability" && this.opts.wild && h.side === 1) { this.msg(`[${this.abilityName(h)}] ${h.name} fled!`); this.fled = true; this.finish(); return; }
+      const bench = this.benchFor(h.side);
+      if (!bench.length || (how === "pack" && !this.heldOf(h)?.ejectOnStatDrop)) continue;
+      if (how === "ability") this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
+      if (how === "pack") { this.msg(`${h.name} is switched out with the ${this.data.getItem(h.item!).name}!`); this.consumeItem(h); }
+      const side = this.sides[h.side];
+      this.doSwitch(side, side.active.indexOf(h), bench[0]);
+    }
+  },
+  onEntry(c: BattleCreature) {
+    c.isActive = true;
+    c.moveActions = 0;
+    this.applyEntryForms(c);
+    if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.setTypes([it]); }
+    const hwSlot = this.sides[c.side].active.indexOf(c);
+    const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
+    if (hw && (c.hp < c.maxHp || c.status || (hw.restorePp && c.ref.moves.some((m) => m.pp < m.maxPp)))) {
+      this.healingWishes.splice(this.healingWishes.indexOf(hw), 1);
+      c.hp = c.maxHp; c.status = null;
+      if (hw.restorePp) for (const m of c.ref.moves) m.pp = m.maxPp;
+      this.msg(hw.message.replace(/\{name\}/g, c.name));
+      if (hw.stats) this.boost(c, hw.stats);
+    }
+    this.noteMatchups();
+    const side = this.ownSide(c);
+    for (const [hz, layers] of this.heldOf(c)?.hazardImmune || this.openingEntries ? [] : side.hazards) {
+      const def = this.data.hazards.get(hz);
+      let hto: { type: string; message?: string; hitsAirborne?: boolean } | undefined;
+      for (const p of this.fieldParts()) hto = p.mods.hazardTypes?.[hz] ?? hto;
+      const vh = this.fieldParts().find((p) => p.mods.vanishingHazards?.hazards.includes(hz))?.mods.vanishingHazards;
+      if (vh) { side.hazards.delete(hz); if (vh.message) this.msg(vh.message); continue; }
+      if (!def || (def.groundedOnly && !this.isGrounded(c) && !hto?.hitsAirborne)) continue;
+      if (this.swallowedHazard(hz)) continue;
+      if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c) && !this.fieldParts().some((p) => p.mods.unabsorbedHazards?.includes(hz))) {
+        side.hazards.delete(hz);
+        this.msg(`${c.name} absorbed the ${def.name}!`);
+        continue;
+      }
+      let pct = 0, hurtMsg = `${c.name} was hurt by ${def.name}!`;
+      if (def.kind === "typeScaled") {
+        let ht = def.type ?? "";
+        for (const p of this.fieldParts()) {
+          const o = p.mods.hazardTypes?.[hz];
+          if (o) { ht = this.cycleResolve(o.type) ?? ht; if (o.message) hurtMsg = o.message.replaceAll("{name}", c.name); }
+        }
+        pct = (def.basePercent ?? 0) * this.effectiveness(ht, c);
+      } else {
+        pct = def.layerPercents?.[Math.min(layers, def.layerPercents.length) - 1] ?? 0;
+        if (hto) {
+          const ht = this.cycleResolve(hto.type);
+          if (ht) pct *= this.effectiveness(ht, c);
+          if (hto.message) hurtMsg = hto.message.replaceAll("{name}", c.name);
+        }
+      }
+      for (const p of this.fieldParts()) pct *= p.mods.hazardMultipliers?.[hz] ?? 1;
+      const dmg = Math.floor(c.maxHp * pct);
+      if (dmg > 0 && !c.hooks.magicGuard) { this.msg(hurtMsg); this.applyDamage(c, dmg, { indirect: true }); }
+      if (c.fainted) return;
+      const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
+      // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
+      const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
+      if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
+      let hzBoosts = def.boosts;
+      for (const p of this.fieldParts()) hzBoosts = p.mods.hazardBoosts?.[hz] ?? hzBoosts;
+      if (hzBoosts) this.boost(c, hzBoosts, setter);
+    }
+    for (const p of this.fieldParts()) for (const rule of p.mods.onSwitchIn ?? []) {
+      this.applyFieldRule(rule, p.field.name, [c]);
+      if (c.fainted) return;
+    }
+    const role = this.roleOf(c);
+    if (role) {
+      if (role.message) this.msg(role.message.replaceAll("{name}", c.name));
+      if (role.stats) this.boost(c, role.stats);
+      if (c.fainted) return;
+    }
+    this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
+    const melt = c.hooks.decoy?.meltsOnEntry;
+    if (melt && !c.decoyUsed && !c.fainted) {
+      c.decoyUsed = true;
+      this.msg(melt.replace(/\{name\}/g, c.name));
+    }
+    if (c.decoyUsed) { this.decoyForm(c); this.restoreDecoy(c); }
+    if (c.heroic && c.hooks.heroForm && !c.megaEvolved) {
+      const h = c.resolveForm(c.hooks.heroForm.form);
+      if (h && h !== c.formId) c.changeForm(h, false);
+      if (!c.heroAnnounced) { c.heroAnnounced = true; this.msg(`[${this.abilityName(c)}] ${c.hooks.heroForm.message.replaceAll("{name}", c.name)}`); }
+    }
+    this.runSwitchInAbility(c, true);
+    if (!c.fainted) this.fieldSwitchIn(c);
+    this.seekTraces();
+    this.activationItems();
+    if (c.boss?.onEntry && !c.bossEntryDone) {
+      c.bossEntryDone = true;
+      this.applyBossEffect(c, c.boss.onEntry);
+    }
+  },
+  doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
+    const incoming = side.party[partyIndex];
+    if (!incoming || incoming.fainted || incoming.isActive) return;
+    const out = side.active[slot];
+    // Baton Pass: stat stages and passable volatiles (with who caused them) move to the replacement.
+    const passes = (v: string) => pass === "substitute" ? !!this.data.volatiles.get(v)?.substitute : !!this.data.volatiles.get(v)?.passable;
+    const kept = pass && out ? {
+      boosts: pass === "substitute" ? {} : { ...out.boosts }, sub: out.substituteHp,
+      vols: [...out.volatiles].filter(([v]) => passes(v)),
+      src: [...out.volatileSource].filter(([v]) => passes(v)),
+      crit: [...out.critTyped].filter(passes),
+    } : null;
+    const restart = out ? this.gasLeaving(out) : [];
+    if (out) { this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null; }
+    if (out) { const outName = out.name; this.switchOutAbility(out); this.releaseHeld(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
+    side.active[slot] = incoming;
+    this.disguise(incoming);
+    this.msg(`${incoming.name} was sent out!`);
+    if (kept) {
+      Object.assign(incoming.boosts, kept.boosts);
+      for (const [v, n] of kept.vols) incoming.volatiles.set(v, n);
+      for (const [v, s] of kept.src) incoming.volatileSource.set(v, s);
+      for (const v of kept.crit) incoming.critTyped.add(v);
+      if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
+    }
+    this.onEntry(incoming);
+    this.restartAbilities(restart);
+  },
+  /** What a creature that leaves was doing to the others ends with it (binding, Mean Look, infatuation). */
+  releaseHeld(gone: BattleCreature) {
+    for (const o of this.allActive()) for (const [v, src] of [...o.volatileSource]) {
+      if (o === gone || src.c !== gone || !(v === "infatuation" || this.data.volatiles.get(v)?.endsWhenSourceLeaves)) continue;
+      o.volatiles.delete(v);
+      o.volatileSource.delete(v);
+    }
+  },
+  /** Carries out a pending selfSwitch for `user` after its move. */
+  finishSelfSwitch(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
+    const p = this.selfSwitch;
+    this.selfSwitch = null;
+    if (!p || p.c !== user || user.fainted || this.ended) return;
+    if (this.sides[1 - user.side].party.every((c) => c.fainted)) return; // the battle is already won
+    const side = this.sides[user.side], slot = side.active.indexOf(user);
+    if (slot < 0) return;
+    if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.finish(); return; }
+    const bench = this.benchFor(user.side);
+    if (!bench.length) return;
+    const to = a.switchTo !== undefined && bench.includes(a.switchTo) ? a.switchTo : bench[0];
+    this.doSwitch(side, slot, to, p.passBoosts);
+  },
+  /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
+  canTera(c: BattleCreature): boolean {
+    if (c.terastallized || c.fainted || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
+    if (c.transformed && c.species.tera) return false; // a copy of a creature with Tera rules of its own
+    const it = c.item ? this.data.items.get(c.item) : undefined;
+    return !it?.zCrystal && !this.canMega(c);
+  },
+  /** The trainer means to Terastallize this creature (its party slot is marked `terastallize`). */
+  teraPlanned(c: BattleCreature): boolean {
+    return !!this.opts.aiTerastallizesAll || !!this.sides[c.side].trainer?.party[c.partyIndex]?.terastallize;
+  },
+  terastallize(c: BattleCreature) {
+    if (!this.canTera(c)) return;
+    if (c.illusionOf && this.data.getSpecies(c.illusionOf.speciesId).tera) this.breakIllusion(c);
+    const own = c.transformed ? undefined : c.species.tera, before = c.ability;
+    c.terastallized = c.teraType;
+    this.ownSide(c).teraUsed = true;
+    this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
+    const form = own?.form ? c.resolveForm(own.form) : null;
+    if (form && form !== c.formId) { c.settleForm(form, true); this.msg(`${c.name} changed to ${c.species.name}!`); }
+    // a creature that switches between modes stays in the one it is in (Hunger Switch)
+    else if (c.altMode && !c.transformed) c.homeForm = c.formId;
+    if (own?.ability) c.ability = c.baseAbility = own.ability;
+    if (c.ability !== before) this.runSwitchInAbility(c);
+    const ot = c.hooks.onTerastallize;
+    if (ot?.clearWeather && this.weather) { this.weather = null; this.msg(`[${this.abilityName(c)}] The weather disappeared!`); }
+    if (ot?.clearTerrain && this.terrain) { this.endField(); }
+    if (ot?.selfStats) this.boost(c, ot.selfStats);
+    this.syncWeatherTypes();
+  },
+  canMega(c: BattleCreature): Id | null {
+    if (c.megaEvolved || c.transformed || this.ownSide(c).megaUsed || !c.item) return null;
+    const ms = this.data.items.get(c.item)?.megaStone;
+    if (!ms) return null;
+    // a creature in a stance/threshold form can still mega evolve from its base species
+    const base = String(ms.baseForm);
+    return base === c.formId || base === c.ref.speciesId ? String(ms.megaForm) : null;
+  },
+  megaEvolve(c: BattleCreature) {
+    const form = this.canMega(c);
+    if (!form) return false;
+    c.settleForm(form, true, false);
+    c.megaEvolved = true;
+    this.ownSide(c).megaUsed = true;
+    this.msg(`${c.name} mega evolved into ${c.species.name}!`);
+    this.runSwitchInAbility(c);
+    return true;
+  },
+  canZ(c: BattleCreature, move: MoveDef) {
+    if (this.ownSide(c).zUsed || !c.item || move.category === "status") return false;
+    const z = this.data.items.get(c.item)?.zCrystal;
+    return !!z && z.type === move.type;
+  },
+  /** Trapping volatiles keep a creature in; Ghost types get out unless a trapsFoes ability catches ghosts. */
+  canSwitchOut(c: BattleCreature): boolean {
+    if (this.heldOf(c)?.ignoresTrapping) return true;
+    const ghost = c.types.includes("Ghost");
+    if (!ghost) {
+      if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
+      if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy || c.commanding || c.commandedBy) return false;
+    }
+    return !this.foeSide(c).active.some((f) => {
+      const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
+      return !!tf && (!ghost || !!tf.ghosts) && (!tf.status || c.status === tf.status) && (!tf.types || tf.types.some((t) => c.types.includes(t)))
+        && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
+    });
+  },
+  /** A creature whose ability makes it leave (Emergency Exit) once its HP has fallen past the mark since it was `before`. */
+  exitIfHurt(c: BattleCreature, before: number, by?: BattleCreature) {
+    const so = c.hooks.switchOutBelow;
+    if (!so || c.fainted || !c.isActive || before <= c.maxHp * so || c.hp > c.maxHp * so) return;
+    if (this.pendingDrags.includes(c) || this.pendingEjects.some((p) => p.holder === c) || !(this.benchFor(c.side).length || (this.opts.wild && c.side === 1))) return;
+    // it takes the place of any other switch that was waiting
+    this.pendingEjects = [{ holder: c, by, how: "ability" }];
+  },
+  /** Active slots on `side` that hold a fainted creature while a healthy bench creature exists. */
+  pendingReplacements(side: SideId): number[] {
+    const s = this.sides[side];
+    const bench = s.party.filter((c) => !c.fainted && !s.active.includes(c));
+    const slots: number[] = [];
+    s.active.forEach((c, i) => { if ((!c || c.fainted) && slots.length < bench.length) slots.push(i); });
+    return slots;
+  },
+  benchFor(side: SideId): number[] {
+    const s = this.sides[side];
+    return s.party.map((c, i) => i).filter((i) => !s.party[i].fainted && !s.active.includes(s.party[i]));
+  },
+  replace(side: SideId, slot: number, partyIndex: number) {
+    const s = this.sides[side];
+    const c = s.party[partyIndex];
+    if (!c || c.fainted || s.active.includes(c)) throw new Error("Invalid replacement");
+    const old = s.active[slot];
+    if (old) old.resetOnSwitchOut();
+    s.active[slot] = c;
+    this.disguise(c);
+    this.msg(`${c.name} was sent out!`);
+    this.onEntry(c);
+    this.checkEnd();
+  },
+  autoReplace(side: SideId) {
+    for (const slot of this.pendingReplacements(side)) {
+      const bench = this.benchFor(side);
+      if (bench.length) this.replace(side, slot, bench[0]);
+    }
+  },
+});

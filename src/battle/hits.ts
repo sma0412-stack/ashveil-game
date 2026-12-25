@@ -1,47 +1,10 @@
 /** How a damaging move is carried out: who it reaches, each of its hits, and everything a hit sets off. */
-import type { Id, MoveDef, MoveEffect } from "../core/types";
-import { chance, randInt } from "../core/rng";
 import { frac } from "../core/forms";
-import type { Action, BattleCreature, SideId } from "./battle";
+import { chance, randInt } from "../core/rng";
+import type { MoveDef, MoveEffect } from "../core/types";
+import type { BattleCreature } from "./creature";
+import type { Action, EffectPhase, HitRecord, MoveUse, Strike } from "./types";
 import { modify, part } from "./util";
-
-/** A move while it is carried out on its targets. */
-export interface MoveUse {
-  user: BattleCreature; move: MoveDef; type: string; powerMult: number; ignoreTypeChart: boolean; zPower: number | null;
-  /** Aimed at more than one creature: each takes 0.75x. */
-  spread: boolean;
-  /** It works while the user sleeps (Snore, or a move Sleep Talk called). */
-  whileAsleep: boolean;
-  /** Damage done so far to creatures, and to substitutes. */
-  dealt: number; subDealt: number;
-  landed: boolean; ko: boolean;
-  /** The field's line about the move has been said; the HP the move costs has been paid. */
-  fieldSaid: boolean; paid: boolean;
-  /** Effects on the user that have happened: once per move. */
-  once: Set<string>;
-  /** The targets its last hit struck themselves (not a substitute). */
-  struck: Strike[];
-}
-/** One target of a move, and what the hit being carried out does to it. */
-export interface Strike {
-  t: BattleCreature;
-  /** Power scale for this target: a protection that was only pierced, a splash. */
-  scale: number;
-  /** A substitute takes this hit. */
-  sub: boolean;
-  damage: number; eff: number; crit: boolean; veil: string | null;
-  /** The move heals the target by this much instead (Pollen Puff on an ally, Present). */
-  heals: number | null;
-  /** The hit did something, and the HP it took from the creature itself (0 counts; null: it didn't get to it). */
-  landed: boolean; dealt: number | null;
-  /** Its HP right after the last damage, and all the damage the move has done to it. */
-  after: number; total: number;
-}
-/** When in a damaging move an effect happens (phaseOf). */
-export type EffectPhase = "hit" | "self" | "chance" | "drag" | "after" | "end" | "none";
-/** Damage a foe's move did, and the slot the foe was in. */
-export interface HitRecord { amount: number; side: SideId; slot: number }
-type MoveAction = Extract<Action, { kind: "move" }>;
 
 export const hits = part({
   /**
@@ -636,7 +599,7 @@ export const hits = part({
       if (u.struck.length > 1 || !(this.defHooks(user, t).blockSecondaries || this.heldOf(t)?.blockSecondaries)) this.cureHit(move, t);
   },
   /** Moves that go on for several turns count this one, and may end (Uproar, Outrage, Rollout). */
-  countLockedMove(user: BattleCreature, move: MoveDef, a: MoveAction, continuing: boolean, landed: boolean): void {
+  countLockedMove(user: BattleCreature, move: MoveDef, a: Extract<Action, { kind: "move" }>, continuing: boolean, landed: boolean): void {
     if (user.fainted) return;
     const lt = move.lockTurns;
     if (lt) {
@@ -689,4 +652,3 @@ export const hits = part({
     return !!dc && !t.decoyUsed && !!category && category !== "status" && (!dc.category || dc.category === category);
   },
 });
-export type { Id };

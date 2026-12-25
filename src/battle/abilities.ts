@@ -1,0 +1,409 @@
+/** Abilities outside of hits: entering, leaving, weather types, copying, forms, and helpers that look abilities up. */
+import { frac } from "../core/forms";
+import { randInt } from "../core/rng";
+import type { AbilityHooks, BoostKey, MoveDef } from "../core/types";
+import type { BattleCreature } from "./creature";
+import { addStats, part } from "./util";
+
+export const abilities = part({
+  /** A primal weather ends once nothing on the field (besides leaving) sets it. */
+  primalCheck(leaving?: BattleCreature) {
+    const def = this.weather ? this.data.weather.get(this.weather.id) : undefined;
+    if (!def?.primal || this.weather!.turns > 0) return; // a timed one (Tailwind's strong winds) runs out by itself
+    if (this.allActive().some((c) => c !== leaving && !c.fainted && c.hooks.onSwitchIn?.setWeather === def.id)) return;
+    this.msg(def.endMessage ?? `The ${def.name} ended.`);
+    this.weather = null;
+    this.syncWeatherTypes();
+  },
+  abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; },
+  /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
+  defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
+    return user && user !== target && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : target.hooks;
+  },
+  /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
+  abilityNeutralized(c: BattleCreature): boolean {
+    const raw = (x: BattleCreature) => this.data.abilities.get(x.ability)?.hooks;
+    if (raw(c)?.cantBeReplaced || (c.item && this.fieldHeld(c.item)?.abilityShield)) return false;
+    for (const s of this.sides) for (const o of s.active) if (o && o !== c && (!o.fainted || o.falling) && this.gasses(o)) return true;
+    return false;
+  },
+  /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
+  gasses(c: BattleCreature): boolean {
+    const h = this.data.abilities.get(c.ability)?.hooks;
+    return !!h?.neutralizesAbilities && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
+  },
+  /** A creature with neutralizesAbilities is leaving: if no other one is left, returns the creatures whose abilities start working again. */
+  gasLeaving(c: BattleCreature): BattleCreature[] {
+    if (!this.gasses(c)) return [];
+    const others = this.allActive().filter((o) => o !== c && !o.fainted);
+    if (others.some((o) => this.gasses(o))) return [];
+    this.msg(`The effects of ${c.name}'s ${this.abilityName(c)} wore off!`);
+    return others;
+  },
+  /** Entry abilities run again once the gas is gone, fastest first. */
+  restartAbilities(list: BattleCreature[]) {
+    for (const o of list.filter((x) => !x.fainted && x.isActive).sort((a, b) => this.speed(b) - this.speed(a))) this.runSwitchInAbility(o);
+  },
+  /** An illusion ability makes c look like the last healthy party member after it. */
+  disguise(c: BattleCreature) {
+    c.illusionOf = null;
+    if (!c.hooks.illusion) return;
+    const party = this.sides[c.side].party, at = party.indexOf(c);
+    for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) {
+      // a Terastallized creature can't pass for one whose Terastallizing looks different
+      if (party[i].ref !== c.ref && !(c.terastallized && party[i].species.tera)) c.illusionOf = party[i].ref;
+      break;
+    }
+  },
+  breakIllusion(c: BattleCreature) {
+    if (!c.illusionOf) return;
+    c.illusionOf = null;
+    this.msg(`[${this.abilityName(c)}] ${c.name}'s illusion wore off!`);
+  },
+  /** Weather-dependent types (Forecast): set or cleared to match the weather now. */
+  syncWeatherTypes() {
+    for (const c of this.allActive()) {
+      if (c.fainted || c.terastallized) continue;
+      const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
+      const want = (wt && this.activeWeather ? wt[this.activeWeather.id] : undefined)
+        ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined)
+        ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : undefined))(this.naturalType()) : undefined);
+      if (want) {
+        if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
+        c.setTypes(want); c.weatherTyped = true;
+        this.msg(`[${this.abilityName(c)}] ${c.name} transformed into the ${want.join("/")} type!`);
+      } else if (c.weatherTyped) {
+        c.setTypes(null); c.weatherTyped = false;
+        this.msg(`${c.name} returned to its original type!`);
+      }
+    }
+  },
+  /** The creature on t's side whose allyGuard covers t (Flower Veil), for a change caused by source. */
+  allyGuardFor(t: BattleCreature, source?: BattleCreature): BattleCreature | undefined {
+    if (!source || source === t) return undefined;
+    return this.ownSide(t).active.find((g): g is BattleCreature => !!g && !g.fainted && !!this.defHooks(source, g).allyGuard
+      && (!this.defHooks(source, g).allyGuard!.types || this.defHooks(source, g).allyGuard!.types!.some((ty) => t.types.includes(ty))));
+  },
+  /** Regenerator, Natural Cure: when leaving the field by switching. */
+  switchOutAbility(c: BattleCreature) {
+    const so = c.hooks.onSwitchOut;
+    if (!so || c.fainted) return;
+    if (so.healPercent && c.hp < c.maxHp) c.hp = c.hp + Math.floor(c.maxHp * frac(so.healPercent));
+    if (so.cureStatus && c.status) c.status = null;
+  },
+  /** when: "hp" as HP changes, "entry" on switch-in, "turnEnd" at the end of the turn. */
+  checkThreshold(c: BattleCreature, when: "hp" | "entry" | "turnEnd" = "hp") {
+    const th = c.hooks.onHpThreshold;
+    if (!th || c.fainted || c.megaEvolved) return;
+    if (th.atEndOfTurn ? !(when === "turnEnd" || (when === "entry" && th.onEntry)) : when === "turnEnd") return;
+    if (th.minLevel !== undefined && c.ref.level < th.minLevel) return;
+    const abName = this.data.abilities.get(c.ability)?.name ?? c.ability;
+    if (c.transformed && (th.aboveForm || th.belowForm || th.formChange)) return; // a copy keeps the form it copied
+    if (th.aboveForm || th.belowForm) {
+      // two-way: the form always tracks which side of the threshold HP is on
+      const below = c.hp <= Math.floor(c.maxHp * th.threshold);
+      const key = below ? th.belowForm : th.aboveForm;
+      const id = key ? c.resolveForm(key) : null;
+      if (id && id !== c.formId) {
+        c.changeForm(id, false);
+        this.msg(`[${abName}] ${c.name} changed into ${c.species.name}!`);
+      }
+      return;
+    }
+    if (th.once !== false && c.thresholdFired) return;
+    if (c.hp <= Math.floor(c.maxHp * th.threshold)) {
+      c.thresholdFired = true;
+      const target = th.formChange ? c.resolveForm(th.formChange) : null;
+      if (target && target !== c.formId) {
+        c.settleForm(target, false);
+        this.msg(`[${abName}] ${c.name} transformed into ${c.species.name}!`);
+      }
+      if (th.stats) this.boost(c, th.stats);
+    }
+  },
+  /** Pairs up a Commander-style holder with a partner ally on the field. */
+  linkCommanders() {
+    for (const c of this.allActive()) {
+      const cm = c.hooks.commander;
+      if (!cm || c.fainted || c.commanding) continue;
+      const pal = this.ownSide(c).active.find((x) => x && x !== c && !x.fainted && !x.commandedBy && !x.commanding && cm.partnerSpecies.includes(x.rootId));
+      if (!pal) continue;
+      c.commanding = pal; pal.commandedBy = c;
+      this.msg(cm.message.replaceAll("{name}", c.name).replaceAll("{partner}", pal.name));
+      this.boost(pal, cm.partnerStats);
+    }
+  },
+  /** entering: it is coming onto the field, not getting or regaining an ability while out there. */
+  runSwitchInAbility(c: BattleCreature, entering = false) {
+    this.syncWeatherTypes();
+    this.linkCommanders();
+    if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
+    if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
+    if (c.hooks.fixedAltMode) this.holdAltMode(c);
+    const si = c.hooks.onSwitchIn;
+    if (!si || (si.when && !this.condOk(c, si.when))) return;
+    if (si.oncePerEntry) { if (c.entryDone.has(c.ability)) return; c.entryDone.add(c.ability); }
+    const first = si.firstTime && !c.firstTimeDone.has(c.ability) ? si.firstTime : undefined;
+    if (first) c.firstTimeDone.add(c.ability);
+    const foeStats = addStats(si.foeStats, first?.foeStats), selfStats = addStats(si.selfStats, first?.selfStats);
+    const turns = si.turns;
+    if (si.clearWeather && this.weather) { this.msg(si.clearWeather.replaceAll("{name}", c.name)); this.weather = null; this.syncWeatherTypes(); }
+    if (si.setWeather) this.setWeather(si.setWeather, turns, c);
+    if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);
+    if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
+    if (foeStats) for (const f of this.foeSide(c).active) {
+      if (!f || f.fainted) continue;
+      const rev = this.defHooks(c, f).intimidateReversed;
+      if (rev && Object.values(foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
+      const fh = this.defHooks(c, f);
+      let fs = foeStats;
+      if ((fs.atk ?? 0) < 0 && fh.intimidateImmune) {
+        this.msg(`[${this.abilityName(f)}] ${f.name}'s Attack was not lowered!`);
+        const { atk: _atk, ...rest } = fs;
+        fs = rest;
+      }
+      const atk0 = f.boosts.atk;
+      if (Object.keys(fs).length) this.boost(f, fs, c);
+      if (fh.onIntimidated && (foeStats.atk ?? 0) < 0 && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
+      const orb = this.heldOf(f)?.onIntimidatedStats;
+      if (orb && Object.values(foeStats).some((v) => (v ?? 0) < 0)) {
+        this.msg(`${f.name} used its ${this.data.getItem(f.item!).name}!`);
+        f.item = null;
+        this.boost(f, orb);
+      }
+    }
+    if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", this.abilityName(c)));
+    if (selfStats) {
+      this.boostMessages = si.selfStatsMessages ? { c, lines: si.selfStatsMessages } : null;
+      try { this.boost(c, selfStats); } finally { this.boostMessages = null; }
+    }
+    if (si.clearScreens) {
+      let any = false;
+      for (const s of this.sides) for (const [id] of [...s.conditions]) if (this.data.sideConditions.get(id)?.damageReduction) { s.conditions.delete(id); any = true; }
+      if (any) this.msg(`[${this.abilityName(c)}] All screens on the field were cleansed!`);
+    }
+    if (si.allyHealPercent) {
+      const al = this.allyOf(c);
+      if (al && al.hp < al.maxHp) { this.heal(al, Math.floor(al.maxHp * si.allyHealPercent)); this.msg(`${al.name} drank down all the matcha that ${c.name} made!`); }
+    }
+    if (si.anticipation) {
+      const danger = this.foeSide(c).active.some((f) => f && !f.fainted && f.ref.moves.some((ms) => {
+        const m = this.data.moves.get(ms.id);
+        return !!m && m.category !== "status" && (m.fixedDamage?.kind === "ohko" || this.effectiveness(m.type, c) > 1);
+      }));
+      if (danger) this.msg(`[${this.abilityName(c)}] ${c.name} shuddered!`);
+    }
+    if (si.forewarn) {
+      let best: { m: MoveDef; f: BattleCreature }[] = [], top = -1;
+      for (const f of this.foeSide(c).active) if (f && !f.fainted) for (const ms of f.ref.moves) {
+        const m = this.data.moves.get(ms.id);
+        if (!m) continue;
+        const pw = m.fixedDamage?.kind === "ohko" ? 150 : m.fixedDamage?.kind === "counter" ? 120 : m.category === "status" ? 0 : m.power || 80;
+        if (pw > top) { top = pw; best = [{ m, f }]; } else if (pw === top) best.push({ m, f });
+      }
+      if (best.length) {
+        const pick = best.length === 1 ? best[0] : best[randInt(this.rng, 0, best.length - 1)];
+        this.msg(`[${this.abilityName(c)}] ${c.name} was alerted to ${pick.f.name}'s ${pick.m.name}!`);
+      }
+    }
+    if (si.clearAllyBoosts) for (const pal of this.ownSide(c).active) {
+      if (!pal || pal === c || pal.fainted || !Object.values(pal.boosts).some((v) => v !== 0)) continue;
+      for (const k of Object.keys(pal.boosts) as BoostKey[]) pal.boosts[k] = 0;
+      this.msg(`[${this.abilityName(c)}] ${pal.name}'s stat changes were removed!`);
+    }
+    if (si.allyVolatile) {
+      const pal = this.allyOf(c);
+      const av = si.allyVolatile;
+      if (pal && !pal.fainted && !pal.volatiles.has(av.volatile) && (!av.allyAbilities || av.allyAbilities.includes(pal.ability))) {
+        if (av.message) this.msg(av.message.replaceAll("{name}", c.name));
+        this.addVolatile(c, pal, av.volatile);
+      }
+    }
+    if (si.copyAllyBoosts) {
+      const pal = this.allyOf(c);
+      if (pal && !pal.fainted) this.copyBoostVolatiles(pal, c);
+      if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {
+        c.boosts = { ...pal.boosts };
+        this.msg(`[${this.abilityName(c)}] ${c.name} copied ${pal.name}'s stat changes!`);
+      }
+    }
+    if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
+    if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
+    if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
+    if (si.setRandomType) this.setRandomType(c);
+    if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
+      c.setTypes([si.setType]);
+      this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
+    }
+    if (si.download) {
+      const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
+      if (foes.length) {
+        const def = foes.reduce((n, f) => n + this.stat(f, "def"), 0), spd = foes.reduce((n, f) => n + this.stat(f, "spd"), 0);
+        const dl = typeof si.download === "object" ? si.download : {};
+        const n = dl.stages ?? 1;
+        this.boost(c, dl.both ? { atk: n, spa: n } : def < spd ? { atk: n } : { spa: n });
+      }
+    }
+    // only on really coming in, and only the foe straight across (Imposter)
+    if (si.transform && entering) {
+      const foe = this.foeSide(c).active[this.ownSide(c).active.indexOf(c)];
+      if (foe) this.transformInto(c, foe, `[${this.abilityName(c)}] `);
+    }
+    if (si.trace) this.traceFoe(c);
+  },
+  /** Trace: copies a random foe's ability, if one of them has an ability that can be copied. */
+  traceFoe(c: BattleCreature) {
+    if (this.heldOf(c)?.abilityShield) return;
+    const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted && this.data.abilities.has(f.ability) && !this.data.abilities.get(f.ability)!.hooks?.cantBeCopied);
+    if (!foes.length) return;
+    const foe = foes.length === 1 ? foes[0] : foes[randInt(this.rng, 0, foes.length - 1)];
+    this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
+    c.ability = foe.ability;
+    this.runSwitchInAbility(c);
+  },
+  /** A Trace that found nothing to copy keeps looking: whenever a creature comes in and after each action. */
+  seekTraces() {
+    for (const c of this.allActive()) if (!c.fainted && c.hooks.onSwitchIn?.trace) this.traceFoe(c);
+  },
+  /** Volatiles that go along when stat changes are copied (critical-hit boosts: Transform, Psych Up, Costar). */
+  copyBoostVolatiles(from: BattleCreature, to: BattleCreature) {
+    const goes = (v: string) => !!this.data.volatiles.get(v)?.copiedWithBoosts;
+    for (const [v] of [...to.volatiles]) if (goes(v)) { to.volatiles.delete(v); to.volatileSource.delete(v); to.critTyped.delete(v); }
+    for (const [v] of from.volatiles) if (goes(v)) {
+      const d = this.data.volatiles.get(v)!.duration;
+      to.volatiles.set(v, typeof d === "number" ? d : -1);
+      if (from.critTyped.has(v)) to.critTyped.add(v);
+    }
+  },
+  /** c becomes a copy of t (Transform, Imposter); false when it can't. */
+  transformInto(c: BattleCreature, t: BattleCreature, prefix = ""): boolean {
+    if (c === t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted || c.illusionOf || t.illusionOf) return false;
+    if (c.terastallized === "Stellar" || (t.species.tera && (c.terastallized || t.terastallized))) return false;
+    const hp = c.stats.hp, before = c.ability;
+    c.preTransformForm = c.formId;
+    c.formId = t.formId;
+    c.stats = { ...t.stats, hp };
+    c.rawStatsChanged = true;
+    c.typeOverride = [...t.ownTypes];
+    c.addedType = t.addedType;
+    c.weatherTyped = false;
+    c.ability = t.ability;
+    c.boosts = { ...t.boosts };
+    c.timesHit = t.timesHit;
+    this.copyBoostVolatiles(t, c);
+    c.restoreMimicked();
+    c.savedMoves = c.ref.moves;
+    c.ref.moves = t.ref.moves.map((m) => ({ id: m.id, pp: Math.min(5, this.data.getMove(m.id).pp), maxPp: Math.min(5, this.data.getMove(m.id).pp) }));
+    c.transformed = true;
+    this.msg(`${prefix}${c.name} transformed into ${t.species.name}!`);
+    if (c.ability !== before) this.runSwitchInAbility(c);
+    return true;
+  },
+  /** setRandomType / randomTypeEachTurn: a random type from the type chart. */
+  setRandomType(c: BattleCreature, tagged = true) {
+    const pool = this.data.typechart.types;
+    if (c.terastallized || c.fainted || !pool.length) { if (!tagged) this.fail(); return; }
+    const t = pool[randInt(this.rng, 0, pool.length - 1)];
+    c.setTypes([t]);
+    this.msg(`${tagged ? `[${this.abilityName(c)}] ` : ""}${c.name} became the ${t} type!`);
+  },
+  /** fixedAltMode: puts the holder in its second mode and form. */
+  holdAltMode(c: BattleCreature) {
+    if (c.fainted || c.terastallized) return;
+    c.altMode = true;
+    const mf = c.hooks.altModeForm ? c.resolveForm(c.hooks.altModeForm) : null;
+    if (mf && mf !== c.formId && !c.megaEvolved) c.changeForm(mf, false);
+  },
+  /** An ability's onBounce stat changes, after it bounced a move back. */
+  bounceBoost(c: BattleCreature) {
+    const ob = c.hooks.onBounce;
+    if (!ob || this.hasVolatileWith(c, (d) => !!d.reflectsStatusMoves)) return;
+    if (ob.message) this.msg(ob.message.replaceAll("{name}", c.name));
+    this.boost(c, ob.stats);
+  },
+  /** Forms taken on entry from the held item, then the ability (an ability adopted from the item's form counts). */
+  applyEntryForms(c: BattleCreature) {
+    for (const pick of [() => this.heldOf(c)?.entryForm, () => c.hooks.entryForm]) {
+      const ef = pick();
+      if (!ef || c.megaEvolved || c.transformed) continue;
+      const id = c.resolveForm(ef.form);
+      if (!id) continue;
+      const changed = id !== c.formId;
+      if (changed) c.settleForm(id, !!ef.adoptAbility);
+      for (const [i, slot] of c.ref.moves.entries()) {
+        const to = ef.moveSwap?.[slot.id];
+        if (!to || !this.data.moves.has(to)) continue;
+        c.mimicked.push({ index: i, slot, keepPp: true });
+        c.ref.moves[i] = { ...slot, id: to };
+      }
+      if (changed && ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
+    }
+  },
+  /** Gulp Missile's form: the catch's form while it holds one, the base form otherwise. */
+  gulpForm(c: BattleCreature) {
+    if (!c.hooks.gulpMissile || c.megaEvolved || c.fainted) return;
+    const key = c.gulpCatch ? c.gulpCatch.form : "base";
+    const id = key ? c.resolveForm(key) : null;
+    if (id && id !== c.formId) c.changeForm(id, false);
+  },
+  /** A decoy ability's form: brokenForm once the decoy is used, the base form otherwise. */
+  decoyForm(c: BattleCreature) {
+    const dc = c.hooks.decoy;
+    if (!dc?.brokenForm || c.megaEvolved || c.fainted) return;
+    const id = c.resolveForm(c.decoyUsed ? dc.brokenForm : "base");
+    if (id && id !== c.formId) c.changeForm(id, false);
+  },
+  /** A broken decoy comes back when its weather starts, or when the holder comes in during it (Ice Face). */
+  restoreDecoy(c: BattleCreature) {
+    const dc = c.hooks.decoy;
+    if (!dc?.restoreInWeather || !c.decoyUsed || c.fainted || !this.activeWeather || !dc.restoreInWeather.includes(this.activeWeather.id)) return;
+    c.decoyUsed = false;
+    this.msg(`[${this.abilityName(c)}] ${c.name} restored its ${this.abilityName(c)}!`);
+    this.decoyForm(c);
+  },
+  /** How much Liquid Ooze multiplies the drain it turns into damage (a number on drainHurts; 1 otherwise). */
+  oozeMultiplier(c: BattleCreature) { return typeof c.hooks.drainHurts === "number" ? c.hooks.drainHurts : 1; },
+  /** Gulp Missile: one of its moves makes the holder catch something (if its mouth is empty). */
+  takeGulpCatch(user: BattleCreature, move: MoveDef) {
+    const g = user.hooks.gulpMissile;
+    if (!g || user.gulpCatch || !g.moves.includes(move.id)) return;
+    const pick = g.catches.find((x) => x.minHpPercent === undefined || user.hp > user.maxHp * x.minHpPercent);
+    if (!pick) return;
+    user.gulpCatch = pick;
+    if (pick.catchMessage) this.msg(pick.catchMessage.replaceAll("{name}", user.name));
+    this.gulpForm(user);
+  },
+  /** Gulp Missile: the holder was hit, so it spits its catch at the attacker. */
+  spitGulpCatch(user: BattleCreature, target: BattleCreature) {
+    const g = target.gulpCatch;
+    if (!g || user.fainted || !user.isActive || target.locked?.invulnerable) return;
+    target.gulpCatch = null;
+    this.gulpForm(target);
+    const pct = g.damagePercent * (g.damageType ? this.effectiveness(g.damageType, user) : 1);
+    if (!user.hooks.magicGuard && pct > 0) {
+      this.msg(`[${this.abilityName(target)}] ${user.name} was hurt!`);
+      this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * pct)), { indirect: true });
+    }
+    if (user.fainted) return;
+    if (g.stats) this.boost(user, g.stats, target);
+    if (g.status && !user.status && !this.statusShield(user, g.status, target) && !this.statusImmune(user, g.status, target)) this.inflictStatus(user, g.status, target);
+  },
+  /** becomeHitType (Color Change): after a move's last hit the target takes the move's type, unless it already has it. */
+  takeHitType(target: BattleCreature, type: string) {
+    if (!target.hooks.becomeHitType || target.fainted || target.terastallized || type === "???" || type === "Stellar" || target.types.includes(type)) return;
+    target.setTypes([type]);
+    this.msg(`[${this.abilityName(target)}] ${target.name} became the ${type} type!`);
+  },
+  /** Moody: a random stat that can still rise goes up 2, then a different one that can still fall goes down 1. */
+  moody(c: BattleCreature) {
+    const keys = ["atk", "def", "spa", "spd", "spe"] as const;
+    const ups = keys.filter((k) => c.boosts[k] < 6);
+    const up = ups.length ? ups[randInt(this.rng, 0, ups.length - 1)] : null;
+    const downs = keys.filter((k) => k !== up && c.boosts[k] > -6);
+    const down = downs.length ? downs[randInt(this.rng, 0, downs.length - 1)] : null;
+    const st: Partial<Record<BoostKey, number>> = {};
+    if (up) st[up] = 2;
+    if (down) st[down] = -1;
+    if (up || down) this.boost(c, st);
+  },
+});

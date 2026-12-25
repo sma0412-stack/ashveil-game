@@ -1,4 +1,4 @@
-import type { BoostKey } from "../core/types";
+import type { BoostKey, MoveDef } from "../core/types";
 import type { Battle } from "./battle";
 
 /**
@@ -17,3 +17,29 @@ export function modify(value: number, mult: number): number {
   const m = Math.round(mult * 4096);
   return tr((tr(value * m) + 2048 - 1) / 4096);
 }
+
+/** Two sets of stat changes added together; undefined when neither is given. */
+export const addStats = (a: StatChanges | undefined, b: StatChanges | undefined): StatChanges | undefined => {
+  if (!a || !b) return a ?? b;
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b) as [BoostKey, number][]) out[k] = (out[k] ?? 0) + v;
+  return out;
+};
+/** next: told to act right away (After You); leave: switching and running; last: told to wait (Quash). */
+export const ORDER = { next: 3, leave: 103, item: 104, move: 200, last: 201 };
+/** Alternate names accepted for engine volatiles. */
+export const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
+/** Volatiles a boss clears with `clearVolatiles: true`. Data can name any others explicitly. */
+export const NEGATIVE_VOLATILES = ["infatuation", "torment", "trapped"];
+/** How stat names read in battle messages, as in the games. */
+export const STAT_LABEL: Record<BoostKey, string> = { atk: "Attack", def: "Defense", spa: "Sp. Atk", spd: "Sp. Def", spe: "Speed", acc: "accuracy", eva: "evasiveness" };
+export const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])) as Record<BoostKey, number>;
+/**
+ * Used when a creature has no usable move. Typeless, so neutral against everything.
+ * A moves.json entry with id "__fallback" overrides this built-in version.
+ */
+export const FALLBACK_MOVE: MoveDef = {
+  id: "__fallback", name: "Frantic Swipe", type: "???", category: "physical", power: 50, accuracy: null, pp: 1,
+  priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["contact"],
+  onHitEffects: [{ type: "recoil", percentOfMaxHp: 0.25, direct: true }],
+};

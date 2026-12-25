@@ -1,0 +1,107 @@
+/** Shapes shared by the battle files. */
+import type { Rng } from "../core/rng";
+import type { BossDef, FieldModifiers, Id, MoveDef, TerrainDef, TrainerDef } from "../core/types";
+import type { Battle } from "./battle";
+import type { BattleCreature } from "./creature";
+
+export type Format = "singles" | "doubles";
+export type SideId = 0 | 1;
+export interface SlotRef { side: SideId; slot: number }
+export type Action =
+  | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean; tera?: boolean; switchTo?: number }
+  | { kind: "switch"; slot: number; partyIndex: number }
+  | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
+  | { kind: "capture"; slot: number; itemId: Id }
+  | { kind: "run"; slot: number };
+/** One entry of a turn's action order. */
+/** order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket (Quick Claw, Stall). */
+export type TurnEntry = { a: Action; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number };
+export interface Side {
+  id: SideId;
+  party: BattleCreature[];
+  active: (BattleCreature | null)[];
+  hazards: Map<Id, number>; // hazard id -> layers
+  conditions: Map<Id, number>; // side condition id -> turns left
+  megaUsed: boolean;
+  zUsed: boolean;
+  teraUsed: boolean;
+  /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */
+  lastFaintTurn: number;
+  /** A swapPositions castle has been used by this side. */
+  castled?: boolean;
+  trainer?: TrainerDef;
+}
+export interface BattleOptions {
+  format: Format;
+  rng: Rng;
+  wild?: boolean;
+  foeTrainer?: TrainerDef;
+  levelCap?: number;
+  /** Boss definitions for the foe party by index (wild bosses). Trainer slots use TrainerMon.boss. */
+  foeBosses?: (BossDef | null)[];
+  /** Starting field conditions (e.g. a map-wide Confluence field). */
+  startTerrain?: Id;
+  startWeather?: Id;
+  /** Party members that did not battle get half the exp (the later games' Exp. Share). */
+  expShare?: boolean;
+  /** Which sides may Terastallize this battle (player: a Tera Orb; trainers: an ace marked `terastallize`). */
+  teraAllowed?: [boolean, boolean];
+  /** The AI Terastallizes any creature it can, not only ones its trainer marked (test and conformance runs). */
+  aiTerastallizesAll?: boolean;
+}
+export interface DamageContext {
+  moveType: string;
+  power: number;
+  spread: boolean;
+  crit: boolean;
+  /** 0..15, added to 85 to form the random factor. 15 = max damage. */
+  roll: number;
+  ignoreTypeChart: boolean;
+  /** A follow-up hit's damage multiplier (Parental Bond), applied where the spread modifier would be. */
+  bondMultiplier?: number;
+  /** A substitute takes the hit: the target's berry doesn't weaken it. */
+  sub?: boolean;
+}
+/** One block of field effects: the field itself, its current phase, or an overlay. */
+export interface FieldPart { mods: FieldModifiers; field: TerrainDef; grounded: boolean; isOverlay: boolean }
+/** A move being used, kept until it finishes so the field can react to it. */
+export interface FieldTrigger {
+  user: BattleCreature; move: MoveDef; type: string; used?: boolean;
+  transition: ReturnType<Battle["fieldTransition"]>;
+}
+/** A move while it is carried out on its targets. */
+export interface MoveUse {
+  user: BattleCreature; move: MoveDef; type: string; powerMult: number; ignoreTypeChart: boolean; zPower: number | null;
+  /** Aimed at more than one creature: each takes 0.75x. */
+  spread: boolean;
+  /** It works while the user sleeps (Snore, or a move Sleep Talk called). */
+  whileAsleep: boolean;
+  /** Damage done so far to creatures, and to substitutes. */
+  dealt: number; subDealt: number;
+  landed: boolean; ko: boolean;
+  /** The field's line about the move has been said; the HP the move costs has been paid. */
+  fieldSaid: boolean; paid: boolean;
+  /** Effects on the user that have happened: once per move. */
+  once: Set<string>;
+  /** The targets its last hit struck themselves (not a substitute). */
+  struck: Strike[];
+}
+/** One target of a move, and what the hit being carried out does to it. */
+export interface Strike {
+  t: BattleCreature;
+  /** Power scale for this target: a protection that was only pierced, a splash. */
+  scale: number;
+  /** A substitute takes this hit. */
+  sub: boolean;
+  damage: number; eff: number; crit: boolean; veil: string | null;
+  /** The move heals the target by this much instead (Pollen Puff on an ally, Present). */
+  heals: number | null;
+  /** The hit did something, and the HP it took from the creature itself (0 counts; null: it didn't get to it). */
+  landed: boolean; dealt: number | null;
+  /** Its HP right after the last damage, and all the damage the move has done to it. */
+  after: number; total: number;
+}
+/** When in a damaging move an effect happens (phaseOf). */
+export type EffectPhase = "hit" | "self" | "chance" | "drag" | "after" | "end" | "none";
+/** Damage a foe's move did, and the slot the foe was in. */
+export interface HitRecord { amount: number; side: SideId; slot: number }
