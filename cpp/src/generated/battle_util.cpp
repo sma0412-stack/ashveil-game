@@ -38,7 +38,7 @@ V f_tr(const Args& a) {
   return V(std::trunc(n_.n()));
 }
 
-const V& c_STAT_LABEL() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_atk, s_Attack).p(k_def, s_Defense).p(k_spa, s_Sp_Atk).p(k_spd, s_Sp_Def).p(k_spe, s_Speed).p(k_acc, s_accuracy).p(k_eva, s_evasiveness); }(); return v; }
+const V& c_STAT_LABEL() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_atk, s_Attack_2).p(k_def, s_Defense).p(k_spa, s_Sp_Atk).p(k_spd, s_Sp_Def).p(k_spe, s_Speed).p(k_acc, s_accuracy).p(k_eva, s_evasiveness); }(); return v; }
 
 const V& c_VOLATILE_ALIASES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_attract, s_infatuation); }(); return v; }
 
@@ -55,6 +55,7 @@ V f_joinHooks(const Args& a) {
   const V out_ = V::rec().spread(base_);
   for (js::Iter it1(more_, js::Iter::Props); it1.next();) { const V k_ = it1.at(0); const V v_ = it1.at(1);
     const V was_ = out_.at(k_);
+    if ((was_.eqB(true) && !v_.isBool())) { continue; }
     out_.putAt(k_, ((v_.isArr() && was_.isArr()) ? V::arr().spread(was_).spread(v_) : ((k_.is(s_critStage) && !was_.isUndef()) ? was_.add(v_) : v_)));
   }
   return out_; return V();

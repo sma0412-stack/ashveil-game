@@ -66,7 +66,7 @@ V Battle_modifiedStat(const V& self, const Args& a) {
 V Battle_speed(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V v_ = Battle_stat(self, {c_, s_spe, s_none, V::arr().spread(Battle_ownSide(self, {c_}).get(k_conditions).keys()).mapV([&](const V& id_, const V&) -> V { return self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_speedMultiplier).nn(V(1.0)); })});
-  return V(js::minOf({10000.0, ((c_.get(k_status).is(s_par) && !c_.get(k_hooks).get(k_ignoreParalysisDrop).b()) ? std::floor((v_.n() / 2.0)) : v_.n())})); return V();
+  return V(js::minOf({10000.0, (((c_.get(k_status).is(s_par) && !c_.get(k_hooks).get(k_ignoreParalysisDrop).b()) && !c_.get(k_hooks).get(k_unhinderedByStatus).b()) ? std::floor((v_.n() / 2.0)) : v_.n())})); return V();
 }
 
 V Battle_turnSpeed(const V& self, const Args& a) {
@@ -204,9 +204,10 @@ V Battle_condOk(const V& self, const Args& a) {
   if ((k_.get(k_volatiles).b() && !k_.get(k_volatiles).some([&](const V& v_, const V&) -> bool { return c_.get(k_volatiles).has(v_); }))) { return V(false); }
   if ((k_.get(k_movesLast).b() && Battle_allActive(self, {}).some([&](const V& o_, const V&) -> bool { return (!o_.eq(c_) && Battle_stillToMove(self, {o_}).b()); }))) { return V(false); }
   if ((!k_.get(k_activeTurnsBelow).isUndef() && (c_.get(k_activeTurns).n() > k_.get(k_activeTurnsBelow).n()))) { return V(false); }
+  if ((js::optB(k_.get(k_notTypes), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); }) || (k_.get(k_stance).b() && !c_.get(k_stance).eq(k_.get(k_stance))))) { return V(false); }
   if (k_.get(k_allyAbilities).b()) {
     const V al_ = Battle_allyOf(self, {c_});
-    if ((!((al_.b() && !al_.get(k_fainted).b()) && k_.get(k_allyAbilities).includes(al_.get(k_ability))) && !self.get(k_sides).at(c_.get(k_side)).get(k_active).some([&](const V& g_, const V&) -> bool { return ((g_.b() && !g_.get(k_fainted).b()) && js::optB(g_.get(k_hooks).get(k_partnerNotNeeded), [&](const V& o1) { return o1.includes(c_.get(k_ability)); })); }))) { return V(false); }
+    if ((!((al_.b() && !al_.get(k_fainted).b()) && k_.get(k_allyAbilities).includes(al_.get(k_ability))) && !self.get(k_sides).at(c_.get(k_side)).get(k_active).some([&](const V& g_, const V&) -> bool { return ((g_.b() && !g_.get(k_fainted).b()) && js::optB(g_.get(k_hooks).get(k_partnerNotNeeded), [&](const V& o2) { return o2.includes(c_.get(k_ability)); })); }))) { return V(false); }
   }
   if ((k_.get(k_anyOf).b() && !k_.get(k_anyOf).some([&](const V& x_, const V&) -> bool { return Battle_condOk(self, {c_, x_}).b(); }))) { return V(false); }
   if ((k_.get(k_ownTypes).b() && !k_.get(k_ownTypes).some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }))) { return V(false); }
@@ -361,7 +362,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
   dmg_ = f_tr({V(((dmg_.n() * V(85.0).add(ctx_.get(k_roll)).n()) / 100.0))});
   dmg_ = f_modify({dmg_, Battle_stabFor(self, {user_, type_})});
   dmg_ = f_tr({V((dmg_.n() * eff_.n()))});
-  if ((((phys_ && user_.get(k_status).is(s_brn)) && !move_.get(k_flags).includes(s_ignoresBurn)) && !user_.get(k_hooks).get(k_ignoreBurnDrop).b())) { dmg_ = f_modify({dmg_, V(0.5)}); }
+  if (((((phys_ && user_.get(k_status).is(s_brn)) && !move_.get(k_flags).includes(s_ignoresBurn)) && !user_.get(k_hooks).get(k_ignoreBurnDrop).b()) && !user_.get(k_hooks).get(k_unhinderedByStatus).b())) { dmg_ = f_modify({dmg_, V(0.5)}); }
   if (held_.oget(k_damageMultiplier).b()) { onDamage_({held_.get(k_damageMultiplier)}); }
   if ((held_.oget(k_superEffectiveMultiplier).b() && (eff_.n() > 1.0))) { onDamage_({held_.get(k_superEffectiveMultiplier)}); }
   const V cb_ = held_.oget(k_consecutiveBoost).nnV([&] { return parts_.find([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_consecutiveBoost).b(); }).oget(k_mods).oget(k_consecutiveBoost); });
@@ -412,7 +413,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
 V Battle_stabFor(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& type_ = a[1];
   if (type_.is(s__3)) { return V(1.0); }
-  const bool lent_ = !!js::optB(user_.get(k_hooks).get(k_stabTypes), [&](const V& o1) { return o1.includes(type_); }); const bool has_ = (lent_ || user_.get(k_types).includes(type_)); const bool orig_ = (lent_ || user_.get(k_baseTypes).includes(type_));
+  const bool lent_ = (!!js::optB(user_.get(k_hooks).get(k_stabTypes), [&](const V& o1) { return o1.includes(type_); }) || user_.get(k_lentTypes).includes(type_)); const bool has_ = (lent_ || user_.get(k_types).includes(type_)); const bool orig_ = (lent_ || user_.get(k_baseTypes).includes(type_));
   const bool isStab_ = (has_ || orig_);
   const V singlesStab_ = user_.get(k_hooks).get(k_onModifyDamage).oget(k_singlesStabMultiplier);
   const V base_ = ((self.get(k_format).is(s_singles) && singlesStab_.b()) ? singlesStab_ : V(1.5));
@@ -569,6 +570,10 @@ V Battle_asUsedBy(const V& self, const Args& a) {
   if (((((wide_.b() && !move_.get(k_category).is(s_status)) && l_normal_any_foe_randomFoe().includes(move_.get(k_target))) && (Battle_foeSide(self, {user_}).get(k_active).filter([&](const V& f_, const V&) -> bool { return (f_.b() && !f_.get(k_fainted).b()); }).len() > 1.0)) && wide_.includes(Battle_resolveMoveType(self, {user_, move_}).get(k_type)))) { move_ = V::rec().spread(move_).p(k_target, s_allAdjacentFoes).p(k_widened, V(true)); }
   const V by_ = Battle_heldOf(self, {user_}).oget(k_flagPower);
   if ((move_.get(k_flags).includes(s_contact) && (user_.get(k_hooks).get(k_noContact).b() || (by_.oget(k_noContact).b() && move_.get(k_flags).includes(by_.get(k_flag)))))) { move_ = V::rec().spread(move_).p(k_flags, move_.get(k_flags).filter([&](const V& f_, const V&) -> bool { return !f_.is(s_contact); })); }
+  for (js::Iter it1(user_.get(k_hooks).get(k_moveEffects).nnV([&] { return V::arr({}); })); it1.next();) { const V x_ = it1.value();
+    if (Battle_moveMatches(self, {x_, move_, move_.get(k_type)}).b()) { move_ = V::rec().spread(move_).p(k_onHitEffects, V::arr().spread(move_.get(k_onHitEffects).nnV([&] { return V::arr({}); })).spread(x_.get(k_effects))); }
+  }
+  if (js::optB(user_.get(k_hooks).get(k_categoryByAttack), [&](const V& o2) { return o2.includes(move_.get(k_id)); })) { return V::rec().spread(move_).p(k_category, (Battle_attacksPhysically(self, {user_}).b() ? s_physical : s_special)); }
   return ((move_.get(k_categoryByAttack).b() && Battle_attacksPhysically(self, {user_}).b()) ? V::rec().spread(move_).p(k_category, s_physical) : move_); return V();
 }
 

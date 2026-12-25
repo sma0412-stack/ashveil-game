@@ -43,18 +43,18 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
     moveType: type, power: own.power, mods: [powerMult, ...own.mods], damageMods: own.damageMods, spread: false, crit: false, roll: 7, ignoreTypeChart,
   });
   if (eff === 0) return 0;
-  const absorbed = target.hooks.onTryHit?.absorbType === type;
+  const absorbed = b.soaksOf(user, target).some((x) => x.by.absorbType === type);
   if (absorbed) return -1;
   let v = damage * hits * ((mv.accuracy ?? 100) / 100);
   // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.
-  if (mv.recharge && damage * hits < target.hp) v *= 0.6;
+  if (mv.recharge && !b.swift(user, mv) && damage * hits < target.hp) v *= 0.6;
   if (mv.needsTargetAttacking) v *= 0.75;
   // A move that fails if the user is hit first (Focus Punch) is a gamble unless a substitute shields the user;
   // one that only works after being struck (Shell Trap) needs the foe to attack with a physical move.
   if (mv.failsIfHit && !b.hasVolatileWith(user, (d) => !!d.substitute)) v *= 0.5;
   if (mv.needsSprung) v *= target.ref.moves.some((m) => b.data.moves.get(m.id)?.category === "physical") ? 0.6 : 0.1;
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
-  const instant = !mv.charge || user.locked?.moveId === mv.id || (!!b.heldOf(user)?.skipCharge && !mv.carriesTarget) || !!mv.charge.skipInWeather?.includes(b.weatherAt(user, user) ?? "");
+  const instant = !mv.charge || b.swift(user, mv) || user.locked?.moveId === mv.id || (!!b.heldOf(user)?.skipCharge && !mv.carriesTarget) || !!mv.charge.skipInWeather?.includes(b.weatherAt(user, user) ?? "");
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
   // A delayed attack lands later and fails while one is already pending on that position.

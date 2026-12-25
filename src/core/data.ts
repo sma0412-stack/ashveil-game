@@ -1,5 +1,5 @@
 import type {
-  AbilityDef, FieldsFile, ItemDef, MoveDef, NatureDef, ProgressionFile, SpeciesDef,
+  AbilityDef, AbilityHooks, FieldsFile, ItemDef, MoveDef, NatureDef, ProgressionFile, SpeciesDef,
   TrainerDef, TypeChartFile, WorldFile, QuestDef, QuestsFile, HazardDef, WeatherDef, TerrainDef, PseudoDef,
   SideConditionDef, VolatileDef, MapDef, Id, BossDef, BossEffect, BossesFile, TrainerMon,
 } from "./types";
@@ -417,20 +417,28 @@ export class GameData {
         if (e.type === "setSideCondition") chk(this.sideConditions.has(e.condition), `move ${m.id}: unknown side condition ${e.condition}`);
       }
     }
-    for (const a of this.abilities.values()) {
-      const h = a.hooks;
-      if (h.onSwitchIn?.setWeather) chk(this.weather.has(h.onSwitchIn.setWeather), `ability ${a.id}: unknown weather`);
-      if (h.onSwitchIn?.setPseudo) chk(this.pseudo.has(h.onSwitchIn.setPseudo), `ability ${a.id}: unknown pseudo field ${h.onSwitchIn.setPseudo}`);
-      for (const t of [...(h.onImmunity?.types ?? []), ...(h.onRedirect?.types ?? []), ...(h.onTryHit ? [h.onTryHit.absorbType] : [])])
-        chk(types.has(t), `ability ${a.id}: unknown type ${t}`);
-      if (h.onSwitchIn?.setTerrain) chk(this.terrains.has(h.onSwitchIn.setTerrain), `ability ${a.id}: unknown terrain`);
-    }
+    const hooks = (h: AbilityHooks, where: string) => {
+      const si = h.onSwitchIn, needs = (known: { has(id: string): boolean }, what: string, ids: (string | undefined)[]) => { for (const id of ids) if (id !== undefined) chk(known.has(id), `${where}: unknown ${what} ${id}`); };
+      needs(this.weather, "weather", [si?.setWeather, h.actsIn?.weather]);
+      needs(this.pseudo, "pseudo field", [si?.setPseudo]);
+      needs(this.terrains, "terrain", [si?.setTerrain, h.actsIn?.terrain]);
+      needs(this.sideConditions, "side condition", [si?.setSide?.id]);
+      needs(this.moves, "move", [si?.useMove, ...(si?.useFirstOf ?? []), ...(h.followUps ?? []).map((x) => x.move), ...(h.stances?.guardMoves ?? []), ...(h.usableWithoutBerry ?? []), ...(h.categoryByAttack ?? [])]);
+      const mode = h.modeByCategory;
+      needs(types, "type", [...(h.onImmunity?.types ?? []), ...(h.onRedirect?.types ?? []), h.onTryHit?.absorbType, si?.replaceType?.from, si?.replaceType?.to, ...(h.typeByMove ?? []), mode?.physical, mode?.special,
+        ...(h.stabTypes ?? []), ...(h.resistsAs ?? []), ...(h.spreadsTypes ?? []), ...Object.keys(h.effectivenessTaken ?? {}), ...(h.followUps ?? []).flatMap((x) => [...(x.typeBestOf ?? []), x.otherwise])]);
+    };
+    for (const a of this.abilities.values()) hooks(a.hooks, `ability ${a.id}`);
     for (const it of this.items.values()) {
       for (const id of it.held?.stuckTo ?? []) chk(this.species.has(String(id)), `item ${it.id}: stuckTo names unknown species ${id}`);
       for (const k of it.crest ?? []) {
         for (const id of [...k.species, ...(k.stats?.of ? [k.stats.of] : [])]) chk(this.species.has(String(id)), `item ${it.id}: crest names unknown species ${id}`);
         for (const id of Object.keys(k.abilities ?? {})) chk(this.abilities.has(id), `item ${it.id}: crest names unknown ability ${id}`);
         for (const h of k.breakable ?? []) chk(!!k.hooks && h in k.hooks, `item ${it.id}: crest's breakable names ${h}, which it doesn't have`);
+        if (k.hooks) hooks(k.hooks, `item ${it.id}: crest`);
+        for (const id of [...(k.copiesDisguise?.except ?? []), ...Object.values(k.abilityByItem ?? {}), ...Object.values(k.inWeather ?? {}).map((x) => x.ability)]) chk(this.abilities.has(id), `item ${it.id}: crest names unknown ability ${id}`);
+        for (const id of Object.keys(k.abilityByItem ?? {})) chk(id === "none" || this.items.has(id), `item ${it.id}: crest names unknown item ${id}`);
+        for (const [w, x] of Object.entries(k.inWeather ?? {})) { chk(this.weather.has(w), `item ${it.id}: crest names unknown weather ${w}`); for (const t of x.types) chk(types.has(t), `item ${it.id}: crest has unknown type ${t}`); }
       }
       if (it.megaStone) {
         chk(this.species.has(String(it.megaStone.baseForm)), `item ${it.id}: unknown baseForm`);

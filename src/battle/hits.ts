@@ -18,6 +18,7 @@ export const hits = part({
     const no = (t: BattleCreature) => { this.fail(`It doesn't affect ${t.name}...`); return false; };
     keep(({ t }) => {
       if (this.invulnerableTo(user, t, move)) { this.fail(`${user.name}'s attack missed ${t.name}!`); return false; }
+      if (t !== user && t.side === user.side && this.ownSide(user).active.some((g) => g && !g.fainted && !!g.hooks.sparesSide && (!g.hooks.sparesSide.own || g === user) && this.moveMatches(g.hooks.sparesSide, move, type))) return no(t);
       const av = t !== user && t.side === user.side ? this.fieldParts().find((p) => p.mods.alliesAvoid)?.mods.alliesAvoid : undefined;
       if (av) this.msg(av.message.replaceAll("{name}", t.name));
       return !av;
@@ -51,15 +52,20 @@ export const hits = part({
     const each = !!move.splitsHits && targets.length > 1 && list.length === targets.length;
     if (!splash) { if (!move.charge) this.takeGulpCatch(user, move); this.useGem(u); }
 
-    const mh = u.zPower ? null : move.multiHit, pb = user.hooks.parentalBond;
+    const mh = u.zPower ? null : move.multiHit, bonded = user.hooks.parentalBond;
+    const pb = typeof bonded === "object" ? (this.moveMatches(bonded, move, type) ? bonded.part : undefined) : bonded;
     u.bond = pb;
     // Beat Up: a hit for each party member able to fight, with that member's power
     const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : null;
-    const bond = !!pb && !mh && !party && !u.spread && !u.zPower && !move.charge && !["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f));
-    const { count, perHit } = party ? { count: party.length, perHit: false } : bond ? { count: 2, perHit: false } : this.rollHits(mh, user, move);
+    const once = u.zPower !== null || !!party || ["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f)); // nothing makes it hit more often
+    const many = once || move.fixedDamage ? undefined : user.hooks.multiplyHits?.find((x) => (!mh || !!x.times) && this.moveMatches(x, move, type));
+    u.many = many;
+    const bond = !!pb && !mh && !many && !once && !u.spread && !move.charge;
+    const rolled = party ? { count: party.length, perHit: false } : bond ? { count: 2, perHit: false } : this.rollHits(mh ?? (many?.max ? { min: many.min ?? 2, max: many.max } : null), user, move);
+    const count = rolled.count * (many?.times ?? 1), perHit = rolled.perHit;
     let n = 0;
     while (n < count) {
-      if (list.every((s) => s.t.fainted) || (n > 0 && user.status === "slp" && !u.whileAsleep)) break;
+      if (list.every((s) => s.t.fainted) || (n > 0 && user.status === "slp" && !u.whileAsleep && !user.hooks.unhinderedByStatus)) break;
       if (n > 0 && perHit && !this.laterHitConnects(user, list[0].t, move, n + 1)) break;
       const base = party && !u.zPower ? move.partyHits!.base + Math.floor(this.data.getSpecies(party[n].ref.speciesId).baseStats.atk / move.partyHits!.divisor) : undefined;
       if (!this.oneHit(u, each ? [list[n]] : list, n, base, bond, splash)) break;
@@ -69,7 +75,9 @@ export const hits = part({
       if (user.fainted && list.length === 1) break;
     }
     this.processFaints();
-    if (n && (mh || bond || party) && !each) this.msg(`Hit ${n} time(s)!`);
+    u.count = n;
+    u.turns = bond && typeof bonded === "object" && bonded.eachIsTurn ? n : 1;
+    if (n && (mh || bond || many || party) && !each) this.msg(`Hit ${n} time(s)!`);
     if (!n) return;
     if (list.some((s) => s.landed && s.t.fainted)) u.ko = this.moveKoed = true;
     if (!splash) this.recoilFrom(u, u.dealt);
@@ -145,10 +153,11 @@ export const hits = part({
       if (!this.hasVolatileWith(t, (d) => !!d.blocksHealing)) this.healMI(t, t.maxHp * fa.healPercent);
       return true;
     }
-    const th = this.defHooks(user, t).onTryHit;
-    if (!th || th.absorbType !== type) return false;
+    const soak = this.soaksOf(user, t).find((x) => x.by.absorbType === type);
+    if (!soak) return false;
+    const th = soak.by;
     const refl = th.reflectPercent && preview ? Math.floor(preview() * frac(th.reflectPercent)) : 0;
-    this.fail(`[${this.abilityName(t)}] ${t.name} absorbed the attack!`);
+    this.fail(`[${soak.name}] ${t.name} absorbed the attack!`);
     const ri = th.cycle ? this.rollIndex(th.cycle, Math.max(th.cycleStats?.length ?? 0, th.cycleHeal?.length ?? 0, 1)) : -1;
     const heal = ri >= 0 && th.cycleHeal ? th.cycleHeal[ri % th.cycleHeal.length] : th.healPercent;
     const stats = ri >= 0 && th.cycleStats ? th.cycleStats[ri % th.cycleStats.length] : th.stats;
@@ -164,7 +173,9 @@ export const hits = part({
     if (base !== null) return { power: base, mods: this.calledBoost ? [...more, this.calledBoost] : more, damageMods: [] };
     const o = this.powerOf(u.user, s.t, u.move);
     for (const f of this.fieldParts()) { const fixed = f.mods.fixedPower?.[u.move.id]; if (fixed !== undefined) { o.power = fixed; o.mods = []; o.damageMods = []; } }
-    return { power: o.power + (u.move.multiHit?.powerRampPerHit ?? 0) * i, mods: [...more, ...o.mods], damageMods: o.damageMods };
+    const doubles = i > 0 && u.move.lockTurns?.doublesEachTurn && typeof u.user.hooks.parentalBond === "object" && u.user.hooks.parentalBond.eachIsTurn;
+    const power = (doubles ? 2 ** i : 1) * o.power + (u.move.multiHit?.powerRampPerHit ?? 0) * i, part = u.many?.power;
+    return { power: part ? Math.max(1, Math.floor((power * Math.round(part * 100)) / 100)) : power, mods: [...more, ...o.mods], damageMods: o.damageMods };
   },
   /** A gem of the move's type is used up as the first hit lands. */
   useGem(u: MoveUse): void {
@@ -179,6 +190,8 @@ export const hits = part({
   oneHit(u: MoveUse, list: Strike[], i: number, base: number | undefined, bond: boolean, splash: boolean): boolean {
     const { user, move } = u, live = list.filter((s) => !s.t.fainted);
     const bondMult = bond && i > 0 ? u.bond : undefined;
+    // of an attack that hits more often than it should, only the first hits have added effects
+    const early = !u.many?.effectHits || i < u.many.effectHits, drains = early || !u.many!.limitsDrain;
     for (const s of list) { s.dealt = null; s.landed = false; }
     if (i === 0 && move.breaksScreens) for (const { t } of live) for (const id of move.breaksScreens)
       if (this.sides[t.side].conditions.delete(id)) this.msg(`The ${this.data.sideConditions.get(id)?.name ?? id} protecting ${t.name}'s team shattered!`);
@@ -192,7 +205,7 @@ export const hits = part({
       const took = this.hitSubstitute(t, s.damage);
       u.subDealt += took;
       this.recoilFrom(u, took, true);
-      this.drainFrom(u, t, took, true);
+      if (drains) this.drainFrom(u, t, took, true);
       if (this.heldOf(t)?.airborneUntilHit) this.popBalloon(t);
       if (move.damagesTargetAllies) this.burstOnAllies(u, t);
       const through = splash ? [] : (move.onHitEffects ?? []).filter((e) => (e as { throughSubstitute?: boolean }).throughSubstitute);
@@ -219,7 +232,7 @@ export const hits = part({
         if (cat !== "status") t.lastHits[cat] = t.lastHits.any;
       }
       s.after = t.hp; s.total += s.dealt; u.dealt += s.dealt;
-      this.drainFrom(u, t, s.dealt);
+      if (drains) this.drainFrom(u, t, s.dealt);
     }
     const landed = live.filter((s) => s.landed);
     if (!landed.length) return false;
@@ -229,8 +242,8 @@ export const hits = part({
     const once = new Set<string>(), rolled = new Set<string>();
     for (const s of hit) { if (!splash && !s.t.fainted) this.applyEffects(user, move, [s.t], once, u.dealt, "hit"); this.whenHit(u, s); }
     if (!splash) {
-      this.applyEffects(user, move, up(), bond ? new Set() : u.once, u.dealt, "self");
-      for (const s of landed) {
+      if (early) this.applyEffects(user, move, up(), bond || u.many ? new Set() : u.once, u.dealt, "self");
+      if (early) for (const s of landed) {
         this.applyEffects(user, move, s.sub || s.t.fainted ? [] : [s.t], rolled, u.dealt, "chance");
         if (!s.sub && !s.t.fainted) this.addedEffects(u, s.t);
       }
@@ -312,9 +325,11 @@ export const hits = part({
       if (e.type !== "drain") continue;
       const n = sub ? Math.ceil(dealt * e.percentOfDamage) : Math.round(dealt * e.percentOfDamage);
       if (t.hooks.drainHurts) this.oozeHurts(user, t, n);
-      else this.healMI(user, modify(n, this.heldOf(user)?.drainMultiplier ?? 1));
+      else this.healMI(user, modify(n, this.drainBoost(user)));
     }
   },
+  /** How much more c gets out of draining. */
+  drainBoost(c: BattleCreature): number { return (this.heldOf(c)?.drainMultiplier ?? 1) * (c.hooks.drainMultiplier ?? 1); },
   popBalloon(t: BattleCreature): void {
     this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} popped!`);
     t.item = null;
@@ -407,10 +422,10 @@ export const hits = part({
       if (t.status === "frz" && type === "Fire" && !t.fainted) { t.status = null; this.msg(`${t.name} thawed out!`); }
       if (!t.fainted) this.breakIllusion(t);
       // both abilities answer the hit as they were when it landed, even if the touch changes them
-      const own = t.hooks.onDamagingHit, name = this.abilityName(t), dealt = user.hooks.onHitDealt;
+      const own = this.reactionsOf(t), dealt = user.hooks.onHitDealt;
       this.contactAbility(user, t, move);
       this.spitGulpCatch(user, t);
-      if (own) this.hitAbility(user, t, move, type, own, name);
+      for (const r of own) this.hitAbility(user, t, move, type, r.by, r.name);
       this.hitItem(u, s);
       if (dealt) this.touchAbility(user, t, move, dealt);
     }
@@ -418,7 +433,7 @@ export const hits = part({
   /** Abilities that hurt whoever hit their holder (Rough Skin, Aftermath, Innards Out), and those that charge it up (Electromorphosis). */
   hurtBack(u: MoveUse, s: Strike): void {
     const { user, move, type } = u, t = s.t, contact = this.makesContact(user, move);
-    const oc = t.hooks.onContact, of = t.hooks.onFainted, dh = t.hooks.onDamagingHit;
+    const oc = t.hooks.onContact, of = t.hooks.onFainted, back = t.hooks.returnsDamage;
     if (oc?.damagePercent && contact && !user.fainted) {
       this.msg(`${user.name} was hurt by ${t.name}'s ${this.abilityName(t)}!`);
       this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * frac(oc.damagePercent))), { indirect: true });
@@ -427,9 +442,16 @@ export const hits = part({
       const amt = of.lastHp ? (move.splitsHits ? s.dealt ?? 0 : s.total) : Math.floor(user.maxHp * (of.damagePercent ?? 0));
       if (amt > 0) { this.msg(`[${this.abilityName(t)}] ${user.name} was hurt!`); this.applyDamage(user, amt, { indirect: true }); }
     }
-    if (dh?.selfVolatile && !t.fainted && !t.volatiles.has(dh.selfVolatile) && this.moveMatches(dh, move, type)) this.addVolatile(t, t, dh.selfVolatile);
-    const cs = dh?.contactStacks;
-    if (cs && contact && !user.fainted) {
+    const owed = back && t !== user && !user.fainted ? Math.floor(((s.dealt ?? 0) * Math.round(back.part * 100)) / 100) : 0;
+    if (back && owed > 0) {
+      this.msg((back.message ?? "{foe} was hurt by its own attack!").replaceAll("{name}", t.name).replaceAll("{foe}", user.name));
+      const lost = this.applyDamage(user, owed, { indirect: true });
+      if (lost > 0 && !t.fainted) this.heal(t, lost);
+    }
+    for (const { by: dh } of this.reactionsOf(t)) {
+      if (dh.selfVolatile && !t.fainted && !t.volatiles.has(dh.selfVolatile) && this.moveMatches(dh, move, type)) this.addVolatile(t, t, dh.selfVolatile);
+      const cs = dh.contactStacks;
+      if (!cs || !contact || user.fainted) continue;
       t.contactStacks = Math.min(cs.max, t.contactStacks + 1);
       const pct = cs.recoilSteps?.length ? frac(cs.recoilSteps[Math.min(t.contactStacks, cs.recoilSteps.length) - 1]) : frac(cs.recoilPercentPerStack) * t.contactStacks;
       this.msg(`${user.name} was hurt by ${t.name}'s barbs (x${t.contactStacks})!`);
@@ -476,7 +498,7 @@ export const hits = part({
   },
   /** Abilities that react to any damaging hit (Justified, Weak Armor, Cursed Body, Sand Spit, Toxic Debris). */
   hitAbility(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string, dh: NonNullable<AbilityHooks["onDamagingHit"]>, name: string): void {
-    if ((dh.ignorable && !this.defHooks(user, target).onDamagingHit) || !this.moveMatches(dh, move, moveType)) return;
+    if ((dh.ignorable && this.getsPast(user, target)) || !this.moveMatches(dh, move, moveType)) return;
     if (dh.stats) this.boost(target, dh.stats);
     const av = dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
     if (av && !user.fainted && !user.volatiles.has(av.id) && (pct === undefined || chance(this.rng, pct / 100))) this.addVolatile(target, user, av.id);
@@ -608,24 +630,25 @@ export const hits = part({
       this.heal(user, Math.max(1, Math.round(all * dd.fraction)));
       if (dd.message) this.msg(dd.message.replaceAll("{name}", user.name));
     }
-    if (move.recharge && !user.fainted && !(u.ko && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", 2);
+    if (move.recharge && !user.fainted && !this.swift(user, move) && !(u.ko && this.fieldParts().some((p) => p.mods.noRechargeOnKo))) user.volatiles.set("recharge", 2);
     // a cure that counts as an added effect comes last; with one target Shield Dust stops it (Sparkling Aria)
     if (move.curesTargetStatus && this.hasSecondary(move) && !this.sheered(user, move)) for (const { t } of u.struck)
       if (u.struck.length > 1 || !(this.defHooks(user, t).blockSecondaries || this.heldOf(t)?.blockSecondaries)) this.cureHit(move, t);
   },
   /** Moves that go on for several turns count this one, and may end (Uproar, Outrage, Rollout). */
-  countLockedMove(user: BattleCreature, move: MoveDef, a: Extract<Action, { kind: "move" }>, continuing: boolean, landed: boolean): void {
+  countLockedMove(user: BattleCreature, move: MoveDef, a: Extract<Action, { kind: "move" }>, continuing: boolean, landed: boolean, turns = 1): void {
     if (user.fainted) return;
     const lt = move.lockTurns;
     if (lt) {
       const say = (m?: string) => { if (m) this.msg(m.replace(/\{name\}/g, user.name)); };
-      const lock = (turns: number) => { user.locked = { moveId: move.id, kind: "rampage", turns, target: a.target, hits: 1 }; };
+      const lock = (left: number) => { user.locked = { moveId: move.id, kind: "rampage", turns: left, target: a.target, hits: turns }; };
       if (lt.runsOn) { if (landed && !continuing) { lock(lt.turns); say(lt.startMessage); } }
       else if (!landed) user.locked = null;
-      else if (!continuing) { if (lt.turns > 1 && user.status !== "slp") lock(lt.turns - 1); say(lt.startMessage); }
+      else if (!continuing) { if (lt.turns > turns && user.status !== "slp") lock(lt.turns - turns); say(lt.startMessage); }
       else if (user.locked) {
-        user.locked.hits = (user.locked.hits ?? 1) + 1;
-        if (--user.locked.turns <= 0) { user.locked = null; say(lt.endMessage); } else say(lt.continueMessage);
+        user.locked.hits = (user.locked.hits ?? 1) + turns;
+        user.locked.turns -= turns;
+        if (user.locked.turns <= 0) { user.locked = null; say(lt.endMessage); } else say(lt.continueMessage);
       }
       if (lt.blocksSleep && user.locked) this.wakeForUproar();
     }

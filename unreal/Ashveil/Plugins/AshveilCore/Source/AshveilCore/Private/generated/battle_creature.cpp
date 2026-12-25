@@ -19,12 +19,14 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_abilityHooks{BattleCreature_get_abilityHooks, nullptr};
   static const js::Access a_hooks{BattleCreature_get_hooks, nullptr};
   static const js::Access a_firmHooks{BattleCreature_get_firmHooks, nullptr};
+  static const js::Access a_secondAbility{BattleCreature_get_secondAbility, nullptr};
+  static const js::Access a_secondHooks{BattleCreature_get_secondHooks, nullptr};
   static const js::Access a_crest{BattleCreature_get_crest, nullptr};
   static const js::Access a_crestName{BattleCreature_get_crestName, nullptr};
   static const js::Access a_species{BattleCreature_get_species, nullptr};
   static const js::Access a_baseExp{BattleCreature_get_baseExp, nullptr};
   static const js::Access a_rootId{BattleCreature_get_rootId, nullptr};
-  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}};
+  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_ref, V());
@@ -91,6 +93,12 @@ V BattleCreature_new(const Args& a) {
   self.put(k_hitBy, V::set());
   self.put(k_struck, V(false));
   self.put(k_weightLost, V(0.0));
+  self.put(k_enduredOnce, V(false));
+  self.put(k_mode, V::null());
+  self.put(k_stance, V::null());
+  self.put(k_cycleAt, V(-1.0));
+  self.put(k_weatherForm, V::null());
+  self.put(k_lentTypes, V::arr({}));
   self.put(k_away, V(false));
   self.put(k_damagedThisTurn, V(false));
   self.put(k_consecutiveUses, V(0.0));
@@ -152,30 +160,31 @@ V BattleCreature_new(const Args& a) {
 
 V BattleCreature_statsAs(const V& self, const Args& a) {
   const V& formId_ = a[0];
-  const V own_ = f_calcStats({self.get(k_data), self.get(k_ref), formId_}); const V by_ = BattleCreature_crestFor(self, {formId_}).oget(k_stats);
+  const V crest_ = BattleCreature_crestFor(self, {formId_}); const V by_ = crest_.oget(k_stats);
+  const V own_ = f_calcStats({self.get(k_data), self.get(k_ref), formId_, (self.get(k_weatherForm).b() ? js::opt(crest_.oget(k_inWeather), [&](const V& o2) { return o2.at(self.get(k_weatherForm)); }).oget(k_baseStats) : V())});
   if (!by_.b()) { return own_; }
   const V s_ = (by_.get(k_of).b() ? V::rec().spread(f_calcStats({self.get(k_data), self.get(k_ref), by_.get(k_of)})).p(k_hp, own_.get(k_hp)) : own_);
   if (by_.get(k_swap).b()) {
-    const V t1 = by_.get(k_swap); const V a_ = t1.at(0.0); const V b_ = t1.at(1.0); const V was_ = s_.at(a_);
+    const V t3 = by_.get(k_swap); const V a_ = t3.at(0.0); const V b_ = t3.at(1.0); const V was_ = s_.at(a_);
     s_.putAt(a_, s_.at(b_));
     s_.putAt(b_, was_);
   }
-  for (js::Iter it2(by_.get(k_level).nnV([&] { return V::arr({}); })); it2.next();) { const V group_ = it2.value();
+  for (js::Iter it4(by_.get(k_level).nnV([&] { return V::arr({}); })); it4.next();) { const V group_ = it4.value();
     double top_ = 0.0;
-    for (js::Iter it3(group_); it3.next();) { const V k_ = it3.value();
+    for (js::Iter it5(group_); it5.next();) { const V k_ = it5.value();
       top_ = js::maxOf({top_, s_.at(k_).n()});
     }
-    for (js::Iter it4(group_); it4.next();) { const V k_ = it4.value();
+    for (js::Iter it6(group_); it6.next();) { const V k_ = it6.value();
       s_.putAt(k_, V(top_));
     }
   }
-  for (js::Iter it5(by_.get(k_times).nnV([&] { return V::rec(); }), js::Iter::Props); it5.next();) { const V k_ = it5.at(0); const V m_ = it5.at(1);
+  for (js::Iter it7(by_.get(k_times).nnV([&] { return V::rec(); }), js::Iter::Props); it7.next();) { const V k_ = it7.at(0); const V m_ = it7.at(1);
     s_.putAt(k_, V(std::floor(((s_.at(k_).n() * js::round((m_.n() * 100.0))) / 100.0))));
   }
   if (by_.get(k_share).b()) {
     const double more_ = std::floor(((s_.at(by_.get(k_share).get(k_from)).n() * js::round((by_.get(k_share).get(k_part).n() * 100.0))) / 100.0));
-    for (js::Iter it6(by_.get(k_share).get(k_to)); it6.next();) { const V k_ = it6.value();
-      s_.updAt(k_, [&](const V& old7) { return old7.add(V(more_)); });
+    for (js::Iter it8(by_.get(k_share).get(k_to)); it8.next();) { const V k_ = it8.value();
+      s_.updAt(k_, [&](const V& old9) { return old9.add(V(more_)); });
     }
   }
   return s_; return V();
@@ -193,14 +202,15 @@ V BattleCreature_setTypes(const V& self, const Args& a) {
 }
 
 V BattleCreature_withCrest(const V& self, const Args& a) {
-  const V own_ = BattleCreature_get_abilityHooks(self); const V crest_ = BattleCreature_get_crest(self); const V was_ = self.get(k_crested);
-  if (((was_.b() && was_.get(k_own).eq(own_)) && was_.get(k_crest).eq(crest_))) { return was_; }
+  const V own_ = BattleCreature_get_abilityHooks(self); const V crest_ = BattleCreature_get_crest(self); const V second_ = BattleCreature_get_secondHooks(self); const V was_ = self.get(k_crested);
+  if ((((was_.b() && was_.get(k_own).eq(own_)) && was_.get(k_crest).eq(crest_)) && was_.get(k_second).eq(second_))) { return was_; }
   const V t1 = crest_.get(k_hooks).nnV([&] { return V::rec(); }); const V _entry_ = t1.get(k_onSwitchIn); const V more_ = js::without(t1, {k_onSwitchIn}); const V now_ = (own_.eq(c_NO_HOOKS()) ? V() : js::opt(crest_.get(k_abilities), [&](const V& o3) { return o3.at(self.get(k_ability)); }));
+  const V _entry2_ = second_.get(k_onSwitchIn); const V extra_ = js::without(second_, {k_onSwitchIn});
   const V firm_ = V::rec();
   for (js::Iter it4(more_, js::Iter::Props); it4.next();) { const V k_ = it4.at(0); const V v_ = it4.at(1);
     if (!js::optB(crest_.get(k_breakable), [&](const V& o5) { return o5.includes(k_); })) { firm_.putAt(k_, v_); }
   }
-  const V made_ = V::rec().p(k_own, own_).p(k_crest, crest_).p(k_all, f_joinHooks({(now_.b() ? V::rec().spread(own_).spread(now_) : own_), more_})).p(k_firm, firm_);
+  const V made_ = V::rec().p(k_own, own_).p(k_crest, crest_).p(k_second, second_).p(k_all, f_joinHooks({f_joinHooks({(now_.b() ? V::rec().spread(own_).spread(now_) : own_), extra_}), more_})).p(k_firm, firm_);
   self.put(k_crested, made_);
   return made_; return V();
 }
@@ -260,6 +270,14 @@ V BattleCreature_changeForm(const V& self, const Args& a) {
   if (adoptAbility_.b()) { self.put(k_ability, GameData_getSpecies(self.get(k_data), {formId_}).get(k_abilities).at(0.0).nnV([&] { return self.get(k_ability); })); } return V();
 }
 
+V BattleCreature_leaveWeatherForm(const V& self, const Args& a) {
+  if (!self.get(k_weatherForm).b()) { return V(); }
+  const double ratio_ = (BattleCreature_get_hp(self).n() / BattleCreature_get_maxHp(self).n());
+  self.put(k_weatherForm, V::null());
+  self.put(k_stats, BattleCreature_statsAs(self, {self.get(k_formId)}));
+  self.get(k_ref).put(k_hp, (BattleCreature_get_fainted(self).b() ? V(0.0) : V(js::maxOf({1.0, js::round((self.get(k_stats).get(k_hp).n() * ratio_))})))); return V();
+}
+
 V BattleCreature_settleForm(const V& self, const Args& a) {
   const V& formId_ = a[0]; const V& adoptAbility_ = a[1]; const V keepDamage_ = a[2].isUndef() ? V(true) : a[2];
   BattleCreature_changeForm(self, {formId_, adoptAbility_, keepDamage_});
@@ -305,6 +323,10 @@ V BattleCreature_resetOnSwitchOut(const V& self, const Args& a) {
     self.put(k_weatherTyped, V(false));
     BattleCreature_setTypes(self, {V::null()});
   }
+  BattleCreature_leaveWeatherForm(self, {});
+  self.put(k_mode, self.set(k_stance, V::null()));
+  self.put(k_cycleAt, V(-1.0));
+  self.put(k_lentTypes, V::arr({}));
   self.put(k_typeRestore, V::null());
   self.put(k_stored, V::null());
   if (self.get(k_transformed).b()) {
@@ -413,7 +435,7 @@ V BattleCreature_get_types(const V& self) {
 }
 
 V BattleCreature_get_typesSettled(const V& self) {
-  return V((!!self.get(k_terastallized).b() || !!BattleCreature_get_hooks(self).get(k_typeFromItem).b())); return V();
+  return V((!!self.get(k_terastallized).b() || (!!BattleCreature_get_hooks(self).get(k_typeFromItem).b() && !BattleCreature_get_secondHooks(self).get(k_protean).b()))); return V();
 }
 
 V BattleCreature_get_bareTypes(const V& self) {
@@ -434,7 +456,7 @@ V BattleCreature_get_teraType(const V& self) {
 }
 
 V BattleCreature_get_name(const V& self) {
-  return (self.get(k_side).eqN(1.0) ? s_Foe_2 : s_).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
+  return (self.get(k_side).eqN(1.0) ? s_Foe_3 : s_).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
 }
 
 V BattleCreature_get_abilityHooks(const V& self) {
@@ -456,6 +478,16 @@ V BattleCreature_get_hooks(const V& self) {
 
 V BattleCreature_get_firmHooks(const V& self) {
   return (BattleCreature_get_crest(self).b() ? BattleCreature_withCrest(self, {}).get(k_firm) : c_NO_HOOKS()); return V();
+}
+
+V BattleCreature_get_secondAbility(const V& self) {
+  const V by_ = BattleCreature_get_crest(self).oget(k_abilityByItem);
+  return (by_.b() ? by_.at(self.get(k_item).nn(s_none)).nnV([&] { return by_.get(k_none); }).nn(V::null()) : V::null()); return V();
+}
+
+V BattleCreature_get_secondHooks(const V& self) {
+  const V id_ = BattleCreature_get_secondAbility(self);
+  return id_.andV([&] { return self.get(k_data).get(k_abilities).mGet(id_).oget(k_hooks); }).orV([&] { return c_NO_HOOKS(); }); return V();
 }
 
 V BattleCreature_get_crest(const V& self) {

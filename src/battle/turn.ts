@@ -4,7 +4,7 @@ import { chance, randInt } from "../core/rng";
 import type { Id, ItemDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { Action, TurnEntry } from "./types";
-import { ORDER, part } from "./util";
+import { ORDER, modify, part } from "./util";
 
 export const turn = part({
   /**
@@ -149,6 +149,7 @@ export const turn = part({
       for (const q of on) q.spe = this.turnSpeed(q.c);
       return on.sort((x, y) => y.spe - x.spe || x.tie - y.tie);
     };
+    for (const q of movers()) if (q.a.kind === "move" && q.c.hooks.modeByCategory && !q.c.fainted) this.takeMode(q.c, this.chosenMove(q.c, q.a).category);
     for (const q of movers()) if (q.a.kind === "move" && q.a.mega && !q.c.fainted) this.megaEvolve(q.c);
     for (const q of movers()) if (q.a.kind === "move" && q.a.tera && !q.c.fainted) this.terastallize(q.c);
     for (const q of movers()) {
@@ -241,11 +242,26 @@ export const turn = part({
    * turnEnd). Within one place faster creatures go first, then `sub` decides. What runs out ends in its place, without acting.
    */
   endOfTurn() {
+    const order = this.bySpeed(), hpAtStart = order.map((c) => c.hp), twice = order.some((c) => c.hooks.doublesTurnEnd);
+    this.turnSteps();
+    if (twice && !this.ended) this.turnSteps();
+    if (this.ended) return;
+    for (const s of this.sides) for (const c of s.party) {
+      if (c.guardTurn !== this.turn) c.protectStreak = 0;
+      if (c.swapTurn !== this.turn) c.swapStreak = 0;
+      // the lock went with the item, also if that comes back later
+      if (c.lockedMove && !c.hooks.locksMove && !(c.item && this.data.items.get(c.item)?.held?.lockMove)) c.lockedMove = null;
+    }
+    this.syncWeatherTypes();
+    this.update();
+    order.forEach((c, i) => this.exitIfHurt(c, hpAtStart[i]));
+  },
+  /** One round of everything that happens as a turn ends. */
+  turnSteps(): void {
     this.chained.clear();
     for (const s of this.sides) for (const c of s.party) if (c.carriedBy && !(c.carriedBy.locked?.kind === "charge" && c.carriedBy.isActive && !c.carriedBy.fainted)) c.carriedBy = null;
     this.comboWaiting.clear();
     const order = this.bySpeed(), spe = new Map(order.map((c) => [c, this.turnSpeed(c)]));
-    const hpAtStart = new Map(order.map((c) => [c, c.hp]));
     // a step that returns true only ran something out: whoever that takes down (Perish Song) waits for the next step to be dealt with
     const steps: { at: number; sub: number; spe: number; c: BattleCreature | null; run: () => unknown }[] = [];
     const all = (at: number, sub: number, run: () => unknown) => steps.push({ at, sub, spe: 0, c: null, run });
@@ -298,16 +314,6 @@ export const turn = part({
     }
     this.processFaints();
     this.checkEnd();
-    if (this.ended) return;
-    for (const s of this.sides) for (const c of s.party) {
-      if (c.guardTurn !== this.turn) c.protectStreak = 0;
-      if (c.swapTurn !== this.turn) c.swapStreak = 0;
-      // the lock went with the item, also if that comes back later
-      if (c.lockedMove && !c.hooks.locksMove && !(c.item && this.data.items.get(c.item)?.held?.lockMove)) c.lockedMove = null;
-    }
-    this.syncWeatherTypes();
-    this.update();
-    for (const c of order) this.exitIfHurt(c, hpAtStart.get(c)!);
   },
   /** The weather counts down; while it lasts it hurts creatures and feeds weather abilities (Rain Dish, Solar Power). */
   weatherTurnEnd(order: BattleCreature[]) {
@@ -378,19 +384,24 @@ export const turn = part({
       const heals = r.healPercent !== undefined || r.damagePercent !== undefined;
       if (when !== (heals && r.weather ? "weather" : heals || r.cureStatusChance ? "recover" : "late")) continue;
       if (c.fainted || !this.condOk(c, r) || (when === "late" && !c.activeTurns)) continue;
-      if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }
+      const name = this.hookName(c, "onResidual", r), times = r.perFaintedFoe ? this.foeSide(c).party.filter((f) => f.fainted).length : 1;
+      if (r.healPercent && times) for (const t of r.allies ? [c, ...this.ownSide(c).active.filter((o) => o !== c)] : [c]) if (t && !t.fainted && t.hp < t.maxHp) {
+        this.heal(t, t.maxHp * frac(r.healPercent) * times);
+        this.msg(r.message ? r.message.replaceAll("{name}", t.name) : `[${name}] ${t.name} restored HP.`);
+      }
       if (r.damagePercent && !c.hooks.magicGuard) {
-        this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} was hurt!`);
+        this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${name}] ${c.name} was hurt!`);
         this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * frac(r.damagePercent))), { indirect: true });
       }
       if (r.cureStatusChance && c.status && chance(this.rng, r.cureStatusChance / 100)) {
         c.status = null;
-        this.msg(`[${this.abilityName(c)}] ${c.name} cured its status!`);
+        this.msg(`[${name}] ${c.name} cured its status!`);
         if (r.onCure?.healPercent && c.hp < c.maxHp) this.heal(c, c.maxHp * frac(r.onCure.healPercent));
         if (r.onCure?.stats) this.boost(c, r.onCure.stats);
       }
       if (r.stats) this.boost(c, r.stats);
       if (r.volatile && !c.fainted && !c.volatiles.has(r.volatile)) this.addVolatile(c, c, r.volatile);
+      if (r.status && !c.fainted && !c.status && !this.statusImmune(c, r.status)) this.inflictStatus(c, r.status);
     }
   },
   /** Shed Skin and its kind, Healer, then Leftovers and Black Sludge. */
@@ -415,14 +426,14 @@ export const turn = part({
     if (c.status !== "psn" && c.status !== "tox") return;
     if (c.status === "tox") c.toxicCounter = Math.min(15, c.toxicCounter + 1);
     if (c.hooks.poisonHeal) {
-      if (c.hp < c.maxHp) { this.heal(c, Math.max(1, Math.floor(c.maxHp / 8))); this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`); }
-    } else if (!c.hooks.magicGuard) {
+      if (c.hp < c.maxHp) { this.heal(c, Math.max(1, Math.floor(c.maxHp / 8))); this.msg(`[${this.hookName(c, "poisonHeal")}] ${c.name} restored HP.`); }
+    } else if (!c.hooks.magicGuard && !c.hooks.unhinderedByStatus) {
       this.msg(`${c.name} is hurt by poison!`);
       this.applyDamage(c, c.status === "psn" ? Math.max(1, Math.floor(c.maxHp / 8)) : Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
     }
   },
   burnTurnEnd(c: BattleCreature) {
-    if (c.status !== "brn" || c.hooks.magicGuard) return;
+    if (c.status !== "brn" || c.hooks.magicGuard || c.hooks.unhinderedByStatus) return;
     this.msg(`${c.name} is hurt by its burn!`);
     let mult = c.hooks.burnDamageMultiplier ?? 1;
     for (const p of this.fieldParts()) mult *= p.mods.burnDamageMultiplier ?? 1;
@@ -457,6 +468,8 @@ export const turn = part({
       this.msg(`[${this.abilityName(c)}] ${f.name} is tormented!`);
       this.applyDamage(f, Math.max(1, Math.floor(f.maxHp * bd)), { indirect: true });
     }
+    if (c.hooks.foeTurnEnd) this.wearDownFoes(c);
+    if (c.fainted) return;
     const rg = c.hooks.regrowBerry;
     if (rg && !c.item && c.lastBerry) {
       const always = !!this.activeWeather && !!rg.alwaysInWeather?.includes(this.activeWeather.id);
@@ -478,6 +491,22 @@ export const turn = part({
       c.item = this.failedBall; this.ballFetched = true;
       this.msg(`[${this.abilityName(c)}] ${c.name} found a ${this.data.getItem(c.item).name}!`);
     }
+  },
+  /** What c's foeTurnEnd takes from each foe. */
+  wearDownFoes(c: BattleCreature): void {
+    for (const f of this.foeSide(c).active) {
+      if (!f || f.fainted || c.fainted || f.hooks.magicGuard) continue;
+      const r = c.hooks.foeTurnEnd?.find((x) => this.condOk(c, x) && (!x.foe || this.condOk(f, x.foe)));
+      if (!r) continue;
+      if (r.cycle && c.cycleAt < 0) c.cycleAt = randInt(this.rng, 0, r.cycle.length - 1);
+      const part = r.cycle ? r.cycle[c.cycleAt % r.cycle.length] : (r.percent ?? 0) * (r.upTo ? f.activeTurns : 1);
+      if (part <= 0) continue;
+      this.msg((r.message ?? `[${this.hookName(c, "foeTurnEnd", r)}] {foe} is losing its strength!`).replaceAll("{name}", c.name).replaceAll("{foe}", f.name));
+      const lost = this.applyDamage(f, Math.max(1, Math.floor(f.maxHp * (r.upTo ? Math.min(r.upTo, part) : part))), { indirect: true });
+      if (!r.drains || lost <= 0) continue;
+      if (f.hooks.drainHurts) this.oozeHurts(c, f, lost); else this.healMI(c, modify(lost, this.drainBoost(c)));
+    }
+    if (c.cycleAt >= 0) c.cycleAt++;
   },
   /** Items that act last: Sticky Barb, Flame Orb, Toxic Orb. */
   orbTurnEnd(c: BattleCreature) {

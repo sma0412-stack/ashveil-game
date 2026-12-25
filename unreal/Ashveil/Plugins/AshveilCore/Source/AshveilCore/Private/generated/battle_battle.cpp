@@ -90,6 +90,7 @@ V Battle_new(const Args& a) {
   self.put(k_lastTarget, V::null());
   self.put(k_externalMove, V::null());
   self.put(k_dancing, V(false));
+  self.put(k_extraMove, V(false));
   self.put(k_chained, V::set());
   self.put(k_snatching, V(false));
   self.put(k_comboWaiting, V::map());

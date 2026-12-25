@@ -92,6 +92,7 @@ export const switching = part({
   comeIn(c: BattleCreature): number {
     this.applyEntryForms(c);
     this.drawOnParty(c);
+    if (c.hooks.modeByCategory && c.ref.moves[0]) this.takeMode(c, this.data.getMove(c.ref.moves[0].id).category);
     if (c.hooks.typeFromItem) { const it = this.itemTypeFor(c, c.hooks.typeFromItem); if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);

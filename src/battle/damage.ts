@@ -44,7 +44,7 @@ export const damage = part({
   speed(c: BattleCreature): number {
     // Tailwind chains with the rest; paralysis halves what comes out
     const v = this.stat(c, "spe", "none", [...this.ownSide(c).conditions.keys()].map((id) => this.data.sideConditions.get(id)?.speedMultiplier ?? 1));
-    return Math.min(10000, c.status === "par" && !c.hooks.ignoreParalysisDrop ? Math.floor(v / 2) : v);
+    return Math.min(10000, c.status === "par" && !c.hooks.ignoreParalysisDrop && !c.hooks.unhinderedByStatus ? Math.floor(v / 2) : v);
   },
   /** Speed as it decides who goes first: Trick Room turns it around, and as in the games only 13 bits of it count. */
   turnSpeed(c: BattleCreature): number {
@@ -154,6 +154,7 @@ export const damage = part({
     if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (k.movesLast && this.allActive().some((o) => o !== c && this.stillToMove(o))) return false;
     if (k.activeTurnsBelow !== undefined && c.activeTurns > k.activeTurnsBelow) return false;
+    if (k.notTypes?.some((t) => c.types.includes(t)) || (k.stance && c.stance !== k.stance)) return false;
     if (k.allyAbilities) {
       const al = this.allyOf(c);
       if (!(al && !al.fainted && k.allyAbilities.includes(al.ability)) && !this.sides[c.side].active.some((g) => g && !g.fainted && g.hooks.partnerNotNeeded?.includes(c.ability))) return false;
@@ -294,7 +295,7 @@ export const damage = part({
     dmg = tr((dmg * (85 + ctx.roll)) / 100);
     dmg = modify(dmg, this.stabFor(user, type));
     dmg = tr(dmg * eff);
-    if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn") && !user.hooks.ignoreBurnDrop) dmg = modify(dmg, 0.5);
+    if (phys && user.status === "brn" && !move.flags.includes("ignoresBurn") && !user.hooks.ignoreBurnDrop && !user.hooks.unhinderedByStatus) dmg = modify(dmg, 0.5);
 
     if (held?.damageMultiplier) onDamage(held.damageMultiplier);
     if (held?.superEffectiveMultiplier && eff > 1) onDamage(held.superEffectiveMultiplier);
@@ -348,7 +349,7 @@ export const damage = part({
    */
   stabFor(user: BattleCreature, type: string): number {
     if (type === "???") return 1;
-    const lent = !!user.hooks.stabTypes?.includes(type), has = lent || user.types.includes(type), orig = lent || user.baseTypes.includes(type);
+    const lent = !!user.hooks.stabTypes?.includes(type) || user.lentTypes.includes(type), has = lent || user.types.includes(type), orig = lent || user.baseTypes.includes(type);
     const isStab = has || orig;
     const singlesStab = user.hooks.onModifyDamage?.singlesStabMultiplier;
     const base = this.format === "singles" && singlesStab ? singlesStab : 1.5;
@@ -479,6 +480,8 @@ export const damage = part({
       && wide.includes(this.resolveMoveType(user, move).type)) move = { ...move, target: "allAdjacentFoes", widened: true };
     const by = this.heldOf(user)?.flagPower;
     if (move.flags.includes("contact") && (user.hooks.noContact || (by?.noContact && move.flags.includes(by.flag)))) move = { ...move, flags: move.flags.filter((f) => f !== "contact") };
+    for (const x of user.hooks.moveEffects ?? []) if (this.moveMatches(x, move, move.type)) move = { ...move, onHitEffects: [...(move.onHitEffects ?? []), ...x.effects] };
+    if (user.hooks.categoryByAttack?.includes(move.id)) return { ...move, category: this.attacksPhysically(user) ? "physical" : "special" };
     return move.categoryByAttack && this.attacksPhysically(user) ? { ...move, category: "physical" } : move;
   },
   rollHits(mh: MoveDef["multiHit"] | null | undefined, user?: BattleCreature, move?: MoveDef): { count: number; perHit: boolean } {

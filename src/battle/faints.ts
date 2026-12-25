@@ -27,11 +27,17 @@ export const faints = part({
     if (byMove && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
       amt = target.hp - 1;
       const sm = this.defHooks(opts.source, target).sturdyMessage;
-      this.msg(sm ? sm.replaceAll("{name}", target.name) : `[${this.abilityName(target)}] ${target.name} endured the hit!`);
+      this.msg(sm ? sm.replaceAll("{name}", target.name) : `[${this.hookName(target, "sturdy")}] ${target.name} endured the hit!`);
     }
     if (byMove && amt >= target.hp && this.hasVolatileWith(target, (d) => !!d.endure)) {
       amt = target.hp - 1;
       this.msg(`${target.name} endured the hit!`);
+    }
+    const once = byMove && !target.enduredOnce && amt >= target.hp ? this.defHooks(opts.source, target).enduresOnce : undefined;
+    if (once) {
+      amt = target.hp - 1;
+      target.enduredOnce = true;
+      this.msg(once.message.replaceAll("{name}", target.name));
     }
     const held = this.heldOf(target) ? this.data.items.get(target.item!) : undefined;
     if (byMove && amt >= target.hp && target.hp === target.maxHp && held && this.heldOf(target)?.surviveAtFullHp) {
@@ -260,6 +266,7 @@ export const faints = part({
     this.ended = true;
     for (const side of this.sides) for (const c of side.party) {
       c.restoreMimicked();
+      c.leaveWeatherForm();
       // back in its own form it keeps the HP it has, up to that form's maximum
       if (c.formId !== c.ref.speciesId) c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
     }

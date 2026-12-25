@@ -865,14 +865,14 @@ V Battle_burstSwallowedHazards(const V& self, const Args& a) {
 
 V Battle_petrifyDrain(const V& self, const Args& a) {
   const V& c_ = a[0];
-  if ((((!c_.get(k_status).is(s_ptr) || c_.get(k_fainted).b()) || self.get(k_moveKoed).b()) || c_.get(k_hooks).get(k_magicGuard).b())) { return V(); }
+  if (((((!c_.get(k_status).is(s_ptr) || c_.get(k_fainted).b()) || self.get(k_moveKoed).b()) || c_.get(k_hooks).get(k_magicGuard).b()) || c_.get(k_hooks).get(k_unhinderedByStatus).b())) { return V(); }
   if (Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return (p_.get(k_mods).get(k_petrifyDrainExempt).b() && Battle_creatureOk(self, {c_, p_.get(k_mods).get(k_petrifyDrainExempt)}).b()); })) { return V(); }
   const double amt_ = js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() / 8.0))});
   Battle_msg(self, {js::cat({c_.get(k_name), "'s petrification drained its HP!"})});
   Battle_applyDamage(self, {c_, V(amt_), V::rec().p(k_indirect, V(true))});
   const V foe_ = Battle_foeSide(self, {c_}).get(k_active).find([&](const V& f_, const V&) -> bool { return (!!f_.b() && !f_.get(k_fainted).b()); });
   if ((!foe_.b() || (foe_.get(k_hp).n() >= foe_.get(k_maxHp).n()))) { return V(); }
-  V mult_ = Battle_heldOf(self, {foe_}).oget(k_drainMultiplier).nn(V(1.0));
+  V mult_ = Battle_drainBoost(self, {foe_});
   for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
     mult_ = V(mult_.n() * js::nnN(p_.get(k_mods).get(k_petrifyHealMultiplier), 1.0));
   }

@@ -115,6 +115,7 @@ V Battle_comeIn(const V& self, const Args& a) {
   const V& c_ = a[0];
   Battle_applyEntryForms(self, {c_});
   Battle_drawOnParty(self, {c_});
+  if ((c_.get(k_hooks).get(k_modeByCategory).b() && c_.get(k_ref).get(k_moves).at(0.0).b())) { Battle_takeMode(self, {c_, GameData_getMove(self.get(k_data), {c_.get(k_ref).get(k_moves).at(0.0).get(k_id)}).get(k_category)}); }
   if (c_.get(k_hooks).get(k_typeFromItem).b()) {
     const V it_ = Battle_itemTypeFor(self, {c_, c_.get(k_hooks).get(k_typeFromItem)});
     if (it_.b()) { BattleCreature_setTypes(c_, {V::arr({it_})}); }

@@ -1,6 +1,6 @@
 /** Shapes shared by the battle files. */
 import type { Rng } from "../core/rng";
-import type { BossDef, FieldModifiers, Id, MoveDef, TerrainDef, TrainerDef } from "../core/types";
+import type { AbilityHooks, BossDef, FieldModifiers, Id, MoveDef, TerrainDef, TrainerDef } from "../core/types";
 import type { Battle } from "./battle";
 import type { BattleCreature } from "./creature";
 
@@ -103,6 +103,11 @@ export interface MoveUse {
   fieldSaid: boolean; paid: boolean;
   /** The power of a second hit by Parental Bond, settled before the first (the touch can cost the user its ability). */
   bond?: number;
+  /** The user's multiplyHits rule that applies. */
+  many?: NonNullable<AbilityHooks["multiplyHits"]>[number];
+  /** How many hits it came to; how many turns of a move that goes on for several they count for. */
+  count?: number;
+  turns?: number;
   /** Effects on the user that have happened: once per move. */
   once: Set<string>;
   /** The targets its last hit struck themselves (not a substitute). */

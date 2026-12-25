@@ -21,15 +21,37 @@ export const abilities = part({
    * own move is carried out: not for a guard someone else ran into, nor at the end of the turn (Octolock, a delayed attack).
    */
   defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
-    const h = target.hooks;
-    if (!user || user === target || h.notIgnorable) return h;
+    return this.getsPast(user, target) ? target.firmHooks : target.hooks;
+  },
+  getsPast(user: BattleCreature | undefined, target: BattleCreature): boolean {
+    if (!user || user === target || target.hooks.notIgnorable) return false;
     const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && !this.turnEnding && (!this.currentMoveUser || this.currentMoveUser === user));
-    return past && !this.heldOf(target)?.abilityShield ? target.firmHooks : h;
+    return past && !this.heldOf(target)?.abilityShield;
   },
   /** The name to put in front of a line about one of c's hooks: its Crest's if the hook comes from there, else its ability's. entry: which one of a list it is. */
   hookName(c: BattleCreature, key: string, entry?: unknown): string {
-    const v = (c.crest?.hooks as Record<string, unknown> | undefined)?.[key];
-    return (Array.isArray(v) ? v.includes(entry) : v !== undefined) ? c.crestName : this.abilityName(c);
+    const from = (h: AbilityHooks | undefined) => { const v = (h as Record<string, unknown> | undefined)?.[key]; return Array.isArray(v) ? v.includes(entry) : v !== undefined; };
+    if (from(c.crest?.hooks)) return c.crestName;
+    const second = c.secondAbility;
+    return second && from(c.secondHooks) ? this.data.abilities.get(second)?.name ?? second : this.abilityName(c);
+  },
+  /** What soaks up moves for t as user finds it: its ability, a second one it has from its Crest, and the Crest itself, each with its name. */
+  soaksOf(user: BattleCreature, t: BattleCreature): { by: NonNullable<AbilityHooks["onTryHit"]>; name: string }[] {
+    const out: { by: NonNullable<AbilityHooks["onTryHit"]>; name: string }[] = [], past = this.getsPast(user, t);
+    const own = past ? undefined : t.abilityHooks.onTryHit, second = past ? undefined : t.secondHooks.onTryHit, crest = t.crest?.hooks?.onTryHit;
+    if (own) out.push({ by: own, name: this.abilityName(t) });
+    if (second) out.push({ by: second, name: this.data.abilities.get(t.secondAbility!)?.name ?? "" });
+    if (crest && !(past && t.crest!.breakable?.includes("onTryHit"))) out.push({ by: crest, name: t.crestName });
+    return out;
+  },
+  /** What of t's ability and Crest reacts to its being hit. */
+  reactionsOf(t: BattleCreature): { by: NonNullable<AbilityHooks["onDamagingHit"]>; name: string }[] {
+    const out: { by: NonNullable<AbilityHooks["onDamagingHit"]>; name: string }[] = [];
+    const own = t.abilityHooks.onDamagingHit, second = t.secondHooks.onDamagingHit, crest = t.crest?.hooks?.onDamagingHit;
+    if (own) out.push({ by: own, name: this.abilityName(t) });
+    if (second) out.push({ by: second, name: this.data.abilities.get(t.secondAbility!)?.name ?? "" });
+    if (crest) out.push({ by: crest, name: t.crestName });
+    return out;
   },
   /** Neutralizing Gas can't get at its ability. */
   gasProof(c: BattleCreature): boolean {
@@ -68,37 +90,58 @@ export const abilities = part({
   disguise(c: BattleCreature) {
     c.illusionOf = null;
     if (!c.hooks.illusion) return;
+    const copies = c.crest?.copiesDisguise;
     const party = this.sides[c.side].party, at = party.indexOf(c);
     for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) {
       // a Terastallized creature can't pass for one whose Terastallizing looks different
       if (party[i].ref !== c.ref && !(c.terastallized && party[i].species.tera)) c.illusionOf = party[i].ref;
+      if (copies && c.illusionOf) {
+        c.lentTypes = this.data.getSpecies(c.illusionOf.speciesId).types;
+        if (!copies.except.includes(c.illusionOf.ability)) c.ability = c.illusionOf.ability;
+      }
       break;
     }
   },
   breakIllusion(c: BattleCreature) {
     if (!c.illusionOf) return;
     c.illusionOf = null;
-    this.msg(`[${this.abilityName(c)}] ${c.name}'s illusion wore off!`);
+    this.msg(`${c.hooks.illusion ? `[${this.abilityName(c)}] ` : ""}${c.name}'s illusion wore off!`);
   },
   /** Weather-dependent types (Forecast): set or cleared to match the weather now. */
   syncWeatherTypes() {
     for (const c of this.allActive()) {
       this.syncBestStat(c);
       if (c.fainted || c.terastallized) continue;
+      const w = this.weatherFor(c) ?? "", form = c.transformed ? undefined : c.crest?.inWeather?.[w];
+      if (!c.transformed && c.crest?.inWeather) this.takeWeatherForm(c, form ? w : null);
       const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
-      const want = wt?.[this.weatherFor(c) ?? ""]
+      const want = form?.types ?? wt?.[w]
         ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined)
         // without a field, a creature that transformed into one with Mimicry gets the types it had before
         ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : c.transformed ? this.data.getSpecies(c.preTransformForm).types : undefined))(this.naturalType()) : undefined);
       if (want) {
         if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
         c.setTypes(want); c.weatherTyped = true;
-        this.msg(`[${this.abilityName(c)}] ${c.name} transformed into the ${want.join("/")} type!`);
+        this.msg(`[${form ? c.crestName : this.abilityName(c)}] ${c.name} transformed into the ${want.join("/")} type!`);
       } else if (c.weatherTyped) {
         c.setTypes(null); c.weatherTyped = false;
         this.msg(`${c.name} returned to its original type!`);
       }
     }
+  },
+  /** c's Crest gives it other stats and another ability in weather w; null: back to its own. */
+  takeWeatherForm(c: BattleCreature, w: Id | null): void {
+    const had = c.weatherForm;
+    if (had === w) return;
+    const forms = c.crest?.inWeather, own = c.ability === (had ? forms?.[had]?.ability : c.baseAbility); // nothing else has changed it meanwhile
+    c.leaveWeatherForm();
+    if (w) {
+      const ratio = c.hp / c.maxHp;
+      c.weatherForm = w;
+      c.stats = c.statsAs(c.formId);
+      c.ref.hp = c.fainted ? 0 : Math.max(1, Math.round(c.stats.hp * ratio));
+    }
+    if (own) this.changeAbility(c, w ? forms![w].ability : c.baseAbility);
   },
   /** The creature on t's side whose allyGuard covers t (Flower Veil), for a change caused by source. */
   allyGuardFor(t: BattleCreature, source?: BattleCreature): BattleCreature | undefined {
@@ -176,8 +219,35 @@ export const abilities = part({
   },
   /** What c's Crest does as c comes in; late: the part that waits for the others coming in at the same time. */
   crestEntry(c: BattleCreature, late: boolean): void {
-    const si = c.crest?.hooks?.onSwitchIn;
-    if (si && !!si.afterOthers === late) this.entryEffects(c, si, c.crestName, c.crestName, true);
+    const extra = c.secondHooks.onSwitchIn, si = c.crest?.hooks?.onSwitchIn, id = c.secondAbility;
+    if (extra && id && !!extra.afterOthers === late) this.entryEffects(c, extra, id, this.data.abilities.get(id)?.name ?? id, true);
+    if (si && !!si.afterOthers === late && !c.fainted) this.entryEffects(c, si, c.crestName, c.crestName, true);
+    if (!late && c.hooks.stances) this.enterStance(c, "attack");
+  },
+  /** The holder of `stances` goes into one of them: what the old one did to its stats goes, what the new one does comes. */
+  enterStance(c: BattleCreature, to: "attack" | "guard"): void {
+    const s = c.hooks.stances, was = c.stance;
+    if (!s || was === to || c.fainted) return;
+    c.stance = to;
+    this.msg((s.messages?.[to] ?? (to === "attack" ? "{name} took an attacking stance!" : "{name} took a defensive stance!")).replaceAll("{name}", c.name));
+    const change: Partial<Record<BoostKey, number>> = { ...s[to] };
+    if (was) for (const [k, n] of Object.entries(s[was]) as [BoostKey, number][]) change[k] = (change[k] ?? 0) - n;
+    this.boost(c, change);
+  },
+  /** The holder of modeByCategory becomes what an attack of this category makes it. */
+  takeMode(c: BattleCreature, category: string, quiet = false): void {
+    const m = c.hooks.modeByCategory;
+    if (!m || c.fainted || (category !== "physical" && category !== "special") || c.mode === category) return;
+    const swapped = c.mode === "physical", t = m[category];
+    c.mode = category;
+    if (m.trades && swapped !== (category === "physical")) {
+      const [a, b] = m.trades, was = c.stats[a];
+      c.stats = { ...c.stats, [a]: c.stats[b], [b]: was };
+      c.rawStatsChanged = true;
+    }
+    if (c.typesSettled || (c.types.length === 1 && c.types[0] === t)) return;
+    c.setTypes([t]);
+    if (!quiet) this.msg(`[${this.hookName(c, "modeByCategory")}] ${c.name} became the ${t} type!`);
   },
   /** onSwitchIn of an ability or a Crest, called `name`; id: what its once-only parts are remembered by. */
   entryEffects(c: BattleCreature, si: NonNullable<AbilityHooks["onSwitchIn"]>, id: string, name: string, entering: boolean): void {
@@ -271,6 +341,15 @@ export const abilities = part({
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${name}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
     if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
+    if (si.replaceType && !c.typesSettled && c.types.includes(si.replaceType.from)) {
+      const { from, to } = si.replaceType;
+      c.setTypes(c.types.map((t) => (t === from ? to : t)));
+      this.msg(`[${name}] ${c.name} became the ${c.types.join("/")} type!`);
+    }
+    if (si.setSide && !this.ownSide(c).conditions.has(si.setSide.id)) this.bossSideChange(this.ownSide(c), si.setSide);
+    if (si.selfStatus && !c.status && !this.statusImmune(c, si.selfStatus)) this.inflictStatus(c, si.selfStatus);
+    const opener = si.useMove ?? (si.useFirstOf && c.ref.moves.find((m) => si.useFirstOf!.includes(m.id))?.id);
+    if (opener && entering && this.data.moves.has(opener)) this.useExtra(c, this.data.getMove(opener));
     if (si.setRandomType) this.setRandomType(c);
     if (si.setType && !c.typesSettled && !(c.types.length === 1 && c.types[0] === si.setType)) {
       c.setTypes([si.setType]);

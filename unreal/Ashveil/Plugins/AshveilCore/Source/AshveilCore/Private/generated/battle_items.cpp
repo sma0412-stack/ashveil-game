@@ -311,7 +311,7 @@ V Battle_tryCapture(const V& self, const Args& a) {
     return V();
   }
   if (js::NN{self.get(k_rng).get(k_next)({}).n(), Battle_captureChance(self, {target_, rate_}).n()}.lt()) {
-    Battle_msg(self, {js::cat({"Caught! ", target_.get(k_name).replaceFirst(s_Foe_2, s_), " joined you."})});
+    Battle_msg(self, {js::cat({"Caught! ", target_.get(k_name).replaceFirst(s_Foe_3, s_), " joined you."})});
     target_.get(k_ref).put(k_item, target_.get(k_item));
     BattleCreature_resetOnSwitchOut(target_, {});
     if (target_.get(k_boss).b()) { Battle_releaseBoss(self, {target_}); }

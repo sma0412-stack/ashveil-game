@@ -91,15 +91,15 @@ V f_expected(const Args& a) {
   const V own_ = Battle_powerOf(b_, {user_, target_, mv_});
   const V t2 = Battle_computeDamage(b_, {user_, target_, mv_, V::rec().p(k_moveType, type_).p(k_power, own_.get(k_power)).p(k_mods, V::arr().a(powerMult_).spread(own_.get(k_mods))).p(k_damageMods, own_.get(k_damageMods)).p(k_spread, V(false)).p(k_crit, V(false)).p(k_roll, V(7.0)).p(k_ignoreTypeChart, ignoreTypeChart_)}); const V damage_ = t2.get(k_damage); const V eff_ = t2.get(k_eff);
   if (eff_.eqN(0.0)) { return V(0.0); }
-  const bool absorbed_ = target_.get(k_hooks).get(k_onTryHit).oget(k_absorbType).eq(type_);
+  const bool absorbed_ = Battle_soaksOf(b_, {user_, target_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(type_); });
   if (absorbed_) { return V(-1.0); }
   double v_ = ((damage_.n() * hits_.n()) * (js::nnN(mv_.get(k_accuracy), 100.0) / 100.0));
-  if ((mv_.get(k_recharge).b() && ((damage_.n() * hits_.n()) < target_.get(k_hp).n()))) { v_ = v_ * 0.6; }
+  if (((mv_.get(k_recharge).b() && !Battle_swift(b_, {user_, mv_}).b()) && ((damage_.n() * hits_.n()) < target_.get(k_hp).n()))) { v_ = v_ * 0.6; }
   if (mv_.get(k_needsTargetAttacking).b()) { v_ = v_ * 0.75; }
   if ((mv_.get(k_failsIfHit).b() && !Battle_hasVolatileWith(b_, {user_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_substitute).b()); })}).b())) { v_ = v_ * 0.5; }
   if (mv_.get(k_needsSprung).b()) { v_ = v_ * (target_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return b_.get(k_data).get(k_moves).mGet(m_.get(k_id)).oget(k_category).is(s_physical); }) ? 0.6 : 0.1); }
-  const bool instant_ = (((!mv_.get(k_charge).b() || user_.get(k_locked).oget(k_moveId).eq(mv_.get(k_id))) || (!!Battle_heldOf(b_, {user_}).oget(k_skipCharge).b() && !mv_.get(k_carriesTarget).b())) || !!js::optB(mv_.get(k_charge).get(k_skipInWeather), [&](const V& o3) { return o3.includes(Battle_weatherAt(b_, {user_, user_}).nn(s_)); }));
-  if (!instant_) { v_ = v_ * 0.5; }
+  const V instant_ = (!mv_.get(k_charge).b() ? V(true) : Battle_swift(b_, {user_, mv_})).orV([&] { return V(user_.get(k_locked).oget(k_moveId).eq(mv_.get(k_id))); }).orV([&] { return V((!!Battle_heldOf(b_, {user_}).oget(k_skipCharge).b() && !mv_.get(k_carriesTarget).b())); }).orV([&] { return V(!!js::optB(mv_.get(k_charge).get(k_skipInWeather), [&](const V& o6) { return o6.includes(Battle_weatherAt(b_, {user_, user_}).nn(s_)); })); });
+  if (!instant_.b()) { v_ = v_ * 0.5; }
   if (Battle_invulnerableTo(b_, {user_, target_, mv_}).b()) { v_ = v_ * 0.3; }
   if (mv_.get(k_delayed).b()) { v_ = (b_.get(k_futureAttacks).some([&](const V& f_, const V&) -> bool { return (f_.get(k_side).eq(target_.get(k_side)) && f_.get(k_slot).eqN(b_.get(k_sides).at(target_.get(k_side)).get(k_active).indexOf(target_))); }) ? 0.0 : (v_ * 0.5)); }
   return V(v_); return V();

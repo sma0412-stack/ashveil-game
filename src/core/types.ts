@@ -651,6 +651,15 @@ export interface AbilityHooks {
     allyVolatile?: { volatile: Id; allyAbilities?: Id[]; message?: string };
     /** Resets the allies' stat stages (Curious Medicine). */
     clearAllyBoosts?: boolean;
+    /** One of the holder's types becomes another, until it leaves. */
+    replaceType?: { from: string; to: string };
+    /** The holder uses this move, or the first of its own moves that is one of these; no PP. */
+    useMove?: Id;
+    useFirstOf?: Id[];
+    /** The holder gets this status, if it can. */
+    selfStatus?: MajorStatus;
+    /** This condition on the holder's side for that many turns, unless it is there already. */
+    setSide?: { id: Id; turns: number };
   };
   /** A foe's switch-in foeStats (Intimidate) raises these stats instead of lowering (Guard Dog). */
   intimidateReversed?: Partial<Record<BoostKey, number>>;
@@ -666,7 +675,7 @@ export interface AbilityHooks {
   /** Left without types: guards allies of any type (Flower Veil on a bewitched woods). */
   allyGuard?: { types?: string[] };
   /** Single-target damaging moves hit twice; the second hit's damage is multiplied by this (Parental Bond). */
-  parentalBond?: number;
+  parentalBond?: number | (MoveFilter & { part: number; /** In a move that goes on for several turns and grows, each hit counts as one of them. */ eachIsTurn?: boolean });
   /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */
   switchOutBelow?: number;
   /** After a move is over that took the holder's HP from above `threshold` to it or below: these stat changes. Its healing berry waits for this (Berserk, Anger Shell). */
@@ -880,7 +889,9 @@ export interface AbilityHooks {
   /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
   onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; damagePercent?: number; cureStatusChance?: number; message?: string;
     /** After cureStatusChance cures a status: heal this share of max HP and apply these stat changes (Shed Skin in a dragon's den). */
-    onCure?: { healPercent?: number; stats?: Partial<Record<BoostKey, number>> }; /** The holder gains this volatile if it lacks it. */ volatile?: Id })[];
+    onCure?: { healPercent?: number; stats?: Partial<Record<BoostKey, number>> }; /** The holder gains this volatile if it lacks it. */ volatile?: Id;
+    /** healPercent goes to its ally as well. */ allies?: boolean; /** healPercent for each fainted member of the other party. */ perFaintedFoe?: boolean;
+    /** The holder gets this status, if it can. */ status?: MajorStatus })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
@@ -1105,6 +1116,57 @@ export interface AbilityHooks {
   allyDamageTakenBy?: (MoveFilter & { multiplier: number; as?: "power" })[];
   /** The holder's moves, or with `side` its allies' as well, work as if this weather and this field were there, whoever is sheltered from them (Mega Sol). */
   actsIn?: { weather?: Id; terrain?: Id; side?: boolean };
+  /**
+   * Matching attacks hit more often, each time with `power` of theirs: those that hit once min to max times, as other such moves do; or
+   * with `times` that many times as often as they would. Added effects only come with the first `effectHits` hits, draining too if limitsDrain.
+   */
+  multiplyHits?: (MoveFilter & { min?: number; max?: number; times?: number; power?: number; effectHits?: number; limitsDrain?: boolean })[];
+  /** Whoever hurts the holder with a move loses this part of the damage as well, and the holder gets as much back. */
+  returnsDamage?: { part: number; message?: string };
+  /** Once per battle a move that would knock the holder out leaves it with 1 HP. */
+  enduresOnce?: { message: string };
+  /** What matching moves of the holder do on top of their own effects. */
+  moveEffects?: (MoveFilter & { effects: MoveEffect[] })[];
+  /**
+   * After a matching move of its own, whether or not that hit, the holder uses this one as well: no PP, and nothing keeps it from doing so.
+   * The first entry whose move could work counts. typeBestOf: the move's type is the one of these that does most to the target, or else `otherwise`.
+   */
+  followUps?: (MoveFilter & { move: Id; typeBestOf?: string[]; otherwise?: string })[];
+  /** The holder takes on the type of a move of one of these types as it uses it, every time (Protean does so once). */
+  typeByMove?: string[];
+  /** As a turn starts, the attack the holder picked makes it this type, by category; as it comes in, the first of its moves does.
+   *  While it is physical these two stats have traded places. */
+  modeByCategory?: { physical: string; special: string; trades?: [Exclude<StatKey, "hp">, Exclude<StatKey, "hp">] };
+  /** Matching moves of the holder need neither a turn to charge nor one to recharge. */
+  skipsWaits?: MoveFilter;
+  /** End of turn: what foes lose, as a share of their max HP. For each foe the first entry that fits counts. */
+  foeTurnEnd?: (HookCondition & {
+    percent?: number;
+    /** That much for each turn the foe has been out, up to this share. */
+    upTo?: number;
+    /** These shares one after the other, starting anywhere, instead of percent. */
+    cycle?: number[];
+    foe?: HookCondition;
+    /** The holder gets the HP. */
+    drains?: boolean;
+    message?: string;
+  })[];
+  /** What the holder drains heals this much more (Big Root). */
+  drainMultiplier?: number;
+  /** A major status does nothing to the holder, though it can still have one. */
+  unhinderedByStatus?: boolean;
+  /** Matching attacks between creatures on the holder's side do nothing; own: only the holder's. */
+  sparesSide?: MoveFilter & { own?: boolean };
+  /** The holder is in one of two stances, `attack` as it comes in, each with its stat changes. guardMoves take it into the other one, attacks back. */
+  stances?: { guardMoves: Id[]; attack: Partial<Record<BoostKey, number>>; guard: Partial<Record<BoostKey, number>>; messages?: { attack?: string; guard?: string } };
+  /** Everything that happens at the end of a turn happens twice. */
+  doublesTurnEnd?: boolean;
+  /** These moves need no berry to have been eaten. */
+  usableWithoutBerry?: Id[];
+  /** These moves are physical or special by whichever attacking stat of the holder is higher. */
+  categoryByAttack?: Id[];
+  /** Statuses that nobody on the holder's side gets while meeting the condition. */
+  sideStatusImmunities?: (HookCondition & { blocks: MajorStatus[] })[];
 }
 /** Conditions for generic ability hooks; every condition given must hold. */
 export interface HookCondition {
@@ -1158,6 +1220,10 @@ export interface HookCondition {
   otherFaster?: boolean;
   /** Power hooks only: the target hasn't moved yet this turn (Bolt Beak). */
   beforeTarget?: boolean;
+  /** The holder is of none of these types. */
+  notTypes?: string[];
+  /** The holder is in this stance (see stances). */
+  stance?: "attack" | "guard";
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {
@@ -1406,6 +1472,12 @@ export interface CrestDef {
   abilities?: Record<Id, AbilityHooks>;
   /** What becomes of the holder's own stats, before stages and everything else. */
   stats?: CrestStats;
+  /** In this weather the holder has these base stats and types, and this ability instead of its own. */
+  inWeather?: Record<Id, { baseStats: Stats; types: string[]; ability: Id }>;
+  /** A holder that looks like another party member (Illusion) has its ability too, unless it is one of these, and the same-type bonus of its types. */
+  copiesDisguise?: { except: Id[] };
+  /** By what the holder holds ("none": nothing listed), a second ability on top of its own. */
+  abilityByItem?: Record<Id, Id>;
 }
 /** Changes to a creature's own stats, one after the other in this order. */
 export interface CrestStats {

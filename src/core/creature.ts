@@ -72,13 +72,13 @@ export const friendshipOf = (c: Creature) => c.friendship ?? BASE_FRIENDSHIP;
 let uidCounter = 0;
 export const newUid = () => `c${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
 
-/** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats. */
-export function calcStats(data: GameData, c: Creature, speciesId: Id = c.speciesId): Stats {
+/** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats; bases: these instead of the species' own. */
+export function calcStats(data: GameData, c: Creature, speciesId: Id = c.speciesId, bases?: Stats): Stats {
   const sp = data.getSpecies(speciesId);
   const nat = data.getNature(c.mintNature ?? c.nature);
   const out = {} as Stats;
   for (const k of STAT_KEYS) {
-    const base = sp.baseStats[k];
+    const base = (bases ?? sp.baseStats)[k];
     const core = Math.floor(((2 * base + c.ivs[k] + Math.floor(c.evs[k] / 4)) * c.level) / 100);
     if (k === "hp") {
       out.hp = base === 1 ? 1 : core + c.level + 10;

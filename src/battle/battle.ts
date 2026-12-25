@@ -232,6 +232,8 @@ export class Battle {
   /** A move a creature uses that isn't one of its own slots (Dancer); read once by useMoveInner. */
   externalMove: { user: BattleCreature; move: MoveDef } | null = null;
   dancing = false;
+  /** What is being used comes on top of its user's turn (followUps, a move used on coming in). */
+  extraMove = false;
   /** Creatures pulled forward by an ally's chainsWithAllies move this turn (Round). */
   chained = new Set<BattleCreature>();
   snatching = false;

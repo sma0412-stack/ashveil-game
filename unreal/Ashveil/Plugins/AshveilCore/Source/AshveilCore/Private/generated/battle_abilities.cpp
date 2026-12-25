@@ -20,16 +20,43 @@ V Battle_abilityName(const V& self, const Args& a) {
 
 V Battle_defHooks(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1];
-  const V h_ = target_.get(k_hooks);
-  if (((!user_.b() || user_.eq(target_)) || h_.get(k_notIgnorable).b())) { return h_; }
+  return (Battle_getsPast(self, {user_, target_}).b() ? target_.get(k_firmHooks) : target_.get(k_hooks)); return V();
+}
+
+V Battle_getsPast(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& target_ = a[1];
+  if (((!user_.b() || user_.eq(target_)) || target_.get(k_hooks).get(k_notIgnorable).b())) { return V(false); }
   const bool past_ = (self.get(k_abilityIgnorer).eq(user_) || ((!!user_.get(k_hooks).get(k_moldBreaker).b() && !self.get(k_turnEnding).b()) && (!self.get(k_currentMoveUser).b() || self.get(k_currentMoveUser).eq(user_))));
-  return ((past_ && !Battle_heldOf(self, {target_}).oget(k_abilityShield).b()) ? target_.get(k_firmHooks) : h_); return V();
+  return V((past_ && !Battle_heldOf(self, {target_}).oget(k_abilityShield).b())); return V();
 }
 
 V Battle_hookName(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& key_ = a[1]; const V& entry_ = a[2];
-  const V v_ = c_.get(k_crest).oget(k_hooks).oat(key_);
-  return ((v_.isArr() ? v_.includes(entry_) : !v_.isUndef()) ? c_.get(k_crestName) : Battle_abilityName(self, {c_})); return V();
+  const auto from_ = [&](const Args& a) -> V { const V& h_ = a[0]; const V v_ = h_.oat(key_);
+    return (v_.isArr() ? V(v_.includes(entry_)) : V(!v_.isUndef())); return V(); };
+  if (from_({c_.get(k_crest).oget(k_hooks)}).b()) { return c_.get(k_crestName); }
+  const V second_ = c_.get(k_secondAbility);
+  return ((second_.b() && from_({c_.get(k_secondHooks)}).b()) ? self.get(k_data).get(k_abilities).mGet(second_).oget(k_name).nn(second_) : Battle_abilityName(self, {c_})); return V();
+}
+
+V Battle_soaksOf(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& t_ = a[1];
+  const V out_ = V::arr({}); const V past_ = Battle_getsPast(self, {user_, t_});
+  const V own_ = (past_.b() ? V() : t_.get(k_abilityHooks).get(k_onTryHit)); const V second_ = (past_.b() ? V() : t_.get(k_secondHooks).get(k_onTryHit)); const V crest_ = t_.get(k_crest).oget(k_hooks).oget(k_onTryHit);
+  if (own_.b()) { out_.push({V::rec().p(k_by, own_).p(k_name, Battle_abilityName(self, {t_}))}); }
+  if (second_.b()) { out_.push({V::rec().p(k_by, second_).p(k_name, self.get(k_data).get(k_abilities).mGet(t_.get(k_secondAbility)).oget(k_name).nn(s_))}); }
+  if ((crest_.b() && !(past_.b() && js::optB(t_.get(k_crest).get(k_breakable), [&](const V& o1) { return o1.includes(s_onTryHit); })))) { out_.push({V::rec().p(k_by, crest_).p(k_name, t_.get(k_crestName))}); }
+  return out_; return V();
+}
+
+V Battle_reactionsOf(const V& self, const Args& a) {
+  const V& t_ = a[0];
+  const V out_ = V::arr({});
+  const V own_ = t_.get(k_abilityHooks).get(k_onDamagingHit); const V second_ = t_.get(k_secondHooks).get(k_onDamagingHit); const V crest_ = t_.get(k_crest).oget(k_hooks).oget(k_onDamagingHit);
+  if (own_.b()) { out_.push({V::rec().p(k_by, own_).p(k_name, Battle_abilityName(self, {t_}))}); }
+  if (second_.b()) { out_.push({V::rec().p(k_by, second_).p(k_name, self.get(k_data).get(k_abilities).mGet(t_.get(k_secondAbility)).oget(k_name).nn(s_))}); }
+  if (crest_.b()) { out_.push({V::rec().p(k_by, crest_).p(k_name, t_.get(k_crestName))}); }
+  return out_; return V();
 }
 
 V Battle_gasProof(const V& self, const Args& a) {
@@ -83,9 +110,14 @@ V Battle_disguise(const V& self, const Args& a) {
   const V& c_ = a[0];
   c_.put(k_illusionOf, V::null());
   if (!c_.get(k_hooks).get(k_illusion).b()) { return V(); }
+  const V copies_ = c_.get(k_crest).oget(k_copiesDisguise);
   const V party_ = self.get(k_sides).at(c_.get(k_side)).get(k_party); const double at_ = party_.indexOf(c_);
   { double i_ = (party_.len() - 1.0); for (; (i_ > at_); i_--) { if (!party_.at(i_).get(k_fainted).b()) {
         if ((!party_.at(i_).get(k_ref).eq(c_.get(k_ref)) && !(c_.get(k_terastallized).b() && party_.at(i_).get(k_species).get(k_tera).b()))) { c_.put(k_illusionOf, party_.at(i_).get(k_ref)); }
+        if ((copies_.b() && c_.get(k_illusionOf).b())) {
+          c_.put(k_lentTypes, GameData_getSpecies(self.get(k_data), {c_.get(k_illusionOf).get(k_speciesId)}).get(k_types));
+          if (!copies_.get(k_except).includes(c_.get(k_illusionOf).get(k_ability))) { c_.put(k_ability, c_.get(k_illusionOf).get(k_ability)); }
+        }
         break;
       } } } return V();
 }
@@ -94,26 +126,43 @@ V Battle_breakIllusion(const V& self, const Args& a) {
   const V& c_ = a[0];
   if (!c_.get(k_illusionOf).b()) { return V(); }
   c_.put(k_illusionOf, V::null());
-  Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), "'s illusion wore off!"})}); return V();
+  Battle_msg(self, {js::cat({(c_.get(k_hooks).get(k_illusion).b() ? js::cat({"[", Battle_abilityName(self, {c_}), "] "}) : s_), c_.get(k_name), "'s illusion wore off!"})}); return V();
 }
 
 V Battle_syncWeatherTypes(const V& self, const Args& a) {
   for (js::Iter it1(Battle_allActive(self, {})); it1.next();) { const V c_ = it1.value();
     Battle_syncBestStat(self, {c_});
     if ((c_.get(k_fainted).b() || c_.get(k_terastallized).b())) { continue; }
+    const V w_ = Battle_weatherFor(self, {c_}).nn(s_); const V form_ = (c_.get(k_transformed).b() ? V() : c_.get(k_crest).oget(k_inWeather).oat(w_));
+    if ((!c_.get(k_transformed).b() && c_.get(k_crest).oget(k_inWeather).b())) { Battle_takeWeatherForm(self, {c_, (form_.b() ? w_ : V::null())}); }
     const V wt_ = c_.get(k_hooks).get(k_weatherTypes); const V tt_ = c_.get(k_hooks).get(k_terrainTypes);
-    const V want_ = js::opt(wt_, [&](const V& o4) { return o4.at(Battle_weatherFor(self, {c_}).nn(s_)); }).nnV([&] { return (tt_.b() ? js::objEntries(tt_).find([&](const V& p5, const V&) -> bool { const V id_ = p5.at(0.0); return Battle_terrainUp(self, {V::arr({id_})}).b(); }).oat(V(1.0)) : V()); }).nnV([&] { return (c_.get(k_hooks).get(k_naturalFieldType).b() ? V::fn([=](const Args& a) -> V { const V& nt_ = a[0]; return (nt_.b() ? V::arr({nt_}) : (c_.get(k_transformed).b() ? GameData_getSpecies(self.get(k_data), {c_.get(k_preTransformForm)}).get(k_types) : V())); })({Battle_naturalType(self, {})}) : V()); });
+    const V want_ = form_.oget(k_types).nnV([&] { return wt_.oat(w_); }).nnV([&] { return (tt_.b() ? js::objEntries(tt_).find([&](const V& p3, const V&) -> bool { const V id_ = p3.at(0.0); return Battle_terrainUp(self, {V::arr({id_})}).b(); }).oat(V(1.0)) : V()); }).nnV([&] { return (c_.get(k_hooks).get(k_naturalFieldType).b() ? V::fn([=](const Args& a) -> V { const V& nt_ = a[0]; return (nt_.b() ? V::arr({nt_}) : (c_.get(k_transformed).b() ? GameData_getSpecies(self.get(k_data), {c_.get(k_preTransformForm)}).get(k_types) : V())); })({Battle_naturalType(self, {})}) : V()); });
     if (want_.b()) {
-      if ((c_.get(k_weatherTyped).b() && js::opt(c_.get(k_typeOverride), [&](const V& o6) { return o6.join(s__2); }).eq(want_.join(s__2)))) { continue; }
+      if ((c_.get(k_weatherTyped).b() && js::opt(c_.get(k_typeOverride), [&](const V& o4) { return o4.join(s__2); }).eq(want_.join(s__2)))) { continue; }
       BattleCreature_setTypes(c_, {want_});
       c_.put(k_weatherTyped, V(true));
-      Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " transformed into the ", want_.join(s__2), " type!"})});
+      Battle_msg(self, {js::cat({"[", (form_.b() ? c_.get(k_crestName) : Battle_abilityName(self, {c_})), "] ", c_.get(k_name), " transformed into the ", want_.join(s__2), " type!"})});
     } else if (c_.get(k_weatherTyped).b()) {
       BattleCreature_setTypes(c_, {V::null()});
       c_.put(k_weatherTyped, V(false));
       Battle_msg(self, {js::cat({c_.get(k_name), " returned to its original type!"})});
     }
   } return V();
+}
+
+V Battle_takeWeatherForm(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& w_ = a[1];
+  const V had_ = c_.get(k_weatherForm);
+  if (had_.eq(w_)) { return V(); }
+  const V forms_ = c_.get(k_crest).oget(k_inWeather); const bool own_ = c_.get(k_ability).eq((had_.b() ? forms_.oat(had_).oget(k_ability) : c_.get(k_baseAbility)));
+  BattleCreature_leaveWeatherForm(c_, {});
+  if (w_.b()) {
+    const double ratio_ = (c_.get(k_hp).n() / c_.get(k_maxHp).n());
+    c_.put(k_weatherForm, w_);
+    c_.put(k_stats, BattleCreature_statsAs(c_, {c_.get(k_formId)}));
+    c_.get(k_ref).put(k_hp, (c_.get(k_fainted).b() ? V(0.0) : V(js::maxOf({1.0, js::round((c_.get(k_stats).get(k_hp).n() * ratio_))}))));
+  }
+  if (own_) { Battle_changeAbility(self, {c_, (w_.b() ? forms_.at(w_).get(k_ability) : c_.get(k_baseAbility))}); } return V();
 }
 
 V Battle_allyGuardFor(const V& self, const Args& a) {
@@ -196,8 +245,39 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
 
 V Battle_crestEntry(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& late_ = a[1];
-  const V si_ = c_.get(k_crest).oget(k_hooks).oget(k_onSwitchIn);
-  if ((si_.b() && late_.eqB(!!si_.get(k_afterOthers).b()))) { Battle_entryEffects(self, {c_, si_, c_.get(k_crestName), c_.get(k_crestName), V(true)}); } return V();
+  const V extra_ = c_.get(k_secondHooks).get(k_onSwitchIn); const V si_ = c_.get(k_crest).oget(k_hooks).oget(k_onSwitchIn); const V id_ = c_.get(k_secondAbility);
+  if (((extra_.b() && id_.b()) && late_.eqB(!!extra_.get(k_afterOthers).b()))) { Battle_entryEffects(self, {c_, extra_, id_, self.get(k_data).get(k_abilities).mGet(id_).oget(k_name).nn(id_), V(true)}); }
+  if (((si_.b() && late_.eqB(!!si_.get(k_afterOthers).b())) && !c_.get(k_fainted).b())) { Battle_entryEffects(self, {c_, si_, c_.get(k_crestName), c_.get(k_crestName), V(true)}); }
+  if ((!late_.b() && c_.get(k_hooks).get(k_stances).b())) { Battle_enterStance(self, {c_, s_attack}); } return V();
+}
+
+V Battle_enterStance(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& to_ = a[1];
+  const V s_ = c_.get(k_hooks).get(k_stances); const V was_ = c_.get(k_stance);
+  if (((!s_.b() || was_.eq(to_)) || c_.get(k_fainted).b())) { return V(); }
+  c_.put(k_stance, to_);
+  Battle_msg(self, {s_.get(k_messages).oat(to_).nnV([&] { return (to_.is(s_attack) ? s_name_took_an_attacking_stance : s_name_took_a_defensive_stance); }).replaceAll(s_name, c_.get(k_name))});
+  const V change_ = V::rec().spread(s_.at(to_));
+  if (was_.b()) { for (js::Iter it1(s_.at(was_), js::Iter::Props); it1.next();) { const V k_ = it1.at(0); const V n_ = it1.at(1);
+      change_.putAt(k_, V((js::nnN(change_.at(k_), 0.0) - n_.n())));
+    } }
+  Battle_boost(self, {c_, change_}); return V();
+}
+
+V Battle_takeMode(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& category_ = a[1]; const V quiet_ = a[2].isUndef() ? V(false) : a[2];
+  const V m_ = c_.get(k_hooks).get(k_modeByCategory);
+  if ((((!m_.b() || c_.get(k_fainted).b()) || (!category_.is(s_physical) && !category_.is(s_special))) || c_.get(k_mode).eq(category_))) { return V(); }
+  const bool swapped_ = c_.get(k_mode).is(s_physical); const V t_ = m_.at(category_);
+  c_.put(k_mode, category_);
+  if ((m_.get(k_trades).b() && !(swapped_ == category_.is(s_physical)))) {
+    const V t1 = m_.get(k_trades); const V a_ = t1.at(0.0); const V b_ = t1.at(1.0); const V was_ = c_.get(k_stats).at(a_);
+    c_.put(k_stats, V::rec().spread(c_.get(k_stats)).pv(a_, c_.get(k_stats).at(b_)).pv(b_, was_));
+    c_.put(k_rawStatsChanged, V(true));
+  }
+  if ((c_.get(k_typesSettled).b() || ((c_.get(k_types).len() == 1.0) && c_.get(k_types).at(0.0).eq(t_)))) { return V(); }
+  BattleCreature_setTypes(c_, {V::arr({t_})});
+  if (!quiet_.b()) { Battle_msg(self, {js::cat({"[", Battle_hookName(self, {c_, s_modeByCategory}), "] ", c_.get(k_name), " became the ", t_, " type!"})}); } return V();
 }
 
 V Battle_entryEffects(const V& self, const Args& a) {
@@ -328,6 +408,15 @@ V Battle_entryEffects(const V& self, const Args& a) {
     }
   }
   if ((si_.get(k_selfVolatile).b() && !c_.get(k_volatiles).has(si_.get(k_selfVolatile)))) { Battle_addVolatile(self, {c_, c_, si_.get(k_selfVolatile)}); }
+  if (((si_.get(k_replaceType).b() && !c_.get(k_typesSettled).b()) && c_.get(k_types).includes(si_.get(k_replaceType).get(k_from)))) {
+    const V t11 = si_.get(k_replaceType); const V from_ = t11.get(k_from); const V to_ = t11.get(k_to);
+    BattleCreature_setTypes(c_, {c_.get(k_types).mapV([&](const V& t_, const V&) -> V { return (t_.eq(from_) ? to_ : t_); })});
+    Battle_msg(self, {js::cat({"[", name_, "] ", c_.get(k_name), " became the ", c_.get(k_types).join(s__2), " type!"})});
+  }
+  if ((si_.get(k_setSide).b() && !Battle_ownSide(self, {c_}).get(k_conditions).has(si_.get(k_setSide).get(k_id)))) { Battle_bossSideChange(self, {Battle_ownSide(self, {c_}), si_.get(k_setSide)}); }
+  if (((si_.get(k_selfStatus).b() && !c_.get(k_status).b()) && !Battle_statusImmune(self, {c_, si_.get(k_selfStatus)}).b())) { Battle_inflictStatus(self, {c_, si_.get(k_selfStatus)}); }
+  const V opener_ = si_.get(k_useMove).nnV([&] { return si_.get(k_useFirstOf).andV([&] { return c_.get(k_ref).get(k_moves).find([&](const V& m_, const V&) -> bool { return si_.get(k_useFirstOf).includes(m_.get(k_id)); }).oget(k_id); }); });
+  if (((opener_.b() && entering_.b()) && self.get(k_data).get(k_moves).has(opener_))) { Battle_useExtra(self, {c_, GameData_getMove(self.get(k_data), {opener_})}); }
   if (si_.get(k_setRandomType).b()) { Battle_setRandomType(self, {c_}); }
   if (((si_.get(k_setType).b() && !c_.get(k_typesSettled).b()) && !((c_.get(k_types).len() == 1.0) && c_.get(k_types).at(0.0).eq(si_.get(k_setType))))) {
     BattleCreature_setTypes(c_, {V::arr({si_.get(k_setType)})});

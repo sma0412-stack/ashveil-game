@@ -45,7 +45,7 @@ export const effects = part({
       if (veil) { this.msg(`[${this.abilityName(veil)}] ${c.name}'s stats were not lowered!`); continue; }
       if (v < 0 && source && source !== c) {
         const p = this.defHooks(source, c).preventStatDrops;
-        if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue; }
+        if (p === true || p?.includes(k)) { this.msg(`[${this.hookName(c, "preventStatDrops", k)}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue; }
         if (!reflected && this.defHooks(source, c).mirrorStats) {
           this.msg(`[${this.abilityName(c)}] ${c.name} reflected the stat drop!`);
           this.boost(source, { [k]: v0 }, c, true);
@@ -194,11 +194,11 @@ export const effects = part({
       const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
       if (healer && dealt > 0) {
         if (c.hooks.drainHurts) this.oozeHurts(healer, c, dealt);
-        else this.healMI(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.heldOf(healer)?.drainMultiplier ?? 1 : 1)));
+        else this.healMI(healer, Math.round(dealt * (r.drainHealMultiplier ?? 1) * (r.rootBoosted ? this.drainBoost(healer) : 1)));
       }
     }
     if (r.healPercent && c.hp < c.maxHp) {
-      const rm = r.rootBoosted ? this.heldOf(c)?.drainMultiplier ?? 1 : 1;
+      const rm = r.rootBoosted ? this.drainBoost(c) : 1;
       this.healMI(c, rm === 1 ? c.maxHp * r.healPercent : Math.round(Math.floor(c.maxHp * r.healPercent) * rm));
       if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
     }
@@ -445,14 +445,14 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           // a partner whose ability feeds on the move's type does so here too, but the scent itself doesn't reach it (Sap Sipper)
           for (const o of this.sides[user.side].active) {
-            const ab = o && o !== user && !o.fainted ? this.defHooks(user, o).onTryHit : undefined;
-            if (o && ab?.absorbType === move.type && ab.stats) this.boost(o, ab.stats);
+            const ab = o && o !== user && !o.fainted ? this.soaksOf(user, o).find((x) => x.by.absorbType === move.type) : undefined;
+            if (o && ab?.by.stats) this.boost(o, ab.by.stats);
           }
           if (e.message) this.msg(e.message);
           each(this.sides[user.side].party, (p) => {
             if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
-            if (p !== user && (this.defHooks(user, p).onTryHit?.absorbType === move.type || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
+            if (p !== user && (this.soaksOf(user, p).some((x) => x.by.absorbType === move.type) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
             p.status = null;
             this.msg(`${p.name} was cured of its status!`);
           });
@@ -803,7 +803,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
           if (!t || t.boosts[e.stat] <= -6) { this.fail(); over = true; break; } // it can't be sapped any further
-          const amt = Math.round(this.stagedStat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
+          const amt = Math.round(this.stagedStat(t, e.stat) * (e.multiplier ?? 1) * this.drainBoost(user));
           if (t.hooks.drainHurts) { this.oozeHurts(user, t, amt); break; }
           if (user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.effectMissed = true; break; }
           this.healMI(user, amt);
@@ -939,6 +939,7 @@ export const effects = part({
     const covers = (list?: MajorStatus[]) => !!list?.some((x) => x === s || (s === "tox" && x === "psn"));
     if (s !== ("confusion" as string) && this.allyGuardFor(t, source)) return true; // a guard against every status is one against the lasting ones (Flower Veil)
     if (this.ownSide(t).active.some((g) => g && !g.fainted && covers(this.defHooks(source, g).allyStatusImmunities))) return true;
+    if (this.ownSide(t).active.some((g) => g && !g.fainted && this.defHooks(source, g).sideStatusImmunities?.some((w) => covers(w.blocks) && this.condOk(t, w)))) return true;
     const own = this.defHooks(source, t);
     return covers(own.statusImmunities) || !!own.statusImmunitiesWhen?.some((w) => covers(w.blocks) && this.condOk(t, w));
   },

@@ -54,7 +54,7 @@ V Battle_boost(const V& self, const Args& a) {
     if ((((v_ < 0.0) && source_.b()) && !source_.eq(c_))) {
       const V p_ = Battle_defHooks(self, {source_, c_}).get(k_preventStatDrops);
       if ((p_.eqB(true) || js::optB(p_, [&](const V& o2) { return o2.includes(k_); }))) {
-        Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), "'s ", c_STAT_LABEL().at(k_), " was not lowered!"})});
+        Battle_msg(self, {js::cat({"[", Battle_hookName(self, {c_, s_preventStatDrops, k_}), "] ", c_.get(k_name), "'s ", c_STAT_LABEL().at(k_), " was not lowered!"})});
         continue;
       }
       if ((!reflected_.b() && Battle_defHooks(self, {source_, c_}).get(k_mirrorStats).b())) {
@@ -249,11 +249,11 @@ V Battle_volatileResidual(const V& self, const Args& a) {
     if (js::optB(r_.get(k_typeMultiplier).oget(k_types), [&](const V& o3) { return o3.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); })) { pct_ = V(pct_.n() * r_.get(k_typeMultiplier).get(k_multiplier).n()); }
     const V dealt_ = Battle_applyDamage(self, {c_, V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() * pct_.n()))})), V::rec().p(k_indirect, V(true))});
     if ((healer_.b() && (dealt_.n() > 0.0))) {
-      if (c_.get(k_hooks).get(k_drainHurts).b()) { Battle_oozeHurts(self, {healer_, c_, dealt_}); } else { Battle_healMI(self, {healer_, V(js::round(js::NN{(dealt_.n() * js::nnN(r_.get(k_drainHealMultiplier), 1.0)), (r_.get(k_rootBoosted).b() ? js::nnN(Battle_heldOf(self, {healer_}).oget(k_drainMultiplier), 1.0) : 1.0)}.mul()))}); }
+      if (c_.get(k_hooks).get(k_drainHurts).b()) { Battle_oozeHurts(self, {healer_, c_, dealt_}); } else { Battle_healMI(self, {healer_, V(js::round(js::NN{(dealt_.n() * js::nnN(r_.get(k_drainHealMultiplier), 1.0)), (r_.get(k_rootBoosted).b() ? Battle_drainBoost(self, {healer_}).n() : 1.0)}.mul()))}); }
     }
   }
   if ((r_.get(k_healPercent).b() && (c_.get(k_hp).n() < c_.get(k_maxHp).n()))) {
-    const V rm_ = (r_.get(k_rootBoosted).b() ? Battle_heldOf(self, {c_}).oget(k_drainMultiplier).nn(V(1.0)) : V(1.0));
+    const V rm_ = (r_.get(k_rootBoosted).b() ? Battle_drainBoost(self, {c_}) : V(1.0));
     Battle_healMI(self, {c_, (rm_.eqN(1.0) ? V((c_.get(k_maxHp).n() * r_.get(k_healPercent).n())) : V(js::round((std::floor((c_.get(k_maxHp).n() * r_.get(k_healPercent).n())) * rm_.n()))))});
     if (r_.get(k_message).b()) { Battle_msg(self, {Battle_fmtVolatile(self, {r_.get(k_message), c_, def_})}); }
   } return V();
@@ -599,12 +599,12 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           for (js::Iter it29(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it29.next();) { const V o_ = it29.value();
-            const V ab_ = (((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) ? Battle_defHooks(self, {user_, o_}).get(k_onTryHit) : V());
-            if (((o_.b() && ab_.oget(k_absorbType).eq(move_.get(k_type))) && ab_.get(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_stats)}); }
+            const V ab_ = (((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) ? Battle_soaksOf(self, {user_, o_}).find([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) : V());
+            if ((o_.b() && ab_.oget(k_by).oget(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_by).get(k_stats)}); }
           }
           if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
           each_({self.get(k_sides).at(user_.get(k_side)).get(k_party), V::fn([=](const Args& a) -> V { const V& p_ = a[0]; if ((p_.get(k_fainted).b() || !p_.get(k_status).b())) { return V(false); }
-              if ((!p_.eq(user_) && ((Battle_defHooks(self, {user_, p_}).get(k_onTryHit).oget(k_absorbType).eq(move_.get(k_type)) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
+              if ((!p_.eq(user_) && ((Battle_soaksOf(self, {user_, p_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
               p_.put(k_status, V::null());
               Battle_msg(self, {js::cat({p_.get(k_name), " was cured of its status!"})}); return V(); })});
           break;
@@ -1167,7 +1167,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               over_ = true;
               break;
             }
-            const double amt_ = js::round(js::NN{js::NN{Battle_stagedStat(self, {t_, e_.get(k_stat)}).n(), js::nnN(e_.get(k_multiplier), 1.0)}.mul(), js::nnN(Battle_heldOf(self, {user_}).oget(k_drainMultiplier), 1.0)}.mul());
+            const double amt_ = js::round(js::NN{js::NN{Battle_stagedStat(self, {t_, e_.get(k_stat)}).n(), js::nnN(e_.get(k_multiplier), 1.0)}.mul(), Battle_drainBoost(self, {user_}).n()}.mul());
             if (t_.get(k_hooks).get(k_drainHurts).b()) {
               Battle_oozeHurts(self, {user_, t_, V(amt_)});
               break;
@@ -1378,8 +1378,9 @@ V Battle_statusWarded(const V& self, const Args& a) {
   const auto covers_ = [&](const Args& a) -> bool { const V& list_ = a[0]; return !!js::optB(list_, [&](const V& o4) { return o4.some([&](const V& x_, const V&) -> bool { return (x_.eq(s_) || (s_.is(s_tox) && x_.is(s_psn))); }); }); };
   if ((!s_.is(s_confusion) && Battle_allyGuardFor(self, {t_, source_}).b())) { return V(true); }
   if (Battle_ownSide(self, {t_}).get(k_active).some([&](const V& g_, const V&) -> bool { return ((g_.b() && !g_.get(k_fainted).b()) && covers_({Battle_defHooks(self, {source_, g_}).get(k_allyStatusImmunities)})); })) { return V(true); }
+  if (Battle_ownSide(self, {t_}).get(k_active).some([&](const V& g_, const V&) -> bool { return ((g_.b() && !g_.get(k_fainted).b()) && js::optB(Battle_defHooks(self, {source_, g_}).get(k_sideStatusImmunities), [&](const V& o5) { return o5.some([&](const V& w_, const V&) -> bool { return (covers_({w_.get(k_blocks)}) && Battle_condOk(self, {t_, w_}).b()); }); })); })) { return V(true); }
   const V own_ = Battle_defHooks(self, {source_, t_});
-  return V((covers_({own_.get(k_statusImmunities)}) || !!js::optB(own_.get(k_statusImmunitiesWhen), [&](const V& o5) { return o5.some([&](const V& w_, const V&) -> bool { return (covers_({w_.get(k_blocks)}) && Battle_condOk(self, {t_, w_}).b()); }); }))); return V();
+  return V((covers_({own_.get(k_statusImmunities)}) || !!js::optB(own_.get(k_statusImmunitiesWhen), [&](const V& o6) { return o6.some([&](const V& w_, const V&) -> bool { return (covers_({w_.get(k_blocks)}) && Battle_condOk(self, {t_, w_}).b()); }); }))); return V();
 }
 
 V Battle_statusImmune(const V& self, const Args& a) {

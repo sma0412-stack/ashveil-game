@@ -18,11 +18,17 @@ V Battle_applyDamage(const V& self, const Args& a) {
   if ((((byMove_ && (amt_ >= target_.get(k_hp).n())) && target_.get(k_hp).eq(target_.get(k_maxHp))) && Battle_defHooks(self, {opts_.get(k_source), target_}).get(k_sturdy).b())) {
     amt_ = (target_.get(k_hp).n() - 1.0);
     const V sm_ = Battle_defHooks(self, {opts_.get(k_source), target_}).get(k_sturdyMessage);
-    Battle_msg(self, {(sm_.b() ? sm_.replaceAll(s_name, target_.get(k_name)) : js::cat({"[", Battle_abilityName(self, {target_}), "] ", target_.get(k_name), " endured the hit!"}))});
+    Battle_msg(self, {(sm_.b() ? sm_.replaceAll(s_name, target_.get(k_name)) : js::cat({"[", Battle_hookName(self, {target_, s_sturdy}), "] ", target_.get(k_name), " endured the hit!"}))});
   }
   if (((byMove_ && (amt_ >= target_.get(k_hp).n())) && Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_endure).b()); })}).b())) {
     amt_ = (target_.get(k_hp).n() - 1.0);
     Battle_msg(self, {js::cat({target_.get(k_name), " endured the hit!"})});
+  }
+  const V once_ = (((byMove_ && !target_.get(k_enduredOnce).b()) && (amt_ >= target_.get(k_hp).n())) ? Battle_defHooks(self, {opts_.get(k_source), target_}).get(k_enduresOnce) : V());
+  if (once_.b()) {
+    amt_ = (target_.get(k_hp).n() - 1.0);
+    target_.put(k_enduredOnce, V(true));
+    Battle_msg(self, {once_.get(k_message).replaceAll(s_name, target_.get(k_name))});
   }
   const V held_ = (Battle_heldOf(self, {target_}).b() ? self.get(k_data).get(k_items).mGet(target_.get(k_item)) : V());
   if (((((byMove_ && (amt_ >= target_.get(k_hp).n())) && target_.get(k_hp).eq(target_.get(k_maxHp))) && held_.b()) && Battle_heldOf(self, {target_}).oget(k_surviveAtFullHp).b())) {
@@ -316,6 +322,7 @@ V Battle_finish(const V& self, const Args& a) {
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V side_ = it1.value();
     for (js::Iter it2(side_.get(k_party)); it2.next();) { const V c_ = it2.value();
       BattleCreature_restoreMimicked(c_, {});
+      BattleCreature_leaveWeatherForm(c_, {});
       if (!c_.get(k_formId).eq(c_.get(k_ref).get(k_speciesId))) { c_.get(k_ref).put(k_hp, V(js::minOf({c_.get(k_ref).get(k_hp).n(), f_calcStats({self.get(k_data), c_.get(k_ref)}).get(k_hp).n()}))); }
     }
   } return V();

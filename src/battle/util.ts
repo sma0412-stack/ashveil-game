@@ -32,11 +32,12 @@ export const addStats = (a: StatChanges | undefined, b: StatChanges | undefined)
 };
 /** What an ability that does nothing now comes to. */
 export const NO_HOOKS: AbilityHooks = {};
-/** Two sets of hooks put together: lists follow each other, critical-hit stages add up, and in anything else `more` wins. */
+/** Two sets of hooks put together: lists follow each other, critical-hit stages add up, something that holds outright stays so, and in anything else `more` wins. */
 export function joinHooks(base: AbilityHooks, more: AbilityHooks): AbilityHooks {
   const out = { ...base } as Record<string, unknown>;
   for (const [k, v] of Object.entries(more)) {
     const was = out[k];
+    if (was === true && typeof v !== "boolean") continue;
     out[k] = Array.isArray(v) && Array.isArray(was) ? [...(was as unknown[]), ...(v as unknown[])] : k === "critStage" && was !== undefined ? (was as number) + (v as number) : v;
   }
   return out as AbilityHooks;

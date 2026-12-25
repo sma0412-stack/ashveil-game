@@ -691,14 +691,14 @@ export const fields = part({
   },
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
   petrifyDrain(c: BattleCreature) {
-    if (c.status !== "ptr" || c.fainted || this.moveKoed || c.hooks.magicGuard) return;
+    if (c.status !== "ptr" || c.fainted || this.moveKoed || c.hooks.magicGuard || c.hooks.unhinderedByStatus) return;
     if (this.fieldParts().some((p) => p.mods.petrifyDrainExempt && this.creatureOk(c, p.mods.petrifyDrainExempt))) return;
     const amt = Math.max(1, Math.floor(c.maxHp / 8));
     this.msg(`${c.name}'s petrification drained its HP!`);
     this.applyDamage(c, amt, { indirect: true });
     const foe = this.foeSide(c).active.find((f): f is BattleCreature => !!f && !f.fainted);
     if (!foe || foe.hp >= foe.maxHp) return;
-    let mult = this.heldOf(foe)?.drainMultiplier ?? 1;
+    let mult = this.drainBoost(foe);
     for (const p of this.fieldParts()) mult *= p.mods.petrifyHealMultiplier ?? 1;
     this.heal(foe, mult === 1 ? amt : Math.round(amt * mult));
   },

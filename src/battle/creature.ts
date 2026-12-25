@@ -107,6 +107,16 @@ export class BattleCreature {
   struck = false;
   /** Tenths of a kg it has shed (Autotomize). */
   weightLost = 0;
+  /** Its enduresOnce has saved it this battle. */
+  enduredOnce = false;
+  /** What its modeByCategory made it last, which of its stances it is in, and where its foeTurnEnd cycle stands. */
+  mode: "physical" | "special" | null = null;
+  stance: "attack" | "guard" | null = null;
+  cycleAt = -1;
+  /** The weather whose Crest form it has taken (CrestDef.inWeather). */
+  weatherForm: Id | null = null;
+  /** The types of whoever it is disguised as, which its moves get the same-type bonus of (CrestDef.copiesDisguise). */
+  lentTypes: string[] = [];
   /** Off the field while an attack it left behind lands (Future Sight): its ability and item don't count. */
   away = false;
   damagedThisTurn = false;
@@ -164,7 +174,8 @@ export class BattleCreature {
   }
   /** Its stats in this form, with what its Crest makes of them. */
   statsAs(formId: Id): Stats {
-    const own = calcStats(this.data, this.ref, formId), by = this.crestFor(formId)?.stats;
+    const crest = this.crestFor(formId), by = crest?.stats;
+    const own = calcStats(this.data, this.ref, formId, this.weatherForm ? crest?.inWeather?.[this.weatherForm]?.baseStats : undefined);
     if (!by) return own;
     const s: Stats = by.of ? { ...calcStats(this.data, this.ref, by.of), hp: own.hp } : own;
     if (by.swap) {
@@ -204,7 +215,7 @@ export class BattleCreature {
   /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.withAdded(this.bareTypes); }
   /** Nothing can give it other types now: it is Terastallized, or they come with what it holds (Multitype). */
-  get typesSettled(): boolean { return !!this.terastallized || !!this.hooks.typeFromItem; }
+  get typesSettled(): boolean { return !!this.terastallized || (!!this.hooks.typeFromItem && !this.secondHooks.protean); }
   /** Its types now, without an added one. */
   get bareTypes() {
     if (this.terastallized) return this.terastallized !== "Stellar" ? [this.terastallized] : this.ownTypes;
@@ -258,17 +269,24 @@ export class BattleCreature {
   get hooks(): AbilityHooks { return this.crest ? this.withCrest().all : this.abilityHooks; }
   /** What is left of its hooks against something that ignores abilities. */
   get firmHooks(): AbilityHooks { return this.crest ? this.withCrest().firm : NO_HOOKS; }
-  private crested: { own: AbilityHooks; crest: CrestDef; all: AbilityHooks; firm: AbilityHooks } | null = null;
+  private crested: { own: AbilityHooks; crest: CrestDef; second: AbilityHooks; all: AbilityHooks; firm: AbilityHooks } | null = null;
   private withCrest(): { all: AbilityHooks; firm: AbilityHooks } {
-    const own = this.abilityHooks, crest = this.crest!, was = this.crested;
-    if (was && was.own === own && was.crest === crest) return was;
+    const own = this.abilityHooks, crest = this.crest!, second = this.secondHooks, was = this.crested;
+    if (was && was.own === own && was.crest === crest && was.second === second) return was;
     const { onSwitchIn: _entry, ...more } = crest.hooks ?? {}, now = own === NO_HOOKS ? undefined : crest.abilities?.[this.ability];
+    const { onSwitchIn: _entry2, ...extra } = second;
     const firm: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(more)) if (!crest.breakable?.includes(k)) firm[k] = v;
-    const made = { own, crest, all: joinHooks(now ? { ...own, ...now } : own, more), firm: firm as AbilityHooks };
+    const made = { own, crest, second, all: joinHooks(joinHooks(now ? { ...own, ...now } : own, extra), more), firm: firm as AbilityHooks };
     this.crested = made;
     return made;
   }
+  /** The ability its Crest gives it on top of its own, by what it holds (CrestDef.abilityByItem). */
+  get secondAbility(): Id | null {
+    const by = this.crest?.abilityByItem;
+    return by ? by[this.item ?? "none"] ?? by.none ?? null : null;
+  }
+  get secondHooks(): AbilityHooks { const id = this.secondAbility; return (id && this.data.abilities.get(id)?.hooks) || NO_HOOKS; }
   /** The Crest at work for it. */
   get crest(): CrestDef | undefined { return this.away ? undefined : this.crestFor(this.formId); }
   /** The Crest that counts for it in this form: the one it holds, or one that works from the bag. */
@@ -330,6 +348,14 @@ export class BattleCreature {
     this.ref.hp = Math.max(1, keepDamage ? this.stats.hp - lost : Math.round(this.stats.hp * ratio));
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
   }
+  /** Its stats as they are without the weather's Crest form, the same share of its HP left. */
+  leaveWeatherForm() {
+    if (!this.weatherForm) return;
+    const ratio = this.hp / this.maxHp;
+    this.weatherForm = null;
+    this.stats = this.statsAs(this.formId);
+    this.ref.hp = this.fainted ? 0 : Math.max(1, Math.round(this.stats.hp * ratio));
+  }
   /** changeForm for the rest of the battle: the form, and an ability adopted with it, survive switching out. */
   settleForm(formId: Id, adoptAbility: boolean, keepDamage = true) {
     this.changeForm(formId, adoptAbility, keepDamage);
@@ -357,6 +383,10 @@ export class BattleCreature {
     if (!this.terastallized) this.altMode = false;
     this.entryDone.clear();
     if (this.weatherTyped) { this.weatherTyped = false; this.setTypes(null); }
+    this.leaveWeatherForm();
+    this.mode = this.stance = null;
+    this.cycleAt = -1;
+    this.lentTypes = [];
     this.typeRestore = null;
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }

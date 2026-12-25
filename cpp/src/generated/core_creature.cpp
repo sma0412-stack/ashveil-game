@@ -63,12 +63,12 @@ V f_gainExp(const Args& a) {
 }
 
 V f_calcStats(const Args& a) {
-  const V& data_ = a[0]; const V& c_ = a[1]; const V speciesId_ = a[2].isUndef() ? c_.get(k_speciesId) : a[2];
+  const V& data_ = a[0]; const V& c_ = a[1]; const V speciesId_ = a[2].isUndef() ? c_.get(k_speciesId) : a[2]; const V& bases_ = a[3];
   const V sp_ = GameData_getSpecies(data_, {speciesId_});
   const V nat_ = GameData_getNature(data_, {c_.get(k_mintNature).nnV([&] { return c_.get(k_nature); })});
   const V out_ = V::rec();
   for (js::Iter it1(c_STAT_KEYS()); it1.next();) { const V k_ = it1.value();
-    const V base_ = sp_.get(k_baseStats).at(k_);
+    const V base_ = bases_.nnV([&] { return sp_.get(k_baseStats); }).at(k_);
     const double core_ = std::floor(((V((2.0 * base_.n())).add(c_.get(k_ivs).at(k_)).add(V(std::floor((c_.get(k_evs).at(k_).n() / 4.0)))).n() * c_.get(k_level).n()) / 100.0));
     if (k_.is(s_hp)) {
       out_.put(k_hp, (base_.eqN(1.0) ? V(1.0) : V(core_).add(c_.get(k_level)).add(V(10.0))));
