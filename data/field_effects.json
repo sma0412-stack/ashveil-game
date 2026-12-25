@@ -3863,6 +3863,22 @@
               }
             }
           ]
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "earthquake",
+            "fissure",
+            "magnitude"
+          ],
+          "addEffects": [
+            {
+              "type": "setHazard",
+              "hazard": "spikes",
+              "bothSides": true,
+              "message": "The quake broke up the ice into spiky pieces!"
+            }
+          ]
         }
       ],
       "abilityOverrides": {
@@ -3990,8 +4006,9 @@
         }
       ],
       "notes": [
-        "Not done: quakes laying Spikes on both sides, melting back to the Water Surface or Murkwater Surface underneath",
-        "instead of the fields named here, breaking through to a water layer underneath. Speed boosts show the stat message,",
+        "Not done: melting back to the Water Surface or Murkwater Surface underneath instead of the fields named here,",
+        "breaking through to a water layer underneath (the engine has no field sub-layers, so quakes always lay Spikes",
+        "here). The Spikes damage uses the usual message, not \"hurt by the icy spikes\". Speed boosts show the stat message,",
         "not the wiki's."
       ],
       "waivesWeatherFor": [

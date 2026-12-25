@@ -2071,3 +2071,18 @@ describe("setRandomType and randomTypeEachTurn", () => {
     expect(b.log.filter((l) => l.includes("became the")).length).toBe(n + 1);
   });
 });
+
+describe("setHazard bothSides", () => {
+  it("lays a layer on each side with its own message", async () => {
+    const data = await load();
+    const hz = [...data.hazards.keys()][0];
+    data.moves.set("t-quake", { id: "t-quake", name: "t-quake", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-ice", { id: "t-ice", name: "Ice", defaultTurns: 0, typeMultipliers: {}, movePatches: [{ moveIds: ["t-quake"], addEffects: [{ type: "setHazard", hazard: hz, bothSides: true, message: "Shards!" }] }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-quake"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-ice", 0, undefined, true, true);
+    b.useMove(active(b, 0), mv(0));
+    expect(b.sides[0].hazards.get(hz)).toBe(1);
+    expect(b.sides[1].hazards.get(hz)).toBe(1);
+    expect(b.log).toContain("Shards!");
+  });
+});

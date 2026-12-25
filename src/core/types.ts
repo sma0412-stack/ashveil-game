@@ -171,7 +171,8 @@ export type MoveEffect =
   | { type: "removeItem" }
   /** The user gets back the last item it used up (Recycle). */
   | { type: "restoreItem" }
-  | { type: "setHazard"; hazard: Id; layers?: number }
+  /** bothSides: a layer on each side, with `message` in place of the usual line (quakes breaking ice into spikes). */
+  | { type: "setHazard"; hazard: Id; layers?: number; bothSides?: boolean; message?: string }
   | { type: "setWeather"; weather: Id; turns?: number }
   | { type: "setTerrain"; terrain: Id; turns?: number }
   | { type: "setPseudo"; pseudo: Id; turns?: number }

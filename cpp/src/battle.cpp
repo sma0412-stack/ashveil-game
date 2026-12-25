@@ -4557,6 +4557,15 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       Id hz = idOf(e.at("hazard"));
       const json& def = data.hazards.find(hz) ? *data.hazards.find(hz) : throw std::runtime_error("Unknown hazard " + hz);
       int max = static_cast<int>(num(get(def, "maxLayers"), 1));
+      if (truthy(get(e, "bothSides"))) {
+        bool added = false;
+        for (Side* sd : {&foeSide(user), &ownSide(user)}) {
+          int c0 = sd->hazards.ptr(hz) ? *sd->hazards.ptr(hz) : 0;
+          if (c0 < max) { sd->hazards.set(hz, std::min(max, c0 + static_cast<int>(num(get(e, "layers"), 1)))); added = true; }
+        }
+        if (added) msg(get(e, "message") ? str(get(e, "message")) : str(get(def, "name")) + " scattered around both sides!");
+        continue;
+      }
       int cur = side.hazards.ptr(hz) ? *side.hazards.ptr(hz) : 0;
       if (cur >= max) { if (move.category == "status") msg(str(get(def, "name")) + " can't be stacked any higher."); continue; }
       side.hazards.set(hz, std::min(max, cur + static_cast<int>(num(get(e, "layers"), 1))));

@@ -1156,9 +1156,13 @@ Defense to Attack (+1 Attack, -1 Defense), with the reverse on going back to Shi
 Murkwater Surface: a creature underwater from Dive's charge turn takes 4x the toxic water's damage and the line
 "{name} suffocated underneath the toxic water!" (field rule `invulnerableMultipliers`).
 
-Dimensional: Download also makes its holder a random type, on entry (after its usual stat raise) and at the end of each
+Dimensional: Download also makes its holder a random type, on entry (just before its usual stat raise) and at the end of each
 turn (switch-in `setRandomType`, hook `randomTypeEachTurn`). The pool is every type in the type chart, the current one
 included, so it can land on the same type again.
+
+Icy: Bulldoze, Earthquake, Fissure and Magnitude add a layer of Spikes to both sides, "The quake broke up the ice into
+spiky pieces!" (field `movePatches` with a `setHazard` effect using `bothSides`). The wiki skips this when a water field
+lies underneath, but the engine has no sub-layers, so here it always happens. The Z-move Tectonic Rage isn't in the data.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

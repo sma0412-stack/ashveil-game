@@ -4604,6 +4604,16 @@ export class Battle {
           break;
         case "setHazard": {
           if (once.has(key)) break; once.add(key);
+          if (e.bothSides) {
+            const def = this.data.hazards.get(e.hazard)!;
+            let added = false;
+            for (const sd of [this.foeSide(user), this.ownSide(user)]) {
+              const cur = sd.hazards.get(e.hazard) ?? 0;
+              if (cur < def.maxLayers) { sd.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1))); added = true; }
+            }
+            if (added) this.msg(e.message ?? `${def.name} scattered around both sides!`);
+            break;
+          }
           const side = this.foeSide(user);
           const def = this.data.hazards.get(e.hazard)!;
           const cur = side.hazards.get(e.hazard) ?? 0;
