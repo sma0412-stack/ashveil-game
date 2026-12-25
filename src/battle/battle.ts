@@ -879,13 +879,19 @@ export class Battle {
       if (this.condOk(user, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.targetRoles || d.targetRoles.includes(this.roleOf(target)?.id ?? "")) && (!d.otherStatuses || (!!target.status && d.otherStatuses.includes(target.status)))
         && (!d.exceptUserRoles || !d.exceptUserRoles.includes(this.roleOf(user)?.id ?? ""))) final *= d.multiplier;
     }
-    for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.otherStatuses || (!!user.status && d.otherStatuses.includes(user.status)))) final *= d.multiplier;
+    for (const d of tHooks.damageTaken ?? []) if (this.condOk(target, d) && this.moveMatches(d, move, ctx.moveType, hit) && (!d.otherStatuses || (!!user.status && d.otherStatuses.includes(user.status)))) {
+      final *= d.multiplier;
+      if (tHooks.veilMessage && d.multiplier < 1) this.veilNote = tHooks.veilMessage;
+    }
     for (const [v] of target.volatiles) final *= this.data.volatiles.get(v)?.damageTakenMultiplier ?? 1;
     if (target.typeGuard && target.typeGuard.type === ctx.moveType) final *= target.typeGuard.multiplier;
     const tAlly = this.allyOf(target);
     if (tAlly && !tAlly.fainted) {
       const ah = this.defHooks(user, tAlly);
-      if (!ah.allyDamageTakenTypes || ah.allyDamageTakenTypes.some((t) => target.types.includes(t))) final *= ah.allyDamageTaken ?? 1;
+      if (!ah.allyDamageTakenTypes || ah.allyDamageTakenTypes.some((t) => target.types.includes(t))) {
+        final *= ah.allyDamageTaken ?? 1;
+        if (ah.veilMessage && (ah.allyDamageTaken ?? 1) < 1) this.veilNote = ah.veilMessage;
+      }
     }
     for (const c of [target, tAlly]) {
       const sv = c && !c.fainted ? this.defHooks(user, c).sideTypeDamageTaken : undefined;
@@ -1580,6 +1586,8 @@ export class Battle {
 
   /** Set around a boost() call: lines that replace the "rose" message per stat (switch-in selfStatsMessages). */
   boostMessages: { c: BattleCreature; lines: Partial<Record<BoostKey, string>> } | null = null;
+  /** Set by computeDamage when a veilMessage hook softened the hit; shown once for the real hit. */
+  veilNote: string | null = null;
   boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false) {
     const mult = c.hooks.statChangeMultiplier ?? 1;
     let droppedByFoe = false;
@@ -3426,11 +3434,15 @@ export class Battle {
         const crit = this.rollCrit(move.critRate, user, target);
         if (crit) this.queueStageEvent("crit");
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
+        this.veilNote = null;
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart, bondMultiplier: bond && i > 0 ? pb : undefined });
+        const veilNote = this.veilNote as string | null;
+        this.veilNote = null;
         // a damage calculation that used the field's cycling type moves it on
         if (this.cycleUsed) { this.fieldCycle++; this.cycleUsed = false; }
         if (eff === 0) { this.msg(`It doesn't affect ${target.name}...`); return; }
         if (!fieldMsgShown) { fieldMsgShown = true; this.fieldPowerMessages(user, target, move, type); }
+        if (veilNote) this.msg(veilNote.replaceAll("{name}", target.name));
         if (!subbed && this.resistBerryApplies(target, type, eff)) {
           this.msg(`The ${this.data.getItem(target.item!).name} weakened the damage to ${target.name}!`);
           this.consumeItem(target);

@@ -2238,3 +2238,16 @@ describe("sturdyMessage", () => {
     expect(b.log).toContain(`${active(b, 1).name} held on!`);
   });
 });
+
+describe("veilMessage", () => {
+  it("is shown when the holder's own damageTaken or its ally cover softens a hit", async () => {
+    const data = await load();
+    data.abilities.set("t-veil", { id: "t-veil", name: "Veil", description: "", hooks: { damageTaken: [{ multiplier: 0.5 }], allyDamageTaken: 0.5, veilMessage: "Softened for {name}!" } } as never);
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, { ability: "t-veil" }), mon(data, "4", 50, {})], doubles);
+    b.useMove(active(b, 0, 0), { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 0 } } as never);
+    expect(b.log).toContain(`Softened for ${active(b, 1, 0).name}!`);
+    b.useMove(active(b, 0, 0), { kind: "move", slot: 0, moveIndex: 0, target: { side: 1, slot: 1 } } as never);
+    expect(b.log).toContain(`Softened for ${active(b, 1, 1).name}!`);
+  });
+});

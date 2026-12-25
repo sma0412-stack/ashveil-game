@@ -520,6 +520,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
       if (!condOk(target, d) || !moveMatches(d, move, ctx.moveType, &hit)) continue;
       if (const json* os = get(d, "otherStatuses")) if (!(user.status() && jsonHas(os, *user.status()))) continue;
       fin *= num(get(d, "multiplier"), 1);
+      if (const json* vm = get(tHooks, "veilMessage"); vm && num(get(d, "multiplier"), 1) < 1) veilNote = vm->get<std::string>();
     }
   for (const auto& [v, n] : target.volatiles) fin *= num(get(data.volatiles.find(v), "damageTakenMultiplier"), 1);
   if (target.typeGuard && target.typeGuard->type == ctx.moveType) fin *= target.typeGuard->multiplier;
@@ -528,7 +529,10 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
     const json* adt = get(ah, "allyDamageTakenTypes");
     bool ok = !adt;
     if (adt) for (auto& t : *adt) if (target.hasType(t.get<std::string>())) ok = true;
-    if (ok) fin *= num(get(ah, "allyDamageTaken"), 1);
+    if (ok) {
+      fin *= num(get(ah, "allyDamageTaken"), 1);
+      if (const json* vm = get(ah, "veilMessage"); vm && num(get(ah, "allyDamageTaken"), 1) < 1) veilNote = vm->get<std::string>();
+    }
   }
   for (const BattleCreature* c : {static_cast<const BattleCreature*>(&target), static_cast<const BattleCreature*>(allyOf(target))}) {
     const json* sv = c && !c->fainted() ? get(defHooks(&user, *c), "sideTypeDamageTaken") : nullptr;
@@ -3459,11 +3463,15 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       bool crit = rollCrit(move.critRate, &user, &target);
       if (crit) queueStageEvent("crit");
       int roll = fieldRoll(randInt(rng, 0, 15));
+      veilNote.clear();
       DamageResult r = computeDamage(user, target, move, {type, power, spread, crit, roll, rt.ignoreTypeChart, bond && i > 0 ? pb : 0});
+      const std::string vNote = veilNote;
+      veilNote.clear();
       // a damage calculation that used the field's cycling type moves it on
       if (cycleUsed) { fieldCycle++; cycleUsed = false; }
       if (r.eff == 0) { msg("It doesn't affect " + target.name() + "..."); return; }
       if (!fieldMsgShown) { fieldMsgShown = true; fieldPowerMessages(user, target, move, type); }
+      if (!vNote.empty()) msg(replaceAll(vNote, "{name}", target.name()));
       if (!subbed && resistBerryApplies(target, type, r.eff)) {
         msg("The " + itemName(target.item) + " weakened the damage to " + target.name() + "!");
         consumeItem(target);

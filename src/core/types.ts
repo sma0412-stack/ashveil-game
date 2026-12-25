@@ -847,6 +847,8 @@ export interface AbilityHooks {
   allyDamageTaken?: number;
   /** allyDamageTaken only for allies of these types (Flower Veil guarding Grass allies). */
   allyDamageTakenTypes?: string[];
+  /** Shown when the holder's damageTaken or allyDamageTaken softens a hit (Flower Veil in a flower garden). */
+  veilMessage?: string;
   /** Damage from moves of these types to the holder and its ally is multiplied (Pastel Veil on a rainbow). */
   sideTypeDamageTaken?: { types: string[]; multiplier: number };
   /** At the end of each turn one stat that can still rise goes up by 1 (Cloud Nine on a rainbow). */

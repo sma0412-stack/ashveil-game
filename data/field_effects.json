@@ -14126,7 +14126,8 @@
               "allyDamageTaken": 0.5,
               "allyDamageTakenTypes": [
                 "Grass"
-              ]
+              ],
+              "veilMessage": "The Flower Veil softened the attack!"
             },
             "overgrow": {
               "basePower": [
@@ -14338,7 +14339,8 @@
               "allyDamageTaken": 0.5,
               "allyDamageTakenTypes": [
                 "Grass"
-              ]
+              ],
+              "veilMessage": "The Flower Veil softened the attack!"
             },
             "overgrow": {
               "basePower": [
@@ -14576,7 +14578,8 @@
               "allyDamageTaken": 0.5,
               "allyDamageTakenTypes": [
                 "Grass"
-              ]
+              ],
+              "veilMessage": "The Flower Veil softened the attack!"
             },
             "overgrow": {
               "basePower": [
@@ -14742,10 +14745,10 @@
         }
       ],
       "notes": [
-        "The stages are the field's phases, moved by field changes (stage up and down) rather than by time. Not done: Flower",
-        "Veil's message. Cut's super effectiveness on Grass is written as a 2x power boost. The reduced damage to Grass",
-        "types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the same message. Growth's",
-        "sun boost is not separated: the field's stages replace it."
+        "The stages are the field's phases, moved by field changes (stage up and down) rather than by time. Cut's super",
+        "effectiveness on Grass is written as a 2x power boost. The reduced damage to Grass types is a base power change.",
+        "The wiki gives Ripen's +2 for moves only; it is used with the same message. Growth's sun boost is not separated:",
+        "the field's stages replace it."
       ]
     },
     {

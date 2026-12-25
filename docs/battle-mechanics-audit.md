@@ -1208,6 +1208,9 @@ Fairy Tale's extra "The fairy king's shield protects" line for Dauntless Shield 
 Colosseum: Stalwart's borrowed Sturdy says "{name} hung on with Stalwart in the Colosseum!" (hook `sturdyMessage`).
 Swamp: Roar says "What are ya doin' in my swamp?!" as it's used, before the usual effect.
 
+Flower Garden (stages 3 to 5): Flower Veil shows "The Flower Veil softened the attack!" when it halves a hit on its
+holder or a Grass-type ally (hook `veilMessage`), after the field's power line.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
