@@ -384,6 +384,8 @@ export class Battle {
   fieldCounters = new Map<Id, number>();
   /** How many end-of-turns in a row the current weather has been active (weatherTransitions afterTurns). */
   weatherAge: { id: Id; turns: number } | null = null;
+  /** Set while an onHitDealt status with ignoresTypeImmunity is being put on. */
+  statusTypeBypass = false;
   /** The attacker while the damage formula reads the target's defense (statMods ignoredByAttackerAbilities). */
   statAttacker: BattleCreature | null = null;
   /** A weather-made field waiting to turn back (weatherTransitions revertMessage). */
@@ -4028,7 +4030,9 @@ export class Battle {
         && !(hd.randomStatus && this.randomStatusBlocked(hd.randomStatus, user, target))) {
       const only = hd.randomStatus?.onlyFor?.abilities.includes(target.ability) ? hd.randomStatus.onlyFor.status : undefined;
       const st = only ?? (hd.statusOneOf?.length ? hd.statusOneOf[randInt(this.rng, 0, hd.statusOneOf.length - 1)] : hd.status);
+      this.statusTypeBypass = !!hd.ignoresTypeImmunity;
       if (!target.status && !this.statusImmune(target, st, user)) this.inflictStatus(target, st, user);
+      this.statusTypeBypass = false;
     }
     if (user.hooks.stealsOnHit && !user.fainted) this.stealItem(user, target);
     if (target.hooks.becomeHitType && !target.fainted && !target.terastallized && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
@@ -4777,7 +4781,7 @@ export class Battle {
     const ab = this.defHooks(source, t).statusImmunities;
     if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
     for (const w of this.defHooks(source, t).statusImmunitiesWhen ?? []) if (this.condOk(t, w) && (w.blocks.includes(s) || (s === "tox" && w.blocks.includes("psn")))) return true;
-    if (source?.hooks.ignoreStatusImmunity) return false;
+    if (source?.hooks.ignoreStatusImmunity || this.statusTypeBypass) return false;
     const im = this.data.typechart.statusImmunities;
     const list = im?.[s] ?? (s === "tox" ? im?.psn : undefined);
     return !!list?.some((ty) => t.types.includes(ty));

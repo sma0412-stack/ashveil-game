@@ -1974,3 +1974,18 @@ describe("blocksForcedSwitches", () => {
     expect(first.hp).toBeLessThan(first.maxHp);
   });
 });
+
+describe("onHitDealt ignoresTypeImmunity", () => {
+  it("the on-hit status reaches a type that is normally immune", async () => {
+    const data = await load();
+    const tp = data.species.get("2")!.types[0];
+    (data.typechart as { statusImmunities?: Record<string, string[]> }).statusImmunities = { psn: [tp] };
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    for (const [ignores, want] of [[false, null], [true, "psn"]] as const) {
+      data.abilities.set("t-chain", { id: "t-chain", name: "Chain", description: "", hooks: { onHitDealt: { status: "psn", chance: 100, ignoresTypeImmunity: ignores } } } as never);
+      const b = battle(data, [mon(data, "1", 50, { ability: "t-chain", moves: ["t-hit"] })], [mon(data, "2", 50, {})]);
+      b.useMove(active(b, 0), mv(0));
+      expect(active(b, 1).status).toBe(want);
+    }
+  });
+});

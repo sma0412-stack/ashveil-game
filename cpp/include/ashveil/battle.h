@@ -292,6 +292,7 @@ class Battle {
   /** How many end-of-turns in a row the current weather has been active. */
   std::optional<std::pair<Id, int>> weatherAge;
   mutable const BattleCreature* statAttacker = nullptr;
+  bool statusTypeBypass = false;
   struct WeatherRevert { Id field, to; json weather; std::string message; };
   std::optional<WeatherRevert> weatherRevert;
   OrderedMap<int> pseudo;

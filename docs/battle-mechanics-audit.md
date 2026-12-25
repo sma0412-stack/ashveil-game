@@ -1139,6 +1139,9 @@ creature when the field arrives stays, which the wiki doesn't cover. Grassy Terr
 in the semi-invulnerable turn of a move (the existing `notInvulnerable` filter). Grassy Terrain laid over Bewitched
 Woods lasts 8 turns, as over a Forest.
 
+Corrosive and Corrosive Mist: Toxic Chain can badly poison Poison and Steel types (onHitDealt `ignoresTypeImmunity`).
+Abilities and other immunities still block it.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

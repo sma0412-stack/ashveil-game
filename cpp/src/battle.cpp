@@ -3743,7 +3743,9 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     const json* oneOf = get(hd, "statusOneOf");
     std::string st = only && jsonHas(get(only, "abilities"), target.ability) ? str(get(only, "status"))
         : oneOf && oneOf->is_array() && !oneOf->empty() ? (*oneOf)[randInt(rng, 0, static_cast<int>(oneOf->size()) - 1)].get<std::string>() : str(get(hd, "status"));
+    statusTypeBypass = truthy(get(hd, "ignoresTypeImmunity"));
     if (!target.status() && !statusImmune(target, st, &user)) inflictStatus(target, st, &user);
+    statusTypeBypass = false;
   }
   if (truthy(get(user.hooks(), "stealsOnHit")) && !user.fainted()) stealItem(user, target);
   if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !target.terastallized && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
@@ -4759,7 +4761,7 @@ bool Battle::statusImmune(const BattleCreature& t, const std::string& s, const B
     if (jsonHas(ab, s) || (s == "tox" && jsonHas(ab, "psn"))) return true;
   if (const json* iw = get(defHooks(source, t), "statusImmunitiesWhen"))
     for (auto& w : *iw) if (condOk(t, w) && (jsonHas(get(w, "blocks"), s) || (s == "tox" && jsonHas(get(w, "blocks"), "psn")))) return true;
-  if (source && truthy(get(source->hooks(), "ignoreStatusImmunity"))) return false;
+  if ((source && truthy(get(source->hooks(), "ignoreStatusImmunity"))) || statusTypeBypass) return false;
   const json* im = get(data.typechart, "statusImmunities");
   const json* list = get(im, s);
   if (!list && s == "tox") list = get(im, "psn");

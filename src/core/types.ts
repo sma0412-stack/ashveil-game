@@ -925,7 +925,8 @@ export interface AbilityHooks {
   /** Percent chance that the holder's damaging hits make the target flinch (Stench). Doesn't stack with a held item's. */
   flinchChance?: number;
   /** The holder's damaging hits may inflict a status (Poison Touch: contact only, Toxic Chain). Chance is a percentage. */
-  onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean; statusOneOf?: MajorStatus[]; randomStatus?: RandomStatusRules };
+  /** ignoresTypeImmunity: the status reaches types normally immune to it (Toxic Chain on a corrosive field). */
+  onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean; statusOneOf?: MajorStatus[]; randomStatus?: RandomStatusRules; ignoresTypeImmunity?: boolean };
   /** Hits against a target with one of these statuses are always critical (Merciless). */
   alwaysCritAgainst?: MajorStatus[];
   /** Every hit is a critical hit, always (true) or while the holder meets the condition (a field's Merciless). */
