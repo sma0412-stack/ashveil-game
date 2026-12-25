@@ -20,7 +20,7 @@ export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
 }
 
 function expected(b: Battle, user: BattleCreature, target: BattleCreature, move: MoveDef) {
-  const mv = b.asUsedBy(user, move);
+  const mv = b.reflectedType(user, target, b.asUsedBy(user, move));
   if (mv.category === "status") return 0;
   if (mv.firstTurnOnly && user.moveActions > 0) return 0;
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);

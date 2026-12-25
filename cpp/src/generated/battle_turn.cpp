@@ -403,8 +403,9 @@ V Battle_weatherTurnEnd(const V& self, const Args& a) {
   for (js::Iter it3(order_); it3.next();) { const V c_ = it3.value();
     if (c_.get(k_fainted).b()) { continue; }
     Battle_residualHooks(self, {c_, s_weather});
-    if ((((((!pct_.b() || c_.get(k_fainted).b()) || c_.get(k_hooks).get(k_magicGuard).b()) || js::optB(c_.get(k_hooks).get(k_weatherImmunities), [&](const V& o4) { return o4.includes(w_.get(k_id)); })) || js::optB(w_.get(k_immuneTypes), [&](const V& o5) { return o5.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); })) || Battle_heldOf(self, {c_}).oget(k_weatherImmune).b())) { continue; }
-    if ((c_.get(k_locked).oget(k_invulnerable).b() && js::optB(w_.get(k_sparesInvulnerable), [&](const V& o6) { return o6.includes(c_.get(k_locked).get(k_invulnerable)); }))) { continue; }
+    const V spared_ = js::opt(w_.get(k_immuneTypes), [&](const V& o11) { return o11.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); }).andV([&] { return V(!Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!js::optB(d_.get(k_weatherHurts), [&](const V& o12) { return o12.includes(w_.get(k_id)); })); })}).b()); });
+    if ((((((!pct_.b() || c_.get(k_fainted).b()) || c_.get(k_hooks).get(k_magicGuard).b()) || js::optB(c_.get(k_hooks).get(k_weatherImmunities), [&](const V& o18) { return o18.includes(w_.get(k_id)); })) || spared_.b()) || Battle_heldOf(self, {c_}).oget(k_weatherImmune).b())) { continue; }
+    if ((c_.get(k_locked).oget(k_invulnerable).b() && js::optB(w_.get(k_sparesInvulnerable), [&](const V& o19) { return o19.includes(c_.get(k_locked).get(k_invulnerable)); }))) { continue; }
     Battle_msg(self, {js::cat({c_.get(k_name), " is buffeted by the ", w_.get(k_name), "!"})});
     Battle_applyDamage(self, {c_, V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() * pct_.n()))})), V::rec().p(k_indirect, V(true))});
   }

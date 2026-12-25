@@ -240,6 +240,8 @@ export const effects = part({
     for (const [i, e] of (move.onHitEffects ?? []).entries()) {
       if (over) break;
       if (phase && this.phaseOf(e) !== phase) continue;
+      const cat = (e as { ifCategory?: MoveDef["category"] }).ifCategory;
+      if (cat && cat !== move.category) continue;
       const key = `${i}`;
       const tf = e as { ifTargetRaisedThisTurn?: boolean; ifTargetMoved?: boolean };
       const targets = allTargets.filter((t) => (!tf.ifTargetRaisedThisTurn || t.raisedTurn === this.thisTurn()) && (!tf.ifTargetMoved || t.movedThisTurn));
@@ -436,7 +438,9 @@ export const effects = part({
           } else if (e.fromFirstMove) nt = user.ref.moves[0] ? [this.data.getMove(user.ref.moves[0].id).type].filter((x) => !user.types.includes(x)) : [];
           else if (e.addType) nt = t.types.includes(e.addType) ? [] : [e.addType];
           else nt = [...(e.types ?? [])];
-          if (!nt.length || t.terastallized || (t.hooks.typeFromItem && !e.addType) || (!e.copyTarget && nt.join("/") === t.types.join("/"))) { this.fail(); break; }
+          const same = !e.copyTarget && nt.join("/") === t.types.join("/");
+          if (same && e.evenIfAlready && !t.terastallized && !t.hooks.typeFromItem) break;
+          if (!nt.length || t.terastallized || (t.hooks.typeFromItem && !e.addType) || same) { this.fail(); break; }
           if (e.addType) t.addedType = e.addType;
           else { t.setTypes(nt); if (e.copyTarget) t.addedType = src!.addedType; }
           if (e.copyTarget) this.msg(`${user.name}'s type changed to match ${src!.name}'s!`);
@@ -462,7 +466,9 @@ export const effects = part({
           break;
         case "randomStat": {
           if (once.has(key)) break; once.add(key);
-          const t = targets[0] ?? user;
+          const t = e.toSelf ? user : targets[0] ?? user;
+          if (t !== user && shielded(t)) { this.effectMissed = true; break; }
+          if (!roll(e.chance)) { this.effectMissed = true; break; }
           const open = e.stats.filter((k) => (e.amount < 0 ? t.boosts[k] > -6 : t.boosts[k] < 6));
           if (t.fainted || !open.length) { if (e.quiet) this.effectMissed = true; else this.fail(); break; }
           if (!this.boost(t, { [open[randInt(this.rng, 0, open.length - 1)]]: e.amount }, user)) missed();

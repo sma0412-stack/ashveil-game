@@ -239,7 +239,7 @@ export const moves = part({
     const freely = !!c.hooks.unhinderedByStatus;
     if (c.status === "slp") {
       const step = c.hooks.earlyBird ? 2 : 1;
-      if (c.sleepTurns >= step) { c.sleepTurns -= step; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly && !freely) return false; }
+      if (c.sleepTurns >= step) { c.sleepTurns -= step; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly && !move.wakesUser && !freely) return false; }
       else { c.status = null; this.msg(`${c.name} woke up!`); }
     }
     // a move that thaws its user does so as it is made, if nothing else gets in the way
@@ -508,6 +508,7 @@ export const moves = part({
       return;
     }
     if (user.status === "frz" && (!user.hooks.unhinderedByStatus || this.thawsUser(user, move))) { user.status = null; this.msg(`${user.name} thawed out!`); }
+    if (user.status === "slp" && move.wakesUser) { user.status = null; user.sleepTurns = 0; this.msg(`${user.name} woke up!`); }
 
     // onBeforeMove: stance changes and automatic mega evolution
     const bm = user.hooks.onBeforeMove;
@@ -556,7 +557,7 @@ export const moves = part({
     this.lastMoveUsedId = move.id;
     this.lastMoveUsedZ = !!move.isZ;
     // broken by another move, a miss, or a turn without it
-    const streakBefore = user.moveStreak?.id === move.id && user.moveStreak.turn >= this.turn - 1 ? user.moveStreak.n : 0;
+    const streakBefore = this.streakGoesOn(user, move) && user.moveStreak!.turn >= this.turn - 1 ? user.moveStreak!.n : 0;
     if (!streakBefore) user.moveStreak = null;
     if (move.locksUser && slot) user.moveLock = slot.id;
 
@@ -650,15 +651,17 @@ export const moves = part({
       }
     }
     if (move.randomType && this.data.typechart.types.length) this.rolledMoveType = { id: move.id, type: this.data.typechart.types[randInt(this.rng, 0, this.data.typechart.types.length - 1)] };
+    if (move.typeFromReflected) move = this.reflectedType(user, this.resolveTargets(user, move, a.target, move.type)[0], move);
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
     move = this.asUsedBy(user, move);
+    this.abilityIgnorer = move.ignoresAbility || (move.category === "status" && user.hooks.statusMovesIgnoreAbilities) ? user : null;
+    const targets = this.counterTargets(user, move, type) ?? this.resolveTargets(user, move, a.target, type), drewIn = this.drewIn;
+    move = this.betterCategory(user, move, targets[0]);
     // a damaging move that changes the field hits 1.3x harder
     const transition = this.fieldTransition(user, move, type);
     if (transition && transition.to !== undefined && move.category !== "status") powerMult *= 1.3;
-    this.abilityIgnorer = move.ignoresAbility || (move.category === "status" && user.hooks.statusMovesIgnoreAbilities) ? user : null;
-    const targets = this.counterTargets(user, move, type) ?? this.resolveTargets(user, move, a.target, type), drewIn = this.drewIn;
     this.lastTarget = targets[targets.length - 1] ?? null;
     if (!continuing && slot && move.id !== this.fallbackMove.id) this.pressPp(user, move, slot, targets);
     // an ability on the field stops the whole move before it is made
@@ -735,13 +738,6 @@ export const moves = part({
         return;
       }
     }
-    if (move.categoryByBetterStat && targets[0] && move.category !== "status") {
-      // from the stats and their stages alone
-      const t = targets[0], base = Math.floor((2 * user.ref.level) / 5 + 2) * move.power;
-      const phys = Math.floor(Math.floor((base * this.stagedStat(user, "atk")) / this.weighedStat(t, "def")) / 50);
-      const spec = Math.floor(Math.floor((base * this.stagedStat(user, "spa")) / this.weighedStat(t, "spd")) / 50);
-      move = phys > spec || (phys === spec && randInt(this.rng, 0, 1) === 0) ? { ...move, category: "physical", flags: move.categoryByBetterStat === "noContact" ? move.flags : [...move.flags, "contact"] } : { ...move, category: "special" };
-    }
     if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
     if (move.delayed) {
       const t = targets[0], slot = this.sides[t.side].active.indexOf(t);
@@ -755,6 +751,7 @@ export const moves = part({
     if (move.randomPower?.length) {
       let r = Math.floor(this.rng.next() * move.randomPower.reduce((n, o) => n + o.weight, 0));
       for (const o of move.randomPower) { if (r < o.weight) { this.rolledPower = o; break; } r -= o.weight; }
+      if (this.rolledPower?.message) this.msg(this.rolledPower.message);
     }
     this.rollFieldPower(user, move, type);
     // volatiles that power up the next move (Charge, Helping Hand)
@@ -796,6 +793,15 @@ export const moves = part({
     this.countLockedMove(user, move, a, continuing, u.landed, u.turns);
     if (ext) user.locked = lockBefore; // a copied dance doesn't tie the dancer to it
   },
+  /** Shell Side Arm and its kind: physical or special by which would hurt the target more, from the stats and their stages alone. */
+  betterCategory(user: BattleCreature, move: MoveDef, t: BattleCreature | undefined): MoveDef {
+    if (!move.categoryByBetterStat || !t || move.category === "status") return move;
+    const base = Math.floor((2 * user.ref.level) / 5 + 2) * move.power;
+    const phys = Math.floor(Math.floor((base * this.stagedStat(user, "atk")) / this.weighedStat(t, "def")) / 50);
+    const spec = Math.floor(Math.floor((base * this.stagedStat(user, "spa")) / this.weighedStat(t, "spd")) / 50);
+    if (phys < spec || (phys === spec && randInt(this.rng, 0, 1) !== 0)) return { ...move, category: "special" };
+    return { ...move, category: "physical", flags: move.categoryByBetterStat === "noContact" ? move.flags : [...move.flags, "contact"] };
+  },
   /** A move about to be carried out on its targets. */
   moveUse(user: BattleCreature, move: MoveDef, type: string, more: Partial<MoveUse> = {}): MoveUse {
     return { user, move, type, powerMult: 1, ignoreTypeChart: false, spread: false, whileAsleep: false, dealt: 0, subDealt: 0,
@@ -812,7 +818,7 @@ export const moves = part({
     if ((move.needsBerryEaten && !user.ateBerry && !user.hooks.usableWithoutBerry?.includes(move.id)) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) return no;
     if (move.usesUpType && !user.types.includes(type)) return no;
     if (move.needsTargetItem && !targets[0]?.item) return no;
-    if (move.healsAllies && targets[0]?.side === user.side && this.healBlocked(user)) return no;
+    if (move.healsAllies !== undefined && targets[0]?.side === user.side && (!move.healsAllies || this.healBlocked(user))) return no;
     if (move.asleepOnly && !this.asleep(user)) return no;
     if (move.needsTerrain && !this.terrain && !this.overlay) return no;
     if (move.usableBy && !user.isOf(move.usableBy)) return no;
@@ -860,7 +866,7 @@ export const moves = part({
     if (target === user || move.breaksProtect) return false;
     // a Z-Move gets a quarter of its damage through any guard, whatever could or couldn't get past it; an ability can do the same for touches
     const z = !!move.isZ && move.category !== "status", touch = move.flags.includes("contact") ? user.hooks.contactIgnoresProtect : undefined;
-    const share = z ? 0.25 : typeof touch === "number" && move.flags.includes("protect") ? touch : 0;
+    const share = z ? 0.25 : move.slipsProtect ?? (typeof touch === "number" && move.flags.includes("protect") ? touch : 0);
     let slips = false;
     const open = !share && (!move.flags.includes("protect") || !!touch);
     // what guards a whole side does so against its own members too (Wide Guard and an ally's Earthquake)
@@ -893,7 +899,7 @@ export const moves = part({
     }
     if (slips) {
       this.pierced ??= { power: 1, damage: share, guard: null };
-      this.msg(`${z ? "" : `[${this.abilityName(user)}] `}${target.name} couldn't fully protect itself and got hurt!`);
+      this.msg(`${z || move.slipsProtect ? "" : `[${this.abilityName(user)}] `}${target.name} couldn't fully protect itself and got hurt!`);
     }
     return false;
   },

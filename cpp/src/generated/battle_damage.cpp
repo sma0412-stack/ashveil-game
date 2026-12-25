@@ -396,11 +396,16 @@ V Battle_computeDamage(const V& self, const Args& a) {
     if ((sv_.b() && sv_.get(k_types).includes(type_))) { onDamage_({sv_.get(k_multiplier)}); }
   }
   if ((!ctx_.get(k_crit).b() && !user_.get(k_hooks).get(k_infiltrator).b())) {
+    bool screened_ = false;
     for (js::Iter it23(Battle_ownSide(self, {target_}).get(k_conditions)); it23.next();) { const V id_ = it23.at(0);
       const V red_ = self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_damageReduction);
-      if ((red_.b() && (red_.get(k_category).eq(move_.get(k_category)) || red_.get(k_category).is(s_any)))) {
+      if (red_.oget(k_superEffective).b()) {
+        if ((eff_.n() > 1.0)) { onDamage_({red_.get(k_multiplier)}); }
+        continue;
+      }
+      if (((!screened_ && red_.b()) && (red_.get(k_category).eq(move_.get(k_category)) || red_.get(k_category).is(s_any)))) {
         onDamage_({((self.get(k_format).is(s_doubles) && red_.get(k_multiplier).eqN(0.5)) ? V((2732.0 / 4096.0)) : red_.get(k_multiplier))});
-        break;
+        screened_ = true;
       }
     }
   }
@@ -450,31 +455,63 @@ V Battle_resolveMoveType(const V& self, const Args& a) {
     const V bits_ = V::arr({s_hp, s_atk, s_def, s_spe, s_spa, s_spd}).reduce([&](const V& n_, const V& k_, const V& i_) -> V { return n_.add(V(double(js::i32(std::fmod(iv_.at(k_).n(), 2.0)) << js::i32(i_.n())))); }, V(0.0));
     type_ = move_.get(k_typeFromIvs).at(std::floor(((bits_.n() * 15.0) / 63.0)));
   }
-  if (move_.get(k_typeFromUser).b()) { type_ = ((user_.get(k_terastallized).b() && !user_.get(k_terastallized).is(s_Stellar)) ? user_.get(k_terastallized) : user_.get(k_types).at(0.0).nn(s__3)); }
+  const V tu_ = move_.get(k_typeFromUser);
+  if (tu_.b()) {
+    const V second_ = (((!tu_.eqB(true) && user_.get(k_types).at(1.0).b()) && !js::optB(tu_.get(k_not), [&](const V& o6) { return o6.includes(user_.get(k_types).at(1.0)); })) ? user_.get(k_types).at(1.0) : V());
+    type_ = ((user_.get(k_terastallized).b() && !user_.get(k_terastallized).is(s_Stellar)) ? user_.get(k_terastallized) : second_.nnV([&] { return user_.get(k_types).at(0.0); }).nn(s__3));
+  }
+  for (js::Iter it7(move_.get(k_typeIfUserIs).nnV([&] { return V::rec(); }), js::Iter::Props); it7.next();) { const V own_ = it7.at(0); const V to_ = it7.at(1);
+    if (user_.get(k_types).includes(own_)) { type_ = to_; }
+  }
   double powerMult_ = 1.0;
   bool ignoreTypeChart_ = false;
   type_ = ((move_.get(k_randomType).b() && self.get(k_rolledMoveType).oget(k_id).eq(move_.get(k_id))) ? self.get(k_rolledMoveType).get(k_type) : Battle_typeFromField(self, {user_, move_})).nnV([&] { return type_; });
   const V mt_ = user_.get(k_hooks).get(k_onModifyMoveType);
-  const bool settled_ = !!((((((((move_.get(k_isZ).b() && !move_.get(k_category).is(s_status)) || move_.get(k_typeFromItem).b()) || move_.get(k_naturalGift).b()) || move_.get(k_typeFromUser).b()) || move_.get(k_typeByField).b()) || move_.get(k_typeFromIvs).b()) || move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) || Battle_teraBlastActive(self, {user_, move_}).b());
+  const bool settled_ = !!(((((((((move_.get(k_isZ).b() && !move_.get(k_category).is(s_status)) || move_.get(k_typeFromItem).b()) || move_.get(k_naturalGift).b()) || move_.get(k_typeFromUser).b()) || move_.get(k_typeFromReflected).b()) || move_.get(k_typeByField).b()) || move_.get(k_typeFromIvs).b()) || move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) || Battle_teraBlastActive(self, {user_, move_}).b());
   if ((((mt_.b() && (!settled_ || mt_.get(k_flags).b())) && (!mt_.get(k_fromTypes).b() || mt_.get(k_fromTypes).includes(type_))) && (!mt_.get(k_flags).b() || mt_.get(k_flags).some([&](const V& f_, const V&) -> bool { return move_.get(k_flags).includes(f_); })))) {
     type_ = mt_.get(k_toType);
     powerMult_ = powerMult_ * js::nnN(mt_.get(k_powerMultiplier), 1.0);
     ignoreTypeChart_ = !!mt_.get(k_ignoreTypeChart).b();
   }
-  for (js::Iter it5(Battle_fieldMods(self, {}).get(k_moveTransforms)); it5.next();) { const V tr2_ = it5.value();
+  for (js::Iter it8(Battle_fieldMods(self, {}).get(k_moveTransforms)); it8.next();) { const V tr2_ = it8.value();
     if (((tr2_.get(k_moveId).b() && tr2_.get(k_moveId).eq(move_.get(k_id))) || (!tr2_.get(k_moveId).b() && tr2_.get(k_fromType).eq(type_)))) {
       type_ = tr2_.get(k_toType);
       powerMult_ = powerMult_ * js::nnN(tr2_.get(k_powerMultiplier), 1.0);
     }
   }
-  for (js::Iter it6(self.get(k_turnRetypes)); it6.next();) { const V r_ = it6.value();
+  for (js::Iter it9(self.get(k_turnRetypes)); it9.next();) { const V r_ = it9.value();
     if ((r_.get(k_turn).eq(self.get(k_turn)) && r_.get(k_from).eq(type_))) { type_ = r_.get(k_to); }
   }
-  for (js::Iter it7(user_.get(k_volatiles)); it7.next();) { const V v_ = it7.at(0);
+  for (js::Iter it10(user_.get(k_volatiles)); it10.next();) { const V v_ = it10.at(0);
     const V f_ = self.get(k_data).get(k_volatiles).mGet(v_).oget(k_forceMoveType);
     if (f_.b()) { type_ = f_; }
   }
   return V::rec().p(k_type, type_).p(k_powerMult, V(powerMult_)).p(k_ignoreTypeChart, V(ignoreTypeChart_)); return V();
+}
+
+V Battle_streakGoesOn(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& move_ = a[1];
+  const V id_ = user_.get(k_moveStreak).oget(k_id);
+  return V((!id_.isUndef() && (id_.eq(move_.get(k_id)) || !!js::optB(move_.get(k_consecutivePower).oget(k_with), [&](const V& o1) { return o1.includes(id_); })))); return V();
+}
+
+V Battle_reflectedType(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2];
+  if ((!move_.get(k_typeFromReflected).b() || !target_.b())) { return move_; }
+  V best_ = move_.get(k_type); double top_ = 0.0;
+  for (js::Iter it1(V::arr().spread(user_.get(k_reflected)).a(move_.get(k_type))); it1.next();) { const V t_ = it1.value();
+    if (Battle_soaksOf(self, {user_, target_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(t_); })) { continue; }
+    const V w_ = Battle_weatherAt(self, {target_, user_}); const V by_ = Battle_heldOf(self, {user_}).oget(k_typeBoost);
+    double worth_ = js::NN{js::NN{js::NN{Battle_effectiveness(self, {t_, target_, user_, move_}).n(), Battle_stabFor(self, {user_, t_}).n()}.mul(), (w_.b() ? js::nnN(self.get(k_data).get(k_weather).mGet(w_).oget(k_typeMultipliers).oat(t_), 1.0) : 1.0)}.mul(), (by_.oget(k_type).eq(t_) ? by_.get(k_multiplier).n() : 1.0)}.mul();
+    for (js::Iter it2(Battle_fieldParts(self, {})); it2.next();) { const V p_ = it2.value();
+      if ((!p_.get(k_grounded).b() || Battle_isGrounded(self, {user_}).b())) { worth_ = worth_ * js::nnN(p_.get(k_mods).get(k_typeMultipliers).oat(t_), 1.0); }
+    }
+    if ((worth_ > top_)) {
+      top_ = worth_;
+      best_ = t_;
+    }
+  }
+  return (best_.eq(move_.get(k_type)) ? move_ : V::rec().spread(move_).p(k_type, best_)); return V();
 }
 
 V Battle_typeFromField(const V& self, const Args& a) {
@@ -624,6 +661,7 @@ V Battle_rollCrit(const V& self, const Args& a) {
     if ((user_.b() && Battle_fieldParts(self, {}).some([&](const V& p2_, const V&) -> bool { return p2_.get(k_mods).get(k_critStageFromAccEva).b(); }))) { stage_ = stage_.add(V((((js::maxOf({0.0, user_.get(k_boosts).get(k_acc).n()}) + js::maxOf({0.0, user_.get(k_boosts).get(k_eva).n()})) + js::maxOf({0.0, -target_.get(k_boosts).get(k_acc).n()})) + js::maxOf({0.0, -target_.get(k_boosts).get(k_eva).n()})))); }
   }
   if ((target_.oget(k_status).b() && js::optB(user_.oget(k_hooks).oget(k_alwaysCritAgainst), [&](const V& o5) { return o5.includes(target_.get(k_status)); }))) { stage_ = V(3.0); }
+  if (((user_.b() && move_.oget(k_critWhen).b()) && Battle_condOk(self, {user_, move_.get(k_critWhen)}).b())) { return V(true); }
   const V ac_ = user_.oget(k_hooks).oget(k_alwaysCrit);
   if ((ac_.b() && (ac_.eqB(true) || (Battle_condOk(self, {user_, ac_}).b() && (!move_.b() || Battle_moveMatches(self, {ac_, move_, type_}).b()))))) { stage_ = V(3.0); }
   if (target_.b()) {
@@ -722,7 +760,7 @@ V Battle_powerOf(const V& self, const Args& a) {
   if ((move_.get(k_chainsWithAllies).b() && self.get(k_chained).has(user_))) { p_ = V(p_.n() * 2.0); }
   if ((move_.get(k_powerChance).b() && !self.get(k_chanceBoost).eqN(1.0))) { mods_.push({self.get(k_chanceBoost)}); }
   if (((move_.get(k_powerIfPrecededBy).b() && self.get(k_precedingMove).oget(k_turn).eq(self.get(k_turn))) && move_.get(k_powerIfPrecededBy).get(k_moves).includes(self.get(k_precedingMove).get(k_id)))) { mods_.push({move_.get(k_powerIfPrecededBy).get(k_multiplier)}); }
-  if ((move_.get(k_hitsSwitchingTarget).b() && self.get(k_pursued).eq(target_))) { p_ = V(p_.n() * 2.0); }
+  if ((move_.get(k_hitsSwitchingTarget).eqB(true) && self.get(k_pursued).eq(target_))) { p_ = V(p_.n() * 2.0); }
   if (move_.get(k_flingsItem).b()) { p_ = Battle_usableItem(self, {user_}).oget(k_fling).oget(k_power).nnV([&] { return p_; }); }
   if (move_.get(k_naturalGift).b()) { p_ = Battle_usableItem(self, {user_}).oget(k_naturalGift).oget(k_power).nnV([&] { return p_; }); }
   for (js::Iter it1(target_.get(k_volatiles), js::Iter::Keys); it1.next();) { const V v_ = it1.value();
@@ -735,10 +773,11 @@ V Battle_powerOf(const V& self, const Args& a) {
     if ((lt_.get(k_doubledByVolatile).b() && user_.get(k_volatiles).has(lt_.get(k_doubledByVolatile)))) { p_ = V(p_.n() * 2.0); }
   }
   if ((move_.get(k_randomPower).b() && !self.get(k_rolledPower).oget(k_power).isUndef())) { p_ = self.get(k_rolledPower).get(k_power); }
-  if (move_.get(k_powerPerFaintedAlly).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedAlly).n(), self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()}.mul())); }
+  if (move_.get(k_powerPerFaintedAlly).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedAlly).n(), js::minOf({js::nnN(move_.get(k_maxFaintedAllies), 100.0), Battle_ownSide(self, {user_}).get(k_party).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()})}.mul())); }
+  if (move_.get(k_powerPerFaintedFoe).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedFoe).n(), Battle_foeSide(self, {user_}).get(k_party).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()}.mul())); }
   if (move_.get(k_powerPerTimesHit).b()) { p_ = V(js::minOf({move_.get(k_powerPerTimesHit).get(k_max).n(), p_.add(V((move_.get(k_powerPerTimesHit).get(k_step).n() * user_.get(k_timesHit).n()))).n()})); }
   const V cp_ = move_.get(k_consecutivePower);
-  if (cp_.b()) { p_ = V(js::minOf({cp_.get(k_max).n(), (p_.n() * std::pow(cp_.get(k_multiplier).n(), (user_.get(k_moveStreak).oget(k_id).eq(move_.get(k_id)) ? user_.get(k_moveStreak).get(k_n).n() : 0.0)))})); }
+  if (cp_.b()) { p_ = V(js::minOf({cp_.get(k_max).n(), (p_.n() * std::pow(cp_.get(k_multiplier).n(), (Battle_streakGoesOn(self, {user_, move_}).b() ? user_.get(k_moveStreak).get(k_n).n() : 0.0)))})); }
   if (move_.get(k_fieldStreakPower).b()) {
     const V st_ = self.get(k_moveTurnStreaks).mGet(move_.get(k_id));
     if ((st_.b() && st_.get(k_turn).eq(self.get(k_turn)))) { p_ = V(p_.n() * st_.get(k_n).n()); }

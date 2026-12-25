@@ -335,7 +335,8 @@ export const turn = part({
     for (const c of order) {
       if (c.fainted) continue;
       this.residualHooks(c, "weather");
-      if (!pct || c.fainted || c.hooks.magicGuard || c.hooks.weatherImmunities?.includes(w.id) || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
+      const spared = w.immuneTypes?.some((t) => c.types.includes(t)) && !this.hasVolatileWith(c, (d) => !!d.weatherHurts?.includes(w.id));
+      if (!pct || c.fainted || c.hooks.magicGuard || c.hooks.weatherImmunities?.includes(w.id) || spared || this.heldOf(c)?.weatherImmune) continue;
       if (c.locked?.invulnerable && w.sparesInvulnerable?.includes(c.locked.invulnerable)) continue;
       this.msg(`${c.name} is buffeted by the ${w.name}!`);
       this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });

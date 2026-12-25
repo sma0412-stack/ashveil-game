@@ -63,6 +63,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_transformed, V(false));
   self.put(k_preTransformForm, s_);
   self.put(k_moveStreak, V::null());
+  self.put(k_reflected, V::arr({}));
   self.put(k_failedTurn, V(-1.0));
   self.put(k_loweredTurn, V(-1.0));
   self.put(k_raisedTurn, V(-1.0));
@@ -336,6 +337,7 @@ V BattleCreature_resetOnSwitchOut(const V& self, const Args& a) {
     self.put(k_rawStatsChanged, V(true));
   }
   self.put(k_moveStreak, V::null());
+  self.put(k_reflected, V::arr({}));
   self.put(k_failedTurn, V(-1.0));
   self.get(k_movesUsed).clear();
   self.put(k_stockpile, V(0.0));

@@ -310,6 +310,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
   for (js::Iter it2(move_.get(k_onHitEffects).nnV([&] { return V::arr({}); }), js::Iter::Entries); it2.next();) { const V i_ = it2.at(0); const V e_ = it2.at(1);
     if (over_) { break; }
     if ((phase_.b() && !Battle_phaseOf(self, {e_}).eq(phase_))) { continue; }
+    const V cat_ = e_.get(k_ifCategory);
+    if ((cat_.b() && !cat_.eq(move_.get(k_category)))) { continue; }
     const V key_ = js::cat({i_});
     const V tf_ = e_;
     const V targets_ = allTargets_.filter([&](const V& t_, const V&) -> bool { return ((!tf_.get(k_ifTargetRaisedThisTurn).b() || t_.get(k_raisedTurn).eq(Battle_thisTurn(self, {}))) && (!tf_.get(k_ifTargetMoved).b() || t_.get(k_movedThisTurn).b())); });
@@ -590,7 +592,9 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               const V opts_ = (lm_.b() ? self.get(k_data).get(k_typechart).get(k_types).filter([&](const V& x_, const V&) -> bool { return (!user_.get(k_types).includes(x_) && (Battle_typeCell(self, {lm_, x_}).n() < 1.0)); }) : V::arr({}));
               nt_ = (js::truthy(opts_.len()) ? V::arr({opts_.at(f_randInt({self.get(k_rng), V(0.0), V((opts_.len() - 1.0))}))}) : V::arr({}));
             } else if (e_.get(k_fromFirstMove).b()) { nt_ = (user_.get(k_ref).get(k_moves).at(0.0).b() ? V::arr({GameData_getMove(self.get(k_data), {user_.get(k_ref).get(k_moves).at(0.0).get(k_id)}).get(k_type)}).filter([&](const V& x_, const V&) -> bool { return !user_.get(k_types).includes(x_); }) : V::arr({})); } else if (e_.get(k_addType).b()) { nt_ = (t_.get(k_types).includes(e_.get(k_addType)) ? V::arr({}) : V::arr({e_.get(k_addType)})); } else { nt_ = V::arr().spread(e_.get(k_types).nnV([&] { return V::arr({}); })); }
-            if ((((!js::truthy(nt_.len()) || t_.get(k_terastallized).b()) || (t_.get(k_hooks).get(k_typeFromItem).b() && !e_.get(k_addType).b())) || (!e_.get(k_copyTarget).b() && nt_.join(s__2).eq(t_.get(k_types).join(s__2))))) {
+            const bool same_ = (!e_.get(k_copyTarget).b() && nt_.join(s__2).eq(t_.get(k_types).join(s__2)));
+            if ((((same_ && e_.get(k_evenIfAlready).b()) && !t_.get(k_terastallized).b()) && !t_.get(k_hooks).get(k_typeFromItem).b())) { break; }
+            if ((((!js::truthy(nt_.len()) || t_.get(k_terastallized).b()) || (t_.get(k_hooks).get(k_typeFromItem).b() && !e_.get(k_addType).b())) || same_)) {
               Battle_fail(self, {});
               break;
             }
@@ -620,7 +624,15 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V t_ = targets_.at(0.0).nn(user_);
+            const V t_ = (e_.get(k_toSelf).b() ? user_ : targets_.at(0.0).nn(user_));
+            if ((!t_.eq(user_) && shielded_({t_}))) {
+              self.put(k_effectMissed, V(true));
+              break;
+            }
+            if (!roll_({e_.get(k_chance)}).b()) {
+              self.put(k_effectMissed, V(true));
+              break;
+            }
             const V open_ = e_.get(k_stats).filter([&](const V& k_, const V&) -> bool { return ((e_.get(k_amount).n() < 0.0) ? (t_.get(k_boosts).at(k_).n() > -6.0) : (t_.get(k_boosts).at(k_).n() < 6.0)); });
             if ((t_.get(k_fainted).b() || !js::truthy(open_.len()))) {
               if (e_.get(k_quiet).b()) { self.put(k_effectMissed, V(true)); } else { Battle_fail(self, {}); }

@@ -113,7 +113,7 @@ export interface MultiHitDef {
 /**
  * Every effect also takes ifTargetRaisedThisTurn (Burning Jealousy, Alluring Voice) and ifTargetMoved (Core Enforcer): it only applies
  * to targets that pass. On a damaging move, afterMove makes it wait until the whole move is over (Scale Shot) and throughSubstitute
- * lets it reach a target behind a substitute (Core Enforcer).
+ * lets it reach a target behind a substitute (Core Enforcer). ifCategory: only while the move is physical (or special).
  */
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
@@ -132,11 +132,12 @@ export type MoveEffect =
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" | "copyTargetToTeam" }
   /** Changes types: the target becomes `types` (Soak), or gains `addType` (Forest's Curse); copyTarget: the user takes the
    *  target's types (Reflect Type); fromFirstMove: the user becomes the type of its first move (Conversion). */
-  | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean; resistTargetLast?: boolean }
+  /** evenIfAlready: no failure if the target is of just these types as it is. */
+  | { type: "setTypes"; types?: string[]; addType?: string; copyTarget?: boolean; fromFirstMove?: boolean; resistTargetLast?: boolean; evenIfAlready?: boolean }
   /** Cures the major status of every creature on the user's side, in the party too (Heal Bell). */
   | { type: "cureTeam"; message?: string }
-  /** Raises one random stat of these that is not maxed by `amount` stages (Acupressure). */
-  | { type: "randomStat"; stats: BoostKey[]; amount: number;
+  /** Raises one random stat of these that is not maxed by `amount` stages (Acupressure); toSelf: of the user. */
+  | { type: "randomStat"; stats: BoostKey[]; amount: number; chance?: number; toSelf?: boolean;
       /** No "But it failed!" when no stat can move (a field's extra drop on a damaging move). A negative amount lowers. */
       quiet?: boolean }
   /** User and target trade these stat stages (all if not listed) (Guard Swap, Heart Swap). */
@@ -325,6 +326,8 @@ export interface MoveDef {
   breaksProtect?: { message?: string };
   /** Goes through Protect-style moves at this fraction of its power (Kowtow Cleave on a chess board). */
   piercesProtect?: number;
+  /** Gets this share of its damage through any guard, which stays up and doesn't answer. */
+  slipsProtect?: number;
   /** Hits airborne targets (Flying types for neutral damage, Levitate, Air Balloon) with a move whose type they'd be immune to (Thousand Arrows). */
   hitsAirborne?: boolean;
   /** Type (and a power multiplier) set by the weather or terrain in play (Weather Ball, Terrain Pulse). */
@@ -354,8 +357,9 @@ export interface MoveDef {
     /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; as?: "base" | "damage"; multiplier: number }[];
   /** Priority added while one of these terrains is up and the user is grounded (Grassy Glide). */
   priorityInTerrain?: { terrains: Id[]; amount: number };
-  /** Power added for each fainted member of the user's party (Last Respects). */
-  powerPerFaintedAlly?: number;
+  /** Power added for each fainted member of the user's party (Last Respects), no more than so many of them; or of the other party. */
+  powerPerFaintedAlly?: number; maxFaintedAllies?: number;
+  powerPerFaintedFoe?: number;
   /**
    * Combination moves (Pledges). An ally later in the turn using one of `partners` is moved up to go next; this move
    * does nothing but say waitMessage, and the ally's move becomes the combined one: that type and power, and on a hit
@@ -372,7 +376,7 @@ export interface MoveDef {
   powerIfPrecededBy?: { moves: Id[]; multiplier: number };
   /** The move's type comes from the user's IVs: an index into this 16-type list (Hidden Power). */
   typeFromIvs?: string[];
-  /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). */
+  /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). 0: does nothing to an ally. */
   healsAllies?: number;
   /** After it lands, the user's stats change by this while an ally is commanding it (Order Up). */
   commandedStats?: Partial<Record<BoostKey, number>>;
@@ -399,14 +403,23 @@ export interface MoveDef {
   chainsWithAllies?: boolean;
   /** Each hit scatters this many times the user's level in money, collected after a battle the player doesn't lose (Pay Day). */
   scattersMoney?: number;
-  /** The move takes the user's primary type (its Tera type once Terastallized) (Revelation Dance). */
-  typeFromUser?: boolean;
+  /** The move takes the user's primary type (its Tera type once Terastallized) (Revelation Dance). second: its second type instead, if it
+   *  has one and that isn't one of `not`. */
+  typeFromUser?: boolean | { second: true; not?: string[] };
+  /** For a user of the type on the left the move is of the type on the right. */
+  typeIfUserIs?: Record<string, string>;
+  /** The move is of its own type or of one its user took over from a foe (onSwitchIn.reflectsTypes): whichever does most to the target. */
+  typeFromReflected?: boolean;
+  /** Always a critical hit while its user meets the condition. */
+  critWhen?: HookCondition;
+  /** Usable while asleep, which wakes its user. */
+  wakesUser?: boolean;
   /** Doesn't affect a target that shares no type with the user (Synchronoise). */
   needsSharedType?: boolean;
   /** Becomes a physical move when that would deal more damage to the target, and then makes contact (Shell Side Arm) unless "noContact". */
   categoryByBetterStat?: boolean | "noContact";
-  /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
-  hitsSwitchingTarget?: boolean;
+  /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit); "plain": at its usual power. */
+  hitsSwitchingTarget?: boolean | "plain";
   /** The user loses this share of its max HP whenever it uses the move, even if it misses or is blocked (Mind Blown). */
   costsHp?: number;
   /** Physical when the user's Attack, with its stages, is higher than its Sp. Atk (Photon Geyser). */
@@ -448,8 +461,8 @@ export interface MoveDef {
   stealsBoosts?: boolean;
   /** Thaws those it hits once it is over (Scald). */
   thawsTarget?: boolean;
-  /** Power is multiplied by `multiplier` for each hit in a row with this move, up to `max` (Fury Cutter). */
-  consecutivePower?: { multiplier: number; max: number };
+  /** Power is multiplied by `multiplier` for each hit in a row with this move (or one of `with`), up to `max` (Fury Cutter). */
+  consecutivePower?: { multiplier: number; max: number; with?: Id[] };
   /** Power times the number of turns in a row anyone has used this move, up to `maxMultiplier` (Echoed Voice). */
   fieldStreakPower?: { maxMultiplier: number };
   /** Power plus `step` for each time the user has been hit by a move this battle, up to `max` (Rage Fist). */
@@ -479,7 +492,7 @@ export interface MoveDef {
   /** Fails unless the user has stockpiled (Spit Up, Swallow). */
   needsStockpile?: boolean;
   /** One outcome is picked by weight each use: a base power, or healing the target by `healPercent` of its max HP (Present). */
-  randomPower?: { weight: number; power?: number; healPercent?: number }[];
+  randomPower?: { weight: number; power?: number; healPercent?: number; message?: string }[];
   /** One hit per party member that can fight and has no status (the user always counts), each with power base + member's base Attack / divisor (Beat Up). */
   partyHits?: { base: number; divisor: number };
   /** Fails unless the user has eaten a berry this battle (Belch). */
@@ -2078,8 +2091,9 @@ export interface SideConditionDef {
   /** Secondary-effect chances of moves used by the side are multiplied (Rainbow). */
   secondaryChanceMultiplier?: number;
   speedMultiplier?: number;
-  /** "any" covers physical and special. Two conditions covering the same category apply once. */
-  damageReduction?: { category: MoveCategory | "any"; multiplier: number };
+  /** "any" covers physical and special. Two conditions covering the same category apply once. superEffective: only such hits, on top of the
+   *  others, and as much in double battles. */
+  damageReduction?: { category: MoveCategory | "any"; multiplier: number; superEffective?: boolean };
   /** The move setting it fails unless one of these weathers is active. */
   requiresWeather?: Id[];
   /** Shown when it is set. {name} = the user. */
@@ -2129,6 +2143,8 @@ export interface FieldsFile {
  * Messages use {name} for the holder and {move} for the move it concerns.
  */
 export interface VolatileDef {
+  /** These weathers hurt its holder whatever its types. */
+  weatherHurts?: Id[];
   id: Id;
   name: string;
   /** Multiplies the holder's next accuracy check, then ends (Micle Berry). */

@@ -205,7 +205,7 @@ export class Battle {
   gemBoost: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
   volatileBoosts: { user: BattleCreature; moveId: Id; power: number[]; stat: number[] } | null = null;
   /** The outcome a randomPower move picked for this use (Present). */
-  rolledPower: { weight: number; power?: number; healPercent?: number } | null = null;
+  rolledPower: { weight: number; power?: number; healPercent?: number; message?: string } | null = null;
   /** Power multiplier a move-calling move gives the move it calls (Me First). */
   calledBoost: number | null = null;
   /** Creatures that used up an item while an ally with passesItemToAlly stood by (Symbiosis), handled after the move. */

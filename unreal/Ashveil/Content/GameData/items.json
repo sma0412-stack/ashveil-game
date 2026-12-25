@@ -759,7 +759,8 @@
       "extendsTurns": {
         "reflect": 8,
         "light-screen": 8,
-        "aurora-veil": 8
+        "aurora-veil": 8,
+        "arenite-wall": 8
       }
     },
     "fling": {

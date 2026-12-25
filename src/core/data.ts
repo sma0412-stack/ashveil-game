@@ -397,7 +397,7 @@ export class GameData {
     // volatiles the engine knows by name; everything else must be defined in fields.json "volatiles"
     const builtIn = ["flinch", "infatuation", "attract", "torment", "taunt", "redirect", "trapped"];
     for (const m of this.moves.values()) {
-      chk(types.has(m.type), `move ${m.id}: unknown type ${m.type}`);
+      chk(types.has(m.type) || m.type === "???", `move ${m.id}: unknown type ${m.type}`);
       chk(targets.includes(m.target), `move ${m.id}: unknown target ${m.target}`);
       chk(["physical", "special", "status"].includes(m.category), `move ${m.id}: unknown category ${m.category}`);
       chk(Array.isArray(m.flags), `move ${m.id}: flags must be an array`);

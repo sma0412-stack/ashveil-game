@@ -56,6 +56,8 @@ export class BattleCreature {
   preTransformForm: Id = "";
   /** Hits in a row with one move (Fury Cutter). */
   moveStreak: { id: Id; n: number; turn: number } | null = null;
+  /** The types it took over from a foe as it came in (onSwitchIn.reflectsTypes). */
+  reflected: string[] = [];
   /** The turn this creature's move last failed: missed, was blocked or did nothing (Stomping Tantrum). */
   failedTurn = -1;
   /** The turn a stat stage of this creature last went down (Lash Out). */
@@ -393,6 +395,7 @@ export class BattleCreature {
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
+    this.reflected = [];
     this.failedTurn = -1;
     this.movesUsed.clear();
     this.stockpile = 0;

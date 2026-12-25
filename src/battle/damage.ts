@@ -327,12 +327,14 @@ export const damage = part({
       if (sv && sv.types.includes(type)) onDamage(sv.multiplier);
     }
     if (!ctx.crit && !user.hooks.infiltrator) {
+      let screened = false;
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
+        if (red?.superEffective) { if (eff > 1) onDamage(red.multiplier); continue; }
         // screens are weaker when they cover two targets; two screens for the same category do not stack
-        if (red && (red.category === move.category || red.category === "any")) {
+        if (!screened && red && (red.category === move.category || red.category === "any")) {
           onDamage(this.format === "doubles" && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier);
-          break;
+          screened = true;
         }
       }
     }
@@ -382,13 +384,18 @@ export const damage = part({
       const bits = (["hp", "atk", "def", "spe", "spa", "spd"] as const).reduce((n, k, i) => n + ((iv[k] % 2) << i), 0);
       type = move.typeFromIvs[Math.floor((bits * 15) / 63)];
     }
-    if (move.typeFromUser) type = user.terastallized && user.terastallized !== "Stellar" ? user.terastallized : user.types[0] ?? "???";
+    const tu = move.typeFromUser;
+    if (tu) {
+      const second = tu !== true && user.types[1] && !tu.not?.includes(user.types[1]) ? user.types[1] : undefined;
+      type = user.terastallized && user.terastallized !== "Stellar" ? user.terastallized : second ?? user.types[0] ?? "???";
+    }
+    for (const [own, to] of Object.entries(move.typeIfUserIs ?? {})) if (user.types.includes(own)) type = to;
     let powerMult = 1;
     let ignoreTypeChart = false;
     type = (move.randomType && this.rolledMoveType?.id === move.id ? this.rolledMoveType.type : this.typeFromField(user, move)) ?? type;
     // abilities that change a type leave the moves alone that settle their own (Judgment, Weather Ball), unless they go by flag (Liquid Voice)
     const mt = user.hooks.onModifyMoveType;
-    const settled = !!((move.isZ && move.category !== "status") || move.typeFromItem || move.naturalGift || move.typeFromUser || move.typeByField || move.typeFromIvs || move.id === this.fallbackMove.id || this.teraBlastActive(user, move));
+    const settled = !!((move.isZ && move.category !== "status") || move.typeFromItem || move.naturalGift || move.typeFromUser || move.typeFromReflected || move.typeByField || move.typeFromIvs || move.id === this.fallbackMove.id || this.teraBlastActive(user, move));
     if (mt && (!settled || mt.flags) && (!mt.fromTypes || mt.fromTypes.includes(type)) && (!mt.flags || mt.flags.some((f) => move.flags.includes(f)))) {
       type = mt.toType;
       powerMult *= mt.powerMultiplier ?? 1;
@@ -403,6 +410,24 @@ export const damage = part({
     for (const r of this.turnRetypes) if (r.turn === this.turn && r.from === type) type = r.to;
     for (const [v] of user.volatiles) { const f = this.data.volatiles.get(v)?.forceMoveType; if (f) type = f; }
     return { type, powerMult, ignoreTypeChart };
+  },
+  /** The user's last hit was with this move or one that counts along with it. */
+  streakGoesOn(user: BattleCreature, move: MoveDef): boolean {
+    const id = user.moveStreak?.id;
+    return id !== undefined && (id === move.id || !!move.consecutivePower?.with?.includes(id));
+  },
+  /** For a move that goes by the types its user took over: the one that does most to the target, those first and the move's own last. */
+  reflectedType(user: BattleCreature, target: BattleCreature | undefined, move: MoveDef): MoveDef {
+    if (!move.typeFromReflected || !target) return move;
+    let best = move.type, top = 0;
+    for (const t of [...user.reflected, move.type]) {
+      if (this.soaksOf(user, target).some((x) => x.by.absorbType === t)) continue;
+      const w = this.weatherAt(target, user), by = this.heldOf(user)?.typeBoost;
+      let worth = this.effectiveness(t, target, user, move) * this.stabFor(user, t) * (w ? this.data.weather.get(w)?.typeMultipliers[t] ?? 1 : 1) * (by?.type === t ? by.multiplier : 1);
+      for (const p of this.fieldParts()) if (!p.grounded || this.isGrounded(user)) worth *= p.mods.typeMultipliers?.[t] ?? 1;
+      if (worth > top) { top = worth; best = t; }
+    }
+    return best === move.type ? move : { ...move, type: best };
   },
   /** The type the weather or the field gives this move now, if any (Weather Ball, Terrain Pulse). */
   typeFromField(user: BattleCreature, move: MoveDef): string | undefined {
@@ -522,6 +547,7 @@ export const damage = part({
         stage += Math.max(0, user.boosts.acc) + Math.max(0, user.boosts.eva) + Math.max(0, -target.boosts.acc) + Math.max(0, -target.boosts.eva);
     }
     if (target?.status && user?.hooks.alwaysCritAgainst?.includes(target.status)) stage = 3;
+    if (user && move?.critWhen && this.condOk(user, move.critWhen)) return true;
     const ac = user?.hooks.alwaysCrit;
     if (ac && (ac === true || (this.condOk(user!, ac) && (!move || this.moveMatches(ac, move, type))))) stage = 3;
     if (target) for (const [k, n] of Object.entries(user?.hooks.alwaysCritAgainstStages ?? {}) as [BoostKey, number][]) if (target.boosts[k] <= n) stage = 3;
@@ -594,7 +620,7 @@ export const damage = part({
     if (move.chainsWithAllies && this.chained.has(user)) p *= 2;
     if (move.powerChance && this.chanceBoost !== 1) mods.push(this.chanceBoost);
     if (move.powerIfPrecededBy && this.precedingMove?.turn === this.turn && move.powerIfPrecededBy.moves.includes(this.precedingMove.id)) mods.push(move.powerIfPrecededBy.multiplier);
-    if (move.hitsSwitchingTarget && this.pursued === target) p *= 2;
+    if (move.hitsSwitchingTarget === true && this.pursued === target) p *= 2;
     if (move.flingsItem) p = this.usableItem(user)?.fling?.power ?? p;
     if (move.naturalGift) p = this.usableItem(user)?.naturalGift?.power ?? p;
     for (const v of target.volatiles.keys()) {
@@ -607,10 +633,11 @@ export const damage = part({
       if (lt.doubledByVolatile && user.volatiles.has(lt.doubledByVolatile)) p *= 2;
     }
     if (move.randomPower && this.rolledPower?.power !== undefined) p = this.rolledPower.power;
-    if (move.powerPerFaintedAlly) p += move.powerPerFaintedAlly * this.sides[user.side].party.filter((m) => m.fainted).length;
+    if (move.powerPerFaintedAlly) p += move.powerPerFaintedAlly * Math.min(move.maxFaintedAllies ?? 100, this.ownSide(user).party.filter((m) => m.fainted).length);
+    if (move.powerPerFaintedFoe) p += move.powerPerFaintedFoe * this.foeSide(user).party.filter((m) => m.fainted).length;
     if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
     const cp = move.consecutivePower;
-    if (cp) p = Math.min(cp.max, p * cp.multiplier ** (user.moveStreak?.id === move.id ? user.moveStreak.n : 0));
+    if (cp) p = Math.min(cp.max, p * cp.multiplier ** (this.streakGoesOn(user, move) ? user.moveStreak!.n : 0));
     if (move.fieldStreakPower) { const st = this.moveTurnStreaks.get(move.id); if (st && st.turn === this.turn) p *= st.n; }
     for (const pb of move.powerBoost ?? []) {
       if (!this.boostApplies(user, target, move, pb)) continue;

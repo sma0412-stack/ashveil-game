@@ -1001,21 +1001,24 @@
     "breaksScreens": [
       "reflect",
       "light-screen",
-      "aurora-veil"
+      "aurora-veil",
+      "arenite-wall"
     ]
   },
   "psychic-fangs": {
     "breaksScreens": [
       "reflect",
       "light-screen",
-      "aurora-veil"
+      "aurora-veil",
+      "arenite-wall"
     ]
   },
   "brick-break": {
     "breaksScreens": [
       "reflect",
       "light-screen",
-      "aurora-veil"
+      "aurora-veil",
+      "arenite-wall"
     ]
   },
   "tidy-up": {
@@ -1083,31 +1086,38 @@
     "randomPower": [
       {
         "weight": 5,
-        "power": 10
+        "power": 10,
+        "message": "Magnitude 4!"
       },
       {
         "weight": 10,
-        "power": 30
+        "power": 30,
+        "message": "Magnitude 5!"
       },
       {
         "weight": 20,
-        "power": 50
+        "power": 50,
+        "message": "Magnitude 6!"
       },
       {
         "weight": 30,
-        "power": 70
+        "power": 70,
+        "message": "Magnitude 7!"
       },
       {
         "weight": 20,
-        "power": 90
+        "power": 90,
+        "message": "Magnitude 8!"
       },
       {
         "weight": 10,
-        "power": 110
+        "power": 110,
+        "message": "Magnitude 9!"
       },
       {
         "weight": 5,
-        "power": 150
+        "power": 150,
+        "message": "Magnitude 10!"
       }
     ],
     "hitsInvulnerable": [
@@ -1450,7 +1460,10 @@
   "fury-cutter": {
     "consecutivePower": {
       "multiplier": 2,
-      "max": 160
+      "max": 160,
+      "with": [
+        "stacking-shot"
+      ]
     }
   },
   "echoed-voice": {
@@ -3205,7 +3218,8 @@
           "light-screen",
           "aurora-veil",
           "safeguard",
-          "mist"
+          "mist",
+          "arenite-wall"
         ]
       }
     ],

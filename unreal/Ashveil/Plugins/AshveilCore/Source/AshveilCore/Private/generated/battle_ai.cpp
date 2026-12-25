@@ -74,7 +74,7 @@ V f_pickReplacement(const Args& a) {
 
 V f_expected(const Args& a) {
   const V& b_ = a[0]; const V& user_ = a[1]; const V& target_ = a[2]; const V& move_ = a[3];
-  const V mv_ = Battle_asUsedBy(b_, {user_, move_});
+  const V mv_ = Battle_reflectedType(b_, {user_, target_, Battle_asUsedBy(b_, {user_, move_})});
   if (mv_.get(k_category).is(s_status)) { return V(0.0); }
   if ((mv_.get(k_firstTurnOnly).b() && (user_.get(k_moveActions).n() > 0.0))) { return V(0.0); }
   const V t1 = Battle_resolveMoveType(b_, {user_, mv_}); const V type_ = t1.get(k_type); const V powerMult_ = t1.get(k_powerMult); const V ignoreTypeChart_ = t1.get(k_ignoreTypeChart);

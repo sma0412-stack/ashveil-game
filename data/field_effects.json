@@ -3587,6 +3587,15 @@
         },
         "dig": {
           "charge": null
+        },
+        "arenite-wall": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "arenite-wall",
+              "turns": 8
+            }
+          ]
         }
       },
       "failMoves": [
@@ -3600,14 +3609,15 @@
         }
       ],
       "notes": [
-        "Not done: Arenite Wall (not in the move data). The sun damage happens even on the turn the sun ends. Dry Skin's",
+        "The sun damage happens even on the turn the sun ends. Dry Skin's",
         "rain healing is off here."
       ],
       "volatileResiduals": {
         "bound": {
           "damagePercent": 0.16666666666666666,
           "moves": [
-            "sand-tomb"
+            "sand-tomb",
+            "deserts-mark"
           ]
         }
       },
@@ -3629,6 +3639,9 @@
             "utility-umbrella"
           ]
         }
+      ],
+      "waivesWeatherFor": [
+        "arenite-wall"
       ]
     },
     {
@@ -4299,10 +4312,19 @@
               }
             }
           ]
+        },
+        "arenite-wall": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "arenite-wall",
+              "turns": 8
+            }
+          ]
         }
       },
       "notes": [
-        "Not done: Coal Furnace (not in the data), Arenite Wall (not in the move data)."
+        "Not done: Coal Furnace (not in the data)."
       ],
       "flinchDamage": {
         "percent": 0.25,
@@ -4325,7 +4347,10 @@
           "ifSubstitute": true
         }
       ],
-      "flinchImmuneIfRaised": "def"
+      "flinchImmuneIfRaised": "def",
+      "waivesWeatherFor": [
+        "arenite-wall"
+      ]
     },
     {
       "id": "mountain-field",
@@ -6930,7 +6955,8 @@
                   "aqua-ring"
                 ],
                 "sideConditions": [
-                  "wide-guard"
+                  "wide-guard",
+                  "arenite-wall"
                 ],
                 "message": "{name} is immune to the eruption!"
               }
@@ -7041,7 +7067,8 @@
               "aqua-ring"
             ],
             "sideConditions": [
-              "wide-guard"
+              "wide-guard",
+              "arenite-wall"
             ],
             "message": "{name} is immune to the eruption!"
           },
@@ -8206,7 +8233,8 @@
           "moveIds": [
             "spin-out",
             "steamroller",
-            "techno-blast"
+            "techno-blast",
+            "super-umd-move"
           ],
           "multiplier": 1.5,
           "message": "ATTACK SEQUENCE UPDATE."
@@ -8365,6 +8393,15 @@
         },
         {
           "moveIds": [
+            "super-umd-move"
+          ],
+          "category": "physical",
+          "keepTurns": true,
+          "to": "short-circuit-field",
+          "message": "The field was broken!"
+        },
+        {
+          "moveIds": [
             "bulldoze",
             "earthquake",
             "explosion",
@@ -8387,7 +8424,7 @@
         }
       ],
       "notes": [
-        "Not done: Defragment (not in the data), Super U (not in the data).M.D. Move. Light Metal and Heavy Metal show the",
+        "Not done: Defragment (not in the data). Light Metal and Heavy Metal show the",
         "stat messages, not the wiki's."
       ],
       "volatileTurns": {
@@ -8440,7 +8477,8 @@
           "moveIds": [
             "flash-cannon",
             "dazzling-gleam",
-            "lumina-crash"
+            "lumina-crash",
+            "super-umd-move"
           ],
           "multiplier": 1.5,
           "message": "Blinding!"
@@ -8714,6 +8752,15 @@
         },
         {
           "moveIds": [
+            "super-umd-move"
+          ],
+          "category": "special",
+          "keepTurns": true,
+          "to": "factory-field",
+          "message": "SYSTEM ONLINE."
+        },
+        {
+          "moveIds": [
             "tidy-up"
           ],
           "keepTurns": true,
@@ -8726,8 +8773,8 @@
       ],
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
-        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Defragment,",
-        "Super U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
+        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Defragment.",
+        "The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -9189,7 +9236,9 @@
             "solar-blade",
             "slash",
             "stone-axe",
-            "x-scissor"
+            "x-scissor",
+            "hexing-slash",
+            "slash-and-burn"
           ],
           "multiplier": 1.5,
           "message": "A knife glints in the dark!"
@@ -9213,7 +9262,10 @@
             "poison-jab",
             "poison-sting",
             "twineedle",
-            "smart-strike"
+            "smart-strike",
+            "gilded-arrow",
+            "gilded-helix",
+            "quicksilver-spear"
           ],
           "multiplier": 1.5,
           "message": "Better watch your back..."
@@ -9505,6 +9557,11 @@
               }
             }
           ]
+        },
+        "vile-assault": {
+          "koStats": {
+            "spe": 1
+          }
         }
       },
       "transitions": [
@@ -9521,7 +9578,7 @@
         }
       ],
       "notes": [
-        "Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
+        "Switch-in boosts show the stat messages, not the wiki's."
       ],
       "moveItemHealMultiplier": 0.67
     },
@@ -10255,7 +10312,8 @@
             "searing-sunraze-smash",
             "secret-sword",
             "spacial-rend",
-            "sunsteel-strike"
+            "sunsteel-strike",
+            "multipulse"
           ],
           "multiplier": 1.3,
           "message": "Legendary power accelerated the attack!"
@@ -10349,6 +10407,9 @@
           "effectivenessOverride": {
             "Ghost": 2
           }
+        },
+        "cauterize": {
+          "healsAllies": 0
         }
       },
       "transitions": [
@@ -11604,6 +11665,11 @@
               "whileAsleep": true
             }
           ]
+        },
+        "vorpal-blade": {
+          "effectivenessOverride": {
+            "???": 2
+          }
         }
       },
       "notes": [
@@ -12610,6 +12676,15 @@
               "volatile": "focus-energy-plus"
             }
           ]
+        },
+        "arenite-wall": {
+          "onHitEffects": [
+            {
+              "type": "setSideCondition",
+              "condition": "arenite-wall",
+              "turns": 8
+            }
+          ]
         }
       },
       "transitions": [
@@ -12639,13 +12714,14 @@
         }
       ],
       "notes": [
-        "Not done: Arenite Wall (not in the move data). The wiki gives six messages for the 1.5x moves; which goes with",
+        "The wiki gives six messages for the 1.5x moves; which goes with",
         "which is partly a guess."
       ],
       "volatileResiduals": {
         "bound": {
           "moves": [
-            "sand-tomb"
+            "sand-tomb",
+            "deserts-mark"
           ],
           "stats": {
             "acc": -1
@@ -12656,7 +12732,10 @@
         "shell-bell": {
           "healOnDamagePercent": 0.25
         }
-      }
+      },
+      "waivesWeatherFor": [
+        "arenite-wall"
+      ]
     },
     {
       "id": "infernal-field",
@@ -13034,6 +13113,14 @@
           ],
           "multiplier": 1.2,
           "message": "The attack has been corrupted."
+        },
+        {
+          "moveIds": [
+            "rift-snare",
+            "rift-thrash"
+          ],
+          "multiplier": 1.5,
+          "message": "The attack has been corrupted!"
         }
       ],
       "statMods": [
@@ -15887,7 +15974,8 @@
             "spit-up": 100,
             "trump-card": 40,
             "water-spout": 1,
-            "wring-out": 1
+            "wring-out": 1,
+            "fever-pitch": 40
           }
         },
         {
@@ -16086,7 +16174,8 @@
             "spit-up": 300,
             "trump-card": 200,
             "water-spout": 150,
-            "wring-out": 120
+            "wring-out": 120,
+            "fever-pitch": 130
           },
           "consecutiveBoost": {
             "step": 0.2,
@@ -16564,11 +16653,23 @@
         },
         "make-it-rain": {
           "scattersMoney": 500
+        },
+        "aquabatics": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2,
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "notes": [
-        "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
-        "done: Aquabatics (not in the move data). Which message goes with which boosted move is partly a guess."
+        "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits.",
+        "Which message goes with which boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6
@@ -17628,10 +17729,13 @@
         },
         "techno-blast": {
           "categoryByBetterStat": true
+        },
+        "multipulse": {
+          "categoryByBetterStat": "noContact"
         }
       },
       "notes": [
-        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data), Arenite Wall (not in the move data). Soul Dew's 1.5x for Dark moves is given here only: the wiki says the effect is shared with the Dimensional fields, but their own pages name only the resistances. The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
+        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data). Soul Dew's 1.5x for Dark moves is given here only: the wiki says the effect is shared with the Dimensional fields, but their own pages name only the resistances. The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -17685,7 +17789,10 @@
           }
         }
       },
-      "aurasOwnSide": true
+      "aurasOwnSide": true,
+      "waivesWeatherFor": [
+        "arenite-wall"
+      ]
     },
     {
       "id": "deep-earth-field",
