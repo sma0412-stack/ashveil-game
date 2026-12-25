@@ -4109,5 +4109,104 @@
       "cantBeCopied": true,
       "cantBeSwapped": true
     }
+  },
+  {
+    "id": "piercing-drill",
+    "name": "Piercing Drill",
+    "description": "The bearer's contact moves go through protection for a quarter of their damage.",
+    "hooks": {
+      "contactIgnoresProtect": 0.25
+    }
+  },
+  {
+    "id": "dragonize",
+    "name": "Dragonize",
+    "description": "Turns the bearer's Normal moves into Dragon moves and strengthens them to 1.2x their power.",
+    "hooks": {
+      "onModifyMoveType": {
+        "fromTypes": [
+          "Normal"
+        ],
+        "toType": "Dragon",
+        "powerMultiplier": 1.2
+      }
+    }
+  },
+  {
+    "id": "eelevate",
+    "name": "Eelevate",
+    "description": "The bearer floats out of reach of Ground moves, and its best stat rises by one stage for every creature its moves knock out.",
+    "hooks": {
+      "onImmunity": {
+        "types": [
+          "Ground"
+        ],
+        "airborne": true
+      },
+      "onKO": {
+        "highestStat": 1
+      }
+    }
+  },
+  {
+    "id": "mega-sol",
+    "name": "Mega Sol",
+    "description": "The bearer's own moves work as if the sun were out.",
+    "hooks": {
+      "actsIn": {
+        "weather": "sun"
+      }
+    }
+  },
+  {
+    "id": "fire-mane",
+    "name": "Fire Mane",
+    "description": "The bearer's attacking stat counts 1.5x for its Fire moves.",
+    "hooks": {
+      "basePower": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.5,
+          "as": "stat"
+        }
+      ]
+    }
+  },
+  {
+    "id": "spicy-spray",
+    "name": "Spicy Spray",
+    "description": "Whoever damages the bearer with a move is burned.",
+    "hooks": {
+      "onDamagingHit": {
+        "attackerStatus": "brn"
+      }
+    }
+  },
+  {
+    "id": "aura-guard",
+    "name": "Aura Guard",
+    "description": "The bearer takes half damage from moves that make contact.",
+    "hooks": {
+      "damageTaken": [
+        {
+          "contact": true,
+          "multiplier": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "special-order",
+    "name": "Special Order",
+    "description": "The bearer's Sp. Atk rises by one stage when it enters the battle.",
+    "hooks": {
+      "onSwitchIn": {
+        "selfStats": {
+          "spa": 1
+        }
+      }
+    }
   }
 ]

@@ -304,6 +304,7 @@ V Battle_oneHit(const V& self, const Args& a) {
   const V once_ = V::set(); const V rolled_ = V::set();
   for (js::Iter it10(hit_); it10.next();) { const V s_ = it10.value();
     if ((!splash_.b() && !s_.get(k_t).get(k_fainted).b())) { Battle_applyEffects(self, {user_, move_, V::arr({s_.get(k_t)}), once_, u_.get(k_dealt), s_hit}); }
+    if (!splash_.b()) { Battle_applyEffects(self, {user_, move_, V::arr({}), once_, u_.get(k_dealt), s_all}); }
     Battle_whenHit(self, {u_, s_});
   }
   if (!splash_.b()) {
@@ -626,6 +627,7 @@ V Battle_hitAbility(const V& self, const Args& a) {
   if (dh_.get(k_stats).b()) { Battle_boost(self, {target_, dh_.get(k_stats)}); }
   const V av_ = dh_.get(k_attackerVolatile); const V pct_ = (((av_.b() && target_.get(k_fainted).b()) && !av_.get(k_faintChance).isUndef()) ? av_.get(k_faintChance) : av_.oget(k_chance));
   if ((((av_.b() && !user_.get(k_fainted).b()) && !user_.get(k_volatiles).has(av_.get(k_id))) && (pct_.isUndef() || f_chance({self.get(k_rng), V((pct_.n() / 100.0))}).b()))) { Battle_addVolatile(self, {target_, user_, av_.get(k_id)}); }
+  if ((((dh_.get(k_attackerStatus).b() && !user_.get(k_fainted).b()) && !user_.get(k_status).b()) && !Battle_statusImmune(self, {user_, dh_.get(k_attackerStatus), target_}).b())) { Battle_inflictStatus(self, {user_, dh_.get(k_attackerStatus), target_}); }
   if (dh_.get(k_attackerStats).b()) { Battle_boost(self, {user_, dh_.get(k_attackerStats), target_}); }
   if (dh_.get(k_othersStats).b()) {
     for (js::Iter it1(Battle_allActive(self, {})); it1.next();) { const V o_ = it1.value();
@@ -827,6 +829,7 @@ V Battle_phaseOf(const V& self, const Args& a) {
   if ((e_.get(k_type).is(s_selfSwitch) || x_.get(k_afterMove).b())) { return s_end; }
   if (!x_.get(k_chance).isUndef()) { return s_chance; }
   if (e_.get(k_type).is(s_forceSwitch)) { return s_drag; }
+  if (e_.get(k_type).is(s_clearAllBoosts)) { return (e_.get(k_targetOnly).b() ? s_hit : s_all); }
   if ((e_.get(k_type).is(s_clearHazards) || e_.get(k_type).is(s_setHazard))) { return s_after; }
   if (e_.get(k_type).is(s_stat)) { return ((x_.get(k_target).is(s_self) || x_.get(k_ownSide).b()) ? s_self : s_hit); }
   if (e_.get(k_type).is(s_volatile_2)) { return ((x_.get(k_toSelf).b() || x_.get(k_toAllies).b()) ? s_self : s_hit); }

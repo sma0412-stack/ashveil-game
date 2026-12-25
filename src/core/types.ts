@@ -835,6 +835,8 @@ export interface AbilityHooks {
     attackerStats?: Partial<Record<BoostKey, number>>;
     /** faintChance: the chance instead when the hit made the holder faint (Cursed Body on a haunted field). */
     attackerVolatile?: { id: Id; chance?: number; faintChance?: number };
+    /** A status for the attacker, whether it touched the holder or not (Spicy Spray). */
+    attackerStatus?: MajorStatus;
     /** A volatile the holder gains (Electromorphosis, Wind Power: charge). */
     selfVolatile?: Id;
   };
@@ -1043,8 +1045,8 @@ export interface AbilityHooks {
   trapsFoes?: { types?: string[]; groundedOnly?: boolean; exceptAbility?: Id; status?: MajorStatus; ghosts?: boolean };
   /** Foes' priority moves fail against the holder and its ally (Dazzling, Queenly Majesty, Armor Tail). */
   blocksPriority?: boolean;
-  /** The holder's contact moves go through Protect (Unseen Fist). */
-  contactIgnoresProtect?: boolean;
+  /** The holder's contact moves go through Protect (Unseen Fist); a number: with that share of their damage (Piercing Drill). */
+  contactIgnoresProtect?: boolean | number;
   /** Before its first move after each switch-in, the holder becomes the move's type (Protean, Libero). */
   protean?: boolean;
   /** After a damaging hit, the holder becomes the move's type (Color Change). */

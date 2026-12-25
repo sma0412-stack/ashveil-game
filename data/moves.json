@@ -24834,5 +24834,352 @@
     "flags": [],
     "description": "Any holder of the darker Interceptium Z can use it. It turns the battlefield into another one at random for 5 turns.",
     "isZ": true
+  },
+  {
+    "id": "zippy-zap",
+    "name": "Zippy Zap",
+    "type": "Electric",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 2,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "eva": 1
+        },
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
+    "description": "Goes before most moves and raises the user’s evasion."
+  },
+  {
+    "id": "splishy-splash",
+    "name": "Splishy Splash",
+    "type": "Water",
+    "category": "special",
+    "power": 90,
+    "accuracy": 100,
+    "pp": 15,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "A charged wave over every opponent. May leave them paralyzed."
+  },
+  {
+    "id": "floaty-fall",
+    "name": "Floaty Fall",
+    "type": "Flying",
+    "category": "physical",
+    "power": 90,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "flinch",
+        "chance": 30
+      }
+    ],
+    "flags": [
+      "contact",
+      "gravity",
+      "mirror",
+      "protect"
+    ],
+    "description": "The user drops on the target from the air. May make it flinch."
+  },
+  {
+    "id": "pika-papow",
+    "name": "Pika Papow",
+    "type": "Electric",
+    "category": "special",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Never misses. The more the user likes its Trainer, the stronger it is.",
+    "variablePower": {
+      "kind": "friendship"
+    }
+  },
+  {
+    "id": "bouncy-bubble",
+    "name": "Bouncy Bubble",
+    "type": "Water",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "drain",
+        "percentOfDamage": 1
+      }
+    ],
+    "flags": [
+      "heal",
+      "mirror",
+      "protect"
+    ],
+    "description": "Heavy bubbles that give the user back all the HP the target loses."
+  },
+  {
+    "id": "buzzy-buzz",
+    "name": "Buzzy Buzz",
+    "type": "Electric",
+    "category": "special",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "A jolt that leaves the target paralyzed."
+  },
+  {
+    "id": "sizzly-slide",
+    "name": "Sizzly Slide",
+    "type": "Fire",
+    "category": "physical",
+    "power": 60,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 100
+      }
+    ],
+    "flags": [
+      "contact",
+      "defrost",
+      "mirror",
+      "protect"
+    ],
+    "description": "The user charges wrapped in fire and leaves the target burned."
+  },
+  {
+    "id": "glitzy-glow",
+    "name": "Glitzy Glow",
+    "type": "Psychic",
+    "category": "special",
+    "power": 80,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "light-screen"
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Hits the target and puts up a Light Screen for the user’s side."
+  },
+  {
+    "id": "baddy-bad",
+    "name": "Baddy Bad",
+    "type": "Dark",
+    "category": "special",
+    "power": 80,
+    "accuracy": 95,
+    "pp": 15,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "reflect"
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "Hits the target and puts up a Reflect for the user’s side."
+  },
+  {
+    "id": "sappy-seed",
+    "name": "Sappy Seed",
+    "type": "Grass",
+    "category": "physical",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "leech-seed"
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect",
+      "reflectable"
+    ],
+    "description": "A huge stalk strikes the target and leaves seeds that drain its HP every turn."
+  },
+  {
+    "id": "freezy-frost",
+    "name": "Freezy Frost",
+    "type": "Ice",
+    "category": "special",
+    "power": 100,
+    "accuracy": 90,
+    "pp": 10,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "clearAllBoosts"
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "A crystal of frozen haze. Clears the stat changes of everyone on the field."
+  },
+  {
+    "id": "sparkly-swirl",
+    "name": "Sparkly Swirl",
+    "type": "Fairy",
+    "category": "special",
+    "power": 120,
+    "accuracy": 85,
+    "pp": 5,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "cureTeam",
+        "message": "A sparkling scent wafted through the area!"
+      }
+    ],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "An overpowering whirl of scent that also cures the status of the user’s whole party."
+  },
+  {
+    "id": "veevee-volley",
+    "name": "Veevee Volley",
+    "type": "Normal",
+    "category": "physical",
+    "power": 0,
+    "accuracy": null,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "mirror",
+      "protect"
+    ],
+    "description": "Never misses. The more the user likes its Trainer, the stronger it is.",
+    "variablePower": {
+      "kind": "friendship"
+    }
+  },
+  {
+    "id": "nihil-light",
+    "name": "Nihil Light",
+    "type": "Dragon",
+    "category": "special",
+    "power": 100,
+    "accuracy": 100,
+    "pp": 10,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "metronome",
+      "mirror",
+      "protect"
+    ],
+    "description": "A light over every opponent that reaches even Fairy types and takes no notice of the targets’ stat changes.",
+    "effectivenessOverride": {
+      "Fairy": 1
+    },
+    "ignoresTargetBoosts": true
   }
 ]

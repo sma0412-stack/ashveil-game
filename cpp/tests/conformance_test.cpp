@@ -76,9 +76,13 @@ int main(int argc, char** argv) {
     } else creaturesOk++;
   }
 
-  int index = 0;
+  // CONF_PART=<i>/<n> plays only every n-th battle, starting at the i-th, so that several processes can share a long run
+  int part = 0, parts = 1, index = 0, played = 0;
+  if (const char* p = std::getenv("CONF_PART")) if (std::sscanf(p, "%d/%d", &part, &parts) != 2 || parts < 1 || part < 0 || part >= parts) { std::cerr << "CONF_PART should be i/n with i below n\n"; return 2; }
   for (const auto& bc : cases["battles"]) {
     ++index;
+    if (index % parts != part) continue;
+    ++played;
     GameData& d = dataFor(bc["dataset"]);
     std::vector<Creature> p0, p1;
     for (const auto& c : bc["p0"]) p0.push_back(creatureFromJson(c));
@@ -169,6 +173,6 @@ int main(int argc, char** argv) {
   }
 
   std::cout << "creatures " << creaturesOk << "/" << cases["creatures"].size() << ", battles " << battlesOk << "/"
-            << cases["battles"].size() << " (" << zChosen << " Z-Moves chosen)\n";
+            << played << " (" << zChosen << " Z-Moves chosen)\n";
   return failures == 0 ? 0 : 1;
 }

@@ -243,7 +243,11 @@ export const hits = part({
     const hit = landed.filter((s) => s.dealt !== null), up = () => hit.filter((s) => !s.t.fainted).map((s) => s.t);
     // what the move always does to its targets, and what they do about being hit; what it does to the user; added effects
     const once = new Set<string>(), rolled = new Set<string>();
-    for (const s of hit) { if (!splash && !s.t.fainted) this.applyEffects(user, move, [s.t], once, u.dealt, "hit"); this.whenHit(u, s); }
+    for (const s of hit) {
+      if (!splash && !s.t.fainted) this.applyEffects(user, move, [s.t], once, u.dealt, "hit");
+      if (!splash) this.applyEffects(user, move, [], once, u.dealt, "all");
+      this.whenHit(u, s);
+    }
     if (!splash) {
       if (early) this.applyEffects(user, move, up(), bond || u.many ? new Set() : u.once, u.dealt, "self");
       if (early) for (const s of landed) {
@@ -506,6 +510,7 @@ export const hits = part({
     if (dh.stats) this.boost(target, dh.stats);
     const av = dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
     if (av && !user.fainted && !user.volatiles.has(av.id) && (pct === undefined || chance(this.rng, pct / 100))) this.addVolatile(target, user, av.id);
+    if (dh.attackerStatus && !user.fainted && !user.status && !this.statusImmune(user, dh.attackerStatus, target)) this.inflictStatus(user, dh.attackerStatus, target);
     if (dh.attackerStats) this.boost(user, dh.attackerStats, target);
     if (dh.othersStats) for (const o of this.allActive()) if (o !== target && !o.fainted) this.boost(o, dh.othersStats, target);
     if (dh.setWeather && this.weather?.id !== dh.setWeather) this.setWeather(dh.setWeather, undefined, target);
@@ -676,11 +681,12 @@ export const hits = part({
     if (e.type === "selfSwitch" || x.afterMove) return "end";
     if (x.chance !== undefined) return "chance";
     if (e.type === "forceSwitch") return "drag";
+    if (e.type === "clearAllBoosts") return e.targetOnly ? "hit" : "all";
     if (e.type === "clearHazards" || e.type === "setHazard") return "after";
     if (e.type === "stat") return x.target === "self" || x.ownSide ? "self" : "hit";
     if (e.type === "volatile") return x.toSelf || x.toAllies ? "self" : "hit";
     if (e.type === "heal") return x.target === "target" ? "hit" : "self";
-    return ["cureStatus", "setWeather", "setTerrain", "setPseudo", "setSideCondition", "turnRetype"].includes(e.type) ? "self" : "hit";
+    return ["cureStatus", "setWeather", "setTerrain", "setPseudo", "setSideCondition", "turnRetype", "cureTeam"].includes(e.type) ? "self" : "hit";
   },
   /** The hit a Counter-style move answers: the last one a foe landed this turn, of the category it asks for. */
   counterRecord(user: BattleCreature, move: MoveDef): HitRecord | undefined {

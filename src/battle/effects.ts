@@ -448,14 +448,14 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           // a partner whose ability feeds on the move's type does so here too, but the scent itself doesn't reach it (Sap Sipper)
           for (const o of this.sides[user.side].active) {
-            const ab = o && o !== user && !o.fainted ? this.soaksOf(user, o).find((x) => x.by.absorbType === move.type) : undefined;
+            const ab = o && o !== user && !o.fainted && move.category === "status" ? this.soaksOf(user, o).find((x) => x.by.absorbType === move.type) : undefined;
             if (o && ab?.by.stats) this.boost(o, ab.by.stats);
           }
           if (e.message) this.msg(e.message);
           each(this.sides[user.side].party, (p) => {
             if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
-            if (p !== user && (this.soaksOf(user, p).some((x) => x.by.absorbType === move.type) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
+            if (p !== user && move.category === "status" && (this.soaksOf(user, p).some((x) => x.by.absorbType === move.type) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
             p.status = null;
             this.msg(`${p.name} was cured of its status!`);
           });
@@ -763,7 +763,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition)) { this.fail(); break; }
+          if (side.conditions.has(e.condition)) { if (move.category === "status") this.fail(); else this.effectMissed = true; break; }
           if (def.guards?.countsAsGuard) this.countGuard(user);
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));

@@ -2755,6 +2755,16 @@
             "brokenForm": "noice",
             "meltsOnEntry": "{name}'s ice face melted!"
           }
+        },
+        "fire-mane": {
+          "basePower": [
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 2
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -2850,7 +2860,7 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace (not in the data), Fire Mane (not in the data). Made by the Fire Pledge and Grass Pledge",
+        "Not done: Coal Furnace (not in the data). Made by the Fire Pledge and Grass Pledge",
         "combo (fieldCombos)."
       ],
       "volatileResiduals": {
@@ -3915,6 +3925,7 @@
             ],
             "exemptAbilities": [
               "chlorophyll",
+              "mega-sol",
               "solar-power"
             ]
           }
@@ -6029,6 +6040,7 @@
             "Water"
           ],
           "exemptAbilities": [
+            "eelevate",
             "surge-surfer",
             "swift-swim"
           ],
@@ -7183,6 +7195,16 @@
               }
             }
           ]
+        },
+        "fire-mane": {
+          "basePower": [
+            {
+              "types": [
+                "Fire"
+              ],
+              "multiplier": 2
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -7393,7 +7415,7 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace (not in the data), Fire Mane (not in the data). The steam moves get both the 0.9x Water and",
+        "Not done: Coal Furnace (not in the data). The steam moves get both the 0.9x Water and",
         "the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat",
         "message, not the wiki's."
       ],
@@ -8397,6 +8419,15 @@
           "neutralizesWeaknessOf": [
             "Dragon"
           ]
+        },
+        "dragonize": {
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Dragon",
+            "powerMultiplier": 1.5
+          }
         }
       },
       "moveOverrides": {
@@ -8516,7 +8547,7 @@
         }
       ],
       "notes": [
-        "Not done: Dragonize (not in the data). Shed Skin here cures every turn with its usual message."
+        "Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {

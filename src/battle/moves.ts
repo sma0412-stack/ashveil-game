@@ -858,17 +858,18 @@ export const moves = part({
   /** The target is behind Protect (or similar) and this move is stopped by it. */
   protectedFrom(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     if (target === user || move.breaksProtect) return false;
-    // a Z-Move gets a quarter of its damage through any guard, whatever could or couldn't get past it
-    const z = !!move.isZ && move.category !== "status";
+    // a Z-Move gets a quarter of its damage through any guard, whatever could or couldn't get past it; an ability can do the same for touches
+    const z = !!move.isZ && move.category !== "status", touch = move.flags.includes("contact") ? user.hooks.contactIgnoresProtect : undefined;
+    const share = z ? 0.25 : typeof touch === "number" && move.flags.includes("protect") ? touch : 0;
     let slips = false;
-    const open = !z && (!move.flags.includes("protect") || (!!user.hooks.contactIgnoresProtect && move.flags.includes("contact")));
+    const open = !share && (!move.flags.includes("protect") || !!touch);
     // what guards a whole side does so against its own members too (Wide Guard and an ally's Earthquake)
     for (const [id] of this.sides[target.side].conditions) {
       const g = this.data.sideConditions.get(id)?.guards;
       if (!g) continue;
       if (g.status ? move.category === "status" : !open && ((g.priority && this.priorityOf(user, move) > 0)
         || (g.spread && (move.target === "allAdjacentFoes" || move.target === "allAdjacent")) || (g.damaging && move.category !== "status"))) {
-        if (z) { slips = true; continue; }
+        if (share) { slips = true; continue; }
         this.msg(`${this.data.sideConditions.get(id)!.name} protected ${target.name}!`);
         return true;
       }
@@ -877,7 +878,8 @@ export const moves = part({
     for (const [v] of target.volatiles) {
       const p = this.data.volatiles.get(v)?.protect;
       if (!p || (p.damagingOnly && move.category === "status")) continue;
-      if (z) { slips = true; this.pierced = { power: 1, damage: 0.25, guard: v }; continue; }
+      // the guard's own answer to a touch only comes for a Z-Move
+      if (share) { slips = true; this.pierced = { power: 1, damage: share, guard: z ? v : null }; continue; }
       this.protectStopped = true;
       if (move.piercesProtect && move.category !== "status") {
         this.protectStopped = false;
@@ -890,8 +892,8 @@ export const moves = part({
       return true;
     }
     if (slips) {
-      this.pierced ??= { power: 1, damage: 0.25, guard: null };
-      this.msg(`${target.name} couldn't fully protect itself and got hurt!`);
+      this.pierced ??= { power: 1, damage: share, guard: null };
+      this.msg(`${z ? "" : `[${this.abilityName(user)}] `}${target.name} couldn't fully protect itself and got hurt!`);
     }
     return false;
   },

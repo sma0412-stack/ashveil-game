@@ -312,5 +312,13 @@
   "unnerve": { "blocksFoeBerries": true },
   "harvest": { "regrowBerry": { "chance": 50, "alwaysInWeather": ["sun"] } },
   "cud-chew": { "reuseBerry": true },
-  "damp": { "preventsSelfKO": true }
+  "damp": { "preventsSelfKO": true },
+  "piercing-drill": { "contactIgnoresProtect": 0.25 },
+  "dragonize": { "onModifyMoveType": { "fromTypes": ["Normal"], "toType": "Dragon", "powerMultiplier": 1.2 } },
+  "eelevate": { "onImmunity": { "types": ["Ground"], "airborne": true }, "onKO": { "highestStat": 1 } },
+  "mega-sol": { "actsIn": { "weather": "sun" } },
+  "fire-mane": { "basePower": [{ "types": ["Fire"], "multiplier": 1.5, "as": "stat" }] },
+  "spicy-spray": { "onDamagingHit": { "attackerStatus": "brn" } },
+  "aura-guard": { "damageTaken": [{ "contact": true, "multiplier": 0.5 }] },
+  "special-order": { "onSwitchIn": { "selfStats": { "spa": 1 } } }
 }

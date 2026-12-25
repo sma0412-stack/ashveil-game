@@ -19,7 +19,7 @@ export const damage = part({
   /** `value` with everything that modifies this stat of c chained onto it: abilities, items, weather, the field. */
   modifiedStat(c: BattleCreature, key: Exclude<StatKey, "hp">, value: number, more: number[] = []): number {
     // what the weather gives a type comes first, by itself
-    const w = this.activeWeather && this.data.weather.get(this.activeWeather.id);
+    const wid = (this.statAttacker && this.actsIn(this.statAttacker, "weather")) ?? this.activeWeather?.id, w = wid ? this.data.weather.get(wid) : undefined;
     for (const sm of w?.statModifiers ?? []) if (sm.types.some((t) => c.types.includes(t))) value = modify(value, sm.stats[key] ?? 1);
     let chain = ONE;
     const by = (m: number | undefined) => { if (m !== undefined && m !== 1) chain = link(chain, m); };

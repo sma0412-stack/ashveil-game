@@ -130,7 +130,7 @@ export interface Strike {
   /** Its HP right after the last damage, and all the damage the move has done to it. */
   after: number; total: number;
 }
-/** When in a damaging move an effect happens (phaseOf). */
-export type EffectPhase = "hit" | "self" | "chance" | "drag" | "after" | "end" | "none";
+/** When in a damaging move an effect happens (phaseOf). all: to the whole field, once a creature was hit, even if that one fainted. */
+export type EffectPhase = "hit" | "all" | "self" | "chance" | "drag" | "after" | "end" | "none";
 /** Damage a foe's move did, and the slot the foe was in. */
 export interface HitRecord { amount: number; side: SideId; slot: number }

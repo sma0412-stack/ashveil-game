@@ -606,12 +606,12 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           for (js::Iter it29(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it29.next();) { const V o_ = it29.value();
-            const V ab_ = (((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) ? Battle_soaksOf(self, {user_, o_}).find([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) : V());
+            const V ab_ = ((((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) && move_.get(k_category).is(s_status)) ? Battle_soaksOf(self, {user_, o_}).find([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) : V());
             if ((o_.b() && ab_.oget(k_by).oget(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_by).get(k_stats)}); }
           }
           if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
           each_({self.get(k_sides).at(user_.get(k_side)).get(k_party), V::fn([=](const Args& a) -> V { const V& p_ = a[0]; if ((p_.get(k_fainted).b() || !p_.get(k_status).b())) { return V(false); }
-              if ((!p_.eq(user_) && ((Battle_soaksOf(self, {user_, p_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
+              if (((!p_.eq(user_) && move_.get(k_category).is(s_status)) && ((Battle_soaksOf(self, {user_, p_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
               p_.put(k_status, V::null());
               Battle_msg(self, {js::cat({p_.get(k_name), " was cured of its status!"})}); return V(); })});
           break;
@@ -1101,7 +1101,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V def_ = self.get(k_data).get(k_sideConditions).mGet(e_.get(k_condition));
             const V side_ = Battle_ownSide(self, {user_});
             if (side_.get(k_conditions).has(e_.get(k_condition))) {
-              Battle_fail(self, {});
+              if (move_.get(k_category).is(s_status)) { Battle_fail(self, {}); } else { self.put(k_effectMissed, V(true)); }
               break;
             }
             if (def_.get(k_guards).oget(k_countsAsGuard).b()) { Battle_countGuard(self, {user_}); }

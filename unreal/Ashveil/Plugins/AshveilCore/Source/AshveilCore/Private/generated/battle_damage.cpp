@@ -25,7 +25,7 @@ V Battle_keptStage(const V& self, const Args& a) {
 
 V Battle_modifiedStat(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& key_ = a[1]; V value_ = a[2]; const V more_ = a[3].isUndef() ? V::arr({}) : a[3];
-  const V w_ = Battle_get_activeWeather(self).andV([&] { return self.get(k_data).get(k_weather).mGet(Battle_get_activeWeather(self).get(k_id)); });
+  const V wid_ = self.get(k_statAttacker).andV([&] { return Battle_actsIn(self, {self.get(k_statAttacker), s_weather}); }).nnV([&] { return Battle_get_activeWeather(self).oget(k_id); }); const V w_ = (wid_.b() ? self.get(k_data).get(k_weather).mGet(wid_) : V());
   for (js::Iter it1(w_.oget(k_statModifiers).nnV([&] { return V::arr({}); })); it1.next();) { const V sm_ = it1.value();
     if (sm_.get(k_types).some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); })) { value_ = f_modify({value_, sm_.get(k_stats).at(key_).nn(V(1.0))}); }
   }

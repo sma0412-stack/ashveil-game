@@ -1072,14 +1072,15 @@ V Battle_passive(const V& self, const Args& a) {
 V Battle_protectedFrom(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2];
   if ((target_.eq(user_) || move_.get(k_breaksProtect).b())) { return V(false); }
-  const bool z_ = (!!move_.get(k_isZ).b() && !move_.get(k_category).is(s_status));
+  const bool z_ = (!!move_.get(k_isZ).b() && !move_.get(k_category).is(s_status)); const V touch_ = (move_.get(k_flags).includes(s_contact) ? user_.get(k_hooks).get(k_contactIgnoresProtect) : V());
+  const V share_ = (z_ ? V(0.25) : ((touch_.isNum() && move_.get(k_flags).includes(s_protect)) ? touch_ : V(0.0)));
   bool slips_ = false;
-  const bool open_ = (!z_ && (!move_.get(k_flags).includes(s_protect) || (!!user_.get(k_hooks).get(k_contactIgnoresProtect).b() && move_.get(k_flags).includes(s_contact))));
+  const bool open_ = (!share_.b() && (!move_.get(k_flags).includes(s_protect) || !!touch_.b()));
   for (js::Iter it1(self.get(k_sides).at(target_.get(k_side)).get(k_conditions)); it1.next();) { const V id_ = it1.at(0);
     const V g_ = self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_guards);
     if (!g_.b()) { continue; }
     if ((g_.get(k_status).b() ? move_.get(k_category).is(s_status) : (!open_ && (((g_.get(k_priority).b() && (Battle_priorityOf(self, {user_, move_}).n() > 0.0)) || (g_.get(k_spread).b() && (move_.get(k_target).is(s_allAdjacentFoes) || move_.get(k_target).is(s_allAdjacent)))) || (g_.get(k_damaging).b() && !move_.get(k_category).is(s_status)))))) {
-      if (z_) {
+      if (share_.b()) {
         slips_ = true;
         continue;
       }
@@ -1091,9 +1092,9 @@ V Battle_protectedFrom(const V& self, const Args& a) {
   for (js::Iter it2(target_.get(k_volatiles)); it2.next();) { const V v_ = it2.at(0);
     const V p_ = self.get(k_data).get(k_volatiles).mGet(v_).oget(k_protect);
     if ((!p_.b() || (p_.get(k_damagingOnly).b() && move_.get(k_category).is(s_status)))) { continue; }
-    if (z_) {
+    if (share_.b()) {
       slips_ = true;
-      self.put(k_pierced, V::rec().p(k_power, V(1.0)).p(k_damage, V(0.25)).p(k_guard, v_));
+      self.put(k_pierced, V::rec().p(k_power, V(1.0)).p(k_damage, share_).p(k_guard, (z_ ? v_ : V::null())));
       continue;
     }
     self.put(k_protectStopped, V(true));
@@ -1108,8 +1109,8 @@ V Battle_protectedFrom(const V& self, const Args& a) {
     return V(true);
   }
   if (slips_) {
-    self.nnUpd(k_pierced, [&] { return V::rec().p(k_power, V(1.0)).p(k_damage, V(0.25)).p(k_guard, V::null()); });
-    Battle_msg(self, {js::cat({target_.get(k_name), " couldn't fully protect itself and got hurt!"})});
+    self.nnUpd(k_pierced, [&] { return V::rec().p(k_power, V(1.0)).p(k_damage, share_).p(k_guard, V::null()); });
+    Battle_msg(self, {js::cat({(z_ ? s_ : js::cat({"[", Battle_abilityName(self, {user_}), "] "})), target_.get(k_name), " couldn't fully protect itself and got hurt!"})});
   }
   return V(false); return V();
 }
