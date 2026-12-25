@@ -362,7 +362,7 @@ export const moves = part({
         let top = 0;
         type = f.otherwise ?? type;
         for (const t of f.typeBestOf) {
-          const worth = this.soaksOf(c, targets[0]).some((x) => x.by.absorbType === t) ? 0 : this.effectiveness(t, targets[0], c, move) * this.stabFor(c, t);
+          const worth = this.soakFor(c, targets[0], t) ? 0 : this.effectiveness(t, targets[0], c, move) * this.stabFor(c, t);
           if (worth > top) { top = worth; type = t; }
         }
       }
@@ -741,7 +741,7 @@ export const moves = part({
     if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
     if (move.delayed) {
       const t = targets[0], slot = this.sides[t.side].active.indexOf(t);
-      if (this.futureAttacks.some((f) => f.side === t.side && f.slot === slot)) { this.fail(); return; }
+      if (this.futureAttacks.some((f) => !f.auto && f.side === t.side && f.slot === slot)) { this.fail(); return; }
       this.futureAttacks.push({ side: t.side, slot, user, moveId: move.id, type, turns: move.delayed.turns });
       this.msg(move.delayed.message.replace(/\{name\}/g, user.name));
       return;
@@ -854,7 +854,7 @@ export const moves = part({
   spendBoosts(user: BattleCreature, used: { move: MoveDef; type: string }): void {
     for (const [v] of [...user.volatiles]) {
       const pb = this.data.volatiles.get(v)?.powerBoost;
-      if (!pb?.consumedOnUse || (pb.types && !pb.types.includes(used.type))) continue;
+      if (!pb?.consumedOnUse || (pb.types && !pb.types.includes(used.type)) || (pb.attacksOnly && used.move.category === "status")) continue;
       if (used.move.onHitEffects?.some((e) => e.type === "volatile" && e.volatile === v)) continue; // the move that gives it
       user.volatiles.delete(v); user.volatileSource.delete(v);
     }
@@ -976,9 +976,9 @@ export const moves = part({
     return false;
   },
   /** Type immunity to a move flag (typechart flagImmunities, e.g. powder vs Grass). */
-  flagImmune(target: BattleCreature, move: MoveDef): boolean {
+  flagImmune(target: BattleCreature, move: MoveDef, user?: BattleCreature): boolean {
     const fi = this.data.typechart.flagImmunities, hi = this.heldOf(target)?.flagImmunities;
-    const cfi = this.fieldParts().flatMap((p) => p.mods.conditionalFlagImmunities ?? [])
+    const cfi = (user?.hooks.pastFieldShelter ? [] : this.fieldParts()).flatMap((p) => p.mods.conditionalFlagImmunities ?? [])
       .filter((r) => (r.ifRaised && target.boosts[r.ifRaised] > 0) || (r.ifSubstitute && target.substituteHp > 0));
     if (!move.flags.some((f) => fi?.[f]?.some((t) => target.types.includes(t)) || hi?.includes(f) || cfi.some((r) => r.flags.includes(f)))) return false;
     this.fail(`It doesn't affect ${target.name}...`);
@@ -1029,7 +1029,7 @@ export const moves = part({
       keep((t) => t === user || (!this.bossImmune(t, move) && !this.priorityBlocked(user, t, move) && !this.protectedFrom(user, t, move)));
       keep((t) => { if (!reflects(t)) return true; bounce(t); return false; });
       keep((t) => t === user || (!this.abilityImmune(t, move, moveType, user) && !this.absorbs(user, t, move, moveType) && !this.statusMoveTypeImmune(user, t, move, moveType)
-        && !this.flagImmune(t, move) && !this.needsUnmet(user, t, move) && !this.boostBlocked(user, t, move, moveType)));
+        && !this.flagImmune(t, move, user) && !this.needsUnmet(user, t, move) && !this.boostBlocked(user, t, move, moveType)));
       const n = targets.length;
       keep((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move) || miss(t));
       if (targets.length < n) this.missItem(user);

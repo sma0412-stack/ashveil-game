@@ -113,6 +113,8 @@ export class BattleCreature {
   weightLost = 0;
   /** Its enduresOnce has saved it this battle. */
   enduredOnce = false;
+  /** It has got up again after going down (revivesOnce). */
+  revived = false;
   /** What its modeByCategory made it last, which of its stances it is in, and where its foeTurnEnd cycle stands. */
   mode: "physical" | "special" | null = null;
   stance: "attack" | "guard" | null = null;
@@ -215,7 +217,7 @@ export class BattleCreature {
   get baseTypes() { return this.withAdded(this.ownTypes); }
   private withAdded(t: string[]) { return this.addedType && !t.includes(this.addedType) ? [...t, this.addedType] : t; }
   /** Replaces its types (null: back to its species' own). An added type goes with the old ones. */
-  setTypes(t: string[] | null) { this.typeOverride = t ? [...t] : null; this.addedType = null; }
+  setTypes(t: string[] | null) { this.typeOverride = t ? [...t] : null; this.addedType = null; this.reflected = []; }
   /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.withAdded(this.bareTypes); }
   /** Nothing can give it other types now: it is Terastallized, or they come with what it holds (Multitype). */

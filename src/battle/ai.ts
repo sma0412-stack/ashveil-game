@@ -43,7 +43,7 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, move:
     moveType: type, power: own.power, mods: [powerMult, ...own.mods], damageMods: own.damageMods, spread: false, crit: false, roll: 7, ignoreTypeChart,
   });
   if (eff === 0) return 0;
-  const absorbed = b.soaksOf(user, target).some((x) => x.by.absorbType === type);
+  const absorbed = !!b.soakFor(user, target, type);
   if (absorbed) return -1;
   let v = damage * hits * ((mv.accuracy ?? 100) / 100);
   // Losing the next turn is only worth it for a knockout; a move that fails on a non-attacking foe is a gamble.

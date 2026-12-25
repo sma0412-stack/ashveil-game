@@ -216,6 +216,17 @@ export const abilities = part({
     if (c.hooks.onAllyTailwind?.onEntry && [...this.ownSide(c).conditions.keys()].some((id) => (this.data.sideConditions.get(id)?.speedMultiplier ?? 1) > 1)) this.catchTailwind(c);
     const si = c.abilityHooks.onSwitchIn;
     if (si) this.entryEffects(c, si, c.ability, this.abilityName(c), entering);
+    if (c.hooks.randomWeather) this.stirWeather(c);
+    this.introduceField();
+  },
+  /** The lines of those who have something to say about the field that is up (fieldIntro). */
+  introduceField(): void {
+    for (const c of this.allActive()) {
+      const line = c.fainted ? undefined : c.hooks.fieldIntro, key = `intro ${c.ability}`;
+      if (!line || c.firstTimeDone.has(key)) continue;
+      c.firstTimeDone.add(key);
+      this.msg(line.replaceAll("{name}", c.name));
+    }
   },
   /** What c's Crest does as c comes in; late: the part that waits for the others coming in at the same time. */
   crestEntry(c: BattleCreature, late: boolean): void {
@@ -295,7 +306,10 @@ export const abilities = part({
     }
     if (si.allyHealPercent) {
       const al = this.allyOf(c);
-      if (al && al.hp < al.maxHp) { this.heal(al, Math.floor(al.maxHp * si.allyHealPercent)); this.msg(`${al.name} drank down all the matcha that ${c.name} made!`); }
+      if (al && al.hp < al.maxHp) { 
+        this.heal(al, Math.floor(al.maxHp * si.allyHealPercent));
+        this.msg((si.allyHealMessage ?? "{ally} drank down all the matcha that {name} made!").replaceAll("{name}", c.name).replaceAll("{ally}", al.name));
+      }
     }
     if (si.anticipation) {
       const danger = this.foeSide(c).active.some((f) => f && !f.fainted && f.ref.moves.some((ms) => {
@@ -364,12 +378,53 @@ export const abilities = part({
         this.boost(c, dl.both ? { atk: n, spa: n } : def < spd ? { atk: n } : { spa: n });
       }
     }
+    if (si.fortify) {
+      const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
+      if (foes.length) {
+        const atk = foes.reduce((n, f) => n + this.stagedStat(f, "atk"), 0), spa = foes.reduce((n, f) => n + this.stagedStat(f, "spa"), 0);
+        const fo = typeof si.fortify === "object" ? si.fortify : {};
+        const n = fo.stages ?? 1;
+        this.boost(c, fo.both ? { def: n, spd: n } : atk >= spa ? { def: n } : { spd: n });
+      }
+    }
+    if (si.reflectsTypes && !c.typesSettled) {
+      const foe = this.foeSide(c).active[this.ownSide(c).active.indexOf(c)];
+      const taken = foe && !foe.fainted ? foe.types.filter((t) => this.data.typechart.types.includes(t) && !c.types.includes(t)) : [];
+      if (taken.length) {
+        c.setTypes([...c.types, ...taken]);
+        c.reflected = taken;
+        this.msg(`[${name}] ${c.name} reflects the ${taken.join("/")} type!`);
+      }
+    }
+    if (si.countsAsMove && !this.fieldCounters.has(`by ${id}`)) {
+      this.fieldCounters.set(`by ${id}`, 1);
+      const move = this.data.getMove(si.countsAsMove);
+      this.afterMoveField({ user: c, move, type: move.type, used: true, transition: this.fieldTransition(c, move, move.type) });
+    }
     // only on really coming in, and only the foe straight across (Imposter)
     if (si.transform && entering) {
       const foe = this.foeSide(c).active[this.ownSide(c).active.indexOf(c)];
       if (foe) this.transformInto(c, foe, `[${name}] `);
     }
     if (si.trace) this.traceFoe(c);
+  },
+  /** randomWeather: another weather than the one that is up, among those the field lets in; it takes the place of any other. */
+  stirWeather(c: BattleCreature): void {
+    const rw = c.hooks.randomWeather!, open = Object.keys(rw.of).filter((id) => id !== this.weather?.id && this.data.weather.has(id) && !this.weatherBlocked(id));
+    if (!open.length) return;
+    const id = open[randInt(this.rng, 0, open.length - 1)];
+    this.startWeather(id, rw.turns, rw.of[id].replaceAll("{name}", c.name));
+  },
+  /** castsDelayed: the holder's move is on its way to a foe that has none coming yet. */
+  castDelayed(c: BattleCreature): void {
+    const cd = c.hooks.castsDelayed!;
+    for (const [slot, f] of this.foeSide(c).active.entries()) {
+      if (!f || f.fainted || cd.notTypes?.some((t) => f.types.includes(t))) continue;
+      if (this.futureAttacks.some((x) => x.auto && x.moveId === cd.move && x.side === f.side && x.slot === slot)) continue;
+      this.futureAttacks.push({ side: f.side, slot, user: c, moveId: cd.move, type: this.data.getMove(cd.move).type, turns: cd.turns, auto: true });
+      this.msg((cd.message ?? "{name} sent an attack at {foe} into the future!").replaceAll("{name}", c.name).replaceAll("{foe}", f.name));
+      return;
+    }
   },
   /** A tailwind on c's side sets off its ability (Wind Rider, Wind Power). */
   catchTailwind(c: BattleCreature): void {

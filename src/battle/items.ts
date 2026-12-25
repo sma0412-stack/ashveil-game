@@ -34,6 +34,33 @@ export const items = part({
       this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`);
     }
   },
+  /** berriesHitFoe: the holder eats its berry, and the foe gets the worst of it. False if c isn't one of them. */
+  spoils(c: BattleCreature): boolean {
+    const id = c.item;
+    if (!id || !c.hooks.berriesHitFoe || !this.heldOf(c)?.berry) return false;
+    this.msg(`${c.name} ate its ${this.data.getItem(id).name}!`);
+    this.consumeItem(c);
+    this.applyBerry(c, id);
+    return true;
+  },
+  /** What a berry eaten by a holder of berriesHitFoe does, turned around, to the foe across from it. */
+  spoiledBerry(c: BattleCreature, id: Id): void {
+    const h = this.fieldHeld(id), foes = this.foeSide(c).active, f = foes[this.ownSide(c).active.indexOf(c)] ?? foes.find((x) => x && !x.fainted);
+    if (!h || !f || f.fainted) return;
+    const m = this.berryMult(c), ph = h.pinchHeal, down = (st: Partial<Record<BoostKey, number>>) => Object.fromEntries(Object.entries(st).map(([k, v]) => [k, -v * m]));
+    this.msg(`[${this.abilityName(c)}] The berry had the opposite effect on ${f.name}!`);
+    const cure = h.curesStatus, passes = c.status;
+    if (passes && (cure === true || (Array.isArray(cure) && cure.includes(passes))) && !f.status && !this.statusImmune(f, passes, c)) this.inflictStatus(f, passes, c);
+    for (const v of h.curesVolatiles ?? []) if (c.volatiles.has(v) && !f.volatiles.has(v)) this.addVolatile(c, f, v);
+    if (h.pinchStats?.stats) this.boost(f, down(h.pinchStats.stats), c);
+    if (h.pinchStats?.randomStat) {
+      const open = (["atk", "def", "spa", "spd", "spe"] as BoostKey[]).filter((k) => f.boosts[k] > -6);
+      if (open.length) this.boost(f, { [open[randInt(this.rng, 0, open.length - 1)]]: -h.pinchStats.randomStat * m }, c);
+    }
+    if (h.onHitStats) this.boost(f, down(h.onHitStats.stats), c);
+    const lost = ph?.amount !== undefined ? ph.amount * m : f.maxHp * (frac(ph?.healPercent ?? 0) + (h.superEffectiveHeal ?? 0)) * m;
+    if (lost > 0) this.applyDamage(f, Math.max(1, Math.floor(lost)), { indirect: true });
+  },
   /** The effect of eating a berry outside its normal trigger (Cud Chew). */
   eatBerryAgain(c: BattleCreature, id: Id) {
     if (!this.fieldHeld(id) || c.fainted) return;
@@ -44,6 +71,7 @@ export const items = part({
   applyBerry(c: BattleCreature, id: Id) {
     const h = this.fieldHeld(id);
     if (!h || c.fainted) return;
+    if (c.hooks.berriesHitFoe) { this.spoiledBerry(c, id); return; }
     const m = this.berryMult(c);
     const scaled = (st: Partial<Record<BoostKey, number>>) => Object.fromEntries(Object.entries(st).map(([k, v]) => [k, v * m]));
     if (h.pinchHeal) {
@@ -87,12 +115,14 @@ export const items = part({
     if (c.fainted || !this.canEatBerry(c)) return;
     if (h && (c.healsWait || this.healBlocked(c))) return;
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
+      if (this.spoils(c)) return;
       const name = this.data.items.get(c.item!)!.name, m = held?.berry ? this.berryMult(c) : 1;
       this.consumeItem(c);
       this.healMI(c, h.amount !== undefined ? h.amount * m : c.maxHp * frac(h.healPercent ?? 0) * m);
       this.msg(`${c.name} restored HP using its ${name}!`);
       if (h.confuseIfLowers && this.data.natures.get(c.ref.nature)?.minus === h.confuseIfLowers && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
     } else if (ps && c.hp <= c.maxHp * this.pinchAt(c, ps.belowPercent)) {
+      if (this.spoils(c)) return;
       const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
       this.consumeItem(c);
       this.msg(`${c.name} used its ${name}!`);
@@ -112,7 +142,7 @@ export const items = part({
   /** An item that ends conditions of its holder (Mental Herb, Persim Berry): it is used up and ends every one of them it can. */
   cureVolatiles(c: BattleCreature): void {
     const cures = this.heldOf(c)?.curesVolatiles?.filter((v) => c.volatiles.has(v));
-    if (!cures?.length || !this.canEatBerry(c)) return;
+    if (!cures?.length || !this.canEatBerry(c) || this.spoils(c)) return;
     this.msg(`${c.name} used its ${this.data.getItem(c.item!).name}!`);
     this.consumeItem(c);
     for (const v of cures) this.endVolatile(c, v);

@@ -41,7 +41,7 @@ export const hits = part({
       return no(t);
     });
     keep(({ t }) => {
-      if (this.flagImmune(t, move) || this.needsUnmet(user, t, move)) return false;
+      if (this.flagImmune(t, move, user) || this.needsUnmet(user, t, move)) return false;
       if (move.needsSharedType && !t.types.some((x) => user.types.includes(x))) return no(t);
       if (move.carriesTarget?.immuneTypes?.some((x) => t.types.includes(x))) return no(t);
       return !this.boostBlocked(user, t, move, type);
@@ -148,6 +148,10 @@ export const hits = part({
     this.boost(user, Object.fromEntries(up));
     for (const [k] of up) t.boosts[k] = 0;
   },
+  /** What t would soak up a move of this type with, if anything; attack: it isn't a status move. */
+  soakFor(user: BattleCreature, t: BattleCreature, type: string, attack = true): { by: NonNullable<AbilityHooks["onTryHit"]>; name: string } | undefined {
+    return this.soaksOf(user, t).find((x) => (x.by.absorbType === type || !!x.by.alsoTypes?.includes(type)) && (attack || !x.by.damagingOnly));
+  },
   /** The target's field or ability soaks the move up (Volt Absorb, Flash Fire); preview: the damage it would have done, if it is that kind of move. */
   absorbs(user: BattleCreature, t: BattleCreature, move: MoveDef, type: string, preview?: () => number): boolean {
     const fa = t !== user && preview ? this.fieldParts().flatMap((p) => p.mods.typeAbsorb ?? []).find((a) => a.moveType === type && this.creatureOk(t, a)) : undefined;
@@ -156,7 +160,7 @@ export const hits = part({
       if (!this.healBlocked(t)) this.healMI(t, t.maxHp * fa.healPercent);
       return true;
     }
-    const soak = this.soaksOf(user, t).find((x) => x.by.absorbType === type);
+    const soak = this.soakFor(user, t, type, move.category !== "status");
     if (!soak) return false;
     const th = soak.by;
     const refl = th.reflectPercent && preview ? Math.floor(preview() * frac(th.reflectPercent)) : 0;
@@ -383,7 +387,7 @@ export const hits = part({
     if (s.guard) this.guardAnswers(user, t, move, s.guard);
     if (s.crit && t.hooks.onCritTaken) this.boost(t, t.hooks.onCritTaken.stats);
     const h = this.heldOf(t);
-    if (h?.superEffectiveHeal && s.eff > 1 && !t.fainted && !t.healsWait && this.canEatBerry(t) && !this.healBlocked(t)) {
+    if (h?.superEffectiveHeal && s.eff > 1 && !t.fainted && !t.healsWait && this.canEatBerry(t) && !this.healBlocked(t) && !this.spoils(t)) {
       const name = this.data.getItem(t.item!).name;
       this.consumeItem(t);
       this.healMI(t, t.maxHp * h.superEffectiveHeal * this.berryMult(t));
@@ -586,7 +590,7 @@ export const hits = part({
         this.msg(`${t.name} held up its ${this.data.getItem(t.item!).name} against ${user.name}!`);
         this.consumeItem(t);
         if (!this.standsFirm(user)) this.pendingDrags.push(user);
-      } else if (h?.onHitStats && h.berry && this.onHitStatsApply(h.onHitStats, move, type) && this.canEatBerry(t)) {
+      } else if (h?.onHitStats && h.berry && this.onHitStatsApply(h.onHitStats, move, type) && this.canEatBerry(t) && !this.spoils(t)) {
         const m = this.berryMult(t);
         this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} activated!`);
         this.consumeItem(t);

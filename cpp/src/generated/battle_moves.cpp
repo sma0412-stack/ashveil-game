@@ -176,7 +176,7 @@ V Battle_aimFor(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& chosen_ = a[2];
   const V t_ = ((chosen_.b() && !move_.get(k_target).is(s_randomFoe)) ? self.get(k_sides).at(chosen_.get(k_side)).get(k_active).at(chosen_.get(k_slot)).nn(V()) : V()); const bool own_ = t_.oget(k_side).eq(user_.get(k_side));
   if (move_.get(k_target).is(s_selfOrAlly)) { return ((own_ && !t_.get(k_fainted).b()) ? t_ : user_); }
-  if ((own_ && !move_.get(k_target).is(s_foe))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
+  if ((own_ && !move_.get(k_target).is(s_foe_2))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
   if (((t_.b() && !own_) && !t_.get(k_fainted).b())) { return t_; }
   return Battle_randomFoe(self, {user_}).nnV([&] { return (move_.get(k_delayed).b() ? Battle_foeSide(self, {user_}).get(k_active).at(((chosen_.b() && !own_) ? chosen_.get(k_slot) : V(0.0))).nn(V()) : V()); }); return V();
 }
@@ -459,7 +459,7 @@ V Battle_followUp(const V& self, const Args& a) {
       double top_ = 0.0;
       type_ = f_.get(k_otherwise).nnV([&] { return type_; });
       for (js::Iter it2(f_.get(k_typeBestOf)); it2.next();) { const V t_ = it2.value();
-        const double worth_ = (Battle_soaksOf(self, {c_, targets_.at(0.0)}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(t_); }) ? 0.0 : js::NN{Battle_effectiveness(self, {t_, targets_.at(0.0), c_, move_}).n(), Battle_stabFor(self, {c_, t_}).n()}.mul());
+        const double worth_ = (Battle_soakFor(self, {c_, targets_.at(0.0), t_}).b() ? 0.0 : js::NN{Battle_effectiveness(self, {t_, targets_.at(0.0), c_, move_}).n(), Battle_stabFor(self, {c_, t_}).n()}.mul());
         if ((worth_ > top_)) {
           top_ = worth_;
           type_ = t_;
@@ -941,7 +941,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   }
   if (move_.get(k_delayed).b()) {
     const V t_ = targets_.at(0.0); const double slot2_ = self.get(k_sides).at(t_.get(k_side)).get(k_active).indexOf(t_);
-    if (self.get(k_futureAttacks).some([&](const V& f_, const V&) -> bool { return (f_.get(k_side).eq(t_.get(k_side)) && f_.get(k_slot).eqN(slot2_)); })) {
+    if (self.get(k_futureAttacks).some([&](const V& f_, const V&) -> bool { return ((!f_.get(k_auto).b() && f_.get(k_side).eq(t_.get(k_side))) && f_.get(k_slot).eqN(slot2_)); })) {
       Battle_fail(self, {});
       return V();
     }
@@ -1069,7 +1069,7 @@ V Battle_spendBoosts(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& used_ = a[1];
   for (js::Iter it1(V::arr().spread(user_.get(k_volatiles))); it1.next();) { const V v_ = it1.at(0);
     const V pb_ = self.get(k_data).get(k_volatiles).mGet(v_).oget(k_powerBoost);
-    if ((!pb_.oget(k_consumedOnUse).b() || (pb_.get(k_types).b() && !pb_.get(k_types).includes(used_.get(k_type))))) { continue; }
+    if (((!pb_.oget(k_consumedOnUse).b() || (pb_.get(k_types).b() && !pb_.get(k_types).includes(used_.get(k_type)))) || (pb_.get(k_attacksOnly).b() && used_.get(k_move).get(k_category).is(s_status)))) { continue; }
     if (js::optB(used_.get(k_move).get(k_onHitEffects), [&](const V& o2) { return o2.some([&](const V& e_, const V&) -> bool { return (e_.get(k_type).is(s_volatile_2) && e_.get(k_volatile).eq(v_)); }); })) { continue; }
     user_.get(k_volatiles).del(v_);
     user_.get(k_volatileSource).del(v_);
@@ -1215,9 +1215,9 @@ V Battle_aimedBy(const V& self, const Args& a) {
 }
 
 V Battle_flagImmune(const V& self, const Args& a) {
-  const V& target_ = a[0]; const V& move_ = a[1];
+  const V& target_ = a[0]; const V& move_ = a[1]; const V& user_ = a[2];
   const V fi_ = self.get(k_data).get(k_typechart).get(k_flagImmunities); const V hi_ = Battle_heldOf(self, {target_}).oget(k_flagImmunities);
-  const V cfi_ = Battle_fieldParts(self, {}).flatMap([&](const V& p_, const V&) -> V { return p_.get(k_mods).get(k_conditionalFlagImmunities).nnV([&] { return V::arr({}); }); }).filter([&](const V& r_, const V&) -> bool { return ((r_.get(k_ifRaised).b() && (target_.get(k_boosts).at(r_.get(k_ifRaised)).n() > 0.0)) || (r_.get(k_ifSubstitute).b() && (target_.get(k_substituteHp).n() > 0.0))); });
+  const V cfi_ = (user_.oget(k_hooks).oget(k_pastFieldShelter).b() ? V::arr({}) : Battle_fieldParts(self, {})).flatMap([&](const V& p_, const V&) -> V { return p_.get(k_mods).get(k_conditionalFlagImmunities).nnV([&] { return V::arr({}); }); }).filter([&](const V& r_, const V&) -> bool { return ((r_.get(k_ifRaised).b() && (target_.get(k_boosts).at(r_.get(k_ifRaised)).n() > 0.0)) || (r_.get(k_ifSubstitute).b() && (target_.get(k_substituteHp).n() > 0.0))); });
   if (!move_.get(k_flags).some([&](const V& f_, const V&) -> bool { return ((js::optB(fi_.oat(f_), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return target_.get(k_types).includes(t_); }); }) || js::optB(hi_, [&](const V& o2) { return o2.includes(f_); })) || cfi_.some([&](const V& r_, const V&) -> bool { return r_.get(k_flags).includes(f_); })); })) { return V(false); }
   Battle_fail(self, {js::cat({"It doesn't affect ", target_.get(k_name), "..."})});
   return V(true); return V();
@@ -1276,7 +1276,7 @@ V Battle_applyStatusMove(const V& self, const Args& a) {
     keep_({V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if (!reflects_({t_}).b()) { return V(true); }
         bounce_({t_});
         return V(false); return V(); })});
-    keep_({V::fn([=](const Args& a) -> V { const V& t_ = a[0]; return V((t_.eq(user_) || (((((!Battle_abilityImmune(self, {t_, move_, moveType_, user_}).b() && !Battle_absorbs(self, {user_, t_, move_, moveType_}).b()) && !Battle_statusMoveTypeImmune(self, {user_, t_, move_, moveType_}).b()) && !Battle_flagImmune(self, {t_, move_}).b()) && !Battle_needsUnmet(self, {user_, t_, move_}).b()) && !Battle_boostBlocked(self, {user_, t_, move_, moveType_}).b()))); })});
+    keep_({V::fn([=](const Args& a) -> V { const V& t_ = a[0]; return V((t_.eq(user_) || (((((!Battle_abilityImmune(self, {t_, move_, moveType_, user_}).b() && !Battle_absorbs(self, {user_, t_, move_, moveType_}).b()) && !Battle_statusMoveTypeImmune(self, {user_, t_, move_, moveType_}).b()) && !Battle_flagImmune(self, {t_, move_, user_}).b()) && !Battle_needsUnmet(self, {user_, t_, move_}).b()) && !Battle_boostBlocked(self, {user_, t_, move_, moveType_}).b()))); })});
     const double n_ = targets_.len();
     keep_({V::fn([=](const Args& a) -> V { const V& t_ = a[0]; return (t_.eq(user_) ? V(true) : Battle_accuracyCheck(self, {user_, t_, move_.get(k_accuracy), move_})).orV([&] { return miss_({t_}); }); })});
     if ((targets_.len() < n_)) { Battle_missItem(self, {user_}); }

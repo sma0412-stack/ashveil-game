@@ -116,9 +116,13 @@ export const fields = part({
     if (this.weatherBlocked(id)) { no(this.fieldParts().find((p) => p.mods.blockedWeatherMessage)?.mods.blockedWeatherMessage ?? `The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
+    this.startWeather(id, turns ?? this.randomTurns("weather") ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns, `${def.name} began.`);
+  },
+  /** This weather is up from now on, whatever was there before. */
+  startWeather(id: Id, turns: number, message: string): void {
     const prev = this.weather?.id;
-    this.weather = { id, turns: turns ?? this.randomTurns("weather") ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns };
-    this.msg(`${def.name} began.`);
+    this.weather = { id, turns };
+    this.msg(message);
     this.syncWeatherTypes();
     for (const c of this.bySpeed()) this.restoreDecoy(c);
     if (prev) this.weatherSwapField(prev, id);
@@ -169,6 +173,7 @@ export const fields = part({
     if (ph) this.msg(ph.message ?? `${ph.name} began.`);
     this.endBlockedWeather();
     this.syncWeatherTypes();
+    this.introduceField();
     return true;
   },
   newTerrainState(id: Id, turns: number) {
@@ -414,6 +419,13 @@ export const fields = part({
     this.pendingFieldChanges = [];
     for (const { tr, from } of list) this.runTransition(tr, from, undefined, true);
   },
+  /** At the end of a turn: a room or gravity that is up changes the field (pseudoTransitions). */
+  pseudoTransition(): void {
+    for (const p of this.fieldParts()) {
+      const tr = p.mods.pseudoTransitions?.find((x) => x.pseudo.some((id) => this.pseudo.has(id)));
+      if (tr) { this.runTransition(tr, p); return; }
+    }
+  },
   /** At the end of a turn: the first field part whose weatherTransitions match the weather changes the field. */
   weatherTransition() {
     const w = this.activeWeather?.id;
@@ -565,6 +577,7 @@ export const fields = part({
   },
   /** A field blocks the weather from starting. */
   weatherBlocked(id: Id): boolean {
+    if (this.allActive().some((c) => { const l = c.fainted ? undefined : c.hooks.liftsWeatherBlock; return l === true || !!l?.includes(id); })) return false;
     return this.fieldParts().some((p) => p.mods.blocksWeather === "all" || p.mods.blocksWeather?.includes(id) || p.mods.endsWeather?.includes(id));
   },
   /** Ends a weather the new field doesn't allow. */

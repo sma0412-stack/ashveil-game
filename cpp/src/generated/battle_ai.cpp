@@ -94,7 +94,7 @@ V f_expected(const Args& a) {
   const V own_ = Battle_powerOf(b_, {user_, target_, mv_});
   const V t2 = Battle_computeDamage(b_, {user_, target_, mv_, V::rec().p(k_moveType, type_).p(k_power, own_.get(k_power)).p(k_mods, V::arr().a(powerMult_).spread(own_.get(k_mods))).p(k_damageMods, own_.get(k_damageMods)).p(k_spread, V(false)).p(k_crit, V(false)).p(k_roll, V(7.0)).p(k_ignoreTypeChart, ignoreTypeChart_)}); const V damage_ = t2.get(k_damage); const V eff_ = t2.get(k_eff);
   if (eff_.eqN(0.0)) { return V(0.0); }
-  const bool absorbed_ = Battle_soaksOf(b_, {user_, target_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(type_); });
+  const bool absorbed_ = !!Battle_soakFor(b_, {user_, target_, type_}).b();
   if (absorbed_) { return V(-1.0); }
   double v_ = ((damage_.n() * hits_.n()) * (js::nnN(mv_.get(k_accuracy), 100.0) / 100.0));
   if (((mv_.get(k_recharge).b() && !Battle_swift(b_, {user_, mv_}).b()) && ((damage_.n() * hits_.n()) < target_.get(k_hp).n()))) { v_ = v_ * 0.6; }
@@ -239,7 +239,7 @@ V f_matchUp(const Args& a) {
   return V(((hit_ + first_) - ((worst_ / 4.0) * js::minOf({2.0, (c_.get(k_maxHp).n() / c_.get(k_hp).n())})))); return V();
 }
 
-const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
+const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe_2, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
 
 const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_2, s_selfOrAlly, s_allies}); }(); return v; }
 

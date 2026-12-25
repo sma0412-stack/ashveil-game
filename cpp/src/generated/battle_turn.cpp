@@ -235,7 +235,7 @@ V Battle_update(const V& self, const Args& a) {
     Battle_checkPinchHeal(self, {c_});
     Battle_cureVolatiles(self, {c_});
     const V h_ = Battle_heldOf(self, {c_}); const V cure_ = h_.oget(k_curesStatus);
-    if (((c_.get(k_status).b() && (cure_.eqB(true) || (cure_.isArr() && cure_.includes(c_.get(k_status))))) && Battle_canEatBerry(self, {c_}).b())) {
+    if ((((c_.get(k_status).b() && (cure_.eqB(true) || (cure_.isArr() && cure_.includes(c_.get(k_status))))) && Battle_canEatBerry(self, {c_}).b()) && !Battle_spoils(self, {c_}).b())) {
       Battle_msg(self, {js::cat({c_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), " cured its status!"})});
       Battle_consumeItem(self, {c_});
       c_.put(k_status, V::null());
@@ -439,7 +439,8 @@ V Battle_fieldTurnEnd(const V& self, const Args& a) {
     }
   }
   Battle_runPendingFieldChanges(self, {});
-  Battle_weatherTransition(self, {}); return V();
+  Battle_weatherTransition(self, {});
+  Battle_pseudoTransition(self, {}); return V();
 }
 
 V Battle_fieldTick(const V& self, const Args& a) {
@@ -488,6 +489,10 @@ V Battle_residualHooks(const V& self, const Args& a) {
     if (r_.get(k_stats).b()) { Battle_boost(self, {c_, r_.get(k_stats)}); }
     if (((r_.get(k_volatile).b() && !c_.get(k_fainted).b()) && !c_.get(k_volatiles).has(r_.get(k_volatile)))) { Battle_addVolatile(self, {c_, c_, r_.get(k_volatile)}); }
     if ((((r_.get(k_status).b() && !c_.get(k_fainted).b()) && !c_.get(k_status).b()) && !Battle_statusImmune(self, {c_, r_.get(k_status)}).b())) { Battle_inflictStatus(self, {c_, r_.get(k_status)}); }
+    if (((r_.get(k_useMove).b() && !c_.get(k_fainted).b()) && !((c_.get(k_movedThisTurn).b() && !!c_.get(k_lastMoveId).b()) && js::optB(r_.get(k_unlessUsed), [&](const V& o3) { return o3.includes(c_.get(k_lastMoveId)); })))) {
+      const V move_ = GameData_getMove(self.get(k_data), {r_.get(k_useMove)}); const V full_ = move_.get(k_onHitEffects).find([&](const V& e_, const V&) -> bool { return e_.get(k_type).is(s_stockpile); });
+      if ((!(full_.oget(k_type).is(s_stockpile) && (c_.get(k_stockpile).n() >= full_.get(k_max).n())) && !Battle_wontWork(self, {c_, move_, move_.get(k_type), V::arr({c_})}).b())) { Battle_useExtra(self, {c_, move_}); }
+    }
   } return V();
 }
 
@@ -526,7 +531,9 @@ V Battle_poisonTurnEnd(const V& self, const Args& a) {
     }
   } else if ((!c_.get(k_hooks).get(k_magicGuard).b() && !c_.get(k_hooks).get(k_unhinderedByStatus).b())) {
     Battle_msg(self, {js::cat({c_.get(k_name), " is hurt by poison!"})});
-    Battle_applyDamage(self, {c_, (c_.get(k_status).is(s_psn) ? V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() / 8.0))})) : V((js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() / 16.0))}) * c_.get(k_toxicCounter).n()))), V::rec().p(k_indirect, V(true))});
+    const V lost_ = Battle_applyDamage(self, {c_, (c_.get(k_status).is(s_psn) ? V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() / 8.0))})) : V((js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() / 16.0))}) * c_.get(k_toxicCounter).n()))), V::rec().p(k_indirect, V(true))});
+    const V eaten_ = ((lost_.n() > 0.0) ? Battle_allActive(self, {}).find([&](const V& o_, const V&) -> bool { return (!o_.get(k_fainted).b() && o_.get(k_hooks).get(k_onPoisonDamage).b()); }).oget(k_hooks).oget(k_onPoisonDamage) : V());
+    if ((eaten_.b() && !c_.get(k_fainted).b())) { Battle_boost(self, {c_, eaten_}); }
   } return V();
 }
 
@@ -578,6 +585,8 @@ V Battle_abilityTurnEnd(const V& self, const Args& a) {
     } }
   if (c_.get(k_hooks).get(k_foeTurnEnd).b()) { Battle_wearDownFoes(self, {c_}); }
   if (c_.get(k_fainted).b()) { return V(); }
+  if (c_.get(k_hooks).get(k_randomWeather).b()) { Battle_stirWeather(self, {c_}); }
+  if (c_.get(k_hooks).get(k_castsDelayed).b()) { Battle_castDelayed(self, {c_}); }
   const V rg_ = c_.get(k_hooks).get(k_regrowBerry);
   if (((rg_.b() && !c_.get(k_item).b()) && c_.get(k_lastBerry).b())) {
     const bool always_ = (!!Battle_get_activeWeather(self).b() && !!js::optB(rg_.get(k_alwaysInWeather), [&](const V& o2) { return o2.includes(Battle_get_activeWeather(self).get(k_id)); }));
@@ -616,7 +625,7 @@ V Battle_wearDownFoes(const V& self, const Args& a) {
     if ((r_.get(k_cycle).b() && (c_.get(k_cycleAt).n() < 0.0))) { c_.put(k_cycleAt, f_randInt({self.get(k_rng), V(0.0), V((r_.get(k_cycle).len() - 1.0))})); }
     const V part2_ = (r_.get(k_cycle).b() ? r_.get(k_cycle).at(std::fmod(c_.get(k_cycleAt).n(), r_.get(k_cycle).len())) : V((js::nnN(r_.get(k_percent), 0.0) * (r_.get(k_upTo).b() ? f_.get(k_activeTurns).n() : 1.0))));
     if ((part2_.n() <= 0.0)) { continue; }
-    Battle_msg(self, {r_.get(k_message).nnV([&] { return js::cat({"[", Battle_hookName(self, {c_, s_foeTurnEnd, r_}), "] {foe} is losing its strength!"}); }).replaceAll(s_name, c_.get(k_name)).replaceAll(s_foe_2, f_.get(k_name))});
+    Battle_msg(self, {r_.get(k_message).nnV([&] { return js::cat({"[", Battle_hookName(self, {c_, s_foeTurnEnd, r_}), "] {foe} is losing its strength!"}); }).replaceAll(s_name, c_.get(k_name)).replaceAll(s_foe, f_.get(k_name))});
     const V lost_ = Battle_applyDamage(self, {f_, V(js::maxOf({1.0, std::floor((f_.get(k_maxHp).n() * (r_.get(k_upTo).b() ? js::minOf({r_.get(k_upTo).n(), part2_.n()}) : part2_.n())))})), V::rec().p(k_indirect, V(true))});
     if ((!r_.get(k_drains).b() || (lost_.n() <= 0.0))) { continue; }
     if (f_.get(k_hooks).get(k_drainHurts).b()) { Battle_oozeHurts(self, {c_, f_, lost_}); } else { Battle_healMI(self, {c_, f_modify({lost_, Battle_drainBoost(self, {c_})})}); }

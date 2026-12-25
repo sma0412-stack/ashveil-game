@@ -2,7 +2,7 @@
 import { calcStats, evYieldOf, gainEvs, gainExp } from "../core/creature";
 import { frac } from "../core/forms";
 import { chance } from "../core/rng";
-import type { BossEffect, BossSideChange, MoveDef } from "../core/types";
+import type { BoostKey, BossEffect, BossSideChange, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { Side } from "./types";
 import { BOOST_KEYS, NEGATIVE_VOLATILES, VOLATILE_ALIASES, part, zeroBoosts } from "./util";
@@ -177,6 +177,7 @@ export const faints = part({
     const downed: { c: BattleCreature; by?: BattleCreature }[] = [];
     while (this.faintQueue.length) {
       const { c, by } = this.faintQueue.shift()!;
+      if (this.getsUp(c)) continue;
       // only a move being used right now is answered, not one from turns ago that lands (Future Sight)
       const killer = by && by !== c && this.fieldTrigger?.user === by ? by : undefined;
       const takesDown = !!killer && killer.side !== c.side && this.hasVolatileWith(c, (d) => !!d.faintTakesAttacker);
@@ -192,13 +193,33 @@ export const faints = part({
     }
     if (downed.length) this.koRewards(downed);
   },
+  /** The first time a creature with revivesOnce goes down it gets up again, healed. */
+  getsUp(c: BattleCreature): boolean {
+    let r = this.data.abilities.get(c.ref.ability)?.hooks?.revivesOnce;
+    if (!r || c.revived) return false;
+    for (const p of this.fieldParts()) r = p.mods.abilityOverrides?.[c.ref.ability]?.revivesOnce ?? r;
+    c.revived = true;
+    c.falling = false;
+    const form = r.form ? c.resolveForm(r.form) : null;
+    if (form && form !== c.formId) c.settleForm(form, false);
+    c.status = null;
+    c.hp = Math.max(1, Math.floor(c.maxHp * frac(r.healPercent ?? 1)));
+    if (r.restoresStats) for (const k of BOOST_KEYS) if (c.boosts[k] < 0) c.boosts[k] = 0;
+    this.msg((r.message ?? "{name} went down... and got up again!").replaceAll("{name}", c.name));
+    return true;
+  },
   /** What a creature gets for striking others down: Moxie-type boosts scaled by how many went down together, and a field's koBoost for each. */
   koRewards(downed: { c: BattleCreature; by?: BattleCreature }[]) {
     const src = downed[downed.length - 1].by, n = downed.length;
     let ko = src && !src.fainted && src.isActive ? src.hooks.onKO : undefined;
-    if (ko?.once) { if (src!.koBoosted) ko = undefined; else src!.koBoosted = true; }
+    // the one time isn't used up while none of the stats can rise
+    if (ko?.once) { if (src!.koBoosted || (ko.stats && !(Object.keys(ko.stats) as BoostKey[]).some((k) => src!.boosts[k] < 6))) ko = undefined; else src!.koBoosted = true; }
     if (ko?.stats) this.boost(src!, ko.once ? ko.stats : Object.fromEntries(Object.entries(ko.stats).map(([k, v]) => [k, v! * n])));
     if (ko?.highestStat) this.boost(src!, { [this.highestStat(src!)]: ko.highestStat * n });
+    if (ko?.healPercent && src!.hp < src!.maxHp && !this.healBlocked(src!)) {
+      this.heal(src!, Math.floor(src!.maxHp * ko.healPercent) * n);
+      this.msg(`[${this.hookName(src!, "onKO")}] ${src!.name} restored HP.`);
+    }
     let kb = 0;
     for (const p of this.fieldParts()) kb += p.mods.koBoost ?? 0;
     if (kb) for (const { c, by } of downed) if (by && !by.fainted && by.isActive) this.boost(by, { [this.highestStat(c)]: kb });

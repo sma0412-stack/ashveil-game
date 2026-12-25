@@ -209,7 +209,8 @@ export type MoveEffect =
   | { type: "setTerrain"; terrain: Id; turns?: number; oneOf?: Id[]; whole?: boolean }
   | { type: "setPseudo"; pseudo: Id; turns?: number }
   /** anyWeather: also without the weather the condition asks for. */
-  | { type: "setSideCondition"; condition: Id; turns?: number; anyWeather?: boolean }
+  /** renews: if it is up already, it lasts at least that long from now on. */
+  | { type: "setSideCondition"; condition: Id; turns?: number; anyWeather?: boolean; renews?: boolean }
   /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
   | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number;
       /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
@@ -671,8 +672,14 @@ export interface AbilityHooks {
     transform?: boolean;
     /** Removes damage-reducing screens from both sides (Screen Cleaner). */
     clearScreens?: boolean;
-    /** Heals the holder's ally by this fraction of its max HP (Hospitality). */
-    allyHealPercent?: number;
+    /** Heals the holder's ally by this fraction of its max HP (Hospitality); {name}: the holder, {ally}: its ally. */
+    allyHealPercent?: number; allyHealMessage?: string;
+    /** The other way round from download: +1 Defense if the foes' Attack total is at least their Sp. Atk total, else +1 Sp. Def. */
+    fortify?: boolean | { stages?: number; both?: boolean };
+    /** The holder also becomes of the types the foe across from it has, and resists moves of the types it got that way. */
+    reflectsTypes?: boolean;
+    /** Coming in counts as one use of this move for what changes the field, once for as long as the field lasts. */
+    countsAsMove?: Id;
     /** Announces the foes' held items (Frisk). */
     frisk?: boolean;
     /** The holder becomes a random type from the type chart (Download on a dimensional field). */
@@ -819,8 +826,10 @@ export interface AbilityHooks {
     damageMultiplier?: number;
   };
   onTryHit?: {
-    /** Moves of this type are absorbed: no damage, heal, and reflect part of what would have been dealt. */
-    absorbType: string;
+    /** Moves of this type (or one of alsoTypes) are absorbed: no damage, heal, and reflect part of what would have been dealt. */
+    absorbType: string; alsoTypes?: string[];
+    /** Only attacks, not status moves. */
+    damagingOnly?: boolean;
     /** With a field roll (Short-Circuit): stats and heal (fraction of max HP) picked by the roll's index, replacing stats and healPercent. */
     cycle?: Id; cycleStats?: Partial<Record<BoostKey, number>>[]; cycleHeal?: number[];
     /** Fraction of max HP (0.25). Values above 1 are read as percentages (25 => 0.25). */
@@ -931,7 +940,8 @@ export interface AbilityHooks {
     /** After cureStatusChance cures a status: heal this share of max HP and apply these stat changes (Shed Skin in a dragon's den). */
     onCure?: { healPercent?: number; stats?: Partial<Record<BoostKey, number>> }; /** The holder gains this volatile if it lacks it. */ volatile?: Id;
     /** healPercent goes to its ally as well. */ allies?: boolean; /** healPercent for each fainted member of the other party. */ perFaintedFoe?: boolean;
-    /** The holder gets this status, if it can. */ status?: MajorStatus })[];
+    /** The holder gets this status, if it can. */ status?: MajorStatus;
+    /** The holder uses this move, if anything can come of it and it hasn't used one of `unlessUsed` this turn; no PP. */ useMove?: Id; unlessUsed?: Id[] })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
@@ -947,7 +957,8 @@ export interface AbilityHooks {
   /** When the holder's move knocks out a target (Moxie). */
   /** On knocking out a foe: these boosts, and/or raise the holder's highest raw stat by highestStat stages (Beast Boost). */
   /** once: only the first knockout of the battle counts (Battle Bond). */
-  onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number; once?: boolean };
+  /** healPercent: of its max HP, for each. */
+  onKO?: { stats?: Partial<Record<BoostKey, number>>; highestStat?: number; once?: boolean; healPercent?: number };
   /** Major statuses the holder can't get (Limber, Insomnia...). "psn" also covers "tox". */
   statusImmunities?: MajorStatus[];
   /** Volatiles the holder can't get (Inner Focus: flinch, Oblivious: infatuation, taunt). */
@@ -1207,6 +1218,36 @@ export interface AbilityHooks {
   categoryByAttack?: Id[];
   /** Statuses that nobody on the holder's side gets while meeting the condition. */
   sideStatusImmunities?: (HookCondition & { blocks: MajorStatus[] })[];
+
+  // ---- made for Rejuvenation's own abilities
+  /** Fields of these moves that are different when the holder uses them. */
+  moveOverrides?: Record<Id, Partial<MoveDef>>;
+  /** The holder's moves of these types have these flags as well. */
+  addsFlags?: { types: string[]; flags: string[] }[];
+  /** Added to the critical-hit stage of everyone on the holder's side. */
+  sideCritStage?: number;
+  /** Healing in battle gives everyone on the holder's side this much more. */
+  sideHealing?: number;
+  /** No stat of the holder ever goes down, by its own doing either. */
+  keepsStats?: boolean;
+  /** Whatever raises the holder's stats, short of an ally's move, raises its ally's as much. */
+  sharesRaises?: boolean;
+  /** Berries the holder eats do the opposite of what they should, and to the foe across from it: they hurt, lower stats and pass on what they would cure. */
+  berriesHitFoe?: boolean;
+  /** The first time a creature that brought this ability along goes down, it gets up again, whatever its ability is by then. */
+  revivesOnce?: { healPercent?: number; form?: Id; message?: string; /** Its lowered stats are back to normal. */ restoresStats?: boolean };
+  /** As the holder comes in and at every turn's end another of these weathers than the one that is up, chosen at random, with its message ({name}). */
+  randomWeather?: { of: Record<Id, string>; turns: number };
+  /** Fields that keep weather out let these through, or any, while the holder is there. */
+  liftsWeatherBlock?: true | Id[];
+  /** At every turn's end the holder aims this move at a foe that has none of its kind coming yet; it lands after that many turns, as Future Sight does. */
+  castsDelayed?: { move: Id; turns: number; notTypes?: string[]; message?: string };
+  /** Whoever loses HP to poison while the holder is there gets these stat changes. */
+  onPoisonDamage?: Partial<Record<BoostKey, number>>;
+  /** A line for the first time the holder is out on a field that gives it this. */
+  fieldIntro?: string;
+  /** The holder's moves reach creatures that a field shelters from moves with some flag. */
+  pastFieldShelter?: boolean;
 }
 /** Conditions for generic ability hooks; every condition given must hold. */
 export interface HookCondition {
@@ -1260,6 +1301,10 @@ export interface HookCondition {
   otherFaster?: boolean;
   /** Power hooks only: the target hasn't moved yet this turn (Bolt Beak). */
   beforeTarget?: boolean;
+  /** Power and damage hooks only: the other creature in the hit has less than this part of its HP left. */
+  otherHpBelow?: number;
+  /** The holder is under something that one of these moves did to it (Fire Spin). */
+  underMoves?: Id[];
   /** The holder is of none of these types. */
   notTypes?: string[];
   /** The holder is in this stance (see stances). */
@@ -1853,6 +1898,8 @@ export interface FieldModifiers {
   weatherTransitions?: (FieldChange & { weather: Id[]; afterTurns?: number;
     /** Once none of the weathers is active, the new field turns back into this one, with this message (Crystal Cavern going dark). */
     revertMessage?: string })[];
+  /** Changes at the end of a turn while one of these rooms or gravity is up. */
+  pseudoTransitions?: (FieldChange & { pseudo: Id[] })[];
 }
 /**
  * A change of field. `to: null` ends the field (or the overlay) and the one underneath returns.
@@ -2225,7 +2272,8 @@ export interface VolatileDef {
   ofAbility?: boolean;
   /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
   /** as "stat": on the user's attacking stat (Flash Fire). */
-  powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean; as?: "stat" };
+  /** attacksOnly: status moves don't use it up. */
+  powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean; attacksOnly?: boolean; as?: "stat" };
   /** Foes can't use moves the holder also knows (Imprison). */
   imprisons?: boolean;
   /** Moves of these types hit the holder despite these type immunities (Foresight: Normal and Fighting on Ghost). */

@@ -81,6 +81,7 @@ V Battle_new(const Args& a) {
   self.put(k_calledBoost, V::null());
   self.put(k_symbiosisQueue, V::arr({}));
   self.put(k_copyingBoosts, V(false));
+  self.put(k_sharingRaises, V(false));
   self.put(k_pursued, V::null());
   self.put(k_currentMoveUser, V::null());
   self.put(k_turnEnding, V(false));

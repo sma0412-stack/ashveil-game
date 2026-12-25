@@ -26,7 +26,9 @@ export const effects = part({
   healBlocked(c: BattleCreature): boolean { return !this.zRunning && this.hasVolatileWith(c, (d) => !!d.blocksHealing); },
   heal(c: BattleCreature, amount: number) {
     if (c.fainted || this.healBlocked(c)) return;
-    c.hp = c.hp + Math.max(1, Math.floor(amount));
+    let more = 1;
+    if (c.isActive) for (const a of this.ownSide(c).active) if (a && !a.fainted) more = Math.max(more, a.hooks.sideHealing ?? 1);
+    c.hp = c.hp + Math.max(1, Math.floor(amount * more));
     this.checkThreshold(c);
   },
   /** Changes c's stats; true if any of them moved (or the change was thrown back at its source). plain: its ability doesn't turn the change around or double it. */
@@ -42,6 +44,9 @@ export const effects = part({
       }
       if (v < 0 && source && source !== c && this.heldOf(c)?.blocksFoeStatDrops) {
         this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} prevents its stats from being lowered!`); continue;
+      }
+      if (v < 0 && (source && source !== c ? this.defHooks(source, c) : c.hooks).keepsStats) {
+        this.msg(`[${this.hookName(c, "keepsStats")}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue;
       }
       const veil = v < 0 ? this.allyGuardFor(c, source) : undefined;
       if (veil) { this.msg(`[${this.abilityName(veil)}] ${c.name}'s stats were not lowered!`); continue; }
@@ -71,7 +76,13 @@ export const effects = part({
       // once for every stat a foe lowers (Defiant)
       if (c.boosts[k] < before && source && source.side !== c.side && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
     }
-    if (this.copyingBoosts || !Object.keys(gained).length) return moved;
+    if (!Object.keys(gained).length) return moved;
+    const pal = c.hooks.sharesRaises && !this.sharingRaises && !(source && source !== c && source.side === c.side) ? this.allyOf(c) : null;
+    if (pal && !pal.fainted) {
+      this.sharingRaises = true;
+      try { this.boost(pal, gained); } finally { this.sharingRaises = false; }
+    }
+    if (this.copyingBoosts) return moved;
     for (const o of this.foeSide(c).active) {
       if (!o || o.fainted) continue;
       if (o.hooks.copyFoeBoosts) o.waiting.ability = addStats(o.waiting.ability, gained);
@@ -452,14 +463,14 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           // a partner whose ability feeds on the move's type does so here too, but the scent itself doesn't reach it (Sap Sipper)
           for (const o of this.sides[user.side].active) {
-            const ab = o && o !== user && !o.fainted && move.category === "status" ? this.soaksOf(user, o).find((x) => x.by.absorbType === move.type) : undefined;
+            const ab = o && o !== user && !o.fainted && move.category === "status" ? this.soakFor(user, o, move.type, false) : undefined;
             if (o && ab?.by.stats) this.boost(o, ab.by.stats);
           }
           if (e.message) this.msg(e.message);
           each(this.sides[user.side].party, (p) => {
             if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
-            if (p !== user && move.category === "status" && (this.soaksOf(user, p).some((x) => x.by.absorbType === move.type) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
+            if (p !== user && move.category === "status" && (!!this.soakFor(user, p, move.type, false) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
             p.status = null;
             this.msg(`${p.name} was cured of its status!`);
           });
@@ -769,7 +780,9 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const def = this.data.sideConditions.get(e.condition)!;
           const side = this.ownSide(user);
-          if (side.conditions.has(e.condition)) { if (move.category === "status") this.fail(); else this.effectMissed = true; break; }
+          const left = side.conditions.get(e.condition);
+          if (left !== undefined && e.renews) { side.conditions.set(e.condition, left > 0 ? Math.max(left, this.turnsFor(e.condition, e.turns, user, def.defaultTurns)) : left); break; }
+          if (left !== undefined) { if (move.category === "status") this.fail(); else this.effectMissed = true; break; }
           if (def.guards?.countsAsGuard) this.countGuard(user);
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
@@ -981,7 +994,7 @@ export const effects = part({
       this.aside(() => this.inflictStatus(source, s, t));
     }
     const cure = this.heldOf(t)?.curesStatus;
-    if ((cure === true || (Array.isArray(cure) && cure.includes(s))) && this.canEatBerry(t)) {
+    if ((cure === true || (Array.isArray(cure) && cure.includes(s))) && this.canEatBerry(t) && !this.spoils(t)) {
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} cured its status!`);
       this.consumeItem(t);
       t.status = null;

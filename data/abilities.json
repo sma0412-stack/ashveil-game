@@ -4208,5 +4208,651 @@
         }
       }
     }
+  },
+  {
+    "id": "accumulation",
+    "name": "Accumulation",
+    "description": "At the end of every turn the bearer stockpiles, unless it spent its stockpile that turn.",
+    "hooks": {
+      "onResidual": [
+        {
+          "useMove": "stockpile",
+          "unlessUsed": [
+            "spit-up",
+            "swallow"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "chi-focus",
+    "name": "Chi Focus",
+    "description": "The bearer and its ally land critical hits far more often.",
+    "hooks": {
+      "sideCritStage": 2
+    }
+  },
+  {
+    "id": "coal-furnace",
+    "name": "Coal Furnace",
+    "description": "Rock moves do nothing to the bearer; they stoke its next Fire attack to 1.5x damage.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Rock",
+        "volatile": "coal-furnace"
+      }
+    }
+  },
+  {
+    "id": "deadeye",
+    "name": "Deadeye",
+    "description": "The bearer lands critical hits more often, and they do 1.5x damage on top.",
+    "hooks": {
+      "critStage": 1,
+      "damageDealt": [
+        {
+          "crit": true,
+          "multiplier": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "defragment",
+    "name": "Defragment",
+    "description": "On entry the bearer's Defense or Sp. Def rises, whichever answers the foes' stronger side. Its moves never miss.",
+    "hooks": {
+      "sureHit": true,
+      "onSwitchIn": {
+        "fortify": true
+      }
+    }
+  },
+  {
+    "id": "dessert-tray",
+    "name": "Dessert Tray",
+    "description": "The bearer and its ally get back 1/16 of their HP at the end of every turn.",
+    "hooks": {
+      "onResidual": [
+        {
+          "healPercent": 0.0625,
+          "allies": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "execution",
+    "name": "Execution",
+    "description": "Attacks do double damage to targets below half HP, and a knockout gives back 1/8 of the bearer's HP. Others can't lower its Attack or Sp. Atk.",
+    "hooks": {
+      "preventStatDrops": [
+        "atk",
+        "spa"
+      ],
+      "onKO": {
+        "healPercent": 0.125
+      },
+      "damageDealt": [
+        {
+          "otherHpBelow": 0.5,
+          "multiplier": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "extra-fluffy-mane",
+    "name": "Extra-Fluffy Mane",
+    "description": "The bearer and its ally take a quarter less damage. Whoever touches the bearer is caught in its mane.",
+    "hooks": {
+      "damageTaken": [
+        {
+          "multiplier": 0.75
+        }
+      ],
+      "allyDamageTaken": 0.75,
+      "onContact": {
+        "volatile": "bound"
+      }
+    }
+  },
+  {
+    "id": "foam-spray",
+    "name": "Foam Spray",
+    "description": "When an attack hits the bearer, the Defense of everyone around it drops by one stage.",
+    "hooks": {
+      "onDamagingHit": {
+        "othersStats": {
+          "def": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "gravity-control",
+    "name": "Gravity Control",
+    "description": "Gravity grows strong when the bearer enters the battle. The bearer itself floats all the same.",
+    "hooks": {
+      "onSwitchIn": {
+        "setPseudo": "gravity"
+      },
+      "onImmunity": {
+        "types": [
+          "Ground"
+        ],
+        "airborne": true
+      },
+      "floatsThroughGravity": true
+    }
+  },
+  {
+    "id": "hotshot",
+    "name": "Hotshot",
+    "description": "Moves used by or against the bearer never miss. Its ball, kick and shot moves have 1.3x power.",
+    "hooks": {
+      "noGuard": true,
+      "pastFieldShelter": true,
+      "basePower": [
+        {
+          "ids": [
+            "pyro-ball",
+            "double-kick",
+            "shadow-ball",
+            "stacking-shot",
+            "mega-kick",
+            "weather-ball",
+            "mud-shot",
+            "anchor-shot",
+            "blaze-kick",
+            "electro-ball",
+            "gunk-shot",
+            "low-kick",
+            "high-jump-kick",
+            "alpha-shot",
+            "axe-kick",
+            "barrage",
+            "bullet-seed",
+            "energy-ball",
+            "gyro-ball",
+            "ice-ball",
+            "jump-kick",
+            "mirror-shot",
+            "mist-ball",
+            "pollen-puff",
+            "rock-blast",
+            "rolling-kick",
+            "scale-shot",
+            "snipe-shot",
+            "thunderous-kick",
+            "triple-kick",
+            "trop-kick"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
+  },
+  {
+    "id": "inexorable",
+    "name": "Inexorable",
+    "description": "The bearer's moves have 1.3x power against a target that hasn't moved yet.",
+    "hooks": {
+      "basePower": [
+        {
+          "beforeTarget": true,
+          "multiplier": 1.3
+        }
+      ]
+    }
+  },
+  {
+    "id": "invigorate",
+    "name": "Invigorate",
+    "description": "Healing does the bearer and its ally 1.2x as much good.",
+    "hooks": {
+      "sideHealing": 1.2
+    }
+  },
+  {
+    "id": "jungle-beat",
+    "name": "Jungle Beat",
+    "description": "The bearer's Grass moves are sound moves. Its sound moves have 1.3x power, and it takes half damage from those of others.",
+    "hooks": {
+      "addsFlags": [
+        {
+          "types": [
+            "Grass"
+          ],
+          "flags": [
+            "sound",
+            "bypasssub"
+          ]
+        }
+      ],
+      "basePower": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 1.3
+        }
+      ],
+      "damageTaken": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "multiplier": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "lunar-idol",
+    "name": "Lunar Idol",
+    "description": "The bearer floats. Its Ice moves have 1.5x power, and so has its Sp. Atk in hail or snow.",
+    "hooks": {
+      "onImmunity": {
+        "types": [
+          "Ground"
+        ],
+        "airborne": true
+      },
+      "statMultipliers": [
+        {
+          "weather": [
+            "hail",
+            "snow"
+          ],
+          "stats": {
+            "spa": 1.5
+          }
+        }
+      ],
+      "basePower": [
+        {
+          "types": [
+            "Ice"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "solar-idol",
+    "name": "Solar Idol",
+    "description": "The bearer floats. Its Fire moves have 1.5x power, and so has its Attack in harsh sunlight.",
+    "hooks": {
+      "onImmunity": {
+        "types": [
+          "Ground"
+        ],
+        "airborne": true
+      },
+      "statMultipliers": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "stats": {
+            "atk": 1.5
+          }
+        }
+      ],
+      "basePower": [
+        {
+          "types": [
+            "Fire"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "memory-leak",
+    "name": "Memory Leak",
+    "description": "Whatever raises the bearer's stats raises its ally's just as much, unless the ally did it.",
+    "hooks": {
+      "sharesRaises": true
+    }
+  },
+  {
+    "id": "one-bad-apple",
+    "name": "One Bad Apple",
+    "description": "A berry the bearer eats does its opposite to the foe instead.",
+    "hooks": {
+      "berriesHitFoe": true
+    }
+  },
+  {
+    "id": "pollenflight",
+    "name": "Pollenflight",
+    "description": "At the end of every turn the bearer drains 1/16 of the HP of every foe that isn't a Grass type, half of that from a seeded one.",
+    "hooks": {
+      "foeTurnEnd": [
+        {
+          "foe": {
+            "notTypes": [
+              "Grass"
+            ],
+            "volatiles": [
+              "leech-seed"
+            ]
+          },
+          "percent": 0.03125,
+          "drains": true
+        },
+        {
+          "foe": {
+            "notTypes": [
+              "Grass"
+            ]
+          },
+          "percent": 0.0625,
+          "drains": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "prism-power",
+    "name": "Prism Power",
+    "description": "The first time the bearer knocks out another creature, its Attack, Sp. Atk and Speed rise by one stage.",
+    "hooks": {
+      "onKO": {
+        "stats": {
+          "atk": 1,
+          "spa": 1,
+          "spe": 1
+        },
+        "once": true
+      }
+    }
+  },
+  {
+    "id": "protective-rime",
+    "name": "Protective Rime",
+    "description": "The bearer's sound moves put up an Aurora Veil for two turns and leave its ally alone.",
+    "hooks": {
+      "moveEffects": [
+        {
+          "flags": [
+            "sound"
+          ],
+          "effects": [
+            {
+              "type": "setSideCondition",
+              "condition": "aurora-veil",
+              "turns": 2,
+              "anyWeather": true,
+              "renews": true
+            }
+          ]
+        }
+      ],
+      "sparesSide": {
+        "flags": [
+          "sound"
+        ],
+        "own": true
+      }
+    }
+  },
+  {
+    "id": "quakeproof",
+    "name": "Quakeproof",
+    "description": "The bearer and its ally take half damage from Ground moves.",
+    "hooks": {
+      "sideTypeDamageTaken": {
+        "types": [
+          "Ground"
+        ],
+        "multiplier": 0.5
+      }
+    }
+  },
+  {
+    "id": "reflector",
+    "name": "Reflector",
+    "description": "On entry the bearer also takes on the types of the foe across from it, and it always resists moves of a type it took on.",
+    "hooks": {
+      "onSwitchIn": {
+        "reflectsTypes": true
+      }
+    }
+  },
+  {
+    "id": "resuscitation",
+    "name": "Resuscitation",
+    "description": "The first time the bearer goes down in a battle, it gets up again.",
+    "hooks": {
+      "revivesOnce": {
+        "message": "{name} rose from the dead!"
+      }
+    }
+  },
+  {
+    "id": "saccharine-nectar",
+    "name": "Saccharine Nectar",
+    "description": "The first time the bearer enters a battle, the foes' Speed drops by one stage.",
+    "hooks": {
+      "onSwitchIn": {
+        "firstTime": {
+          "foeStats": {
+            "spe": -1
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "soul-eater",
+    "name": "Soul Eater",
+    "description": "Ghost attacks don't hurt the bearer; they give back a quarter of its HP.",
+    "hooks": {
+      "onTryHit": {
+        "absorbType": "Ghost",
+        "damagingOnly": true,
+        "healPercent": 25
+      }
+    }
+  },
+  {
+    "id": "stop-pn",
+    "name": "Stop PN",
+    "description": "Whoever is hurt by poison at the end of a turn also loses a stage of Defense and Sp. Def.",
+    "hooks": {
+      "onPoisonDamage": {
+        "def": -1,
+        "spd": -1
+      }
+    }
+  },
+  {
+    "id": "storm-9",
+    "name": "Storm 9",
+    "description": "The weather is a different one every turn. The bearer isn't hurt by it, and its Weather Ball strikes both foes.",
+    "hooks": {
+      "randomWeather": {
+        "of": {
+          "rain": "{name} created a downpour!",
+          "hail": "{name} brought hailfall!",
+          "sandstorm": "{name} whipped up a duststorm!",
+          "strong-winds": "{name} whipped up terrible winds!",
+          "shadow-sky": "{name} shrouded the sky in a shadowy aura..."
+        },
+        "turns": 8
+      },
+      "weatherImmunities": [
+        "sandstorm",
+        "hail",
+        "shadow-sky"
+      ],
+      "moveOverrides": {
+        "weather-ball": {
+          "target": "allAdjacentFoes"
+        }
+      }
+    }
+  },
+  {
+    "id": "sworn-duty",
+    "name": "Sworn Duty",
+    "description": "On entry the bearer gives its ally back a quarter of its HP.",
+    "hooks": {
+      "onSwitchIn": {
+        "allyHealPercent": 0.25,
+        "allyHealMessage": "{name} came to {ally}'s aid and restored its HP!"
+      }
+    }
+  },
+  {
+    "id": "temporal-shift",
+    "name": "Temporal Shift",
+    "description": "None of the bearer's stats can go down. At the end of every turn it sends a Hex at a foe three turns into the future.",
+    "hooks": {
+      "keepsStats": true,
+      "castsDelayed": {
+        "move": "hex",
+        "turns": 3,
+        "notTypes": [
+          "Normal"
+        ]
+      }
+    }
+  },
+  {
+    "id": "true-shot",
+    "name": "True Shot",
+    "description": "The bearer's ball and bomb moves have 1.3x power.",
+    "hooks": {
+      "basePower": [
+        {
+          "flags": [
+            "bullet"
+          ],
+          "exceptIds": [
+            "rock-blast",
+            "syrup-bomb"
+          ],
+          "multiplier": 1.3
+        }
+      ]
+    }
+  },
+  {
+    "id": "water-barrage",
+    "name": "Water Barrage",
+    "description": "At the end of every turn foes that aren't Water types lose 1/16, 2/16 or 3/16 of their HP, one after the other.",
+    "hooks": {
+      "foeTurnEnd": [
+        {
+          "foe": {
+            "notTypes": [
+              "Water"
+            ]
+          },
+          "cycle": [
+            0.0625,
+            0.125,
+            0.1875
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "wildfire",
+    "name": "Wildfire",
+    "description": "At the end of every turn foes that aren't Fire types lose 1/16 of their HP, twice that if they are burned. The bearer does 1.5x damage to burned targets.",
+    "hooks": {
+      "foeTurnEnd": [
+        {
+          "foe": {
+            "notTypes": [
+              "Fire"
+            ],
+            "statuses": [
+              "brn"
+            ]
+          },
+          "percent": 0.125
+        },
+        {
+          "underMoves": [
+            "fire-spin"
+          ],
+          "foe": {
+            "notTypes": [
+              "Fire"
+            ]
+          },
+          "percent": 0.125
+        },
+        {
+          "foe": {
+            "notTypes": [
+              "Fire"
+            ]
+          },
+          "percent": 0.0625
+        }
+      ],
+      "damageDealt": [
+        {
+          "otherStatuses": [
+            "brn"
+          ],
+          "multiplier": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "wings-of-ruin",
+    "name": "Wings of Ruin",
+    "description": "Everyone else's Speed is a quarter lower while the bearer is out.",
+    "hooks": {
+      "ruin": "spe"
+    }
+  },
+  {
+    "id": "world-of-nightmares",
+    "name": "World of Nightmares",
+    "description": "The bearer never sleeps. Foes lose 1/32 of their HP for every turn they have been out, and nightmares find them awake too.",
+    "hooks": {
+      "statusImmunities": [
+        "slp"
+      ],
+      "shedsBlocked": true,
+      "foeTurnEnd": [
+        {
+          "percent": 0.03125,
+          "upTo": 2
+        }
+      ],
+      "moveOverrides": {
+        "dream-eater": {
+          "needsTargetAsleep": false
+        },
+        "nightmare": {
+          "target": "allAdjacentFoes",
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "waking-nightmare"
+            }
+          ]
+        },
+        "bunraku-beatdown": {
+          "powerPerFaintedAlly": 0,
+          "powerPerFaintedFoe": 15
+        }
+      }
+    }
   }
 ]

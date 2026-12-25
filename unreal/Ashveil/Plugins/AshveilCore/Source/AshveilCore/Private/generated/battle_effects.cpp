@@ -31,7 +31,13 @@ V Battle_healBlocked(const V& self, const Args& a) {
 V Battle_heal(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& amount_ = a[1];
   if ((c_.get(k_fainted).b() || Battle_healBlocked(self, {c_}).b())) { return V(); }
-  c_.put(k_hp, c_.get(k_hp).add(V(js::maxOf({1.0, std::floor(amount_.n())}))));
+  double more_ = 1.0;
+  if (c_.get(k_isActive).b()) {
+    for (js::Iter it1(Battle_ownSide(self, {c_}).get(k_active)); it1.next();) { const V a_ = it1.value();
+      if ((a_.b() && !a_.get(k_fainted).b())) { more_ = js::maxOf({more_, js::nnN(a_.get(k_hooks).get(k_sideHealing), 1.0)}); }
+    }
+  }
+  c_.put(k_hp, c_.get(k_hp).add(V(js::maxOf({1.0, std::floor((amount_.n() * more_))}))));
   Battle_checkThreshold(self, {c_}); return V();
 }
 
@@ -49,6 +55,10 @@ V Battle_boost(const V& self, const Args& a) {
     }
     if (((((v_ < 0.0) && source_.b()) && !source_.eq(c_)) && Battle_heldOf(self, {c_}).oget(k_blocksFoeStatDrops).b())) {
       Battle_msg(self, {js::cat({c_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), " prevents its stats from being lowered!"})});
+      continue;
+    }
+    if (((v_ < 0.0) && ((source_.b() && !source_.eq(c_)) ? Battle_defHooks(self, {source_, c_}) : c_.get(k_hooks)).get(k_keepsStats).b())) {
+      Battle_msg(self, {js::cat({"[", Battle_hookName(self, {c_, s_keepsStats}), "] ", c_.get(k_name), "'s ", c_STAT_LABEL().at(k_), " was not lowered!"})});
       continue;
     }
     const V veil_ = ((v_ < 0.0) ? Battle_allyGuardFor(self, {c_, source_}) : V());
@@ -83,8 +93,18 @@ V Battle_boost(const V& self, const Args& a) {
     if (((c_.get(k_boosts).at(k_).n() < before_.n()) && !(self.get(k_fieldTrigger).oget(k_move).oget(k_category).is(s_status) && self.get(k_fieldTrigger).get(k_move).get(k_onHitEffects).some([&](const V& e_, const V&) -> bool { return e_.get(k_type).is(s_selfSwitch); })))) { c_.get(k_waiting).put(k_dropped, V(true)); }
     if (((((c_.get(k_boosts).at(k_).n() < before_.n()) && source_.b()) && !source_.get(k_side).eq(c_.get(k_side))) && c_.get(k_hooks).get(k_onStatDropped).b())) { Battle_boost(self, {c_, c_.get(k_hooks).get(k_onStatDropped).get(k_stats)}); }
   }
-  if ((self.get(k_copyingBoosts).b() || !js::truthy(js::objKeys(gained_).len()))) { return V(moved_); }
-  for (js::Iter it3(Battle_foeSide(self, {c_}).get(k_active)); it3.next();) { const V o_ = it3.value();
+  if (!js::truthy(js::objKeys(gained_).len())) { return V(moved_); }
+  const V pal_ = (((c_.get(k_hooks).get(k_sharesRaises).b() && !self.get(k_sharingRaises).b()) && !((source_.b() && !source_.eq(c_)) && source_.get(k_side).eq(c_.get(k_side)))) ? Battle_allyOf(self, {c_}) : V::null());
+  if ((pal_.b() && !pal_.get(k_fainted).b())) {
+    self.put(k_sharingRaises, V(true));
+    { const auto end3 = js::finally([&] {
+        self.put(k_sharingRaises, V(false));
+      });
+      Battle_boost(self, {pal_, gained_});
+    }
+  }
+  if (self.get(k_copyingBoosts).b()) { return V(moved_); }
+  for (js::Iter it4(Battle_foeSide(self, {c_}).get(k_active)); it4.next();) { const V o_ = it4.value();
     if ((!o_.b() || o_.get(k_fainted).b())) { continue; }
     if (o_.get(k_hooks).get(k_copyFoeBoosts).b()) { o_.get(k_waiting).put(k_ability, f_addStats({o_.get(k_waiting).get(k_ability), gained_})); }
     if (Battle_heldOf(self, {o_}).oget(k_copiesFoeBoosts).b()) { o_.get(k_waiting).put(k_item, f_addStats({o_.get(k_waiting).get(k_item), gained_})); }
@@ -610,12 +630,12 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           for (js::Iter it29(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it29.next();) { const V o_ = it29.value();
-            const V ab_ = ((((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) && move_.get(k_category).is(s_status)) ? Battle_soaksOf(self, {user_, o_}).find([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) : V());
+            const V ab_ = ((((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) && move_.get(k_category).is(s_status)) ? Battle_soakFor(self, {user_, o_, move_.get(k_type), V(false)}) : V());
             if ((o_.b() && ab_.oget(k_by).oget(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_by).get(k_stats)}); }
           }
           if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
           each_({self.get(k_sides).at(user_.get(k_side)).get(k_party), V::fn([=](const Args& a) -> V { const V& p_ = a[0]; if ((p_.get(k_fainted).b() || !p_.get(k_status).b())) { return V(false); }
-              if (((!p_.eq(user_) && move_.get(k_category).is(s_status)) && ((Battle_soaksOf(self, {user_, p_}).some([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(move_.get(k_type)); }) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
+              if (((!p_.eq(user_) && move_.get(k_category).is(s_status)) && ((!!Battle_soakFor(self, {user_, p_, move_.get(k_type), V(false)}).b() || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
               p_.put(k_status, V::null());
               Battle_msg(self, {js::cat({p_.get(k_name), " was cured of its status!"})}); return V(); })});
           break;
@@ -1112,7 +1132,12 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V def_ = self.get(k_data).get(k_sideConditions).mGet(e_.get(k_condition));
             const V side_ = Battle_ownSide(self, {user_});
-            if (side_.get(k_conditions).has(e_.get(k_condition))) {
+            const V left_ = side_.get(k_conditions).mGet(e_.get(k_condition));
+            if ((!left_.isUndef() && e_.get(k_renews).b())) {
+              side_.get(k_conditions).mSet(e_.get(k_condition), ((left_.n() > 0.0) ? V(js::maxOf({left_.n(), Battle_turnsFor(self, {e_.get(k_condition), e_.get(k_turns), user_, def_.get(k_defaultTurns)}).n()})) : left_));
+              break;
+            }
+            if (!left_.isUndef()) {
               if (move_.get(k_category).is(s_status)) { Battle_fail(self, {}); } else { self.put(k_effectMissed, V(true)); }
               break;
             }
@@ -1441,7 +1466,7 @@ V Battle_inflictStatus(const V& self, const Args& a) {
     Battle_aside(self, {V::fn([=](const Args& a) -> V {  return Battle_inflictStatus(self, {source_, s_, t_}); })});
   }
   const V cure_ = Battle_heldOf(self, {t_}).oget(k_curesStatus);
-  if (((cure_.eqB(true) || (cure_.isArr() && cure_.includes(s_))) && Battle_canEatBerry(self, {t_}).b())) {
+  if ((((cure_.eqB(true) || (cure_.isArr() && cure_.includes(s_))) && Battle_canEatBerry(self, {t_}).b()) && !Battle_spoils(self, {t_}).b())) {
     Battle_msg(self, {js::cat({t_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " cured its status!"})});
     Battle_consumeItem(self, {t_});
     t_.put(k_status, V::null());

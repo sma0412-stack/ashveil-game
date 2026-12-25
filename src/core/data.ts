@@ -291,6 +291,11 @@ export class GameData {
           if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: weather transition to unknown field ${x.to}`);
           for (const r of [x.rule ?? []].flat()) rule(r, `${where} weather transition`);
         });
+        m.pseudoTransitions?.forEach((x) => {
+          x.pseudo.forEach((id) => chk(this.pseudo.has(id), `${w}${where}: unknown pseudo ${id} in pseudoTransitions`));
+          if (x.to != null) chk(this.terrains.has(x.to), `${w}${where}: pseudo transition to unknown field ${x.to}`);
+          for (const r of [x.rule ?? []].flat()) rule(r, `${where} pseudo transition`);
+        });
         Object.keys(m.moveOverrides ?? {}).forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in moveOverrides`));
         Object.keys(m.abilityOverrides ?? {}).forEach((id) => chk(this.abilities.has(id), `${w}${where}: unknown ability ${id} in abilityOverrides`));
         Object.keys(m.itemOverrides ?? {}).forEach((id) => chk(this.items.has(id), `${w}${where}: unknown item ${id} in itemOverrides`));
@@ -423,13 +428,17 @@ export class GameData {
     }
     const hooks = (h: AbilityHooks, where: string) => {
       const si = h.onSwitchIn, needs = (known: { has(id: string): boolean }, what: string, ids: (string | undefined)[]) => { for (const id of ids) if (id !== undefined) chk(known.has(id), `${where}: unknown ${what} ${id}`); };
-      needs(this.weather, "weather", [si?.setWeather, h.actsIn?.weather]);
+      const lifted = h.liftsWeatherBlock;
+      needs(this.weather, "weather", [si?.setWeather, h.actsIn?.weather, ...Object.keys(h.randomWeather?.of ?? {}), ...(Array.isArray(lifted) ? lifted : [])]);
       needs(this.pseudo, "pseudo field", [si?.setPseudo]);
       needs(this.terrains, "terrain", [si?.setTerrain, h.actsIn?.terrain]);
       needs(this.sideConditions, "side condition", [si?.setSide?.id]);
-      needs(this.moves, "move", [si?.useMove, ...(si?.useFirstOf ?? []), ...(h.followUps ?? []).map((x) => x.move), ...(h.stances?.guardMoves ?? []), ...(h.usableWithoutBerry ?? []), ...(h.categoryByAttack ?? [])]);
+      needs(this.moves, "move", [si?.useMove, ...(si?.useFirstOf ?? []), ...(h.followUps ?? []).map((x) => x.move), ...(h.stances?.guardMoves ?? []), ...(h.usableWithoutBerry ?? []), ...(h.categoryByAttack ?? []),
+        si?.countsAsMove, h.castsDelayed?.move, ...Object.keys(h.moveOverrides ?? {}), ...(h.onResidual ?? []).flatMap((x) => [x.useMove, ...(x.unlessUsed ?? [])]), ...(h.foeTurnEnd ?? []).flatMap((x) => x.underMoves ?? [])]);
+      const made = Object.values(h.moveOverrides ?? {}).flatMap((x) => x.onHitEffects ?? []).map((e) => (e.type === "volatile" ? e.volatile : undefined));
+      for (const id of [si?.selfVolatile, h.onTryHit?.volatile, h.onContact?.volatile, ...(h.onResidual ?? []).map((x) => x.volatile), ...made]) if (id !== undefined) chk(builtIn.includes(id) || this.volatiles.has(id), `${where}: unknown volatile ${id}`);
       const mode = h.modeByCategory;
-      needs(types, "type", [...(h.onImmunity?.types ?? []), ...(h.onRedirect?.types ?? []), h.onTryHit?.absorbType, si?.replaceType?.from, si?.replaceType?.to, ...(h.typeByMove ?? []), mode?.physical, mode?.special,
+      needs(types, "type", [...(h.onImmunity?.types ?? []), ...(h.onRedirect?.types ?? []), h.onTryHit?.absorbType, ...(h.onTryHit?.alsoTypes ?? []), ...(h.addsFlags ?? []).flatMap((x) => x.types), ...(h.castsDelayed?.notTypes ?? []), si?.replaceType?.from, si?.replaceType?.to, ...(h.typeByMove ?? []), mode?.physical, mode?.special,
         ...(h.stabTypes ?? []), ...(h.resistsAs ?? []), ...(h.spreadsTypes ?? []), ...Object.keys(h.effectivenessTaken ?? {}), ...(h.followUps ?? []).flatMap((x) => [...(x.typeBestOf ?? []), x.otherwise])]);
     };
     for (const a of this.abilities.values()) hooks(a.hooks, `ability ${a.id}`);

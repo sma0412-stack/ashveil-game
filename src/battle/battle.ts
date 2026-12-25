@@ -27,7 +27,8 @@ export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
   /** Delayed attacks waiting to land on a position (Future Sight). */
-  futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number }[] = [];
+  /** auto: sent by an ability, next to any other. */
+  futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number; auto?: boolean }[] = [];
   /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
   terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number; below?: Id } | null = null;
   /** A field laid over the active one (terrain moves on top of another field); its `overlay` effects apply. */
@@ -212,6 +213,8 @@ export class Battle {
   symbiosisQueue: BattleCreature[] = [];
   /** Set while an Opportunist-style copy is being applied, so copies don't chain. */
   copyingBoosts = false;
+  /** Set while an ally gets the raises its partner shares, so two of them don't go on forever. */
+  sharingRaises = false;
   /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
   pursued: BattleCreature | null = null;
   /** Whose move is running right now (for abilities that react to their holder's own moves). */

@@ -5956,7 +5956,9 @@
             "ice-face",
             "neutralizing-gas",
             "hadron-engine",
-            "orichalcum-pulse"
+            "orichalcum-pulse",
+            "resuscitation",
+            "prism-power"
           ]
         }
       },
@@ -7163,7 +7165,9 @@
             "ice-face",
             "neutralizing-gas",
             "hadron-engine",
-            "orichalcum-pulse"
+            "orichalcum-pulse",
+            "resuscitation",
+            "prism-power"
           ]
         }
       }

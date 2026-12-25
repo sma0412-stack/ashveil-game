@@ -209,6 +209,7 @@ V Battle_processFaints(const V& self, const Args& a) {
   const V downed_ = V::arr({});
   while (js::truthy(self.get(k_faintQueue).len())) {
     const V t1 = self.get(k_faintQueue).shift(); const V c_ = t1.get(k_c); const V by_ = t1.get(k_by);
+    if (Battle_getsUp(self, {c_}).b()) { continue; }
     const V killer_ = (((by_.b() && !by_.eq(c_)) && self.get(k_fieldTrigger).oget(k_user).eq(by_)) ? by_ : V());
     const V takesDown_ = ((!!killer_.b() && !killer_.get(k_side).eq(c_.get(k_side))) ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintTakesAttacker).b()); })}) : V(false));
     const V grudge_ = (!!killer_.b() ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintDrainsPp).b()); })}) : V(false));
@@ -230,15 +231,41 @@ V Battle_processFaints(const V& self, const Args& a) {
   if (js::truthy(downed_.len())) { Battle_koRewards(self, {downed_}); } return V();
 }
 
+V Battle_getsUp(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  V r_ = self.get(k_data).get(k_abilities).mGet(c_.get(k_ref).get(k_ability)).oget(k_hooks).oget(k_revivesOnce);
+  if ((!r_.b() || c_.get(k_revived).b())) { return V(false); }
+  for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
+    r_ = js::opt(p_.get(k_mods).get(k_abilityOverrides), [&](const V& o2) { return o2.at(c_.get(k_ref).get(k_ability)); }).oget(k_revivesOnce).nnV([&] { return r_; });
+  }
+  c_.put(k_revived, V(true));
+  c_.put(k_falling, V(false));
+  const V form_ = (r_.get(k_form).b() ? BattleCreature_resolveForm(c_, {r_.get(k_form)}) : V::null());
+  if ((form_.b() && !form_.eq(c_.get(k_formId)))) { BattleCreature_settleForm(c_, {form_, V(false)}); }
+  c_.put(k_status, V::null());
+  c_.put(k_hp, V(js::maxOf({1.0, std::floor(js::NN{c_.get(k_maxHp).n(), f_frac({r_.get(k_healPercent).nn(V(1.0))}).n()}.mul())})));
+  if (r_.get(k_restoresStats).b()) {
+    for (js::Iter it3(c_BOOST_KEYS()); it3.next();) { const V k_ = it3.value();
+      if ((c_.get(k_boosts).at(k_).n() < 0.0)) { c_.get(k_boosts).putAt(k_, V(0.0)); }
+    }
+  }
+  Battle_msg(self, {r_.get(k_message).nn(s_name_went_down_and_got_up_again).replaceAll(s_name, c_.get(k_name))});
+  return V(true); return V();
+}
+
 V Battle_koRewards(const V& self, const Args& a) {
   const V& downed_ = a[0];
   const V src_ = downed_.at((downed_.len() - 1.0)).get(k_by); const double n_ = downed_.len();
   V ko_ = (((src_.b() && !src_.get(k_fainted).b()) && src_.get(k_isActive).b()) ? src_.get(k_hooks).get(k_onKO) : V());
   if (ko_.oget(k_once).b()) {
-    if (src_.get(k_koBoosted).b()) { ko_ = V(); } else { src_.put(k_koBoosted, V(true)); }
+    if ((src_.get(k_koBoosted).b() || (ko_.get(k_stats).b() && !js::objKeys(ko_.get(k_stats)).some([&](const V& k_, const V&) -> bool { return (src_.get(k_boosts).at(k_).n() < 6.0); })))) { ko_ = V(); } else { src_.put(k_koBoosted, V(true)); }
   }
   if (ko_.oget(k_stats).b()) { Battle_boost(self, {src_, (ko_.get(k_once).b() ? ko_.get(k_stats) : js::fromEntries(js::objEntries(ko_.get(k_stats)).mapV([&](const V& p1, const V&) -> V { const V k_ = p1.at(0.0); const V v_ = p1.at(1.0); return V::arr({k_, V((v_.n() * n_))}); })))}); }
   if (ko_.oget(k_highestStat).b()) { Battle_boost(self, {src_, V::rec().pv(Battle_highestStat(self, {src_}), V((ko_.get(k_highestStat).n() * n_)))}); }
+  if (((ko_.oget(k_healPercent).b() && (src_.get(k_hp).n() < src_.get(k_maxHp).n())) && !Battle_healBlocked(self, {src_}).b())) {
+    Battle_heal(self, {src_, V((std::floor((src_.get(k_maxHp).n() * ko_.get(k_healPercent).n())) * n_))});
+    Battle_msg(self, {js::cat({"[", Battle_hookName(self, {src_, s_onKO}), "] ", src_.get(k_name), " restored HP."})});
+  }
   V kb_ = V(0.0);
   for (js::Iter it3(Battle_fieldParts(self, {})); it3.next();) { const V p_ = it3.value();
     kb_ = kb_.add(p_.get(k_mods).get(k_koBoost).nn(V(0.0)));

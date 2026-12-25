@@ -38,7 +38,7 @@ V Battle_strike(const V& self, const Args& a) {
         self.put(k_cycleUsed, V(false));
       }
       return no_({t_}); return V(); })});
-  keep_({V::fn([=](const Args& a) -> V { const V t6 = a[0]; const V t_ = t6.get(k_t); if ((Battle_flagImmune(self, {t_, move_}).b() || Battle_needsUnmet(self, {user_, t_, move_}).b())) { return V(false); }
+  keep_({V::fn([=](const Args& a) -> V { const V t6 = a[0]; const V t_ = t6.get(k_t); if ((Battle_flagImmune(self, {t_, move_, user_}).b() || Battle_needsUnmet(self, {user_, t_, move_}).b())) { return V(false); }
       if ((move_.get(k_needsSharedType).b() && !t_.get(k_types).some([&](const V& x_, const V&) -> bool { return user_.get(k_types).includes(x_); }))) { return no_({t_}); }
       if (js::optB(move_.get(k_carriesTarget).oget(k_immuneTypes), [&](const V& o7) { return o7.some([&](const V& x_, const V&) -> bool { return t_.get(k_types).includes(x_); }); })) { return no_({t_}); }
       return V(!Battle_boostBlocked(self, {user_, t_, move_, type_}).b()); return V(); })});
@@ -184,6 +184,11 @@ V Battle_stealBoosts(const V& self, const Args& a) {
   } return V();
 }
 
+V Battle_soakFor(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& t_ = a[1]; const V& type_ = a[2]; const V attack_ = a[3].isUndef() ? V(true) : a[3];
+  return Battle_soaksOf(self, {user_, t_}).find([&](const V& x_, const V&) -> bool { return ((x_.get(k_by).get(k_absorbType).eq(type_) || !!js::optB(x_.get(k_by).get(k_alsoTypes), [&](const V& o1) { return o1.includes(type_); })) && (attack_.b() || !x_.get(k_by).get(k_damagingOnly).b())); }); return V();
+}
+
 V Battle_absorbs(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& t_ = a[1]; const V& move_ = a[2]; const V& type_ = a[3]; const V& preview_ = a[4];
   const V fa_ = ((!t_.eq(user_) && preview_.b()) ? Battle_fieldParts(self, {}).flatMap([&](const V& p_, const V&) -> V { return p_.get(k_mods).get(k_typeAbsorb).nnV([&] { return V::arr({}); }); }).find([&](const V& a_, const V&) -> bool { return (a_.get(k_moveType).eq(type_) && Battle_creatureOk(self, {t_, a_}).b()); }) : V());
@@ -192,7 +197,7 @@ V Battle_absorbs(const V& self, const Args& a) {
     if (!Battle_healBlocked(self, {t_}).b()) { Battle_healMI(self, {t_, V((t_.get(k_maxHp).n() * fa_.get(k_healPercent).n()))}); }
     return V(true);
   }
-  const V soak_ = Battle_soaksOf(self, {user_, t_}).find([&](const V& x_, const V&) -> bool { return x_.get(k_by).get(k_absorbType).eq(type_); });
+  const V soak_ = Battle_soakFor(self, {user_, t_, type_, V(!move_.get(k_category).is(s_status))});
   if (!soak_.b()) { return V(false); }
   const V th_ = soak_.get(k_by);
   const double refl_ = ((th_.get(k_reflectPercent).b() && preview_.b()) ? std::floor(js::NN{preview_({}).n(), f_frac({th_.get(k_reflectPercent)}).n()}.mul()) : 0.0);
@@ -486,7 +491,7 @@ V Battle_whenHit(const V& self, const Args& a) {
   if (s_.get(k_guard).b()) { Battle_guardAnswers(self, {user_, t_, move_, s_.get(k_guard)}); }
   if ((s_.get(k_crit).b() && t_.get(k_hooks).get(k_onCritTaken).b())) { Battle_boost(self, {t_, t_.get(k_hooks).get(k_onCritTaken).get(k_stats)}); }
   const V h_ = Battle_heldOf(self, {t_});
-  if ((((((h_.oget(k_superEffectiveHeal).b() && (s_.get(k_eff).n() > 1.0)) && !t_.get(k_fainted).b()) && !t_.get(k_healsWait).b()) && Battle_canEatBerry(self, {t_}).b()) && !Battle_healBlocked(self, {t_}).b())) {
+  if (((((((h_.oget(k_superEffectiveHeal).b() && (s_.get(k_eff).n() > 1.0)) && !t_.get(k_fainted).b()) && !t_.get(k_healsWait).b()) && Battle_canEatBerry(self, {t_}).b()) && !Battle_healBlocked(self, {t_}).b()) && !Battle_spoils(self, {t_}).b())) {
     const V name_ = GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name);
     Battle_consumeItem(self, {t_});
     Battle_healMI(self, {t_, V(js::NN{(t_.get(k_maxHp).n() * h_.get(k_superEffectiveHeal).n()), Battle_berryMult(self, {t_}).n()}.mul())});
@@ -565,7 +570,7 @@ V Battle_hurtBack(const V& self, const Args& a) {
   }
   const double owed_ = (((back_.b() && !t_.eq(user_)) && !user_.get(k_fainted).b()) ? std::floor(((js::nnN(s_.get(k_dealt), 0.0) * js::round((back_.get(k_part).n() * 100.0))) / 100.0)) : 0.0);
   if ((back_.b() && (owed_ > 0.0))) {
-    Battle_msg(self, {back_.get(k_message).nn(s_foe_was_hurt_by_its_own_attack).replaceAll(s_name, t_.get(k_name)).replaceAll(s_foe_2, user_.get(k_name))});
+    Battle_msg(self, {back_.get(k_message).nn(s_foe_was_hurt_by_its_own_attack).replaceAll(s_name, t_.get(k_name)).replaceAll(s_foe, user_.get(k_name))});
     const V lost_ = Battle_applyDamage(self, {user_, V(owed_), V::rec().p(k_indirect, V(true))});
     if (((lost_.n() > 0.0) && !t_.get(k_fainted).b())) { Battle_heal(self, {t_, lost_}); }
   }
@@ -720,7 +725,7 @@ V Battle_afterTargets(const V& self, const Args& a) {
       Battle_msg(self, {js::cat({t_.get(k_name), " held up its ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " against ", user_.get(k_name), "!"})});
       Battle_consumeItem(self, {t_});
       if (!Battle_standsFirm(self, {user_}).b()) { self.get(k_pendingDrags).push({user_}); }
-    } else if ((((h_.oget(k_onHitStats).b() && h_.get(k_berry).b()) && Battle_onHitStatsApply(self, {h_.get(k_onHitStats), move_, type_}).b()) && Battle_canEatBerry(self, {t_}).b())) {
+    } else if (((((h_.oget(k_onHitStats).b() && h_.get(k_berry).b()) && Battle_onHitStatsApply(self, {h_.get(k_onHitStats), move_, type_}).b()) && Battle_canEatBerry(self, {t_}).b()) && !Battle_spoils(self, {t_}).b())) {
       const V m_ = Battle_berryMult(self, {t_});
       Battle_msg(self, {js::cat({t_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " activated!"})});
       Battle_consumeItem(self, {t_});

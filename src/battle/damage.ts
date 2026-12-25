@@ -92,7 +92,8 @@ export const damage = part({
     let m = 1;
     const th = this.defHooks(user, target), swaps = !!th.swapsMatchups;
     for (const t of target.types) {
-      let e = move?.effectivenessOverride?.[t] ?? (move && move.category !== "status" ? user?.hooks.effectivenessOverride?.[t] : undefined) ?? this.typeCell(moveType, t, swaps);
+      // what it took over from a foe it always resists itself
+      let e = t === moveType && target.reflected.includes(t) ? 0.5 : move?.effectivenessOverride?.[t] ?? (move && move.category !== "status" ? user?.hooks.effectivenessOverride?.[t] : undefined) ?? this.typeCell(moveType, t, swaps);
       if (swaps && e > 0) e = 1 / e;
       if (e === 0) {
         for (const id of this.activePseudo()) {
@@ -162,6 +163,7 @@ export const damage = part({
     if (k.anyOf && !k.anyOf.some((x) => this.condOk(c, x))) return false;
     if (k.ownTypes && !k.ownTypes.some((t) => c.types.includes(t))) return false;
     if (k.hurtThisTurn && !c.damagedThisTurn) return false;
+    if (k.underMoves && ![...c.volatileSource].some(([v, s]) => c.volatiles.has(v) && !!s.move && k.underMoves!.includes(s.move))) return false;
     // the move being made has been counted already
     if (k.firstMove && c.moveActions - (this.currentMoveUser === c ? 1 : 0) > 0) return false;
     return true;
@@ -200,6 +202,7 @@ export const damage = part({
     }
     if (k.targetSwitchedIn && other.activeTurns > 0) return false;
     if (k.beforeTarget && other.movedThisTurn) return false;
+    if (k.otherHpBelow !== undefined && other.hp >= other.maxHp * k.otherHpBelow) return false;
     if (k.otherFaster && this.speed(other) <= this.speed(holder)) return false;
     return !k.otherStatuses || (!!other.status && k.otherStatuses.includes(other.status));
   },
@@ -421,7 +424,7 @@ export const damage = part({
     if (!move.typeFromReflected || !target) return move;
     let best = move.type, top = 0;
     for (const t of [...user.reflected, move.type]) {
-      if (this.soaksOf(user, target).some((x) => x.by.absorbType === t)) continue;
+      if (this.soakFor(user, target, t)) continue;
       const w = this.weatherAt(target, user), by = this.heldOf(user)?.typeBoost;
       let worth = this.effectiveness(t, target, user, move) * this.stabFor(user, t) * (w ? this.data.weather.get(w)?.typeMultipliers[t] ?? 1 : 1) * (by?.type === t ? by.multiplier : 1);
       for (const p of this.fieldParts()) if (!p.grounded || this.isGrounded(user)) worth *= p.mods.typeMultipliers?.[t] ?? 1;
@@ -495,6 +498,8 @@ export const damage = part({
   },
   /** The move as this user makes it right now: a Terastallized Tera Blast, a wider target on some fields, the category its stats ask for. */
   asUsedBy(user: BattleCreature, move: MoveDef): MoveDef {
+    const own = user.hooks.moveOverrides?.[move.id];
+    if (own) move = { ...move, ...own };
     if (this.teraBlastActive(user, move)) move = this.teraBlastFor(user, move);
     const tw = move.targetWhen;
     if (tw && (!tw.terrains || this.terrainAt(tw.terrains, user)) && (!tw.grounded || this.isGrounded(user)) && (!tw.userTypes || tw.userTypes.some((t) => user.types.includes(t)))) move = { ...move, target: tw.target };
@@ -503,6 +508,10 @@ export const damage = part({
       && wide.includes(this.resolveMoveType(user, move).type)) move = { ...move, target: "allAdjacentFoes", widened: true };
     const by = this.heldOf(user)?.flagPower;
     if (move.flags.includes("contact") && (user.hooks.noContact || (by?.noContact && move.flags.includes(by.flag)))) move = { ...move, flags: move.flags.filter((f) => f !== "contact") };
+    for (const x of user.hooks.addsFlags ?? []) if (x.types.includes(this.resolveMoveType(user, move).type)) {
+      const had = move.flags;
+      move = { ...move, flags: [...had, ...x.flags.filter((f) => !had.includes(f))] };
+    }
     for (const x of user.hooks.moveEffects ?? []) if (this.moveMatches(x, move, move.type)) move = { ...move, onHitEffects: [...(move.onHitEffects ?? []), ...x.effects] };
     if (user.hooks.categoryByAttack?.includes(move.id)) return { ...move, category: this.attacksPhysically(user) ? "physical" : "special" };
     return move.categoryByAttack && this.attacksPhysically(user) ? { ...move, category: "physical" } : move;
@@ -533,6 +542,7 @@ export const damage = part({
       const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;
       stage += it && user!.critTyped.has(v) ? it.stage : vd?.critStage ?? 0;
     }
+    if (user) for (const a of this.ownSide(user).active) if (a && !a.fainted) stage += a.hooks.sideCritStage ?? 0;
     if (target && user) {
       let best = 0;
       for (const t of user.hooks.critStageByTargetHp ?? []) if (target.hp < target.maxHp * t.below) best = Math.max(best, t.stage);

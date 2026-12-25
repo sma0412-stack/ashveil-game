@@ -196,7 +196,7 @@ export const turn = part({
       this.checkPinchHeal(c);
       this.cureVolatiles(c);
       const h = this.heldOf(c), cure = h?.curesStatus;
-      if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status))) && this.canEatBerry(c)) {
+      if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status))) && this.canEatBerry(c) && !this.spoils(c)) {
         this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} cured its status!`);
         this.consumeItem(c);
         c.status = null;
@@ -366,6 +366,7 @@ export const turn = part({
     }
     this.runPendingFieldChanges();
     this.weatherTransition();
+    this.pseudoTransition();
   },
   /** The field, its overlay and its phase count down. */
   fieldTick() {
@@ -409,6 +410,10 @@ export const turn = part({
       if (r.stats) this.boost(c, r.stats);
       if (r.volatile && !c.fainted && !c.volatiles.has(r.volatile)) this.addVolatile(c, c, r.volatile);
       if (r.status && !c.fainted && !c.status && !this.statusImmune(c, r.status)) this.inflictStatus(c, r.status);
+      if (r.useMove && !c.fainted && !(c.movedThisTurn && !!c.lastMoveId && r.unlessUsed?.includes(c.lastMoveId))) {
+        const move = this.data.getMove(r.useMove), full = move.onHitEffects.find((e) => e.type === "stockpile");
+        if (!(full?.type === "stockpile" && c.stockpile >= full.max) && !this.wontWork(c, move, move.type, [c])) this.useExtra(c, move);
+      }
     }
   },
   /** Shed Skin and its kind, Healer, then Leftovers and Black Sludge. */
@@ -436,7 +441,9 @@ export const turn = part({
       if (c.hp < c.maxHp) { this.heal(c, Math.max(1, Math.floor(c.maxHp / 8))); this.msg(`[${this.hookName(c, "poisonHeal")}] ${c.name} restored HP.`); }
     } else if (!c.hooks.magicGuard && !c.hooks.unhinderedByStatus) {
       this.msg(`${c.name} is hurt by poison!`);
-      this.applyDamage(c, c.status === "psn" ? Math.max(1, Math.floor(c.maxHp / 8)) : Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
+      const lost = this.applyDamage(c, c.status === "psn" ? Math.max(1, Math.floor(c.maxHp / 8)) : Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
+      const eaten = lost > 0 ? this.allActive().find((o) => !o.fainted && o.hooks.onPoisonDamage)?.hooks.onPoisonDamage : undefined;
+      if (eaten && !c.fainted) this.boost(c, eaten);
     }
   },
   burnTurnEnd(c: BattleCreature) {
@@ -477,6 +484,8 @@ export const turn = part({
     }
     if (c.hooks.foeTurnEnd) this.wearDownFoes(c);
     if (c.fainted) return;
+    if (c.hooks.randomWeather) this.stirWeather(c);
+    if (c.hooks.castsDelayed) this.castDelayed(c);
     const rg = c.hooks.regrowBerry;
     if (rg && !c.item && c.lastBerry) {
       const always = !!this.activeWeather && !!rg.alwaysInWeather?.includes(this.activeWeather.id);

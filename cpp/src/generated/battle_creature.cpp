@@ -96,6 +96,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_struck, V(false));
   self.put(k_weightLost, V(0.0));
   self.put(k_enduredOnce, V(false));
+  self.put(k_revived, V(false));
   self.put(k_mode, V::null());
   self.put(k_stance, V::null());
   self.put(k_cycleAt, V(-1.0));
@@ -200,7 +201,8 @@ V BattleCreature_withAdded(const V& self, const Args& a) {
 V BattleCreature_setTypes(const V& self, const Args& a) {
   const V& t_ = a[0];
   self.put(k_typeOverride, (t_.b() ? V::arr().spread(t_) : V::null()));
-  self.put(k_addedType, V::null()); return V();
+  self.put(k_addedType, V::null());
+  self.put(k_reflected, V::arr({})); return V();
 }
 
 V BattleCreature_withCrest(const V& self, const Args& a) {

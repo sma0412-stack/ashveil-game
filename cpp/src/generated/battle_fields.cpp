@@ -160,11 +160,16 @@ V Battle_setWeather(const V& self, const Args& a) {
   for (js::Iter it2(Battle_fieldParts(self, {})); it2.next();) { const V p_ = it2.value();
     fieldTurns_ = p_.get(k_mods).get(k_weatherTurns).oat(id_).nnV([&] { return fieldTurns_; });
   }
+  Battle_startWeather(self, {id_, turns_.nnV([&] { return Battle_randomTurns(self, {s_weather}); }).nnV([&] { return (source_.b() ? Battle_heldOf(self, {source_}).oget(k_extendsTurns).oat(id_) : V()); }).nnV([&] { return fieldTurns_; }).nnV([&] { return def_.get(k_defaultTurns); }), js::cat({def_.get(k_name), " began."})}); return V();
+}
+
+V Battle_startWeather(const V& self, const Args& a) {
+  const V& id_ = a[0]; const V& turns_ = a[1]; const V& message_ = a[2];
   const V prev_ = self.get(k_weather).oget(k_id);
-  self.put(k_weather, V::rec().p(k_id, id_).p(k_turns, turns_.nnV([&] { return Battle_randomTurns(self, {s_weather}); }).nnV([&] { return (source_.b() ? Battle_heldOf(self, {source_}).oget(k_extendsTurns).oat(id_) : V()); }).nnV([&] { return fieldTurns_; }).nnV([&] { return def_.get(k_defaultTurns); })));
-  Battle_msg(self, {js::cat({def_.get(k_name), " began."})});
+  self.put(k_weather, V::rec().p(k_id, id_).p(k_turns, turns_));
+  Battle_msg(self, {message_});
   Battle_syncWeatherTypes(self, {});
-  for (js::Iter it3(Battle_bySpeed(self, {})); it3.next();) { const V c_ = it3.value();
+  for (js::Iter it1(Battle_bySpeed(self, {})); it1.next();) { const V c_ = it1.value();
     Battle_restoreDecoy(self, {c_});
   }
   if (prev_.b()) { Battle_weatherSwapField(self, {prev_, id_}); } return V();
@@ -222,6 +227,7 @@ V Battle_setTerrain(const V& self, const Args& a) {
   if (ph_.b()) { Battle_msg(self, {ph_.get(k_message).nnV([&] { return js::cat({ph_.get(k_name), " began."}); })}); }
   Battle_endBlockedWeather(self, {});
   Battle_syncWeatherTypes(self, {});
+  Battle_introduceField(self, {});
   return V(true); return V();
 }
 
@@ -512,6 +518,16 @@ V Battle_runPendingFieldChanges(const V& self, const Args& a) {
   } return V();
 }
 
+V Battle_pseudoTransition(const V& self, const Args& a) {
+  for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
+    const V tr2_ = js::opt(p_.get(k_mods).get(k_pseudoTransitions), [&](const V& o3) { return o3.find([&](const V& x_, const V&) -> bool { return x_.get(k_pseudo).some([&](const V& id_, const V&) -> bool { return self.get(k_pseudo).has(id_); }); }); });
+    if (tr2_.b()) {
+      Battle_runTransition(self, {tr2_, p_});
+      return V();
+    }
+  } return V();
+}
+
 V Battle_weatherTransition(const V& self, const Args& a) {
   const V w_ = Battle_get_activeWeather(self).oget(k_id);
   const V rv_ = self.get(k_weatherRevert);
@@ -681,7 +697,9 @@ V Battle_activePseudo(const V& self, const Args& a) {
 
 V Battle_weatherBlocked(const V& self, const Args& a) {
   const V& id_ = a[0];
-  return V(Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return ((p_.get(k_mods).get(k_blocksWeather).is(s_all) || js::optB(p_.get(k_mods).get(k_blocksWeather), [&](const V& o1) { return o1.includes(id_); })) || js::optB(p_.get(k_mods).get(k_endsWeather), [&](const V& o2) { return o2.includes(id_); })); })); return V();
+  if (Battle_allActive(self, {}).some([&](const V& c_, const V&) -> bool { const V l_ = (c_.get(k_fainted).b() ? V() : c_.get(k_hooks).get(k_liftsWeatherBlock));
+    return (l_.eqB(true) || !!js::optB(l_, [&](const V& o1) { return o1.includes(id_); })); return false; })) { return V(false); }
+  return V(Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return ((p_.get(k_mods).get(k_blocksWeather).is(s_all) || js::optB(p_.get(k_mods).get(k_blocksWeather), [&](const V& o2) { return o2.includes(id_); })) || js::optB(p_.get(k_mods).get(k_endsWeather), [&](const V& o3) { return o3.includes(id_); })); })); return V();
 }
 
 V Battle_endBlockedWeather(const V& self, const Args& a) {

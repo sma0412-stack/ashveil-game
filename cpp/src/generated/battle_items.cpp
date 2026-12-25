@@ -39,6 +39,37 @@ V Battle_consumeItem(const V& self, const Args& a) {
   } return V();
 }
 
+V Battle_spoils(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  const V id_ = c_.get(k_item);
+  if (((!id_.b() || !c_.get(k_hooks).get(k_berriesHitFoe).b()) || !Battle_heldOf(self, {c_}).oget(k_berry).b())) { return V(false); }
+  Battle_msg(self, {js::cat({c_.get(k_name), " ate its ", GameData_getItem(self.get(k_data), {id_}).get(k_name), "!"})});
+  Battle_consumeItem(self, {c_});
+  Battle_applyBerry(self, {c_, id_});
+  return V(true); return V();
+}
+
+V Battle_spoiledBerry(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& id_ = a[1];
+  const V h_ = Battle_fieldHeld(self, {id_}); const V foes_ = Battle_foeSide(self, {c_}).get(k_active); const V f_ = foes_.at(Battle_ownSide(self, {c_}).get(k_active).indexOf(c_)).nnV([&] { return foes_.find([&](const V& x_, const V&) -> bool { return (x_.b() && !x_.get(k_fainted).b()); }); });
+  if (((!h_.b() || !f_.b()) || f_.get(k_fainted).b())) { return V(); }
+  const V m_ = Battle_berryMult(self, {c_}); const V ph_ = h_.get(k_pinchHeal); const auto down_ = [&](const Args& a) -> V { const V& st_ = a[0]; return js::fromEntries(js::objEntries(st_).mapV([&](const V& p3, const V&) -> V { const V k_ = p3.at(0.0); const V v_ = p3.at(1.0); return V::arr({k_, V((-v_.n() * m_.n()))}); })); };
+  Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] The berry had the opposite effect on ", f_.get(k_name), "!"})});
+  const V cure_ = h_.get(k_curesStatus); const V passes_ = c_.get(k_status);
+  if ((((passes_.b() && (cure_.eqB(true) || (cure_.isArr() && cure_.includes(passes_)))) && !f_.get(k_status).b()) && !Battle_statusImmune(self, {f_, passes_, c_}).b())) { Battle_inflictStatus(self, {f_, passes_, c_}); }
+  for (js::Iter it5(h_.get(k_curesVolatiles).nnV([&] { return V::arr({}); })); it5.next();) { const V v_ = it5.value();
+    if ((c_.get(k_volatiles).has(v_) && !f_.get(k_volatiles).has(v_))) { Battle_addVolatile(self, {c_, f_, v_}); }
+  }
+  if (h_.get(k_pinchStats).oget(k_stats).b()) { Battle_boost(self, {f_, down_({h_.get(k_pinchStats).get(k_stats)}), c_}); }
+  if (h_.get(k_pinchStats).oget(k_randomStat).b()) {
+    const V open_ = V::arr({s_atk, s_def, s_spa, s_spd, s_spe}).filter([&](const V& k_, const V&) -> bool { return (f_.get(k_boosts).at(k_).n() > -6.0); });
+    if (js::truthy(open_.len())) { Battle_boost(self, {f_, V::rec().pv(open_.at(f_randInt({self.get(k_rng), V(0.0), V((open_.len() - 1.0))})), V((-h_.get(k_pinchStats).get(k_randomStat).n() * m_.n()))), c_}); }
+  }
+  if (h_.get(k_onHitStats).b()) { Battle_boost(self, {f_, down_({h_.get(k_onHitStats).get(k_stats)}), c_}); }
+  const double lost_ = (!ph_.oget(k_amount).isUndef() ? (ph_.get(k_amount).n() * m_.n()) : (js::NN{f_.get(k_maxHp).n(), f_frac({ph_.oget(k_healPercent).nn(V(0.0))}).add(h_.get(k_superEffectiveHeal).nn(V(0.0))).n()}.mul() * m_.n()));
+  if ((lost_ > 0.0)) { Battle_applyDamage(self, {f_, V(js::maxOf({1.0, std::floor(lost_)})), V::rec().p(k_indirect, V(true))}); } return V();
+}
+
 V Battle_eatBerryAgain(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& id_ = a[1];
   if ((!Battle_fieldHeld(self, {id_}).b() || c_.get(k_fainted).b())) { return V(); }
@@ -50,6 +81,10 @@ V Battle_applyBerry(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& id_ = a[1];
   const V h_ = Battle_fieldHeld(self, {id_});
   if ((!h_.b() || c_.get(k_fainted).b())) { return V(); }
+  if (c_.get(k_hooks).get(k_berriesHitFoe).b()) {
+    Battle_spoiledBerry(self, {c_, id_});
+    return V();
+  }
   const V m_ = Battle_berryMult(self, {c_});
   const auto scaled_ = [&](const Args& a) -> V { const V& st_ = a[0]; return js::fromEntries(js::objEntries(st_).mapV([&](const V& p3, const V&) -> V { const V k_ = p3.at(0.0); const V v_ = p3.at(1.0); return V::arr({k_, V((v_.n() * m_.n()))}); })); };
   if (h_.get(k_pinchHeal).b()) {
@@ -103,12 +138,14 @@ V Battle_checkPinchHeal(const V& self, const Args& a) {
   if ((c_.get(k_fainted).b() || !Battle_canEatBerry(self, {c_}).b())) { return V(); }
   if ((h_.b() && (c_.get(k_healsWait).b() || Battle_healBlocked(self, {c_}).b()))) { return V(); }
   if ((h_.b() && js::NN{c_.get(k_hp).n(), js::NN{c_.get(k_maxHp).n(), Battle_pinchAt(self, {c_, h_.get(k_belowPercent)}).n()}.mul()}.le())) {
+    if (Battle_spoils(self, {c_}).b()) { return V(); }
     const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = (held_.oget(k_berry).b() ? Battle_berryMult(self, {c_}) : V(1.0));
     Battle_consumeItem(self, {c_});
     Battle_healMI(self, {c_, (!h_.get(k_amount).isUndef() ? V((h_.get(k_amount).n() * m_.n())) : V((js::NN{c_.get(k_maxHp).n(), f_frac({h_.get(k_healPercent).nn(V(0.0))}).n()}.mul() * m_.n())))});
     Battle_msg(self, {js::cat({c_.get(k_name), " restored HP using its ", name_, "!"})});
     if (((h_.get(k_confuseIfLowers).b() && self.get(k_data).get(k_natures).mGet(c_.get(k_ref).get(k_nature)).oget(k_minus).eq(h_.get(k_confuseIfLowers))) && !c_.get(k_volatiles).has(s_confusion))) { Battle_addVolatile(self, {c_, c_, s_confusion}); }
   } else if ((ps_.b() && js::NN{c_.get(k_hp).n(), js::NN{c_.get(k_maxHp).n(), Battle_pinchAt(self, {c_, ps_.get(k_belowPercent)}).n()}.mul()}.le())) {
+    if (Battle_spoils(self, {c_}).b()) { return V(); }
     const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = Battle_berryMult(self, {c_});
     Battle_consumeItem(self, {c_});
     Battle_msg(self, {js::cat({c_.get(k_name), " used its ", name_, "!"})});
@@ -128,7 +165,7 @@ V Battle_checkPinchHeal(const V& self, const Args& a) {
 V Battle_cureVolatiles(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V cures_ = js::opt(Battle_heldOf(self, {c_}).oget(k_curesVolatiles), [&](const V& o2) { return o2.filter([&](const V& v_, const V&) -> bool { return c_.get(k_volatiles).has(v_); }); });
-  if ((!cures_.oget(k_length).b() || !Battle_canEatBerry(self, {c_}).b())) { return V(); }
+  if (((!cures_.oget(k_length).b() || !Battle_canEatBerry(self, {c_}).b()) || Battle_spoils(self, {c_}).b())) { return V(); }
   Battle_msg(self, {js::cat({c_.get(k_name), " used its ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), "!"})});
   Battle_consumeItem(self, {c_});
   for (js::Iter it3(cures_); it3.next();) { const V v_ = it3.value();

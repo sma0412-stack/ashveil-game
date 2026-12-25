@@ -588,6 +588,18 @@
               "spe": -2
             }
           }
+        },
+        "wildfire": {
+          "foeTurnEnd": [
+            {
+              "foe": {
+                "notTypes": [
+                  "Fire"
+                ]
+              },
+              "percent": 0.166667
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -777,9 +789,6 @@
           }
         ]
       },
-      "notes": [
-        "Not done: Wildfire (not in the move data)."
-      ],
       "volatileResiduals": {
         "ingrain": {
           "healPercent": 0.125
@@ -1745,6 +1754,13 @@
               }
             ]
           }
+        },
+        "foam-spray": {
+          "onDamagingHit": {
+            "othersStats": {
+              "def": -2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -2331,6 +2347,22 @@
               "multiplier": 2
             }
           ]
+        },
+        "coal-furnace": {
+          "onResidual": [
+            {
+              "volatile": "coal-furnace",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "storm-9": {
+          "liftsWeatherBlock": [
+            "hail",
+            "snow"
+          ]
         }
       },
       "moveOverrides": {
@@ -2426,7 +2458,7 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace (not in the data). Made by the Fire Pledge and Grass Pledge",
+        "Made by the Fire Pledge and Grass Pledge",
         "combo (fieldCombos)."
       ],
       "volatileResiduals": {
@@ -3734,6 +3766,32 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "coal-furnace": {
+          "onResidual": [
+            {
+              "volatile": "coal-furnace",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "gravity-control": {
+          "onSwitchIn": {
+            "setPseudo": "gravity",
+            "countsAsMove": "gravity"
+          }
+        },
+        "jungle-beat": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4299,6 +4357,16 @@
               "multiplier": 0.9
             }
           ]
+        },
+        "coal-furnace": {
+          "onResidual": [
+            {
+              "volatile": "coal-furnace",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -4323,9 +4391,6 @@
           ]
         }
       },
-      "notes": [
-        "Not done: Coal Furnace (not in the data)."
-      ],
       "flinchDamage": {
         "percent": 0.25,
         "exemptAbilities": [
@@ -5018,6 +5083,28 @@
               "honey"
             ]
           }
+        },
+        "jungle-beat": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ]
+        },
+        "wildfire": {
+          "foeTurnEnd": [
+            {
+              "foe": {
+                "notTypes": [
+                  "Fire"
+                ]
+              },
+              "percent": 0.166667
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -5138,7 +5225,7 @@
         }
       ],
       "notes": [
-        "Not done: Jungle Beat (not in the data), Wildfire (not in the data). Growth's +2 may stack with sun here, which the",
+        "Growth's +2 may stack with sun here, which the",
         "wiki says it shouldn't."
       ],
       "volatileResiduals": {
@@ -5382,6 +5469,13 @@
             "atEndOfTurn": true,
             "onEntry": true
           }
+        },
+        "foam-spray": {
+          "onDamagingHit": {
+            "othersStats": {
+              "def": -2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -5503,7 +5597,7 @@
         }
       ],
       "notes": [
-        "Not done: Foam Spray (not in the move data). Wave Crash's recoil uses the wiki's 25%."
+        "Wave Crash's recoil uses the wiki's 25%."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -5793,6 +5887,9 @@
             "atEndOfTurn": true,
             "onEntry": true
           }
+        },
+        "storm-9": {
+          "liftsWeatherBlock": true
         }
       },
       "moveOverrides": {
@@ -6159,6 +6256,13 @@
             "atEndOfTurn": true,
             "onEntry": true
           }
+        },
+        "foam-spray": {
+          "onDamagingHit": {
+            "othersStats": {
+              "def": -2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -6436,6 +6540,20 @@
           "onSwitchIn": {
             "clearWeather": "{name}'s Cloud Nine removed all weather effects!"
           }
+        },
+        "lunar-idol": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
+        },
+        "solar-idol": {
+          "onSwitchIn": {
+            "selfStats": {
+              "spe": 1
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -6519,7 +6637,7 @@
         }
       ],
       "notes": [
-        "Not done: Lunar Idol and Solar Idol (not in the data). The Big Pecks and Levitate boosts show the stat message, not",
+        "The Big Pecks and Levitate boosts show the stat message, not",
         "the wiki's."
       ]
     },
@@ -6810,6 +6928,22 @@
               "multiplier": 2
             }
           ]
+        },
+        "coal-furnace": {
+          "onResidual": [
+            {
+              "volatile": "coal-furnace",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "storm-9": {
+          "liftsWeatherBlock": [
+            "hail",
+            "snow"
+          ]
         }
       },
       "moveOverrides": {
@@ -7023,7 +7157,7 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace (not in the data). The steam moves get both the 0.9x Water and",
+        "The steam moves get both the 0.9x Water and",
         "the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat",
         "message, not the wiki's."
       ],
@@ -8313,6 +8447,13 @@
               "stages": 2
             }
           }
+        },
+        "defragment": {
+          "onSwitchIn": {
+            "fortify": {
+              "stages": 2
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -8424,7 +8565,7 @@
         }
       ],
       "notes": [
-        "Not done: Defragment (not in the data). Light Metal and Heavy Metal show the",
+        "Light Metal and Heavy Metal show the",
         "stat messages, not the wiki's."
       ],
       "volatileTurns": {
@@ -8694,6 +8835,13 @@
               }
             ]
           }
+        },
+        "defragment": {
+          "onSwitchIn": {
+            "fortify": {
+              "both": true
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -8773,7 +8921,7 @@
       ],
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
-        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Defragment.",
+        "battle starts on (the first here) or that the rolls go in number order, both assumptions.",
         "The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
@@ -10581,6 +10729,19 @@
           "onSwitchIn": {
             "frisk": true
           }
+        },
+        "resuscitation": {
+          "revivesOnce": {
+            "message": "{name} rose from the dead!",
+            "restoresStats": true
+          }
+        },
+        "soul-eater": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -10742,7 +10903,7 @@
         }
       ],
       "notes": [
-        "Not done: Resuscitation and Soul Eater (neither is in the data). The wiki gives four messages for the 1.5x moves;",
+        "Resuscitation undoes lowered stats only, as this field's page says; the ability's own page says all changes. The wiki gives four messages for the 1.5x moves;",
         "which goes with which is partly a guess."
       ],
       "volatileResiduals": {
@@ -11050,6 +11211,12 @@
               "spa": 1,
               "spd": 1
             }
+          }
+        },
+        "sworn-duty": {
+          "onSwitchIn": {
+            "allyHealPercent": 0.33333,
+            "allyHealMessage": "{name} came to {ally}'s aid and restored its HP!"
           }
         }
       },
@@ -12262,6 +12429,9 @@
         "mirror-armor": {
           "mirrorStats": true,
           "blocksPriority": true
+        },
+        "world-of-nightmares": {
+          "fieldIntro": "The dawn of a New World shines down upon the broken land."
         }
       },
       "moveOverrides": {
@@ -12608,6 +12778,9 @@
               "as-one-spectrier"
             ]
           }
+        },
+        "chi-focus": {
+          "sideCritStage": 3
         }
       },
       "moveOverrides": {
@@ -12952,6 +13125,70 @@
             "bothMessage": "Both creatures will faint in one turn!",
             "trapsAttacker": true
           }
+        },
+        "coal-furnace": {
+          "onResidual": [
+            {
+              "volatile": "coal-furnace",
+              "stats": {
+                "spe": 1
+              }
+            }
+          ]
+        },
+        "soul-eater": {
+          "onTryHit": {
+            "absorbType": "Ghost",
+            "alsoTypes": [
+              "Dark"
+            ],
+            "damagingOnly": true,
+            "healPercent": 25
+          },
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
+        },
+        "storm-9": {
+          "liftsWeatherBlock": [
+            "hail",
+            "snow",
+            "rain"
+          ]
+        },
+        "wildfire": {
+          "foeTurnEnd": [
+            {
+              "foe": {
+                "statuses": [
+                  "brn"
+                ]
+              },
+              "percent": 0.125
+            },
+            {
+              "underMoves": [
+                "fire-spin"
+              ],
+              "percent": 0.125
+            },
+            {
+              "percent": 0.0625
+            }
+          ],
+          "damageDealt": [
+            {
+              "otherStatuses": [
+                "brn"
+              ],
+              "multiplier": 1.5
+            },
+            {
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -13251,6 +13488,21 @@
             "setRandomType": true
           },
           "randomTypeEachTurn": true
+        },
+        "soul-eater": {
+          "onTryHit": {
+            "absorbType": "Ghost",
+            "alsoTypes": [
+              "Dark"
+            ],
+            "damagingOnly": true,
+            "healPercent": 25
+          },
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -13401,7 +13653,7 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves and Shadow Sky, Soul Eater (not in the data). Switch-in boosts show the stat messages."
+        "Not done: Shadow-type moves. Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -13439,6 +13691,9 @@
             "Ghost": 0.5
           }
         }
+      },
+      "weatherDamage": {
+        "shadow-sky": 0.125
       }
     },
     {
@@ -13863,7 +14118,8 @@
         "snow": "hail"
       },
       "weatherDamage": {
-        "hail": 0.125
+        "hail": 0.125,
+        "shadow-sky": 0.125
       },
       "freezesOnArrival": [
         "electric-terrain",
@@ -14092,6 +14348,23 @@
           "onSwitchIn": {
             "setRandomType": true
           }
+        },
+        "gravity-control": {
+          "onSwitchIn": {
+            "setPseudo": "gravity",
+            "countsAsMove": "gravity"
+          }
+        },
+        "storm-9": {
+          "liftsWeatherBlock": true
+        },
+        "world-of-nightmares": {
+          "foeTurnEnd": [
+            {
+              "percent": 0.0625,
+              "upTo": 4
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -14208,12 +14481,21 @@
         }
       ],
       "notes": [
-        "Not done: World of Nightmares (not in the data). Gravity changes the field when the move is used, not \"while",
-        "Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
+        "Gravity changes the field at once when the move is used, and at the end of the turn when it is up already. The wiki gives several messages for the boosted moves; one is used each."
       ],
       "guardType": "Dark",
       "blockedFieldMessage": "The terrain had no solid ground to attach...",
-      "blockedWeatherMessage": "The weather disappeared into space!"
+      "blockedWeatherMessage": "The weather disappeared into space!",
+      "pseudoTransitions": [
+        {
+          "pseudo": [
+            "gravity"
+          ],
+          "keepTurns": true,
+          "to": "starlight-arena-field",
+          "message": "The world's matter reformed!"
+        }
+      ]
     },
     {
       "id": "flower-garden-field",
@@ -14315,6 +14597,18 @@
                 "atk": 1.5,
                 "spd": 1.5
               }
+            }
+          ]
+        },
+        "wildfire": {
+          "foeTurnEnd": [
+            {
+              "foe": {
+                "notTypes": [
+                  "Fire"
+                ]
+              },
+              "percent": 0.166667
             }
           ]
         }
@@ -15822,6 +16116,16 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "jungle-beat": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -16466,6 +16770,16 @@
             },
             "selfVolatile": "helping-hand"
           }
+        },
+        "jungle-beat": {
+          "basePower": [
+            {
+              "flags": [
+                "sound"
+              ],
+              "multiplier": 1.5
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -17541,6 +17855,13 @@
             "fraction": 0.3333333333333333,
             "message": "{name} restored a little HP using its Dark Aura!"
           }
+        },
+        "soul-eater": {
+          "onResidual": [
+            {
+              "healPercent": 0.0625
+            }
+          ]
         }
       },
       "moveOverrides": {
@@ -17735,7 +18056,7 @@
         }
       },
       "notes": [
-        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data). Soul Dew's 1.5x for Dark moves is given here only: the wiki says the effect is shared with the Dimensional fields, but their own pages name only the resistances. The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
+        "Not done: Normal moves against the Salt Form (not in the species data). Soul Dew's 1.5x for Dark moves is given here only: the wiki says the effect is shared with the Dimensional fields, but their own pages name only the resistances. The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -18172,8 +18493,7 @@
         "The wiki's move multipliers are totals; here they are split into the move's boost and the type or priority boost",
         "(Ancient Power 1.5 x Rock 1.3 = 1.95). Core Enforcer's total is given as 2 but comes to 1.95 this way. It has no",
         "transitions; other fields and overlays can still be set over it (the wiki mentions Grassy Terrain). Gravity is",
-        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Gravity Control (not in the",
-        "ability data), Burmy (a cloak change outside battle). The positive- priority penalty applies to the move's base",
+        "always active (its accuracy boost is the engine's, not Rejuvenation's 1.67x). Not done: Burmy (a cloak change outside battle). The positive- priority penalty applies to the move's base",
         "priority only."
       ],
       "weightMultiplier": 2,

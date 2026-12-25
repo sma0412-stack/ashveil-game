@@ -483,6 +483,8 @@ export class BattleScene {
         c.fillStyle = "rgba(255,255,255,0.85)"; c.beginPath(); c.arc(x, y, 1.2 + hash(i + 2), 0, Math.PI * 2); c.fill();
       }
       c.fillStyle = "rgba(200,225,255,0.12)"; c.fillRect(0, 0, W, H);
+    } else if (/shadow/.test(w)) {
+      c.fillStyle = `rgba(50,15,80,${0.26 + 0.06 * Math.sin(now * 1.5)})`; c.fillRect(0, 0, W, H);
     }
     c.restore();
   }

@@ -14,7 +14,8 @@
       "blocksMoveTypes": { "types": ["Fire"], "message": "The Fire-type attack fizzled out in the heavy rain!" },
       "blockMessage": "There is no relief from this heavy rain!", "endMessage": "The heavy rain has lifted!" },
     { "id": "strong-winds", "name": "Strong winds", "defaultTurns": 0, "typeMultipliers": {}, "primal": true, "neutralizesWeaknessOf": ["Flying"],
-      "blockMessage": "The mysterious strong winds blow on regardless!", "endMessage": "The mysterious strong winds have dissipated!" }
+      "blockMessage": "The mysterious strong winds blow on regardless!", "endMessage": "The mysterious strong winds have dissipated!" },
+    { "id": "shadow-sky", "name": "Shadowy aura", "defaultTurns": 5, "typeMultipliers": {}, "endOfTurnDamagePercent": 0.0625, "sparesInvulnerable": ["ground", "water"] }
   ],
   "terrains": [
     { "id": "electric-terrain", "name": "Electric Terrain", "defaultTurns": 5, "typeMultipliers": { "Electric": 1.3 },
@@ -117,6 +118,7 @@
     {"id": "heal-block", "name": "Heal Block", "startMessage": "{name} was prevented from healing!", "endMessage": "{name}'s Heal Block wore off!", "duration": 5, "disablesFlags": ["heal"], "blocksHealing": true, "passable": true, "turnEnd": 20},
     {"id": "tar-shot", "name": "Tar Shot", "startMessage": "{name} became weaker to fire!", "endMessage": "", "typeWeakness": {"Fire": 2}, "passable": true},
     {"id": "embargo", "name": "Embargo", "startMessage": "{name} can't use items anymore!", "endMessage": "{name} can use items again!", "duration": 5, "suppressesItem": true, "passable": true, "turnEnd": 21},
+    {"id": "waking-nightmare", "name": "Waking nightmare", "startMessage": "{name} is trapped in a waking nightmare!", "endMessage": "", "trapsHolder": true, "endsWhenSourceLeaves": true, "residual": {"damagePercent": 0.25, "message": "{name} is locked in a nightmare!"}, "turnEnd": 11},
     {"id": "nightmare", "name": "Nightmare", "startMessage": "{name} began having a nightmare!", "endMessage": "", "needsStatus": "slp", "residual": {"damagePercent": 0.25, "message": "{name} is locked in a nightmare!"}, "turnEnd": 11},
     {"id": "roost", "name": "Roost", "startMessage": "", "endMessage": "", "duration": 1, "losesTypes": ["Flying"], "typeIfNoneLeft": "Normal", "turnEnd": 25},
     {"id": "powder", "name": "Powder", "startMessage": "{name} is covered in powder!", "endMessage": "", "duration": 1, "blowsUpOnType": {"type": "Fire", "damagePercent": 0.25, "message": "When the flame touched the powder on {name}, it exploded!"}},
@@ -124,6 +126,7 @@
     {"id": "glaive-rush", "name": "Glaive Rush", "startMessage": "", "endMessage": "", "endsOnOwnMove": true, "sureHitAgainst": true, "damageTakenMultiplier": 2},
     {"id": "salt-cure", "name": "Salt Cure", "startMessage": "{name} is being salt cured!", "endMessage": "", "residual": {"damagePercent": 0.125, "message": "{name} is hurt by Salt Cure!", "typeMultiplier": {"types": ["Water", "Steel"], "multiplier": 2}}, "turnEnd": 13},
     {"id": "no-retreat", "name": "No Retreat", "startMessage": "{name} can no longer escape because it used No Retreat!", "endMessage": "", "trapsHolder": true},
+    {"id": "coal-furnace", "name": "Coal Furnace", "startMessage": "{name} stoked its furnace!", "endMessage": "", "powerBoost": {"types": ["Fire"], "multiplier": 1.5, "consumedOnUse": true, "attacksOnly": true}, "ofAbility": true},
     {"id": "flash-fire", "name": "Flash Fire", "startMessage": "The power of {name}'s Fire-type moves rose!", "endMessage": "", "powerBoost": {"types": ["Fire"], "multiplier": 1.5, "as": "stat"}, "ofAbility": true},
     {"id": "blaze-surge", "name": "Blaze", "startMessage": "{name}'s Blaze flared up from the eruption!", "endMessage": "", "powerBoost": {"types": ["Fire"], "multiplier": 1.5, "as": "stat"}},
     {"id": "focus-energy-plus", "name": "Focus Energy", "startMessage": "{name} is getting pumped!", "endMessage": "", "critStage": 3, "passable": true, "copiedWithBoosts": true},
