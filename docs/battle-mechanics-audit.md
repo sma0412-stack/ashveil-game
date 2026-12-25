@@ -1173,6 +1173,9 @@ Corrosive: grounded Poison types no longer soak up Toxic Spikes; the layers stay
 Mist: Corrosive Gas lowers all five battle stats by 1 when it destroys an item (removeItem `statsOnRemoval`). The wiki
 says "all of the target's stats"; I took that to mean the five main stats, not accuracy and evasion.
 
+Sky: Flying Press's Flying half ignores resistances (a resisting type counts as neutral; weaknesses still count and
+immunity still comes from the Fighting half), through move `extraTypeNoResist`. The Fighting half resists as usual.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

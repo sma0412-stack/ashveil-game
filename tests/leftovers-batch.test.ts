@@ -2135,3 +2135,18 @@ describe("unabsorbedHazards and removeItem statsOnRemoval", () => {
     expect([t.boosts.atk, t.boosts.spe]).toEqual([-1, -1]);
   });
 });
+
+describe("extraTypeNoResist", () => {
+  it("the extra type's resistances count as neutral but its weaknesses still apply", async () => {
+    const data = await load();
+    const target = mon(data, "1", 50, {});
+    const b = battle(data, [mon(data, "2", 50, {})], [target]);
+    const t = active(b, 1);
+    t.typeOverride = ["Stone"];
+    const press = { ...data.moves.get([...data.moves.keys()][0])!, type: "Normal", extraType: "Fire" };
+    expect(b.effectiveness("Normal", t, active(b, 0), press as never)).toBeCloseTo(0.25);
+    expect(b.effectiveness("Normal", t, active(b, 0), { ...press, extraTypeNoResist: true } as never)).toBeCloseTo(0.5);
+    t.typeOverride = ["Grass"];
+    expect(b.effectiveness("Normal", t, active(b, 0), { ...press, extraTypeNoResist: true } as never)).toBeCloseTo(2);
+  });
+});

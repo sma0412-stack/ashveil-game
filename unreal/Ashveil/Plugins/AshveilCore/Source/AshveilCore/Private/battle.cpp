@@ -369,7 +369,10 @@ double Battle::effectiveness(const std::string& moveType, const BattleCreature& 
     m *= e;
   }
   // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
-  if (move && !move->extraType.empty() && m != 0) for (const auto& t : target.types()) m *= typeCell(move->extraType, t);
+  if (move && !move->extraType.empty() && m != 0) {
+    const bool noResist = truthy(get(&move->raw, "extraTypeNoResist"));
+    for (const auto& t : target.types()) { const double x = typeCell(move->extraType, t); m *= noResist && x > 0 && x < 1 ? 1 : x; }
+  }
   if (m != 0) for (const auto& [v, n] : target.volatiles) m *= num(get(get(data.volatiles.find(v), "typeWeakness"), moveType), 1);
   // types a field adds to the move work the same way
   if (move && m != 0)

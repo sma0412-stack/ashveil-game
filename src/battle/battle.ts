@@ -588,7 +588,7 @@ export class Battle {
       m *= e;
     }
     // a second type (Flying Press) multiplies in its own effectiveness; immunity still comes from the main type
-    if (move?.extraType && m !== 0) for (const t of target.types) m *= this.typeCell(move.extraType, t);
+    if (move?.extraType && m !== 0) for (const t of target.types) { const x = this.typeCell(move.extraType, t); m *= move.extraTypeNoResist && x > 0 && x < 1 ? 1 : x; }
     if (m !== 0) for (const [v] of target.volatiles) m *= this.data.volatiles.get(v)?.typeWeakness?.[moveType] ?? 1;
     // types a field adds to the move work the same way
     if (move && m !== 0) {

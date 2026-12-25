@@ -457,6 +457,8 @@ export interface MoveDef {
   ignoresAbility?: boolean;
   /** A second type whose effectiveness multiplies the move's own (Flying Press). Immunities come from the main type only. */
   extraType?: string;
+  /** The extraType's resistances count as neutral (Flying Press on a sky field). */
+  extraTypeNoResist?: boolean;
   /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */
