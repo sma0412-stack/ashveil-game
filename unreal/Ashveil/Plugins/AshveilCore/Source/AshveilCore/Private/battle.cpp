@@ -1566,7 +1566,11 @@ void Battle::setWeather(const Id& wanted, std::optional<int> turns, const Battle
   const json* cur = weather ? data.weather.find(weather->id) : nullptr;
   if (truthy(get(cur, "primal")) && !truthy(get(def, "primal"))) { msg(get(cur, "blockMessage") ? str(get(cur, "blockMessage")) : "But it failed!"); return; }
   if (truthy(get(cur, "primal")) && weather->id == id) return;
-  if (weatherBlocked(id)) { msg("The " + str(get(def, "name")) + " couldn't start here!"); return; }
+  if (weatherBlocked(id)) {
+    const json* bm = firstFieldMod("blockedWeatherMessage");
+    msg(bm ? bm->get<std::string>() : "The " + str(get(def, "name")) + " couldn't start here!");
+    return;
+  }
   std::optional<int> fieldTurns;
   for (const auto& p : fieldParts()) if (const json* wt = get(get(p.mods, "weatherTurns"), id)) fieldTurns = static_cast<int>(wt->get<double>());
   int t;
@@ -1606,14 +1610,15 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
   if (!def) return false;
   const json* cur = terrain ? data.terrains.find(terrain->id) : nullptr;
   if (!force) for (const auto& p : fieldParts()) if (truthy(get(p.mods, "blocksFields"))) {
-    msg("The " + (cur ? str(get(cur, "name")) : std::string("field")) + " can't be changed!");
+    const json* bm = firstFieldMod("blockedFieldMessage");
+    msg(bm ? bm->get<std::string>() : "The " + (cur ? str(get(cur, "name")) : std::string("field")) + " can't be changed!");
     return false;
   }
   int dt = static_cast<int>(num(get(def, "defaultTurns"), 0));
   int t = turnsFor(id, turns, source, dt ? dt : -1);
   const std::string name = str(get(def, "name"));
   if (!replace && truthy(get(def, "overlayable")) && cur && !truthy(get(cur, "overlayable")) && terrain->id != id) {
-    if (jsonHas(get(cur, "blocksOverlays"), id)) { msg("The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
+    if (jsonHas(get(cur, "blocksOverlays"), id)) { msg(get(cur, "blockedOverlayMessage") ? str(get(cur, "blockedOverlayMessage")) : "The " + str(get(cur, "name")) + " kept the " + name + " away!"); return false; }
     int ot = t;
     std::optional<int> rnd;
     if (!turns) rnd = randomTurns("overlay");

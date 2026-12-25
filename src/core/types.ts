@@ -1377,6 +1377,11 @@ export interface FieldModifiers {
   endsWeather?: Id[];
   /** Other fields can't be created while this one is active ("Fields cannot be generated"). */
   blocksFields?: boolean;
+  /** Lines replacing "The X can't be changed!" / "The Y couldn't start here!" when this field blocks a field or a weather. */
+  blockedFieldMessage?: string;
+  blockedWeatherMessage?: string;
+  /** Replaces "The X kept the Y away!" when blocksOverlays stops an overlay. */
+  blockedOverlayMessage?: string;
   /**
    * A power roll made once each time a matching move is used (Big Top's High Striker): 1 to `sides`, plus the
    * user's `addBoost` stage. Users with a `rollUp` ability turn a roll under `below` into `low` and the rest into

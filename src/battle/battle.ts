@@ -1987,7 +1987,7 @@ export class Battle {
     const cur = this.weather ? this.data.weather.get(this.weather.id) : undefined;
     if (cur?.primal && !def.primal) { this.msg(cur.blockMessage ?? "But it failed!"); return; }
     if (cur?.primal && cur.id === id) return;
-    if (this.weatherBlocked(id)) { this.msg(`The ${def.name} couldn't start here!`); return; }
+    if (this.weatherBlocked(id)) { this.msg(this.fieldParts().find((p) => p.mods.blockedWeatherMessage)?.mods.blockedWeatherMessage ?? `The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
     const prev = this.weather?.id;
@@ -2016,11 +2016,11 @@ export class Battle {
     const def = this.data.terrains.get(id);
     if (!def) return false;
     const cur = this.terrain && this.data.terrains.get(this.terrain.id);
-    if (!force && this.fieldParts().some((p) => p.mods.blocksFields)) { this.msg(`The ${cur?.name ?? "field"} can't be changed!`); return false; }
+    if (!force && this.fieldParts().some((p) => p.mods.blocksFields)) { this.msg(this.fieldParts().find((p) => p.mods.blockedFieldMessage)?.mods.blockedFieldMessage ?? `The ${cur?.name ?? "field"} can't be changed!`); return false; }
     const t = this.turnsFor(id, turns, source, def.defaultTurns || -1);
     this.fieldMoveCache.clear();
     if (!replace && def.overlayable && cur && !cur.overlayable && cur.id !== id) {
-      if (cur.blocksOverlays?.includes(id)) { this.msg(`The ${cur.name} kept the ${def.name} away!`); return false; }
+      if (cur.blocksOverlays?.includes(id)) { this.msg(cur.blockedOverlayMessage ?? `The ${cur.name} kept the ${def.name} away!`); return false; }
       this.overlay = { id, turns: (turns === undefined ? this.randomTurns("overlay") : undefined) ?? (turns === undefined && !(source && this.heldOf(source)?.extendsTurns?.[id]) ? cur.overlayTurns?.[id] : undefined) ?? t };
       this.msg(`${def.name} spread across the battlefield.`);
       this.endBlockedWeather();

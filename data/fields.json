@@ -6077,8 +6077,8 @@
         }
       ],
       "notes": [
-        "Not done: the weather and terrain messages (the engine's own show). The wiki gives no per-creature line for the",
-        "grime knocking out non-Poison, non- Steel creatures; that message is made up."
+        "The wiki gives no per-creature line for the grime knocking out non-Poison, non- Steel creatures; that message is",
+        "made up."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -6099,7 +6099,9 @@
       },
       "volatileTurns": {
         "tar-shot": 1
-      }
+      },
+      "blockedOverlayMessage": "The terrain disappeared in the water!",
+      "blockedWeatherMessage": "You're too deep to notice the weather!"
     },
     {
       "id": "murkwater-surface-field",
@@ -14072,11 +14074,12 @@
         }
       ],
       "notes": [
-        "Not done: World of Nightmares (not in the data), the field and weather messages. Gravity changes the field when the",
-        "move is used, not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used",
-        "each."
+        "Not done: World of Nightmares (not in the data). Gravity changes the field when the move is used, not \"while",
+        "Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
       ],
-      "guardType": "Dark"
+      "guardType": "Dark",
+      "blockedFieldMessage": "The terrain had no solid ground to attach...",
+      "blockedWeatherMessage": "The weather disappeared into space!"
     },
     {
       "id": "flower-garden-field",

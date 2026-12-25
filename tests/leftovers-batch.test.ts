@@ -2286,3 +2286,21 @@ describe("randomType move and effect", () => {
     expect(b.log).toContain(`${u.name} became the ${u.types[0]} type!`);
   });
 });
+
+describe("blocked field, overlay and weather messages", () => {
+  it("replace the engine's lines", async () => {
+    const data = await load();
+    const wx = [...data.weather.keys()][0];
+    const ov = [...data.terrains.values()].find((t) => t.overlayable)!;
+    data.terrains.set("t-void", { id: "t-void", name: "Void", defaultTurns: 0, typeMultipliers: {}, blocksWeather: "all", blocksOverlays: [ov.id],
+      blockedWeatherMessage: "No weather!", blockedOverlayMessage: "No overlay!" } as never);
+    data.terrains.set("t-lock", { id: "t-lock", name: "Lock", defaultTurns: 0, typeMultipliers: {}, blocksFields: true, blockedFieldMessage: "No field!" } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-void", 0, undefined, true, true);
+    b.setWeather(wx, 5);
+    b.setTerrain(ov.id, 5);
+    b.setTerrain("t-lock", 0, undefined, true, true);
+    b.setTerrain("t-void", 5);
+    expect(b.log).toEqual(expect.arrayContaining(["No weather!", "No overlay!", "No field!"]));
+  });
+});

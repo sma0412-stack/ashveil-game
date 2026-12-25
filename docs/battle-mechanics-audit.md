@@ -1220,6 +1220,10 @@ random type on entry; Camouflage gives the user a random type (effect `randomTyp
 each time it's used (move `randomType`). The pool is the whole type chart, so a roll can repeat the current type, and
 Camouflage then still "changes" it rather than failing. Mimicry doesn't reroll when the field changes.
 
+New World and Underwater now use the wiki's lines when they stop a field, a terrain or a weather (field
+`blockedFieldMessage`, `blockedOverlayMessage`, `blockedWeatherMessage`). New World has two weather lines on the wiki;
+only "The weather disappeared into space!" is used.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
