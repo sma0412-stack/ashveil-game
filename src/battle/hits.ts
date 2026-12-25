@@ -57,7 +57,8 @@ export const hits = part({
     u.bond = pb;
     // Beat Up: a hit for each party member able to fight, with that member's power
     const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : null;
-    const once = u.zPower !== null || !!party || ["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f)); // nothing makes it hit more often
+    // what nothing makes hit more often
+    const once = u.zPower !== null || !!party || (["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f)) && !(typeof bonded === "object" && bonded.even?.includes(move.id)));
     const many = once || move.fixedDamage ? undefined : user.hooks.multiplyHits?.find((x) => (!mh || !!x.times) && this.moveMatches(x, move, type));
     u.many = many;
     const bond = !!pb && !mh && !many && !once && !u.spread && !move.charge;

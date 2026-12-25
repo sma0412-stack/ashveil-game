@@ -10,6 +10,21 @@ const badge = { item: "badge" };
 const hooked = (hooks: NonNullable<CrestDef["hooks"]>, parts: LabParts = {}) => crested({ hooks }, parts);
 const said = (lines: string[], text: string) => lines.filter((l) => l.includes(text)).length;
 
+describe("Crests and the rest of the game", () => {
+  it("a field rule that spares the holders of a Crest spares only those it is made for", async () => {
+    const { one, singles, data } = await crested({});
+    data.terrains.set("acid", { id: "acid", name: "Acid", typeMultipliers: {}, defaultTurns: 5, endOfTurn: [{ damagePercent: 0.125, creature: { exemptItems: ["badge"] } }] } as never);
+    const hurt = (species: string, o: Record<string, unknown>) => { const b = singles([one(species, ["idle"], o)], [one("5", ["idle"])], { startTerrain: "acid" }); turn(b, [use(0)], [use(0)]); return active(b, 0).hp < active(b, 0).maxHp; };
+    expect([hurt("1", badge), hurt("1", {}), hurt("4", badge)]).toEqual([false, true, true]);
+  });
+  it("Crests can work from the bag, for one side only, without being held", async () => {
+    const { one, singles } = await crested({ stats: { times: { atk: 2 } } });
+    const atk = (crests: [string[], string[]], side: 0 | 1) => { const b = singles([one("1", ["idle"])], [one("1", ["idle"])], { crests }), c = active(b, side); return c.stats.atk / c.ref.level; };
+    const plain = atk([[], []], 0);
+    expect([atk([["badge"], []], 0) / plain, atk([["badge"], []], 1) / plain, atk([[], ["badge"]], 1) / plain]).toEqual([2, 1, 2]);
+  });
+});
+
 describe("hooks first made for Crests: hits", () => {
   const moves: LabParts["moves"] = {
     tap: { power: 60 }, pair: { power: 20, multiHit: { hits: 2 } }, jab: { power: 40, flags: ["punch"] }, leech: { power: 60, onHitEffects: [{ type: "drain", percentOfDamage: 0.5 }] },
@@ -50,6 +65,10 @@ describe("hooks first made for Crests: hits", () => {
     expect([active(b, 0).locked?.turns, active(b, 0).locked?.hits]).toEqual([3, 2]);
     turn(b, [use(0)], [use(0)]);
     expect([active(b, 0).locked?.turns, active(b, 0).locked?.hits]).toEqual([1, 4]);
+    // moves that are normally left out can be named
+    const named = await hooked({ parentalBond: { flags: ["contact"], part: 0.3, eachIsTurn: true, even: ["roll"] } }, { moves: { roll: { power: 30, flags: ["contact", "noparentalbond"], lockTurns: { turns: 5, doublesEachTurn: true } } } });
+    const c = named.singles([named.one("1", ["roll"], badge)], [named.one("4", ["idle"])]);
+    expect([said(turn(c, [use(0)], [use(0)]), "Hit 2 time(s)!"), active(c, 0).locked?.turns]).toEqual([1, 3]);
   });
   it("returnsDamage: whoever hurts the holder loses part of it, and the holder gets as much back", async () => {
     const { one, singles } = await hooked({ returnsDamage: { part: 0.5 } }, { abilities: { hard: { noRecoil: true }, calm: { magicGuard: true } } });

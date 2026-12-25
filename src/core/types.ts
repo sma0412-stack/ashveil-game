@@ -675,7 +675,7 @@ export interface AbilityHooks {
   /** Left without types: guards allies of any type (Flower Veil on a bewitched woods). */
   allyGuard?: { types?: string[] };
   /** Single-target damaging moves hit twice; the second hit's damage is multiplied by this (Parental Bond). */
-  parentalBond?: number | (MoveFilter & { part: number; /** In a move that goes on for several turns and grows, each hit counts as one of them. */ eachIsTurn?: boolean });
+  parentalBond?: number | (MoveFilter & { part: number; /** In a move that goes on for several turns and grows, each hit counts as one of them. */ eachIsTurn?: boolean; /** Also these, though such moves are normally left out. */ even?: Id[] });
   /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */
   switchOutBelow?: number;
   /** After a move is over that took the holder's HP from above `threshold` to it or below: these stat changes. Its healing berry waits for this (Berserk, Anger Shell). */
@@ -1230,8 +1230,9 @@ export interface MoveFilter {
   types?: string[];
   flags?: string[];
   category?: MoveCategory;
-  /** Base power at most this (Technician). */
+  /** Base power at most this (Technician), at least that. */
   maxPower?: number;
+  minPower?: number;
   /** The move's own priority is at least this (a field's Propeller Tail); priority gained elsewhere doesn't count. */
   minPriority?: number;
   /** Only multi-hit moves (Skill Link on a colosseum). */
@@ -1278,6 +1279,8 @@ export interface ItemDef {
   naturalGift?: { power: number; type: string };
   /** A key item: while it is in the bag the player may Terastallize once per battle. */
   enablesTera?: boolean;
+  /** Whoever holds it doesn't evolve by itself; a list: only these species (Everstone). */
+  blocksEvolution?: boolean | Id[];
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
   levelUp?: number;
   /** `revive`: only works on a fainted creature, bringing it back with `percent` of its max HP. */

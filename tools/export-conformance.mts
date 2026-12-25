@@ -34,7 +34,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     foeTrainer: sc.trainer ? data.getTrainer(sc.trainer) : undefined,
     foeBosses: sc.foeBosses?.map((id) => (id ? data.getBoss(id) : null)),
     startTerrain: sc.startTerrain, startWeather: sc.startWeather,
-    teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll, asksWhoComesIn: sc.asksWhoComesIn,
+    teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll, asksWhoComesIn: sc.asksWhoComesIn, crests: sc.crests,
   };
   const b = new Battle(data, p0, p1, opts);
   b.start();
@@ -67,6 +67,7 @@ interface BattleCase {
   teraAllowed?: [boolean, boolean];
   aiTerastallizesAll?: boolean;
   asksWhoComesIn?: boolean;
+  crests?: [string[], string[]];
   tier0: number;
   tier1: number;
   script?: { turn: number; action: Action }[];
@@ -165,6 +166,11 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   for (const s of data.species.values()) if (s.tera && s.learnset.length && !formUsers.some((f) => f.species === s.id)) formUsers.push({ species: s.id, tera: true });
   for (const it of data.items.values()) if (it.held?.entryForm) for (const s of it.held.species ?? []) if (data.species.get(s)?.learnset.length) formUsers.push({ species: s, item: it.id, tera: true });
 
+  // each Crest with each species it is made for, and the moves its entry names
+  const named = (x: unknown): string[] => typeof x === "string" ? (data.moves.has(x) ? [x] : []) : x && typeof x === "object" ? Object.values(x).flatMap(named) : [];
+  const crests = items.flatMap((item) => (item.crest ?? []).flatMap((e) => e.species.filter((s) => data.species.get(s)?.learnset.length)
+    .map((species) => ({ item, species, moves: [...new Set(named({ ...e, inWeather: null, copiesDisguise: null }))] }))));
+
   for (let i = 0; i < 40; i++) {
     const seed = int(1, 2 ** 31 - 1);
     const speciesId = pick(usable);
@@ -257,6 +263,19 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       party[0] = c;
       if (u.tera) { sc.teraAllowed = side ? [maybe(0.5), true] : [true, maybe(0.5)]; sc.aiTerastallizesAll = true; }
       if (side === 0 && p0.length > 1 && maybe(0.7)) {
+        const t = int(2, 4);
+        sc.script = [{ turn: t, action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }, { turn: t + 1, action: { kind: "switch", slot: 0, partyIndex: 0 } }];
+      }
+    }
+    // Crests do nothing except for the species they are made for: one of those leads now and then, with moves its Crest speaks of
+    if (crests.length && maybe(0.25)) {
+      const { item, species, moves: named } = pick(crests), lv = int(20, 100), side = maybe(0.7) || sc.trainer || sc.foeBosses ? 0 : 1;
+      const legal = [...data.legalMoves(species)], inBag = item.category === "key";
+      const know = [...new Set([...(named.length ? [pick(named), pick(named)] : []), pick(legal), pick(legal), ...defaultMoves(data, species, lv)])].slice(0, 4);
+      const memory = Object.keys(item.crest!.find((e) => e.abilityByItem)?.abilityByItem ?? {}).filter((id) => data.items.has(id));
+      (side ? p1 : p0)[0] = createCreature(data, { speciesId: species, level: lv, rng: mk, item: inBag ? (memory.length && maybe(0.8) ? pick(memory) : null) : item.id, moves: know });
+      if (inBag) sc.crests = side ? [[], [item.id]] : [[item.id], []];
+      if (side === 0 && p0.length > 1 && !sc.script && maybe(0.4)) {
         const t = int(2, 4);
         sc.script = [{ turn: t, action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }, { turn: t + 1, action: { kind: "switch", slot: 0, partyIndex: 0 } }];
       }

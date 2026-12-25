@@ -240,5 +240,12 @@ describe("hooks first made for Crests: partners, weather and fields", () => {
     };
     const ratio = async (side: boolean, id: string, from: 0 | 1) => { const a = await dealt("1", side, id, from), z = await dealt("4", side, id, from); return from === 0 ? a[0] : Math.round((a[1] / z[1]) * 10) / 10; };
     expect(await Promise.all([ratio(false, "ball", 0), ratio(false, "flame", 1), ratio(true, "flame", 1), ratio(true, "sprout", 1), ratio(false, "sprout", 1)])).toEqual(["Fire", 1, 1.5, 1.3, 1]);
+    // what a field does to certain moves comes along too, in the form it has as an overlay
+    const { one, singles, data } = await crested({ hooks: { actsIn: { terrain: "meadow" } } }, parts);
+    const boost = (multiplier: number) => ({ powerMods: [{ moveIds: ["flame"], multiplier }], subTypes: [{ moveIds: ["flame"], type: "Grass" }] });
+    data.terrains.set("meadow", { id: "meadow", name: "Meadow", typeMultipliers: {}, defaultTurns: 5, ...boost(3), overlay: boost(2) } as never);
+    const deal = (item?: Record<string, unknown>) => { const b = singles([one("1", ["flame"], item)], [one("2", ["idle"])]), u = b.sides[0].active[0]!; return b.computeDamage(u, b.sides[1].active[0]!, data.getMove("flame"), { moveType: "Fire", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false }); };
+    const plain = deal(), as = deal(badge); // Fire on Water is 0.5, Fire and Grass together 1
+    expect([plain.eff, as.eff, Math.round(as.damage / plain.damage)]).toEqual([0.5, 1, 4]);
   });
 });

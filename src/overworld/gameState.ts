@@ -57,6 +57,11 @@ export class GameState {
    * Changes a faction's reputation, clamped to its range. If the faction opposes another,
    * that one moves the other way by `ratio` of the change (rounded toward zero).
    */
+  /** What key items in the bag allow in battle: Terastallizing, and Crests that needn't be held. */
+  battleRules(data: GameData): { tera: boolean; crests: Id[] } {
+    const have = Object.keys(this.d.bag).filter((id) => this.d.bag[id] > 0).map((id) => data.items.get(id));
+    return { tera: have.some((it) => it?.enablesTera), crests: have.filter((it) => it?.crest && it.category === "key").map((it) => it!.id) };
+  }
   addRep(f: string, v: number) {
     const fac = this.data?.progression.factions?.find((x) => x.id === f);
     const clamp = (id: string, val: number) => {

@@ -100,6 +100,7 @@ int main(int argc, char** argv) {
     if (auto ta = get(bc, "teraAllowed")) o.teraAllowed = {truthy(&(*ta)[0]), truthy(&(*ta)[1])};
     o.aiTerastallizesAll = truthy(get(bc, "aiTerastallizesAll"));
     o.asksWhoComesIn = truthy(get(bc, "asksWhoComesIn"));
+    if (const json* cr = get(bc, "crests")) for (int s = 0; s < 2; ++s) for (const json& id : (*cr)[s]) o.crests[s].push_back(id.get<std::string>());
 
     std::string error;
     Battle b(d, r0, r1, o);

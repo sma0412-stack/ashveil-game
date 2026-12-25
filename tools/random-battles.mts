@@ -56,11 +56,12 @@ function randomMoves(data: GameData, speciesId: string, level: number): string[]
   return [first, ...rest];
 }
 
-/** Held items with a battle effect that this species can use (species items only on their own species). */
+/** Held items with a battle effect that this species can use (species items and Crests only on their own species). */
 function itemsFor(data: GameData, speciesId: string): string[] {
   const sp = data.getSpecies(speciesId);
   return heldPool.filter((id) => {
-    const only = data.items.get(id)!.held!.species;
+    const it = data.items.get(id)!, only = it.crest ? it.crest.flatMap((e) => e.species) : it.held!.species;
+    if (it.crest) return only!.includes(sp.id);
     return !only || only.some((x) => x === sp.id || x === sp.baseSpecies || (sp.baseDexId != null && x === String(sp.baseDexId)));
   });
 }
@@ -73,7 +74,8 @@ function randomMon(data: GameData, pool: string[], level: number, taken: Set<str
     const sp = data.getSpecies(speciesId);
     const abilities = [...new Set([...sp.abilities, ...(sp.hiddenAbility ? [sp.hiddenAbility] : [])])].filter((a) => data.abilities.has(a));
     const items = itemsFor(data, speciesId).filter((id) => !taken.has(id));
-    const item = items.length ? pick(items) : null;
+    // a species with a Crest of its own wears it half of the time
+    const crest = items.find((id) => data.items.get(id)!.crest), item = crest && R.next() < 0.5 ? crest : items.length ? pick(items) : null;
     if (item) taken.add(item);
     return createCreature(data, { speciesId, level, rng: R, moves, ability: abilities.length ? pick(abilities) : undefined, evs: randomEvs(), item });
   }
@@ -108,7 +110,7 @@ function describe(data: GameData, c: Creature): string {
 }
 
 const data = await loadGameDataFromDir("data");
-const heldPool = [...data.items.values()].filter((i) => i.held && Object.keys(i.held).length && !i.stub && !i.megaStone && !i.zCrystal).map((i) => i.id);
+const heldPool = [...data.items.values()].filter((i) => ((i.held && Object.keys(i.held).length) || (i.crest && i.category === "held")) && !i.stub && !i.megaStone && !i.zCrystal).map((i) => i.id);
 const fieldIds: string[] = JSON.parse(readFileSync("data/field_effects.json", "utf8")).terrains.map((t: { id: string }) => t.id).filter((id: string) => data.terrains.has(id));
 // species with a usable learnset, leaving out forms that only exist mid-battle or for bosses
 const BATTLE_ONLY = /mega|enraged|sorrowful|unleashed|schooled|amassed|-solo|-school$|-zen$|^774-red$|-blade$|-busted$|-noice$|-hangry$|-hero$|-complete$|-gulping$|-gorging$|-primal$|-crowned$|-terastal$|-stellar$|-mask$|^(487|483|484)-origin$/;

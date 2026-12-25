@@ -148,7 +148,7 @@ V Battle_typeEffectiveness(const V& self, const Args& a) {
       m_ = V(m_.n() * js::nnN(self.get(k_data).get(k_volatiles).mGet(v_).oget(k_typeWeakness).oat(moveType_), 1.0));
     } }
   if ((move_.b() && !m_.eqN(0.0))) {
-    for (js::Iter it13(Battle_fieldParts(self, {})); it13.next();) { const V p_ = it13.value();
+    for (js::Iter it13((user_.b() ? Battle_partsFor(self, {user_}) : Battle_fieldParts(self, {}))); it13.next();) { const V p_ = it13.value();
       for (js::Iter it14(p_.get(k_mods).get(k_subTypes).nnV([&] { return V::arr({}); })); it14.next();) { const V st_ = it14.value();
         if (!Battle_fieldFilterOk(self, {st_, user_, target_, move_, moveType_}).b()) { continue; }
         const V sub_ = (st_.get(k_type).is(s_random) ? self.get(k_rolledSubType) : Battle_cycleResolve(self, {st_.get(k_type)}));
@@ -235,7 +235,7 @@ V Battle_moveMatches(const V& self, const Args& a) {
   if ((!f_.get(k_slot).isUndef() && !js::opt(user_.oget(k_ref).oget(k_moves), [&](const V& o3) { return o3.at(f_.get(k_slot)); }).oget(k_id).eq(move_.get(k_id)))) { return V(false); }
   if ((f_.get(k_flags).b() && !f_.get(k_flags).some([&](const V& x_, const V&) -> bool { return move_.get(k_flags).includes(x_); }))) { return V(false); }
   if ((f_.get(k_category).b() && !f_.get(k_category).eq(move_.get(k_category)))) { return V(false); }
-  if ((!f_.get(k_maxPower).isUndef() && (power_.n() > f_.get(k_maxPower).n()))) { return V(false); }
+  if (((!f_.get(k_maxPower).isUndef() && (power_.n() > f_.get(k_maxPower).n())) || (!f_.get(k_minPower).isUndef() && (power_.n() < f_.get(k_minPower).n())))) { return V(false); }
   if ((!f_.get(k_minPriority).isUndef() && (move_.get(k_priority).n() < f_.get(k_minPriority).n()))) { return V(false); }
   if ((f_.get(k_multiHit).b() && !move_.get(k_multiHit).b())) { return V(false); }
   if ((f_.get(k_recoil).b() && !Battle_hasRecoil(self, {move_}).b())) { return V(false); }
@@ -280,7 +280,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
   if ((eff_.eqN(0.0) || (ctx_.get(k_power).n() <= 0.0))) { return V::rec().p(k_damage, V(0.0)).p(k_eff, eff_); }
   const bool phys_ = move_.get(k_category).is(s_physical); const V hit_ = V::rec().p(k_eff, eff_).p(k_crit, ctx_.get(k_crit));
   const V tHooks_ = Battle_defHooks(self, {user_, target_}); const V held_ = Battle_heldOf(self, {user_}); const V uAlly_ = Battle_allyOf(self, {user_}); const V tAlly_ = Battle_allyOf(self, {target_});
-  const V parts_ = Battle_fieldParts(self, {}); const V present_ = Battle_present(self, {});
+  const V parts_ = Battle_partsFor(self, {user_}); const V present_ = Battle_present(self, {});
   const V onStat_ = V::arr({});
   V powerChain_ = c_ONE(); V damageChain_ = c_ONE();
   const auto onPower_ = [=, &powerChain_](const Args& a) -> V { const V& m_ = a[0]; powerChain_ = f_link({powerChain_, m_}); return V(); }; const auto onDamage_ = [=, &damageChain_](const Args& a) -> V { const V& m_ = a[0]; damageChain_ = f_link({damageChain_, m_}); return V(); };
@@ -354,8 +354,6 @@ V Battle_computeDamage(const V& self, const Args& a) {
   for (js::Iter it16(parts_); it16.next();) { const V p_ = it16.value();
     if ((!p_.get(k_grounded).b() || Battle_isGrounded(self, {user_}).b())) { dmg_ = f_modify({dmg_, p_.get(k_mods).get(k_typeMultipliers).oat(type_).nn(V(1.0))}); }
   }
-  const V lent_ = Battle_actsIn(self, {user_, s_terrain});
-  if (((lent_.b() && !Battle_fieldIs(self, {V::arr({lent_})}).b()) && Battle_isGrounded(self, {user_}).b())) { dmg_ = f_modify({dmg_, self.get(k_data).get(k_terrains).mGet(lent_).oget(k_typeMultipliers).oat(type_).nn(V(1.0))}); }
   const V gt_ = self.get(k_terrain).andV([&] { return self.get(k_data).get(k_terrains).mGet(self.get(k_terrain).get(k_id)).oget(k_groundedTargetTypeMultipliers).oat(type_); });
   if (((!gt_.none() && Battle_isGrounded(self, {target_}).b()) && !Battle_hiddenIn(self, {target_}).b())) { dmg_ = f_modify({dmg_, gt_}); }
   if ((ctx_.get(k_crit).b() && !self.get(k_sides).at(target_.get(k_side)).get(k_active).some([&](const V& a_, const V&) -> bool { return ((a_.b() && !a_.get(k_fainted).b()) && Battle_heldOf(self, {a_}).oget(k_critShieldsSide).b()); }))) { dmg_ = f_tr({V((dmg_.n() * 1.5))}); }

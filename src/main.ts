@@ -614,11 +614,11 @@ function openBag() {
 
 // ------------------------------------------------------------------ battles
 /** The player can Terastallize while a key item that allows it (the Tera Orb) is in the bag. */
-const playerCanTera = () => Object.keys(state.d.bag).some((id) => state.d.bag[id] > 0 && data.items.get(id)?.enablesTera);
+const playerCanTera = () => state.battleRules(data).tera;
 /** What all the player's battles have in common. */
 const battleOptions = (foeTeras = false) => ({
   rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain,
-  teraAllowed: [playerCanTera(), foeTeras] as [boolean, boolean], asksWhoComesIn: true,
+  teraAllowed: [playerCanTera(), foeTeras] as [boolean, boolean], asksWhoComesIn: true, crests: [state.battleRules(data).crests, []] as [Id[], Id[]],
 });
 function startWildBattle(wild: Creature) {
   beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", wild: true, ...battleOptions() }), true, undefined, () => {});

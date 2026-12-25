@@ -9,6 +9,8 @@ export type EvoTrigger =
 
 /** Returns the evolution that applies, or null. Uses the first matching entry in species order. */
 export function findEvolution(data: GameData, c: Creature, trigger: EvoTrigger): EvolutionDef | null {
+  const held = c.item ? data.items.get(c.item)?.blocksEvolution : undefined;
+  if (trigger.kind === "levelUp" && (held === true || (Array.isArray(held) && held.includes(c.speciesId)))) return null;
   for (const e of data.getSpecies(c.speciesId).evolutions) {
     if (!data.species.has(String(e.to))) continue;
     switch (e.method) {

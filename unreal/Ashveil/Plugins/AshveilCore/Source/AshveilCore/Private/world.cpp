@@ -177,6 +177,10 @@ GameState deserializeSave(const std::string& text) {
 
 // ======================================================================= evolution
 const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger& t) {
+  if (t.kind == EvoTrigger::LevelUp && c.item) {
+    const json* held = get(d.items.find(*c.item), "blocksEvolution");
+    if (held && ((held->is_boolean() && held->get<bool>()) || (held->is_array() && std::any_of(held->begin(), held->end(), [&](const json& x) { return idOf(x) == c.speciesId; })))) return nullptr;
+  }
   for (const auto& e : d.getSpecies(c.speciesId).evolutions) {
     if (!d.species.has(idOf(e.at("to")))) continue;
     std::string method = str(get(e, "method"));
@@ -232,6 +236,16 @@ std::optional<EvoResult> tryEvolve(const GameData& d, Creature& c, const EvoTrig
   r.learned = evolve(d, c, *evo, &r.offered);
   r.to = c.speciesId;
   return r;
+}
+
+void applyBag(const GameData& d, const GameState& s, BattleOptions& o) {
+  o.crests[0].clear();
+  for (const auto& [id, n] : s.d.bag) {
+    const json* it = n > 0 ? d.items.find(id) : nullptr;
+    if (!it) continue;
+    if (truthy(get(*it, "enablesTera"))) o.teraAllowed[0] = true;
+    if (get(*it, "crest") && str(get(*it, "category")) == "key") o.crests[0].push_back(id);
+  }
 }
 
 // ======================================================================= overworld rules

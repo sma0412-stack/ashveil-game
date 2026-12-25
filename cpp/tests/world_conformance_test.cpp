@@ -128,6 +128,12 @@ int main(int argc, char** argv) {
     }
     for (const auto& ch : c["checks"])
       if (s.checkCondition(ch["cond"]) != ch["result"].get<bool>()) { fail("check", !ch["result"].get<bool>(), plain(ch)); good = false; }
+    if (c.contains("battleRules")) {
+      BattleOptions o;
+      applyBag(d, s, o);
+      nlohmann::json got = {{"tera", o.teraAllowed[0]}, {"crests", o.crests[0]}};
+      if (got != plain(c["battleRules"])) { fail("battleRules", got, plain(c["battleRules"])); good = false; }
+    }
     if (s.levelCap(d) != c["levelCap"].get<int>()) { fail("levelCap", s.levelCap(d), plain(c["levelCap"])); good = false; }
     for (const auto& t : c["tiers"]) {
       const json* tier = s.repTier(t["faction"]);

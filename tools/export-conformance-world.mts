@@ -47,6 +47,7 @@ function randomState(data: GameData, seed: number, usable: string[]): GameState 
   if (line.length && maybe(0.4)) s.addCreature(createCreature(data, { speciesId: pick(line), level: 20, rng: mk }));
   for (const m of data.maps.values()) if (m.fastTravelNode && maybe(0.5)) s.unlockFastTravel(m.fastTravelNode.id);
   for (const id of [...data.items.keys()].slice(0, 6)) if (maybe(0.3)) s.addItem(id, int(1, 3));
+  for (const it of data.items.values()) if (it.category === "key" && maybe(0.4)) s.addItem(it.id, 1);
   s.d.money = int(0, 5000);
   return s;
 }
@@ -117,18 +118,20 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     for (const c of conds) checks.push({ cond: c, result: state.check(c as never) });
     const tiers = (data.progression.factions ?? []).map((f) => ({ faction: f.id, tier: state.repTier(f.id)?.id ?? null }));
     const quests = data.quests.map((q) => { const st = questStatus(q, state); return { id: q.id, state: st.state, next: st.next, done: st.done }; });
-    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), tiers, quests, end: stripUids(state.d) });
+    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), battleRules: state.battleRules(data), tiers, quests, end: stripUids(state.d) });
   }
 
   // ---- evolutions
   const evolvers = usable.filter((id) => data.getSpecies(id).evolutions.length);
   const evoItems = [...new Set(evolvers.flatMap((id) => data.getSpecies(id).evolutions.map((e) => e.item).filter(Boolean) as string[]))];
+  const stoppers = [...data.items.values()].filter((it) => it.blocksEvolution).map((it) => it.id);
   for (let i = 0; i < 120 && evolvers.length; i++) {
     const seed = int(1, 2 ** 31 - 1);
     const id = pick(evolvers);
     const sp = data.getSpecies(id);
     const c = createCreature(data, { speciesId: id, level: int(1, 70), rng: new SeededRng(seed), ability: maybe(0.3) && sp.hiddenAbility ? sp.hiddenAbility : undefined });
     c.friendship = int(0, 255);
+    if (stoppers.length && maybe(0.3)) c.item = pick(stoppers);
     if (maybe(0.4)) c.hp = Math.max(1, c.hp - int(0, c.hp));
     const before = stripUids(c);
     const trigger: EvoTrigger = maybe(0.6) || !evoItems.length

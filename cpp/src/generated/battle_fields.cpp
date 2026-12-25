@@ -246,6 +246,12 @@ V Battle_fieldParts(const V& self, const Args& a) {
   return parts_; return V();
 }
 
+V Battle_partsFor(const V& self, const Args& a) {
+  const V& user_ = a[0];
+  const V parts_ = Battle_fieldParts(self, {}); const V lent_ = Battle_actsIn(self, {user_, s_terrain}); const V def_ = ((lent_.b() && !Battle_fieldIs(self, {V::arr({lent_})}).b()) ? self.get(k_data).get(k_terrains).mGet(lent_) : V());
+  return (def_.b() ? V::arr().spread(parts_).a(V::rec().p(k_mods, def_.get(k_overlay).nn(def_)).p(k_field, def_).p(k_grounded, V(!!def_.get(k_groundedAttackerOnly).b())).p(k_isOverlay, V(true))) : parts_); return V();
+}
+
 V Battle_suppressedParts(const V& self, const Args& a) {
   if (!self.get(k_pseudo).get(k_size).b()) { return V(0.0); }
   const auto off_ = [&](const Args& a) -> bool { const V& id_ = a[0]; return (!!id_.b() && !!js::optB(self.get(k_data).get(k_terrains).mGet(id_).oget(k_suppressedByPseudo), [&](const V& o4) { return o4.some([&](const V& p_, const V&) -> bool { return self.get(k_pseudo).has(p_); }); })); };
@@ -299,7 +305,7 @@ V Battle_creatureOk(const V& self, const Args& a) {
   if ((f_.get(k_volatiles).b() && !f_.get(k_volatiles).some([&](const V& v_, const V&) -> bool { return c_.get(k_volatiles).has(v_); }))) { return V(false); }
   if ((f_.get(k_exemptVolatiles).b() && f_.get(k_exemptVolatiles).some([&](const V& v_, const V&) -> bool { return c_.get(k_volatiles).has(v_); }))) { return V(false); }
   if ((f_.get(k_items).b() && !(c_.get(k_item).b() && f_.get(k_items).includes(c_.get(k_item))))) { return V(false); }
-  if (((f_.get(k_exemptItems).b() && c_.get(k_item).b()) && f_.get(k_exemptItems).includes(c_.get(k_item)))) { return V(false); }
+  if ((((f_.get(k_exemptItems).b() && c_.get(k_item).b()) && f_.get(k_exemptItems).includes(c_.get(k_item))) && (!self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_crest).b() || c_.get(k_crest).b()))) { return V(false); }
   if ((f_.get(k_boosted).b() && !(c_.get(k_boosts).at(f_.get(k_boosted)).n() > 0.0))) { return V(false); }
   if ((f_.get(k_weather).b() && !(Battle_get_activeWeather(self).b() && f_.get(k_weather).includes(Battle_get_activeWeather(self).get(k_id))))) { return V(false); }
   if ((f_.get(k_exemptSideAbilities).b() && self.get(k_sides).at(c_.get(k_side)).get(k_active).some([&](const V& a_, const V&) -> bool { return ((a_.b() && !a_.get(k_fainted).b()) && f_.get(k_exemptSideAbilities).includes(a_.get(k_ability))); }))) { return V(false); }

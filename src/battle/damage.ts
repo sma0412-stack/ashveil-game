@@ -115,7 +115,7 @@ export const damage = part({
     if (m !== 0) for (const [v] of target.volatiles) m *= this.data.volatiles.get(v)?.typeWeakness?.[moveType] ?? 1;
     // types a field adds to the move work the same way
     if (move && m !== 0) {
-      for (const p of this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
+      for (const p of user ? this.partsFor(user) : this.fieldParts()) for (const st of p.mods.subTypes ?? []) {
         if (!this.fieldFilterOk(st, user, target, move, moveType)) continue;
         const sub = st.type === "random" ? this.rolledSubType : this.cycleResolve(st.type);
         if (sub) for (const t of target.types) m *= this.typeCell(sub, t);
@@ -180,7 +180,7 @@ export const damage = part({
     if (f.slot !== undefined && user?.ref.moves[f.slot]?.id !== move.id) return false;
     if (f.flags && !f.flags.some((x) => move.flags.includes(x))) return false;
     if (f.category && f.category !== move.category) return false;
-    if (f.maxPower !== undefined && power > f.maxPower) return false;
+    if ((f.maxPower !== undefined && power > f.maxPower) || (f.minPower !== undefined && power < f.minPower)) return false;
     if (f.minPriority !== undefined && move.priority < f.minPriority) return false;
     if (f.multiHit && !move.multiHit) return false;
     if (f.recoil && !this.hasRecoil(move)) return false;
@@ -222,7 +222,7 @@ export const damage = part({
     if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
     const phys = move.category === "physical", hit = { eff, crit: ctx.crit };
     const tHooks = this.defHooks(user, target), held = this.heldOf(user), uAlly = this.allyOf(user), tAlly = this.allyOf(target);
-    const parts = this.fieldParts(), present = this.present();
+    const parts = this.partsFor(user), present = this.present();
     const onStat: number[] = [];
     let powerChain = ONE, damageChain = ONE;
     const onPower = (m: number) => { powerChain = link(powerChain, m); }, onDamage = (m: number) => { damageChain = link(damageChain, m); };
@@ -287,8 +287,6 @@ export const damage = part({
     const w = this.weatherAt(target, user);
     if (w) dmg = modify(dmg, move.weatherMultiplierOverride?.[w] ?? this.data.weather.get(w)?.typeMultipliers[type] ?? 1);
     for (const p of parts) if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[type] ?? 1);
-    const lent = this.actsIn(user, "terrain");
-    if (lent && !this.fieldIs([lent]) && this.isGrounded(user)) dmg = modify(dmg, this.data.terrains.get(lent)?.typeMultipliers?.[type] ?? 1);
     const gt = this.terrain && this.data.terrains.get(this.terrain.id)?.groundedTargetTypeMultipliers?.[type];
     if (gt != null && this.isGrounded(target) && !this.hiddenIn(target)) dmg = modify(dmg, gt);
     if (ctx.crit && !this.sides[target.side].active.some((a) => a && !a.fainted && this.heldOf(a)?.critShieldsSide)) dmg = tr(dmg * 1.5);

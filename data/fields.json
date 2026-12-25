@@ -3202,7 +3202,8 @@
               "wonder-guard"
             ],
             "exemptItems": [
-              "heavy-duty-boots"
+              "heavy-duty-boots",
+              "zangoose-crest"
             ]
           },
           "message": "{name} was seared by the corrosion!"
@@ -3227,6 +3228,9 @@
               "poison-heal",
               "toxic-boost",
               "wonder-guard"
+            ],
+            "exemptItems": [
+              "zangoose-crest"
             ]
           },
           "message": "{name} is seared by the corrosion!"
@@ -3351,7 +3355,7 @@
         }
       ],
       "notes": [
-        "Not done: the Zangoose Crest (crests aren't in the data). Corrosion keeps its own effect too."
+        "The Zangoose Crest (items.json) heals its holder here. Corrosion keeps its own effect too."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -3697,7 +3701,7 @@
         }
       ],
       "notes": [
-        "Not done: the Zangoose Crest (crests aren't in the data). Dry Skin's rain healing is off here (the wiki gives it a",
+        "The Zangoose Crest (items.json) heals its holder here. Dry Skin's rain healing is off here (the wiki gives it a",
         "poison effect instead)."
       ],
       "volatileResiduals": {

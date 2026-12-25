@@ -415,6 +415,7 @@ const js::Key k_evYield = js::key("evYield");
 const js::Key k_eva = js::key("eva");
 const js::Key k_evasion = js::key("evasion");
 const js::Key k_evasionMultiplier = js::key("evasionMultiplier");
+const js::Key k_even = js::key("even");
 const js::Key k_evenSheltered = js::key("evenSheltered");
 const js::Key k_events = js::key("events");
 const js::Key k_every = js::key("every");

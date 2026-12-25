@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "ashveil/battle.h"
 #include "ashveil/game_state.h"
 
 namespace ashveil {
@@ -54,6 +55,9 @@ class ScriptRunner {
   ScriptRequest request_;
   Status status_ = Status::Waiting;
 };
+
+/** What key items in the player's bag allow in battle: Terastallizing, Crests that needn't be held. */
+void applyBag(const GameData& d, const GameState& s, BattleOptions& o);
 
 // ======================================================================= saves
 /** Same envelope and checksum as the browser build, so saves move between the two. */

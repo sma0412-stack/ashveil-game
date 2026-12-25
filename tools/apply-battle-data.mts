@@ -1,5 +1,6 @@
 /**
  * Merges the hand-written battle data into the generated data files:
+ *   data/extra.json            -> moves.json, abilities.json, species.json (whole entries that no importer delivers)
  *   data/ability_hooks.json    -> hooks of abilities.json (clears "stub")
  *   data/standard_fields.json  -> fields.json (weather, terrains, hazards, pseudo, sideConditions; upsert by id)
  *   data/field_effects.json    -> fields.json (Rejuvenation-style fields and fieldCombos). Rules naming a
@@ -21,8 +22,21 @@ const readOpt = (f: string) => (existsSync(join(dir, f)) ? read(f) : null);
 const write = (f: string, v: unknown) => writeFileSync(join(dir, f), JSON.stringify(v, null, 2) + "\n");
 const warn: string[] = [];
 
+// whole entries first, so that everything below can build on them
+const extra: Partial<Record<"moves" | "abilities" | "species", { id: string | number }[]>> = readOpt("extra.json") ?? {};
+const withExtra = <T extends { id: string | number }>(kind: "moves" | "abilities" | "species"): T[] => {
+  const list: T[] = read(`${kind}.json`);
+  for (const e of (extra[kind] ?? []) as T[]) {
+    const i = list.findIndex((x) => String(x.id) === String(e.id));
+    if (i >= 0) list[i] = structuredClone(e); else list.push(structuredClone(e));
+  }
+  return list;
+};
+write("moves.json", withExtra("moves"));
+
 // abilities
-const abilities: { id: string; hooks: Record<string, unknown>; stub?: boolean }[] = read("abilities.json");
+const abilities: { id: string; hooks: Record<string, unknown>; stub?: boolean }[] = withExtra("abilities");
+for (const a of abilities) a.hooks ??= {};
 const hooks: Record<string, Record<string, unknown>> = readOpt("ability_hooks.json") ?? {};
 let nAb = 0;
 for (const [id, h] of Object.entries(hooks)) {
@@ -140,7 +154,7 @@ for (const m of moves as { flags?: string[]; recharge?: boolean }[]) if (m.flags
 write("moves.json", moves);
 
 // species
-const species: { id: string | number }[] = read("species.json");
+const species: { id: string | number }[] = withExtra("species");
 const speciesEffects: Record<string, Record<string, unknown>> = readOpt("species_effects.json") ?? {};
 let nS = 0;
 for (const [id, patch] of Object.entries(speciesEffects)) {

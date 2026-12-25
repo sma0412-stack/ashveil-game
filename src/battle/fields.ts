@@ -193,6 +193,11 @@ export const fields = part({
     this.partsCache = { t, ph, o, sup, parts };
     return parts;
   },
+  /** The same for user's moves: a field they work on without it being there (actsIn) counts like an overlay. */
+  partsFor(user: BattleCreature): FieldPart[] {
+    const parts = this.fieldParts(), lent = this.actsIn(user, "terrain"), def = lent && !this.fieldIs([lent]) ? this.data.terrains.get(lent) : undefined;
+    return def ? [...parts, { mods: def.overlay ?? def, field: def, grounded: !!def.groundedAttackerOnly, isOverlay: true }] : parts;
+  },
   /** Bit 1: the base field is suppressed (suppressedByPseudo); bit 2: the overlay is. */
   suppressedParts(): number {
     if (!this.pseudo.size) return 0;
@@ -245,7 +250,7 @@ export const fields = part({
     if (f.volatiles && !f.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (f.exemptVolatiles && f.exemptVolatiles.some((v) => c.volatiles.has(v))) return false;
     if (f.items && !(c.item && f.items.includes(c.item))) return false;
-    if (f.exemptItems && c.item && f.exemptItems.includes(c.item)) return false;
+    if (f.exemptItems && c.item && f.exemptItems.includes(c.item) && (!this.data.items.get(c.item)?.crest || c.crest)) return false; // a Crest only for those it is made for
     if (f.boosted && !(c.boosts[f.boosted] > 0)) return false;
     if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
     if (f.exemptSideAbilities && this.sides[c.side].active.some((a) => a && !a.fainted && f.exemptSideAbilities!.includes(a.ability))) return false;

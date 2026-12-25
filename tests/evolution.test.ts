@@ -24,6 +24,15 @@ describe("evolution methods", () => {
     expect(tryEvolve(data, mon(data, "81-ashveil", 30), { kind: "levelUp" })?.to).toBe("82-ashveil");
   });
 
+  it("an item can hold back what happens at a level-up, for everyone or for certain species, but not an evolution item", () => {
+    data.items.set("t-anchor", { id: "t-anchor", name: "Anchor", category: "held", blocksEvolution: true } as never);
+    data.items.set("t-fruit", { id: "t-fruit", name: "Fruit", category: "held", blocksEvolution: ["81-ashveil"] } as never);
+    const to = (species: string, item: string | null, level = 40) => tryEvolve(data, mon(data, species, level, { item, gender: "M" }), { kind: "levelUp" })?.to ?? null;
+    expect([to("81-ashveil", "t-anchor"), to("81-ashveil", "t-fruit"), to("81-ashveil", null)]).toEqual([null, null, "82-ashveil"]);
+    expect([to("562-ashveil", "t-anchor"), to("562-ashveil", "t-fruit")]).toEqual([null, "563-enraged"]);
+    expect(tryEvolve(data, mon(data, "315-ashveil", 40, { item: "t-anchor" }), { kind: "item", item: "shiny-stone" })?.to).toBe("407-ashveil");
+  });
+
   it("level_gender picks the branch for the creature's gender", () => {
     expect(tryEvolve(data, mon(data, "562-ashveil", 34, { gender: "M" }), { kind: "levelUp" })?.to).toBe("563-enraged");
     expect(tryEvolve(data, mon(data, "562-ashveil", 34, { gender: "F" }), { kind: "levelUp" })?.to).toBe("563-sorrowful");

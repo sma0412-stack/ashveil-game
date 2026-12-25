@@ -22304,5 +22304,32 @@
       "protect"
     ],
     "description": ""
+  },
+  {
+    "id": "mini-noses",
+    "name": "Mini-Noses",
+    "type": "Steel",
+    "category": "special",
+    "power": 20,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": {
+      "hits": 3
+    },
+    "onHitEffects": [],
+    "flags": [
+      "failcopycat",
+      "failencore",
+      "failinstruct",
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "nosleeptalk",
+      "protect"
+    ],
+    "description": "What follows the attacks of a Probopass with its Crest."
   }
 ]

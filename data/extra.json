@@ -1,0 +1,8 @@
+{
+  "_note": "Entries that no importer delivers: added to moves.json, abilities.json and species.json by tools/apply-battle-data.mts (abilities get their hooks from ability_hooks.json).",
+  "moves": [
+    {"id": "mini-noses", "name": "Mini-Noses", "type": "Steel", "category": "special", "power": 20, "accuracy": null, "pp": 1, "priority": 0, "target": "normal", "critRate": 0, "multiHit": {"hits": 3}, "onHitEffects": [], "flags": ["failcopycat", "failencore", "failinstruct", "failmimic", "noassist", "nosketch", "nosleeptalk", "protect"], "description": "What follows the attacks of a Probopass with its Crest."}
+  ],
+  "abilities": [],
+  "species": []
+}

@@ -59,6 +59,8 @@ struct BattleOptions {
   /** The player says who comes in when one of theirs leaves in the middle of a turn (U-turn, Eject Button): the turn stops,
    *  pendingReplacements(0) names the slot, and replace() goes on with the turn. Otherwise the first one able to fight comes in. */
   bool asksWhoComesIn = false;
+  /** Crests that work for each side without being held (key items in the bag). */
+  std::array<std::vector<Id>, 2> crests;
 };
 
 /** A creature in battle, as it was after the last call. Changing it changes nothing in the battle. */
