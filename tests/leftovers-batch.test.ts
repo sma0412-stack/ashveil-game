@@ -2226,3 +2226,15 @@ describe("onSwitchIn selfStatsMessages", () => {
     expect(b.log.some((l) => l.includes("rose"))).toBe(false);
   });
 });
+
+describe("sturdyMessage", () => {
+  it("replaces the endured line", async () => {
+    const data = await load();
+    data.abilities.set("t-wall", { id: "t-wall", name: "Wall", description: "", hooks: { sturdy: true, sturdyMessage: "{name} held on!" } } as never);
+    data.moves.set("t-nuke", { id: "t-nuke", name: "t-nuke", type: "Normal", category: "physical", power: 250, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 100, { moves: ["t-nuke"] })], [mon(data, "2", 5, { ability: "t-wall" })]);
+    b.useMove(active(b, 0), mv(0));
+    expect(active(b, 1).hp).toBe(1);
+    expect(b.log).toContain(`${active(b, 1).name} held on!`);
+  });
+});

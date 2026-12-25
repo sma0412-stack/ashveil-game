@@ -1056,7 +1056,8 @@ export class Battle {
     let amt = Math.min(Math.floor(amount), target.hp);
     if (opts.source && !opts.indirect && amt >= target.hp && target.hp === target.maxHp && this.defHooks(opts.source, target).sturdy) {
       amt = target.hp - 1;
-      this.msg(`[${this.abilityName(target)}] ${target.name} endured the hit!`);
+      const sm = this.defHooks(opts.source, target).sturdyMessage;
+      this.msg(sm ? sm.replaceAll("{name}", target.name) : `[${this.abilityName(target)}] ${target.name} endured the hit!`);
     }
     if (opts.source && !opts.indirect && amt >= target.hp && this.hasVolatileWith(target, (d) => !!d.endure)) {
       amt = target.hp - 1;

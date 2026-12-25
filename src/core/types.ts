@@ -954,6 +954,8 @@ export interface AbilityHooks {
   critImmune?: boolean;
   /** At full HP, survives any single hit with 1 HP (Sturdy). */
   sturdy?: boolean;
+  /** Replaces Sturdy's "endured the hit" line; {name} = the holder. */
+  sturdyMessage?: string;
   /** The holder only takes damage from attacks (Magic Guard). */
   magicGuard?: boolean;
   /** Poison heals 1/8 of max HP each turn instead of hurting (Poison Heal). */

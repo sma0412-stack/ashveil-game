@@ -649,7 +649,8 @@ double Battle::applyDamage(BattleCreature& target, double amount, DamageOpts opt
   double amt = std::min(jsFloor(amount), static_cast<double>(target.hp()));
   if (opts.source && !opts.indirect && amt >= target.hp() && target.hp() == target.maxHp() && truthy(get(defHooks(opts.source, target), "sturdy"))) {
     amt = target.hp() - 1;
-    msg("[" + abilityName(target) + "] " + target.name() + " endured the hit!");
+    const json* sm = get(defHooks(opts.source, target), "sturdyMessage");
+    msg(sm ? replaceAll(sm->get<std::string>(), "{name}", target.name()) : "[" + abilityName(target) + "] " + target.name() + " endured the hit!");
   }
   if (opts.source && !opts.indirect && amt >= target.hp() && hasVolatileWith(target, "endure")) {
     amt = target.hp() - 1;

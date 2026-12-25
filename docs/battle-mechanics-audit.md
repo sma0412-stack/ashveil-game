@@ -1205,6 +1205,9 @@ heart", "the fairy king's sword") in place of the stat messages (switch-in `self
 an ability's own boost (Intrepid Sword, Dauntless Shield) the custom line replaces the usual message for the whole rise.
 Fairy Tale's extra "The fairy king's shield protects" line for Dauntless Shield isn't shown.
 
+Colosseum: Stalwart's borrowed Sturdy says "{name} hung on with Stalwart in the Colosseum!" (hook `sturdyMessage`).
+Swamp: Roar says "What are ya doin' in my swamp?!" as it's used, before the usual effect.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

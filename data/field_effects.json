@@ -2043,11 +2043,14 @@
               "quiet": true
             }
           ]
+        },
+        "roar": {
+          "message": "What are ya doin' in my swamp?!"
         }
       },
       "notes": [
-        "Not done: Roar's message, the Speed-drop message (the stat message shows instead). Made by the Grass Pledge and",
-        "Water Pledge combo (fieldCombos)."
+        "Not done: the Speed-drop message (the stat message shows instead). Made by the Grass Pledge and Water Pledge combo",
+        "(fieldCombos)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -14988,7 +14991,8 @@
         },
         "stalwart": {
           "ignoresRedirection": true,
-          "sturdy": true
+          "sturdy": true,
+          "sturdyMessage": "{name} hung on with Stalwart in the Colosseum!"
         },
         "wonder-guard": {
           "cantBeCopied": true,
@@ -15129,9 +15133,9 @@
         }
       },
       "notes": [
-        "Not done: switching in attack order, Stalwart's message. The knock-out boost uses the fallen creature's highest raw",
-        "stat. Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and the message for a blocked forced",
-        "switch names its target (the wiki doesn't say who)."
+        "Not done: switching in attack order. The knock-out boost uses the fallen creature's highest raw stat. Which of 'For",
+        "Glory!' and 'For Honor!' goes with which list is a guess, and the message for a blocked forced switch names its",
+        "target (the wiki doesn't say who)."
       ],
       "petrifyDrainExempt": {
         "abilities": [
