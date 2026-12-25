@@ -8250,6 +8250,12 @@
               }
             }
           ]
+        },
+        "pay-day": {
+          "scattersMoney": 500
+        },
+        "make-it-rain": {
+          "scattersMoney": 500
         }
       },
       "transitions": [
@@ -8271,8 +8277,7 @@
         }
       ],
       "notes": [
-        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize (not in the data). Shed Skin here cures every turn",
-        "with its usual message."
+        "Not done: Dragonize (not in the data). Shed Skin here cures every turn with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -16296,12 +16301,17 @@
               }
             }
           ]
+        },
+        "pay-day": {
+          "scattersMoney": 500
+        },
+        "make-it-rain": {
+          "scattersMoney": 500
         }
       },
       "notes": [
         "High Striker moves roll once per use (randomPower) and say WHAMMO! and the tier's message before the hits. Not",
-        "done: the money bonus, Aquabatics (not in the move data). Which message goes with which boosted move is partly a",
-        "guess."
+        "done: Aquabatics (not in the move data). Which message goes with which boosted move is partly a guess."
       ],
       "volatileTurns": {
         "encore": 6

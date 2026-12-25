@@ -9462,7 +9462,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "scattersMoney": 5
   },
   {
     "id": "malignant-chain",

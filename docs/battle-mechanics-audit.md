@@ -1191,6 +1191,10 @@ After-battle finds (Pickup, Honey Gather) now read the creature's hooks with fie
 them. Forest: Honey Gather always finds Honey. Snowy Mountain: Ball Fetch always finds a Snowball if its holder has no
 item. Both need the field still up when the battle ends, which is how the engine keeps it.
 
+Make It Rain now scatters coins like Pay Day (5 times the user's level per hit). I'm fairly but not fully sure that
+matches the main games; check before relying on the amount. On Dragon's Den and Big Top, Pay Day and Make It Rain scatter
+100 times as much (field moveOverrides, scattersMoney 500).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
