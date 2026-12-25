@@ -72,7 +72,7 @@ export const turn = part({
   },
   /** The nudge inside a priority bracket, decided as the turn begins: last (Stall, Lagging Tail) or first (Quick Claw, Quick Draw, Custap Berry). */
   turnEdge(c: BattleCreature, a: Extract<Action, { kind: "move" }>): number {
-    const status = this.moveFor(c, a).category === "status", held = this.heldOf(c);
+    const status = this.chosenMove(c, a).category === "status", held = this.heldOf(c);
     const late = !!c.hooks.statusMovesLast && status;
     if (!late && c.hooks.quickDraw && !status && chance(this.rng, c.hooks.quickDraw / 100)) {
       c.quickDrawTurn = this.turn;
@@ -94,7 +94,7 @@ export const turn = part({
     for (const e of rest) {
       e.spe = this.turnSpeed(e.c);
       if (e.a.kind !== "move") continue;
-      const mv = this.moveFor(e.c, e.a);
+      const mv = this.chosenMove(e.c, e.a);
       e.prio = (e.c.volatiles.has("recharge") ? 0 : mv.priority + this.priorityBonus(e.c, mv)) + e.edge;
     }
     q.push(...rest.sort((x, y) => x.order - y.order || y.prio - x.prio || y.spe - x.spe || x.tie - y.tie));
@@ -265,7 +265,12 @@ export const turn = part({
     this.processFaints();
     this.checkEnd();
     if (this.ended) return;
-    for (const s of this.sides) for (const c of s.party) if (c.guardTurn !== this.turn) c.protectStreak = 0;
+    for (const s of this.sides) for (const c of s.party) {
+      if (c.guardTurn !== this.turn) c.protectStreak = 0;
+      if (c.swapTurn !== this.turn) c.swapStreak = 0;
+      // the lock went with the item, also if that comes back later
+      if (c.lockedMove && !c.hooks.locksMove && !(c.item && this.data.items.get(c.item)?.held?.lockMove)) c.lockedMove = null;
+    }
     this.syncWeatherTypes();
     this.update();
     for (const c of order) this.exitIfHurt(c, hpAtStart.get(c)!);

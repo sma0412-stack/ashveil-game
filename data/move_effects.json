@@ -1,7 +1,7 @@
 {
   "_comment": "Hand-written effects for standard moves. Each entry's fields replace the move's own in moves.json. Applied by `npx tsx tools/apply-battle-data.mts`.",
   "judgment": {
-    "typeFromItem": true
+    "typeFromItem": "plate"
   },
   "scale-shot": {
     "onHitEffects": [
@@ -2214,10 +2214,10 @@
     ]
   },
   "multi-attack": {
-    "typeFromItem": true
+    "typeFromItem": "memory"
   },
   "techno-blast": {
-    "typeFromItem": true
+    "typeFromItem": "drive"
   },
   "rain-dance": {
     "onHitEffects": [

@@ -112,9 +112,11 @@ export const fields = part({
     const def = this.data.weather.get(id);
     if (!def) return;
     const cur = this.weather ? this.data.weather.get(this.weather.id) : undefined;
-    if (cur?.primal && !def.primal) { this.msg(cur.blockMessage ?? "But it failed!"); return; }
+    // a move that can't change the weather has failed; an ability only says so
+    const no = (text: string) => { if (source && source === this.currentMoveUser) this.fail(text); else this.msg(text); };
+    if (cur?.primal && !def.primal) { no(cur.blockMessage ?? "But it failed!"); return; }
     if ((cur?.primal || source) && cur?.id === id) return; // already up
-    if (this.weatherBlocked(id)) { this.msg(this.fieldParts().find((p) => p.mods.blockedWeatherMessage)?.mods.blockedWeatherMessage ?? `The ${def.name} couldn't start here!`); return; }
+    if (this.weatherBlocked(id)) { no(this.fieldParts().find((p) => p.mods.blockedWeatherMessage)?.mods.blockedWeatherMessage ?? `The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
     const prev = this.weather?.id;

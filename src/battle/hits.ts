@@ -646,7 +646,7 @@ export const hits = part({
     if (e.type === "stat") return x.target === "self" || x.ownSide ? "self" : "hit";
     if (e.type === "volatile") return x.toSelf || x.toAllies ? "self" : "hit";
     if (e.type === "heal") return x.target === "target" ? "hit" : "self";
-    return ["cureStatus", "setWeather", "setTerrain", "setPseudo", "setSideCondition"].includes(e.type) ? "self" : "hit";
+    return ["cureStatus", "setWeather", "setTerrain", "setPseudo", "setSideCondition", "turnRetype"].includes(e.type) ? "self" : "hit";
   },
   /** The hit a Counter-style move answers: the last one a foe landed this turn, of the category it asks for. */
   counterRecord(user: BattleCreature, move: MoveDef): HitRecord | undefined {

@@ -245,6 +245,10 @@ export class Battle {
   moveReached = false;
   /** The last move anyone used, for Copycat. */
   lastMoveUsedId: Id | null = null;
+  /** The move that called the one being used (Metronome, Nature Power): what goes by priority goes by it. */
+  calledBy: { user: BattleCreature; move: MoveDef } | null = null;
+  /** What the latest use of a move became and the type it had; null if it never got that far. */
+  usedAs: { move: MoveDef; type: string } | null = null;
   /** Set by protectedFrom when a piercesProtect move goes through a protection: the hit's power scale. */
   pierceScale = 0;
   /** A Protect-style move stopped the current move on some target (spares a Mirror Arena crash). */

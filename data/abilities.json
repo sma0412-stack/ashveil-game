@@ -373,7 +373,10 @@
     "name": "Corrosion",
     "description": "This Pokémon can inflict poison on Poison and Steel Pokémon.",
     "hooks": {
-      "ignoreStatusImmunity": true
+      "ignoreStatusImmunity": [
+        "psn",
+        "tox"
+      ]
     }
   },
   {
@@ -958,6 +961,7 @@
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
       "inertWhenTransformed": true,
+      "cantBeCopied": true,
       "cantBeReplaced": true,
       "gulpMissile": {
         "moves": [
@@ -1685,7 +1689,7 @@
     "hooks": {
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "typeFromItem": true,
+      "typeFromItem": "plate",
       "cantBeSwapped": true
     }
   },
@@ -2270,7 +2274,7 @@
     "hooks": {
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "typeFromItem": true,
+      "typeFromItem": "memory",
       "cantBeSwapped": true
     }
   },

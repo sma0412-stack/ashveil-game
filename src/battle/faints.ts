@@ -178,7 +178,7 @@ export const faints = part({
       this.onFaint(c);
       if (takesDown && !foe!.fainted) { this.msg(`${c.name} took its attacker down with it!`); this.faintSelf(foe!); }
       const ft = this.fieldTrigger;
-      if (grudge && ft?.user === foe) {
+      if (grudge && ft?.user === foe && !foe!.fainted) {
         const slot = foe!.ref.moves.find((x) => x.id === ft!.move.id);
         if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${foe!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
       }
@@ -211,6 +211,7 @@ export const faints = part({
     c.terastallized = null;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
+    c.boosts = zeroBoosts(); // an attack of its that is still to land goes without them (Future Sight)
     for (const o of this.allActive()) if (o !== c && o.hooks.onAnyFaint) this.boost(o, o.hooks.onAnyFaint.stats);
     const heir = this.allyOf(c);
     if (heir?.hooks.inheritsAllyAbility && !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied && heir.ability !== c.ability) {

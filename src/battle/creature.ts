@@ -92,6 +92,9 @@ export class BattleCreature {
   /** Guards (Protect, Endure...) that worked in a row, and the turn of the last one: each makes the next three times less likely to. */
   protectStreak = 0;
   guardTurn = -1;
+  /** The same for changing places with an ally again and again (Ally Switch), which has its own count. */
+  swapStreak = 0;
+  swapTurn = -1;
   disabledMove: Id | null = null;
   encoreMove: Id | null = null;
   /** Move actions taken since this creature came in (first-turn-only moves need this to be 1). */
@@ -234,7 +237,11 @@ export class BattleCreature {
   }
 
   /** Gives it another ability for now; what the old one had used up starts over. */
-  takeAbility(id: Id) { this.ability = id; this.proteanUsed = false; }
+  takeAbility(id: Id) {
+    if (this.hooks.locksMove) this.lockedMove = null;
+    this.ability = id;
+    this.proteanUsed = false;
+  }
   /** Changes species form, keeping the HP percentage, or with keepDamage the amount of HP already lost. */
   changeForm(formId: Id, adoptAbility: boolean, keepDamage = false) {
     const ratio = this.hp / this.maxHp, lost = this.maxHp - this.hp;
@@ -276,6 +283,7 @@ export class BattleCreature {
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
     this.moveStreak = null;
+    this.failedTurn = -1;
     this.movesUsed.clear();
     this.stockpile = 0;
     this.stockpileGains = {};
@@ -284,7 +292,7 @@ export class BattleCreature {
     this.volatileSource.clear();
     this.critTyped.clear();
     this.substituteHp = 0;
-    this.protectStreak = 0;
+    this.protectStreak = this.swapStreak = 0;
     this.disabledMove = null;
     this.encoreMove = null;
     this.moveActions = 0;

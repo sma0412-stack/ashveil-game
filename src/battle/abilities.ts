@@ -163,6 +163,7 @@ export const abilities = part({
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
     if (foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
+      if (f.substituteHp > 0) { this.msg(`It doesn't affect ${f.name}...`); continue; }
       const rev = this.defHooks(c, f).intimidateReversed;
       if (rev && Object.values(foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
       const fh = this.defHooks(c, f);

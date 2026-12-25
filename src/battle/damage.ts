@@ -321,10 +321,15 @@ export const damage = part({
     const rb = this.heldOf(target)?.resistBerry;
     return !!rb && rb.type === moveType && (eff > 1 || !!rb.anyHit) && this.canEatBerry(target);
   },
+  /** The type its held item lends a move or ability that asks for one, if the item is of the kind asked for. */
+  itemTypeFor(c: BattleCreature, kind: boolean | string): string | undefined {
+    const held = this.heldOf(c);
+    return held && (kind === true || held.itemTypeKind === kind) ? held.itemType : undefined;
+  },
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
     let type = user.ref.moveTypes?.[move.id] ?? move.typeByForm?.[user.formId] ?? move.type;
-    if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
+    if (move.typeFromItem) type = this.itemTypeFor(user, move.typeFromItem) ?? type;
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (this.teraBlastActive(user, move)) type = user.terastallized!;
     if (move.typeByUserMode) type = move.typeByUserMode[user.altMode ? 1 : 0];

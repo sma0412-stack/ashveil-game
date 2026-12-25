@@ -71,7 +71,9 @@ describe("power that grows with a counter", () => {
     use(b, 1, "7");
     expect(me.boosts.atk).toBe(1);
     use(b, 0, "7");
+    me.hp = me.maxHp;
     use(b, 1, "7");
+    expect(me.fainted).toBe(false);
     expect(me.boosts.atk).toBe(1);
   });
 });

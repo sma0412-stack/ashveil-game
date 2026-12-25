@@ -18744,7 +18744,8 @@
         "def": -1,
         "spd": -1
       },
-      "turnEnd": 14
+      "turnEnd": 14,
+      "passable": true
     },
     {
       "id": "gastro-acid",

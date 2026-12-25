@@ -496,8 +496,8 @@ export interface MoveDef {
   /** Another target when all of this holds: one of these fields is up, the user is on the ground, it has one of these types
    *  (Expanding Force on Psychic Terrain, a Ghost's Curse). */
   targetWhen?: { terrains?: Id[]; grounded?: boolean; userTypes?: string[]; target: MoveTarget };
-  /** The move takes its type from the user's held item's `itemType` (Judgment, Multi-Attack, Techno Blast). */
-  typeFromItem?: boolean;
+  /** The move takes its type from the user's held item's `itemType`; a name takes only items of that `itemTypeKind` (Judgment, Multi-Attack, Techno Blast). */
+  typeFromItem?: boolean | string;
   /** Removes an overlay field (not the field under it) after it is used. */
   clearsOverlay?: boolean;
   /** Becomes the active field's `naturePower` move; this move id when there is no field or none is set. */
@@ -584,8 +584,8 @@ export interface AbilityHooks {
   infiltrator?: boolean;
   /** The holder's moves of a listed type hit the listed defending types normally instead of not at all (Scrappy). */
   onModifyEffectiveness?: { negateImmunities: Record<string, string[]> };
-  /** The holder can inflict statuses on types normally immune to them (Corrosion). */
-  ignoreStatusImmunity?: boolean;
+  /** The holder can inflict these statuses (true: any) on types normally immune to them (Corrosion). */
+  ignoreStatusImmunity?: boolean | MajorStatus[];
   onSwitchIn?: {
     /** All of these switch-in effects need this condition (Zero to Hero in its Hero form). */
     when?: HookCondition;
@@ -1017,8 +1017,8 @@ export interface AbilityHooks {
   locksMove?: boolean;
   /** Weathers that don't hurt the holder (Sand Veil, Overcoat). */
   weatherImmunities?: Id[];
-  /** On entry the holder's type becomes its held item's `itemType` (Multitype, RKS System). */
-  typeFromItem?: boolean;
+  /** On entry the holder's type becomes its held item's `itemType`; a name takes only items of that `itemTypeKind` (Multitype, RKS System). */
+  typeFromItem?: boolean | string;
   /** The holder's held item has no effect (Klutz). */
   klutz?: boolean;
   /** Multiplies the holder's weight (Heavy Metal 2, Light Metal 0.5). */
@@ -1307,6 +1307,8 @@ export interface ItemDef {
     boostsHighestStat?: boolean;
     /** The type that typeFromItem moves and abilities take from this item (Plates, Memories, Drives). */
     itemType?: string;
+    /** The family the item belongs to, for the moves and abilities that only answer to one ("plate"). */
+    itemTypeKind?: string;
     /** Consumed: what the item does when the holder is out on one of these fields (Rejuvenation's seeds), by field id. */
     fieldSeeds?: Record<Id, FieldSeedEffect>;
   };

@@ -37,7 +37,7 @@ export const switching = part({
     c.isActive = true;
     c.moveActions = 0;
     this.applyEntryForms(c);
-    if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.setTypes([it]); }
+    if (c.hooks.typeFromItem) { const it = this.itemTypeFor(c, c.hooks.typeFromItem); if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
     if (hw && (c.hp < c.maxHp || c.status || (hw.restorePp && c.ref.moves.some((m) => m.pp < m.maxPp)))) {

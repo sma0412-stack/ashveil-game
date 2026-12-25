@@ -14,9 +14,9 @@ export const effects = part({
     c.stockpileGains = {};
     this.msg(`${c.name}'s stockpiled effect wore off!`);
   },
-  /** A foe that makes contact with a holder of a contactStatus volatile gets that status (Beak Blast). */
+  /** Whoever makes contact with a holder of a contactStatus volatile gets that status (Beak Blast). */
   contactStatusFrom(user: BattleCreature, target: BattleCreature, move: MoveDef) {
-    if (user.fainted || user.status || user.side === target.side || !this.makesContact(user, move)) return;
+    if (user.fainted || user.status || user === target || !this.makesContact(user, move)) return;
     for (const v of [...target.volatiles.keys()]) {
       const cs = this.data.volatiles.get(v)?.contactStatus;
       if (cs && !user.status && !this.statusImmune(user, cs, target)) this.inflictStatus(user, cs, target);
@@ -308,7 +308,7 @@ export const effects = part({
             if (pickedS === "confusion") { if (t.volatiles.has("confusion")) return false; this.addVolatile(user, t, "confusion"); return; }
             const s = pickedS;
             // only a status move announces failure; a damaging move's added effect fails silently
-            if (move.category === "status") { if (t.status) this.fail(); else this.inflictStatus(t, s, user); }
+            if (move.category === "status") { if (t.status) return false; this.inflictStatus(t, s, user); }
             else if (!t.status && !this.statusImmune(t, s, user)) this.inflictStatus(t, s, user);
           });
           break;
@@ -532,18 +532,18 @@ export const effects = part({
         }
         case "clearHazards": {
           if (once.has(key)) break; once.add(key);
-          const foe = targets.find((t) => t.side !== user.side) ?? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted);
+          // aimed at an ally, a move that clears both sides only clears its own (Defog)
+          const at = targets.find((t) => t !== user) ?? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted);
           const sides: [Side, string][] = [[this.ownSide(user), user.name]];
           this.effectMissed = true; // until something goes
-          if (e.sides === "both") sides.push([this.foeSide(user), foe?.name ?? "the foe"]);
+          if (e.sides === "both" && at?.side !== user.side) sides.push([this.foeSide(user), at?.name ?? "the foe"]);
           for (const [side, who] of sides) for (const [id] of [...side.hazards]) {
             side.hazards.delete(id);
             this.effectMissed = false;
             this.msg(`The ${this.data.hazards.get(id)?.name ?? id} around ${who}'s team disappeared!`);
           }
-          if (foe) for (const id of e.conditions ?? []) {
-            const side = this.sides[foe.side];
-            if (side.conditions.delete(id)) { this.effectMissed = false; this.msg(`${foe.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`); }
+          if (at) for (const id of e.conditions ?? []) {
+            if (this.sides[at.side].conditions.delete(id)) { this.effectMissed = false; this.msg(`${at.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`); }
           }
           for (const v of e.volatiles ?? []) if (user.volatiles.has(v)) { user.volatiles.delete(v); user.volatileSource.delete(v); this.effectMissed = false; this.msg(`${user.name} was freed from ${this.data.volatiles.get(v)?.name ?? v}!`); }
           if (e.removesSubstitutes) for (const c of this.allActive()) for (const [v] of [...c.volatiles]) {
@@ -617,10 +617,12 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const side = this.ownSide(user), i = side.active.indexOf(user);
           const j = side.active.findIndex((c, k) => k !== i && !!c && !c.fainted);
-          if (i < 0 || j < 0) { this.fail(); break; }
+          // again and again it works less often, like a guard; a try without an ally counts too
           if (e.stall) {
-            if (!this.guardHolds(user)) { this.fail(); break; }
+            if (user.swapStreak > 0 && !chance(this.rng, Math.pow(1 / 3, Math.min(6, user.swapStreak)))) { user.swapStreak = 0; this.fail(); break; }
+            user.swapStreak++; user.swapTurn = this.turn;
           }
+          if (i < 0 || j < 0) { this.fail(); break; }
           const ally = side.active[j]!;
           [side.active[i], side.active[j]] = [ally, user];
           for (const q of this.turnQueue ?? []) {
@@ -673,6 +675,7 @@ export const effects = part({
           const movable = (c: BattleCreature) => !c.item || this.itemRemovable(c);
           if (!t || t.fainted || (!user.item && !t.item) || !movable(user) || !movable(t) || (t.item && t.hooks.stickyHold)) { this.fail(); break; }
           [user.item, t.item] = [t.item, user.item];
+          for (const c of [user, t]) if (!c.hooks.locksMove) c.lockedMove = null; // a new item starts without a lock
           this.msg(`${user.name} switched items with its target!`);
           if (user.item) this.msg(`${user.name} obtained ${this.data.getItem(user.item).name}.`);
           if (t.item) this.msg(`${t.name} obtained ${this.data.getItem(t.item).name}.`);
@@ -913,16 +916,20 @@ export const effects = part({
   wakeForUproar() {
     for (const c of this.allActive()) if (!c.fainted && c.status === "slp") { c.status = null; this.msg(`${c.name} woke up in the uproar!`); }
   },
+  /** Its own ability, or an ally's, keeps the status away. */
+  statusWarded(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
+    const covers = (list?: MajorStatus[]) => !!list?.some((x) => x === s || (s === "tox" && x === "psn"));
+    if (this.allyGuardFor(t, source)) return true;
+    if (this.ownSide(t).active.some((g) => g && !g.fainted && covers(this.defHooks(source, g).allyStatusImmunities))) return true;
+    const own = this.defHooks(source, t);
+    return covers(own.statusImmunities) || !!own.statusImmunitiesWhen?.some((w) => covers(w.blocks) && this.condOk(t, w));
+  },
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     if (s === "slp" && this.uproarActive()) return true;
     if (this.data.weather.get(this.weatherFor(t) ?? "")?.preventsStatus?.includes(s)) return true;
-    if (this.allyGuardFor(t, source)) return true;
-    for (const g of this.ownSide(t).active) if (g && !g.fainted && this.defHooks(source, g).allyStatusImmunities?.some((x) => x === s || (s === "tox" && x === "psn"))) return true;
-    if (this.statusShield(t, s, source)) return true;
-    const ab = this.defHooks(source, t).statusImmunities;
-    if (ab && (ab.includes(s) || (s === "tox" && ab.includes("psn")))) return true;
-    for (const w of this.defHooks(source, t).statusImmunitiesWhen ?? []) if (this.condOk(t, w) && (w.blocks.includes(s) || (s === "tox" && w.blocks.includes("psn")))) return true;
-    if (source?.hooks.ignoreStatusImmunity || this.statusTypeBypass) return false;
+    if (this.statusWarded(t, s, source) || this.statusShield(t, s, source)) return true;
+    const past = source?.hooks.ignoreStatusImmunity;
+    if (past === true || (past && past.includes(s)) || this.statusTypeBypass) return false;
     const im = this.data.typechart.statusImmunities;
     const list = im?.[s] ?? (s === "tox" ? im?.psn : undefined);
     return !!list?.some((ty) => t.types.includes(ty));
@@ -974,7 +981,10 @@ export const effects = part({
     const def = this.data.volatiles.get(v);
     if (def) {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.fail(`It doesn't affect ${t.name}...`); return; }
-      if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.fail(why); return; } }
+      if (def.shieldAs && t !== user) {
+        const why = this.statusShield(t, def.shieldAs as MajorStatus, user) ?? (this.statusWarded(t, def.shieldAs as MajorStatus, user) ? `It doesn't affect ${t.name}...` : null);
+        if (why) { this.fail(why); return; }
+      }
       if (def.needsNoStatus && t.status) { this.fail(); return; }
       if (def.needsStatus && !this.hasStatus(t, def.needsStatus) && !this.statusWaived(v)) { this.fail(); return; }
       if (def.immuneSpecies?.length && this.isSpecies(t, def.immuneSpecies)) { this.fail(`It doesn't affect ${t.name}...`); return; }
