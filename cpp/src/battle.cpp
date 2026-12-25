@@ -4122,6 +4122,19 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (dw && activeWeather() && jsonHas(dw, activeWeather()->id)) {
         if (!done()) { json st = json::object(); for (auto& [k, v] : stats.items()) st[k] = v.get<double>() * 2; boost(user, st); }
         mark();
+      } else if (truthy(get(e, "ownSide"))) {
+        if (done()) continue;
+        mark();
+        std::vector<BattleCreature*> hit;
+        const json* oa = get(e, "onlyAbilities");
+        for (BattleCreature* c : {&user, allyOf(user)}) if (c && !c->fainted() && (!oa || jsonHas(oa, c->ability))) hit.push_back(c);
+        if (hit.empty()) { msg("But it failed!"); continue; }
+        const json* am = get(e, "abilityMultiplier");
+        for (auto* c : hit) {
+          const double m = am && jsonHas(get(am, "abilities"), c->ability) ? num(get(am, "multiplier"), 1) : 1;
+          if (m == 1) boost(*c, stats, c == &user ? nullptr : &user);
+          else { json st = json::object(); for (auto& [k, v] : stats.items()) st[k] = v.get<double>() * m; boost(*c, st, c == &user ? nullptr : &user); }
+        }
       } else if (const json* awt = get(e, "allWithTypes")) {
         if (done()) continue;
         mark();

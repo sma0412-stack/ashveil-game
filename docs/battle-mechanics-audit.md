@@ -1164,6 +1164,11 @@ Icy: Bulldoze, Earthquake, Fissure and Magnitude add a layer of Spikes to both s
 spiky pieces!" (field `movePatches` with a `setHazard` effect using `bothSides`). The wiki skips this when a water field
 lies underneath, but the engine has no sub-layers, so here it always happens. The Z-move Tectonic Rage isn't in the data.
 
+Magnetic Flux and Gear Up were wrong before: they raised only the user, whatever its ability. As in the main games
+they now raise the user and its ally, but only those with Plus or Minus, and fail if neither has one (stat effect
+`ownSide` with `onlyAbilities`). On Electric Terrain, Magnetic Flux raises both creatures on the side: +2 Defense and
+Special Defense with Plus or Minus, +1 without (`abilityMultiplier`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

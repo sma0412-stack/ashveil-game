@@ -724,6 +724,26 @@
         },
         "mud-sport": {
           "message": "The hyper-charged terrain shorted out!"
+        },
+        "magnetic-flux": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "def": 1,
+                "spd": 1
+              },
+              "ownSide": true,
+              "abilityMultiplier": {
+                "abilities": [
+                  "plus",
+                  "minus"
+                ],
+                "multiplier": 2
+              }
+            }
+          ]
         }
       },
       "overlay": {
@@ -839,8 +859,7 @@
         }
       },
       "notes": [
-        "Not done: Magnetic Flux's bigger boosts, Tectonic Rage ending it (Z-moves aren't in the data). Volt Absorb's end-",
-        "of-turn heal prints no message."
+        "Not done: Tectonic Rage ending it (Z-moves aren't in the data). Volt Absorb's end- of-turn heal prints no message."
       ],
       "volatileTurns": {
         "magnet-rise": 8

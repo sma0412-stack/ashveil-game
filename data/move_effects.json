@@ -4054,5 +4054,39 @@
         ]
       }
     ]
+  },
+  "magnetic-flux": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1,
+          "spd": 1
+        },
+        "ownSide": true,
+        "onlyAbilities": [
+          "plus",
+          "minus"
+        ]
+      }
+    ]
+  },
+  "gear-up": {
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "spa": 1
+        },
+        "ownSide": true,
+        "onlyAbilities": [
+          "plus",
+          "minus"
+        ]
+      }
+    ]
   }
 }

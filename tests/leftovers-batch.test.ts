@@ -2086,3 +2086,27 @@ describe("setHazard bothSides", () => {
     expect(b.log).toContain("Shards!");
   });
 });
+
+describe("stat effect ownSide", () => {
+  const flux = (extra: object) => ({ id: "t-flux", name: "t-flux", type: "Electric", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "allySide", critRate: 0, multiHit: null, flags: [],
+    onHitEffects: [{ type: "stat", target: "self", stats: { def: 1 }, ownSide: true, ...extra }] });
+  it("onlyAbilities: only holders on the user's side are raised, and it fails without one", async () => {
+    const data = await load();
+    data.abilities.set("t-plus", { id: "t-plus", name: "Plus", description: "", hooks: {} } as never);
+    data.moves.set("t-flux", flux({ onlyAbilities: ["t-plus"] }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-flux"] }), mon(data, "3", 50, { ability: "t-plus" })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    b.useMove(active(b, 0, 0), mv(0));
+    expect([active(b, 0, 0).boosts.def, active(b, 0, 1).boosts.def]).toEqual([0, 1]);
+    const b2 = battle(data, [mon(data, "1", 50, { moves: ["t-flux"] })], [mon(data, "2", 50, {})]);
+    b2.useMove(active(b2, 0), mv(0));
+    expect(b2.log).toContain("But it failed!");
+  });
+  it("abilityMultiplier scales the stages for its holders", async () => {
+    const data = await load();
+    data.abilities.set("t-plus", { id: "t-plus", name: "Plus", description: "", hooks: {} } as never);
+    data.moves.set("t-flux", flux({ abilityMultiplier: { abilities: ["t-plus"], multiplier: 2 } }) as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-flux"] }), mon(data, "3", 50, { ability: "t-plus" })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    b.useMove(active(b, 0, 0), mv(0));
+    expect([active(b, 0, 0).boosts.def, active(b, 0, 1).boosts.def]).toEqual([1, 2]);
+  });
+});

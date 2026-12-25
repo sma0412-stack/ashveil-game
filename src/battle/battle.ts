@@ -4221,6 +4221,15 @@ export class Battle {
           if (e.doubledInWeather && this.activeWeather && e.doubledInWeather.includes(this.activeWeather.id)) {
             if (!once.has(key)) this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])));
             once.add(key);
+          } else if (e.ownSide) {
+            if (once.has(key)) break; once.add(key);
+            const pal = this.allyOf(user);
+            const hit = [user, ...(pal ? [pal] : [])].filter((c) => !c.fainted && (!e.onlyAbilities || e.onlyAbilities.includes(c.ability)));
+            if (!hit.length) { this.msg("But it failed!"); break; }
+            for (const c of hit) {
+              const m = e.abilityMultiplier?.abilities.includes(c.ability) ? e.abilityMultiplier.multiplier : 1;
+              this.boost(c, m === 1 ? e.stats : Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * m])), c === user ? undefined : user);
+            }
           } else if (e.allWithTypes) {
             if (once.has(key)) break; once.add(key);
             const types = e.allWithTypes;

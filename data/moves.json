@@ -6449,7 +6449,12 @@
         "stats": {
           "atk": 1,
           "spa": 1
-        }
+        },
+        "ownSide": true,
+        "onlyAbilities": [
+          "plus",
+          "minus"
+        ]
       }
     ],
     "flags": [
@@ -9416,7 +9421,12 @@
         "stats": {
           "def": 1,
           "spd": 1
-        }
+        },
+        "ownSide": true,
+        "onlyAbilities": [
+          "plus",
+          "minus"
+        ]
       }
     ],
     "flags": [
