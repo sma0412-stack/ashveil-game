@@ -51,7 +51,7 @@ describe("field-typed and situational moves", () => {
     expect(foe.hp).toBe(999 - taken * 2);
     b.clearTurnFlags();
     b.useMove(foe, use(1));
-    const taken2 = me.lastHit!.amount;
+    const taken2 = me.lastHits.any!.amount;
     const before = foe.hp;
     b.useMove(me, use(0));
     expect(foe.hp).toBe(before);

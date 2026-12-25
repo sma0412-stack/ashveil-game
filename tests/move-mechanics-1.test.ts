@@ -15,8 +15,8 @@ async function setup(moves: Partial<MoveDef>[], abilities: Record<string, Abilit
   return data;
 }
 const MOVES: Partial<MoveDef>[] = [
-  { id: "blow-up", power: 200, userFaints: "always" },
-  { id: "earth-blow-up", type: "Earth", power: 200, userFaints: "always" },
+  { id: "blow-up", power: 200, userFaints: "always", explodes: true },
+  { id: "earth-blow-up", type: "Earth", power: 200, userFaints: "always", explodes: true },
   { id: "full-tank", category: "special", power: 150, variablePower: { kind: "userHpHigh", max: 150 } },
   { id: "odd-sting", onHitEffects: [{ type: "status", status: "brn", statusOneOf: ["slp"], chance: 100 }] },
   { id: "leap", type: "Earth", crashOnMiss: 0.5 },

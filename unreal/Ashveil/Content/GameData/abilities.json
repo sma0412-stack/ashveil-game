@@ -56,7 +56,7 @@
     "name": "Anger Shell",
     "description": "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
     "hooks": {
-      "onHpThreshold": {
+      "afterHitBelow": {
         "threshold": 0.5,
         "stats": {
           "atk": 1,
@@ -178,7 +178,7 @@
     "name": "Berserk",
     "description": "Raises this Pokémon's Special Attack by one stage every time its HP drops below half.",
     "hooks": {
-      "onHpThreshold": {
+      "afterHitBelow": {
         "threshold": 0.5,
         "stats": {
           "spa": 1

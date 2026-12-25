@@ -106,7 +106,11 @@ export interface MultiHitDef {
   powerRampPerHit?: number;
 }
 
-/** Every effect also takes ifTargetRaisedThisTurn (Burning Jealousy, Alluring Voice) and ifTargetMoved (Core Enforcer): it only applies to targets that pass. */
+/**
+ * Every effect also takes ifTargetRaisedThisTurn (Burning Jealousy, Alluring Voice) and ifTargetMoved (Core Enforcer): it only applies
+ * to targets that pass. On a damaging move, afterMove makes it wait until the whole move is over (Scale Shot) and throughSubstitute
+ * lets it reach a target behind a substitute (Core Enforcer).
+ */
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
   | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[];
@@ -234,7 +238,8 @@ export type MoveEffect =
   /** Prize money from this battle is multiplied, once per battle (Happy Hour). */
   | { type: "prizeMultiplier"; multiplier: number; message?: string }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
-  | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number }
+  /** direct: nothing prevents it, and it happens even if only a substitute was hit (the move used when nothing else can be). */
+  | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number; direct?: boolean }
   | { type: "drain"; percentOfDamage: number }
   /** The user becomes the active field's natural type (`fallback` with no field). */
   | { type: "fieldType"; fallback?: string }
@@ -268,7 +273,7 @@ export interface MoveDef {
    * userHp: the user's current HP, and the user faints. ohko: knocks out in one hit; fails on a higher-level
    * target, on `immuneTypes` and on Sturdy; accuracy is 30 + the level difference, ignoring accuracy stages.
    */
-  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter" | "levelRandom"; value?: number; immuneTypes?: string[];
+  fixedDamage?: { kind: "userLevel" | "targetHpFraction" | "amount" | "hpDifference" | "userHp" | "ohko" | "counter" | "levelRandom"; value?: number; immuneTypes?: string[]; /** One-hit KO: base accuracy for a user without the move's type (Sheer Cold). */ offTypeAccuracy?: number;
     /** counter: only damage of this category counts (Counter physical, Mirror Coat special); value is the multiplier. */
     category?: "physical" | "special";
     /** levelRandom: the roll's range in percent of the user's level (default 50 to 150). userLevel uses value as a multiplier. */
@@ -326,8 +331,6 @@ export interface MoveDef {
   typeFromIvs?: string[];
   /** Used on an ally, it heals this fraction of the ally's max HP instead of hitting it (Pollen Puff). */
   healsAllies?: number;
-  /** Added effects (those with a chance) roll after every hit instead of once (Twineedle, Double Iron Bash). */
-  secondaryPerHit?: boolean;
   /** After it lands, the user's stats change by this while an ally is commanding it (Order Up). */
   commandedStats?: Partial<Record<BoostKey, number>>;
   /** Each hit also takes this fraction of max HP from the target's allies (Flame Burst). */
@@ -388,6 +391,14 @@ export interface MoveDef {
   needsTargetAttacking?: boolean;
   /** Knocks the target's held item away for the rest of the battle. */
   removesTargetItem?: boolean;
+  /** Can't be used while a creature with a preventsSelfKO ability is out (Explosion, Mind Blown). */
+  explodes?: boolean;
+  /** Stopped by abilities that keep raised-priority moves away from their side although it isn't aimed at anyone (Perish Song). */
+  stoppedByWards?: boolean;
+  /** The user takes the target's raised stats before it hits (Spectral Thief). */
+  stealsBoosts?: boolean;
+  /** Thaws those it hits once it is over (Scald). */
+  thawsTarget?: boolean;
   /** Power is multiplied by `multiplier` for each hit in a row with this move, up to `max` (Fury Cutter). */
   consecutivePower?: { multiplier: number; max: number };
   /** Power times the number of turns in a row anyone has used this move, up to `maxMultiplier` (Echoed Voice). */
@@ -627,6 +638,8 @@ export interface AbilityHooks {
   parentalBond?: number;
   /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */
   switchOutBelow?: number;
+  /** After a move is over that took the holder's HP from above `threshold` to it or below: these stat changes. Its healing berry waits for this (Berserk, Anger Shell). */
+  afterHitBelow?: { threshold: number; stats: Partial<Record<BoostKey, number>> };
   /** Shakes off a status or volatile it is immune to, if the holder has one when it gets the ability (Limber, Own Tempo). */
   shedsBlocked?: boolean;
   /** The holder counts as asleep for moves and abilities that need a sleeper (Comatose). */
@@ -1207,6 +1220,8 @@ export interface ItemDef {
     afterMoveStats?: { flag: string; stats: Partial<Record<BoostKey, number>> };
     /** Consumed: stat stages when the holder's move misses on accuracy (Blunder Policy). */
     onMissStats?: Partial<Record<BoostKey, number>>;
+    /** Passes to an attacker that makes contact and holds nothing (Sticky Barb). */
+    passesOnContact?: boolean;
     /** Consumed: stat stages as soon as one of these fields or pseudo-weathers is active (terrain seeds, Room Service). */
     whenActive?: { fields?: Id[]; pseudo?: Id[]; stats: Partial<Record<BoostKey, number>> };
     /** Consumed: the holder gets this volatile once HP is at or below belowPercent (Lansat Berry). */

@@ -8136,7 +8136,7 @@
       ],
       "abilityOverrides": {
         "berserk": {
-          "onHpThreshold": {
+          "afterHitBelow": {
             "threshold": 0.5,
             "stats": {
               "spa": 2
@@ -13119,7 +13119,7 @@
           }
         },
         "berserk": {
-          "onHpThreshold": {
+          "afterHitBelow": {
             "threshold": 0.5,
             "stats": {
               "spa": 1
@@ -13540,7 +13540,7 @@
           }
         },
         "berserk": {
-          "onHpThreshold": {
+          "afterHitBelow": {
             "threshold": 0.5,
             "stats": {
               "spa": 1

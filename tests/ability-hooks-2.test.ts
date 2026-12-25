@@ -87,7 +87,9 @@ describe("ability hooks, second batch", () => {
     me.volatiles.set("flinch", 1);
     b.useMove(me, move());
     expect(me.boosts.spe).toBe(1);
-    b.afterDamagingHit(me, foe, data.getMove("plain"), "Normal", true);
+    me.volatiles.delete("flinch");
+    b.rollCrit = () => true;
+    b.useMove(me, move());
     expect(foe.boosts.atk).toBe(6);
   });
   it("Synchronize-style: the status goes back to the foe that caused it", async () => {

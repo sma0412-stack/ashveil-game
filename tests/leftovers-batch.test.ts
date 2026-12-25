@@ -76,7 +76,7 @@ describe("added effects per hit", () => {
   it("rolls a multi-hit move's added effect after every hit", async () => {
     const data = await load();
     data.moves.set("t-double", { id: "t-double", name: "t-double", type: "Normal", category: "physical", power: 20, accuracy: null, pp: 10, priority: 0,
-      target: "normal", critRate: 0, multiHit: { hits: 2 }, flags: [], secondaryPerHit: true,
+      target: "normal", critRate: 0, multiHit: { hits: 2 }, flags: [],
       onHitEffects: [{ type: "stat", target: "self", stats: { atk: 1 }, chance: 100 }] } as never);
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-double"] })], [mon(data, "2", 100, { moves: ["t-wait"] })]);
     const me = active(b, 0);
@@ -220,8 +220,8 @@ describe("field hazard types", () => {
 describe("gulp missile", () => {
   it("catches on its move and spits the catch at the next attacker", async () => {
     const data = await load();
-    data.moves.set("t-dunk", { id: "t-dunk", name: "t-dunk", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0,
-      target: "self", critRate: 0, flags: [], onHitEffects: [] } as never);
+    data.moves.set("t-dunk", { id: "t-dunk", name: "t-dunk", type: "Normal", category: "special", power: 10, accuracy: null, pp: 10, priority: 0,
+      target: "normal", critRate: 0, flags: [], onHitEffects: [] } as never);
     data.moves.set("t-jab", { id: "t-jab", name: "t-jab", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0,
       target: "normal", critRate: 0, flags: [], onHitEffects: [] } as never);
     data.abilities.set("t-gulp", { id: "t-gulp", name: "Gulp", description: "", hooks: { gulpMissile: { moves: ["t-dunk"], catches: [
@@ -1392,7 +1392,7 @@ describe("castle, priorityIgnoresTerrain, illusionActive", () => {
       const b = battle(data, [mon(data, "1", 50, { ability: ab })], [mon(data, "2", 50, {})]);
       b.setTerrain("t-psy", 0, undefined, true, true);
       const t = active(b, 1);
-      const blocked = b.isGrounded(t) && b.priorityBlocked(active(b, 0), t, data.getMove("t-quick"), "Normal");
+      const blocked = b.isGrounded(t) && b.priorityBlocked(active(b, 0), t, data.getMove("t-quick"));
       expect(blocked).toBe(ab ? false : b.isGrounded(t));
     }
     const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);

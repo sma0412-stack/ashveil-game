@@ -2366,7 +2366,8 @@
         "target": "self",
         "stats": {
           "def": -1
-        }
+        },
+        "afterMove": true
       }
     ],
     "flags": [
@@ -2745,7 +2746,8 @@
       {
         "type": "volatile",
         "volatile": "gastro-acid",
-        "ifTargetMoved": true
+        "ifTargetMoved": true,
+        "throughSubstitute": true
       }
     ],
     "flags": [
@@ -4887,7 +4889,8 @@
       "protect"
     ],
     "description": "User faints.",
-    "userFaints": "always"
+    "userFaints": "always",
+    "explodes": true
   },
   {
     "id": "extrasensory",
@@ -5897,7 +5900,8 @@
       "distance",
       "metronome"
     ],
-    "description": "Raises the Defense of all Grass Pokémon in battle."
+    "description": "Raises the Defense of all Grass Pokémon in battle.",
+    "stoppedByWards": true
   },
   {
     "id": "flower-trick",
@@ -7755,7 +7759,8 @@
     "description": "",
     "weatherMultiplierOverride": {
       "sun": 1.5
-    }
+    },
+    "thawsTarget": true
   },
   {
     "id": "hyper-beam",
@@ -9546,7 +9551,8 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "thawsTarget": true
   },
   {
     "id": "mean-look",
@@ -9955,7 +9961,8 @@
       "protect"
     ],
     "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up.",
-    "costsHp": 0.5
+    "costsHp": 0.5,
+    "explodes": true
   },
   {
     "id": "mind-reader",
@@ -11150,7 +11157,8 @@
       "metronome",
       "sound"
     ],
-    "description": "User and target both faint after three turns."
+    "description": "User and target both faint after three turns.",
+    "stoppedByWards": true
   },
   {
     "id": "petal-blizzard",
@@ -13287,7 +13295,8 @@
       "metronome",
       "nonsky"
     ],
-    "description": "Raises the Attack and Special Attack of all Grass Pokémon in battle."
+    "description": "Raises the Attack and Special Attack of all Grass Pokémon in battle.",
+    "stoppedByWards": true
   },
   {
     "id": "round",
@@ -13567,7 +13576,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to burn the target."
+    "description": "Has a chance to burn the target.",
+    "thawsTarget": true
   },
   {
     "id": "scary-face",
@@ -13797,7 +13807,8 @@
       "protect"
     ],
     "description": "User faints.",
-    "userFaints": "always"
+    "userFaints": "always",
+    "explodes": true
   },
   {
     "id": "shadow-ball",
@@ -13973,7 +13984,8 @@
       "kind": "ohko",
       "immuneTypes": [
         "Ice"
-      ]
+      ],
+      "offTypeAccuracy": 20
     }
   },
   {
@@ -15012,7 +15024,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Steals the target’s stat increases, then inflicts damage."
+    "description": "Steals the target’s stat increases, then inflicts damage.",
+    "stealsBoosts": true
   },
   {
     "id": "speed-swap",
@@ -15383,7 +15396,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to burn the target."
+    "description": "Has a chance to burn the target.",
+    "thawsTarget": true
   },
   {
     "id": "steel-roller",
@@ -19002,7 +19016,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Has a chance to burn the target."
+    "description": "Has a chance to burn the target.",
+    "thawsTarget": true
   },
   {
     "id": "sharpen",
@@ -19762,7 +19777,8 @@
         "grounded": "user",
         "multiplier": 1.5
       }
-    ]
+    ],
+    "explodes": true
   },
   {
     "id": "mud-sport",
@@ -19945,7 +19961,8 @@
         "stats": {
           "def": -1,
           "spe": 1
-        }
+        },
+        "afterMove": true
       }
     ],
     "flags": [

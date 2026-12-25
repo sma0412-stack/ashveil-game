@@ -2498,7 +2498,8 @@
     "description": "Held: Holder takes 1/8 of its max HP at the end of each turn.",
     "held": {
       "endOfTurnDamagePercent": 0.125,
-      "endOfTurnHealTypes": []
+      "endOfTurnHealTypes": [],
+      "passesOnContact": true
     },
     "fling": {
       "power": 80

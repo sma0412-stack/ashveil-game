@@ -336,10 +336,10 @@ describe("field-dependent moves and counters", () => {
 describe("priority shields, pseudo lengths and inherited timers", () => {
   it("a field can stop foes' priority moves against creatures that pass its filter", async () => {
     const { b, me, foe, data } = await pair("2", "3", "still-test");
-    expect(b.priorityBlocked(me, foe, data.getMove("7"), "Normal")).toBe(true);
+    expect(b.priorityBlocked(me, foe, data.getMove("7"))).toBe(true);
     expect(b.log.at(-1)).toBe(`${foe.name} is shielded by the Test Stillness!`);
     const air = await pair("2", "5", "still-test");
-    expect(air.b.priorityBlocked(air.me, air.foe, data.getMove("7"), "Normal")).toBe(false);
+    expect(air.b.priorityBlocked(air.me, air.foe, data.getMove("7"))).toBe(false);
   });
   it("sets how long a battle-wide effect lasts when it starts here", async () => {
     const { b } = await pair("2", "3", "still-test");
