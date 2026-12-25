@@ -245,7 +245,7 @@ export const effects = part({
       if (secondary && user.hooks.suppressSecondaries) continue;
       const sideMult = [...this.ownSide(user).conditions.keys()].reduce((m, id) => m * (this.data.sideConditions.get(id)?.secondaryChanceMultiplier ?? 1), 1);
       const flinchNoAbility = e.type === "volatile" && e.volatile === "flinch" && this.fieldParts().some((p) => p.mods.flinchIgnoresAbilityChance);
-      const chanceMult = secondary ? (flinchNoAbility ? 1 : user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult : 1;
+      const chanceMult = secondary ? (flinchNoAbility ? 1 : user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult * (move.widened ? 0.5 : 1) : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
       const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
@@ -266,7 +266,7 @@ export const effects = part({
             try { if (!this.boost(user, e.stats)) missed(); } finally { if (own) this.boostMessages = null; }
             break;
           }
-          if (e.doubledInWeather?.includes(this.weatherFor(user) ?? "")) {
+          if (e.doubledInWeather?.includes(this.weatherAt(user, user) ?? "")) {
             if (!once.has(key) && !this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])))) missed();
             once.add(key);
           } else if (e.ownSide) {
@@ -876,10 +876,10 @@ export const effects = part({
         case "heal":
           if (once.has(key)) break; once.add(key);
           {
-            const w = this.weatherFor(user);
+            const w = this.weatherAt(user, user);
             let pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
             let rounding = e.rounding;
-            for (const [id, tp] of Object.entries(e.terrain ?? {})) if (this.terrainUp([id])) { pct = tp; rounding = "halfDown"; }
+            for (const [id, tp] of Object.entries(e.terrain ?? {})) if (this.terrainAt([id], user)) { pct = tp; rounding = "halfDown"; }
             const pals = e.withAllies ? this.ownSide(user).active.filter((x): x is BattleCreature => !!x && x !== user && !x.fainted) : [];
             const list = e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals];
             each(list, (c) => {

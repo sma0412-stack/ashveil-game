@@ -311,7 +311,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
     if ((secondary_ && user_.get(k_hooks).get(k_suppressSecondaries).b())) { continue; }
     const V sideMult_ = V::arr().spread(Battle_ownSide(self, {user_}).get(k_conditions).keys()).reduce([&](const V& m_, const V& id_, const V&) -> V { return V((m_.n() * js::nnN(self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_secondaryChanceMultiplier), 1.0))); }, V(1.0));
     const bool flinchNoAbility_ = ((e_.get(k_type).is(s_volatile_2) && e_.get(k_volatile).is(s_flinch)) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_flinchIgnoresAbilityChance).b(); }));
-    const double chanceMult_ = (secondary_ ? (js::NN{(flinchNoAbility_ ? 1.0 : js::nnN(user_.get(k_hooks).get(k_secondaryChanceMultiplier), 1.0)), Battle_fieldParts(self, {}).reduce([&](const V& m_, const V& p_, const V&) -> V { return V((m_.n() * js::nnN(p_.get(k_mods).get(k_secondaryChanceMultiplier), 1.0))); }, V(1.0)).n()}.mul() * sideMult_.n()) : 1.0);
+    const double chanceMult_ = (secondary_ ? js::NN{(js::NN{(flinchNoAbility_ ? 1.0 : js::nnN(user_.get(k_hooks).get(k_secondaryChanceMultiplier), 1.0)), Battle_fieldParts(self, {}).reduce([&](const V& m_, const V& p_, const V&) -> V { return V((m_.n() * js::nnN(p_.get(k_mods).get(k_secondaryChanceMultiplier), 1.0))); }, V(1.0)).n()}.mul() * sideMult_.n()), (move_.get(k_widened).b() ? 0.5 : 1.0)}.mul() : 1.0);
     const auto roll_ = [&](const Args& a) -> V { const V& p_ = a[0]; return (p_.isUndef() ? V(true) : f_chance({self.get(k_rng), V((js::minOf({100.0, (p_.n() * chanceMult_)}) / 100.0))})); };
     const auto shielded_ = [&](const Args& a) -> bool { const V& t_ = a[0]; return ((secondary_ && !t_.eq(user_)) && (!!Battle_defHooks(self, {user_, t_}).get(k_blockSecondaries).b() || !!Battle_heldOf(self, {t_}).oget(k_blockSecondaries).b())); };
     const V ut_ = e_;
@@ -341,7 +341,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             }
             break;
           }
-          if (js::optB(e_.get(k_doubledInWeather), [&](const V& o9) { return o9.includes(Battle_weatherFor(self, {user_}).nn(s_)); })) {
+          if (js::optB(e_.get(k_doubledInWeather), [&](const V& o9) { return o9.includes(Battle_weatherAt(self, {user_, user_}).nn(s_)); })) {
             if ((!once_.has(key_) && !Battle_boost(self, {user_, js::fromEntries(js::objEntries(e_.get(k_stats)).mapV([&](const V& p10, const V&) -> V { const V k_ = p10.at(0.0); const V v_ = p10.at(1.0); return V::arr({k_, V((v_.n() * 2.0))}); }))}).b())) { missed_({}); }
             once_.add1(key_);
           } else if (e_.get(k_ownSide).b()) {
@@ -577,7 +577,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             V nt_;
             if (e_.get(k_copyTarget).b()) {
               nt_ = src_.get(k_bareTypes).filter([&](const V& x_, const V&) -> bool { return !x_.is(s__3); });
-              if ((!js::truthy(nt_.len()) && src_.get(k_addedType).b())) { nt_ = V::arr({s_Normal}); }
+              if ((!js::truthy(nt_.len()) && src_.get(k_addedType).b())) { nt_ = V::arr({s_Normal_2}); }
             } else if (e_.get(k_resistTargetLast).b()) {
               const V lm_ = (((src_.b() && src_.get(k_lastMoveId).b()) && self.get(k_data).get(k_moves).has(src_.get(k_lastMoveId))) ? GameData_getMove(self.get(k_data), {src_.get(k_lastMoveId)}).get(k_type) : V::null());
               const V opts_ = (lm_.b() ? self.get(k_data).get(k_typechart).get(k_types).filter([&](const V& x_, const V&) -> bool { return (!user_.get(k_types).includes(x_) && (Battle_typeCell(self, {lm_, x_}).n() < 1.0)); }) : V::arr({}));
@@ -1291,11 +1291,11 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           {
-            const V w_ = Battle_weatherFor(self, {user_});
+            const V w_ = Battle_weatherAt(self, {user_, user_});
             V pct_ = (((w_.b() && e_.get(k_weather).b()) && e_.get(k_weather).hasKey(w_)) ? e_.get(k_weather).at(w_) : ((w_.b() && !e_.get(k_otherWeather).isUndef()) ? e_.get(k_otherWeather) : e_.get(k_percent)));
             V rounding_ = e_.get(k_rounding);
             for (js::Iter it66(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it66.next();) { const V id_ = it66.at(0); const V tp_ = it66.at(1);
-              if (Battle_terrainUp(self, {V::arr({id_})}).b()) {
+              if (Battle_terrainAt(self, {V::arr({id_}), user_}).b()) {
                 pct_ = tp_;
                 rounding_ = s_halfDown;
               }

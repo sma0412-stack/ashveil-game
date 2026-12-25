@@ -96,7 +96,7 @@ export class Battle {
     this.format = opts.format;
     this.levelCap = opts.levelCap ?? 100;
     const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
-      id, party: party.map((c, i) => new BattleCreature(data, c, id, i)),
+      id, party: party.map((c, i) => new BattleCreature(data, c, id, i, opts.crests?.[id] ?? [])),
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];

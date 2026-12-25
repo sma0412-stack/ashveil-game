@@ -52,6 +52,8 @@ export interface BattleOptions {
   /** The player says who comes in when one of theirs leaves in the middle of a turn (U-turn, Eject Button, Emergency Exit): the turn stops,
    *  `pendingReplacements(0)` names the slot and `replace` carries the turn on. Without this the first creature able to fight comes in. */
   asksWhoComesIn?: boolean;
+  /** Crests each side has that work without being held (item ids). */
+  crests?: [Id[], Id[]];
 }
 /** A creature that leaves once the current action is over. */
 export interface Exit {

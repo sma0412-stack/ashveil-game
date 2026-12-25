@@ -172,7 +172,7 @@ V Battle_aimFor(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& chosen_ = a[2];
   const V t_ = ((chosen_.b() && !move_.get(k_target).is(s_randomFoe)) ? self.get(k_sides).at(chosen_.get(k_side)).get(k_active).at(chosen_.get(k_slot)).nn(V()) : V()); const bool own_ = t_.oget(k_side).eq(user_.get(k_side));
   if (move_.get(k_target).is(s_selfOrAlly)) { return ((own_ && !t_.get(k_fainted).b()) ? t_ : user_); }
-  if ((own_ && !move_.get(k_target).is(s_foe_2))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
+  if ((own_ && !move_.get(k_target).is(s_foe))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
   if (((t_.b() && !own_) && !t_.get(k_fainted).b())) { return t_; }
   return Battle_randomFoe(self, {user_}).nnV([&] { return (move_.get(k_delayed).b() ? Battle_foeSide(self, {user_}).get(k_active).at(((chosen_.b() && !own_) ? chosen_.get(k_slot) : V(0.0))).nn(V()) : V()); }); return V();
 }
@@ -666,7 +666,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
       return V();
     }
     if (ch_.get(k_selfStats).b()) { Battle_boost(self, {user_, ch_.get(k_selfStats)}); }
-    const bool inWeather_ = (!!ch_.get(k_skip).b() || !!js::optB(ch_.get(k_skipInWeather), [&](const V& o4) { return o4.includes(Battle_weatherFor(self, {user_}).nn(s_)); }));
+    const bool inWeather_ = (!!ch_.get(k_skip).b() || !!js::optB(ch_.get(k_skipInWeather), [&](const V& o4) { return o4.includes(Battle_weatherAt(self, {user_, user_}).nn(s_)); }));
     if (((!inWeather_ && !move_.get(k_carriesTarget).b()) && Battle_heldOf(self, {user_}).oget(k_skipCharge).b())) {
       Battle_msg(self, {js::cat({user_.get(k_name), " became fully charged due to its ", GameData_getItem(self.get(k_data), {user_.get(k_item)}).get(k_name), "!"})});
       Battle_consumeItem(self, {user_});
@@ -717,7 +717,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
       Battle_fail(self, {});
       return V();
     }
-    const V blow_ = V::rec().spread(move_).p(k_target, s_normal_2).p(k_accuracy, V::null()).p(k_onHitEffects, V::arr({})).p(k_storesDamage, V()).p(k_fixedDamage, V::rec().p(k_kind, s_amount).p(k_value, V((st_.get(k_damage).n() * sd_.get(k_multiplier).n()))));
+    const V blow_ = V::rec().spread(move_).p(k_target, s_normal).p(k_accuracy, V::null()).p(k_onHitEffects, V::arr({})).p(k_storesDamage, V()).p(k_fixedDamage, V::rec().p(k_kind, s_amount).p(k_value, V((st_.get(k_damage).n() * sd_.get(k_multiplier).n()))));
     const V u2_ = Battle_moveUse(self, {user_, blow_, blow_.get(k_type)});
     Battle_strike(self, {u2_, V::arr({t_})});
     self.put(k_moveLanded, u2_.get(k_landed));
@@ -903,7 +903,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   Battle_strike(self, {u_, targets_});
   if (!u_.get(k_paid).b()) { Battle_payHp(self, {user_, move_}); }
   const V splash_ = user_.get(k_hooks).get(k_onModifyDamage).oget(k_doublesSplash);
-  if (((splash_.b() && self.get(k_format).is(s_doubles)) && (move_.get(k_target).is(s_normal_2) || move_.get(k_target).is(s_any)))) {
+  if (((splash_.b() && self.get(k_format).is(s_doubles)) && (move_.get(k_target).is(s_normal) || move_.get(k_target).is(s_any)))) {
     const V partner_ = Battle_ownSide(self, {targets_.at(0.0)}).get(k_active).find([&](const V& x_, const V&) -> bool { return (((x_.b() && !x_.eq(targets_.at(0.0))) && !x_.get(k_fainted).b()) && !x_.eq(user_)); });
     if (partner_.b()) {
       Battle_msg(self, {js::cat({"The blast splashed onto ", partner_.get(k_name), "!"})});

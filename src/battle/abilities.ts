@@ -24,7 +24,12 @@ export const abilities = part({
     const h = target.hooks;
     if (!user || user === target || h.notIgnorable) return h;
     const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && !this.turnEnding && (!this.currentMoveUser || this.currentMoveUser === user));
-    return past && !this.heldOf(target)?.abilityShield ? {} : h;
+    return past && !this.heldOf(target)?.abilityShield ? target.firmHooks : h;
+  },
+  /** The name to put in front of a line about one of c's hooks: its Crest's if the hook comes from there, else its ability's. entry: which one of a list it is. */
+  hookName(c: BattleCreature, key: string, entry?: unknown): string {
+    const v = (c.crest?.hooks as Record<string, unknown> | undefined)?.[key];
+    return (Array.isArray(v) ? v.includes(entry) : v !== undefined) ? c.crestName : this.abilityName(c);
   },
   /** Neutralizing Gas can't get at its ability. */
   gasProof(c: BattleCreature): boolean {
@@ -166,11 +171,20 @@ export const abilities = part({
       this.msg(`[${this.abilityName(g)}] ${p.name} was cured of its status!`);
     }
     if (c.hooks.onAllyTailwind?.onEntry && [...this.ownSide(c).conditions.keys()].some((id) => (this.data.sideConditions.get(id)?.speedMultiplier ?? 1) > 1)) this.catchTailwind(c);
-    const si = c.hooks.onSwitchIn;
-    if (!si || (si.when && !this.condOk(c, si.when))) return;
-    if (si.oncePerEntry) { if (c.entryDone.has(c.ability)) return; c.entryDone.add(c.ability); }
-    const first = si.firstTime && !c.firstTimeDone.has(c.ability) ? si.firstTime : undefined;
-    if (first) c.firstTimeDone.add(c.ability);
+    const si = c.abilityHooks.onSwitchIn;
+    if (si) this.entryEffects(c, si, c.ability, this.abilityName(c), entering);
+  },
+  /** What c's Crest does as c comes in; late: the part that waits for the others coming in at the same time. */
+  crestEntry(c: BattleCreature, late: boolean): void {
+    const si = c.crest?.hooks?.onSwitchIn;
+    if (si && !!si.afterOthers === late) this.entryEffects(c, si, c.crestName, c.crestName, true);
+  },
+  /** onSwitchIn of an ability or a Crest, called `name`; id: what its once-only parts are remembered by. */
+  entryEffects(c: BattleCreature, si: NonNullable<AbilityHooks["onSwitchIn"]>, id: string, name: string, entering: boolean): void {
+    if (si.when && !this.condOk(c, si.when)) return;
+    if (si.oncePerEntry) { if (c.entryDone.has(id)) return; c.entryDone.add(id); }
+    const first = si.firstTime && !c.firstTimeDone.has(id) ? si.firstTime : undefined;
+    if (first) c.firstTimeDone.add(id);
     const foeStats = addStats(si.foeStats, first?.foeStats), selfStats = addStats(si.selfStats, first?.selfStats);
     const turns = si.turns;
     if (si.clearWeather && this.weather) { this.msg(si.clearWeather.replaceAll("{name}", c.name)); this.weather = null; this.syncWeatherTypes(); }
@@ -199,7 +213,7 @@ export const abilities = part({
         this.boost(f, orb);
       }
     }
-    if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", this.abilityName(c)));
+    if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", name));
     if (selfStats) {
       this.boostMessages = si.selfStatsMessages ? { c, lines: si.selfStatsMessages } : null;
       try { this.boost(c, selfStats); } finally { this.boostMessages = null; }
@@ -207,7 +221,7 @@ export const abilities = part({
     if (si.clearScreens) {
       let any = false;
       for (const s of this.sides) for (const [id] of [...s.conditions]) if (this.data.sideConditions.get(id)?.damageReduction) { s.conditions.delete(id); any = true; }
-      if (any) this.msg(`[${this.abilityName(c)}] All screens on the field were cleansed!`);
+      if (any) this.msg(`[${name}] All screens on the field were cleansed!`);
     }
     if (si.allyHealPercent) {
       const al = this.allyOf(c);
@@ -218,7 +232,7 @@ export const abilities = part({
         const m = this.data.moves.get(ms.id);
         return !!m && m.category !== "status" && (m.fixedDamage?.kind === "ohko" || this.effectiveness(m.type, c) > 1);
       }));
-      if (danger) this.msg(`[${this.abilityName(c)}] ${c.name} shuddered!`);
+      if (danger) this.msg(`[${name}] ${c.name} shuddered!`);
     }
     if (si.forewarn) {
       let best: { m: MoveDef; f: BattleCreature }[] = [], top = -1;
@@ -230,13 +244,13 @@ export const abilities = part({
       }
       if (best.length) {
         const pick = best.length === 1 ? best[0] : best[randInt(this.rng, 0, best.length - 1)];
-        this.msg(`[${this.abilityName(c)}] ${c.name} was alerted to ${pick.f.name}'s ${pick.m.name}!`);
+        this.msg(`[${name}] ${c.name} was alerted to ${pick.f.name}'s ${pick.m.name}!`);
       }
     }
     if (si.clearAllyBoosts) for (const pal of this.ownSide(c).active) {
       if (!pal || pal === c || pal.fainted || !Object.values(pal.boosts).some((v) => v !== 0)) continue;
       for (const k of Object.keys(pal.boosts) as BoostKey[]) pal.boosts[k] = 0;
-      this.msg(`[${this.abilityName(c)}] ${pal.name}'s stat changes were removed!`);
+      this.msg(`[${name}] ${pal.name}'s stat changes were removed!`);
     }
     if (si.allyVolatile) {
       const pal = this.allyOf(c);
@@ -251,16 +265,16 @@ export const abilities = part({
       if (pal && !pal.fainted) this.copyBoostVolatiles(pal, c);
       if (pal && !pal.fainted && BOOST_KEYS.some((k) => pal.boosts[k] !== c.boosts[k])) {
         c.boosts = { ...pal.boosts };
-        this.msg(`[${this.abilityName(c)}] ${c.name} copied ${pal.name}'s stat changes!`);
+        this.msg(`[${name}] ${c.name} copied ${pal.name}'s stat changes!`);
       }
     }
-    if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
+    if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${name}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
     if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
     if (si.setRandomType) this.setRandomType(c);
     if (si.setType && !c.typesSettled && !(c.types.length === 1 && c.types[0] === si.setType)) {
       c.setTypes([si.setType]);
-      this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
+      this.msg(`[${name}] ${c.name} became the ${si.setType} type!`);
     }
     if (si.download) {
       const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
@@ -274,7 +288,7 @@ export const abilities = part({
     // only on really coming in, and only the foe straight across (Imposter)
     if (si.transform && entering) {
       const foe = this.foeSide(c).active[this.ownSide(c).active.indexOf(c)];
-      if (foe) this.transformInto(c, foe, `[${this.abilityName(c)}] `);
+      if (foe) this.transformInto(c, foe, `[${name}] `);
     }
     if (si.trace) this.traceFoe(c);
   },

@@ -427,6 +427,11 @@ export class GameData {
     }
     for (const it of this.items.values()) {
       for (const id of it.held?.stuckTo ?? []) chk(this.species.has(String(id)), `item ${it.id}: stuckTo names unknown species ${id}`);
+      for (const k of it.crest ?? []) {
+        for (const id of [...k.species, ...(k.stats?.of ? [k.stats.of] : [])]) chk(this.species.has(String(id)), `item ${it.id}: crest names unknown species ${id}`);
+        for (const id of Object.keys(k.abilities ?? {})) chk(this.abilities.has(id), `item ${it.id}: crest names unknown ability ${id}`);
+        for (const h of k.breakable ?? []) chk(!!k.hooks && h in k.hooks, `item ${it.id}: crest's breakable names ${h}, which it doesn't have`);
+      }
       if (it.megaStone) {
         chk(this.species.has(String(it.megaStone.baseForm)), `item ${it.id}: unknown baseForm`);
         chk(this.species.has(String(it.megaStone.megaForm)), `item ${it.id}: unknown megaForm`);

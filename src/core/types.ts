@@ -280,6 +280,8 @@ export interface MoveDef {
   flags: string[];
   description?: string;
   stub?: boolean;
+  /** Set by the engine, not in the data: the user's spreadsTypes has turned the move on both foes. */
+  widened?: boolean;
   /**
    * Damage that skips the damage formula (no STAB, crits, weather or random roll); type immunity still applies.
    * userLevel: the user's level. targetHpFraction: `value` of the target's current HP (at least 1).
@@ -816,8 +818,8 @@ export interface AbilityHooks {
   statusMoveAccuracy?: number;
   /** End of turn: one random stat +2, another -1 (Moody). */
   moody?: boolean;
-  /** Base power x(1 + step per party member that had fainted when the holder came in, up to max of them) (Supreme Overlord). */
-  powerPerFaintedAlly?: { step: number; max: number };
+  /** Base power x(1 + step per party member that had fainted when the holder came in, up to max of them) (Supreme Overlord). now: that has fainted by now. */
+  powerPerFaintedAlly?: { step: number; max: number; now?: boolean };
   onHpThreshold?: {
     /** Fraction of max HP, e.g. 0.5. Triggers when HP falls to or below it. */
     threshold: number;
@@ -927,8 +929,8 @@ export interface AbilityHooks {
   suppressSecondaries?: boolean;
   /** Added effects of other creatures' moves don't affect the holder (Shield Dust). */
   blockSecondaries?: boolean;
-  /** Variable multi-hit moves always hit the maximum number of times (Skill Link). */
-  multiHitMax?: boolean;
+  /** Variable multi-hit moves, or only matching ones, always hit the maximum number of times (Skill Link). */
+  multiHitMax?: boolean | MoveFilter;
   /** Added to the holder's critical-hit stage (Super Luck). */
   critStage?: number;
   /** Every other active creature's stat is multiplied by 0.75 (the Ruin abilities). */
@@ -1059,8 +1061,8 @@ export interface AbilityHooks {
   onHitDealt?: { status: MajorStatus; chance: number; contactOnly?: boolean; statusOneOf?: MajorStatus[]; randomStatus?: RandomStatusRules; ignoresTypeImmunity?: boolean };
   /** Hits against a target with one of these statuses are always critical (Merciless). */
   alwaysCritAgainst?: MajorStatus[];
-  /** Every hit is a critical hit, always (true) or while the holder meets the condition (a field's Merciless). */
-  alwaysCrit?: boolean | HookCondition;
+  /** Every hit is a critical hit, always (true) or for matching moves while the holder meets the condition (a field's Merciless). */
+  alwaysCrit?: boolean | (HookCondition & MoveFilter);
   /** Extra critical-hit stages against a target below a fraction of its max HP; the best match counts. */
   critStageByTargetHp?: { below: number; stage: number }[];
   /** The holder can't be hit critically (Battle Armor). */
@@ -1073,6 +1075,36 @@ export interface AbilityHooks {
   magicGuard?: boolean;
   /** Poison heals 1/8 of max HP each turn instead of hurting (Poison Heal). */
   poisonHeal?: boolean;
+
+  // ---- made for Crests at first; any ability or field role can use them as well
+  /** Matching moves of the holder strike with this stat and its stages. What modifies it is still what modifies the usual one, as with Body Press. */
+  attackStat?: (MoveFilter & { stat: Exclude<StatKey, "hp"> })[];
+  /** What a target's stats count for when a matching move of the holder hits it. */
+  targetStatMultipliers?: (MoveFilter & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
+  /** The holder gets the same-type bonus for moves of these types too. */
+  stabTypes?: string[];
+  /** The holder resists, or is immune to, what creatures of these types are, without their weaknesses. Not while its types are those of a Tera type. */
+  resistsAs?: string[];
+  /** Moves of these types are this effective against the holder, whatever its types. */
+  effectivenessTaken?: Record<string, number>;
+  /** The holder's weaknesses and resistances trade places, on an inverse field too; immunities stay what they are on a normal field. */
+  swapsMatchups?: boolean;
+  /** Damage dealt grows with the holder's HP: 1 + perHp for each, but never less than min nor more than max. */
+  damageByHp?: { perHp: number; min: number; max: number };
+  /** Damage dealt grows with the share of its HP the target has left: 1 + this at full HP. */
+  damageByTargetHp?: number;
+  /** The base power of the holder's moves is its friendship, up to max; of moves that hit a random number of times, this part of it. */
+  friendshipPower?: { max: number; multiHitPart: number };
+  /** Hits against a target with one of these stats at that stage or lower are always critical. */
+  alwaysCritAgainstStages?: Partial<Record<BoostKey, number>>;
+  /** The holder's attacks of these types that aim at one foe reach all of them, at full power; each is half as likely to get an added effect. */
+  spreadsTypes?: string[];
+  /** Abilities on the holder's side that need a partner of some kind (Plus, Minus) work without one, if they are among these. */
+  partnerNotNeeded?: Id[];
+  /** Matching moves do this much to the holder's ally; as "power": counted on the move's power. */
+  allyDamageTakenBy?: (MoveFilter & { multiplier: number; as?: "power" })[];
+  /** The holder's moves, or with `side` its allies' as well, work as if this weather and this field were there, whoever is sheltered from them (Mega Sol). */
+  actsIn?: { weather?: Id; terrain?: Id; side?: boolean };
 }
 /** Conditions for generic ability hooks; every condition given must hold. */
 export interface HookCondition {
@@ -1114,6 +1146,18 @@ export interface HookCondition {
   illusionActive?: boolean;
   /** The holder is (true) or isn't (false) Terastallized (Embody Aspect). */
   terastallized?: boolean;
+  /** At least one of these holds. */
+  anyOf?: HookCondition[];
+  /** The holder is of one of these types. */
+  ownTypes?: string[];
+  /** The holder has lost HP this turn. */
+  hurtThisTurn?: boolean;
+  /** This is the holder's first move since it came in. */
+  firstMove?: boolean;
+  /** Power and damage hooks only: the other creature in the hit is faster than the holder. */
+  otherFaster?: boolean;
+  /** Power hooks only: the target hasn't moved yet this turn (Bolt Beak). */
+  beforeTarget?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {
@@ -1137,6 +1181,14 @@ export interface MoveFilter {
   notVeryEffective?: boolean;
   crit?: boolean;
   contact?: boolean;
+  /** Only these moves; none of these; none of these types. */
+  ids?: Id[];
+  exceptIds?: Id[];
+  exceptTypes?: string[];
+  /** Attacks, not status moves. */
+  damaging?: boolean;
+  /** Power and damage hooks of the user only: the move in this slot of its four, counted from 0. */
+  slot?: number;
 }
 export interface AbilityDef {
   id: Id;
@@ -1334,7 +1386,40 @@ export interface ItemDef {
   };
   megaStone?: { baseForm: Id; megaForm: Id };
   zCrystal?: { type: string; powerTable: [number, number][] };
+  /** What it does for the creatures it was made for; several entries when it does different things for different ones. */
+  crest?: CrestDef[];
   stub?: boolean;
+}
+
+/**
+ * A Crest: what an item does for the creatures it was made for, like a second ability. It counts while one of them holds it (or, for some
+ * players' Crests, as long as it is in the bag: BattleOptions.crests), can't be taken from them, and nothing that ignores, switches off
+ * or replaces abilities and items touches it.
+ */
+export interface CrestDef {
+  /** The forms it works for, by exact id: a creature that changes form or transforms can gain or lose it. */
+  species: Id[];
+  hooks?: AbilityHooks;
+  /** The names of hooks above that a move which ignores abilities gets past. */
+  breakable?: string[];
+  /** While the holder's ability is one of these and works, these hooks replace that ability's own of the same name. */
+  abilities?: Record<Id, AbilityHooks>;
+  /** What becomes of the holder's own stats, before stages and everything else. */
+  stats?: CrestStats;
+}
+/** Changes to a creature's own stats, one after the other in this order. */
+export interface CrestStats {
+  /** The stats it would have as this form, except HP. */
+  of?: Id;
+  /** These two trade places. */
+  swap?: [Exclude<StatKey, "hp">, Exclude<StatKey, "hp">];
+  /** The stats of each group all become the highest of them. */
+  level?: Exclude<StatKey, "hp">[][];
+  times?: Partial<Record<Exclude<StatKey, "hp">, number>>;
+  /** This share of one stat is added to others. */
+  share?: { from: Exclude<StatKey, "hp">; part: number; to: Exclude<StatKey, "hp">[] };
+  /** As it comes in, this share of each stat of every other member of its party still standing is added to its own, until it leaves. */
+  fromParty?: { part: number; message: string };
 }
 
 /** One field's effect of a field seed on its holder. */

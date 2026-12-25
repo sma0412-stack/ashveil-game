@@ -74,12 +74,7 @@ V Battle_fieldHooks(const V& self, const Args& a) {
       if ((!o_.b() || !o_.hasKey(id_))) { continue; }
       if (o_.at(id_).isNull()) { h_ = V::rec(); } else { js::assign(h_, {o_.at(id_)}); }
     }
-    if (extra_.b()) {
-      const V r_ = h_;
-      for (js::Iter it4(extra_, js::Iter::Props); it4.next();) { const V k_ = it4.at(0); const V v_ = it4.at(1);
-        r_.putAt(k_, ((v_.isArr() && r_.at(k_).isArr()) ? V::arr().spread(r_.at(k_)).spread(v_) : v_));
-      }
-    }
+    if (extra_.b()) { h_ = f_joinHooks({h_, extra_}); }
     if (ih_.b()) { js::assign(h_, {ih_}); }
     self.get(k_fieldHooksCache).mSet(key_, h_);
   }
@@ -335,7 +330,7 @@ V Battle_fieldFilterOk(const V& self, const Args& a) {
 }
 
 V Battle_typeCell(const V& self, const Args& a) {
-  const V& atk_ = a[0]; const V& def_ = a[1];
+  const V& atk_ = a[0]; const V& def_ = a[1]; const V upright_ = a[2].isUndef() ? V(false) : a[2];
   V e_ = self.get(k_data).get(k_typechart).get(k_chart).at(atk_).oat(def_).nn(V(1.0));
   bool inverse_ = false;
   for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
@@ -343,7 +338,7 @@ V Battle_typeCell(const V& self, const Args& a) {
     if (!v_.isUndef()) { e_ = v_; }
     if (p_.get(k_mods).get(k_inverse).b()) { inverse_ = true; }
   }
-  if (inverse_) { e_ = ((e_.n() < 1.0) ? V(2.0) : ((e_.n() > 1.0) ? V(0.5) : V(1.0))); }
+  if ((inverse_ && !upright_.b())) { e_ = ((e_.n() < 1.0) ? V(2.0) : ((e_.n() > 1.0) ? V(0.5) : V(1.0))); }
   return e_; return V();
 }
 

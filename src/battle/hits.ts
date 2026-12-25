@@ -56,7 +56,7 @@ export const hits = part({
     // Beat Up: a hit for each party member able to fight, with that member's power
     const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : null;
     const bond = !!pb && !mh && !party && !u.spread && !u.zPower && !move.charge && !["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f));
-    const { count, perHit } = party ? { count: party.length, perHit: false } : bond ? { count: 2, perHit: false } : this.rollHits(mh, user);
+    const { count, perHit } = party ? { count: party.length, perHit: false } : bond ? { count: 2, perHit: false } : this.rollHits(mh, user, move);
     let n = 0;
     while (n < count) {
       if (list.every((s) => s.t.fainted) || (n > 0 && user.status === "slp" && !u.whileAsleep)) break;
@@ -262,7 +262,7 @@ export const hits = part({
       return true;
     }
     const decoy = !s.sub && this.decoyHolds(user, t, move.category);
-    const crit = this.rollCrit(move.critRate, user, t) && !decoy;
+    const crit = this.rollCrit(move.critRate, user, t, move, type) && !decoy;
     if (crit) this.queueStageEvent("crit");
     const roll = this.fieldRoll(randInt(this.rng, 0, 15));
     const shell = this.defHooks(user, t).resistAllAtFullHp;

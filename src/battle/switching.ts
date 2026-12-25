@@ -64,7 +64,10 @@ export const switching = part({
       this.arriving = this.arriving.filter((o) => o !== c);
       hp.push(this.comeIn(c));
     }
-    for (const c of order) if (!c.fainted && c.hooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+    for (const c of order) if (!c.fainted) {
+      if (c.abilityHooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+      this.crestEntry(c, true);
+    }
     for (const c of order) if (!c.fainted) this.fieldSwitchIn(c);
     this.seekTraces();
     this.activationItems();
@@ -75,9 +78,20 @@ export const switching = part({
     if (!this.openingEntries) this.settleBoosts();
     order.forEach((c, i) => this.exitIfHurt(c, hp[i]));
   },
+  /** A creature whose Crest draws on its friends adds a share of their stats to its own until it leaves. */
+  drawOnParty(c: BattleCreature): void {
+    const from = c.crest?.stats?.fromParty;
+    if (!from || c.transformed) return;
+    const add = { ...c.stats };
+    for (const o of this.ownSide(c).party) if (o !== c && !o.fainted) for (const k of ["atk", "def", "spa", "spd", "spe"] as const) add[k] += Math.floor((o.stats[k] * Math.round(from.part * 100)) / 100);
+    c.stats = add;
+    c.rawStatsChanged = true;
+    this.msg(from.message.replaceAll("{name}", c.name));
+  },
   /** One creature's own entry, up to its ability. Returns the HP it came in with. */
   comeIn(c: BattleCreature): number {
     this.applyEntryForms(c);
+    this.drawOnParty(c);
     if (c.hooks.typeFromItem) { const it = this.itemTypeFor(c, c.hooks.typeFromItem); if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
@@ -154,7 +168,8 @@ export const switching = part({
       if (h && h !== c.formId) c.changeForm(h, false);
       if (!c.heroAnnounced) { c.heroAnnounced = true; this.msg(`[${this.abilityName(c)}] ${c.hooks.heroForm.message.replaceAll("{name}", c.name)}`); }
     }
-    if (!c.hooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+    if (!c.abilityHooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+    if (!c.fainted) this.crestEntry(c, false);
     return hpOnEntry;
   },
   doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {

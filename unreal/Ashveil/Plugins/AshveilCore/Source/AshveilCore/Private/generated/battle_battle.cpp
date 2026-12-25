@@ -121,7 +121,7 @@ V Battle_new(const Args& a) {
   self.put(k_rng, opts_.get(k_rng));
   self.put(k_format, opts_.get(k_format));
   self.put(k_levelCap, opts_.get(k_levelCap).nn(V(100.0)));
-  const auto mk_ = [&](const Args& a) -> V { const V& id_ = a[0]; const V& party_ = a[1]; const V& trainer_ = a[2]; return V::rec().p(k_id, id_).p(k_party, party_.mapV([&](const V& c_, const V& i_) -> V { return BattleCreature_new({data_, c_, id_, i_}); })).p(k_active, V::arr({})).p(k_hazards, V::map()).p(k_conditions, V::map()).p(k_megaUsed, V(false)).p(k_zUsed, V(false)).p(k_teraUsed, V(false)).p(k_lastFaintTurn, V(-1.0)).p(k_trainer, trainer_); };
+  const auto mk_ = [&](const Args& a) -> V { const V& id_ = a[0]; const V& party_ = a[1]; const V& trainer_ = a[2]; return V::rec().p(k_id, id_).p(k_party, party_.mapV([&](const V& c_, const V& i_) -> V { return BattleCreature_new({data_, c_, id_, i_, opts_.get(k_crests).oat(id_).nnV([&] { return V::arr({}); })}); })).p(k_active, V::arr({})).p(k_hazards, V::map()).p(k_conditions, V::map()).p(k_megaUsed, V(false)).p(k_zUsed, V(false)).p(k_teraUsed, V(false)).p(k_lastFaintTurn, V(-1.0)).p(k_trainer, trainer_); };
   self.put(k_sides, V::arr({mk_({V(0.0), party0_}), mk_({V(1.0), party1_, opts_.get(k_foeTrainer)})}));
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V sd_ = it1.value();
     for (js::Iter it2(sd_.get(k_party)); it2.next();) { const V c_ = it2.value();

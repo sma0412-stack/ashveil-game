@@ -255,7 +255,7 @@ V Battle_usableItem(const V& self, const Args& a) {
 V Battle_itemRemovable(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& to_ = a[1];
   const V it_ = (c_.get(k_item).b() ? self.get(k_data).get(k_items).mGet(c_.get(k_item)) : V());
-  if ((!it_.b() || it_.get(k_zCrystal).b())) { return V(false); }
+  if (((!it_.b() || it_.get(k_zCrystal).b()) || js::optB(it_.get(k_crest), [&](const V& o1) { return o1.some([&](const V& k_, const V&) -> bool { return (k_.get(k_species).includes(c_.get(k_formId)) || (!!to_.b() && k_.get(k_species).includes(to_.get(k_formId)))); }); }))) { return V(false); }
   const V of_ = (it_.get(k_megaStone).b() ? V::arr({f_rootSpecies({self.get(k_data).get(k_species), js::toStr(it_.get(k_megaStone).get(k_baseForm))})}) : it_.get(k_held).oget(k_stuckTo));
   return V((!of_.b() || (!of_.includes(c_.get(k_rootId)) && !(to_.b() && of_.includes(to_.get(k_rootId)))))); return V();
 }
@@ -311,7 +311,7 @@ V Battle_tryCapture(const V& self, const Args& a) {
     return V();
   }
   if (js::NN{self.get(k_rng).get(k_next)({}).n(), Battle_captureChance(self, {target_, rate_}).n()}.lt()) {
-    Battle_msg(self, {js::cat({"Caught! ", target_.get(k_name).replaceFirst(s_Foe, s_), " joined you."})});
+    Battle_msg(self, {js::cat({"Caught! ", target_.get(k_name).replaceFirst(s_Foe_2, s_), " joined you."})});
     target_.get(k_ref).put(k_item, target_.get(k_item));
     BattleCreature_resetOnSwitchOut(target_, {});
     if (target_.get(k_boss).b()) { Battle_releaseBoss(self, {target_}); }

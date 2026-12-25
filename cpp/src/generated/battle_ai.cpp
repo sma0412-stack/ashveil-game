@@ -98,7 +98,7 @@ V f_expected(const Args& a) {
   if (mv_.get(k_needsTargetAttacking).b()) { v_ = v_ * 0.75; }
   if ((mv_.get(k_failsIfHit).b() && !Battle_hasVolatileWith(b_, {user_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_substitute).b()); })}).b())) { v_ = v_ * 0.5; }
   if (mv_.get(k_needsSprung).b()) { v_ = v_ * (target_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return b_.get(k_data).get(k_moves).mGet(m_.get(k_id)).oget(k_category).is(s_physical); }) ? 0.6 : 0.1); }
-  const bool instant_ = (((!mv_.get(k_charge).b() || user_.get(k_locked).oget(k_moveId).eq(mv_.get(k_id))) || (!!Battle_heldOf(b_, {user_}).oget(k_skipCharge).b() && !mv_.get(k_carriesTarget).b())) || !!js::optB(mv_.get(k_charge).get(k_skipInWeather), [&](const V& o3) { return o3.includes(Battle_weatherFor(b_, {user_}).nn(s_)); }));
+  const bool instant_ = (((!mv_.get(k_charge).b() || user_.get(k_locked).oget(k_moveId).eq(mv_.get(k_id))) || (!!Battle_heldOf(b_, {user_}).oget(k_skipCharge).b() && !mv_.get(k_carriesTarget).b())) || !!js::optB(mv_.get(k_charge).get(k_skipInWeather), [&](const V& o3) { return o3.includes(Battle_weatherAt(b_, {user_, user_}).nn(s_)); }));
   if (!instant_) { v_ = v_ * 0.5; }
   if (Battle_invulnerableTo(b_, {user_, target_, mv_}).b()) { v_ = v_ * 0.3; }
   if (mv_.get(k_delayed).b()) { v_ = (b_.get(k_futureAttacks).some([&](const V& f_, const V&) -> bool { return (f_.get(k_side).eq(target_.get(k_side)) && f_.get(k_slot).eqN(b_.get(k_sides).at(target_.get(k_side)).get(k_active).indexOf(target_))); }) ? 0.0 : (v_ * 0.5)); }
@@ -215,7 +215,7 @@ V f_matchUp(const Args& a) {
   return V(((hit_ + first_) - ((worst_ / 4.0) * js::minOf({2.0, (c_.get(k_maxHp).n() / c_.get(k_hp).n())})))); return V();
 }
 
-const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal_2, s_any, s_foe_2, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
+const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
 
 const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_2, s_selfOrAlly, s_allies}); }(); return v; }
 

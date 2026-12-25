@@ -1,9 +1,9 @@
 import { type Creature, calcStats, displayName } from "../core/creature";
 import type { GameData } from "../core/data";
 import { resolveFormKey, rootSpecies } from "../core/forms";
-import type { AbilityHooks, BoostKey, BossDef, GulpCatch, Id, MajorStatus, StatKey, Stats } from "../core/types";
+import type { AbilityHooks, BoostKey, BossDef, CrestDef, GulpCatch, Id, MajorStatus, StatKey, Stats } from "../core/types";
 import type { HitRecord, SideId, SlotRef } from "./types";
-import { zeroBoosts } from "./util";
+import { NO_HOOKS, joinHooks, zeroBoosts } from "./util";
 
 /** In-battle wrapper around a party creature. HP/status/PP are written through to `ref`. */
 export class BattleCreature {
@@ -154,13 +154,35 @@ export class BattleCreature {
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   locked: { moveId: Id; kind: "charge" | "rampage" | "store"; turns: number; target?: SlotRef; invulnerable?: string; hits?: number } | null = null;
 
-  constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
+  constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number, readonly bagCrests: Id[] = []) {
     this.formId = ref.speciesId;
     this.homeForm = ref.speciesId;
     this.ability = ref.ability;
     this.baseAbility = ref.ability;
     this.item = ref.item;
-    this.stats = calcStats(data, ref, this.formId);
+    this.stats = this.statsAs(this.formId);
+  }
+  /** Its stats in this form, with what its Crest makes of them. */
+  statsAs(formId: Id): Stats {
+    const own = calcStats(this.data, this.ref, formId), by = this.crestFor(formId)?.stats;
+    if (!by) return own;
+    const s: Stats = by.of ? { ...calcStats(this.data, this.ref, by.of), hp: own.hp } : own;
+    if (by.swap) {
+      const [a, b] = by.swap, was = s[a];
+      s[a] = s[b];
+      s[b] = was;
+    }
+    for (const group of by.level ?? []) {
+      let top = 0;
+      for (const k of group) top = Math.max(top, s[k]);
+      for (const k of group) s[k] = top;
+    }
+    for (const [k, m] of Object.entries(by.times ?? {}) as [Exclude<StatKey, "hp">, number][]) s[k] = Math.floor((s[k] * Math.round(m * 100)) / 100);
+    if (by.share) {
+      const more = Math.floor((s[by.share.from] * Math.round(by.share.part * 100)) / 100);
+      for (const k of by.share.to) s[k] += more;
+    }
+    return s;
   }
   get hp() { return this.ref.hp; }
   set hp(v: number) { this.ref.hp = Math.max(0, Math.min(this.stats.hp, Math.floor(v))); }
@@ -222,14 +244,47 @@ export class BattleCreature {
   entryFormAnnounced = false;
   /** Its types were set by weatherTypes (Forecast). */
   weatherTyped = false;
-  get hooks(): AbilityHooks {
-    if (this.away) return {};
+  /** What its ability does right now: nothing while something holds it back. */
+  get abilityHooks(): AbilityHooks {
+    if (this.away) return NO_HOOKS;
     // an ability that can't be suppressed shrugs off a suppression handed on by Baton Pass
-    if (!this.data.abilities.get(this.ability)?.hooks?.cantBeReplaced) for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
-    if (this.gassed?.(this)) return {};
-    if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return {};
-    const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
-    return h.onlyFor && !this.isOf(h.onlyFor) ? {} : h;
+    if (!this.data.abilities.get(this.ability)?.hooks?.cantBeReplaced) for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return NO_HOOKS;
+    if (this.gassed?.(this)) return NO_HOOKS;
+    if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return NO_HOOKS;
+    const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? NO_HOOKS;
+    return h.onlyFor && !this.isOf(h.onlyFor) ? NO_HOOKS : h;
+  }
+  /** What its ability does together with what its Crest does. What a Crest does on coming in is not in here (Battle.crestEntry). */
+  get hooks(): AbilityHooks { return this.crest ? this.withCrest().all : this.abilityHooks; }
+  /** What is left of its hooks against something that ignores abilities. */
+  get firmHooks(): AbilityHooks { return this.crest ? this.withCrest().firm : NO_HOOKS; }
+  private crested: { own: AbilityHooks; crest: CrestDef; all: AbilityHooks; firm: AbilityHooks } | null = null;
+  private withCrest(): { all: AbilityHooks; firm: AbilityHooks } {
+    const own = this.abilityHooks, crest = this.crest!, was = this.crested;
+    if (was && was.own === own && was.crest === crest) return was;
+    const { onSwitchIn: _entry, ...more } = crest.hooks ?? {}, now = own === NO_HOOKS ? undefined : crest.abilities?.[this.ability];
+    const firm: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(more)) if (!crest.breakable?.includes(k)) firm[k] = v;
+    const made = { own, crest, all: joinHooks(now ? { ...own, ...now } : own, more), firm: firm as AbilityHooks };
+    this.crested = made;
+    return made;
+  }
+  /** The Crest at work for it. */
+  get crest(): CrestDef | undefined { return this.away ? undefined : this.crestFor(this.formId); }
+  /** The Crest that counts for it in this form: the one it holds, or one that works from the bag. */
+  private crestFor(formId: Id): CrestDef | undefined {
+    const held = this.item ? this.data.items.get(this.item)?.crest?.find((k) => k.species.includes(formId)) : undefined;
+    if (held) return held;
+    for (const id of this.bagCrests) {
+      const k = this.data.items.get(id)?.crest?.find((x) => x.species.includes(formId));
+      if (k) return k;
+    }
+    return undefined;
+  }
+  /** The name of the item its Crest is. */
+  get crestName(): string {
+    const k = this.crest, id = k && [this.item, ...this.bagCrests].find((i) => i && this.data.items.get(i)?.crest?.includes(k));
+    return (id && this.data.items.get(id)?.name) || "Crest";
   }
   /** One of these species, or a form of one. */
   isOf(ids: Id[]): boolean {
@@ -271,7 +326,7 @@ export class BattleCreature {
     this.formId = formId;
     // a new form brings its own types, whatever they had been changed to
     if (!this.hooks.typeFromItem) { this.setTypes(null); this.weatherTyped = false; }
-    this.stats = calcStats(this.data, this.ref, formId);
+    this.stats = this.statsAs(formId);
     this.ref.hp = Math.max(1, keepDamage ? this.stats.hp - lost : Math.round(this.stats.hp * ratio));
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
   }
@@ -347,13 +402,13 @@ export class BattleCreature {
     if (this.formId !== this.homeForm) {
       this.formId = this.homeForm;
       const ratio = this.hp / this.maxHp;
-      this.stats = calcStats(this.data, this.ref, this.formId);
+      this.stats = this.statsAs(this.formId);
       this.ref.hp = Math.round(this.stats.hp * ratio);
       this.thresholdFired = false;
     } else if (this.rawStatsChanged) {
       // stat splits and swaps (Guard Split, Power Trick) end on switching out
       const hp = this.stats.hp;
-      this.stats = { ...calcStats(this.data, this.ref, this.formId), hp };
+      this.stats = { ...this.statsAs(this.formId), hp };
     }
     this.rawStatsChanged = false;
     this.statTrick = null;

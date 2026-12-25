@@ -293,7 +293,7 @@ V Battle_awardExp(const V& self, const Args& a) {
     const V r_ = f_gainExp({self.get(k_data), c_.get(k_ref), V(share_), self.get(k_levelCap)});
     if (copied_.b()) { c_.get(k_ref).put(k_moves, copied_); }
     if ((r_.get(k_levelsGained).n() > 0.0)) {
-      c_.put(k_stats, (c_.get(k_transformed).b() ? V::rec().spread(c_.get(k_stats)).p(k_hp, f_calcStats({self.get(k_data), c_.get(k_ref), c_.get(k_preTransformForm)}).get(k_hp)) : f_calcStats({self.get(k_data), c_.get(k_ref), c_.get(k_formId)})));
+      c_.put(k_stats, (c_.get(k_transformed).b() ? V::rec().spread(c_.get(k_stats)).p(k_hp, f_calcStats({self.get(k_data), c_.get(k_ref), c_.get(k_preTransformForm)}).get(k_hp)) : BattleCreature_statsAs(c_, {c_.get(k_formId)})));
       Battle_msg(self, {js::cat({c_.get(k_name), " grew to level ", c_.get(k_ref).get(k_level), "!"})});
     }
     r_.get(k_learned).forEach([&](const V& m_, const V&) -> void { Battle_msg(self, {js::cat({c_.get(k_name), " learned ", GameData_getMove(self.get(k_data), {m_}).get(k_name), "!"})}); });

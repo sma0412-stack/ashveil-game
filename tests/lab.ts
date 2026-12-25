@@ -1,5 +1,5 @@
 import { loadGameDataFromDir } from "../src/core/nodeReader";
-import type { AbilityHooks, ItemDef, MoveDef, SideConditionDef, VolatileDef } from "../src/core/types";
+import type { AbilityHooks, CrestDef, ItemDef, MoveDef, SideConditionDef, VolatileDef } from "../src/core/types";
 import type { Battle } from "../src/battle/battle";
 import type { Action, BattleOptions, SlotRef } from "../src/battle/types";
 import { battle, FIXTURE_DIR, mon } from "./helpers";
@@ -9,6 +9,7 @@ export interface LabParts {
   moves?: Record<string, Partial<MoveDef>>;
   abilities?: Record<string, AbilityHooks>;
   items?: Record<string, NonNullable<ItemDef["held"]>>;
+  crests?: Record<string, CrestDef[]>;
   volatiles?: Record<string, Partial<VolatileDef>>;
   sides?: Record<string, Partial<SideConditionDef>>;
 }
@@ -23,6 +24,7 @@ export async function lab(parts: LabParts = {}) {
   for (const [id, m] of Object.entries({ ...BASICS, ...parts.moves })) data.moves.set(id, { id, name: id, ...PLAIN, ...m } as never);
   for (const [id, hooks] of Object.entries({ none: {}, ...parts.abilities })) data.abilities.set(id, { id, name: id, hooks } as never);
   for (const [id, held] of Object.entries(parts.items ?? {})) data.items.set(id, { id, name: id, category: "held", held } as never);
+  for (const [id, crest] of Object.entries(parts.crests ?? {})) data.items.set(id, { id, name: id, category: "held", crest } as never);
   const shield = { protect: { name: "Protect", startMessage: "{name} protected itself!", duration: 1, protect: {} } };
   for (const [id, v] of Object.entries({ ...shield, ...parts.volatiles })) data.volatiles.set(id, { id, name: id, ...(v as object) } as never);
   for (const [id, v] of Object.entries(parts.sides ?? {})) data.sideConditions.set(id, { id, name: id, ...v } as never);

@@ -55,7 +55,7 @@ V Battle_strike(const V& self, const Args& a) {
   u_.put(k_bond, pb_);
   const V party_ = (move_.get(k_partyHits).b() ? self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& m_, const V&) -> bool { return (m_.eq(user_) || (!m_.get(k_fainted).b() && !m_.get(k_status).b())); }) : V::null());
   const bool bond_ = ((((((!!pb_.b() && !mh_.b()) && !party_.b()) && !u_.get(k_spread).b()) && !u_.get(k_zPower).b()) && !move_.get(k_charge).b()) && !V::arr({s_noparentalbond, s_charge, s_futuremove}).some([&](const V& f_, const V&) -> bool { return move_.get(k_flags).includes(f_); }));
-  const V t10 = (party_.b() ? V::rec().p(k_count, V(party_.len())).p(k_perHit, V(false)) : (bond_ ? V::rec().p(k_count, V(2.0)).p(k_perHit, V(false)) : Battle_rollHits(self, {mh_, user_}))); const V count_ = t10.get(k_count); const V perHit_ = t10.get(k_perHit);
+  const V t10 = (party_.b() ? V::rec().p(k_count, V(party_.len())).p(k_perHit, V(false)) : (bond_ ? V::rec().p(k_count, V(2.0)).p(k_perHit, V(false)) : Battle_rollHits(self, {mh_, user_, move_}))); const V count_ = t10.get(k_count); const V perHit_ = t10.get(k_perHit);
   double n_ = 0.0;
   while ((n_ < count_.n())) {
     if ((list_.every([&](const V& s_, const V&) -> bool { return s_.get(k_t).get(k_fainted).b(); }) || (((n_ > 0.0) && user_.get(k_status).is(s_slp)) && !u_.get(k_whileAsleep).b()))) { break; }
@@ -336,7 +336,7 @@ V Battle_workOut(const V& self, const Args& a) {
     return V(true);
   }
   const V decoy_ = (!s_.get(k_sub).b() ? Battle_decoyHolds(self, {user_, t_, move_.get(k_category)}) : V(false));
-  const V crit_ = Battle_rollCrit(self, {move_.get(k_critRate), user_, t_}).andV([&] { return V(!decoy_.b()); });
+  const V crit_ = Battle_rollCrit(self, {move_.get(k_critRate), user_, t_, move_, type_}).andV([&] { return V(!decoy_.b()); });
   if (crit_.b()) { Battle_queueStageEvent(self, {s_crit}); }
   const V roll_ = Battle_fieldRoll(self, {f_randInt({self.get(k_rng), V(0.0), V(15.0)})});
   const V shell_ = Battle_defHooks(self, {user_, t_}).get(k_resistAllAtFullHp);

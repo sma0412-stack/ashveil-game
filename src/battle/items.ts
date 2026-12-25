@@ -214,11 +214,11 @@ export const items = part({
   },
   /**
    * The held item can come off its holder; `to`: who would hold it next. What is made for a species stays with it and can't be
-   * given to it either (a Plate, a Mega Stone); Z-Crystals never move.
+   * given to it either (a Plate, a Mega Stone, a Crest); Z-Crystals never move.
    */
   itemRemovable(c: BattleCreature, to?: BattleCreature): boolean {
     const it = c.item ? this.data.items.get(c.item) : undefined;
-    if (!it || it.zCrystal) return false;
+    if (!it || it.zCrystal || it.crest?.some((k) => k.species.includes(c.formId) || (!!to && k.species.includes(to.formId)))) return false;
     const of = it.megaStone ? [rootSpecies(this.data.species, String(it.megaStone.baseForm))] : it.held?.stuckTo;
     return !of || (!of.includes(c.rootId) && !(to && of.includes(to.rootId)));
   },

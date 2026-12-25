@@ -535,7 +535,7 @@ export const moves = part({
       if (ch.targetDamagePercent && carried && !carried.fainted && !carried.hooks.magicGuard) this.applyDamage(carried, Math.max(1, Math.floor(carried.maxHp * ch.targetDamagePercent)), { indirect: true });
       if (user.fainted) { if (carried) this.freeCarried(user, false); return; }
       if (ch.selfStats) this.boost(user, ch.selfStats);
-      const inWeather = !!ch.skip || !!ch.skipInWeather?.includes(this.weatherFor(user) ?? "");
+      const inWeather = !!ch.skip || !!ch.skipInWeather?.includes(this.weatherAt(user, user) ?? "");
       if (!inWeather && !move.carriesTarget && this.heldOf(user)?.skipCharge) {
         this.msg(`${user.name} became fully charged due to its ${this.data.getItem(user.item!).name}!`);
         this.consumeItem(user);

@@ -3,7 +3,7 @@ import { chance, randInt } from "../core/rng";
 import type { AbilityHooks, BoostKey, CreatureFilter, FieldChange, FieldCounter, FieldFilter, FieldModifiers, FieldPhase, FieldRole, FieldRule, Id, ItemDef, MoveDef, RoleMatch, StageEvent, TerrainDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { FieldPart, FieldTrigger } from "./types";
-import { part, tr } from "./util";
+import { joinHooks, part, tr } from "./util";
 
 export const fields = part({
   queueStageEvent(k: StageEvent) { if (!this.stageEventQueue.includes(k)) this.stageEventQueue.push(k); },
@@ -58,10 +58,7 @@ export const fields = part({
         if (!o || !(id in o)) continue;
         if (o[id] === null) h = {}; else Object.assign(h, o[id]);
       }
-      if (extra) {
-        const r = h as Record<string, unknown>;
-        for (const [k, v] of Object.entries(extra)) r[k] = Array.isArray(v) && Array.isArray(r[k]) ? [...(r[k] as unknown[]), ...v] : v;
-      }
+      if (extra) h = joinHooks(h, extra);
       if (ih) Object.assign(h, ih);
       this.fieldHooksCache.set(key, h);
     }
@@ -277,7 +274,8 @@ export const fields = part({
     return true;
   },
   /** One type chart cell with the field's replacements and inversion applied. */
-  typeCell(atk: string, def: string): number {
+  /** upright: as if the field didn't turn the chart around. */
+  typeCell(atk: string, def: string, upright = false): number {
     let e = this.data.typechart.chart[atk]?.[def] ?? 1;
     let inverse = false;
     for (const p of this.fieldParts()) {
@@ -285,7 +283,7 @@ export const fields = part({
       if (v !== undefined) e = v;
       if (p.mods.inverse) inverse = true;
     }
-    if (inverse) e = e < 1 ? 2 : e > 1 ? 0.5 : 1;
+    if (inverse && !upright) e = e < 1 ? 2 : e > 1 ? 0.5 : 1;
     return e;
   },
   /** The move as the active field changes it (moveOverrides), cached per field state. */

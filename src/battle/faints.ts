@@ -238,7 +238,7 @@ export const faints = part({
       const r = gainExp(this.data, c.ref, share, this.levelCap);
       if (copied) c.ref.moves = copied;
       if (r.levelsGained > 0) {
-        c.stats = c.transformed ? { ...c.stats, hp: calcStats(this.data, c.ref, c.preTransformForm).hp } : calcStats(this.data, c.ref, c.formId);
+        c.stats = c.transformed ? { ...c.stats, hp: calcStats(this.data, c.ref, c.preTransformForm).hp } : c.statsAs(c.formId);
         this.msg(`${c.name} grew to level ${c.ref.level}!`);
       }
       r.learned.forEach((m) => this.msg(`${c.name} learned ${this.data.getMove(m).name}!`));

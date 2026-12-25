@@ -50,6 +50,18 @@ V f_zeroBoosts(const Args& a) {
 
 const V& c_NEGATIVE_VOLATILES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_infatuation, s_torment, s_trapped}); }(); return v; }
 
+V f_joinHooks(const Args& a) {
+  const V& base_ = a[0]; const V& more_ = a[1];
+  const V out_ = V::rec().spread(base_);
+  for (js::Iter it1(more_, js::Iter::Props); it1.next();) { const V k_ = it1.at(0); const V v_ = it1.at(1);
+    const V was_ = out_.at(k_);
+    out_.putAt(k_, ((v_.isArr() && was_.isArr()) ? V::arr().spread(was_).spread(v_) : ((k_.is(s_critStage) && !was_.isUndef()) ? was_.add(v_) : v_)));
+  }
+  return out_; return V();
+}
+
+const V& c_NO_HOOKS() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec(); }(); return v; }
+
 const V& c_FALLBACK_MOVE() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_id, s_fallback).p(k_name, s_Frantic_Swipe).p(k_type, s__3).p(k_category, s_physical).p(k_power, V(50.0)).p(k_accuracy, V::null()).p(k_pp, V(1.0)).p(k_priority, V(0.0)).p(k_target, s_randomFoe).p(k_critRate, V(0.0)).p(k_multiHit, V::null()).p(k_flags, V::arr({s_contact, s_protect})).p(k_onHitEffects, V::arr({V::rec().p(k_type, s_recoil).p(k_percentOfMaxHp, V(0.25)).p(k_direct, V(true))})); }(); return v; }
 }  // namespace gen
 }  // namespace ashveil

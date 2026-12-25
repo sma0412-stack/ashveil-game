@@ -1,4 +1,4 @@
-import type { BoostKey, MoveDef } from "../core/types";
+import type { AbilityHooks, BoostKey, MoveDef } from "../core/types";
 import type { Battle } from "./battle";
 
 /**
@@ -30,6 +30,17 @@ export const addStats = (a: StatChanges | undefined, b: StatChanges | undefined)
   for (const [k, v] of Object.entries(b) as [BoostKey, number][]) out[k] = (out[k] ?? 0) + v;
   return out;
 };
+/** What an ability that does nothing now comes to. */
+export const NO_HOOKS: AbilityHooks = {};
+/** Two sets of hooks put together: lists follow each other, critical-hit stages add up, and in anything else `more` wins. */
+export function joinHooks(base: AbilityHooks, more: AbilityHooks): AbilityHooks {
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(more)) {
+    const was = out[k];
+    out[k] = Array.isArray(v) && Array.isArray(was) ? [...(was as unknown[]), ...(v as unknown[])] : k === "critStage" && was !== undefined ? (was as number) + (v as number) : v;
+  }
+  return out as AbilityHooks;
+}
 /** next: told to act right away (After You); leave: switching and running; last: told to wait (Quash). */
 export const ORDER = { next: 3, leave: 103, item: 104, move: 200, last: 201 };
 /** Alternate names accepted for engine volatiles. */

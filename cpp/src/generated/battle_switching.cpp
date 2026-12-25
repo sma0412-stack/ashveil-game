@@ -76,7 +76,10 @@ V Battle_arrive(const V& self, const Args& a) {
     hp_.push({Battle_comeIn(self, {c_})});
   }
   for (js::Iter it3(order_); it3.next();) { const V c_ = it3.value();
-    if ((!c_.get(k_fainted).b() && c_.get(k_hooks).get(k_onSwitchIn).oget(k_afterOthers).b())) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+    if (!c_.get(k_fainted).b()) {
+      if (c_.get(k_abilityHooks).get(k_onSwitchIn).oget(k_afterOthers).b()) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+      Battle_crestEntry(self, {c_, V(true)});
+    }
   }
   for (js::Iter it4(order_); it4.next();) { const V c_ = it4.value();
     if (!c_.get(k_fainted).b()) { Battle_fieldSwitchIn(self, {c_}); }
@@ -93,9 +96,25 @@ V Battle_arrive(const V& self, const Args& a) {
   order_.forEach([&](const V& c_, const V& i_) -> void { Battle_exitIfHurt(self, {c_, hp_.at(i_)}); }); return V();
 }
 
+V Battle_drawOnParty(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  const V from_ = c_.get(k_crest).oget(k_stats).oget(k_fromParty);
+  if ((!from_.b() || c_.get(k_transformed).b())) { return V(); }
+  const V add_ = V::rec().spread(c_.get(k_stats));
+  for (js::Iter it1(Battle_ownSide(self, {c_}).get(k_party)); it1.next();) { const V o_ = it1.value();
+    if ((!o_.eq(c_) && !o_.get(k_fainted).b())) { for (js::Iter it2(V::arr({s_atk, s_def, s_spa, s_spd, s_spe})); it2.next();) { const V k_ = it2.value();
+        add_.updAt(k_, [&](const V& old3) { return old3.add(V(std::floor(((o_.get(k_stats).at(k_).n() * js::round((from_.get(k_part).n() * 100.0))) / 100.0)))); });
+      } }
+  }
+  c_.put(k_stats, add_);
+  c_.put(k_rawStatsChanged, V(true));
+  Battle_msg(self, {from_.get(k_message).replaceAll(s_name, c_.get(k_name))}); return V();
+}
+
 V Battle_comeIn(const V& self, const Args& a) {
   const V& c_ = a[0];
   Battle_applyEntryForms(self, {c_});
+  Battle_drawOnParty(self, {c_});
   if (c_.get(k_hooks).get(k_typeFromItem).b()) {
     const V it_ = Battle_itemTypeFor(self, {c_, c_.get(k_hooks).get(k_typeFromItem)});
     if (it_.b()) { BattleCreature_setTypes(c_, {V::arr({it_})}); }
@@ -201,7 +220,8 @@ V Battle_comeIn(const V& self, const Args& a) {
       Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_hooks).get(k_heroForm).get(k_message).replaceAll(s_name, c_.get(k_name))})});
     }
   }
-  if (!c_.get(k_hooks).get(k_onSwitchIn).oget(k_afterOthers).b()) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+  if (!c_.get(k_abilityHooks).get(k_onSwitchIn).oget(k_afterOthers).b()) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+  if (!c_.get(k_fainted).b()) { Battle_crestEntry(self, {c_, V(false)}); }
   return hpOnEntry_; return V();
 }
 
