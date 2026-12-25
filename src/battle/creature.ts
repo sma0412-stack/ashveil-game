@@ -84,7 +84,8 @@ export class BattleCreature {
   /** Party indexes of player creatures that were on the field with this foe (they earn its exp). */
   facedBy = new Set<number>();
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
-  volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number; move?: Id }>();
+  /** Who caused a volatile, from where and with what; damage: its share of HP a turn if that creature's item changes it. */
+  volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number; move?: Id; damage?: number }>();
   /** Volatiles whose critStageIfTypes matched when they started: that doesn't change with its types (Dragon Cheer). */
   critTyped = new Set<string>();
   substituteHp = 0;

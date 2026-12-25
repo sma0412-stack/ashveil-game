@@ -160,7 +160,7 @@ export const hits = part({
   /** The power of hit number i on this target and what multiplies it; base: worked out beforehand. */
   powerNow(u: MoveUse, s: Strike, i = 0, base = u.zPower): { power: number; mods: number[]; damageMods: number[] } {
     const more = [u.powerMult, s.scale].filter((x) => x !== 1);
-    if (base !== null) return { power: base, mods: more, damageMods: [] };
+    if (base !== null) return { power: base, mods: this.calledBoost ? [...more, this.calledBoost] : more, damageMods: [] };
     const o = this.powerOf(u.user, s.t, u.move);
     for (const f of this.fieldParts()) { const fixed = f.mods.fixedPower?.[u.move.id]; if (fixed !== undefined) { o.power = fixed; o.mods = []; o.damageMods = []; } }
     return { power: o.power + (u.move.multiHit?.powerRampPerHit ?? 0) * i, mods: [...more, ...o.mods], damageMods: o.damageMods };
@@ -359,7 +359,7 @@ export const hits = part({
     this.contactStatusFrom(user, t, move);
     if (s.crit && t.hooks.onCritTaken) this.boost(t, t.hooks.onCritTaken.stats);
     const h = this.heldOf(t);
-    if (h?.superEffectiveHeal && s.eff > 1 && !t.fainted && !t.healsWait && this.canEatBerry(t)) {
+    if (h?.superEffectiveHeal && s.eff > 1 && !t.fainted && !t.healsWait && this.canEatBerry(t) && !this.hasVolatileWith(t, (d) => !!d.blocksHealing)) {
       const name = this.data.getItem(t.item!).name;
       this.consumeItem(t);
       this.healMI(t, t.maxHp * h.superEffectiveHeal * this.berryMult(t));
@@ -470,7 +470,7 @@ export const hits = part({
   /** Abilities that react to any damaging hit (Justified, Weak Armor, Cursed Body, Sand Spit, Toxic Debris). */
   hitAbility(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string): void {
     const dh = target.hooks.onDamagingHit;
-    if (!dh || !this.moveMatches(dh, move, moveType)) return;
+    if (!dh || (dh.ignorable && !this.defHooks(user, target).onDamagingHit) || !this.moveMatches(dh, move, moveType)) return;
     if (dh.stats) this.boost(target, dh.stats);
     const av = dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
     if (av && !user.fainted && !user.volatiles.has(av.id) && (pct === undefined || chance(this.rng, pct / 100))) this.addVolatile(target, user, av.id);

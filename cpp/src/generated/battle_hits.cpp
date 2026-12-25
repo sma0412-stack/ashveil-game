@@ -200,7 +200,7 @@ V Battle_absorbs(const V& self, const Args& a) {
 V Battle_powerNow(const V& self, const Args& a) {
   const V& u_ = a[0]; const V& s_ = a[1]; const V i_ = a[2].isUndef() ? V(0.0) : a[2]; const V base_ = a[3].isUndef() ? u_.get(k_zPower) : a[3];
   const V more_ = V::arr({u_.get(k_powerMult), s_.get(k_scale)}).filter([&](const V& x_, const V&) -> bool { return !x_.eqN(1.0); });
-  if (!base_.isNull()) { return V::rec().p(k_power, base_).p(k_mods, more_).p(k_damageMods, V::arr({})); }
+  if (!base_.isNull()) { return V::rec().p(k_power, base_).p(k_mods, (self.get(k_calledBoost).b() ? V::arr().spread(more_).a(self.get(k_calledBoost)) : more_)).p(k_damageMods, V::arr({})); }
   const V o_ = Battle_powerOf(self, {u_.get(k_user), s_.get(k_t), u_.get(k_move)});
   for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V f_ = it1.value();
     const V fixed_ = js::opt(f_.get(k_mods).get(k_fixedPower), [&](const V& o3) { return o3.at(u_.get(k_move).get(k_id)); });
@@ -463,7 +463,7 @@ V Battle_whenHit(const V& self, const Args& a) {
   Battle_contactStatusFrom(self, {user_, t_, move_});
   if ((s_.get(k_crit).b() && t_.get(k_hooks).get(k_onCritTaken).b())) { Battle_boost(self, {t_, t_.get(k_hooks).get(k_onCritTaken).get(k_stats)}); }
   const V h_ = Battle_heldOf(self, {t_});
-  if (((((h_.oget(k_superEffectiveHeal).b() && (s_.get(k_eff).n() > 1.0)) && !t_.get(k_fainted).b()) && !t_.get(k_healsWait).b()) && Battle_canEatBerry(self, {t_}).b())) {
+  if ((((((h_.oget(k_superEffectiveHeal).b() && (s_.get(k_eff).n() > 1.0)) && !t_.get(k_fainted).b()) && !t_.get(k_healsWait).b()) && Battle_canEatBerry(self, {t_}).b()) && !Battle_hasVolatileWith(self, {t_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b())) {
     const V name_ = GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name);
     Battle_consumeItem(self, {t_});
     Battle_healMI(self, {t_, V(js::NN{(t_.get(k_maxHp).n() * h_.get(k_superEffectiveHeal).n()), Battle_berryMult(self, {t_}).n()}.mul())});
@@ -588,7 +588,7 @@ V Battle_contactAbility(const V& self, const Args& a) {
 V Battle_hitAbility(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2]; const V& moveType_ = a[3];
   const V dh_ = target_.get(k_hooks).get(k_onDamagingHit);
-  if ((!dh_.b() || !Battle_moveMatches(self, {dh_, move_, moveType_}).b())) { return V(); }
+  if (((!dh_.b() || (dh_.get(k_ignorable).b() && !Battle_defHooks(self, {user_, target_}).get(k_onDamagingHit).b())) || !Battle_moveMatches(self, {dh_, move_, moveType_}).b())) { return V(); }
   if (dh_.get(k_stats).b()) { Battle_boost(self, {target_, dh_.get(k_stats)}); }
   const V av_ = dh_.get(k_attackerVolatile); const V pct_ = (((av_.b() && target_.get(k_fainted).b()) && !av_.get(k_faintChance).isUndef()) ? av_.get(k_faintChance) : av_.oget(k_chance));
   if ((((av_.b() && !user_.get(k_fainted).b()) && !user_.get(k_volatiles).has(av_.get(k_id))) && (pct_.isUndef() || f_chance({self.get(k_rng), V((pct_.n() / 100.0))}).b()))) { Battle_addVolatile(self, {target_, user_, av_.get(k_id)}); }

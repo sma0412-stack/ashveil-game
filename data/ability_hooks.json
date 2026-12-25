@@ -161,7 +161,7 @@
   "rattled": { "onDamagingHit": { "types": ["Bug", "Ghost", "Dark"], "stats": { "spe": 1 } }, "onIntimidated": { "spe": 1 } },
   "weak-armor": { "onDamagingHit": { "category": "physical", "stats": { "def": -1, "spe": 2 } } },
   "water-compaction": { "onDamagingHit": { "types": ["Water"], "stats": { "def": 2 } } },
-  "thermal-exchange": { "onDamagingHit": {"types": ["Fire"], "stats": {"atk": 1}}, "statusImmunities": ["brn"], "shedsBlocked": true },
+  "thermal-exchange": { "onDamagingHit": {"types": ["Fire"], "stats": {"atk": 1}, "ignorable": true}, "statusImmunities": ["brn"], "shedsBlocked": true },
   "steam-engine": { "onDamagingHit": { "types": ["Fire", "Water"], "stats": { "spe": 6 } } },
   "klutz": { "klutz": true },
   "heavy-metal": { "weightMultiplier": 2 },

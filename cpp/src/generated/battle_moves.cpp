@@ -87,7 +87,7 @@ V Battle_canUseMove(const V& self, const Args& a) {
   const V bans_ = (mv_.get(k_category).is(s_status) ? Battle_heldOf(self, {c_}).oget(k_blocksStatusMoves) : V());
   if ((bans_.b() && (bans_.eqB(true) || !bans_.get(k_except).includes(mv_.get(k_id))))) { return V::rec().p(k_ok, V(false)).p(k_reason, s_its_item_prevents_status_moves); }
   if (((c_.get(k_moveLock).b() && !c_.get(k_moveLock).eq(mv_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return (m_.get(k_id).eq(c_.get(k_moveLock)) && (m_.get(k_pp).n() > 0.0)); }))) { return V::rec().p(k_ok, V(false)).p(k_reason, s_locked_into_its_move); }
-  if (((c_.get(k_lockedMove).b() && !c_.get(k_lockedMove).eq(mv_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return (m_.get(k_id).eq(c_.get(k_lockedMove)) && (m_.get(k_pp).n() > 0.0)); }))) {
+  if (((c_.get(k_lockedMove).b() && !c_.get(k_lockedMove).eq(mv_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(c_.get(k_lockedMove)); }))) {
     if (Battle_heldOf(self, {c_}).oget(k_lockMove).b()) { return V::rec().p(k_ok, V(false)).p(k_reason, s_locked_in_by_its_item); }
     if (c_.get(k_hooks).get(k_locksMove).b()) { return V::rec().p(k_ok, V(false)).p(k_reason, js::cat({"locked in by ", Battle_abilityName(self, {c_})})); }
   }
@@ -545,7 +545,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   V move_ = (ext_.b() ? Battle_fieldMove(self, {ext_}) : Battle_moveFor(self, {user_, a_}));
   const double encored_ = ((((!ext_.b() && user_.get(k_encoreMove).b()) && !move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) && !user_.get(k_ref).get(k_moves).at(a_.get(k_moveIndex)).oget(k_id).eq(user_.get(k_encoreMove))) ? user_.get(k_ref).get(k_moves).findIndex([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(user_.get(k_encoreMove)); }) : -1.0);
   if ((encored_ >= 0.0)) {
-    self.put(k_calledBy, V::rec().p(k_user, user_).p(k_move, Battle_chosenMove(self, {user_, a_})));
+    self.put(k_calledBy, V::rec().p(k_user, user_).p(k_move, Battle_chosenMove(self, {user_, a_})).p(k_encored, V(true)));
     a_ = V::rec().spread(a_).p(k_moveIndex, V(encored_)).p(k_target, V());
     move_ = Battle_moveFor(self, {user_, a_});
   }

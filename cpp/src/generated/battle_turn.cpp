@@ -248,16 +248,10 @@ V Battle_landFutureAttacks(const V& self, const Args& a) {
     if (t_.eq(f_.get(k_user))) { continue; }
     const V move_ = GameData_getMove(self.get(k_data), {f_.get(k_moveId)}); const V user_ = f_.get(k_user);
     Battle_msg(self, {js::cat({t_.get(k_name), " took the ", move_.get(k_name), " attack!"})});
-    for (js::Iter it2(V::arr().spread(t_.get(k_volatiles).keys())); it2.next();) { const V v_ = it2.value();
-      if (Battle_isGuard(self, {v_}).b()) {
-        t_.get(k_volatiles).del(v_);
-        t_.get(k_volatileSource).del(v_);
-      }
-    }
     const V u_ = Battle_moveUse(self, {user_, move_, f_.get(k_type)});
     if (user_.get(k_fainted).b()) { BattleCreature_resetOnSwitchOut(user_, {}); }
     user_.put(k_away, user_.get(k_fainted).orV([&] { return V(!user_.get(k_isActive).b()); }));
-    { const auto end3 = js::finally([&] {
+    { const auto end2 = js::finally([&] {
         user_.put(k_away, V(false));
       });
       Battle_strike(self, {u_, V::arr({t_})});
@@ -327,9 +321,11 @@ V Battle_endOfTurn(const V& self, const Args& a) {
   for (js::Iter it8(steps_); it8.next();) { const V st_ = it8.value();
     if ((st_.get(k_c).b() && (st_.get(k_c).get(k_fainted).b() || !st_.get(k_c).get(k_isActive).b()))) { continue; }
     self.inc(k_faintHold, 1.0);
+    self.put(k_turnEnding, V(true));
     V ranOut_;
     { const auto end9 = js::finally([&] {
         self.inc(k_faintHold, -1.0);
+        self.put(k_turnEnding, V(false));
       });
       ranOut_ = st_.get(k_run)({});
     }

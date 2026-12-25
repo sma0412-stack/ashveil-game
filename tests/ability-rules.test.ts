@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import { ScriptedRng } from "../src/core/rng";
+import { active, battle } from "./helpers";
+import { at, lab, order, turn, use } from "./lab";
+
+// Fixture species: 1 Fire (Speed 65), 2 Water (60), 3 Grass (45), 4 Stone/Earth (30), 5 Normal/Air (60).
+const swap = (partyIndex: number, slot = 0) => ({ kind: "switch" as const, slot, partyIndex });
+
+describe("when abilities act", () => {
+  it("Berserk waits for the whole move, and the healing berry waits for it", async () => {
+    const { one, singles } = await lab({
+      moves: { twin: { power: 20, multiHit: { min: 2, max: 2 } as never } },
+      abilities: { rager: { afterHitBelow: { threshold: 0.5, stats: { spa: 1 } } } },
+      items: { berry: { pinchHeal: { belowPercent: 50, amount: 10 } } },
+    });
+    const b = singles([one("1", ["twin", "hit"])], [one("3", ["idle"], { ability: "rager", item: "berry" })]);
+    const t = active(b, 1), half = Math.floor(t.maxHp / 2);
+    t.hp = half + 1;
+    const [rose, ate] = order(turn(b, [use(1)], [use(0)]), "Sp. Atk rose", "berry");
+    expect(rose >= 0 && rose < ate).toBe(true);
+    t.hp = half;
+    turn(b, [use(0)], [use(0)]);
+    expect(t.boosts.spa).toBe(1); // it was already below
+    t.hp = half + 1;
+    const [hits, late] = order(turn(b, [use(0)], [use(0)]), "Hit 2 time", "Sp. Atk rose");
+    expect(hits >= 0 && hits < late).toBe(true);
+    expect(t.boosts.spa).toBe(2); // once for the two hits
+  });
+  it("an ability that can't have a status or a confusion shakes it off when its holder comes in or is given it", async () => {
+    const { one, singles } = await lab({
+      moves: { gift: { category: "status", onHitEffects: [{ type: "setAbility", ability: "calm" }] } },
+      abilities: { limber: { statusImmunities: ["par"], shedsBlocked: true }, calm: { volatileImmunities: ["confusion"], shedsBlocked: true } },
+    });
+    const b = singles([one("1", ["idle"]), one("3", ["gift"], { ability: "limber" })], [one("4", ["idle"])]);
+    active(b, 1).volatiles.set("confusion", 9);
+    b.sides[0].party[1].status = "par";
+    turn(b, [swap(1)], [use(0)]);
+    expect(active(b, 0).status).toBeNull();
+    expect(active(b, 1).volatiles.has("confusion")).toBe(true);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 1).volatiles.has("confusion")).toBe(false);
+  });
+  it("a creature that counts as asleep can be hit by moves for sleepers and can use its own", async () => {
+    const { one, singles } = await lab({
+      moves: { feast: { power: 60, needsTargetAsleep: true }, snore: { power: 40, asleepOnly: true } },
+      abilities: { dozy: { countsAsleep: true, statusImmunities: ["slp"] } },
+    });
+    const b = singles([one("1", ["feast"])], [one("4", ["snore"], { ability: "dozy" })]);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 1).hp).toBeLessThan(active(b, 1).maxHp);
+    expect(active(b, 0).hp).toBeLessThan(active(b, 0).maxHp);
+    const c = singles([one("1", ["feast"])], [one("4", ["snore"])]);
+    turn(c, [use(0)], [use(0)]);
+    expect([active(c, 0), active(c, 1)].every((x) => x.hp === x.maxHp)).toBe(true);
+  });
+  it("Pastel Veil cures its ally when either of them comes in", async () => {
+    const { one, doubles } = await lab({ abilities: { veil: { allyStatusImmunities: ["psn", "tox"], curesAllies: true, shedsBlocked: true } } });
+    const b = doubles([one("1", ["idle"]), one("1", ["idle"]), one("3", ["idle"], { ability: "veil" }), one("2", ["idle"])], [one("4", ["idle"]), one("4", ["idle"])]);
+    active(b, 0, 0).status = "psn";
+    b.sides[0].party[3].status = "tox";
+    turn(b, [use(0), swap(2, 1)], [use(0), use(0, 1)]);
+    expect(active(b, 0, 0).status).toBeNull();
+    turn(b, [swap(3), use(0, 1)], [use(0), use(0, 1)]);
+    expect(active(b, 0, 0).ref.speciesId).toBe("2");
+    expect(active(b, 0, 0).status).toBeNull();
+  });
+  it("Slow Start counts whole turns and not the one it was sent in on", async () => {
+    const { one, singles } = await lab({ abilities: { slow: { statMultipliers: [{ stats: { spe: 0.5 }, activeTurnsBelow: 2 }] } } });
+    const b = singles([one("4", ["idle"]), one("1", ["idle"], { ability: "slow" })], [one("4", ["idle"])]);
+    turn(b, [swap(1)], [use(0)]);
+    const first = () => turn(b, [use(0)], [use(0)]).find((l) => l.includes("used"))!.startsWith("Foe") ? "foe" : "own";
+    expect([first(), first(), first()]).toEqual(["foe", "foe", "own"]);
+  });
+  it("Effect Spore decides between its statuses with one roll, and not for those immune to powder", async () => {
+    const { data, one } = await lab({ abilities: { spores: { onContact: { statusChances: [["slp", 11], ["par", 10], ["psn", 9]], blockedByFlag: "powder" } }, sealed: { onImmunity: { flags: ["powder"] } as never } } });
+    const after = (roll: number, ability = "none") => {
+      const b = battle(data, [one("1", ["touch"], { ability })], [one("4", ["idle"], { ability: "spores" })], {}, new ScriptedRng([], roll));
+      turn(b, [use(0)], [use(0)]);
+      return active(b, 0).status;
+    };
+    expect([0.1, 0.2, 0.29, 0.31].map((r) => after(r))).toEqual(["slp", "par", "psn", null]);
+    expect(after(0.1, "sealed")).toBeNull();
+  });
+  it("Mold Breaker only counts while its holder's own move is carried out", async () => {
+    const { one, singles } = await lab({
+      moves: {
+        spikes: { category: "status", target: "self", priority: 4, onHitEffects: [{ type: "volatile", volatile: "spiky" }] }, grip: { category: "status", onHitEffects: [{ type: "volatile", volatile: "gripped" }] },
+        sneer: { category: "status", onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] }, omen: { power: 60, delayed: { turns: 2, message: "{name} foresaw an attack!" } }, flame: { type: "Fire", power: 20 },
+      },
+      volatiles: { spiky: { duration: 1, protect: { contact: { stats: { atk: -1 } } } }, gripped: { residualStats: { def: -1 } } },
+      abilities: { breaker: { moldBreaker: true }, firm: { preventStatDrops: true }, wall: { damageTaken: [{ multiplier: 0.5 }] },
+        hot: { onDamagingHit: { types: ["Fire"], stats: { atk: 1 }, ignorable: true } }, proud: { onDamagingHit: { types: ["Fire"], stats: { atk: 1 } } } },
+    });
+    const b = singles([one("2", ["sneer", "spikes", "grip"], { ability: "breaker" })], [one("4", ["touch", "idle"], { ability: "firm" })]), foe = active(b, 1);
+    turn(b, [use(1)], [use(0)]);
+    expect(foe.boosts.atk).toBe(0); // it ran into the guard with a move of its own
+    turn(b, [use(2)], [use(1)]);
+    expect(foe.boosts.def).toBe(0); // the end of the turn is nobody's move
+    turn(b, [use(0)], [use(1)]);
+    expect(foe.boosts.atk).toBe(-1);
+    const taken = (mine: string) => { const c = singles([one("2", ["omen", "idle"], { ability: mine })], [one("4", ["idle"], { ability: "wall" })]); turn(c, [use(0)], [use(0)]); turn(c, [use(1)], [use(0)]); return active(c, 1).maxHp - active(c, 1).hp; };
+    expect(taken("breaker")).toBe(taken("none"));
+    const raised = (theirs: string) => { const c = singles([one("2", ["flame"], { ability: "breaker" })], [one("4", ["idle"], { ability: theirs })]); turn(c, [use(0)], [use(0)]); return active(c, 1).boosts.atk; };
+    expect([raised("hot"), raised("proud")]).toEqual([0, 1]);
+  });
+  it("Gorilla Tactics holds the holder to its first move until it leaves", async () => {
+    const { one, singles } = await lab({ abilities: { stubborn: { locksMove: true } } });
+    const b = singles([one("1", ["hit", "quick"], { ability: "stubborn" }), one("2", ["idle"])], [one("4", ["idle"])]);
+    turn(b, [use(1)], [use(0)]);
+    expect(b.validMoves(active(b, 0))).toEqual([1]);
+    turn(b, [swap(1)], [use(0)]);
+    turn(b, [swap(0)], [use(0)]);
+    expect(b.validMoves(active(b, 0))).toEqual([0, 1]);
+  });
+  it("Corrosion can be limited to some statuses", async () => {
+    const st = (s: string) => ({ category: "status", onHitEffects: [{ type: "status", status: s, chance: 100 }] }) as never;
+    const { one, singles, data } = await lab({ moves: { venom: st("psn"), burn: st("brn") }, abilities: { acid: { ignoreStatusImmunity: ["psn", "tox"] } } });
+    data.typechart.statusImmunities = { ...data.typechart.statusImmunities, psn: ["Fire"], brn: ["Fire"] };
+    for (const [ability, mv, want] of [["none", 0, null], ["acid", 0, "psn"], ["acid", 1, null]] as const) {
+      const b = singles([one("2", ["venom", "burn"], { ability })], [one("1", ["idle"])]);
+      turn(b, [use(mv)], [use(0)]);
+      expect(active(b, 1).status).toBe(want);
+    }
+  });
+});
+
+describe("abilities in double battles", () => {
+  it("Aroma Veil keeps volatiles off the ally, Victory Star helps its accuracy", async () => {
+    const { data, one, doubles } = await lab({
+      moves: { nag: { category: "status", onHitEffects: [{ type: "volatile", volatile: "nagged" }] }, lob: { power: 40, accuracy: 60 } },
+      volatiles: { nagged: { duration: 3 } },
+      abilities: { aroma: { volatileImmunities: ["nagged"], allyVolatileImmunities: ["nagged"] }, star: { accuracy: [{ multiplier: 1.1 }] as never, allyAccuracy: 1.1 } },
+    });
+    const b = doubles([one("1", ["nag"]), one("1", ["idle"])], [one("4", ["idle"]), one("4", ["idle"], { ability: "aroma" })]);
+    turn(b, [use(0, 0, at(1, 0)), use(0, 1)], [use(0), use(0, 1)]);
+    expect(active(b, 1, 0).volatiles.has("nagged")).toBe(false);
+    const hits = (ability: string) => {
+      const c = battle(data, [one("1", ["lob"]), one("1", ["idle"], { ability })], [one("4", ["idle"]), one("4", ["idle"])], { format: "doubles" }, new ScriptedRng([], 0.63));
+      turn(c, [use(0, 0, at(1, 0)), use(0, 1)], [use(0), use(0, 1)]);
+      return active(c, 1, 0).hp < active(c, 1, 0).maxHp;
+    };
+    expect([hits("none"), hits("star")]).toEqual([false, true]);
+  });
+  it("Truant can't be overwritten by a move, Wonder Guard can only be traced", async () => {
+    const { one, singles } = await lab({
+      moves: { gift: { category: "status", onHitEffects: [{ type: "setAbility", ability: "shy" }] } },
+      abilities: { lazy: { truant: true, keepsAgainstMoves: true }, trace: { onSwitchIn: { trace: true } }, shy: { cantBeCopied: true }, wonder: { cantBeCopied: true, traceable: true, onImmunity: { onlySuperEffective: true } as never } },
+    });
+    for (const [theirs, want] of [["shy", "trace"], ["wonder", "wonder"]]) {
+      const b = singles([one("1", ["idle"], { ability: "trace" })], [one("4", ["idle"], { ability: theirs })]);
+      expect(active(b, 0).ability).toBe(want);
+    }
+    for (const [theirs, want] of [["none", "shy"], ["lazy", "lazy"]]) {
+      const b = singles([one("1", ["gift"])], [one("4", ["idle"], { ability: theirs })]);
+      turn(b, [use(0)], [use(0)]);
+      expect(active(b, 1).ability).toBe(want);
+    }
+  });
+});

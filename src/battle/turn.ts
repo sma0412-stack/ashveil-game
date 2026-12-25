@@ -202,8 +202,7 @@ export const turn = part({
       if (t === f.user) continue; // it stands where its own attack was aimed
       const move = this.data.getMove(f.moveId), user = f.user;
       this.msg(`${t.name} took the ${move.name} attack!`);
-      // guards don't stop it; everything else about a hit goes as usual
-      for (const v of [...t.volatiles.keys()]) if (this.isGuard(v)) { t.volatiles.delete(v); t.volatileSource.delete(v); }
+      // guards don't stop it; everything else about a hit goes as usual (Endure holds against it)
       const u = this.moveUse(user, move, f.type);
       if (user.fainted) user.resetOnSwitchOut(); // back in its own form
       user.away = user.fainted || !user.isActive;
@@ -264,8 +263,9 @@ export const turn = part({
     for (const st of steps) {
       if (st.c && (st.c.fainted || !st.c.isActive)) continue;
       this.faintHold++;
+      this.turnEnding = true;
       let ranOut: unknown;
-      try { ranOut = st.run(); } finally { this.faintHold--; }
+      try { ranOut = st.run(); } finally { this.faintHold--; this.turnEnding = false; }
       if (ranOut === true) continue;
       this.processFaints();
       this.checkEnd();

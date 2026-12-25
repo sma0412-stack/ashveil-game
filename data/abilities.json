@@ -3157,7 +3157,8 @@
         ],
         "stats": {
           "atk": 1
-        }
+        },
+        "ignorable": true
       },
       "statusImmunities": [
         "brn"

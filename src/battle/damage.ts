@@ -615,7 +615,9 @@ export const damage = part({
       case "targetHpHigh": return Math.max(1, Math.floor(Math.floor(((vp.max ?? 120) * (100 * Math.floor((target.hp * ONE) / target.maxHp)) + 2047) / ONE) / 100));
       case "targetBoosts": return Math.min(vp.max ?? 200, 60 + 20 * Object.values(target.boosts).reduce((n, b) => n + Math.max(0, b), 0));
       case "ppLeft": {
-        const pp = user.ref.moves.find((m) => m.id === move.id)?.pp ?? 0;
+        // called by another move, it goes by what that one has left
+        const by = this.calledBy, id = by && by.user === user && !by.encored ? by.move.id : move.id;
+        const pp = user.ref.moves.find((m) => m.id === id)?.pp ?? 4;
         return pp >= 4 ? 40 : pp === 3 ? 50 : pp === 2 ? 60 : pp === 1 ? 80 : 200;
       }
       case "friendship": return Math.max(1, Math.floor((friendshipOf(user.ref) * 10) / 25));

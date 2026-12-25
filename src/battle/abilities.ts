@@ -16,10 +16,15 @@ export const abilities = part({
     this.syncWeatherTypes();
   },
   abilityName(c: BattleCreature) { return this.data.abilities.get(c.ability)?.name ?? c.ability; },
-  /** The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). */
+  /**
+   * The target's hooks as an attacker sees them: none at all if the attacker ignores abilities (Mold Breaker). That only counts while its
+   * own move is carried out: not for a guard someone else ran into, nor at the end of the turn (Octolock, a delayed attack).
+   */
   defHooks(user: BattleCreature | undefined, target: BattleCreature): AbilityHooks {
     const h = target.hooks;
-    return user && user !== target && !h.notIgnorable && (user.hooks.moldBreaker || this.abilityIgnorer === user) && !this.heldOf(target)?.abilityShield ? {} : h;
+    if (!user || user === target || h.notIgnorable) return h;
+    const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && !this.turnEnding && (!this.currentMoveUser || this.currentMoveUser === user));
+    return past && !this.heldOf(target)?.abilityShield ? {} : h;
   },
   /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
   abilityNeutralized(c: BattleCreature): boolean {

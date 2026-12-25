@@ -59,7 +59,7 @@ From here on each rule is read from Pokémon Showdown's `data/moves.ts`, `data/a
 - Tri Attack (20%: burn, paralysis or freeze) and Dire Claw (50%: poison, paralysis or sleep) through `statusOneOf`. As in Showdown, the status is picked first and then can fail on immunity (a Fire type picked for burn is not burned).
 - High Jump Kick, Supercell Slam and Axe Kick (`crashOnMiss`): half the user's max HP, rounded down, after a miss, an immunity or a Protect; not when there was no target at all. Magic Guard prevents it.
 - Sacred Sword and Darkest Lariat (`ignoresTargetBoosts`): the target's Defense and evasion stages are ignored. Chip Away is not in the data.
-- Sunsteel Strike, Moongeist Beam and Photon Geyser (`ignoresAbility`): the target's ability is ignored for that move, as with Mold Breaker. Like the existing Mold Breaker this ignores every ability, not only the ones Showdown flags `breakable`; that is a known difference. Photon Geyser does not yet switch to physical when Attack is higher.
+- Sunsteel Strike, Moongeist Beam and Photon Geyser (`ignoresAbility`): the target's ability is ignored for that move, as with Mold Breaker. Like Mold Breaker this ignores only the abilities Showdown flags `breakable` (the others carry `notIgnorable`; custom abilities can always be ignored). Photon Geyser switches to physical when Attack with its stages is higher (`categoryByAttack`).
 - Flying Press (`extraType`): the second type's effectiveness multiplies in; immunity comes from the main type only, as in Showdown's `onEffectiveness`.
 
 ## Terastallization (December 2026, checked against Showdown's `sim/battle-actions.ts`, `sim/pokemon.ts` and `data/moves.ts`)
@@ -75,7 +75,7 @@ Rejuvenation does not have Terastallization as far as I know; this follows Showd
 - Tera Blast (`teraBlast`): takes the Tera type once Terastallized; physical when Attack beats Sp. Atk, counting stages and nothing else; as Stellar it has 100 power, lowers the user's Attack and Sp. Atk by 1, and is super effective on Terastallized targets and neutral on everything else.
 - Protean, Libero and Color Change do nothing while Terastallized.
 
-Not done: the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
+The summary screen shows the Tera type once the player has a Tera Orb. Not done: choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
 
 ## Field effects (December 2026, from the Rejuvenation wiki)
 
@@ -157,7 +157,7 @@ A third batch, again through data fields:
   Defiant reacts). Gastro Acid: `suppressesAbility` empties the holder's hooks until it switches out
   (Baton Pass passes it); abilities marked `cantBeReplaced` refuse it.
 - Electrify: `forceMoveType`. Destiny Bond: `faintTakesAttacker` until the holder next tries to move. It
-  does not yet fail when used twice in a row (Gen 7+ rule).
+  fails when used twice in a row (Gen 7+ rule, `failsIfRepeated`).
 - Curse: `userTypes` / `notUserTypes` filters on effects pick the branch. Non-Ghost users get -1 Speed,
   +1 Attack, +1 Defense. Ghost users curse the first foe (`toFoe`) and pay half their max HP once it lands;
   the curse takes 1/4 max HP each turn.
@@ -202,7 +202,7 @@ Another batch:
   that is hurt, statused or (Lunar Dance) missing PP is fully restored. That is the Gen 8+ "waits for
   someone who needs it" rule. It fails with no one able to come in. It happens before entry hazards; I have
   not checked that order against the games.
-- Lunar Blessing heals the user 25% and cures its status; the ally half is not done.
+- Lunar Blessing heals the user and its ally 25% and cures their statuses (`withAllies`).
 - Conversion 2 (`setTypes` with `resistTargetLast`): a random type, not already the user's, that resists the
   target's last move (Gen 5+ behaviour).
 - Revival Blessing (`revive`): brings back the first fainted party member at half HP. The games let the
@@ -286,8 +286,7 @@ Stockpile batch (December 2026).
 - Beat Up (`partyHits`): one hit per party member that can fight and has no status, the user always
   included, each with power 5 + base Attack / 10 and the user's own Attack. Whether a statused user still
   joins in is my reading of Showdown; double-check.
-- Not done: Fling and Natural Gift need per-item data (fling power, berry type and power) that
-  items.json does not have yet.
+- Fling and Natural Gift read their power and type from the item (`fling`, `naturalGift` in items.json).
 
 Locked-move batch (December 2026). `lockTurns` locks the user into a move for a set number of uses, with
 no confusion afterwards; a miss ends it early. It reuses the rampage lock, so later uses cost no PP and
@@ -299,7 +298,7 @@ the user's choice is overridden.
 - Uproar: 3 uses. While anyone is in an uproar, no one can fall asleep (Rest fails too) and sleeping
   creatures on the field wake when it starts and on each later use. Soundproof does not protect from
   the wake-up here; I don't know if it should.
-- Not done: Bide.
+- Bide is described further down.
 
 Missing-move import (December 2026). Comparing moves.json with Showdown's move list showed 91 moves
 absent; 73 were fetched through the usual pipeline (`fetch_1025_species.py --extras-only --mirror
@@ -377,7 +376,7 @@ Floral Healing at 2/3 in Grassy Terrain), `healByTargetStat` (Strength Sap heals
 with its stages, then lowers it; the engine's stat includes items and abilities, which Showdown does
 not, so the heal can differ when the target holds an Attack item), `clearAllBoosts` with `targetOnly`
 (Clear Smog) and `ifTargetStatus` on stat effects (Venom Drench affects only poisoned targets). Purify
-is still not done.
+is a `cureTarget` effect that heals the user.
 
 Small batch: Roost now also removes the user's Flying type until the end of the turn through a volatile
 with `losesTypes` (a pure Flying user counts as Normal, from `typeIfNoneLeft`); the volatile is added
@@ -401,9 +400,9 @@ Pursuit (`hitsSwitchingTarget`, `tests/pursuit.test.ts`). When a creature's swit
 order, every foe that chose a chasing move aimed at it and has not acted yet uses that move at once, at
 double power, and loses its later turn; if the chased creature faints, it is not switched (the usual
 end-of-turn replacement follows). The conformance exporter now arms the foe with a chasing move in some
-of its scripted-switch battles, so the C++ is checked on this path. Not done: Pursuit against U-turn or
-Volt Switch users, and the mainline rule that a Mega Evolution happening that turn still goes first.
-Round is not done (it only matters in doubles).
+of its scripted-switch battles, so the C++ is checked on this path. It also catches users of U-turn,
+Volt Switch and the like, whichever foe it was aimed at, and a Mega Evolution or Terastallization chosen that turn still
+happens first. Round: `chainsWithAllies`.
 
 Transform and Imposter (`tests/transform.test.ts`). A `transform` effect and an `onSwitchIn.transform`
 ability hook copy the target's form, stats except HP, types, ability and stat stages, and replace the
@@ -416,7 +415,7 @@ into a Terastallized target copies its original types, not the Tera type. Checke
 Bide, Shed Tail and Doodle (`tests/store-and-pass.test.ts`). `storesDamage` (Bide): the user is locked
 in for two more turns, adds up the direct damage foes' moves deal it from the moment it starts, then hits
 the last foe that hurt it for double, ignoring type; it fails if it took nothing or that foe has left.
-Whether Bide should respect Ghost immunity varies by generation and is not done. Shed Tail: `needsBench`
+Whether Bide should respect Ghost immunity varies by generation; here it ignores the type chart. Shed Tail: `needsBench`
 (fails without a replacement, before paying HP), a substitute effect with its own cost and size (pays
 half of max HP rounded up, the substitute gets a quarter rounded down) and `selfSwitch` with
 `passSubstitute`, which hands over only the substitute, not stat stages or other volatiles. Doodle
@@ -426,8 +425,8 @@ Me First and Ally Switch (`tests/me-first-ally-switch.test.ts`). `callsMove` gai
 "targetChosen"` (the damaging move the target chose this turn and has not used yet, aimed at that target)
 and `powerMultiplier` (1.5 for Me First); moves flagged `failmefirst` are never copied. Ally Switch
 (`swapPositions` effect) trades the user's place with its partner's in doubles; both keep their turns,
-and foes' moves aimed at a position now hit whoever stands there. It fails in singles. Mainline's
-increasing failure chance for Ally Switch used repeatedly (Gen 9) is not done.
+and foes' moves aimed at a position now hit whoever stands there. It fails in singles. Used repeatedly it
+works less and less often, a third as likely each time (Gen 9, `stall`).
 
 Abilities, batch A (`tests/abilities-batch-a.test.ts`): Rivalry and Stakeout (`basePower` entries with
 `vsGender` / `targetSwitchedIn`), Bad Dreams (`damagesSleepingFoes`), Electromorphosis and Wind Power
@@ -448,8 +447,8 @@ damaging moves that are not multi-hit, charging, future or flagged `noparentalbo
 hit's damage is multiplied by 0.25 where the spread modifier goes, as in Showdown). Emergency Exit and Wimp
 Out (`switchOutBelow`): when a foe's move takes the holder from above half to half or below, it switches
 out after that move, into the first healthy bench member (the player does not get to choose yet, the same
-as Eject Button here); a wild holder flees and the battle ends. Showdown also triggers it from hazard and
-end-of-turn damage, which is not done. Mycelium Might (`statusMovesLast`, `statusMovesIgnoreAbilities`).
+as Eject Button here); a wild holder flees and the battle ends. Hazards on entry and
+damage at the end of the turn set it off too. Mycelium Might (`statusMovesLast`, `statusMovesIgnoreAbilities`).
 Neutralizing Gas (`neutralizesAbilities`): while it is on the field every other creature's ability is
 switched off except those marked `cantBeReplaced` or holding an Ability Shield; when it leaves or faints,
 the others' entry abilities run again, fastest first, after any replacement has come in. Showdown gives the
@@ -457,7 +456,7 @@ gas a switch-in priority so it goes before other entry abilities on the same tur
 speed order, so a faster foe's Intimidate can still land at the start of battle. Symbiosis
 (`passesItemToAlly`) hands the holder's item over at the end of the move in which the ally used its item up,
 not immediately as Showdown does. Pickup (`picksUpItems`) takes an item another creature used up this turn
-at the end of the turn, in battle only; the after-battle item find is not done.
+at the end of the turn; after a won battle it may find an item (`afterBattleFinds`).
 
 Abilities, batch C (`tests/abilities-batch-c.test.ts`). With these every ability in `data/abilities.json`
 has an effect (`apply-battle-data` reports 0 of 297 without one). Dancer (`copiesDanceMoves`): after another
@@ -489,7 +488,7 @@ Pixilate move stays Fairy). Revelation Dance (`typeFromUser`), Synchronoise (`ne
 Explosion (user faints, 1.5x in Misty Terrain while grounded), Shell Side Arm (`categoryByBetterStat`: picks
 physical with contact when the Showdown-style estimate is higher, a random pick on a tie), Mat Block (a
 first-turn-only side guard against damaging moves) and Powder (a one-turn volatile; a Fire move then fails
-and costs a quarter of max HP). Not done: Powder's exception in heavy rain. Raging Bull's type change is not
+and costs a quarter of max HP; in heavy rain the move fizzles before that). Raging Bull's type change is not
 possible yet because the Paldean Tauros forms are not in the species data.
 
 Round, Snatch and Tidy Up (`tests/round-snatch-tidy.test.ts`). Round (`chainsWithAllies`): allies who chose
@@ -509,7 +508,7 @@ terrain), `terrainTypes` (Mimicry), `onKO.once` (Battle Bond, which
 here is the Gen 9 version: +1 Attack, Sp. Atk and Speed once per battle, no form change) and `ignoresEvasion` on
 the attacker (Mind's Eye; I also gave it to Keen Eye, which has ignored evasion boosts since Gen 6). As One is
 Unnerve plus the matching Neigh ability; Neuroforce, Surge Surfer and Tangling Hair reuse existing hooks.
-Things not done: Power Construct has no effect because the Complete form is not in the species data; Mimicry goes back to its
+Power Construct changes into `718-complete`, which is in the species data now. Mimicry goes back to its
 own types when the terrain ends, through the same path Forecast uses (I believe that matches Showdown, not
 verified); Tera Shell in Showdown does not apply to fixed-damage moves and
 also shows a message, which this does not; Teraform Zero in Showdown is blocked in some cases I have not checked.
@@ -528,8 +527,8 @@ Power, Gen 3 to 7 formula; power stays 60), `healsAllies` (Pollen Puff heals an 
 damage and can't be missed until it next moves; `damageTakenMultiplier`), Salt Cure (1/8 a turn, 1/4 for Water and
 Steel; `residual.typeMultiplier`). Also Psyblade (1.5x on Electric Terrain), Sparkling Aria (cures burn on
 targets it hits), Thousand Waves (traps), Take Heart (cures status, +1 Sp. Atk and Sp. Def) and Snipe Shot
-(ignores redirection). Not done: Order Up (needs Commander), Ivy Cudgel's type by mask (no mask items in the data),
-Tera Starstorm, and Hydro Steam ignoring the attacker's Utility Umbrella.
+(ignores redirection). Order Up, Ivy Cudgel's type by mask and Tera Starstorm came later. I haven't checked Hydro Steam
+used by a holder of a Utility Umbrella.
 
 The Pledge moves (`tests/combo-moves.test.ts`, move field `combo`). When an ally later in the turn has chosen a
 different Pledge, it is moved up to act next, the first user only says it is waiting, and the ally's move becomes
@@ -544,7 +543,7 @@ Sky Drop (`tests/sky-drop.test.ts`, move field `carriesTarget`). The charge turn
 the user: both are out of reach of most moves, the target can't act or switch, and the second turn hits it (no damage
 to Flying types). It fails on allies, targets behind a substitute, targets weighing 200 kg or more and targets
 already in a charge state. If the user faints, switches out or is stopped from moving on the second turn, the target
-is dropped with "was freed from the Sky Drop!". Not done: Gravity cancelling it, and Showdown's rule that the target's
+is dropped with "was freed from the Sky Drop!"; Gravity ends it as well. Not done: Showdown's rule that the target's
 moves that hit the air (Thunder, Hurricane and so on) can still hit the user; here those moves can hit the user, since
 it uses the same "air" tag as Fly, but the carried target can't act at all, so that rarely matters.
 
@@ -561,8 +560,7 @@ Herb or Mental Herb now works on the target. The earlier notes saying these were
 Gravity now brings creatures down when it starts (pseudo field `bringsDown`): a creature charging Fly, Bounce or Sky
 Drop loses its charge, a creature held by Sky Drop is dropped, and Magnet Rise and Telekinesis end, each with
 "couldn't stay airborne because of gravity!". The interrupted creature's queued move this turn then runs fresh, and
-since those moves carry the gravity flag it is refused. The C++ side of this is not yet covered by a recorded case;
-it only came up in unit tests.
+since those moves carry the gravity flag it is refused.
 
 Commander and Order Up (`tests/commander.test.ts`, ability hook `commander`, move field `commandedStats`). When the
 holder and an ally of a listed partner species (matched by root species) are both on the field, the holder goes
@@ -590,7 +588,7 @@ Field and in the Corrupted Cave, and Aqua Ring hurts for 1/16 in Corrosive Mist.
 Terrain and the Rainbow, Fairy Tale, Blessed and Starlight Arena fields (data only, through `moveOverrides`). One
 of these is a guess: the wiki gives no amount or message for the Corrupted Cave's Ingrain, so I used the Corrosive
 Field's. Flower Garden's
-staged Ingrain amounts (1/8, then 1/4) are not done.
+Ingrain heals more on the later stages (1/8, then 1/4).
 
 Field durations: the `volatileTurns` field mod sets how long a volatile lasts while the field is up. Magnet Rise lasts 8
 turns on Electric Terrain and the Factory and Short-Circuit fields, and Encore lasts 6 on the Big Top and Concert
@@ -621,8 +619,8 @@ Glitch Field's natural type is now "???", the engine's typeless type, so Camoufl
 use it as the wiki says. The field notes no longer list the seeds, or Camouflage and Terrain Pulse on fields that have a
 natural type, because those already worked; the notes were older than the code.
 
-Aurora Veil can be set without hail or snow on the eight fields whose pages say so (field mod `waivesWeatherFor`). Mirror
-Arena's extra 8 turns and evasion boost for it are still not done. Stealth Rock now deals Fire-type damage on the
+Aurora Veil can be set without hail or snow on the eight fields whose pages say so (field mod `waivesWeatherFor`). On the Mirror
+Arena it lasts 8 turns and raises the user's evasion. Stealth Rock now deals Fire-type damage on the
 Volcanic Top, Dragon's Den and Infernal fields, Poison-type in the Corrupted Cave and the current crystal type in the
 Crystal Cavern, each with the wiki's message (field mod `hazardTypes`). Reading the crystal type for Stealth Rock does
 not move it on to the next type; I don't know whether it should.
@@ -679,7 +677,7 @@ Anchor Shot, Spirit Shackle, Salt Cure, Throat Chop, Psychic Noise, Chilling Wat
 carry `chance: 100`, so Sheer Force boosts them (and drops the effect) and Shield Dust blocks it. Stone Axe and
 Ceaseless Edge have an empty secondary in Showdown, so Sheer Force boosts them and the hazard still goes down; here
 they get the move field `countsAsSecondary`, which does the same. Sparkling Aria gets it too, and under Sheer Force
-its burn cure is skipped, as in Showdown. Shield Dust on the target does not yet stop that cure.
+its burn cure is skipped, as in Showdown. Shield Dust on the target stops that cure too.
 
 Field ability changes through `abilityOverrides`: Download raises by 2 on the Factory, City and Back Alley fields and
 raises both Attack and Sp. Atk on the Glitch and Short-Circuit fields (the `download` hook now takes `stages` and
@@ -689,7 +687,7 @@ Short-Circuit fields. Hook entries can now carry `grounded: true` (or false), ch
 Hydration, Swift Swim, Torrent and Surge Surfer, the Swamp's Water Compaction and the Corrosive Field's Toxic Boost
 only work for a grounded holder, as the wiki says. The Murkwater Surface's always-on abilities are left ungated
 because its page does not mention grounding for them.
-Merciless "activated" on the poison fields is not done: I'm not sure whether it means every hit is a critical hit.
+Merciless "activated" on the poison fields makes every hit a critical hit here. That is my reading of the wiki, not something I could check.
 The exporter's field rig now also hands out abilities that the starting field overrides.
 
 Poison Heal on the poison fields. Where the wiki says it is "activated" (Corrosive Field and Wasteland, grounded
@@ -1381,7 +1379,7 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    Gaps in the seeds: Shell Trap still has no effect as a move, so the Volcanic Top seed gives only its
    Defense boost. The Electric Terrain seed applies the Charge state without the move's Sp. Def boost,
    since the field page lists only Speed. Dragon's Den's "Flash Fire boost" is skipped because the engine has no Flash Fire state
-   that an item can switch on. Flower Garden's "the seed grows the garden" is not done. A King's, Spiky or
+   that an item can switch on. Flower Garden's seed grows the garden by one stage, after its other effects (`change`). A King's, Spiky or
    Baneful shield from a seed protects through the first turn and then ends (checked by running it). I
    believe Rejuvenation does the same but have not confirmed it in the game's code.
 

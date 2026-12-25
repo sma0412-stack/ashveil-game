@@ -4688,7 +4688,11 @@
           },
           "moves": [
             "ingrain"
-          ]
+          ],
+          "change": {
+            "stage": 1,
+            "message": "The synthetic seed grew the garden!"
+          }
         },
         "corrupted-cave": {
           "rule": {

@@ -100,7 +100,7 @@ V Battle_checkPinchHeal(const V& self, const Args& a) {
   const V held_ = Battle_heldOf(self, {c_});
   const V h_ = held_.oget(k_pinchHeal); const V ps_ = held_.oget(k_pinchStats); const V pv_ = held_.oget(k_pinchVolatile);
   if ((c_.get(k_fainted).b() || !Battle_canEatBerry(self, {c_}).b())) { return V(); }
-  if ((h_.b() && c_.get(k_healsWait).b())) { return V(); }
+  if ((h_.b() && (c_.get(k_healsWait).b() || Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b()))) { return V(); }
   if ((h_.b() && js::NN{c_.get(k_hp).n(), js::NN{c_.get(k_maxHp).n(), Battle_pinchAt(self, {c_, h_.get(k_belowPercent)}).n()}.mul()}.le())) {
     const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = Battle_berryMult(self, {c_});
     Battle_consumeItem(self, {c_});
@@ -185,7 +185,9 @@ V Battle_useFieldSeed(const V& self, const Args& a) {
     }
     Battle_msg(self, {js::cat({def_.get(k_name), " was laid on both sides!"})});
   }
-  if ((s_.get(k_recharge).b() && !c_.get(k_fainted).b())) { c_.get(k_volatiles).mSet(s_recharge, V(2.0)); } return V();
+  if ((s_.get(k_recharge).b() && !c_.get(k_fainted).b())) { c_.get(k_volatiles).mSet(s_recharge, V(2.0)); }
+  const V at_ = Battle_fieldParts(self, {}).at(0.0);
+  if (((s_.get(k_change).b() && at_.b()) && (!s_.get(k_change).get(k_to).isUndef() || !Battle_stageTarget(self, {s_.get(k_change)}).isNull()))) { Battle_runTransition(self, {s_.get(k_change), at_, c_}); } return V();
 }
 
 V Battle_missItem(const V& self, const Args& a) {

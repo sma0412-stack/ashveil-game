@@ -205,6 +205,8 @@ export class Battle {
   pursued: BattleCreature | null = null;
   /** Whose move is running right now (for abilities that react to their holder's own moves). */
   currentMoveUser: BattleCreature | null = null;
+  /** The effects at the end of the turn are running. */
+  turnEnding = false;
   /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
   levelRoll: number | null = null;
   /** Whether the damaging move being used hit anything; null until its hits are worked out. */
@@ -246,7 +248,7 @@ export class Battle {
   /** The last move anyone used, for Copycat. */
   lastMoveUsedId: Id | null = null;
   /** The move that called the one being used (Metronome, Nature Power): what goes by priority goes by it. */
-  calledBy: { user: BattleCreature; move: MoveDef } | null = null;
+  calledBy: { user: BattleCreature; move: MoveDef; encored?: boolean } | null = null;
   /** What the latest use of a move became and the type it had; null if it never got that far. */
   usedAs: { move: MoveDef; type: string } | null = null;
   /** Set by protectedFrom when a piercesProtect move goes through a protection: the hit's power scale. */

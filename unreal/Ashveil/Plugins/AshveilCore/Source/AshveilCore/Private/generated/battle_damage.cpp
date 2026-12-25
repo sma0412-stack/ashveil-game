@@ -789,7 +789,8 @@ V Battle_variableBase(const V& self, const Args& a) {
       }
       case 5: {
         {
-          const V pp_ = user_.get(k_ref).get(k_moves).find([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(move_.get(k_id)); }).oget(k_pp).nn(V(0.0));
+          const V by_ = self.get(k_calledBy); const V id_ = (((by_.b() && by_.get(k_user).eq(user_)) && !by_.get(k_encored).b()) ? by_.get(k_move).get(k_id) : move_.get(k_id));
+          const V pp_ = user_.get(k_ref).get(k_moves).find([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(id_); }).oget(k_pp).nn(V(4.0));
           return ((pp_.n() >= 4.0) ? V(40.0) : (pp_.eqN(3.0) ? V(50.0) : (pp_.eqN(2.0) ? V(60.0) : (pp_.eqN(1.0) ? V(80.0) : V(200.0)))));
         }
       }

@@ -245,7 +245,7 @@ V Battle_volatileResidual(const V& self, const Args& a) {
   }
   if (r_.get(k_damagePercent).b()) {
     if (r_.get(k_message).b()) { Battle_msg(self, {Battle_fmtVolatile(self, {r_.get(k_message), c_, def_})}); }
-    V pct_ = ((src_.b() && !src_.get(k_c).eq(c_)) ? Battle_heldOf(self, {src_.get(k_c)}).oget(k_volatileDamage).oat(v_) : V()).nnV([&] { return r_.get(k_damagePercent); });
+    V pct_ = src_.oget(k_damage).nnV([&] { return r_.get(k_damagePercent); });
     if (js::optB(r_.get(k_typeMultiplier).oget(k_types), [&](const V& o3) { return o3.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); })) { pct_ = V(pct_.n() * r_.get(k_typeMultiplier).get(k_multiplier).n()); }
     const V dealt_ = Battle_applyDamage(self, {c_, V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() * pct_.n()))})), V::rec().p(k_indirect, V(true))});
     if ((healer_.b() && (dealt_.n() > 0.0))) {
@@ -598,9 +598,13 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
         case 8: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
+          for (js::Iter it29(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it29.next();) { const V o_ = it29.value();
+            const V ab_ = (((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) ? Battle_defHooks(self, {user_, o_}).get(k_onTryHit) : V());
+            if (((o_.b() && ab_.oget(k_absorbType).eq(move_.get(k_type))) && ab_.get(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_stats)}); }
+          }
           if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
           each_({self.get(k_sides).at(user_.get(k_side)).get(k_party), V::fn([=](const Args& a) -> V { const V& p_ = a[0]; if ((p_.get(k_fainted).b() || !p_.get(k_status).b())) { return V(false); }
-              if ((!p_.eq(user_) && (Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b() || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
+              if ((!p_.eq(user_) && ((Battle_defHooks(self, {user_, p_}).get(k_onTryHit).oget(k_absorbType).eq(move_.get(k_type)) || Battle_abilityImmune(self, {p_, move_, move_.get(k_type), user_}).b()) || Battle_subBlocks(self, {user_, p_, move_}).b()))) { return V(false); }
               p_.put(k_status, V::null());
               Battle_msg(self, {js::cat({p_.get(k_name), " was cured of its status!"})}); return V(); })});
           break;
@@ -625,10 +629,10 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it29(e_.get(k_stats).nnV([&] { return js::objKeys(t_.get(k_boosts)); })); it29.next();) { const V k_ = it29.value();
-              const V t30 = V::arr({t_.get(k_boosts).at(k_), user_.get(k_boosts).at(k_)}); user_.get(k_boosts).putAt(k_, t30.at(0.0)); t_.get(k_boosts).putAt(k_, t30.at(1.0));
+            for (js::Iter it30(e_.get(k_stats).nnV([&] { return js::objKeys(t_.get(k_boosts)); })); it30.next();) { const V k_ = it30.value();
+              const V t31 = V::arr({t_.get(k_boosts).at(k_), user_.get(k_boosts).at(k_)}); user_.get(k_boosts).putAt(k_, t31.at(0.0)); t_.get(k_boosts).putAt(k_, t31.at(1.0));
             }
-            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o31) { return o31.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " switched stat changes with its target!"}); })});
+            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o32) { return o32.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " switched stat changes with its target!"}); })});
             break;
           }
         }
@@ -638,7 +642,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it32(js::objKeys(t_.get(k_boosts))); it32.next();) { const V k_ = it32.value();
+            for (js::Iter it33(js::objKeys(t_.get(k_boosts))); it33.next();) { const V k_ = it33.value();
               user_.get(k_boosts).putAt(k_, t_.get(k_boosts).at(k_));
             }
             Battle_copyBoostVolatiles(self, {t_, user_});
@@ -657,7 +661,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               Battle_fail(self, {});
               break;
             }
-            for (js::Iter it33(keys_); it33.next();) { const V k_ = it33.value();
+            for (js::Iter it34(keys_); it34.next();) { const V k_ = it34.value();
               t_.get(k_boosts).putAt(k_, V(-t_.get(k_boosts).at(k_).n()).orV([&] { return V(0.0); }));
             }
             Battle_msg(self, {js::cat({t_.get(k_name), "'s stat changes were all reversed!"})});
@@ -670,14 +674,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it34(e_.get(k_stats)); it34.next();) { const V k_ = it34.value();
+            for (js::Iter it35(e_.get(k_stats)); it35.next();) { const V k_ = it35.value();
               const double avg_ = std::floor((user_.get(k_stats).at(k_).add(t_.get(k_stats).at(k_)).n() / 2.0));
               user_.get(k_stats).putAt(k_, V(avg_));
               t_.get(k_stats).putAt(k_, V(avg_));
             }
             user_.put(k_rawStatsChanged, V(true));
             t_.put(k_rawStatsChanged, V(true));
-            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o35) { return o35.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " shared its power with the target!"}); })});
+            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o36) { return o36.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " shared its power with the target!"}); })});
             break;
           }
         }
@@ -690,8 +694,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             } else {
               const V t_ = targets_.at(0.0);
               if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-              for (js::Iter it36(e_.get(k_stats).nnV([&] { return V::arr({}); })); it36.next();) { const V k_ = it36.value();
-                const V t37 = V::arr({t_.get(k_stats).at(k_), user_.get(k_stats).at(k_)}); user_.get(k_stats).putAt(k_, t37.at(0.0)); t_.get(k_stats).putAt(k_, t37.at(1.0));
+              for (js::Iter it37(e_.get(k_stats).nnV([&] { return V::arr({}); })); it37.next();) { const V k_ = it37.value();
+                const V t38 = V::arr({t_.get(k_stats).at(k_), user_.get(k_stats).at(k_)}); user_.get(k_stats).putAt(k_, t38.at(0.0)); t_.get(k_stats).putAt(k_, t38.at(1.0));
               }
               user_.put(k_rawStatsChanged, V(true));
               t_.put(k_rawStatsChanged, V(true));
@@ -736,8 +740,16 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               Battle_fail(self, {});
               break;
             }
+            const bool there_ = self.get(k_sides).at(user_.get(k_side)).get(k_active).includes(p_); const V q_ = self.get(k_turnQueue).nnV([&] { return V::arr({}); });
+            if (there_) { BattleCreature_resetOnSwitchOut(p_, {}); }
+            { double i2_ = (q_.len() - 1.0); for (; (i2_ > self.get(k_turnPos).n()); i2_--) { if (q_.at(i2_).get(k_c).eq(p_)) { q_.splice({V(i2_), V(1.0)}); } } }
             p_.put(k_hp, V(js::maxOf({1.0, std::floor((p_.get(k_maxHp).n() * e_.get(k_percent).n()))})));
+            p_.put(k_status, V::null());
             Battle_msg(self, {js::cat({p_.get(k_name), " was revived and is ready to fight again!"})});
+            if (there_) {
+              Battle_disguise(self, {p_});
+              Battle_onEntry(self, {p_});
+            }
             break;
           }
         }
@@ -749,20 +761,20 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V sides_ = V::arr({V::arr({Battle_ownSide(self, {user_}), user_.get(k_name)})});
             self.put(k_effectMissed, V(true));
             if ((e_.get(k_sides).is(s_both) && !at_.oget(k_side).eq(user_.get(k_side)))) { sides_.push({V::arr({Battle_foeSide(self, {user_}), at_.oget(k_name).nn(s_the_foe)})}); }
-            for (js::Iter it38(sides_); it38.next();) { const V side_ = it38.at(0); const V who_ = it38.at(1);
-              for (js::Iter it39(V::arr().spread(side_.get(k_hazards))); it39.next();) { const V id_ = it39.at(0);
+            for (js::Iter it39(sides_); it39.next();) { const V side_ = it39.at(0); const V who_ = it39.at(1);
+              for (js::Iter it40(V::arr().spread(side_.get(k_hazards))); it40.next();) { const V id_ = it40.at(0);
                 side_.get(k_hazards).del(id_);
                 self.put(k_effectMissed, V(false));
                 Battle_msg(self, {js::cat({"The ", self.get(k_data).get(k_hazards).mGet(id_).oget(k_name).nn(id_), " around ", who_, "'s team disappeared!"})});
               }
             }
-            if (at_.b()) { for (js::Iter it40(e_.get(k_conditions).nnV([&] { return V::arr({}); })); it40.next();) { const V id_ = it40.value();
+            if (at_.b()) { for (js::Iter it41(e_.get(k_conditions).nnV([&] { return V::arr({}); })); it41.next();) { const V id_ = it41.value();
                 if (self.get(k_sides).at(at_.get(k_side)).get(k_conditions).del(id_)) {
                   self.put(k_effectMissed, V(false));
                   Battle_msg(self, {js::cat({at_.get(k_name), "'s team's ", self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_name).nn(id_), " wore off!"})});
                 }
               } }
-            for (js::Iter it41(e_.get(k_volatiles).nnV([&] { return V::arr({}); })); it41.next();) { const V v_ = it41.value();
+            for (js::Iter it42(e_.get(k_volatiles).nnV([&] { return V::arr({}); })); it42.next();) { const V v_ = it42.value();
               if (user_.get(k_volatiles).has(v_)) {
                 user_.get(k_volatiles).del(v_);
                 user_.get(k_volatileSource).del(v_);
@@ -770,8 +782,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_msg(self, {js::cat({user_.get(k_name), " was freed from ", self.get(k_data).get(k_volatiles).mGet(v_).oget(k_name).nn(v_), "!"})});
               }
             }
-            if (e_.get(k_removesSubstitutes).b()) { for (js::Iter it42(Battle_allActive(self, {})); it42.next();) { const V c_ = it42.value();
-                for (js::Iter it43(V::arr().spread(c_.get(k_volatiles))); it43.next();) { const V v_ = it43.at(0);
+            if (e_.get(k_removesSubstitutes).b()) { for (js::Iter it43(Battle_allActive(self, {})); it43.next();) { const V c_ = it43.value();
+                for (js::Iter it44(V::arr().spread(c_.get(k_volatiles))); it44.next();) { const V v_ = it44.at(0);
                   if (!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_substitute).b()) { continue; }
                   c_.get(k_volatiles).del(v_);
                   c_.get(k_volatileSource).del(v_);
@@ -795,7 +807,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             if (e_.get(k_position).is(s_next)) { Battle_actNext(self, {q_.at(at_)}); } else {
-              const V t44 = q_.splice({V(at_), V(1.0)}); const V entry_ = t44.at(0.0);
+              const V t45 = q_.splice({V(at_), V(1.0)}); const V entry_ = t45.at(0.0);
               entry_.put(k_order, c_ORDER().get(k_last));
               q_.push({entry_});
             }
@@ -828,7 +840,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             self.put(k_effectMissed, V(true));
             break;
           }
-          user_.upd(k_weightLost, [&](const V& old45) { return old45.add(V((e_.get(k_kg).n() * 10.0))); });
+          user_.upd(k_weightLost, [&](const V& old46) { return old46.add(V((e_.get(k_kg).n() * 10.0))); });
           Battle_msg(self, {e_.get(k_message).replaceAll(s_name, user_.get(k_name))});
           break;
         }
@@ -840,7 +852,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             Battle_msg(self, {js::cat({user_.get(k_name), " stockpiled ", user_.get(k_stockpile), "!"})});
             const V before_ = V::rec().spread(user_.get(k_boosts));
             Battle_boost(self, {user_, e_.get(k_stats)});
-            for (js::Iter it46(js::objKeys(e_.get(k_stats))); it46.next();) { const V k_ = it46.value();
+            for (js::Iter it47(js::objKeys(e_.get(k_stats))); it47.next();) { const V k_ = it47.value();
               user_.get(k_stockpileGains).putAt(k_, V((user_.get(k_stockpileGains).at(k_).nn(V(0.0)).add(user_.get(k_boosts).at(k_)).n() - before_.at(k_).n())));
             }
             break;
@@ -880,7 +892,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
-            for (js::Iter it47(eaters_); it47.next();) { const V c_ = it47.value();
+            for (js::Iter it48(eaters_); it48.next();) { const V c_ = it48.value();
               const V id_ = c_.get(k_item);
               Battle_msg(self, {js::cat({c_.get(k_name), " ate its ", GameData_getItem(self.get(k_data), {id_}).get(k_name), "!"})});
               Battle_consumeItem(self, {c_});
@@ -909,8 +921,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             const V ally_ = side_.get(k_active).at(j_);
-            const V t48 = V::arr({ally_, user_}); side_.get(k_active).putAt(V(i2_), t48.at(0.0)); side_.get(k_active).putAt(V(j_), t48.at(1.0));
-            for (js::Iter it49(self.get(k_turnQueue).nnV([&] { return V::arr({}); })); it49.next();) { const V q_ = it49.value();
+            const V t49 = V::arr({ally_, user_}); side_.get(k_active).putAt(V(i2_), t49.at(0.0)); side_.get(k_active).putAt(V(j_), t49.at(1.0));
+            for (js::Iter it50(self.get(k_turnQueue).nnV([&] { return V::arr({}); })); it50.next();) { const V q_ = it50.value();
               if (q_.get(k_c).eq(user_)) { q_.put(k_a, V::rec().spread(q_.get(k_a)).p(k_slot, V(j_))); } else if (q_.get(k_c).eq(ally_)) { q_.put(k_a, V::rec().spread(q_.get(k_a)).p(k_slot, V(i2_))); }
             }
             Battle_msg(self, {js::cat({user_.get(k_name), " and ", ally_.get(k_name), " switched places!"})});
@@ -953,19 +965,19 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V t50 = self.get(k_sides); const V a_ = t50.at(0.0); const V b_ = t50.at(1.0); const V going_ = V::arr({a_, b_}).mapV([&](const V& s_, const V&) -> V { return V::arr().spread(s_.get(k_conditions)).filter([&](const V& p52, const V&) -> bool { const V id_ = p52.at(0.0); return !self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_guards).b(); }); });
+            const V t51 = self.get(k_sides); const V a_ = t51.at(0.0); const V b_ = t51.at(1.0); const V going_ = V::arr({a_, b_}).mapV([&](const V& s_, const V&) -> V { return V::arr().spread(s_.get(k_conditions)).filter([&](const V& p53, const V&) -> bool { const V id_ = p53.at(0.0); return !self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_guards).b(); }); });
             if (((!a_.get(k_hazards).get(k_size).b() && !b_.get(k_hazards).get(k_size).b()) && !going_.some([&](const V& l_, const V&) -> bool { return js::truthy(l_.len()); }))) {
               Battle_fail(self, {});
               break;
             }
-            const V t53 = V::arr({b_.get(k_hazards), a_.get(k_hazards)}); a_.put(k_hazards, t53.at(0.0)); b_.put(k_hazards, t53.at(1.0));
-            for (js::Iter it54(V::arr({a_, b_}), js::Iter::Entries); it54.next();) { const V i2_ = it54.at(0); const V s_ = it54.at(1);
-              for (js::Iter it55(going_.at(i2_)); it55.next();) { const V id_ = it55.at(0);
+            const V t54 = V::arr({b_.get(k_hazards), a_.get(k_hazards)}); a_.put(k_hazards, t54.at(0.0)); b_.put(k_hazards, t54.at(1.0));
+            for (js::Iter it55(V::arr({a_, b_}), js::Iter::Entries); it55.next();) { const V i2_ = it55.at(0); const V s_ = it55.at(1);
+              for (js::Iter it56(going_.at(i2_)); it56.next();) { const V id_ = it56.at(0);
                 s_.get(k_conditions).del(id_);
               }
             }
-            for (js::Iter it56(V::arr({b_, a_}), js::Iter::Entries); it56.next();) { const V i2_ = it56.at(0); const V s_ = it56.at(1);
-              for (js::Iter it57(going_.at(i2_)); it57.next();) { const V id_ = it57.at(0); const V n_ = it57.at(1);
+            for (js::Iter it57(V::arr({b_, a_}), js::Iter::Entries); it57.next();) { const V i2_ = it57.at(0); const V s_ = it57.at(1);
+              for (js::Iter it58(going_.at(i2_)); it58.next();) { const V id_ = it58.at(0); const V n_ = it58.at(1);
                 s_.get(k_conditions).mSet(id_, n_);
               }
             }
@@ -983,8 +995,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               Battle_fail(self, {});
               break;
             }
-            const V t58 = V::arr({t_.get(k_item), user_.get(k_item)}); user_.put(k_item, t58.at(0.0)); t_.put(k_item, t58.at(1.0));
-            for (js::Iter it59(V::arr({user_, t_})); it59.next();) { const V c_ = it59.value();
+            const V t59 = V::arr({t_.get(k_item), user_.get(k_item)}); user_.put(k_item, t59.at(0.0)); t_.put(k_item, t59.at(1.0));
+            for (js::Iter it60(V::arr({user_, t_})); it60.next();) { const V c_ = it60.value();
               if (!c_.get(k_hooks).get(k_locksMove).b()) { c_.put(k_lockedMove, V::null()); }
             }
             Battle_msg(self, {js::cat({user_.get(k_name), " switched items with its target!"})});
@@ -1029,7 +1041,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             if (e_.get(k_bothSides).b()) {
               const V def2_ = self.get(k_data).get(k_hazards).mGet(e_.get(k_hazard));
               bool added_ = false;
-              for (js::Iter it60(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it60.next();) { const V sd_ = it60.value();
+              for (js::Iter it61(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it61.next();) { const V sd_ = it61.value();
                 const V cur2_ = sd_.get(k_hazards).mGet(e_.get(k_hazard)).nn(V(0.0));
                 if ((cur2_.n() < def2_.get(k_maxLayers).n())) {
                   sd_.get(k_hazards).mSet(e_.get(k_hazard), V(js::minOf({def2_.get(k_maxLayers).n(), cur2_.add(e_.get(k_layers).nn(V(1.0))).n()})));
@@ -1086,7 +1098,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             side_.get(k_conditions).mSet(e_.get(k_condition), Battle_turnsFor(self, {e_.get(k_condition), e_.get(k_turns), user_, def_.get(k_defaultTurns)}));
             Battle_msg(self, {def_.get(k_startMessage).nn(s_cond_blew_in_behind_name_s_team).replaceAll(s_name, user_.get(k_name)).replaceAll(s_cond, def_.get(k_name))});
             if ((js::nnN(def_.get(k_speedMultiplier), 1.0) > 1.0)) {
-              for (js::Iter it61(side_.get(k_active)); it61.next();) { const V c_ = it61.value();
+              for (js::Iter it62(side_.get(k_active)); it62.next();) { const V c_ = it62.value();
                 if ((c_.b() && !c_.get(k_fainted).b())) { Battle_catchTailwind(self, {c_}); }
               }
             }
@@ -1111,7 +1123,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if (e_.get(k_targetOnly).b()) {
-            for (js::Iter it62(targets_); it62.next();) { const V t_ = it62.value();
+            for (js::Iter it63(targets_); it63.next();) { const V t_ = it63.value();
               if ((!t_.get(k_fainted).b() && !t_.eq(user_))) {
                 t_.put(k_boosts, f_zeroBoosts({}));
                 Battle_msg(self, {js::cat({t_.get(k_name), "'s stat changes were removed!"})});
@@ -1119,7 +1131,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             }
             break;
           }
-          for (js::Iter it63(Battle_allActive(self, {})); it63.next();) { const V c_ = it63.value();
+          for (js::Iter it64(Battle_allActive(self, {})); it64.next();) { const V c_ = it64.value();
             c_.put(k_boosts, f_zeroBoosts({}));
           }
           Battle_msg(self, {s_All_stat_changes_were_eliminated});
@@ -1265,7 +1277,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               const bool quiet_ = !move_.get(k_category).is(s_status);
               const V bfs_ = Battle_fieldParts(self, {}).find([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksForcedSwitches).b(); }).oget(k_mods).oget(k_blocksForcedSwitches);
               if ((bfs_.b() && !Battle_standsFirm(self, {t_, user_}).b())) {
-                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o64) { return o64.replaceAll(s_name, t_.get(k_name)); })}); }
+                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o65) { return o65.replaceAll(s_name, t_.get(k_name)); })}); }
                 return V(false);
               }
               if (((bfs_.b() || Battle_standsFirm(self, {t_, user_}).b()) || !(self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchFor(self, {t_.get(k_side)}).len())))) {
@@ -1282,7 +1294,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V w_ = Battle_weatherFor(self, {user_});
             V pct_ = (((w_.b() && e_.get(k_weather).b()) && e_.get(k_weather).hasKey(w_)) ? e_.get(k_weather).at(w_) : ((w_.b() && !e_.get(k_otherWeather).isUndef()) ? e_.get(k_otherWeather) : e_.get(k_percent)));
             V rounding_ = e_.get(k_rounding);
-            for (js::Iter it65(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it65.next();) { const V id_ = it65.at(0); const V tp_ = it65.at(1);
+            for (js::Iter it66(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it66.next();) { const V id_ = it66.at(0); const V tp_ = it66.at(1);
               if (Battle_terrainUp(self, {V::arr({id_})}).b()) {
                 pct_ = tp_;
                 rounding_ = s_halfDown;
@@ -1564,7 +1576,7 @@ V Battle_addVolatile(const V& self, const Args& a) {
   }
   t_.get(k_volatiles).mSet(v_, n_);
   if (js::optB(def_.oget(k_critStageIfTypes).oget(k_types), [&](const V& o6) { return o6.some([&](const V& x_, const V&) -> bool { return t_.get(k_types).includes(x_); }); })) { t_.get(k_critTyped).add1(v_); } else { t_.get(k_critTyped).del(v_); }
-  t_.get(k_volatileSource).mSet(v_, V::rec().p(k_c, user_).p(k_side, user_.get(k_side)).p(k_slot, V(self.get(k_sides).at(user_.get(k_side)).get(k_active).indexOf(user_))).p(k_move, self.get(k_effectMoveId).nn(V())));
+  t_.get(k_volatileSource).mSet(v_, V::rec().p(k_c, user_).p(k_side, user_.get(k_side)).p(k_slot, V(self.get(k_sides).at(user_.get(k_side)).get(k_active).indexOf(user_))).p(k_move, self.get(k_effectMoveId).nn(V())).p(k_damage, (user_.eq(t_) ? V() : Battle_heldOf(self, {user_}).oget(k_volatileDamage).oat(v_))));
   const V text_ = V::rec().p(k_taunt, s_fell_for_the_taunt).p(k_torment, s_was_subjected_to_torment).p(k_infatuation, s_fell_in_love).p(k_flinch, s_flinched).p(k_redirect, s_became_the_center_of_attention);
   if (!def_.oget(k_startMessage).isUndef()) {
     if (def_.get(k_startMessage).b()) { Battle_msg(self, {Battle_fmtVolatile(self, {def_.get(k_startMessage), t_, def_}).replaceAll(s_move_2, moveName_).replaceAll(s_source_2, user_.get(k_name))}); }

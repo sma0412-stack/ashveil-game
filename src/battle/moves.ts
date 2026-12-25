@@ -81,7 +81,8 @@ export const moves = part({
     const bans = mv.category === "status" ? this.heldOf(c)?.blocksStatusMoves : undefined;
     if (bans && (bans === true || !bans.except.includes(mv.id))) return { ok: false, reason: "its item prevents status moves" };
     if (c.moveLock && c.moveLock !== mv.id && c.ref.moves.some((m) => m.id === c.moveLock && m.pp > 0)) return { ok: false, reason: "locked into its move" };
-    if (c.lockedMove && c.lockedMove !== mv.id && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
+    // once the locked move is out of PP only Struggle is left
+    if (c.lockedMove && c.lockedMove !== mv.id && c.ref.moves.some((m) => m.id === c.lockedMove)) {
       if (this.heldOf(c)?.lockMove) return { ok: false, reason: "locked in by its item" };
       if (c.hooks.locksMove) return { ok: false, reason: `locked in by ${this.abilityName(c)}` };
     }
@@ -425,7 +426,7 @@ export const moves = part({
     // Encore takes the place of whatever move was chosen, at a random target; when in the turn it comes stays as it was
     const encored = !ext && user.encoreMove && move.id !== this.fallbackMove.id && user.ref.moves[a.moveIndex]?.id !== user.encoreMove ? user.ref.moves.findIndex((m) => m.id === user.encoreMove) : -1;
     if (encored >= 0) {
-      this.calledBy = { user, move: this.chosenMove(user, a) };
+      this.calledBy = { user, move: this.chosenMove(user, a), encored: true };
       a = { ...a, moveIndex: encored, target: undefined };
       move = this.moveFor(user, a);
     }

@@ -84,7 +84,7 @@ export const items = part({
     const held = this.heldOf(c);
     const h = held?.pinchHeal, ps = held?.pinchStats, pv = held?.pinchVolatile;
     if (c.fainted || !this.canEatBerry(c)) return;
-    if (h && c.healsWait) return;
+    if (h && (c.healsWait || this.hasVolatileWith(c, (d) => !!d.blocksHealing))) return;
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
       const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
       this.consumeItem(c);
@@ -153,6 +153,8 @@ export const items = part({
       this.msg(`${def.name} was laid on both sides!`);
     }
     if (s.recharge && !c.fainted) c.volatiles.set("recharge", 2);
+    const at = this.fieldParts()[0];
+    if (s.change && at && (s.change.to !== undefined || this.stageTarget(s.change) !== null)) this.runTransition(s.change, at, c);
   },
   /** Blunder Policy style: the holder's move missed on accuracy. */
   missItem(user: BattleCreature) {

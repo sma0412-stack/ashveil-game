@@ -34,7 +34,8 @@ export function fieldEntries(data: GameData, party: Creature[]): PartyEntry[] {
 
 export interface MenuOption { label: string; run: () => void }
 export interface PartyScreenOpts {
-  data: GameData; sprites: SpriteCache; trainer: { name: string; id: number };
+  /** trainer.tera: the player can Terastallize, so the summary shows Tera types. */
+  data: GameData; sprites: SpriteCache; trainer: { name: string; id: number; tera?: boolean };
   entries: () => PartyEntry[];
   /** The prompt in the bottom bar. */
   prompt: string;
@@ -204,7 +205,7 @@ export class SummaryScreen implements Screen {
   tab = 0;
   private moveCursor: number | null = null;
   private movePicked: number | null = null;
-  constructor(private data: GameData, private sprites: SpriteCache, private trainer: { name: string; id: number },
+  constructor(private data: GameData, private sprites: SpriteCache, private trainer: { name: string; id: number; tera?: boolean },
     private entries: () => PartyEntry[], private index: number, private onClose: () => void, private onIndex: (i: number) => void,
     private canReorderMoves = true) {}
 
@@ -261,6 +262,7 @@ export class SummaryScreen implements Screen {
     types.forEach((t, i) => typeBadge(t, 22 + i * 56, 232, 50));
     let by = 252;
     if (e.fainted) statusBadge("fnt", 22, by); else if (e.status) statusBadge(e.status, 22, by);
+    if (this.trainer.tera) { outlined("Tera", 78, 264, "#fff", 11); typeBadge(sp.tera?.type ?? cr.teraType ?? d.getSpecies(cr.speciesId).types[0], 106, 252, 50); }
     outlined(`Item: ${e.item ? d.items.get(e.item)?.name ?? e.item : "None"}`, 22, 284, "#fff", 11);
     outlined("◀ ▶ tabs   ▲ ▼ creature   X back", 14, 310, PAL.textDim, 9);
 

@@ -145,7 +145,7 @@ function ensureTrainerCard() {
   state.d.playerName ??= "Pilgrim";
   state.d.trainerId ??= Math.floor(Math.random() * 65536);
 }
-const trainerCard = () => ({ name: state.d.playerName ?? "Pilgrim", id: state.d.trainerId ?? 0 });
+const trainerCard = () => ({ name: state.d.playerName ?? "Pilgrim", id: state.d.trainerId ?? 0, tera: playerCanTera() });
 
 // ------------------------------------------------------------------ input
 const held = new Set<string>();

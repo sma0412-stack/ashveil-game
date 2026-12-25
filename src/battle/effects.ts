@@ -189,7 +189,7 @@ export const effects = part({
     }
     if (r.damagePercent) {
       if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
-      let pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;
+      let pct = src?.damage ?? r.damagePercent;
       if (r.typeMultiplier?.types.some((t) => c.types.includes(t))) pct *= r.typeMultiplier.multiplier;
       const dealt = this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });
       if (healer && dealt > 0) {
@@ -443,11 +443,16 @@ export const effects = part({
         }
         case "cureTeam":
           if (once.has(key)) break; once.add(key);
+          // a partner whose ability feeds on the move's type does so here too, but the scent itself doesn't reach it (Sap Sipper)
+          for (const o of this.sides[user.side].active) {
+            const ab = o && o !== user && !o.fainted ? this.defHooks(user, o).onTryHit : undefined;
+            if (o && ab?.absorbType === move.type && ab.stats) this.boost(o, ab.stats);
+          }
           if (e.message) this.msg(e.message);
           each(this.sides[user.side].party, (p) => {
             if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
-            if (p !== user && (this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
+            if (p !== user && (this.defHooks(user, p).onTryHit?.absorbType === move.type || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
             p.status = null;
             this.msg(`${p.name} was cured of its status!`);
           });
@@ -530,8 +535,14 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const p = this.sides[user.side].party.find((m) => m.fainted);
           if (!p) { this.fail(); break; }
+          // one that still has its place on the field (doubles) comes in again like a creature sent out, and sits out what it had chosen
+          const there = this.sides[user.side].active.includes(p), q = this.turnQueue ?? [];
+          if (there) p.resetOnSwitchOut();
+          for (let i = q.length - 1; i > this.turnPos; i--) if (q[i].c === p) q.splice(i, 1);
           p.hp = Math.max(1, Math.floor(p.maxHp * e.percent));
+          p.status = null;
           this.msg(`${p.name} was revived and is ready to fight again!`);
+          if (there) { this.disguise(p); this.onEntry(p); }
           break;
         }
         case "clearHazards": {
@@ -1046,7 +1057,7 @@ export const effects = part({
     }
     t.volatiles.set(v, n);
     if (def?.critStageIfTypes?.types.some((x) => t.types.includes(x))) t.critTyped.add(v); else t.critTyped.delete(v);
-    t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user), move: this.effectMoveId ?? undefined });
+    t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user), move: this.effectMoveId ?? undefined, damage: user === t ? undefined : this.heldOf(user)?.volatileDamage?.[v] });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName).replace(/\{source\}/g, user.name)); }
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);

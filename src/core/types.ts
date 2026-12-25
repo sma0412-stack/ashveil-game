@@ -778,6 +778,8 @@ export interface AbilityHooks {
     volatile?: Id;
   };
   onDamagingHit?: MoveFilter & {
+    /** Mold Breaker keeps it from reacting (Thermal Exchange); without this it reacts to any hit (Justified). */
+    ignorable?: boolean;
     /** Each contact hit received adds a stack; the attacker takes stacks * percent of its max HP. */
     /** recoilSteps[n-1] of max HP at n stacks, or recoilPercentPerStack * n. */
     contactStacks?: { max: number; recoilPercentPerStack?: number; recoilSteps?: number[] };
@@ -1342,6 +1344,8 @@ export interface FieldSeedEffect {
   recharge?: boolean;
   /** These hazards are laid on both sides. */
   hazardsBothSides?: Id[];
+  /** The field itself changes (a garden grows by a stage). */
+  change?: FieldChange;
 }
 
 // ---------- fields.json ----------

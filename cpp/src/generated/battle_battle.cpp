@@ -78,6 +78,7 @@ V Battle_new(const Args& a) {
   self.put(k_copyingBoosts, V(false));
   self.put(k_pursued, V::null());
   self.put(k_currentMoveUser, V::null());
+  self.put(k_turnEnding, V(false));
   self.put(k_levelRoll, V::null());
   self.put(k_moveLanded, V::null());
   self.put(k_drewIn, V::null());
