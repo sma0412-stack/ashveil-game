@@ -1480,6 +1480,9 @@ export interface FieldModifiers {
   unabsorbedHazards?: Id[];
   /** Damaging moves don't touch the user's allies; {name} = the ally (blessed field). */
   alliesAvoid?: { message: string };
+  /** Creatures holding one of `items` (and of one of `species`, by root species id, when given) get these hooks on top of
+   *  their ability's, keys replacing (drives on a glitch field). The first matching entry applies. */
+  itemHooks?: { items: Id[]; species?: Id[]; hooks: AbilityHooks }[];
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).

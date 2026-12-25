@@ -431,7 +431,7 @@ class Battle {
   bool fieldFilterOk(const json& f, const BattleCreature* user, const BattleCreature* target, const MoveDef& move, const std::string& type) const;
   double typeCell(const std::string& atk, const std::string& def) const;
   const MoveDef& fieldMove(const MoveDef& move) const;
-  const json* fieldHooks(const Id& ability, const json* role = nullptr) const;
+  const json* fieldHooks(const Id& ability, const json* role = nullptr, const BattleCreature* c = nullptr) const;
   /** The active field's roles (the first field part that lists any), or nullptr. */
   const json* fieldRoles() const;
   /** The creature's FieldRole under the active field, or nullptr. */

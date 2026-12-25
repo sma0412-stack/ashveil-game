@@ -2192,3 +2192,25 @@ describe("afterBattleItem reads field ability overrides", () => {
     expect(b.afterBattleFinds().map((f) => f.item)).toEqual([item, item]);
   });
 });
+
+describe("field itemHooks", () => {
+  it("adds hooks to holders of the item of the listed species only", async () => {
+    const data = await load();
+    const item = [...data.items.keys()][0];
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Water", category: "special", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.terrains.set("t-glitch", { id: "t-glitch", name: "Glitch", defaultTurns: 0, typeMultipliers: {},
+      itemHooks: [{ items: [item], species: ["2"], hooks: { onTryHit: { absorbType: "Water", healPercent: 25 } } }] } as never);
+    const run = (sp: string, held: string | undefined) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit"] })], [mon(data, sp, 50, { item: held })]);
+      b.setTerrain("t-glitch", 0, undefined, true, true);
+      const t = active(b, 1);
+      t.hp = Math.floor(t.maxHp / 2);
+      const before = t.hp;
+      b.useMove(active(b, 0), mv(0));
+      return t.hp - before;
+    };
+    expect(run("2", item)).toBeGreaterThan(0);
+    expect(run("2", undefined)).toBeLessThan(0);
+    expect(run("3", item)).toBeLessThan(0);
+  });
+});

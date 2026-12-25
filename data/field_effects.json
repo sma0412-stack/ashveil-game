@@ -11325,7 +11325,7 @@
         }
       },
       "notes": [
-        "Not done: the Genesect drives. The category split uses each move's own type."
+        "The category split uses each move's own type."
       ],
       "naturalType": "???",
       "abilityOverrides": {
@@ -11357,7 +11357,67 @@
       },
       "noRechargeOnKo": true,
       "specialStatsUseHigher": true,
-      "critStageIfFaster": 1
+      "critStageIfFaster": 1,
+      "itemHooks": [
+        {
+          "items": [
+            "douse-drive"
+          ],
+          "species": [
+            "649"
+          ],
+          "hooks": {
+            "onTryHit": {
+              "absorbType": "Water",
+              "healPercent": 25
+            }
+          }
+        },
+        {
+          "items": [
+            "chill-drive"
+          ],
+          "species": [
+            "649"
+          ],
+          "hooks": {
+            "onTryHit": {
+              "absorbType": "Ice",
+              "healPercent": 25
+            }
+          }
+        },
+        {
+          "items": [
+            "shock-drive"
+          ],
+          "species": [
+            "649"
+          ],
+          "hooks": {
+            "onTryHit": {
+              "absorbType": "Electric",
+              "stats": {
+                "spe": 1
+              }
+            }
+          }
+        },
+        {
+          "items": [
+            "burn-drive"
+          ],
+          "species": [
+            "649"
+          ],
+          "hooks": {
+            "onTryHit": {
+              "absorbType": "Fire",
+              "volatile": "flash-fire"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "mirror-arena-field",

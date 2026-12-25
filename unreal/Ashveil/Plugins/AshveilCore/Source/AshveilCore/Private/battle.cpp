@@ -84,7 +84,7 @@ const json& BattleCreature::hooks() const {
   static const json kNoHooks = json::object();
   for (const auto& [v, n] : volatiles) if (truthy(get(data_->volatiles.find(v), "suppressesAbility"))) return kNoHooks;
   if (battle_ && battle_->abilityNeutralized(*this)) return kNoHooks;
-  if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this))) return *h;
+  if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this), this)) return *h;
   return data_->hooksOf(ability);
 }
 std::string BattleCreature::teraType() const { return ref->teraType ? *ref->teraType : data_->getSpecies(ref->speciesId).types[0]; }
@@ -1855,14 +1855,28 @@ void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature
         }
 }
 
-const json* Battle::fieldHooks(const Id& id, const json* role) const {
+const json* Battle::fieldHooks(const Id& id, const json* role, const BattleCreature* c) const {
   const auto& parts = fieldParts();
   const json* extra = get(role, "hooks");
-  bool any = extra != nullptr;
+  const json* ih = nullptr;
+  std::string ihKey;
+  if (c && c->item)
+    for (size_t j = 0; j < parts.size(); ++j) {
+      const auto& p = parts[j];
+      const json* list = get(p.mods, "itemHooks");
+      if (!list || !list->is_array()) continue;
+      for (size_t i = 0; i < list->size() && !ih; ++i) {
+        const json& e = (*list)[i];
+        const json* sp = get(&e, "species");
+        if (jsonHas(get(&e, "items"), *c->item) && (!sp || jsonHas(sp, c->rootId()))) { ih = get(&e, "hooks"); ihKey = "|" + std::to_string(j) + "#" + std::to_string(i); }
+      }
+      if (ih) break;
+    }
+  bool any = extra != nullptr || ih != nullptr;
   if (partsCache_.anyAbility)
     for (const auto& p : parts) if (const json* o = get(p.mods, "abilityOverrides")) if (o->is_object() && o->contains(id)) any = true;
   if (!any) return nullptr;
-  std::string key = partsKey() + "|" + id + "|" + (extra ? str(get(role, "id")) : std::string());
+  std::string key = partsKey() + "|" + id + "|" + (extra ? str(get(role, "id")) : std::string()) + ihKey;
   auto it = fieldHooksCache_.find(key);
   if (it != fieldHooksCache_.end()) return &it->second;
   json h = data.hooksOf(id);
@@ -1878,6 +1892,7 @@ const json* Battle::fieldHooks(const Id& id, const json* role) const {
       if (x.is_array() && h.contains(k) && h[k].is_array()) for (auto& e : x) h[k].push_back(e);
       else h[k] = x;
     }
+  if (ih && ih->is_object()) for (auto& [k, x] : ih->items()) h[k] = x;
   return &fieldHooksCache_.emplace(key, std::move(h)).first->second;
 }
 

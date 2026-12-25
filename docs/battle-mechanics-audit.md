@@ -1195,6 +1195,11 @@ Make It Rain now scatters coins like Pay Day (5 times the user's level per hit).
 matches the main games; check before relying on the amount. On Dragon's Den and Big Top, Pay Day and Make It Rain scatter
 100 times as much (field moveOverrides, scattersMoney 500).
 
+Glitch: a Genesect (any form) holding a Drive gets that drive's absorb effect on top of its ability: Douse Drive works
+as Water Absorb, Chill Drive absorbs Ice moves the same way, Shock Drive as Motor Drive, Burn Drive as Flash Fire (field
+`itemHooks`). Its ability isn't replaced, so the "[ability]" tag in the absorb message names its real ability, and
+anything that suppresses its ability also stops the drive effect. Both of those are my choices; the wiki doesn't say.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

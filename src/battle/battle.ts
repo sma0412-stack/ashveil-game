@@ -438,7 +438,7 @@ export class Battle {
       active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
-    for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr)); c.gassed = (cr) => this.abilityNeutralized(cr); }
+    for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr), cr); c.gassed = (cr) => this.abilityNeutralized(cr); }
     this.sides[1].party.forEach((c, i) => {
       const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
       if (!def) return;
@@ -1158,11 +1158,17 @@ export class Battle {
     return h;
   }
   /** An ability's hooks as the active field changes them (abilityOverrides; null turns it off), or undefined if unchanged. */
-  fieldHooks(id: Id, role?: FieldRole | null): AbilityHooks | undefined {
+  fieldHooks(id: Id, role?: FieldRole | null, c?: BattleCreature): AbilityHooks | undefined {
     const parts = this.fieldParts();
     const extra = role?.hooks;
-    if (!extra && !parts.some((p) => p.mods.abilityOverrides && id in p.mods.abilityOverrides)) return undefined;
-    const key = `${this.partsKey()}|${id}|${extra ? role!.id : ""}`;
+    let ih: AbilityHooks | undefined, ihKey = "";
+    if (c?.item) for (let j = 0; j < parts.length; j++) {
+      const p = parts[j];
+      const i = p.mods.itemHooks?.findIndex((e) => e.items.includes(c.item!) && (!e.species || e.species.includes(c.rootId))) ?? -1;
+      if (i >= 0) { ih = p.mods.itemHooks![i].hooks; ihKey = `|${j}#${i}`; break; }
+    }
+    if (!extra && !ih && !parts.some((p) => p.mods.abilityOverrides && id in p.mods.abilityOverrides)) return undefined;
+    const key = `${this.partsKey()}|${id}|${extra ? role!.id : ""}${ihKey}`;
     let h = this.fieldHooksCache.get(key);
     if (!h) {
       h = { ...(this.data.abilities.get(id)?.hooks ?? {}) };
@@ -1175,6 +1181,7 @@ export class Battle {
         const r = h as Record<string, unknown>;
         for (const [k, v] of Object.entries(extra)) r[k] = Array.isArray(v) && Array.isArray(r[k]) ? [...(r[k] as unknown[]), ...v] : v;
       }
+      if (ih) Object.assign(h, ih);
       this.fieldHooksCache.set(key, h);
     }
     return h;
