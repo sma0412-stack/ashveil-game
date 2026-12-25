@@ -26,10 +26,14 @@ V Battle_defHooks(const V& self, const Args& a) {
   return ((past_ && !Battle_heldOf(self, {target_}).oget(k_abilityShield).b()) ? V::rec() : h_); return V();
 }
 
+V Battle_gasProof(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  return V((!!self.get(k_data).get(k_abilities).mGet(c_.get(k_ability)).oget(k_hooks).oget(k_cantBeReplaced).b() || !!(c_.get(k_item).b() && Battle_fieldHeld(self, {c_.get(k_item)}).oget(k_abilityShield).b()))); return V();
+}
+
 V Battle_abilityNeutralized(const V& self, const Args& a) {
   const V& c_ = a[0];
-  const auto raw_ = [&](const Args& a) -> V { const V& x_ = a[0]; return self.get(k_data).get(k_abilities).mGet(x_.get(k_ability)).oget(k_hooks); };
-  if ((raw_({c_}).oget(k_cantBeReplaced).b() || (c_.get(k_item).b() && Battle_fieldHeld(self, {c_.get(k_item)}).oget(k_abilityShield).b()))) { return V(false); }
+  if (Battle_gasProof(self, {c_}).b()) { return V(false); }
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V s_ = it1.value();
     for (js::Iter it2(s_.get(k_active)); it2.next();) { const V o_ = it2.value();
       if ((((o_.b() && !o_.eq(c_)) && (!o_.get(k_fainted).b() || o_.get(k_falling).b())) && Battle_gasses(self, {o_}).b())) { return V(true); }
@@ -41,23 +45,32 @@ V Battle_abilityNeutralized(const V& self, const Args& a) {
 V Battle_gasses(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V h_ = self.get(k_data).get(k_abilities).mGet(c_.get(k_ability)).oget(k_hooks);
-  return V(((!!h_.oget(k_neutralizesAbilities).b() && !(c_.get(k_transformed).b() && h_.get(k_inertWhenTransformed).b())) && !Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_suppressesAbility).b()); })}).b())); return V();
+  return V((((!!h_.oget(k_neutralizesAbilities).b() && !c_.eq(self.get(k_gasGone))) && !(c_.get(k_transformed).b() && h_.get(k_inertWhenTransformed).b())) && !Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_suppressesAbility).b()); })}).b())); return V();
 }
 
-V Battle_gasLeaving(const V& self, const Args& a) {
+V Battle_gasOf(const V& self, const Args& a) {
   const V& c_ = a[0];
-  if (!Battle_gasses(self, {c_}).b()) { return V::arr({}); }
-  const V others_ = Battle_allActive(self, {}).filter([&](const V& o_, const V&) -> bool { return (!o_.eq(c_) && !o_.get(k_fainted).b()); });
-  if (others_.some([&](const V& o_, const V&) -> bool { return Battle_gasses(self, {o_}).b(); })) { return V::arr({}); }
-  Battle_msg(self, {js::cat({"The effects of ", c_.get(k_name), "'s ", Battle_abilityName(self, {c_}), " wore off!"})});
-  return others_; return V();
+  return (Battle_gasses(self, {c_}).b() ? Battle_abilityName(self, {c_}) : V::null()); return V();
 }
 
-V Battle_restartAbilities(const V& self, const Args& a) {
-  const V& list_ = a[0];
-  for (js::Iter it1(list_.filter([&](const V& x_, const V&) -> bool { return (!x_.get(k_fainted).b() && x_.get(k_isActive).b()); }).sort([&](const V& a_, const V& b_) -> double { return js::NN{Battle_speed(self, {b_}).n(), Battle_speed(self, {a_}).n()}.sub(); })); it1.next();) { const V o_ = it1.value();
+V Battle_endGas(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& gas_ = a[1];
+  if (!gas_.b()) { return V(); }
+  const V others_ = Battle_allActive(self, {}).filter([&](const V& o_, const V&) -> bool { return (!o_.eq(c_) && !o_.get(k_fainted).b()); });
+  if (others_.some([&](const V& o_, const V&) -> bool { return Battle_gasses(self, {o_}).b(); })) { return V(); }
+  Battle_msg(self, {js::cat({"The effects of ", c_.get(k_name), "'s ", gas_, " wore off!"})});
+  self.put(k_gasGone, c_);
+  for (js::Iter it1(others_.filter([&](const V& x_, const V&) -> bool { return (x_.get(k_isActive).b() && !Battle_gasProof(self, {x_}).b()); }).sort([&](const V& a_, const V& b_) -> double { return js::NN{Battle_speed(self, {b_}).n(), Battle_speed(self, {a_}).n()}.sub(); })); it1.next();) { const V o_ = it1.value();
     Battle_runSwitchInAbility(self, {o_});
-  } return V();
+  }
+  self.put(k_gasGone, V::null()); return V();
+}
+
+V Battle_changeAbility(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& id_ = a[1];
+  const V gas_ = Battle_gasOf(self, {c_});
+  BattleCreature_takeAbility(c_, {id_});
+  Battle_endGas(self, {c_, gas_}); return V();
 }
 
 V Battle_disguise(const V& self, const Args& a) {
@@ -195,24 +208,19 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
         Battle_msg(self, {js::cat({"It doesn't affect ", f_.get(k_name), "..."})});
         continue;
       }
-      const V rev_ = Battle_defHooks(self, {c_, f_}).get(k_intimidateReversed);
-      if ((rev_.b() && js::objValues(foeStats_).some([&](const V& v_, const V&) -> bool { return (js::nnN(v_, 0.0) < 0.0); }))) {
-        Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {f_}), "] ", f_.get(k_name), " stood its ground!"})});
-        Battle_boost(self, {f_, rev_});
-        continue;
-      }
-      const V fh_ = Battle_defHooks(self, {c_, f_});
+      const V fh_ = Battle_defHooks(self, {c_, f_}); const bool scares_ = (js::nnN(foeStats_.get(k_atk), 0.0) < 0.0);
       V fs_ = foeStats_;
-      if (((js::nnN(fs_.get(k_atk), 0.0) < 0.0) && fh_.get(k_intimidateImmune).b())) {
-        Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {f_}), "] ", f_.get(k_name), "'s Attack was not lowered!"})});
+      const V atk0_ = f_.get(k_boosts).get(k_atk);
+      if ((scares_ && (fh_.get(k_intimidateReversed).b() || fh_.get(k_intimidateImmune).b()))) {
         const V _atk_ = fs_.get(k_atk); const V rest_ = js::without(fs_, {k_atk});
         fs_ = rest_;
+        Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {f_}), "] ", (fh_.get(k_intimidateReversed).b() ? js::cat({f_.get(k_name), " stood its ground!"}) : js::cat({f_.get(k_name), "'s Attack was not lowered!"}))})});
+        if (fh_.get(k_intimidateReversed).b()) { Battle_boost(self, {f_, fh_.get(k_intimidateReversed)}); }
       }
-      const V atk0_ = f_.get(k_boosts).get(k_atk);
       if (js::truthy(js::objKeys(fs_).len())) { Battle_boost(self, {f_, fs_, c_}); }
-      if ((((fh_.get(k_onIntimidated).b() && (js::nnN(foeStats_.get(k_atk), 0.0) < 0.0)) && (f_.get(k_boosts).get(k_atk).n() < atk0_.n())) && !f_.get(k_fainted).b())) { Battle_boost(self, {f_, fh_.get(k_onIntimidated)}); }
+      if ((((fh_.get(k_onIntimidated).b() && scares_) && (f_.get(k_boosts).get(k_atk).n() < atk0_.n())) && !f_.get(k_fainted).b())) { Battle_boost(self, {f_, fh_.get(k_onIntimidated)}); }
       const V orb_ = Battle_heldOf(self, {f_}).oget(k_onIntimidatedStats);
-      if ((orb_.b() && js::objValues(foeStats_).some([&](const V& v_, const V&) -> bool { return (js::nnN(v_, 0.0) < 0.0); }))) {
+      if ((((orb_.b() && scares_) && (f_.get(k_boosts).get(k_spe).n() < 6.0)) && !atk0_.eqN(((js::nnN(fh_.get(k_statChangeMultiplier), 1.0) < 0.0) ? 6.0 : -6.0)))) {
         Battle_msg(self, {js::cat({f_.get(k_name), " used its ", GameData_getItem(self.get(k_data), {f_.get(k_item)}).get(k_name), "!"})});
         f_.put(k_item, V::null());
         Battle_boost(self, {f_, orb_});
@@ -340,13 +348,13 @@ V Battle_traceFoe(const V& self, const Args& a) {
   if (!js::truthy(foes_.len())) { return V(); }
   const V foe_ = ((foes_.len() == 1.0) ? foes_.at(0.0) : foes_.at(f_randInt({self.get(k_rng), V(0.0), V((foes_.len() - 1.0))})));
   Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " traced ", foe_.get(k_name), "'s ", Battle_abilityName(self, {foe_}), "!"})});
-  BattleCreature_takeAbility(c_, {foe_.get(k_ability)});
+  Battle_changeAbility(self, {c_, foe_.get(k_ability)});
   Battle_runSwitchInAbility(self, {c_}); return V();
 }
 
 V Battle_seekTraces(const V& self, const Args& a) {
   for (js::Iter it1(Battle_allActive(self, {})); it1.next();) { const V c_ = it1.value();
-    if ((!c_.get(k_fainted).b() && c_.get(k_hooks).get(k_onSwitchIn).oget(k_trace).b())) { Battle_traceFoe(self, {c_}); }
+    if (((!c_.get(k_fainted).b() && c_.get(k_hooks).get(k_onSwitchIn).oget(k_trace).b()) && !self.get(k_arriving).includes(c_))) { Battle_traceFoe(self, {c_}); }
   } return V();
 }
 
@@ -381,7 +389,7 @@ V Battle_transformInto(const V& self, const Args& a) {
   c_.put(k_typeOverride, V::arr().spread(t_.get(k_ownTypes)));
   c_.put(k_addedType, t_.get(k_addedType));
   c_.put(k_weatherTyped, V(false));
-  BattleCreature_takeAbility(c_, {t_.get(k_ability)});
+  Battle_changeAbility(self, {c_, t_.get(k_ability)});
   c_.put(k_boosts, V::rec().spread(t_.get(k_boosts)));
   c_.put(k_timesHit, t_.get(k_timesHit));
   Battle_copyBoostVolatiles(self, {t_, c_});

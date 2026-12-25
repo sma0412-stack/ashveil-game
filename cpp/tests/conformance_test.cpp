@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
             if (s["turn"].get<int>() == b.turn + 1 && !a0.empty()) { a0[0] = actionFromJson(s["action"]); break; }
         auto a1 = chooseActions(b, 1, tier1);
         b.runTurn(a0, a1);
-        for (int slot : b.pendingReplacements(0)) { auto bench = b.benchFor(0); if (!bench.empty()) b.replace(0, slot, bench[0]); }
+        for (auto gaps = b.pendingReplacements(0); !gaps.empty() && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
       }
     } catch (const std::exception& e) {
       error = std::string("exception: ") + e.what();

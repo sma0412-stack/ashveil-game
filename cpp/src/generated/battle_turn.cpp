@@ -90,7 +90,7 @@ V Battle_runTurn(const V& self, const Args& a) {
     Battle_activationItems(self, {});
   }
   Battle_checkEnd(self, {});
-  if (!self.get(k_ended).b()) { Battle_autoReplace(self, {V(1.0)}); }
+  Battle_fillGaps(self, {});
   Battle_clearTurnFlags(self, {}); return V();
 }
 
@@ -233,7 +233,7 @@ V Battle_landWishes(const V& self, const Args& a) {
     if ((w_.inc(k_turns, -1.0) > 0.0)) { continue; }
     self.get(k_wishes).splice({V(self.get(k_wishes).indexOf(w_)), V(1.0)});
     const V t_ = self.get(k_sides).at(w_.get(k_side)).get(k_active).at(w_.get(k_slot));
-    if (((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n()))) { continue; }
+    if ((((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n())) || Battle_hasVolatileWith(self, {t_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b())) { continue; }
     Battle_msg(self, {js::cat({w_.get(k_from), "'s wish came true!"})});
     Battle_healMI(self, {t_, w_.get(k_amount)});
   } return V();
@@ -542,7 +542,7 @@ V Battle_abilityTurnEnd(const V& self, const Args& a) {
       Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " harvested one ", self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_name).nnV([&] { return c_.get(k_item); }), "!"})});
     }
   }
-  if ((c_.get(k_cudChew).b() && (c_.get(k_cudChew).inc(k_turns, -1.0) <= 0.0))) {
+  if ((c_.get(k_cudChew).b() && (self.get(k_turn).n() >= c_.get(k_cudChew).get(k_due).n()))) {
     const V id_ = c_.get(k_cudChew).get(k_item);
     c_.put(k_cudChew, V::null());
     Battle_eatBerryAgain(self, {c_, id_});

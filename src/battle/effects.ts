@@ -389,23 +389,23 @@ export const effects = part({
           const mode = e.mode ?? "give";
           if (mode === "give") {
             if (!e.ability || t.ability === e.ability || kept(t)) { this.fail(); break; }
-            t.takeAbility(e.ability);
+            this.changeAbility(t, e.ability);
             this.msg(`${t.name} acquired ${nm(t.ability)}!`);
             this.runSwitchInAbility(t);
           } else if (mode === "giveUsers") {
             if (t.ability === user.ability || hk(user.ability).cantBeCopied || kept(t)) { this.fail(); break; }
-            t.takeAbility(user.ability);
+            this.changeAbility(t, user.ability);
             this.msg(`${t.name} acquired ${nm(t.ability)}!`);
             this.runSwitchInAbility(t);
           } else if (mode === "copyTargetToTeam") {
             if (hk(t.ability).cantBeCopied) { this.fail(); break; }
             const team = this.ownSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted && c.ability !== t.ability && !locked(c));
             if (!team.length) { this.fail(); break; }
-            for (const c of team) { c.takeAbility(t.ability); this.msg(`${c.name} copied ${t.name}'s ${nm(t.ability)}!`); }
+            for (const c of team) { this.changeAbility(c, t.ability); this.msg(`${c.name} copied ${t.name}'s ${nm(t.ability)}!`); }
             for (const c of team) this.runSwitchInAbility(c);
           } else if (mode === "copyTarget") {
             if (t.ability === user.ability || hk(t.ability).cantBeCopied || locked(user)) { this.fail(); break; }
-            user.takeAbility(t.ability);
+            this.changeAbility(user, t.ability);
             this.msg(`${user.name} copied ${t.name}'s ${nm(t.ability)}!`);
             this.runSwitchInAbility(user);
           } else {
@@ -1013,7 +1013,7 @@ export const effects = part({
       }
       if (def.needsNoStatus && t.status) { this.fail(); return; }
       if (def.needsStatus && !this.hasStatus(t, def.needsStatus) && !this.statusWaived(v)) { this.fail(); return; }
-      if (def.immuneSpecies?.length && this.isSpecies(t, def.immuneSpecies)) { this.fail(`It doesn't affect ${t.name}...`); return; }
+      if (def.immuneSpecies?.length && t.isOf(def.immuneSpecies)) { this.fail(`It doesn't affect ${t.name}...`); return; }
       // a creature takes aim at one target at a time
       if (def.sureHitAgainst === "source" && this.allActive().some((o) => o.volatileSource.get(v)?.c === user)) { this.fail(); return; }
       if (def.airborne && this.forcedGrounded(t)) { this.fail(); return; }
@@ -1055,7 +1055,9 @@ export const effects = part({
       if (def?.extraTurnIfMoved && t.activeTurns && !toMove) n++;
       if (def?.shorterIfNotMoved && (toMove || this.currentMoveUser === t)) n--;
     }
+    const gas = def?.suppressesAbility ? this.gasOf(t) : null;
     t.volatiles.set(v, n);
+    if (def?.suppressesAbility) t.loseAbilityVolatiles();
     if (def?.critStageIfTypes?.types.some((x) => t.types.includes(x))) t.critTyped.add(v); else t.critTyped.delete(v);
     t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user), move: this.effectMoveId ?? undefined, damage: user === t ? undefined : this.heldOf(user)?.volatileDamage?.[v] });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
@@ -1066,5 +1068,6 @@ export const effects = part({
       this.aside(() => this.addVolatile(t, user, v));
     }
     this.cureVolatiles(t);
+    this.endGas(t, gas);
   },
 });

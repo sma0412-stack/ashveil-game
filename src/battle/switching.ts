@@ -33,9 +33,30 @@ export const switching = part({
       this.doSwitch(side, side.active.indexOf(h), bench[0]);
     }
   },
-  onEntry(c: BattleCreature) {
-    c.isActive = true;
-    c.moveActions = 0;
+  onEntry(c: BattleCreature) { this.arrive([c]); },
+  /** Creatures that come out at the same moment: each one's hazards and ability in order of speed, then what waits for all of them. */
+  arrive(list: BattleCreature[]): void {
+    const order = [...list].sort((a, b) => this.speed(b) - this.speed(a));
+    for (const c of order) { c.isActive = true; c.moveActions = 0; }
+    this.arriving = [...order];
+    const hp: number[] = [];
+    for (const c of order) {
+      this.arriving = this.arriving.filter((o) => o !== c);
+      hp.push(this.comeIn(c));
+    }
+    for (const c of order) if (!c.fainted && c.hooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+    for (const c of order) if (!c.fainted) this.fieldSwitchIn(c);
+    this.seekTraces();
+    this.activationItems();
+    for (const c of order) if (c.boss?.onEntry && !c.bossEntryDone && !c.fainted) {
+      c.bossEntryDone = true;
+      this.applyBossEffect(c, c.boss.onEntry);
+    }
+    if (!this.openingEntries) this.settleBoosts();
+    order.forEach((c, i) => this.exitIfHurt(c, hp[i]));
+  },
+  /** One creature's own entry, up to its ability. Returns the HP it came in with. */
+  comeIn(c: BattleCreature): number {
     this.applyEntryForms(c);
     if (c.hooks.typeFromItem) { const it = this.itemTypeFor(c, c.hooks.typeFromItem); if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
@@ -82,7 +103,7 @@ export const switching = part({
       for (const p of this.fieldParts()) pct *= p.mods.hazardMultipliers?.[hz] ?? 1;
       const dmg = Math.floor(c.maxHp * pct);
       if (dmg > 0 && !c.hooks.magicGuard) { this.msg(hurtMsg); this.applyDamage(c, dmg, { indirect: true }); }
-      if (c.fainted) return;
+      if (c.fainted) return hpOnEntry;
       const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
       const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
@@ -93,13 +114,13 @@ export const switching = part({
     }
     for (const p of this.fieldParts()) for (const rule of p.mods.onSwitchIn ?? []) {
       this.applyFieldRule(rule, p.field.name, [c]);
-      if (c.fainted) return;
+      if (c.fainted) return hpOnEntry;
     }
     const role = this.roleOf(c);
     if (role) {
       if (role.message) this.msg(role.message.replaceAll("{name}", c.name));
       if (role.stats) this.boost(c, role.stats);
-      if (c.fainted) return;
+      if (c.fainted) return hpOnEntry;
     }
     this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
     const melt = c.hooks.decoy?.meltsOnEntry;
@@ -113,21 +134,18 @@ export const switching = part({
       if (h && h !== c.formId) c.changeForm(h, false);
       if (!c.heroAnnounced) { c.heroAnnounced = true; this.msg(`[${this.abilityName(c)}] ${c.hooks.heroForm.message.replaceAll("{name}", c.name)}`); }
     }
-    this.runSwitchInAbility(c, true);
-    if (!c.fainted) this.fieldSwitchIn(c);
-    this.seekTraces();
-    this.activationItems();
-    if (c.boss?.onEntry && !c.bossEntryDone) {
-      c.bossEntryDone = true;
-      this.applyBossEffect(c, c.boss.onEntry);
-    }
-    if (!this.openingEntries) this.settleBoosts();
-    this.exitIfHurt(c, hpOnEntry);
+    if (!c.hooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
+    return hpOnEntry;
   },
   doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
     const incoming = side.party[partyIndex];
     if (!incoming || incoming.fainted || incoming.isActive) return;
     const out = side.active[slot];
+    if (out) {
+      this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null;
+      this.switchOutAbility(out);
+      this.endGas(out, this.gasOf(out)); // the others' abilities start while it is still there
+    }
     // Baton Pass: stat stages and passable volatiles (with who caused them) move to the replacement.
     const passes = (v: string) => pass === "substitute" ? !!this.data.volatiles.get(v)?.substitute : !!this.data.volatiles.get(v)?.passable;
     const kept = pass && out ? {
@@ -136,9 +154,7 @@ export const switching = part({
       src: [...out.volatileSource].filter(([v]) => passes(v)),
       crit: [...out.critTyped].filter(passes), trick: pass === "substitute" ? null : out.statTrick,
     } : null;
-    const restart = out ? this.gasLeaving(out) : [];
-    if (out) { this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null; }
-    if (out) { const outName = out.name; this.switchOutAbility(out); this.releaseHeld(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
+    if (out) { const outName = out.name; this.releaseHeld(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
     side.active[slot] = incoming;
     this.disguise(incoming);
     this.msg(`${incoming.name} was sent out!`);
@@ -151,7 +167,6 @@ export const switching = part({
       if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
     }
     this.onEntry(incoming);
-    this.restartAbilities(restart);
   },
   /** What a creature that leaves was doing to the others ends with it (binding, Mean Look, infatuation). */
   releaseHeld(gone: BattleCreature) {
@@ -222,10 +237,12 @@ export const switching = part({
   megaEvolve(c: BattleCreature) {
     const form = this.canMega(c);
     if (!form) return false;
+    const gas = this.gasOf(c);
     c.settleForm(form, true, false);
     c.megaEvolved = true;
     this.ownSide(c).megaUsed = true;
     this.msg(`${c.name} mega evolved into ${c.species.name}!`);
+    if (!this.gasOf(c)) this.endGas(c, gas);
     this.runSwitchInAbility(c);
     this.settleBoosts();
     return true;
@@ -280,9 +297,24 @@ export const switching = part({
     s.active[slot] = c;
     this.disguise(c);
     this.msg(`${c.name} was sent out!`);
-    this.onEntry(c);
-    this.runEjects();
-    this.checkEnd();
+    this.arriving.push(c);
+    this.fillGaps();
+  },
+  /**
+   * Once the player has filled every gap on their side, the opponent fills its own, and everyone new comes in at the same time.
+   * Whoever faints as it comes in leaves another gap: the opponent's is filled at once, the player is asked again.
+   */
+  fillGaps(): void {
+    while (!this.ended && !this.pendingReplacements(0).length) {
+      const gaps = this.pendingReplacements(1);
+      if (gaps.length) { this.replace(1, gaps[0], this.benchFor(1)[0]); return; }
+      if (!this.arriving.length) return;
+      const list = this.arriving;
+      this.arriving = [];
+      this.arrive(list);
+      this.runEjects();
+      this.checkEnd();
+    }
   },
   autoReplace(side: SideId) {
     for (const slot of this.pendingReplacements(side)) {

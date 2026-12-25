@@ -487,15 +487,6 @@ export const moves = part({
       this.takeStance(user, move);
     }
     this.lastMoveUsedId = move.id;
-    // uses in a row only count while each one worked; the second half of a two-turn move counts too
-    const again = user.lastUsedId === move.id;
-    const newItem = !!this.heldOf(user)?.consecutiveBoost && user.item !== user.usedWith; // it counts from when it was got (Metronome)
-    user.usedWith = user.item;
-    if (newItem) user.consecutiveUses = 0;
-    else if (again && user.workedTurn >= 0 && user.workedTurn >= this.turn - 1) user.consecutiveUses++;
-    else if (continuing && lockBefore?.kind === "charge") user.consecutiveUses = again ? user.consecutiveUses + 1 : 1;
-    else user.consecutiveUses = 0;
-    user.lastUsedId = move.id;
     // broken by another move, a miss, or a turn without it
     const streakBefore = user.moveStreak?.id === move.id && user.moveStreak.turn >= this.turn - 1 ? user.moveStreak.n : 0;
     if (!streakBefore) user.moveStreak = null;
@@ -548,6 +539,7 @@ export const moves = part({
         return;
       }
     }
+    this.countUse(user, move, continuing && lockBefore?.kind === "charge");
     if (continuing && user.locked?.kind === "charge") {
       const empty = !!move.carriesTarget && !this.allActive().some((c) => c.carriedBy === user && !c.fainted);
       user.locked = null;
@@ -703,8 +695,8 @@ export const moves = part({
     this.rollFieldPower(user, move, type);
     // volatiles that power up the next move (Charge, Helping Hand)
     for (const [v] of [...user.volatiles]) {
-      const pb = this.data.volatiles.get(v)?.powerBoost;
-      if (!pb || (pb.types && !pb.types.includes(type))) continue;
+      const def = this.data.volatiles.get(v), pb = def?.powerBoost;
+      if (!pb || (pb.types && !pb.types.includes(type)) || (def?.ofAbility && !user.hooks.onTryHit && !user.hooks.onSwitchIn)) continue;
       (this.volatileBoosts ??= { user, moveId: move.id, power: [], stat: [] })[pb.as ?? "power"].push(pb.multiplier);
     }
     const spread = this.format === "doubles" && targets.length > 1 && !move.splitsHits;
@@ -759,7 +751,7 @@ export const moves = part({
     if (move.healsAllies && targets[0]?.side === user.side && this.hasVolatileWith(user, (d) => !!d.blocksHealing)) return no;
     if (move.asleepOnly && !this.asleep(user)) return no;
     if (move.needsTerrain && !this.terrain && !this.overlay) return no;
-    if (move.usableBy && !this.isSpecies(user, move.usableBy)) return no;
+    if (move.usableBy && !user.isOf(move.usableBy)) return no;
     if (move.needsDoubles && this.format !== "doubles" && move.target === "self") return no;
     if (move.needsBench && !this.benchFor(user.side).length) return no;
     if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) return no;
@@ -888,10 +880,6 @@ export const moves = part({
   asleep(c: BattleCreature): boolean { return c.status === "slp" || !!c.hooks.countsAsleep; },
   hasStatus(c: BattleCreature, s: MajorStatus): boolean { return c.status === s || (s === "slp" && this.asleep(c)); },
   /** The creature is one of these species, in any of its forms. */
-  isSpecies(c: BattleCreature, ids: Id[]): boolean {
-    const sp = c.species;
-    return ids.some((id) => id === sp.id || id === sp.baseSpecies || (sp.baseDexId != null && id === String(sp.baseDexId)));
-  },
   /** The move only affects creatures in a certain state, and the target isn't in it (Dream Eater, Captivate). */
   needsUnmet(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     const ok = (!move.needsTargetAsleep || this.asleep(target)) && (!move.needsOppositeGender || this.effectConditionMet("oppositeGender", user, target));
@@ -918,6 +906,16 @@ export const moves = part({
     this.fail(`It doesn't affect ${target.name}...`);
     return true;
   },
+  /** Counts uses of one move in a row (Metronome), as long as each one worked. Charging up isn't one, but the strike after it counts for both. */
+  countUse(user: BattleCreature, move: MoveDef, charged: boolean): void {
+    const again = user.lastUsedId === move.id;
+    const newItem = !!this.heldOf(user)?.consecutiveBoost && user.item !== user.usedWith; // from when the item was got
+    user.usedWith = user.item;
+    if (charged) user.consecutiveUses = again && !newItem ? user.consecutiveUses + 1 : 1;
+    else if (again && !newItem && user.workedTurn >= 0 && user.workedTurn >= this.turn - 1) user.consecutiveUses++;
+    else user.consecutiveUses = 0;
+    user.lastUsedId = move.id;
+  },
   /** The move goes at one creature or several, not at its user, a side or the whole field. */
   aimed(move: MoveDef): boolean { return !["self", "allySide", "foeSide", "field", "all"].includes(move.target); },
   applyStatusMove(user: BattleCreature, move: MoveDef, targets: BattleCreature[], moveType = move.type, bounced = false) {
@@ -929,6 +927,7 @@ export const moves = part({
       // Magic Bounce names the ability; Magic Coat (a volatile) does not
       this.msg(`${this.hasVolatileWith(t, (d) => !!d.reflectsStatusMoves) ? "" : `[${this.abilityName(t)}] `}${t.name} bounced the ${move.name} back!`);
       this.bounceBoost(t);
+      this.countUse(t, move, false);
       // now the holder uses it, aimed at whoever used it first; however that goes, for the first user it failed
       const mover = this.currentMoveUser;
       this.currentMoveUser = t;
@@ -937,7 +936,7 @@ export const moves = part({
       this.failSaid = true;
     };
     if (move.target === "foeSide") {
-      const mirror = this.foeSide(user).active.find((f): f is BattleCreature => !!f && reflects(f));
+      const mirror = this.foeSide(user).active.find((f): f is BattleCreature => !!f && !this.hiddenIn(f) && reflects(f));
       if (mirror) { bounce(mirror); return; }
     }
     if (aimed) {

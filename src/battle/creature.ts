@@ -125,7 +125,7 @@ export class BattleCreature {
   lastConsumed: Id | null = null;
   /** The turn lastConsumed was used up (Pickup). */
   itemUsedTurn = -1;
-  cudChew: { item: Id; turns: number } | null = null;
+  cudChew: { item: Id; due: number } | null = null;
   /** A decoy ability (Disguise) has taken its hit; lasts the whole battle. */
   decoyUsed = false;
   /** A rampage was stopped on its last turn: the confusion comes at the end of the turn. */
@@ -225,7 +225,13 @@ export class BattleCreature {
     for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
     if (this.gassed?.(this)) return {};
     if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return {};
-    return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
+    const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
+    return h.onlyFor && !this.isOf(h.onlyFor) ? {} : h;
+  }
+  /** One of these species, or a form of one. */
+  isOf(ids: Id[]): boolean {
+    const sp = this.species;
+    return ids.some((id) => id === sp.id || id === sp.baseSpecies || (sp.baseDexId != null && id === String(sp.baseDexId)));
   }
   /** Set by the battle: the ability's hooks as the active field (and the creature's field role) changes them (undefined: unchanged). */
   hooksOverlay: ((ability: Id, c: BattleCreature) => AbilityHooks | undefined) | null = null;
@@ -246,11 +252,15 @@ export class BattleCreature {
     return resolveFormKey(this.data.species, this.rootId, key);
   }
 
-  /** Gives it another ability for now; what the old one had used up starts over. */
+  /** Gives it another ability for now; what the old one had used up starts over, and what it had given is lost. */
   takeAbility(id: Id) {
     if (this.hooks.locksMove) this.lockedMove = null;
+    this.loseAbilityVolatiles();
     this.ability = id;
     this.proteanUsed = false;
+  }
+  loseAbilityVolatiles() {
+    for (const v of [...this.volatiles.keys()]) if (this.data.volatiles.get(v)?.ofAbility) { this.volatiles.delete(v); this.volatileSource.delete(v); }
   }
   /** Changes species form, keeping the HP percentage, or with keepDamage the amount of HP already lost. */
   changeForm(formId: Id, adoptAbility: boolean, keepDamage = false) {

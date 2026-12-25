@@ -75,6 +75,48 @@ describe("when items are used", () => {
     expect(hit()).toBe(plain);
     expect(hit()).toBeGreaterThan(plain * 1.4);
   });
+  it("a Metronome counts a charged move once, and starts over after a move its holder threw back", async () => {
+    const { one, singles } = await lab({
+      moves: { dive: { power: 40, flags: ["protect"], charge: { message: "{name} dove!" } }, jeer: { category: "status", flags: ["reflectable"], onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] } },
+      items: { ticker: { consecutiveBoost: { step: 0.2, max: 2 } } },
+      abilities: { mirror: { reflectsStatusMoves: true } },
+    });
+    let b = singles([one("4", ["dive"], { item: "ticker" })], [one("1", ["idle"])]);
+    const uses: number[] = [];
+    for (let i = 0; i < 6; i++) { turn(b, [use(0)], [use(0)]); active(b, 1).hp = active(b, 1).maxHp; uses.push(active(b, 0).consecutiveUses); }
+    expect(uses).toEqual([0, 1, 1, 2, 2, 3]); // charging up is not a use, the strike after it counts for both
+    b = singles([one("4", ["hit"], { item: "ticker", ability: "mirror" })], [one("1", ["idle", "jeer"])]);
+    turn(b, [use(0)], [use(0)]);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 0).consecutiveUses).toBe(1);
+    turn(b, [use(0)], [use(1)]);
+    expect(active(b, 0).consecutiveUses).toBe(0);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 0).consecutiveUses).toBe(0);
+  });
+  it("Klutz doesn't undo an item that says so, and Ripen only helps berries", async () => {
+    const { one, singles } = await lab({
+      abilities: { clumsy: { klutz: true }, ripe: { berryEffectMultiplier: 2 } },
+      items: { belt: { statMultipliers: { spe: 0.5 }, ignoresKlutz: true }, scarf: { statMultipliers: { spe: 1.5 } }, juice: { pinchHeal: { belowPercent: 0.5, amount: 20 } }, nut: { berry: true, pinchHeal: { belowPercent: 0.5, amount: 20 } } },
+    });
+    const speed = (item?: string) => { const b = singles([one("1", ["idle"], { ability: "clumsy", item })], [one("4", ["idle"])]); return b.speed(active(b, 0)); };
+    expect(speed("belt")).toBe(Math.floor(speed() / 2));
+    expect(speed("scarf")).toBe(speed());
+    const healed = (item: string) => {
+      const me = { ...one("1", ["idle"], { ability: "ripe", item }), hp: 10 };
+      return active(singles([me], [one("4", ["idle"])]), 0).hp - 10;
+    };
+    expect([healed("juice"), healed("nut")]).toEqual([20, 40]);
+  });
+  it("Cud Chew brings a berry back at the end of the next turn, also one eaten as its holder came in", async () => {
+    const { one, singles } = await lab({ abilities: { cud: { reuseBerry: true } }, items: { nut: { berry: true, pinchHeal: { belowPercent: 0.5, amount: 5 } } } });
+    const b = singles([{ ...one("1", ["idle"], { ability: "cud", item: "nut" }), hp: 10 }], [one("4", ["idle"])]);
+    expect(active(b, 0).hp).toBe(15);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 0).hp).toBe(20);
+    turn(b, [use(0)], [use(0)]);
+    expect(active(b, 0).hp).toBe(20);
+  });
   it("a Sticky Barb sticks to an attacker that touches the holder with empty hands", async () => {
     const { one, singles } = await lab({ items: { barb: { passesOnContact: true, endOfTurnDamagePercent: 0.125 }, other: {} } });
     for (const [mv, item, gone] of [["touch", undefined, true], ["hit", undefined, false], ["touch", "other", false]] as const) {
@@ -96,7 +138,7 @@ describe("when items are used", () => {
   it("Throat Spray follows any sound move that worked, also one without damage", async () => {
     const { one, singles } = await lab({
       moves: { song: { category: "status", flags: ["sound"], onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] } },
-      items: { spray: { afterMoveStats: { flag: "sound", stats: { spa: 1 } } } }, abilities: { firm: { preventStatDrops: true } },
+      items: { spray: { afterMoveStats: { flag: "sound", stats: { spa: 1 } } } },
     });
     const run = (ability: string) => { const b = singles([one("1", ["song"], { item: "spray" })], [one("4", ["idle"], { ability })]); turn(b, [use(0)], [use(0)]); return active(b, 0).boosts.spa; };
     expect(run("none")).toBe(1);

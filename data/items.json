@@ -2540,7 +2540,8 @@
       "evGain": {
         "stat": "hp",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -2558,7 +2559,8 @@
       "evGain": {
         "stat": "atk",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -2576,7 +2578,8 @@
       "evGain": {
         "stat": "def",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -2594,7 +2597,8 @@
       "evGain": {
         "stat": "spa",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -2612,7 +2616,8 @@
       "evGain": {
         "stat": "spd",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -2630,7 +2635,8 @@
       "evGain": {
         "stat": "spe",
         "bonus": 8
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 70
@@ -3830,7 +3836,8 @@
       },
       "evGain": {
         "multiplier": 2
-      }
+      },
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 60
@@ -3950,7 +3957,8 @@
     "category": "held",
     "description": "Held: The holder's ability can't be changed, and other Pokémon's abilities can't ignore it.",
     "held": {
-      "abilityShield": true
+      "abilityShield": true,
+      "ignoresKlutz": true
     },
     "fling": {
       "power": 30

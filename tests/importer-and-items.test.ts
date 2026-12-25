@@ -127,6 +127,7 @@ const TEST_ITEMS = [
     "t-field": { rule: { boosts: { def: 1 }, status: "psn" }, moves: ["15"], types: ["Earth"], effects: [{ type: "volatile", volatile: "t-heavy" }], recharge: true, hazardsBothSides: ["shards"] },
   } } },
   { id: "t-fseed2", name: "FSeed2", category: "held", held: { fieldSeeds: { "still-test": { hazardsBothSides: ["shards"] } } } },
+  { id: "t-fseed3", name: "FSeed3", category: "held", held: { fieldSeeds: { "mire-test": { rule: { boosts: { def: 1 } }, change: { to: "still-test", message: "The seed stilled the field!" } } } } },
   { id: "t-amp", name: "Amp", category: "held", held: { extendsTurns: { "trick-warp": 8 } } },
   { id: "t-figy", name: "Figy", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.25, healPercent: 1 / 3, confuseIfLowers: "atk" } } },
 ];
@@ -581,6 +582,12 @@ describe("held items", () => {
     expect(b.weightOf(me)).toBe(w * 2);
     expect(me.volatiles.has("recharge")).toBe(true);
     expect(b.sides[0].hazards.has("shards") && b.sides[1].hazards.has("shards")).toBe(true);
+  });
+
+  it("a field seed can change the field it goes off on, once its other effects are done", () => {
+    const b = battle(data, [mon(data, "1", 50, { item: "t-fseed3" })], [mon(data, "3", 50)], { startTerrain: "mire-test" });
+    expect([active(b, 0).item, active(b, 0).boosts.def, b.terrain?.id]).toEqual([null, 1, "still-test"]);
+    expect(b.log).toContain("The seed stilled the field!");
   });
 
   it("hazards a field seed lays at the start of a battle wait for later switch-ins", () => {

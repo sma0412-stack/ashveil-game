@@ -85,6 +85,8 @@ export interface MoveUse {
   landed: boolean; ko: boolean;
   /** The field's line about the move has been said; the HP the move costs has been paid. */
   fieldSaid: boolean; paid: boolean;
+  /** The power of a second hit by Parental Bond, settled before the first (the touch can cost the user its ability). */
+  bond?: number;
   /** Effects on the user that have happened: once per move. */
   once: Set<string>;
   /** The targets its last hit struck themselves (not a substitute). */

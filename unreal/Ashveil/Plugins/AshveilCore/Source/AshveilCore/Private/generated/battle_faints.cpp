@@ -132,7 +132,7 @@ V Battle_applyBossEffect(const V& self, const Args& a) {
     }
   }
   if (e_.get(k_ability).b()) {
-    BattleCreature_takeAbility(c_, {e_.get(k_ability)});
+    Battle_changeAbility(self, {c_, e_.get(k_ability)});
     Battle_msg(self, {js::cat({c_.get(k_name), " gained ", self.get(k_data).get(k_abilities).mGet(e_.get(k_ability)).oget(k_name).nnV([&] { return e_.get(k_ability); }), "!"})});
     Battle_runSwitchInAbility(self, {c_});
   }
@@ -249,7 +249,7 @@ V Battle_onFaint(const V& self, const Args& a) {
   c_.put(k_falling, V(false));
   self.put(k_lastFainted, c_);
   Battle_msg(self, {js::cat({c_.get(k_name), " fainted!"})});
-  Battle_restartAbilities(self, {Battle_gasLeaving(self, {c_})});
+  Battle_endGas(self, {c_, Battle_gasOf(self, {c_})});
   Battle_primalCheck(self, {c_});
   Battle_freeCarried(self, {c_, V(true)});
   Battle_releaseHeld(self, {c_});
@@ -273,6 +273,7 @@ V Battle_onFaint(const V& self, const Args& a) {
   if (((heir_.oget(k_hooks).oget(k_inheritsAllyAbility).b() && !self.get(k_data).get(k_abilities).mGet(c_.get(k_ability)).oget(k_hooks).oget(k_cantBeCopied).b()) && !heir_.get(k_ability).eq(c_.get(k_ability)))) {
     BattleCreature_takeAbility(heir_, {c_.get(k_ability)});
     Battle_msg(self, {js::cat({heir_.get(k_name), " took over ", c_.get(k_name), "'s ", Battle_abilityName(self, {heir_}), "!"})});
+    Battle_runSwitchInAbility(self, {heir_});
   }
   if (c_.get(k_side).eqN(1.0)) { Battle_awardExp(self, {c_}); } return V();
 }

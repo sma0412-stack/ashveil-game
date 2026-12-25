@@ -43,8 +43,42 @@ V Battle_runEjects(const V& self, const Args& a) {
 
 V Battle_onEntry(const V& self, const Args& a) {
   const V& c_ = a[0];
-  c_.put(k_isActive, V(true));
-  c_.put(k_moveActions, V(0.0));
+  Battle_arrive(self, {V::arr({c_})}); return V();
+}
+
+V Battle_arrive(const V& self, const Args& a) {
+  const V& list_ = a[0];
+  const V order_ = V::arr().spread(list_).sort([&](const V& a_, const V& b_) -> double { return js::NN{Battle_speed(self, {b_}).n(), Battle_speed(self, {a_}).n()}.sub(); });
+  for (js::Iter it1(order_); it1.next();) { const V c_ = it1.value();
+    c_.put(k_isActive, V(true));
+    c_.put(k_moveActions, V(0.0));
+  }
+  self.put(k_arriving, V::arr().spread(order_));
+  const V hp_ = V::arr({});
+  for (js::Iter it2(order_); it2.next();) { const V c_ = it2.value();
+    self.put(k_arriving, self.get(k_arriving).filter([&](const V& o_, const V&) -> bool { return !o_.eq(c_); }));
+    hp_.push({Battle_comeIn(self, {c_})});
+  }
+  for (js::Iter it3(order_); it3.next();) { const V c_ = it3.value();
+    if ((!c_.get(k_fainted).b() && c_.get(k_hooks).get(k_onSwitchIn).oget(k_afterOthers).b())) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+  }
+  for (js::Iter it4(order_); it4.next();) { const V c_ = it4.value();
+    if (!c_.get(k_fainted).b()) { Battle_fieldSwitchIn(self, {c_}); }
+  }
+  Battle_seekTraces(self, {});
+  Battle_activationItems(self, {});
+  for (js::Iter it5(order_); it5.next();) { const V c_ = it5.value();
+    if (((c_.get(k_boss).oget(k_onEntry).b() && !c_.get(k_bossEntryDone).b()) && !c_.get(k_fainted).b())) {
+      c_.put(k_bossEntryDone, V(true));
+      Battle_applyBossEffect(self, {c_, c_.get(k_boss).get(k_onEntry)});
+    }
+  }
+  if (!self.get(k_openingEntries).b()) { Battle_settleBoosts(self, {}); }
+  order_.forEach([&](const V& c_, const V& i_) -> void { Battle_exitIfHurt(self, {c_, hp_.at(i_)}); }); return V();
+}
+
+V Battle_comeIn(const V& self, const Args& a) {
+  const V& c_ = a[0];
   Battle_applyEntryForms(self, {c_});
   if (c_.get(k_hooks).get(k_typeFromItem).b()) {
     const V it_ = Battle_itemTypeFor(self, {c_, c_.get(k_hooks).get(k_typeFromItem)});
@@ -111,7 +145,7 @@ V Battle_onEntry(const V& self, const Args& a) {
       Battle_msg(self, {hurtMsg_});
       Battle_applyDamage(self, {c_, V(dmg_), V::rec().p(k_indirect, V(true))});
     }
-    if (c_.get(k_fainted).b()) { return V(); }
+    if (c_.get(k_fainted).b()) { return hpOnEntry_; }
     const V st_ = js::opt(def_.get(k_statusByLayer), [&](const V& o12) { return o12.at((js::minOf({layers_.n(), def_.get(k_statusByLayer).len()}) - 1.0)); });
     const V setter_ = Battle_foeSide(self, {c_}).get(k_active).find([&](const V& f_, const V&) -> bool { return (f_.b() && !f_.get(k_fainted).b()); }).nn(V());
     if ((((st_.b() && !c_.get(k_status).b()) && !Battle_statusShield(self, {c_, st_, setter_}).b()) && !Battle_statusImmune(self, {c_, st_}).b())) { Battle_inflictStatus(self, {c_, st_}); }
@@ -124,14 +158,14 @@ V Battle_onEntry(const V& self, const Args& a) {
   for (js::Iter it14(Battle_fieldParts(self, {})); it14.next();) { const V p_ = it14.value();
     for (js::Iter it15(p_.get(k_mods).get(k_onSwitchIn).nnV([&] { return V::arr({}); })); it15.next();) { const V rule_ = it15.value();
       Battle_applyFieldRule(self, {rule_, p_.get(k_field).get(k_name), V::arr({c_})});
-      if (c_.get(k_fainted).b()) { return V(); }
+      if (c_.get(k_fainted).b()) { return hpOnEntry_; }
     }
   }
   const V role_ = Battle_roleOf(self, {c_});
   if (role_.b()) {
     if (role_.get(k_message).b()) { Battle_msg(self, {role_.get(k_message).replaceAll(s_name, c_.get(k_name))}); }
     if (role_.get(k_stats).b()) { Battle_boost(self, {c_, role_.get(k_stats)}); }
-    if (c_.get(k_fainted).b()) { return V(); }
+    if (c_.get(k_fainted).b()) { return hpOnEntry_; }
   }
   Battle_checkThreshold(self, {c_, s_entry});
   const V melt_ = c_.get(k_hooks).get(k_decoy).oget(k_meltsOnEntry);
@@ -151,16 +185,8 @@ V Battle_onEntry(const V& self, const Args& a) {
       Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_hooks).get(k_heroForm).get(k_message).replaceAll(s_name, c_.get(k_name))})});
     }
   }
-  Battle_runSwitchInAbility(self, {c_, V(true)});
-  if (!c_.get(k_fainted).b()) { Battle_fieldSwitchIn(self, {c_}); }
-  Battle_seekTraces(self, {});
-  Battle_activationItems(self, {});
-  if ((c_.get(k_boss).oget(k_onEntry).b() && !c_.get(k_bossEntryDone).b())) {
-    c_.put(k_bossEntryDone, V(true));
-    Battle_applyBossEffect(self, {c_, c_.get(k_boss).get(k_onEntry)});
-  }
-  if (!self.get(k_openingEntries).b()) { Battle_settleBoosts(self, {}); }
-  Battle_exitIfHurt(self, {c_, hpOnEntry_}); return V();
+  if (!c_.get(k_hooks).get(k_onSwitchIn).oget(k_afterOthers).b()) { Battle_runSwitchInAbility(self, {c_, V(true)}); }
+  return hpOnEntry_; return V();
 }
 
 V Battle_doSwitch(const V& self, const Args& a) {
@@ -168,17 +194,17 @@ V Battle_doSwitch(const V& self, const Args& a) {
   const V incoming_ = side_.get(k_party).at(partyIndex_);
   if (((!incoming_.b() || incoming_.get(k_fainted).b()) || incoming_.get(k_isActive).b())) { return V(); }
   const V out_ = side_.get(k_active).at(slot_);
-  const auto passes_ = [=](const Args& a) -> bool { const V& v_ = a[0]; return (pass_.is(s_substitute) ? !!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_substitute).b() : !!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_passable).b()); };
-  const V kept_ = ((pass_.b() && out_.b()) ? V::rec().p(k_boosts, (pass_.is(s_substitute) ? V::rec() : V::rec().spread(out_.get(k_boosts)))).p(k_sub, out_.get(k_substituteHp)).p(k_vols, V::arr().spread(out_.get(k_volatiles)).filter([&](const V& p5, const V&) -> bool { const V v_ = p5.at(0.0); return passes_({v_}); })).p(k_src, V::arr().spread(out_.get(k_volatileSource)).filter([&](const V& p6, const V&) -> bool { const V v_ = p6.at(0.0); return passes_({v_}); })).p(k_crit, V::arr().spread(out_.get(k_critTyped)).filter([&](const V& x7, const V& i8) -> bool { return passes_({x7, i8}); })).p(k_trick, (pass_.is(s_substitute) ? V::null() : out_.get(k_statTrick))) : V::null());
-  const V restart_ = (out_.b() ? Battle_gasLeaving(self, {out_}) : V::arr({}));
   if (out_.b()) {
     Battle_primalCheck(self, {out_});
     Battle_freeCarried(self, {out_, V(true)});
     out_.put(k_carriedBy, V::null());
+    Battle_switchOutAbility(self, {out_});
+    Battle_endGas(self, {out_, Battle_gasOf(self, {out_})});
   }
+  const auto passes_ = [=](const Args& a) -> bool { const V& v_ = a[0]; return (pass_.is(s_substitute) ? !!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_substitute).b() : !!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_passable).b()); };
+  const V kept_ = ((pass_.b() && out_.b()) ? V::rec().p(k_boosts, (pass_.is(s_substitute) ? V::rec() : V::rec().spread(out_.get(k_boosts)))).p(k_sub, out_.get(k_substituteHp)).p(k_vols, V::arr().spread(out_.get(k_volatiles)).filter([&](const V& p5, const V&) -> bool { const V v_ = p5.at(0.0); return passes_({v_}); })).p(k_src, V::arr().spread(out_.get(k_volatileSource)).filter([&](const V& p6, const V&) -> bool { const V v_ = p6.at(0.0); return passes_({v_}); })).p(k_crit, V::arr().spread(out_.get(k_critTyped)).filter([&](const V& x7, const V& i8) -> bool { return passes_({x7, i8}); })).p(k_trick, (pass_.is(s_substitute) ? V::null() : out_.get(k_statTrick))) : V::null());
   if (out_.b()) {
     const V outName_ = out_.get(k_name);
-    Battle_switchOutAbility(self, {out_});
     Battle_releaseHeld(self, {out_});
     BattleCreature_resetOnSwitchOut(out_, {});
     Battle_msg(self, {js::cat({outName_, " was withdrawn."})});
@@ -200,8 +226,7 @@ V Battle_doSwitch(const V& self, const Args& a) {
     if (kept_.get(k_trick).b()) { Battle_tradeStats(self, {incoming_, kept_.get(k_trick)}); }
     if (incoming_.get(k_volatiles).has(s_substitute)) { incoming_.put(k_substituteHp, kept_.get(k_sub)); }
   }
-  Battle_onEntry(self, {incoming_});
-  Battle_restartAbilities(self, {restart_}); return V();
+  Battle_onEntry(self, {incoming_}); return V();
 }
 
 V Battle_releaseHeld(const V& self, const Args& a) {
@@ -294,10 +319,12 @@ V Battle_megaEvolve(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V form_ = Battle_canMega(self, {c_});
   if (!form_.b()) { return V(false); }
+  const V gas_ = Battle_gasOf(self, {c_});
   BattleCreature_settleForm(c_, {form_, V(true), V(false)});
   c_.put(k_megaEvolved, V(true));
   Battle_ownSide(self, {c_}).put(k_megaUsed, V(true));
   Battle_msg(self, {js::cat({c_.get(k_name), " mega evolved into ", c_.get(k_species).get(k_name), "!"})});
+  if (!Battle_gasOf(self, {c_}).b()) { Battle_endGas(self, {c_, gas_}); }
   Battle_runSwitchInAbility(self, {c_});
   Battle_settleBoosts(self, {});
   return V(true); return V();
@@ -357,9 +384,24 @@ V Battle_replace(const V& self, const Args& a) {
   s_.get(k_active).putAt(slot_, c_);
   Battle_disguise(self, {c_});
   Battle_msg(self, {js::cat({c_.get(k_name), " was sent out!"})});
-  Battle_onEntry(self, {c_});
-  Battle_runEjects(self, {});
-  Battle_checkEnd(self, {}); return V();
+  self.get(k_arriving).push({c_});
+  Battle_fillGaps(self, {}); return V();
+}
+
+V Battle_fillGaps(const V& self, const Args& a) {
+  while ((!self.get(k_ended).b() && !js::truthy(Battle_pendingReplacements(self, {V(0.0)}).len()))) {
+    const V gaps_ = Battle_pendingReplacements(self, {V(1.0)});
+    if (js::truthy(gaps_.len())) {
+      Battle_replace(self, {V(1.0), gaps_.at(0.0), Battle_benchFor(self, {V(1.0)}).at(0.0)});
+      return V();
+    }
+    if (!js::truthy(self.get(k_arriving).len())) { return V(); }
+    const V list_ = self.get(k_arriving);
+    self.put(k_arriving, V::arr({}));
+    Battle_arrive(self, {list_});
+    Battle_runEjects(self, {});
+    Battle_checkEnd(self, {});
+  } return V();
 }
 
 V Battle_autoReplace(const V& self, const Args& a) {

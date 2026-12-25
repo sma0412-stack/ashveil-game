@@ -1,7 +1,7 @@
 /** Abilities outside of hits: entering, leaving, weather types, copying, forms, and helpers that look abilities up. */
 import { frac } from "../core/forms";
 import { randInt } from "../core/rng";
-import type { AbilityHooks, BoostKey, MoveDef } from "../core/types";
+import type { AbilityHooks, BoostKey, Id, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import { addStats, part } from "./util";
 
@@ -26,29 +26,38 @@ export const abilities = part({
     const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && !this.turnEnding && (!this.currentMoveUser || this.currentMoveUser === user));
     return past && !this.heldOf(target)?.abilityShield ? {} : h;
   },
+  /** Neutralizing Gas can't get at its ability. */
+  gasProof(c: BattleCreature): boolean {
+    return !!this.data.abilities.get(c.ability)?.hooks?.cantBeReplaced || !!(c.item && this.fieldHeld(c.item)?.abilityShield);
+  },
   /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
   abilityNeutralized(c: BattleCreature): boolean {
-    const raw = (x: BattleCreature) => this.data.abilities.get(x.ability)?.hooks;
-    if (raw(c)?.cantBeReplaced || (c.item && this.fieldHeld(c.item)?.abilityShield)) return false;
+    if (this.gasProof(c)) return false;
     for (const s of this.sides) for (const o of s.active) if (o && o !== c && (!o.fainted || o.falling) && this.gasses(o)) return true;
     return false;
   },
   /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
   gasses(c: BattleCreature): boolean {
     const h = this.data.abilities.get(c.ability)?.hooks;
-    return !!h?.neutralizesAbilities && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
+    return !!h?.neutralizesAbilities && c !== this.gasGone && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
   },
-  /** A creature with neutralizesAbilities is leaving: if no other one is left, returns the creatures whose abilities start working again. */
-  gasLeaving(c: BattleCreature): BattleCreature[] {
-    if (!this.gasses(c)) return [];
+  /** The name of c's ability while it holds back everyone else's (Neutralizing Gas), else null. */
+  gasOf(c: BattleCreature): string | null { return this.gasses(c) ? this.abilityName(c) : null; },
+  /** c leaves, or its ability (gas is the name it had) is switched off or replaced: what it alone held back starts now, fastest first. */
+  endGas(c: BattleCreature, gas: string | null): void {
+    if (!gas) return;
     const others = this.allActive().filter((o) => o !== c && !o.fainted);
-    if (others.some((o) => this.gasses(o))) return [];
-    this.msg(`The effects of ${c.name}'s ${this.abilityName(c)} wore off!`);
-    return others;
+    if (others.some((o) => this.gasses(o))) return;
+    this.msg(`The effects of ${c.name}'s ${gas} wore off!`);
+    this.gasGone = c;
+    for (const o of others.filter((x) => x.isActive && !this.gasProof(x)).sort((a, b) => this.speed(b) - this.speed(a))) this.runSwitchInAbility(o);
+    this.gasGone = null;
   },
-  /** Entry abilities run again once the gas is gone, fastest first. */
-  restartAbilities(list: BattleCreature[]) {
-    for (const o of list.filter((x) => !x.fainted && x.isActive).sort((a, b) => this.speed(b) - this.speed(a))) this.runSwitchInAbility(o);
+  /** Gives c another ability. The caller says so and starts it (runSwitchInAbility). */
+  changeAbility(c: BattleCreature, id: Id): void {
+    const gas = this.gasOf(c);
+    c.takeAbility(id);
+    this.endGas(c, gas);
   },
   /** An illusion ability makes c look like the last healthy party member after it. */
   disguise(c: BattleCreature) {
@@ -171,20 +180,20 @@ export const abilities = part({
     if (foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
       if (f.substituteHp > 0) { this.msg(`It doesn't affect ${f.name}...`); continue; }
-      const rev = this.defHooks(c, f).intimidateReversed;
-      if (rev && Object.values(foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
-      const fh = this.defHooks(c, f);
+      const fh = this.defHooks(c, f), scares = (foeStats.atk ?? 0) < 0;
       let fs = foeStats;
-      if ((fs.atk ?? 0) < 0 && fh.intimidateImmune) {
-        this.msg(`[${this.abilityName(f)}] ${f.name}'s Attack was not lowered!`);
+      const atk0 = f.boosts.atk;
+      if (scares && (fh.intimidateReversed || fh.intimidateImmune)) {
         const { atk: _atk, ...rest } = fs;
         fs = rest;
+        this.msg(`[${this.abilityName(f)}] ${fh.intimidateReversed ? `${f.name} stood its ground!` : `${f.name}'s Attack was not lowered!`}`);
+        if (fh.intimidateReversed) this.boost(f, fh.intimidateReversed);
       }
-      const atk0 = f.boosts.atk;
       if (Object.keys(fs).length) this.boost(f, fs, c);
-      if (fh.onIntimidated && (foeStats.atk ?? 0) < 0 && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
+      if (fh.onIntimidated && scares && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
       const orb = this.heldOf(f)?.onIntimidatedStats;
-      if (orb && Object.values(foeStats).some((v) => (v ?? 0) < 0)) {
+      // also when an ability kept the Attack up, but not if it couldn't go any lower or the holder can't get faster
+      if (orb && scares && f.boosts.spe < 6 && atk0 !== ((fh.statChangeMultiplier ?? 1) < 0 ? 6 : -6)) {
         this.msg(`${f.name} used its ${this.data.getItem(f.item!).name}!`);
         f.item = null;
         this.boost(f, orb);
@@ -283,12 +292,12 @@ export const abilities = part({
     if (!foes.length) return;
     const foe = foes.length === 1 ? foes[0] : foes[randInt(this.rng, 0, foes.length - 1)];
     this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
-    c.takeAbility(foe.ability);
+    this.changeAbility(c, foe.ability);
     this.runSwitchInAbility(c);
   },
   /** A Trace that found nothing to copy keeps looking: whenever a creature comes in and after each action. */
   seekTraces() {
-    for (const c of this.allActive()) if (!c.fainted && c.hooks.onSwitchIn?.trace) this.traceFoe(c);
+    for (const c of this.allActive()) if (!c.fainted && c.hooks.onSwitchIn?.trace && !this.arriving.includes(c)) this.traceFoe(c);
   },
   /** Volatiles that go along when stat changes are copied (critical-hit boosts: Transform, Psych Up, Costar). */
   copyBoostVolatiles(from: BattleCreature, to: BattleCreature) {
@@ -312,7 +321,7 @@ export const abilities = part({
     c.typeOverride = [...t.ownTypes];
     c.addedType = t.addedType;
     c.weatherTyped = false;
-    c.takeAbility(t.ability);
+    this.changeAbility(c, t.ability);
     c.boosts = { ...t.boosts };
     c.timesHit = t.timesHit;
     this.copyBoostVolatiles(t, c);

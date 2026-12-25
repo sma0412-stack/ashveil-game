@@ -148,7 +148,7 @@ describe("the steps of a move", () => {
     turn(b, [use(0)], [use(0)]);
     expect(b.sides[0].hazards.has("shards")).toBe(true);
   });
-  it("losing its form lock: a move aimed at nobody left fails without a type change", async () => {
+  it("a move whose target is gone goes at the other foe, and its type with it", async () => {
     const { one, doubles } = await lab({ abilities: { shifty: { protean: true } }, moves: { wet: { type: "Water", power: 10 }, finish: { power: 200, priority: 1 } } });
     const b = doubles([one("1", ["wet"], { ability: "shifty" }), one("1", ["finish"])], [one("3", ["idle"]), one("3", ["idle"])]);
     active(b, 1, 0).hp = active(b, 1, 1).hp = 1;

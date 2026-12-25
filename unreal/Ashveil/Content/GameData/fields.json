@@ -19008,7 +19008,8 @@
         ],
         "multiplier": 1.5,
         "as": "stat"
-      }
+      },
+      "ofAbility": true
     },
     {
       "id": "focus-energy-plus",

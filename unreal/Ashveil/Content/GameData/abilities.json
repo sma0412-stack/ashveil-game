@@ -300,6 +300,7 @@
     "name": "Comatose",
     "description": "This Pokémon always  acts as though it were Asleep.",
     "hooks": {
+      "notIgnorable": true,
       "statusImmunities": [
         "brn",
         "par",
@@ -385,6 +386,7 @@
     "description": "Copies ally's stat changes on entering battle.",
     "hooks": {
       "onSwitchIn": {
+        "afterOthers": true,
         "copyAllyBoosts": true
       }
     }
@@ -794,6 +796,9 @@
     "name": "Forecast",
     "description": "Changes Castform's type and form to match the weather.",
     "hooks": {
+      "onlyFor": [
+        "351"
+      ],
       "inertWhenTransformed": true,
       "weatherTypes": {
         "sun": [
@@ -964,6 +969,9 @@
     "name": "Gulp Missile",
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
+      "onlyFor": [
+        "845"
+      ],
       "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
@@ -1093,6 +1101,7 @@
     "description": "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
     "hooks": {
       "onSwitchIn": {
+        "afterOthers": true,
         "allyHealPercent": 0.25
       }
     }
@@ -1229,7 +1238,8 @@
     "hooks": {
       "preventStatDrops": [
         "acc"
-      ]
+      ],
+      "ignoresEvasion": true
     }
   },
   {
@@ -2570,6 +2580,7 @@
     "name": "Shields Down",
     "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
     "hooks": {
+      "notIgnorable": true,
       "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,

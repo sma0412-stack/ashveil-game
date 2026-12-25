@@ -122,7 +122,7 @@ export const faints = part({
       }
     }
     if (e.ability) {
-      c.takeAbility(e.ability);
+      this.changeAbility(c, e.ability);
       this.msg(`${c.name} gained ${this.data.abilities.get(e.ability)?.name ?? e.ability}!`);
       this.runSwitchInAbility(c);
     }
@@ -201,7 +201,7 @@ export const faints = part({
     c.falling = false;
     this.lastFainted = c;
     this.msg(`${c.name} fainted!`);
-    this.restartAbilities(this.gasLeaving(c));
+    this.endGas(c, this.gasOf(c));
     this.primalCheck(c);
     this.freeCarried(c, true);
     this.releaseHeld(c);
@@ -217,6 +217,7 @@ export const faints = part({
     if (heir?.hooks.inheritsAllyAbility && !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied && heir.ability !== c.ability) {
       heir.takeAbility(c.ability);
       this.msg(`${heir.name} took over ${c.name}'s ${this.abilityName(heir)}!`);
+      this.runSwitchInAbility(heir);
     }
     if (c.side === 1) this.awardExp(c);
   },

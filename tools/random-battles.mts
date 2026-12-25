@@ -141,7 +141,7 @@ for (let n = 1; n <= COUNT; n++) {
   let turns = 0;
   while (!b.ended && turns++ < MAX_TURNS) {
     b.runTurn(chooseActions(b, 0, 2), chooseActions(b, 1, 2));
-    for (const slot of b.pendingReplacements(0)) { const bench = b.benchFor(0); if (bench.length) b.replace(0, slot, bench[0]); }
+    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
     flush();
     if (!b.ended) replay.push(hpLine());
   }

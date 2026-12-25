@@ -624,11 +624,6 @@ V Battle_useMoveInner(const V& self, const Args& a) {
     Battle_takeStance(self, {user_, move_});
   }
   self.put(k_lastMoveUsedId, move_.get(k_id));
-  const bool again_ = user_.get(k_lastUsedId).eq(move_.get(k_id));
-  const bool newItem_ = (!!Battle_heldOf(self, {user_}).oget(k_consecutiveBoost).b() && !user_.get(k_item).eq(user_.get(k_usedWith)));
-  user_.put(k_usedWith, user_.get(k_item));
-  if (newItem_) { user_.put(k_consecutiveUses, V(0.0)); } else if (((again_ && (user_.get(k_workedTurn).n() >= 0.0)) && (user_.get(k_workedTurn).n() >= (self.get(k_turn).n() - 1.0)))) { user_.inc(k_consecutiveUses, 1.0); } else if ((continuing_ && lockBefore_.oget(k_kind).is(s_charge))) { user_.put(k_consecutiveUses, (again_ ? user_.get(k_consecutiveUses).add(V(1.0)) : V(1.0))); } else { user_.put(k_consecutiveUses, V(0.0)); }
-  user_.put(k_lastUsedId, move_.get(k_id));
   const V streakBefore_ = ((user_.get(k_moveStreak).oget(k_id).eq(move_.get(k_id)) && (user_.get(k_moveStreak).get(k_turn).n() >= (self.get(k_turn).n() - 1.0))) ? user_.get(k_moveStreak).get(k_n) : V(0.0));
   if (!streakBefore_.b()) { user_.put(k_moveStreak, V::null()); }
   if ((move_.get(k_locksUser).b() && slot_.b())) { user_.put(k_moveLock, slot_.get(k_id)); }
@@ -685,6 +680,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
       return V();
     }
   }
+  Battle_countUse(self, {user_, move_, V((continuing_ && lockBefore_.oget(k_kind).is(s_charge)))});
   if ((continuing_ && user_.get(k_locked).oget(k_kind).is(s_charge))) {
     const bool empty_ = (!!move_.get(k_carriesTarget).b() && !Battle_allActive(self, {}).some([&](const V& c_, const V&) -> bool { return (c_.get(k_carriedBy).eq(user_) && !c_.get(k_fainted).b()); }));
     user_.put(k_locked, V::null());
@@ -886,8 +882,8 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   }
   Battle_rollFieldPower(self, {user_, move_, type_});
   for (js::Iter it18(V::arr().spread(user_.get(k_volatiles))); it18.next();) { const V v_ = it18.at(0);
-    const V pb_ = self.get(k_data).get(k_volatiles).mGet(v_).oget(k_powerBoost);
-    if ((!pb_.b() || (pb_.get(k_types).b() && !pb_.get(k_types).includes(type_)))) { continue; }
+    const V def_ = self.get(k_data).get(k_volatiles).mGet(v_); const V pb_ = def_.oget(k_powerBoost);
+    if (((!pb_.b() || (pb_.get(k_types).b() && !pb_.get(k_types).includes(type_))) || ((def_.oget(k_ofAbility).b() && !user_.get(k_hooks).get(k_onTryHit).b()) && !user_.get(k_hooks).get(k_onSwitchIn).b()))) { continue; }
     self.nnUpd(k_volatileBoosts, [&] { return V::rec().p(k_user, user_).p(k_moveId, move_.get(k_id)).p(k_power, V::arr({})).p(k_stat, V::arr({})); }).at(pb_.get(k_as).nn(s_power)).push({pb_.get(k_multiplier)});
   }
   const bool spread_ = ((self.get(k_format).is(s_doubles) && (targets_.len() > 1.0)) && !move_.get(k_splitsHits).b());
@@ -948,7 +944,7 @@ V Battle_wontWork(const V& self, const Args& a) {
   if (((move_.get(k_healsAllies).b() && targets_.at(0.0).oget(k_side).eq(user_.get(k_side))) && Battle_hasVolatileWith(self, {user_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b())) { return no_; }
   if ((move_.get(k_asleepOnly).b() && !Battle_asleep(self, {user_}).b())) { return no_; }
   if (((move_.get(k_needsTerrain).b() && !self.get(k_terrain).b()) && !self.get(k_overlay).b())) { return no_; }
-  if ((move_.get(k_usableBy).b() && !Battle_isSpecies(self, {user_, move_.get(k_usableBy)}).b())) { return no_; }
+  if ((move_.get(k_usableBy).b() && !BattleCreature_isOf(user_, {move_.get(k_usableBy)}).b())) { return no_; }
   if (((move_.get(k_needsDoubles).b() && !self.get(k_format).is(s_doubles)) && move_.get(k_target).is(s_self))) { return no_; }
   if ((move_.get(k_needsBench).b() && !js::truthy(Battle_benchFor(self, {user_.get(k_side)}).len()))) { return no_; }
   if (((move_.get(k_flingsItem).b() && !(Battle_usableItem(self, {user_}).oget(k_fling).b() && Battle_itemRemovable(self, {user_}).b())) || (move_.get(k_naturalGift).b() && !Battle_usableItem(self, {user_}).oget(k_naturalGift).b()))) { return no_; }
@@ -1092,12 +1088,6 @@ V Battle_hasStatus(const V& self, const Args& a) {
   return (c_.get(k_status).eq(s_) ? V(true) : (s_.is(s_slp) ? Battle_asleep(self, {c_}) : V(false))); return V();
 }
 
-V Battle_isSpecies(const V& self, const Args& a) {
-  const V& c_ = a[0]; const V& ids_ = a[1];
-  const V sp_ = c_.get(k_species);
-  return V(ids_.some([&](const V& id_, const V&) -> bool { return ((id_.eq(sp_.get(k_id)) || id_.eq(sp_.get(k_baseSpecies))) || (!sp_.get(k_baseDexId).none() && id_.eq(js::toStr(sp_.get(k_baseDexId))))); })); return V();
-}
-
 V Battle_needsUnmet(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2];
   const V ok_ = (!move_.get(k_needsTargetAsleep).b() ? V(true) : Battle_asleep(self, {target_})).andV([&] { return (!move_.get(k_needsOppositeGender).b() ? V(true) : Battle_effectConditionMet(self, {s_oppositeGender, user_, target_})); });
@@ -1129,6 +1119,15 @@ V Battle_statusMoveTypeImmune(const V& self, const Args& a) {
   return V(true); return V();
 }
 
+V Battle_countUse(const V& self, const Args& a) {
+  const V& user_ = a[0]; const V& move_ = a[1]; const V& charged_ = a[2];
+  const bool again_ = user_.get(k_lastUsedId).eq(move_.get(k_id));
+  const bool newItem_ = (!!Battle_heldOf(self, {user_}).oget(k_consecutiveBoost).b() && !user_.get(k_item).eq(user_.get(k_usedWith)));
+  user_.put(k_usedWith, user_.get(k_item));
+  if (charged_.b()) { user_.put(k_consecutiveUses, ((again_ && !newItem_) ? user_.get(k_consecutiveUses).add(V(1.0)) : V(1.0))); } else if ((((again_ && !newItem_) && (user_.get(k_workedTurn).n() >= 0.0)) && (user_.get(k_workedTurn).n() >= (self.get(k_turn).n() - 1.0)))) { user_.inc(k_consecutiveUses, 1.0); } else { user_.put(k_consecutiveUses, V(0.0)); }
+  user_.put(k_lastUsedId, move_.get(k_id)); return V();
+}
+
 V Battle_aimed(const V& self, const Args& a) {
   const V& move_ = a[0];
   return V(!l_self_allySide_foeSide_field_all().includes(move_.get(k_target))); return V();
@@ -1145,13 +1144,14 @@ V Battle_applyStatusMove(const V& self, const Args& a) {
   const auto reflects_ = [&](const Args& a) -> V { const V& t_ = a[0]; return ((((!bounced_.b() && !t_.eq(user_)) && !t_.get(k_fainted).b()) && move_.get(k_flags).includes(s_reflectable)) ? (!!Battle_defHooks(self, {user_, t_}).get(k_reflectsStatusMoves).b() ? V(true) : Battle_hasVolatileWith(self, {t_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_reflectsStatusMoves).b()); })})) : V(false)); };
   const auto bounce_ = [&](const Args& a) -> V { const V& t_ = a[0]; Battle_msg(self, {js::cat({(Battle_hasVolatileWith(self, {t_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_reflectsStatusMoves).b()); })}).b() ? s_ : js::cat({"[", Battle_abilityName(self, {t_}), "] "})), t_.get(k_name), " bounced the ", move_.get(k_name), " back!"})});
     Battle_bounceBoost(self, {t_});
+    Battle_countUse(self, {t_, move_, V(false)});
     const V mover_ = self.get(k_currentMoveUser);
     self.put(k_currentMoveUser, t_);
     Battle_applyStatusMove(self, {t_, move_, Battle_resolveTargets(self, {t_, move_, V::rec().p(k_side, user_.get(k_side)).p(k_slot, V(self.get(k_sides).at(user_.get(k_side)).get(k_active).indexOf(user_))), moveType_}), moveType_, V(true)});
     self.put(k_currentMoveUser, mover_);
     self.put(k_failSaid, V(true)); return V(); };
   if (move_.get(k_target).is(s_foeSide)) {
-    const V mirror_ = Battle_foeSide(self, {user_}).get(k_active).find([&](const V& f_, const V&) -> bool { return (!!f_.b() && reflects_({f_}).b()); });
+    const V mirror_ = Battle_foeSide(self, {user_}).get(k_active).find([&](const V& f_, const V&) -> bool { return ((!!f_.b() && !Battle_hiddenIn(self, {f_}).b()) && reflects_({f_}).b()); });
     if (mirror_.b()) {
       bounce_({mirror_});
       return V();

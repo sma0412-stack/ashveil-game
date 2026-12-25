@@ -41,7 +41,7 @@ V Battle_modifiedStat(const V& self, const Args& a) {
   for (js::Iter it5(self.get(k_sides).at(c_.get(k_side)).get(k_active)); it5.next();) { const V g_ = it5.value();
     if ((g_.b() && !g_.get(k_fainted).b())) {
       for (js::Iter it6(hooksOf_({g_}).get(k_allyStatMultipliers).nnV([&] { return V::arr({}); })); it6.next();) { const V sm_ = it6.value();
-        if ((Battle_condOk(self, {g_, sm_}).b() && (!sm_.get(k_species).b() || Battle_isSpecies(self, {g_, sm_.get(k_species)}).b()))) { by_({sm_.get(k_stats).at(key_)}); }
+        if ((Battle_condOk(self, {g_, sm_}).b() && (!sm_.get(k_species).b() || BattleCreature_isOf(g_, {sm_.get(k_species)}).b()))) { by_({sm_.get(k_stats).at(key_)}); }
       }
     }
   }
@@ -509,6 +509,8 @@ V Battle_asUsedBy(const V& self, const Args& a) {
   if (Battle_teraBlastActive(self, {user_, move_}).b()) { move_ = Battle_teraBlastFor(self, {user_, move_}); }
   const V tw_ = move_.get(k_targetWhen);
   if ((((tw_.b() && (!tw_.get(k_terrains).b() || Battle_terrainUp(self, {tw_.get(k_terrains)}).b())) && (!tw_.get(k_grounded).b() || Battle_isGrounded(self, {user_}).b())) && (!tw_.get(k_userTypes).b() || tw_.get(k_userTypes).some([&](const V& t_, const V&) -> bool { return user_.get(k_types).includes(t_); })))) { move_ = V::rec().spread(move_).p(k_target, tw_.get(k_target)); }
+  const V by_ = Battle_heldOf(self, {user_}).oget(k_flagPower);
+  if ((move_.get(k_flags).includes(s_contact) && (user_.get(k_hooks).get(k_noContact).b() || (by_.oget(k_noContact).b() && move_.get(k_flags).includes(by_.get(k_flag)))))) { move_ = V::rec().spread(move_).p(k_flags, move_.get(k_flags).filter([&](const V& f_, const V&) -> bool { return !f_.is(s_contact); })); }
   return ((move_.get(k_categoryByAttack).b() && Battle_attacksPhysically(self, {user_}).b()) ? V::rec().spread(move_).p(k_category, s_physical) : move_); return V();
 }
 

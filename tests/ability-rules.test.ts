@@ -103,6 +103,75 @@ describe("when abilities act", () => {
     const raised = (theirs: string) => { const c = singles([one("2", ["flame"], { ability: "breaker" })], [one("4", ["idle"], { ability: theirs })]); turn(c, [use(0)], [use(0)]); return active(c, 1).boosts.atk; };
     expect([raised("hot"), raised("proud")]).toEqual([0, 1]);
   });
+  it("a second hit by Parental Bond stays weak when the first one cost the user the ability", async () => {
+    const { one, singles } = await lab({ abilities: { bond: { parentalBond: 0.25 }, spread: { onContact: { giveAbility: true } } } });
+    const dealt = (foe: string) => {
+      const b = singles([one("1", ["touch"], { ability: "bond" })], [one("4", ["idle"], { ability: foe })]);
+      turn(b, [use(0)], [use(0)]);
+      return { dealt: active(b, 1).maxHp - active(b, 1).hp, ability: active(b, 0).ability };
+    };
+    const plain = dealt("none"), touched = dealt("spread");
+    expect([plain.ability, touched.ability]).toEqual(["bond", "spread"]);
+    expect(touched.dealt).toBe(plain.dealt);
+  });
+  it("standing firm against a scare, and an Adrenaline Orb, answer only a drop in Attack", async () => {
+    const { one, singles } = await lab({
+      abilities: { scare: { onSwitchIn: { foeStats: { atk: -1 } } }, sweet: { onSwitchIn: { foeStats: { eva: -1 } } }, guard: { intimidateReversed: { atk: 1 } }, calm: { intimidateImmune: true } },
+      items: { orb: { onIntimidatedStats: { spe: 1 } } },
+    });
+    const met = (foe: string, ability: string) => {
+      const b = singles([one("1", ["idle"], { ability, item: "orb" })], [one("4", ["idle"], { ability: foe })]), c = active(b, 0);
+      return [c.boosts.atk, c.boosts.eva, c.boosts.spe, c.item];
+    };
+    expect(met("scare", "guard")).toEqual([1, 0, 1, null]);
+    expect(met("scare", "calm")).toEqual([0, 0, 1, null]); // the orb goes off even when the ability kept the Attack up
+    expect(met("scare", "none")).toEqual([-1, 0, 1, null]);
+    expect(met("sweet", "guard")).toEqual([0, -1, 0, "orb"]);
+    expect(met("sweet", "none")).toEqual([0, -1, 0, "orb"]);
+  });
+  it("an ability made for one species does nothing for another", async () => {
+    const { one, singles } = await lab({ abilities: { own: { onlyFor: ["1"], onSwitchIn: { selfStats: { def: 1 } } } } });
+    const b = singles([one("1", ["idle"], { ability: "own" })], [one("4", ["idle"], { ability: "own" })]);
+    expect([active(b, 0).boosts.def, active(b, 1).boosts.def]).toEqual([1, 0]);
+  });
+  it("Long Reach and a Punching Glove take the contact away altogether, Protective Pads only its consequences", async () => {
+    const { one, singles } = await lab({
+      moves: { fist: { power: 40, flags: ["contact", "protect", "punch"] } },
+      abilities: { reach: { noContact: true }, fluff: { damageTaken: [{ contact: true, multiplier: 0.5 }] } },
+      items: { glove: { flagPower: { flag: "punch", multiplier: 1, noContact: true } }, pads: { noContact: true } },
+    });
+    const dealt = (o: object, foe: string) => {
+      const b = singles([one("1", ["fist"], o)], [one("4", ["idle"], { ability: foe })]);
+      turn(b, [use(0)], [use(0)]);
+      return active(b, 1).maxHp - active(b, 1).hp;
+    };
+    const full = dealt({}, "none"), half = dealt({}, "fluff");
+    expect(half).toBeLessThan(full);
+    expect([dealt({ ability: "reach" }, "fluff"), dealt({ item: "glove" }, "fluff"), dealt({ item: "pads" }, "fluff")]).toEqual([full, full, half]);
+  });
+  it("Flash Fire's boost belongs to the ability: no use while that is off, gone when it is lost", async () => {
+    const { one, singles } = await lab({
+      moves: { flame: { type: "Fire", power: 20 }, hush: { category: "status", onHitEffects: [{ type: "volatile", volatile: "hushed" }] }, gift: { category: "status", onHitEffects: [{ type: "setAbility", ability: "other" }] } },
+      volatiles: { lit: { powerBoost: { types: ["Fire"], multiplier: 1.5, as: "stat" }, ofAbility: true }, hushed: { suppressesAbility: true } },
+      abilities: { flash: { onTryHit: { absorbType: "Fire", volatile: "lit" } }, other: {}, gas: { neutralizesAbilities: true } },
+    });
+    const has = (foeMoves: string[], then: number) => {
+      const b = singles([one("1", ["idle", "flame"], { ability: "flash" })], [one("4", foeMoves)]);
+      turn(b, [use(0)], [use(0)]);
+      expect(active(b, 0).volatiles.has("lit")).toBe(true);
+      turn(b, [use(0)], [use(then)]);
+      return active(b, 0).volatiles.has("lit");
+    };
+    expect([has(["flame", "idle"], 1), has(["flame", "hush"], 1), has(["flame", "gift"], 1)]).toEqual([true, false, false]);
+    const dealt = (gas: boolean, lit: boolean) => {
+      const b = singles([one("1", ["flame"], { ability: "flash" })], [one("4", ["idle"], gas ? { ability: "gas" } : {})]);
+      if (lit) active(b, 0).volatiles.set("lit", -1);
+      turn(b, [use(0)], [use(0)]);
+      return active(b, 1).maxHp - active(b, 1).hp;
+    };
+    expect(dealt(false, true)).toBeGreaterThan(dealt(false, false));
+    expect(dealt(true, true)).toBe(dealt(true, false));
+  });
   it("Gorilla Tactics holds the holder to its first move until it leaves", async () => {
     const { one, singles } = await lab({ abilities: { stubborn: { locksMove: true } } });
     const b = singles([one("1", ["hit", "quick"], { ability: "stubborn" }), one("2", ["idle"])], [one("4", ["idle"])]);

@@ -56,6 +56,8 @@ V Battle_new(const Args& a) {
   self.put(k_usingMove, V::null());
   self.put(k_abilityIgnorer, V::null());
   self.put(k_openingEntries, V(false));
+  self.put(k_arriving, V::arr({}));
+  self.put(k_gasGone, V::null());
   self.put(k_shelled, V::set());
   self.put(k_pendingDrags, V::arr({}));
   self.put(k_pendingEjects, V::arr({}));
@@ -152,16 +154,13 @@ V Battle_start(const V& self, const Args& a) {
   const V entrants_ = Battle_allActive(self, {}).sort([&](const V& a_, const V& b_) -> double { return js::NN{Battle_speed(self, {b_}).n(), Battle_speed(self, {a_}).n()}.sub(); });
   for (js::Iter it3(entrants_); it3.next();) { const V c_ = it3.value();
     Battle_disguise(self, {c_});
-    c_.put(k_isActive, V(true));
     Battle_msg(self, {js::cat({c_.get(k_name), " entered the battle."})});
   }
   self.put(k_openingEntries, V(true));
   { const auto end4 = js::finally([&] {
       self.put(k_openingEntries, V(false));
     });
-    for (js::Iter it5(entrants_); it5.next();) { const V c_ = it5.value();
-      Battle_onEntry(self, {c_});
-    }
+    Battle_arrive(self, {entrants_});
   }
   Battle_update(self, {});
   Battle_settleBoosts(self, {});

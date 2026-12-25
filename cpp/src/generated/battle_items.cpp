@@ -32,7 +32,7 @@ V Battle_consumeItem(const V& self, const Args& a) {
   if ((!id_.b() || !berry_)) { return V(); }
   c_.put(k_lastBerry, id_);
   c_.put(k_ateBerry, V(true));
-  if ((c_.get(k_hooks).get(k_reuseBerry).b() && !c_.get(k_cudChew).b())) { c_.put(k_cudChew, V::rec().p(k_item, id_).p(k_turns, V(2.0))); }
+  if (c_.get(k_hooks).get(k_reuseBerry).b()) { c_.put(k_cudChew, V::rec().p(k_item, id_).p(k_due, self.get(k_turn).add(V(1.0)))); }
   if (((c_.get(k_hooks).get(k_berryHealBonus).b() && !c_.get(k_fainted).b()) && (c_.get(k_hp).n() < c_.get(k_maxHp).n()))) {
     Battle_heal(self, {c_, V(std::floor((c_.get(k_maxHp).n() * c_.get(k_hooks).get(k_berryHealBonus).n())))});
     Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " restored HP."})});
@@ -86,7 +86,8 @@ V Battle_heldOf(const V& self, const Args& a) {
   if (c_.get(k_away).b()) { return V(); }
   if (((c_.get(k_item).b() && c_.get(k_volatiles).get(k_size).b()) && Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_suppressesItem).b()); })}).b())) { return V(); }
   if (((c_.get(k_item).b() && self.get(k_pseudo).get(k_size).b()) && V::arr().spread(self.get(k_pseudo).keys()).some([&](const V& id_, const V&) -> bool { return self.get(k_data).get(k_pseudo).mGet(id_).oget(k_suppressesItems).b(); }))) { return V(); }
-  const V h_ = ((c_.get(k_item).b() && !c_.get(k_hooks).get(k_klutz).b()) ? Battle_fieldHeld(self, {c_.get(k_item)}) : V());
+  const V h_ = (c_.get(k_item).b() ? Battle_fieldHeld(self, {c_.get(k_item)}) : V());
+  if (((h_.b() && !h_.get(k_ignoresKlutz).b()) && c_.get(k_hooks).get(k_klutz).b())) { return V(); }
   if (h_.oget(k_species).b()) {
     const V sp_ = (c_.get(k_transformed).b() ? GameData_getSpecies(self.get(k_data), {c_.get(k_preTransformForm)}) : c_.get(k_species));
     if ((c_.get(k_transformed).b() && h_.get(k_notWhenTransformed).b())) { return V(); }
@@ -102,7 +103,7 @@ V Battle_checkPinchHeal(const V& self, const Args& a) {
   if ((c_.get(k_fainted).b() || !Battle_canEatBerry(self, {c_}).b())) { return V(); }
   if ((h_.b() && (c_.get(k_healsWait).b() || Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b()))) { return V(); }
   if ((h_.b() && js::NN{c_.get(k_hp).n(), js::NN{c_.get(k_maxHp).n(), Battle_pinchAt(self, {c_, h_.get(k_belowPercent)}).n()}.mul()}.le())) {
-    const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = Battle_berryMult(self, {c_});
+    const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = (held_.oget(k_berry).b() ? Battle_berryMult(self, {c_}) : V(1.0));
     Battle_consumeItem(self, {c_});
     Battle_healMI(self, {c_, (!h_.get(k_amount).isUndef() ? V((h_.get(k_amount).n() * m_.n())) : V((js::NN{c_.get(k_maxHp).n(), f_frac({h_.get(k_healPercent).nn(V(0.0))}).n()}.mul() * m_.n())))});
     Battle_msg(self, {js::cat({c_.get(k_name), " restored HP using its ", name_, "!"})});
@@ -170,7 +171,7 @@ V Battle_useFieldSeed(const V& self, const Args& a) {
     Battle_msg(self, {js::cat({c_.get(k_name), " became ", s_.get(k_types).join(s__2), " type!"})});
   }
   if ((s_.get(k_ability).b() && !c_.get(k_fainted).b())) {
-    BattleCreature_takeAbility(c_, {s_.get(k_ability)});
+    Battle_changeAbility(self, {c_, s_.get(k_ability)});
     Battle_msg(self, {js::cat({c_.get(k_name), "'s ability became ", Battle_abilityName(self, {c_}), "!"})});
   }
   for (js::Iter it1(s_.get(k_moves).nnV([&] { return V::arr({}); })); it1.next();) { const V id_ = it1.value();

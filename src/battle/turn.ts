@@ -67,7 +67,7 @@ export const turn = part({
     this.turnPos = -1;
     if (!this.ended) { this.endOfTurn(); this.activationItems(); }
     this.checkEnd();
-    if (!this.ended) this.autoReplace(1);
+    this.fillGaps();
     this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
   },
   /** The nudge inside a priority bracket, decided as the turn begins: last (Stall, Lagging Tail) or first (Quick Claw, Quick Draw, Custap Berry). */
@@ -187,7 +187,7 @@ export const turn = part({
       if (--w.turns > 0) continue;
       this.wishes.splice(this.wishes.indexOf(w), 1);
       const t = this.sides[w.side].active[w.slot];
-      if (!t || t.fainted || t.hp >= t.maxHp) continue;
+      if (!t || t.fainted || t.hp >= t.maxHp || this.hasVolatileWith(t, (d) => !!d.blocksHealing)) continue;
       this.msg(`${w.from}'s wish came true!`);
       this.healMI(t, w.amount);
     }
@@ -441,7 +441,7 @@ export const turn = part({
         this.msg(`[${this.abilityName(c)}] ${c.name} harvested one ${this.data.items.get(c.item)?.name ?? c.item}!`);
       }
     }
-    if (c.cudChew && --c.cudChew.turns <= 0) { const id = c.cudChew.item; c.cudChew = null; this.eatBerryAgain(c, id); }
+    if (c.cudChew && this.turn >= c.cudChew.due) { const id = c.cudChew.item; c.cudChew = null; this.eatBerryAgain(c, id); }
     if (c.hooks.picksUpItems && !c.item) {
       const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.thisTurn());
       if (from.length) {

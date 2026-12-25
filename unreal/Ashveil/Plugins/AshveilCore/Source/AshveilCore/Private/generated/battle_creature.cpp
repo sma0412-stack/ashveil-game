@@ -153,6 +153,12 @@ V BattleCreature_setTypes(const V& self, const Args& a) {
   self.put(k_addedType, V::null()); return V();
 }
 
+V BattleCreature_isOf(const V& self, const Args& a) {
+  const V& ids_ = a[0];
+  const V sp_ = BattleCreature_get_species(self);
+  return V(ids_.some([&](const V& id_, const V&) -> bool { return ((id_.eq(sp_.get(k_id)) || id_.eq(sp_.get(k_baseSpecies))) || (!sp_.get(k_baseDexId).none() && id_.eq(js::toStr(sp_.get(k_baseDexId))))); })); return V();
+}
+
 V BattleCreature_resolveForm(const V& self, const Args& a) {
   const V& key_ = a[0];
   const V own_ = self.get(k_ref).get(k_speciesId);
@@ -164,8 +170,18 @@ V BattleCreature_resolveForm(const V& self, const Args& a) {
 V BattleCreature_takeAbility(const V& self, const Args& a) {
   const V& id_ = a[0];
   if (BattleCreature_get_hooks(self).get(k_locksMove).b()) { self.put(k_lockedMove, V::null()); }
+  BattleCreature_loseAbilityVolatiles(self, {});
   self.put(k_ability, id_);
   self.put(k_proteanUsed, V(false)); return V();
+}
+
+V BattleCreature_loseAbilityVolatiles(const V& self, const Args& a) {
+  for (js::Iter it1(V::arr().spread(self.get(k_volatiles).keys())); it1.next();) { const V v_ = it1.value();
+    if (self.get(k_data).get(k_volatiles).mGet(v_).oget(k_ofAbility).b()) {
+      self.get(k_volatiles).del(v_);
+      self.get(k_volatileSource).del(v_);
+    }
+  } return V();
 }
 
 V BattleCreature_changeForm(const V& self, const Args& a) {
@@ -361,7 +377,8 @@ V BattleCreature_get_hooks(const V& self) {
   }
   if (js::optB(self.get(k_gassed), [&](const V& o2) { return o2({self}).b(); })) { return V::rec(); }
   if ((self.get(k_transformed).b() && self.get(k_data).get(k_abilities).mGet(self.get(k_ability)).oget(k_hooks).oget(k_inertWhenTransformed).b())) { return V::rec(); }
-  return js::opt(self.get(k_hooksOverlay), [&](const V& o3) { return o3({self.get(k_ability), self}); }).nnV([&] { return self.get(k_data).get(k_abilities).mGet(self.get(k_ability)).oget(k_hooks); }).nnV([&] { return V::rec(); }); return V();
+  const V h_ = js::opt(self.get(k_hooksOverlay), [&](const V& o4) { return o4({self.get(k_ability), self}); }).nnV([&] { return self.get(k_data).get(k_abilities).mGet(self.get(k_ability)).oget(k_hooks); }).nnV([&] { return V::rec(); });
+  return ((h_.get(k_onlyFor).b() && !BattleCreature_isOf(self, {h_.get(k_onlyFor)}).b()) ? V::rec() : h_); return V();
 }
 
 V BattleCreature_get_species(const V& self) {

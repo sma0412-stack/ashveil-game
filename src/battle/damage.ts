@@ -27,7 +27,7 @@ export const damage = part({
     // attacked by something that ignores abilities, what an ability does for the defenses doesn't count
     const hooksOf = (x: BattleCreature) => this.statAttacker ? this.defHooks(this.statAttacker, x) : x.hooks;
     for (const sm of hooksOf(c).statMultipliers ?? []) if (sm.stats[key] !== undefined && this.condOk(c, sm)) { if (sm.alone) value = modify(value, sm.stats[key]!); else by(sm.stats[key]); }
-    for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of hooksOf(g).allyStatMultipliers ?? []) if (this.condOk(g, sm) && (!sm.species || this.isSpecies(g, sm.species))) by(sm.stats[key]);
+    for (const g of this.sides[c.side].active) if (g && !g.fainted) for (const sm of hooksOf(g).allyStatMultipliers ?? []) if (this.condOk(g, sm) && (!sm.species || g.isOf(sm.species))) by(sm.stats[key]);
     const bh = c.hooks.boostHighestStat;
     if (bh && (c.boosterActive || this.condOk(c, bh)) && (c.bestStat ?? this.bestStatNow(c)) === key) by(key === "spe" ? bh.speMultiplier : bh.multiplier);
     const held = this.heldOf(c);
@@ -435,6 +435,8 @@ export const damage = part({
     if (this.teraBlastActive(user, move)) move = this.teraBlastFor(user, move);
     const tw = move.targetWhen;
     if (tw && (!tw.terrains || this.terrainUp(tw.terrains)) && (!tw.grounded || this.isGrounded(user)) && (!tw.userTypes || tw.userTypes.some((t) => user.types.includes(t)))) move = { ...move, target: tw.target };
+    const by = this.heldOf(user)?.flagPower;
+    if (move.flags.includes("contact") && (user.hooks.noContact || (by?.noContact && move.flags.includes(by.flag)))) move = { ...move, flags: move.flags.filter((f) => f !== "contact") };
     return move.categoryByAttack && this.attacksPhysically(user) ? { ...move, category: "physical" } : move;
   },
   rollHits(mh: MoveDef["multiHit"] | null | undefined, user?: BattleCreature): { count: number; perHit: boolean } {

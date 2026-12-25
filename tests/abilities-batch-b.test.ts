@@ -102,8 +102,14 @@ describe("neutralizing other abilities", () => {
     const data = await load();
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-fog" }), mon(data, "1", 50, { moves: ["t-wait"], ability: "t-none" })],
       [mon(data, "2", 50, { moves: ["t-wait"], ability: "t-glare" })]);
+    const before = b.log.length;
     b.doSwitch(b.sides[0], 0, 1);
-    expect(active(b, 0).boosts.atk).toBe(-1); // the restarted entry ability hits the newcomer
+    // they start while the gas's holder is still there: it is the one that gets hit, not the newcomer
+    const lines = b.log.slice(before), at = (text: string) => lines.findIndex((l) => l.includes(text));
+    expect(at("wore off!")).toBeGreaterThanOrEqual(0);
+    expect(at("Attack fell")).toBeGreaterThan(at("wore off!"));
+    expect(at("was withdrawn")).toBeGreaterThan(at("Attack fell"));
+    expect(active(b, 0).boosts.atk).toBe(0);
   });
 });
 

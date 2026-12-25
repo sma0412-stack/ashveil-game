@@ -1,7 +1,7 @@
 /** How a damaging move is carried out: who it reaches, each of its hits, and everything a hit sets off. */
 import { frac } from "../core/forms";
 import { chance, randInt } from "../core/rng";
-import type { MoveDef, MoveEffect } from "../core/types";
+import type { AbilityHooks, MoveDef, MoveEffect } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { Action, EffectPhase, HitRecord, MoveUse, Strike } from "./types";
 import { modify, part } from "./util";
@@ -52,6 +52,7 @@ export const hits = part({
     if (!splash) { if (!move.charge) this.takeGulpCatch(user, move); this.useGem(u); }
 
     const mh = u.zPower ? null : move.multiHit, pb = user.hooks.parentalBond;
+    u.bond = pb;
     // Beat Up: a hit for each party member able to fight, with that member's power
     const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (!m.fainted && !m.status)) : null;
     const bond = !!pb && !mh && !party && !u.spread && !u.zPower && !move.charge && !["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f));
@@ -177,7 +178,7 @@ export const hits = part({
   /** One hit on every target still standing. Each phase covers all of them before the next. False if it did nothing to anyone. */
   oneHit(u: MoveUse, list: Strike[], i: number, base: number | undefined, bond: boolean, splash: boolean): boolean {
     const { user, move } = u, live = list.filter((s) => !s.t.fainted);
-    const bondMult = bond && i > 0 ? user.hooks.parentalBond : undefined;
+    const bondMult = bond && i > 0 ? u.bond : undefined;
     for (const s of list) { s.dealt = null; s.landed = false; }
     if (i === 0 && move.breaksScreens) for (const { t } of live) for (const id of move.breaksScreens)
       if (this.sides[t.side].conditions.delete(id)) this.msg(`The ${this.data.sideConditions.get(id)?.name ?? id} protecting ${t.name}'s team shattered!`);
@@ -405,11 +406,13 @@ export const hits = part({
       const t = s.t;
       if (t.status === "frz" && type === "Fire" && !t.fainted) { t.status = null; this.msg(`${t.name} thawed out!`); }
       if (!t.fainted) this.breakIllusion(t);
+      // both abilities answer the hit as they were when it landed, even if the touch changes them
+      const own = t.hooks.onDamagingHit, name = this.abilityName(t), dealt = user.hooks.onHitDealt;
       this.contactAbility(user, t, move);
       this.spitGulpCatch(user, t);
-      this.hitAbility(user, t, move, type);
+      if (own) this.hitAbility(user, t, move, type, own, name);
       this.hitItem(u, s);
-      this.touchAbility(user, t, move);
+      if (dealt) this.touchAbility(user, t, move, dealt);
     }
   },
   /** Abilities that hurt whoever hit their holder (Rough Skin, Aftermath, Innards Out), and those that charge it up (Electromorphosis). */
@@ -447,8 +450,12 @@ export const hits = part({
     const loose = (c: BattleCreature) => !this.data.abilities.get(c.ability)?.hooks?.[oc.swapAbility ? "cantBeSwapped" : "cantBeReplaced"] && !this.heldOf(c)?.abilityShield;
     if ((oc.giveAbility || oc.swapAbility) && user.ability !== target.ability && loose(user) && (oc.giveAbility || loose(target))) {
       const mine = target.ability, theirs = user.ability;
-      user.takeAbility(mine);
-      if (oc.swapAbility) { target.takeAbility(theirs); this.msg(`[${this.abilityName(user)}] ${target.name} swapped abilities with ${user.name}!`); }
+      this.changeAbility(user, mine);
+      if (oc.swapAbility) {
+        this.changeAbility(target, theirs);
+        this.msg(`[${this.abilityName(user)}] ${target.name} swapped abilities with ${user.name}!`);
+        for (const c of [user, target]) if (!c.fainted) this.runSwitchInAbility(c);
+      }
       else this.msg(`[${this.abilityName(user)}] ${user.name}'s ability became ${this.abilityName(user)}!`);
     }
     if (oc.blockedByFlag && this.immuneToFlag(user, oc.blockedByFlag)) return;
@@ -468,9 +475,8 @@ export const hits = part({
         && (oc.volatile !== "infatuation" || this.effectConditionMet("oppositeGender", target, user))) this.addVolatile(target, user, oc.volatile);
   },
   /** Abilities that react to any damaging hit (Justified, Weak Armor, Cursed Body, Sand Spit, Toxic Debris). */
-  hitAbility(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string): void {
-    const dh = target.hooks.onDamagingHit;
-    if (!dh || (dh.ignorable && !this.defHooks(user, target).onDamagingHit) || !this.moveMatches(dh, move, moveType)) return;
+  hitAbility(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string, dh: NonNullable<AbilityHooks["onDamagingHit"]>, name: string): void {
+    if ((dh.ignorable && !this.defHooks(user, target).onDamagingHit) || !this.moveMatches(dh, move, moveType)) return;
     if (dh.stats) this.boost(target, dh.stats);
     const av = dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
     if (av && !user.fainted && !user.volatiles.has(av.id) && (pct === undefined || chance(this.rng, pct / 100))) this.addVolatile(target, user, av.id);
@@ -482,7 +488,7 @@ export const hits = part({
     if (!hz) return;
     // always on the far side from the holder, even when its own ally hit it
     const side = this.foeSide(target), cur = side.hazards.get(hz.id) ?? 0;
-    if (cur < hz.maxLayers) { side.hazards.set(hz.id, cur + 1); this.msg(`[${this.abilityName(target)}] ${hz.name} scattered around ${side.id === user.side ? `${user.name}'s` : "the opposing"} side!`); }
+    if (cur < hz.maxLayers) { side.hazards.set(hz.id, cur + 1); this.msg(`[${name}] ${hz.name} scattered around ${side.id === user.side ? `${user.name}'s` : "the opposing"} side!`); }
   },
   /** The target's item reacts to the hit (Air Balloon, Weakness Policy, Absorb Bulb, Jaboca Berry). */
   hitItem(u: MoveUse, s: Strike): void {
@@ -504,9 +510,8 @@ export const hits = part({
     return (!o.categories || o.categories.includes(move.category)) && (!o.types || o.types.includes(type));
   },
   /** The attacker's ability gives those it hits a status (Poison Touch, Toxic Chain). */
-  touchAbility(user: BattleCreature, t: BattleCreature, move: MoveDef): void {
-    const hd = user.hooks.onHitDealt;
-    if (!hd || t.fainted || (hd.contactOnly && !this.makesContact(user, move))) return;
+  touchAbility(user: BattleCreature, t: BattleCreature, move: MoveDef, hd: NonNullable<AbilityHooks["onHitDealt"]>): void {
+    if (t.fainted || (hd.contactOnly && !this.makesContact(user, move))) return;
     if (this.defHooks(user, t).blockSecondaries || this.heldOf(t)?.blockSecondaries || !chance(this.rng, hd.chance / 100)) return;
     if (hd.randomStatus && this.randomStatusBlocked(hd.randomStatus, user, t)) return;
     const only = hd.randomStatus?.onlyFor?.abilities.includes(t.ability) ? hd.randomStatus.onlyFor.status : undefined;

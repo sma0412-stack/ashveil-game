@@ -594,6 +594,8 @@ export interface AbilityHooks {
   /** The holder can inflict these statuses (true: any) on types normally immune to them (Corrosion). */
   ignoreStatusImmunity?: boolean | MajorStatus[];
   onSwitchIn?: {
+    /** It waits until everyone coming in at the same time has settled (Hospitality, Costar). */
+    afterOthers?: boolean;
     /** All of these switch-in effects need this condition (Zero to Hero in its Hero form). */
     when?: HookCondition;
     /** Ends the weather, with this message ({name}: the holder) (Cloud Nine on a sky field). */
@@ -714,6 +716,8 @@ export interface AbilityHooks {
   effectivenessOverride?: Record<string, number>;
   /** Mold Breaker and moves that ignore abilities don't get past this one (Shadow Shield). */
   notIgnorable?: boolean;
+  /** Does nothing for any creature but these species and their forms (Forecast, Gulp Missile). */
+  onlyFor?: Id[];
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
   resistAllAtFullHp?: boolean | { message: string };
   /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
@@ -1306,6 +1310,8 @@ export interface ItemDef {
     sharesVolatiles?: Id[];
     /** The holder's ability can't be changed or ignored (Ability Shield). */
     abilityShield?: boolean;
+    /** Klutz doesn't stop it (the Speed cut of the Power items). */
+    ignoresKlutz?: boolean;
     /** Consumed: copies a foe's stat rises (Mirror Herb). */
     copiesFoeBoosts?: boolean;
     /** Consumed: after a damaging move hits the holder, it switches out (Eject Button). */
@@ -1996,6 +2002,8 @@ export interface VolatileDef {
   reflectsStatusMoves?: boolean;
   /** The holder floats: not grounded unless something forces it down, and it cannot be given while forced down (Magnet Rise). */
   airborne?: boolean;
+  /** It belongs to the ability that gave it: no boost while the holder's ability is switched off, gone once it is lost (Flash Fire). */
+  ofAbility?: boolean;
   /** The holder's damaging moves (of these types, if listed) hit with this base-power multiplier. `consumedOnUse` ends the volatile when such a move is used (Charge). */
   /** as "stat": on the user's attacking stat (Flash Fire). */
   powerBoost?: { types?: string[]; multiplier: number; consumedOnUse?: boolean; as?: "stat" };

@@ -28,7 +28,7 @@ export const items = part({
     if (!id || !berry) return;
     c.lastBerry = id;
     c.ateBerry = true;
-    if (c.hooks.reuseBerry && !c.cudChew) c.cudChew = { item: id, turns: 2 };
+    if (c.hooks.reuseBerry) c.cudChew = { item: id, due: this.turn + 1 };
     if (c.hooks.berryHealBonus && !c.fainted && c.hp < c.maxHp) {
       this.heal(c, Math.floor(c.maxHp * c.hooks.berryHealBonus));
       this.msg(`[${this.abilityName(c)}] ${c.name} restored HP.`);
@@ -70,7 +70,8 @@ export const items = part({
     if (c.away) return undefined;
     if (c.item && c.volatiles.size && this.hasVolatileWith(c, (d) => !!d.suppressesItem)) return undefined;
     if (c.item && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
-    const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
+    const h = c.item ? this.fieldHeld(c.item) : undefined;
+    if (h && !h.ignoresKlutz && c.hooks.klutz) return undefined;
     if (h?.species) {
       // a copy of that species doesn't count, only the creature itself
       const sp = c.transformed ? this.data.getSpecies(c.preTransformForm) : c.species;
@@ -86,7 +87,7 @@ export const items = part({
     if (c.fainted || !this.canEatBerry(c)) return;
     if (h && (c.healsWait || this.hasVolatileWith(c, (d) => !!d.blocksHealing))) return;
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
-      const name = this.data.items.get(c.item!)!.name, m = this.berryMult(c);
+      const name = this.data.items.get(c.item!)!.name, m = held?.berry ? this.berryMult(c) : 1;
       this.consumeItem(c);
       this.healMI(c, h.amount !== undefined ? h.amount * m : c.maxHp * frac(h.healPercent ?? 0) * m);
       this.msg(`${c.name} restored HP using its ${name}!`);
@@ -143,7 +144,7 @@ export const items = part({
     this.consumeItem(c);
     if (s.rule) this.applyFieldRule(s.rule, name, [c]);
     if (s.types && !c.fainted) { c.setTypes(s.types); this.msg(`${c.name} became ${s.types.join("/")} type!`); }
-    if (s.ability && !c.fainted) { c.takeAbility(s.ability); this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
+    if (s.ability && !c.fainted) { this.changeAbility(c, s.ability); this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
     for (const id of s.moves ?? []) if (!c.fainted && this.data.moves.has(id)) this.applyEffects(c, this.data.getMove(id), [c], new Set(), 0);
     if (s.effects?.length && !c.fainted) this.applyEffects(c, { ...this.fallbackMove, id: "field-seed", category: "status", onHitEffects: s.effects }, [c], new Set(), 0);
     for (const h of s.hazardsBothSides ?? []) {

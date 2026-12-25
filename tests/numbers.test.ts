@@ -127,7 +127,6 @@ describe("accuracy, weight and comparisons", () => {
   });
   it("Download compares the foes' defenses with their stages, but without items and abilities", async () => {
     const { one, singles } = await lab({ abilities: { scan: { onSwitchIn: { download: true } }, wall: { statMultipliers: [{ stats: { def: 2 } }] } }, items: { plate: { statMultipliers: { def: 2 } } } });
-    // def 60 > spd 55 without help: Sp. Atk
     const run = (o = {}, stage = 0) => {
       const b = singles([one("4", ["idle"]), one("1", ["idle"], { ability: "scan" })], [one("1", ["idle"], o)]); // def 45 < spd 50
       active(b, 1).boosts.def = stage;

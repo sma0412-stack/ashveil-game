@@ -55,10 +55,7 @@ function fight(b: Battle, label: string, wild: boolean): boolean {
   let turns = 0;
   const levels = new Map(state.d.party.map((c) => [c.uid, c.level]));
   while (!b.ended && turns < 300) {
-    for (const slot of b.pendingReplacements(0)) {
-      const i = b.sides[0].party.findIndex((c) => !c.fainted && !c.isActive);
-      if (i >= 0) b.replace(0, slot, i);
-    }
+    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
     if (b.ended) break;
     let mine: Action[] = chooseActions(b, 0, 2);
     // catch new species while the party is small

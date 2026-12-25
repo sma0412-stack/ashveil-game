@@ -13,7 +13,7 @@ export interface LabParts {
   sides?: Record<string, Partial<SideConditionDef>>;
 }
 const PLAIN = { type: "Normal", category: "physical", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, onHitEffects: [], flags: [] };
-/** Always there: idle (does nothing), hit (60), touch (40, contact), beam (60, special), quick (40, priority 1), guard (protects), nap (own sleep). */
+/** Always there: idle (does nothing), hit (60), touch (40, contact), beam (60, special), quick (40, priority 1), guard (protects). */
 const BASICS: Record<string, Partial<MoveDef>> = {
   idle: { category: "status", target: "self" }, hit: { power: 60, flags: ["protect"] }, touch: { power: 40, flags: ["contact", "protect"] },
   beam: { power: 60, category: "special", flags: ["protect"] }, quick: { power: 40, priority: 1, flags: ["protect"] }, guard: { category: "status", target: "self", priority: 4, onHitEffects: [{ type: "volatile", volatile: "protect" }] },

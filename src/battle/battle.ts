@@ -127,15 +127,19 @@ export class Battle {
     }
     this.started = true;
     const entrants = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
-    for (const c of entrants) { this.disguise(c); c.isActive = true; this.msg(`${c.name} entered the battle.`); }
+    for (const c of entrants) { this.disguise(c); this.msg(`${c.name} entered the battle.`); }
     // creatures already out when the battle begins did not switch in, so hazards laid now (a field seed) wait for later switch-ins
     this.openingEntries = true;
-    try { for (const c of entrants) this.onEntry(c); } finally { this.openingEntries = false; }
+    try { this.arrive(entrants); } finally { this.openingEntries = false; }
     this.update();
     this.settleBoosts();
     this.runEjects();
   }
   openingEntries = false;
+  /** Sent out, but its own entry hasn't begun: it waits for the others that come in at the same time. */
+  arriving: BattleCreature[] = [];
+  /** Its ability no longer holds back the others', though it is still there (Neutralizing Gas as its holder leaves). */
+  gasGone: BattleCreature | null = null;
 
   allActive(): BattleCreature[] {
     return this.sides.flatMap((s) => s.active.filter((c): c is BattleCreature => !!c && !c.fainted));

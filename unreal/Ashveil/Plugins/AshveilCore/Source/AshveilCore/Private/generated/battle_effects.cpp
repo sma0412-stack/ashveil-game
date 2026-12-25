@@ -513,7 +513,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_fail(self, {});
                 break;
               }
-              BattleCreature_takeAbility(t_, {e_.get(k_ability)});
+              Battle_changeAbility(self, {t_, e_.get(k_ability)});
               Battle_msg(self, {js::cat({t_.get(k_name), " acquired ", nm_({t_.get(k_ability)}), "!"})});
               Battle_runSwitchInAbility(self, {t_});
             } else if (mode_.is(s_giveUsers)) {
@@ -521,7 +521,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_fail(self, {});
                 break;
               }
-              BattleCreature_takeAbility(t_, {user_.get(k_ability)});
+              Battle_changeAbility(self, {t_, user_.get(k_ability)});
               Battle_msg(self, {js::cat({t_.get(k_name), " acquired ", nm_({t_.get(k_ability)}), "!"})});
               Battle_runSwitchInAbility(self, {t_});
             } else if (mode_.is(s_copyTargetToTeam)) {
@@ -535,7 +535,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 break;
               }
               for (js::Iter it27(team_); it27.next();) { const V c_ = it27.value();
-                BattleCreature_takeAbility(c_, {t_.get(k_ability)});
+                Battle_changeAbility(self, {c_, t_.get(k_ability)});
                 Battle_msg(self, {js::cat({c_.get(k_name), " copied ", t_.get(k_name), "'s ", nm_({t_.get(k_ability)}), "!"})});
               }
               for (js::Iter it28(team_); it28.next();) { const V c_ = it28.value();
@@ -546,7 +546,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_fail(self, {});
                 break;
               }
-              BattleCreature_takeAbility(user_, {t_.get(k_ability)});
+              Battle_changeAbility(self, {user_, t_.get(k_ability)});
               Battle_msg(self, {js::cat({user_.get(k_name), " copied ", t_.get(k_name), "'s ", nm_({t_.get(k_ability)}), "!"})});
               Battle_runSwitchInAbility(self, {user_});
             } else {
@@ -1505,7 +1505,7 @@ V Battle_addVolatile(const V& self, const Args& a) {
       Battle_fail(self, {});
       return V();
     }
-    if ((def_.get(k_immuneSpecies).oget(k_length).b() && Battle_isSpecies(self, {t_, def_.get(k_immuneSpecies)}).b())) {
+    if ((def_.get(k_immuneSpecies).oget(k_length).b() && BattleCreature_isOf(t_, {def_.get(k_immuneSpecies)}).b())) {
       Battle_fail(self, {js::cat({"It doesn't affect ", t_.get(k_name), "..."})});
       return V();
     }
@@ -1574,7 +1574,9 @@ V Battle_addVolatile(const V& self, const Args& a) {
     if (((def_.oget(k_extraTurnIfMoved).b() && t_.get(k_activeTurns).b()) && !toMove_.b())) { n_ = V(n_.n() + 1.0); }
     if ((def_.oget(k_shorterIfNotMoved).b() && (toMove_.b() || self.get(k_currentMoveUser).eq(t_)))) { n_ = V(n_.n() + -1.0); }
   }
+  const V gas_ = (def_.oget(k_suppressesAbility).b() ? Battle_gasOf(self, {t_}) : V::null());
   t_.get(k_volatiles).mSet(v_, n_);
+  if (def_.oget(k_suppressesAbility).b()) { BattleCreature_loseAbilityVolatiles(t_, {}); }
   if (js::optB(def_.oget(k_critStageIfTypes).oget(k_types), [&](const V& o6) { return o6.some([&](const V& x_, const V&) -> bool { return t_.get(k_types).includes(x_); }); })) { t_.get(k_critTyped).add1(v_); } else { t_.get(k_critTyped).del(v_); }
   t_.get(k_volatileSource).mSet(v_, V::rec().p(k_c, user_).p(k_side, user_.get(k_side)).p(k_slot, V(self.get(k_sides).at(user_.get(k_side)).get(k_active).indexOf(user_))).p(k_move, self.get(k_effectMoveId).nn(V())).p(k_damage, (user_.eq(t_) ? V() : Battle_heldOf(self, {user_}).oget(k_volatileDamage).oat(v_))));
   const V text_ = V::rec().p(k_taunt, s_fell_for_the_taunt).p(k_torment, s_was_subjected_to_torment).p(k_infatuation, s_fell_in_love).p(k_flinch, s_flinched).p(k_redirect, s_became_the_center_of_attention);
@@ -1585,7 +1587,8 @@ V Battle_addVolatile(const V& self, const Args& a) {
     Battle_msg(self, {js::cat({t_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " activated!"})});
     Battle_aside(self, {V::fn([=, &v_](const Args& a) -> V {  return Battle_addVolatile(self, {t_, user_, v_}); })});
   }
-  Battle_cureVolatiles(self, {t_}); return V();
+  Battle_cureVolatiles(self, {t_});
+  Battle_endGas(self, {t_, gas_}); return V();
 }
 }  // namespace gen
 }  // namespace ashveil

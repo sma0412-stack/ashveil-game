@@ -73,8 +73,11 @@ describe("berries and berry abilities", () => {
     me.hp = 1;
     b.checkPinchHeal(me);
     expect(me.boosts.atk).toBe(1);
+    b.turn = 1; // eaten in turn 1, so again at the end of turn 2
+    me.cudChew!.due = 2;
     b.endOfTurn();
     expect(me.boosts.atk).toBe(1);
+    b.turn = 2;
     b.endOfTurn();
     expect(me.boosts.atk).toBe(2);
   });

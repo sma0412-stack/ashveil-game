@@ -45,7 +45,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     if (scripted && a0.length) a0 = [scripted.action, ...a0.slice(1)];
     const a1 = chooseActions(b, 1, sc.tier1);
     b.runTurn(a0, a1);
-    for (const slot of b.pendingReplacements(0)) { const bench = b.benchFor(0); if (bench.length) b.replace(0, slot, bench[0]); }
+    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
   }
   return {
     log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, captured: !!b.captured, turn: b.turn,
