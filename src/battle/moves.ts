@@ -209,7 +209,7 @@ export const moves = part({
   },
   /** Protean: only for the user's own move, once it is really being made (or charged). */
   proteanShift(user: BattleCreature, move: MoveDef, type: string): void {
-    if (!user.hooks.protean || user.proteanUsed || user.terastallized || this.snatching || move.delayed || type === "???" || (user.types.length === 1 && user.types[0] === type)) return;
+    if (!user.hooks.protean || user.proteanUsed || user.typesSettled || this.snatching || move.delayed || type === "???" || (user.types.length === 1 && user.types[0] === type)) return;
     user.setTypes([type]);
     user.proteanUsed = true;
     this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);

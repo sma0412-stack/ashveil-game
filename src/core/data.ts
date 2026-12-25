@@ -426,6 +426,7 @@ export class GameData {
       if (h.onSwitchIn?.setTerrain) chk(this.terrains.has(h.onSwitchIn.setTerrain), `ability ${a.id}: unknown terrain`);
     }
     for (const it of this.items.values()) {
+      for (const id of it.held?.stuckTo ?? []) chk(this.species.has(String(id)), `item ${it.id}: stuckTo names unknown species ${id}`);
       if (it.megaStone) {
         chk(this.species.has(String(it.megaStone.baseForm)), `item ${it.id}: unknown baseForm`);
         chk(this.species.has(String(it.megaStone.megaForm)), `item ${it.id}: unknown megaForm`);

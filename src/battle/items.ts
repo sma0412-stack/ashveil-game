@@ -1,6 +1,6 @@
 /** Held items, berries, items from the bag, catching and running away. */
 import { type Creature, calcStats } from "../core/creature";
-import { frac } from "../core/forms";
+import { frac, rootSpecies } from "../core/forms";
 import { chance, randInt } from "../core/rng";
 import type { BoostKey, FieldSeedEffect, Id, ItemDef, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
@@ -181,7 +181,7 @@ export const items = part({
     while (this.symbiosisQueue.length) {
       const c = this.symbiosisQueue.shift()!;
       const g = this.allyOf(c);
-      if (!g || g.fainted || c.fainted || c.item || !g.item || !g.hooks.passesItemToAlly || !this.itemRemovable(g)) continue;
+      if (!g || g.fainted || c.fainted || c.item || !g.item || !g.hooks.passesItemToAlly || !this.itemRemovable(g, c)) continue;
       c.item = g.item; g.item = null;
       this.msg(`[${this.abilityName(g)}] ${g.name} shared its ${this.data.getItem(c.item).name} with ${c.name}!`);
     }
@@ -199,10 +199,9 @@ export const items = part({
     }
     return out;
   },
-  /** The held item can be knocked away (not a Mega Stone or Z-Crystal). */
   /** taker takes from's item (Pickpocket, Magician); Sticky Hold and unremovable items stop it. */
   stealItem(taker: BattleCreature, from: BattleCreature) {
-    if (taker.item || taker.fainted || !this.itemTakeable(taker, from)) return;
+    if (taker.item || taker.fainted || !this.itemTakeable(taker, from, true)) return;
     taker.item = from.item;
     from.item = null;
     this.msg(`${taker.name} stole ${from.name}'s ${this.data.items.get(taker.item!)?.name ?? taker.item}!`);
@@ -213,11 +212,15 @@ export const items = part({
     if (this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
     return this.data.items.get(c.item);
   },
-  itemRemovable(c: BattleCreature): boolean {
-    if (!c.item) return false;
-    const it = this.data.items.get(c.item);
-    // an item tied to its holder's species (a Plate on its Multitype user) stays put
-    return !!it && !it.megaStone && !it.zCrystal && !this.heldOf(c)?.species;
+  /**
+   * The held item can come off its holder; `to`: who would hold it next. What is made for a species stays with it and can't be
+   * given to it either (a Plate, a Mega Stone); Z-Crystals never move.
+   */
+  itemRemovable(c: BattleCreature, to?: BattleCreature): boolean {
+    const it = c.item ? this.data.items.get(c.item) : undefined;
+    if (!it || it.zCrystal) return false;
+    const of = it.megaStone ? [rootSpecies(this.data.species, String(it.megaStone.baseForm))] : it.held?.stuckTo;
+    return !of || (!of.includes(c.rootId) && !(to && of.includes(to.rootId)));
   },
   useItem(side: Side, itemId: Id, partyIndex: number) {
     const item = this.data.getItem(itemId);

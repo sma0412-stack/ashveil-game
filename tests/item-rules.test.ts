@@ -153,6 +153,65 @@ describe("when items are used", () => {
   });
 });
 
+describe("items made for a species", () => {
+  // tag: made for species 2 (a Plate), ball: only works for species 2 (Light Ball)
+  const parts = {
+    moves: {
+      knock: { power: 10, removesTargetItem: true, powerBoost: [{ when: "targetHasItem", multiplier: 1.5 }] }, thief: { power: 10, stealsTargetItem: true },
+      trick: { category: "status", onHitEffects: [{ type: "swapItems" }] }, gift: { category: "status", onHitEffects: [{ type: "giveItem" }] },
+      acid: { category: "status", onHitEffects: [{ type: "removeItem" }] },
+    },
+    items: { tag: { stuckTo: ["2"] }, ball: { species: ["2"], statMultipliers: { atk: 2 } } },
+  } as Parameters<typeof lab>[0];
+  /** What user and target hold after the user's move. */
+  const after = async (move: string, user: string, mine: string | null, target: string, theirs: string | null) => {
+    const { one, singles } = await lab(parts);
+    const b = singles([one(user, [move], { item: mine })], [one(target, ["idle"], { item: theirs })]);
+    turn(b, [use(0)], [use(0)]);
+    return [active(b, 0).item, active(b, 1).item];
+  };
+  it("stay with it whatever tries to take them, and come off anyone else", async () => {
+    for (const [item, stays] of [["tag", true], ["rillfin-stone", true], ["ball", false]] as const) {
+      for (const move of ["knock", "acid"]) expect([item, move, await after(move, "1", null, "2", item)]).toEqual([item, move, [null, stays ? item : null]]);
+      for (const move of ["thief", "trick"]) expect([item, move, await after(move, "1", null, "2", item)]).toEqual([item, move, stays ? [null, item] : [item, null]]);
+      expect([item, await after("gift", "2", item, "1", null)]).toEqual([item, stays ? [item, null] : [null, item]]);
+      for (const move of ["knock", "acid"]) expect([item, move, await after(move, "1", null, "3", item)]).toEqual([item, move, [null, null]]);
+    }
+  });
+  it("can't be given to it, though it can knock them off others", async () => {
+    for (const item of ["tag", "rillfin-stone"]) {
+      for (const move of ["thief", "trick"]) expect([item, move, await after(move, "2", null, "3", item)]).toEqual([item, move, [null, item]]);
+      expect([item, await after("gift", "3", item, "2", null)]).toEqual([item, [item, null]]);
+      expect([item, await after("knock", "2", null, "3", item)]).toEqual([item, [null, null]]);
+    }
+  });
+  it("stay with it in another shape, and Z-Crystals with everyone", async () => {
+    const { one, singles } = await lab({ ...parts, moves: { ...parts!.moves, copy: { category: "status", onHitEffects: [{ type: "transform" }] } } });
+    const b = singles([one("2", ["copy"], { item: "tag" })], [one("3", ["knock"])]);
+    turn(b, [use(0)], [use(0)]);
+    turn(b, [use(0)], [use(0)]);
+    expect([active(b, 0).formId, active(b, 0).item]).toEqual(["3", "tag"]);
+    expect(await after("knock", "1", null, "3", "stone-crystal")).toEqual([null, "stone-crystal"]);
+  });
+  it("types that come with an item can't be changed or used up", async () => {
+    const { one, singles } = await lab({
+      items: { plate: { itemType: "Fire", itemTypeKind: "plate" } as never },
+      abilities: { plated: { typeFromItem: "plate" }, shifter: { typeFromItem: "plate", protean: true }, chameleon: { typeFromItem: "plate", becomeHitType: true }, free: { protean: true } },
+      moves: {
+        blend: { category: "status", target: "self", onHitEffects: [{ type: "fieldType", fallback: "Normal" }] },
+        burnout: { type: "Fire", power: 20, usesUpType: { message: "{name} burned out!" } }, soak: { type: "Water", power: 10 },
+      },
+    });
+    const types = (ability: string, move: string) => {
+      const b = singles([one("1", [move], { ability, item: "plate" })], [one("4", ["soak"])]);
+      turn(b, [use(0)], [use(0)]);
+      return active(b, 0).types;
+    };
+    expect([types("none", "blend"), types("none", "burnout"), types("free", "soak")]).toEqual([["Normal"], ["???"], ["Water"]]);
+    for (const ability of ["plated", "shifter", "chameleon"]) for (const move of ["blend", "burnout", "soak"]) expect([ability, move, types(ability, move)]).toEqual([ability, move, ["Fire"]]);
+  });
+});
+
 describe("items that answer stat changes", () => {
   const moves = {
     slam: { power: 30, onHitEffects: [{ type: "stat", target: "self", stats: { def: -1, spd: -1 } }] }, scare: { category: "status", onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] },

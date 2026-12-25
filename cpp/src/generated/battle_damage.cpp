@@ -740,7 +740,7 @@ V Battle_boostApplies(const V& self, const Args& a) {
         return V(((user_.get(k_failedTurn).n() >= 0.0) && user_.get(k_failedTurn).eqN((self.get(k_turn).n() - 1.0))));
       }
       case 14: {
-        return (!user_.get(k_item).b() ? Battle_itemRemovable(self, {target_}) : V(false)).andV([&] { return V(!target_.get(k_hooks).get(k_stickyHold).b()); });
+        return (!user_.get(k_item).b() ? Battle_itemRemovable(self, {target_, user_}) : V(false)).andV([&] { return V(!target_.get(k_hooks).get(k_stickyHold).b()); });
       }
       case 15: {
         return V(Battle_activePseudo(self, {}).some([&](const V& id_, const V&) -> bool { return !!js::optB(pb_.get(k_pseudo), [&](const V& o3) { return o3.includes(id_); }); }));

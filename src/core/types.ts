@@ -1170,6 +1170,9 @@ export interface ItemDef {
   held?: {
     /** The holder takes this form as it enters battle (Griseous Core, Red Orb). */
     entryForm?: EntryForm;
+    /** Can't be taken off these species, in any of their forms, nor given to them (Plates, Memories, masks, Booster Energy).
+     *  Mega Stones do this by themselves for the species they change. */
+    stuckTo?: Id[];
     /** Effort values the holder gains from a defeated foe: `bonus` extra in `stat`, then the total
      * times `multiplier` (Power items give a bonus, Macho Brace doubles). */
     evGain?: { stat?: StatKey; bonus?: number; multiplier?: number };

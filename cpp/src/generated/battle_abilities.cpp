@@ -312,7 +312,7 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
   }
   if ((si_.get(k_selfVolatile).b() && !c_.get(k_volatiles).has(si_.get(k_selfVolatile)))) { Battle_addVolatile(self, {c_, c_, si_.get(k_selfVolatile)}); }
   if (si_.get(k_setRandomType).b()) { Battle_setRandomType(self, {c_}); }
-  if (((si_.get(k_setType).b() && !c_.get(k_terastallized).b()) && !((c_.get(k_types).len() == 1.0) && c_.get(k_types).at(0.0).eq(si_.get(k_setType))))) {
+  if (((si_.get(k_setType).b() && !c_.get(k_typesSettled).b()) && !((c_.get(k_types).len() == 1.0) && c_.get(k_types).at(0.0).eq(si_.get(k_setType))))) {
     BattleCreature_setTypes(c_, {V::arr({si_.get(k_setType)})});
     Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " became the ", si_.get(k_setType), " type!"})});
   }
@@ -405,7 +405,7 @@ V Battle_transformInto(const V& self, const Args& a) {
 V Battle_setRandomType(const V& self, const Args& a) {
   const V& c_ = a[0]; const V tagged_ = a[1].isUndef() ? V(true) : a[1];
   const V pool_ = self.get(k_data).get(k_typechart).get(k_types);
-  if (((c_.get(k_terastallized).b() || c_.get(k_fainted).b()) || !js::truthy(pool_.len()))) {
+  if (((c_.get(k_typesSettled).b() || c_.get(k_fainted).b()) || !js::truthy(pool_.len()))) {
     if (!tagged_.b()) { Battle_fail(self, {}); }
     return V();
   }
@@ -512,7 +512,7 @@ V Battle_spitGulpCatch(const V& self, const Args& a) {
 
 V Battle_takeHitType(const V& self, const Args& a) {
   const V& target_ = a[0]; const V& type_ = a[1];
-  if ((((((!target_.get(k_hooks).get(k_becomeHitType).b() || target_.get(k_fainted).b()) || target_.get(k_terastallized).b()) || type_.is(s__3)) || type_.is(s_Stellar)) || target_.get(k_types).includes(type_))) { return V(); }
+  if ((((((!target_.get(k_hooks).get(k_becomeHitType).b() || target_.get(k_fainted).b()) || target_.get(k_typesSettled).b()) || type_.is(s__3)) || type_.is(s_Stellar)) || target_.get(k_types).includes(type_))) { return V(); }
   BattleCreature_setTypes(target_, {V::arr({type_})});
   Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {target_}), "] ", target_.get(k_name), " became the ", type_, " type!"})}); return V();
 }

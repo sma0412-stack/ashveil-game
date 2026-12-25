@@ -3112,7 +3112,10 @@
         "multiplier": 1.2
       },
       "itemType": "Dragon",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3129,7 +3132,10 @@
         "multiplier": 1.2
       },
       "itemType": "Dark",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3146,7 +3152,10 @@
         "multiplier": 1.2
       },
       "itemType": "Ground",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3163,7 +3172,10 @@
         "multiplier": 1.2
       },
       "itemType": "Fighting",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3180,7 +3192,10 @@
         "multiplier": 1.2
       },
       "itemType": "Fire",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3197,7 +3212,10 @@
         "multiplier": 1.2
       },
       "itemType": "Ice",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3214,7 +3232,10 @@
         "multiplier": 1.2
       },
       "itemType": "Bug",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3231,7 +3252,10 @@
         "multiplier": 1.2
       },
       "itemType": "Steel",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3248,7 +3272,10 @@
         "multiplier": 1.2
       },
       "itemType": "Grass",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3265,7 +3292,10 @@
         "multiplier": 1.2
       },
       "itemType": "Psychic",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3282,7 +3312,10 @@
         "multiplier": 1.2
       },
       "itemType": "Fairy",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3299,7 +3332,10 @@
         "multiplier": 1.2
       },
       "itemType": "Flying",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3316,7 +3352,10 @@
         "multiplier": 1.2
       },
       "itemType": "Water",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3333,7 +3372,10 @@
         "multiplier": 1.2
       },
       "itemType": "Ghost",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3350,7 +3392,10 @@
         "multiplier": 1.2
       },
       "itemType": "Rock",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3367,7 +3412,10 @@
         "multiplier": 1.2
       },
       "itemType": "Poison",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3384,7 +3432,10 @@
         "multiplier": 1.2
       },
       "itemType": "Electric",
-      "itemTypeKind": "plate"
+      "itemTypeKind": "plate",
+      "stuckTo": [
+        "493"
+      ]
     },
     "fling": {
       "power": 90
@@ -3693,7 +3744,10 @@
       },
       "entryForm": {
         "form": "origin"
-      }
+      },
+      "stuckTo": [
+        "487"
+      ]
     },
     "fling": {
       "power": 60
@@ -3717,7 +3771,10 @@
       },
       "entryForm": {
         "form": "origin"
-      }
+      },
+      "stuckTo": [
+        "483"
+      ]
     }
   },
   {
@@ -3738,7 +3795,10 @@
       },
       "entryForm": {
         "form": "origin"
-      }
+      },
+      "stuckTo": [
+        "484"
+      ]
     }
   },
   {
@@ -3759,7 +3819,10 @@
       },
       "entryForm": {
         "form": "origin"
-      }
+      },
+      "stuckTo": [
+        "487"
+      ]
     }
   },
   {
@@ -3777,7 +3840,10 @@
       "entryForm": {
         "form": "hearthflame-mask",
         "adoptAbility": true
-      }
+      },
+      "stuckTo": [
+        "1017"
+      ]
     },
     "fling": {
       "power": 60
@@ -3798,7 +3864,10 @@
       "entryForm": {
         "form": "wellspring-mask",
         "adoptAbility": true
-      }
+      },
+      "stuckTo": [
+        "1017"
+      ]
     },
     "fling": {
       "power": 60
@@ -3819,7 +3888,10 @@
       "entryForm": {
         "form": "cornerstone-mask",
         "adoptAbility": true
-      }
+      },
+      "stuckTo": [
+        "1017"
+      ]
     },
     "fling": {
       "power": 60
@@ -4034,7 +4106,29 @@
     "category": "held",
     "description": "Held: Consumed to activate Protosynthesis or Quark Drive without sun or Electric Terrain.",
     "held": {
-      "boostsHighestStat": true
+      "boostsHighestStat": true,
+      "stuckTo": [
+        "984",
+        "985",
+        "986",
+        "987",
+        "988",
+        "989",
+        "990",
+        "991",
+        "992",
+        "993",
+        "994",
+        "995",
+        "1005",
+        "1006",
+        "1009",
+        "1010",
+        "1020",
+        "1021",
+        "1022",
+        "1023"
+      ]
     },
     "fling": {
       "power": 30
@@ -4067,7 +4161,10 @@
     "description": "Held: A Silvally with RKS System becomes Bug type, and Multi-Attack becomes Bug type.",
     "held": {
       "itemType": "Bug",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4080,7 +4177,10 @@
     "description": "Held: A Silvally with RKS System becomes Dark type, and Multi-Attack becomes Dark type.",
     "held": {
       "itemType": "Dark",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4093,7 +4193,10 @@
     "description": "Held: A Silvally with RKS System becomes Dragon type, and Multi-Attack becomes Dragon type.",
     "held": {
       "itemType": "Dragon",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4106,7 +4209,10 @@
     "description": "Held: A Silvally with RKS System becomes Electric type, and Multi-Attack becomes Electric type.",
     "held": {
       "itemType": "Electric",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4119,7 +4225,10 @@
     "description": "Held: A Silvally with RKS System becomes Fairy type, and Multi-Attack becomes Fairy type.",
     "held": {
       "itemType": "Fairy",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4132,7 +4241,10 @@
     "description": "Held: A Silvally with RKS System becomes Fighting type, and Multi-Attack becomes Fighting type.",
     "held": {
       "itemType": "Fighting",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4145,7 +4257,10 @@
     "description": "Held: A Silvally with RKS System becomes Fire type, and Multi-Attack becomes Fire type.",
     "held": {
       "itemType": "Fire",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4158,7 +4273,10 @@
     "description": "Held: A Silvally with RKS System becomes Flying type, and Multi-Attack becomes Flying type.",
     "held": {
       "itemType": "Flying",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4171,7 +4289,10 @@
     "description": "Held: A Silvally with RKS System becomes Ghost type, and Multi-Attack becomes Ghost type.",
     "held": {
       "itemType": "Ghost",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4184,7 +4305,10 @@
     "description": "Held: A Silvally with RKS System becomes Grass type, and Multi-Attack becomes Grass type.",
     "held": {
       "itemType": "Grass",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4197,7 +4321,10 @@
     "description": "Held: A Silvally with RKS System becomes Ground type, and Multi-Attack becomes Ground type.",
     "held": {
       "itemType": "Ground",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4210,7 +4337,10 @@
     "description": "Held: A Silvally with RKS System becomes Ice type, and Multi-Attack becomes Ice type.",
     "held": {
       "itemType": "Ice",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4223,7 +4353,10 @@
     "description": "Held: A Silvally with RKS System becomes Poison type, and Multi-Attack becomes Poison type.",
     "held": {
       "itemType": "Poison",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4236,7 +4369,10 @@
     "description": "Held: A Silvally with RKS System becomes Psychic type, and Multi-Attack becomes Psychic type.",
     "held": {
       "itemType": "Psychic",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4249,7 +4385,10 @@
     "description": "Held: A Silvally with RKS System becomes Rock type, and Multi-Attack becomes Rock type.",
     "held": {
       "itemType": "Rock",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4262,7 +4401,10 @@
     "description": "Held: A Silvally with RKS System becomes Steel type, and Multi-Attack becomes Steel type.",
     "held": {
       "itemType": "Steel",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4275,7 +4417,10 @@
     "description": "Held: A Silvally with RKS System becomes Water type, and Multi-Attack becomes Water type.",
     "held": {
       "itemType": "Water",
-      "itemTypeKind": "memory"
+      "itemTypeKind": "memory",
+      "stuckTo": [
+        "773"
+      ]
     },
     "fling": {
       "power": 50
@@ -4288,7 +4433,10 @@
     "description": "Grants Genesect a blue, Water-type Techno Blast.",
     "held": {
       "itemType": "Water",
-      "itemTypeKind": "drive"
+      "itemTypeKind": "drive",
+      "stuckTo": [
+        "649"
+      ]
     },
     "fling": {
       "power": 70
@@ -4301,7 +4449,10 @@
     "description": "Grants Genesect a yellow, Electric-type Techno Blast.",
     "held": {
       "itemType": "Electric",
-      "itemTypeKind": "drive"
+      "itemTypeKind": "drive",
+      "stuckTo": [
+        "649"
+      ]
     },
     "fling": {
       "power": 70
@@ -4314,7 +4465,10 @@
     "description": "Grants Genesect a red, Fire-type Techno Blast.",
     "held": {
       "itemType": "Fire",
-      "itemTypeKind": "drive"
+      "itemTypeKind": "drive",
+      "stuckTo": [
+        "649"
+      ]
     },
     "fling": {
       "power": 70
@@ -4327,7 +4481,10 @@
     "description": "Grants Genesect a white, Ice-type Techno Blast.",
     "held": {
       "itemType": "Ice",
-      "itemTypeKind": "drive"
+      "itemTypeKind": "drive",
+      "stuckTo": [
+        "649"
+      ]
     },
     "fling": {
       "power": 70
@@ -4917,7 +5074,10 @@
         "moveSwap": {
           "iron-head": "behemoth-blade"
         }
-      }
+      },
+      "stuckTo": [
+        "888"
+      ]
     }
   },
   {
@@ -4934,7 +5094,10 @@
         "moveSwap": {
           "iron-head": "behemoth-bash"
         }
-      }
+      },
+      "stuckTo": [
+        "889"
+      ]
     }
   },
   {
@@ -4950,7 +5113,10 @@
         "form": "primal",
         "adoptAbility": true,
         "message": "{name}'s Primal Reversion! It reverted to its primal form!"
-      }
+      },
+      "stuckTo": [
+        "383"
+      ]
     }
   },
   {
@@ -4966,7 +5132,10 @@
         "form": "primal",
         "adoptAbility": true,
         "message": "{name}'s Primal Reversion! It reverted to its primal form!"
-      }
+      },
+      "stuckTo": [
+        "382"
+      ]
     }
   }
 ]

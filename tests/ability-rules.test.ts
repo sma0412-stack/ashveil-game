@@ -172,6 +172,19 @@ describe("when abilities act", () => {
     expect(dealt(false, true)).toBeGreaterThan(dealt(false, false));
     expect(dealt(true, true)).toBe(dealt(true, false));
   });
+  it("an ability that can't be suppressed also works for whoever takes over a suppression by Baton Pass", async () => {
+    const { one, singles } = await lab({
+      moves: { pass: { category: "status", target: "self", onHitEffects: [{ type: "selfSwitch", passBoosts: true }] } },
+      volatiles: { hushed: { suppressesAbility: true, passable: true } },
+      abilities: { firm: { cantBeReplaced: true, statMultipliers: [{ stats: { atk: 2 } }] }, soft: { statMultipliers: [{ stats: { atk: 2 } }] } },
+    });
+    for (const [ability, works] of [["firm", true], ["soft", false]] as const) {
+      const b = singles([one("1", ["pass"]), one("2", ["idle"], { ability })], [one("4", ["idle"])]);
+      active(b, 0).volatiles.set("hushed", -1);
+      turn(b, [use(0)], [use(0)]);
+      expect([ability, active(b, 0).volatiles.has("hushed"), !!active(b, 0).hooks.statMultipliers]).toEqual([ability, true, works]);
+    }
+  });
   it("Gorilla Tactics holds the holder to its first move until it leaves", async () => {
     const { one, singles } = await lab({ abilities: { stubborn: { locksMove: true } } });
     const b = singles([one("1", ["hit", "quick"], { ability: "stubborn" }), one("2", ["idle"])], [one("4", ["idle"])]);

@@ -245,7 +245,7 @@ V Battle_pressPp(const V& self, const Args& a) {
 
 V Battle_proteanShift(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& type_ = a[2];
-  if (((((((!user_.get(k_hooks).get(k_protean).b() || user_.get(k_proteanUsed).b()) || user_.get(k_terastallized).b()) || self.get(k_snatching).b()) || move_.get(k_delayed).b()) || type_.is(s__3)) || ((user_.get(k_types).len() == 1.0) && user_.get(k_types).at(0.0).eq(type_)))) { return V(); }
+  if (((((((!user_.get(k_hooks).get(k_protean).b() || user_.get(k_proteanUsed).b()) || user_.get(k_typesSettled).b()) || self.get(k_snatching).b()) || move_.get(k_delayed).b()) || type_.is(s__3)) || ((user_.get(k_types).len() == 1.0) && user_.get(k_types).at(0.0).eq(type_)))) { return V(); }
   BattleCreature_setTypes(user_, {V::arr({type_})});
   user_.put(k_proteanUsed, V(true));
   Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {user_}), "] ", user_.get(k_name), " transformed into the ", type_, " type!"})}); return V();

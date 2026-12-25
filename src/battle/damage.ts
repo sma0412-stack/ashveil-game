@@ -590,7 +590,7 @@ export const damage = part({
       case "allyFaintedLastTurn": { const n = this.sides[user.side].lastFaintTurn; return n >= 0 && n === this.turn - 1; }
       case "userLoweredThisTurn": return user.loweredTurn === this.thisTurn();
       case "userFailedLastTurn": return user.failedTurn >= 0 && user.failedTurn === this.turn - 1;
-      case "canSteal": return !user.item && this.itemRemovable(target) && !target.hooks.stickyHold;
+      case "canSteal": return !user.item && this.itemRemovable(target, user) && !target.hooks.stickyHold;
       case "pseudo": return this.activePseudo().some((id) => !!pb.pseudo?.includes(id));
       case "terrain": return this.terrainUp(pb.terrains ?? []) && (!pb.grounded || this.isGrounded(pb.grounded === "user" ? user : target));
       case "superEffective": return this.effectiveness(this.resolveMoveType(user, move).type, target, user, move) > 1;

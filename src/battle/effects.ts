@@ -691,8 +691,8 @@ export const effects = part({
         case "swapItems": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0];
-          const movable = (c: BattleCreature) => !c.item || this.itemRemovable(c);
-          if (!t || t.fainted || (!user.item && !t.item) || !movable(user) || !movable(t) || (t.item && this.defHooks(user, t).stickyHold)) { this.fail(); break; }
+          const goes = (c: BattleCreature, to: BattleCreature) => !c.item || this.itemRemovable(c, to);
+          if (!t || t.fainted || (!user.item && !t.item) || !goes(user, t) || !goes(t, user) || (t.item && this.defHooks(user, t).stickyHold)) { this.fail(); break; }
           [user.item, t.item] = [t.item, user.item];
           for (const c of [user, t]) if (!c.hooks.locksMove) c.lockedMove = null; // a new item starts without a lock
           this.msg(`${user.name} switched items with its target!`);
@@ -817,7 +817,7 @@ export const effects = part({
         case "fieldType": {
           if (once.has(key)) break; once.add(key);
           const nt = this.naturalType() ?? e.fallback;
-          if (!nt || user.terastallized || (user.types.length === 1 && user.types[0] === nt)) { this.fail(); break; }
+          if (!nt || user.typesSettled || (user.types.length === 1 && user.types[0] === nt)) { this.fail(); break; }
           user.setTypes([nt]);
           this.msg(`${user.name} became the ${nt} type!`);
           break;
@@ -839,7 +839,7 @@ export const effects = part({
         }
         case "giveItem": {
           each(targets, (t) => {
-            if (!user.item || t.item || t.fainted || !this.itemRemovable(user) || this.data.getItem(user.item).category === "megaStone") { this.fail(); return; }
+            if (!user.item || t.item || t.fainted || !this.itemRemovable(user, t)) { this.fail(); return; }
             t.item = user.item; user.item = null;
             this.msg(`${t.name} received ${this.data.getItem(t.item).name} from ${user.name}!`);
           });

@@ -12,6 +12,7 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_ownTypes{BattleCreature_get_ownTypes, nullptr};
   static const js::Access a_baseTypes{BattleCreature_get_baseTypes, nullptr};
   static const js::Access a_types{BattleCreature_get_types, nullptr};
+  static const js::Access a_typesSettled{BattleCreature_get_typesSettled, nullptr};
   static const js::Access a_bareTypes{BattleCreature_get_bareTypes, nullptr};
   static const js::Access a_teraType{BattleCreature_get_teraType, nullptr};
   static const js::Access a_name{BattleCreature_get_name, nullptr};
@@ -19,7 +20,7 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_species{BattleCreature_get_species, nullptr};
   static const js::Access a_baseExp{BattleCreature_get_baseExp, nullptr};
   static const js::Access a_rootId{BattleCreature_get_rootId, nullptr};
-  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_hooks, &a_hooks}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}};
+  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_hooks, &a_hooks}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_ref, V());
@@ -349,6 +350,10 @@ V BattleCreature_get_types(const V& self) {
   return ((self.get(k_terastallized).b() && !self.get(k_terastallized).is(s_Stellar)) ? V::arr({self.get(k_terastallized)}) : BattleCreature_withAdded(self, {BattleCreature_get_bareTypes(self)})); return V();
 }
 
+V BattleCreature_get_typesSettled(const V& self) {
+  return V((!!self.get(k_terastallized).b() || !!BattleCreature_get_hooks(self).get(k_typeFromItem).b())); return V();
+}
+
 V BattleCreature_get_bareTypes(const V& self) {
   if (self.get(k_terastallized).b()) { return (!self.get(k_terastallized).is(s_Stellar) ? V::arr({self.get(k_terastallized)}) : BattleCreature_get_ownTypes(self)); }
   V t_ = BattleCreature_get_ownTypes(self);
@@ -372,8 +377,10 @@ V BattleCreature_get_name(const V& self) {
 
 V BattleCreature_get_hooks(const V& self) {
   if (self.get(k_away).b()) { return V::rec(); }
-  for (js::Iter it1(self.get(k_volatiles)); it1.next();) { const V v_ = it1.at(0);
-    if (self.get(k_data).get(k_volatiles).mGet(v_).oget(k_suppressesAbility).b()) { return V::rec(); }
+  if (!self.get(k_data).get(k_abilities).mGet(self.get(k_ability)).oget(k_hooks).oget(k_cantBeReplaced).b()) {
+    for (js::Iter it1(self.get(k_volatiles)); it1.next();) { const V v_ = it1.at(0);
+      if (self.get(k_data).get(k_volatiles).mGet(v_).oget(k_suppressesAbility).b()) { return V::rec(); }
+    }
   }
   if (js::optB(self.get(k_gassed), [&](const V& o2) { return o2({self}).b(); })) { return V::rec(); }
   if ((self.get(k_transformed).b() && self.get(k_data).get(k_abilities).mGet(self.get(k_ability)).oget(k_hooks).oget(k_inertWhenTransformed).b())) { return V::rec(); }

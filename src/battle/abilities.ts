@@ -258,7 +258,7 @@ export const abilities = part({
     if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
     if (si.setRandomType) this.setRandomType(c);
-    if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
+    if (si.setType && !c.typesSettled && !(c.types.length === 1 && c.types[0] === si.setType)) {
       c.setTypes([si.setType]);
       this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
     }
@@ -336,7 +336,7 @@ export const abilities = part({
   /** setRandomType / randomTypeEachTurn: a random type from the type chart. */
   setRandomType(c: BattleCreature, tagged = true) {
     const pool = this.data.typechart.types;
-    if (c.terastallized || c.fainted || !pool.length) { if (!tagged) this.fail(); return; }
+    if (c.typesSettled || c.fainted || !pool.length) { if (!tagged) this.fail(); return; }
     const t = pool[randInt(this.rng, 0, pool.length - 1)];
     c.setTypes([t]);
     this.msg(`${tagged ? `[${this.abilityName(c)}] ` : ""}${c.name} became the ${t} type!`);
@@ -428,7 +428,7 @@ export const abilities = part({
   },
   /** becomeHitType (Color Change): after a move's last hit the target takes the move's type, unless it already has it. */
   takeHitType(target: BattleCreature, type: string) {
-    if (!target.hooks.becomeHitType || target.fainted || target.terastallized || type === "???" || type === "Stellar" || target.types.includes(type)) return;
+    if (!target.hooks.becomeHitType || target.fainted || target.typesSettled || type === "???" || type === "Stellar" || target.types.includes(type)) return;
     target.setTypes([type]);
     this.msg(`[${this.abilityName(target)}] ${target.name} became the ${type} type!`);
   },

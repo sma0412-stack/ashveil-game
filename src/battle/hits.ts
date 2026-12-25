@@ -326,9 +326,9 @@ export const hits = part({
       this.applyDamage(pal, Math.max(1, Math.floor(pal.maxHp * u.move.damagesTargetAllies!)), { indirect: true });
     }
   },
-  /** The target's item can be taken or destroyed by this user's move; Sticky Hold only guards a holder still standing. */
-  itemTakeable(user: BattleCreature, t: BattleCreature): boolean {
-    return this.itemRemovable(t) && !(this.defHooks(user, t).stickyHold && !t.fainted);
+  /** The target's item can be destroyed by this user's move or, with `gets`, taken; Sticky Hold only guards a holder still standing. */
+  itemTakeable(user: BattleCreature, t: BattleCreature, gets = false): boolean {
+    return this.itemRemovable(t, gets ? user : undefined) && !(this.defHooks(user, t).stickyHold && !t.fainted);
   },
   /** What a hit does to the target as it lands, besides damage and data effects, then what the target does about it. */
   whenHit(u: MoveUse, s: Strike): void {
@@ -580,7 +580,7 @@ export const hits = part({
       }
     }
     if (move.usesUpType && !user.fainted) {
-      if (!user.terastallized) { // a Terastallized creature's types can't change
+      if (!user.typesSettled) {
         const left = user.ownTypes.filter((t) => t !== type);
         if (move.usesUpType.untilTurnEnd && !user.typeRestore) user.typeRestore = { types: user.typeOverride ? [...user.typeOverride] : null, added: user.addedType };
         user.setTypes(left.length ? left : ["???"]);

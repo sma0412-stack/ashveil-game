@@ -217,7 +217,7 @@ V Battle_runSymbiosis(const V& self, const Args& a) {
   while (js::truthy(self.get(k_symbiosisQueue).len())) {
     const V c_ = self.get(k_symbiosisQueue).shift();
     const V g_ = Battle_allyOf(self, {c_});
-    if (((((((!g_.b() || g_.get(k_fainted).b()) || c_.get(k_fainted).b()) || c_.get(k_item).b()) || !g_.get(k_item).b()) || !g_.get(k_hooks).get(k_passesItemToAlly).b()) || !Battle_itemRemovable(self, {g_}).b())) { continue; }
+    if (((((((!g_.b() || g_.get(k_fainted).b()) || c_.get(k_fainted).b()) || c_.get(k_item).b()) || !g_.get(k_item).b()) || !g_.get(k_hooks).get(k_passesItemToAlly).b()) || !Battle_itemRemovable(self, {g_, c_}).b())) { continue; }
     c_.put(k_item, g_.get(k_item));
     g_.put(k_item, V::null());
     Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {g_}), "] ", g_.get(k_name), " shared its ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), " with ", c_.get(k_name), "!"})});
@@ -239,7 +239,7 @@ V Battle_afterBattleFinds(const V& self, const Args& a) {
 
 V Battle_stealItem(const V& self, const Args& a) {
   const V& taker_ = a[0]; const V& from_ = a[1];
-  if (((taker_.get(k_item).b() || taker_.get(k_fainted).b()) || !Battle_itemTakeable(self, {taker_, from_}).b())) { return V(); }
+  if (((taker_.get(k_item).b() || taker_.get(k_fainted).b()) || !Battle_itemTakeable(self, {taker_, from_, V(true)}).b())) { return V(); }
   taker_.put(k_item, from_.get(k_item));
   from_.put(k_item, V::null());
   Battle_msg(self, {js::cat({taker_.get(k_name), " stole ", from_.get(k_name), "'s ", self.get(k_data).get(k_items).mGet(taker_.get(k_item)).oget(k_name).nnV([&] { return taker_.get(k_item); }), "!"})}); return V();
@@ -253,10 +253,11 @@ V Battle_usableItem(const V& self, const Args& a) {
 }
 
 V Battle_itemRemovable(const V& self, const Args& a) {
-  const V& c_ = a[0];
-  if (!c_.get(k_item).b()) { return V(false); }
-  const V it_ = self.get(k_data).get(k_items).mGet(c_.get(k_item));
-  return V((((!!it_.b() && !it_.get(k_megaStone).b()) && !it_.get(k_zCrystal).b()) && !Battle_heldOf(self, {c_}).oget(k_species).b())); return V();
+  const V& c_ = a[0]; const V& to_ = a[1];
+  const V it_ = (c_.get(k_item).b() ? self.get(k_data).get(k_items).mGet(c_.get(k_item)) : V());
+  if ((!it_.b() || it_.get(k_zCrystal).b())) { return V(false); }
+  const V of_ = (it_.get(k_megaStone).b() ? V::arr({f_rootSpecies({self.get(k_data).get(k_species), js::toStr(it_.get(k_megaStone).get(k_baseForm))})}) : it_.get(k_held).oget(k_stuckTo));
+  return V((!of_.b() || (!of_.includes(c_.get(k_rootId)) && !(to_.b() && of_.includes(to_.get(k_rootId)))))); return V();
 }
 
 V Battle_useItem(const V& self, const Args& a) {

@@ -181,6 +181,8 @@ export class BattleCreature {
   setTypes(t: string[] | null) { this.typeOverride = t ? [...t] : null; this.addedType = null; }
   /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
   get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.withAdded(this.bareTypes); }
+  /** Nothing can give it other types now: it is Terastallized, or they come with what it holds (Multitype). */
+  get typesSettled(): boolean { return !!this.terastallized || !!this.hooks.typeFromItem; }
   /** Its types now, without an added one. */
   get bareTypes() {
     if (this.terastallized) return this.terastallized !== "Stellar" ? [this.terastallized] : this.ownTypes;
@@ -222,7 +224,8 @@ export class BattleCreature {
   weatherTyped = false;
   get hooks(): AbilityHooks {
     if (this.away) return {};
-    for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
+    // an ability that can't be suppressed shrugs off a suppression handed on by Baton Pass
+    if (!this.data.abilities.get(this.ability)?.hooks?.cantBeReplaced) for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
     if (this.gassed?.(this)) return {};
     if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return {};
     const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};

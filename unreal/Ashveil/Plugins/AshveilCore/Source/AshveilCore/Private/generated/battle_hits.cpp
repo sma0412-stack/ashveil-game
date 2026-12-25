@@ -421,8 +421,8 @@ V Battle_burstOnAllies(const V& self, const Args& a) {
 }
 
 V Battle_itemTakeable(const V& self, const Args& a) {
-  const V& user_ = a[0]; const V& t_ = a[1];
-  return Battle_itemRemovable(self, {t_}).andV([&] { return V(!(Battle_defHooks(self, {user_, t_}).get(k_stickyHold).b() && !t_.get(k_fainted).b())); }); return V();
+  const V& user_ = a[0]; const V& t_ = a[1]; const V gets_ = a[2].isUndef() ? V(false) : a[2];
+  return Battle_itemRemovable(self, {t_, (gets_.b() ? user_ : V())}).andV([&] { return V(!(Battle_defHooks(self, {user_, t_}).get(k_stickyHold).b() && !t_.get(k_fainted).b())); }); return V();
 }
 
 V Battle_whenHit(const V& self, const Args& a) {
@@ -716,7 +716,7 @@ V Battle_afterLanding(const V& self, const Args& a) {
     }
   }
   if ((move_.get(k_usesUpType).b() && !user_.get(k_fainted).b())) {
-    if (!user_.get(k_terastallized).b()) {
+    if (!user_.get(k_typesSettled).b()) {
       const V left_ = user_.get(k_ownTypes).filter([&](const V& t_, const V&) -> bool { return !t_.eq(type_); });
       if ((move_.get(k_usesUpType).get(k_untilTurnEnd).b() && !user_.get(k_typeRestore).b())) { user_.put(k_typeRestore, V::rec().p(k_types, (user_.get(k_typeOverride).b() ? V::arr().spread(user_.get(k_typeOverride)) : V::null())).p(k_added, user_.get(k_addedType))); }
       BattleCreature_setTypes(user_, {(js::truthy(left_.len()) ? left_ : V::arr({s__3}))});

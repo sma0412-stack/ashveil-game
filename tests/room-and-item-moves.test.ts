@@ -13,7 +13,7 @@ const PSEUDO: PseudoDef[] = [
 const ITEMS = [
   { id: "t-band", name: "Band", category: "held", held: { statMultipliers: { atk: 1.5 } } },
   { id: "t-snack", name: "Snack", category: "held", held: { berry: true, pinchHeal: { belowPercent: 0.5, healPercent: 0.25 } } },
-  { id: "t-orb", name: "Orb", category: "held", held: { species: ["2"], powerBoost: { multiplier: 1.2 } } },
+  { id: "t-orb", name: "Orb", category: "held", held: { species: ["2"], stuckTo: ["2"], powerBoost: { multiplier: 1.2 } } },
 ];
 const status = (id: string, effects: MoveDef["onHitEffects"], o: Partial<MoveDef> = {}): Partial<MoveDef> =>
   ({ id, category: "status", target: "normal", accuracy: null, flags: [], onHitEffects: effects, ...o });

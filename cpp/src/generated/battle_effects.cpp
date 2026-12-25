@@ -990,8 +990,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
-            const auto movable_ = [&](const Args& a) -> V { const V& c_ = a[0]; return (!c_.get(k_item).b() ? V(true) : Battle_itemRemovable(self, {c_})); };
-            if ((((((!t_.b() || t_.get(k_fainted).b()) || (!user_.get(k_item).b() && !t_.get(k_item).b())) || !movable_({user_}).b()) || !movable_({t_}).b()) || (t_.get(k_item).b() && Battle_defHooks(self, {user_, t_}).get(k_stickyHold).b()))) {
+            const auto goes_ = [&](const Args& a) -> V { const V& c_ = a[0]; const V& to_ = a[1]; return (!c_.get(k_item).b() ? V(true) : Battle_itemRemovable(self, {c_, to_})); };
+            if ((((((!t_.b() || t_.get(k_fainted).b()) || (!user_.get(k_item).b() && !t_.get(k_item).b())) || !goes_({user_, t_}).b()) || !goes_({t_, user_}).b()) || (t_.get(k_item).b() && Battle_defHooks(self, {user_, t_}).get(k_stickyHold).b()))) {
               Battle_fail(self, {});
               break;
             }
@@ -1192,7 +1192,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
             const V nt_ = Battle_naturalType(self, {}).nnV([&] { return e_.get(k_fallback); });
-            if (((!nt_.b() || user_.get(k_terastallized).b()) || ((user_.get(k_types).len() == 1.0) && user_.get(k_types).at(0.0).eq(nt_)))) {
+            if (((!nt_.b() || user_.get(k_typesSettled).b()) || ((user_.get(k_types).len() == 1.0) && user_.get(k_types).at(0.0).eq(nt_)))) {
               Battle_fail(self, {});
               break;
             }
@@ -1230,7 +1230,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
         }
         case 46: {
           {
-            each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if (((((!user_.get(k_item).b() || t_.get(k_item).b()) || t_.get(k_fainted).b()) || !Battle_itemRemovable(self, {user_}).b()) || GameData_getItem(self.get(k_data), {user_.get(k_item)}).get(k_category).is(s_megaStone))) {
+            each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if ((((!user_.get(k_item).b() || t_.get(k_item).b()) || t_.get(k_fainted).b()) || !Battle_itemRemovable(self, {user_, t_}).b())) {
                   Battle_fail(self, {});
                   return V();
                 }
