@@ -507,6 +507,7 @@ class Battle {
   bool teraPlanned(const BattleCreature& c) const;
   void terastallize(BattleCreature& c);
   double stabFor(const BattleCreature& user, const std::string& type) const;
+  bool teraBlastActive(const BattleCreature& user, const MoveDef& move) const;
   MoveDef teraBlastFor(const BattleCreature& user, const MoveDef& move) const;
   bool canZ(const BattleCreature& c, const MoveDef& move) const;
   const MoveDef& fallbackMove() const;

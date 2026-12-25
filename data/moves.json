@@ -16707,7 +16707,7 @@
     "accuracy": 100,
     "pp": 5,
     "priority": 0,
-    "target": "allAdjacentFoes",
+    "target": "normal",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -16719,7 +16719,13 @@
       "nosketch",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "teraBlast": true,
+    "teraForms": [
+      "1024-stellar"
+    ],
+    "teraStellarPlain": true,
+    "teraTarget": "allAdjacentFoes"
   },
   {
     "id": "terrain-pulse",

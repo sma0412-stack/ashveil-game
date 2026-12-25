@@ -576,7 +576,7 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   if (user.ref->moveTypes) if (auto p = user.ref->moveTypes->ptr(move.id)) type = *p;
   if (move.typeFromItem) if (const json* it = get(heldOf(user), "itemType")) type = it->get<std::string>();
   if (truthy(get(&move.raw, "naturalGift"))) if (const json* t = get(get(usableItem(user), "naturalGift"), "type")) type = t->get<std::string>();
-  if (move.teraBlast && user.terastallized) type = *user.terastallized;
+  if (teraBlastActive(user, move)) type = *user.terastallized;
   if (const json* tm = get(&move.raw, "typeByUserMode")) type = (*tm)[user.altMode ? 1 : 0].get<std::string>();
   if (get(&move.raw, "combo") && activeCombo && activeCombo->user == &user) type = activeCombo->type;
   if (const json* ti = get(&move.raw, "typeFromIvs"); ti && ti->is_array() && ti->size() == 16) {
@@ -2408,22 +2408,36 @@ bool Battle::teraPlanned(const BattleCreature& c) const {
 
 void Battle::terastallize(BattleCreature& c) {
   if (!canTera(c)) return;
-  c.terastallized = c.teraType();
+  const json* pre = get(c.hooks(), "onTerastallize");
+  const json* ptt = get(pre, "teraType");
+  c.terastallized = ptt ? ptt->get<std::string>() : c.teraType();
   c.teraTypes_ = {*c.terastallized};
   ownSide(c).teraUsed = true;
   msg(c.name() + " Terastallized into the " + *c.terastallized + " type!");
-  const json* ot = get(c.hooks(), "onTerastallize");
+  const json* ot = pre;
+  if (const json* pf = get(pre, "form")) {
+    auto f = c.resolveForm(pf->get<std::string>());
+    if (f && *f != c.formId) { c.changeForm(*f, true); msg(c.name() + " changed to " + c.species().name + "!"); }
+    ot = get(c.hooks(), "onTerastallize");
+  }
   if (truthy(get(ot, "clearWeather")) && weather) { weather.reset(); msg("[" + abilityName(c) + "] The weather disappeared!"); }
   if (truthy(get(ot, "clearTerrain")) && terrain) endField();
   if (const json* ss = get(ot, "selfStats")) boost(c, *ss);
   syncWeatherTypes();
 }
 
+bool Battle::teraBlastActive(const BattleCreature& user, const MoveDef& move) const {
+  if (!move.teraBlast || !user.terastallized) return false;
+  const json* tf = get(&move.raw, "teraForms");
+  return !tf || jsonHas(tf, user.formId);
+}
+
 MoveDef Battle::teraBlastFor(const BattleCreature& user, const MoveDef& move) const {
   auto raw = [&](int k, int b) { return jsFloor(user.stats[k] * stageMult(user.boosts[b])); };
   MoveDef out = move;
   if (raw(ATK, B_ATK) > raw(SPA, B_SPA)) out.category = "physical";
-  if (user.terastallized && *user.terastallized == "Stellar") {
+  if (const json* tt = get(&move.raw, "teraTarget")) out.target = tt->get<std::string>();
+  if (user.terastallized && *user.terastallized == "Stellar" && !truthy(get(&move.raw, "teraStellarPlain"))) {
     out.power = 100;
     out.onHitEffects.push_back(json{{"type", "stat"}, {"target", "self"}, {"stats", {{"atk", -1}, {"spa", -1}}}});
   }
@@ -2960,7 +2974,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
   const MoveDef& baseMove = ext ? fieldMove(*ext) : moveFor(user, a);
   // Tera Blast as a Terastallized user fires it (the reference swaps it in just before use; nothing in between reads the difference)
   std::optional<MoveDef> teraCopy;
-  if (baseMove.teraBlast && user.terastallized) teraCopy = teraBlastFor(user, baseMove);
+  if (teraBlastActive(user, baseMove)) teraCopy = teraBlastFor(user, baseMove);
   const MoveDef& move = teraCopy ? *teraCopy : baseMove;
   bool guards = false;
   for (const auto& e : move.onHitEffects)
@@ -3005,7 +3019,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     if (const json* ss = get(cm, "selfStats")) boost(user, *ss);
     const MoveDef& np = called->naturePower.empty() ? fieldMove(*called) : naturePowerMove(*called);
     std::optional<MoveDef> tc;
-    if (np.teraBlast && user.terastallized) tc = teraBlastFor(user, np);
+    if (teraBlastActive(user, np)) tc = teraBlastFor(user, np);
     Action a2 = a;
     if (!get(&np.raw, "callsMove")) if (const json* pm = get(cm, "powerMultiplier"); pm && pm->get<double>() != 0) calledBoost = pm->get<double>();
     if (str(get(cm, "from")) != "targetChosen") a2.target.reset();

@@ -4089,5 +4089,14 @@
         ]
       }
     ]
+  },
+  "tera-starstorm": {
+    "target": "normal",
+    "teraBlast": true,
+    "teraForms": [
+      "1024-stellar"
+    ],
+    "teraStellarPlain": true,
+    "teraTarget": "allAdjacentFoes"
   }
 }

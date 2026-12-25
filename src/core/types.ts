@@ -438,6 +438,12 @@ export interface MoveDef {
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
    * and as Stellar has 100 power and lowers the user's Attack and Sp. Atk by 1 (Tera Blast). */
   teraBlast?: boolean;
+  /** For a teraBlast move: only these forms get the Tera behaviour (Tera Starstorm and Terapagos's Stellar form). */
+  teraForms?: Id[];
+  /** For a teraBlast move: no Stellar 100 power and stat drop. */
+  teraStellarPlain?: boolean;
+  /** For a teraBlast move: its target once the Tera behaviour applies (Tera Starstorm hits both foes). */
+  teraTarget?: MoveTarget;
   /** The move takes its type from the user's held item's `itemType` (Judgment, Multi-Attack, Techno Blast). */
   typeFromItem?: boolean;
   /** Removes an overlay field (not the field under it) after it is used. */
@@ -636,7 +642,9 @@ export interface AbilityHooks {
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
   resistAllAtFullHp?: boolean;
   /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
-  onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
+  /** teraType: the Tera type it always takes; form: the form it changes into (and takes that form's ability), before the
+   *  new form's own onTerastallize runs (Terapagos into its Stellar form). */
+  onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>>; teraType?: string; form?: Id };
   /** Stat multipliers for the holder and its allies, while the condition holds for the holder (Flower Gift). */
   allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */

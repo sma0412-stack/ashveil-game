@@ -281,7 +281,7 @@
   "surge-surfer": { "statMultipliers": [{ "terrain": ["electric-terrain"], "stats": { "spe": 2 } }] },
   "tangling-hair": { "onContact": { "attackerStats": { "spe": -1 } } },
   "teraform-zero": { "onTerastallize": { "clearWeather": true, "clearTerrain": true }, "cantBeCopied": true, "cantBeReplaced": true },
-  "tera-shell": { "resistAllAtFullHp": true, "cantBeCopied": true, "cantBeReplaced": true },
+  "tera-shell": { "resistAllAtFullHp": true, "cantBeCopied": true, "cantBeReplaced": true, "onTerastallize": { "teraType": "Stellar", "form": "stellar" } },
   "dancer": { "copiesDanceMoves": true },
   "ball-fetch": { "fetchesFailedBall": true },
   "honey-gather": { "afterBattleItem": { "chancePerTenLevels": 0.05, "items": ["honey"] } },

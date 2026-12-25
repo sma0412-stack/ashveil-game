@@ -3904,7 +3904,11 @@
     "hooks": {
       "resistAllAtFullHp": true,
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "onTerastallize": {
+        "teraType": "Stellar",
+        "form": "stellar"
+      }
     }
   }
 ]

@@ -75,7 +75,7 @@ Rejuvenation does not have Terastallization as far as I know; this follows Showd
 - Tera Blast (`teraBlast`): takes the Tera type once Terastallized; physical when Attack beats Sp. Atk, counting stages and nothing else; as Stellar it has 100 power, lowers the user's Attack and Sp. Atk by 1, and is super effective on Terastallized targets and neutral on everything else.
 - Protean, Libero and Color Change do nothing while Terastallized.
 
-Not done: Tera Starstorm and Terapagos's forms, Tera Shell, Teraform Zero, Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
+Not done: Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
 
 ## Field effects (December 2026, from the Rejuvenation wiki)
 
@@ -764,7 +764,7 @@ Reversion (adopting Desolate Land or Primordial Sea, with Showdown's message), a
 Terastal form with Tera Shell. Differences from Showdown: the creature leaves in its normal form and takes the form
 again on each entry, silently after the first time (the message shows once a battle, as in Showdown); Crowned Zacian's Iron Head becomes Behemoth Blade and Zamazenta's becomes Behemoth Bash for the battle
 (entry form `moveSwap`; PP used carries back to Iron Head); Terapagos's Stellar
-form on Terastallizing is not done. The conformance exporter now pairs these items with their species now and then.
+form on Terastallizing is done (see below). The conformance exporter now pairs these items with their species now and then.
 
 Volcanic, Volcanic Top and Infernal fields: Tar Shot doubles the field burn and the eruption (field rule
 `volatileMultipliers`); Ice Face melts as it enters (decoy `meltsOnEntry`; the message "{name}'s ice face melted!" is
@@ -1239,6 +1239,12 @@ to it (`toBelow`) and filters can test it (`below`, `notBelow`). On Icy over Wat
 it back into that water field, quakes break through to it ("The quake broke up the ice and revealed the water
 beneath!") and lay no Spikes; over Cave, the hot-water moves return it to Cave. Icy started directly (no field before
 it) has no sub-layer and uses the wiki's default destinations. I checked these paths by hand with the real data.
+
+Terapagos: its Terastal form always Terastallizes into the Stellar type and changes to its Stellar form, taking Teraform
+Zero, whose weather and terrain clearing then runs (hook `onTerastallize` with `teraType` and `form`). Tera Starstorm is
+a single-target Normal move except from Terastallized Stellar Terapagos, where it becomes Stellar-type, uses the higher
+attacking stat and hits both foes (move `teraForms`, `teraStellarPlain`, `teraTarget`). Before this its data hit both
+foes for anyone.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

@@ -1008,7 +1008,7 @@ export class Battle {
     let type = user.ref.moveTypes?.[move.id] ?? move.type;
     if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
-    if (move.teraBlast && user.terastallized) type = user.terastallized;
+    if (this.teraBlastActive(user, move)) type = user.terastallized!;
     if (move.typeByUserMode) type = move.typeByUserMode[user.altMode ? 1 : 0];
     if (move.combo && this.activeCombo?.user === user) type = this.activeCombo.type;
     if (move.typeFromIvs?.length === 16) {
@@ -2616,10 +2616,15 @@ export class Battle {
   }
   terastallize(c: BattleCreature) {
     if (!this.canTera(c)) return;
-    c.terastallized = c.teraType;
+    const pre = c.hooks.onTerastallize;
+    c.terastallized = pre?.teraType ?? c.teraType;
     this.ownSide(c).teraUsed = true;
     this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
-    const ot = c.hooks.onTerastallize;
+    if (pre?.form) {
+      const f = c.resolveForm(pre.form);
+      if (f && f !== c.formId) { c.changeForm(f, true); this.msg(`${c.name} changed to ${c.species.name}!`); }
+    }
+    const ot = pre?.form ? c.hooks.onTerastallize : pre;
     if (ot?.clearWeather && this.weather) { this.weather = null; this.msg(`[${this.abilityName(c)}] The weather disappeared!`); }
     if (ot?.clearTerrain && this.terrain) { this.endField(); }
     if (ot?.selfStats) this.boost(c, ot.selfStats);
@@ -3001,10 +3006,14 @@ export class Battle {
   }
 
   /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
+  teraBlastActive(user: BattleCreature, move: MoveDef): boolean {
+    return !!move.teraBlast && !!user.terastallized && (!move.teraForms || move.teraForms.includes(user.formId));
+  }
   teraBlastFor(user: BattleCreature, move: MoveDef): MoveDef {
     const raw = (k: "atk" | "spa") => Math.floor(user.stats[k] * this.stageMult(user.boosts[k]));
     const out: MoveDef = { ...move, category: raw("atk") > raw("spa") ? "physical" : move.category };
-    if (user.terastallized === "Stellar") {
+    if (move.teraTarget) out.target = move.teraTarget;
+    if (user.terastallized === "Stellar" && !move.teraStellarPlain) {
       out.power = 100;
       out.onHitEffects = [...move.onHitEffects, { type: "stat", target: "self", stats: { atk: -1, spa: -1 } }];
     }
@@ -3187,7 +3196,7 @@ export class Battle {
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
-    if (move.teraBlast && user.terastallized) move = this.teraBlastFor(user, move);
+    if (this.teraBlastActive(user, move)) move = this.teraBlastFor(user, move);
     // a damaging move that changes the field hits 1.3x harder
     const transition = this.fieldTransition(user, move, type);
     if (transition && transition.to !== undefined && move.category !== "status") powerMult *= 1.3;
