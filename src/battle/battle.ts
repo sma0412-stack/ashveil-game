@@ -1848,6 +1848,14 @@ export class Battle {
       for (const k of Object.keys(pal.boosts) as BoostKey[]) pal.boosts[k] = 0;
       this.msg(`[${this.abilityName(c)}] ${pal.name}'s stat changes were removed!`);
     }
+    if (si.allyVolatile) {
+      const pal = this.allyOf(c);
+      const av = si.allyVolatile;
+      if (pal && !pal.fainted && !pal.volatiles.has(av.volatile) && (!av.allyAbilities || av.allyAbilities.includes(pal.ability))) {
+        if (av.message) this.msg(av.message.replaceAll("{name}", c.name));
+        this.addVolatile(c, pal, av.volatile);
+      }
+    }
     if (si.copyAllyBoosts) {
       const pal = this.allyOf(c);
       if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {

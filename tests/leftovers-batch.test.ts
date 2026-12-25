@@ -2165,3 +2165,17 @@ describe("field alliesAvoid", () => {
     expect(active(b, 1, 0).hp).toBeLessThan(active(b, 1, 0).maxHp);
   });
 });
+
+describe("onSwitchIn allyVolatile", () => {
+  it("gives the ally the volatile only if it has a listed ability", async () => {
+    const data = await load();
+    const vol = [...data.volatiles.keys()][0];
+    data.abilities.set("t-shine", { id: "t-shine", name: "Shine", description: "", hooks: { onSwitchIn: { allyVolatile: { volatile: vol, allyAbilities: ["t-mirror"], message: "{name} shone!" } } } } as never);
+    data.abilities.set("t-mirror", { id: "t-mirror", name: "Mirror", description: "", hooks: {} } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-shine" }), mon(data, "3", 50, { ability: "t-mirror" })], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    expect(active(b, 0, 1).volatiles.has(vol)).toBe(true);
+    expect(b.log).toContain(`${active(b, 0, 0).name} shone!`);
+    const b2 = battle(data, [mon(data, "1", 50, { ability: "t-shine" }), mon(data, "3", 50, {})], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    expect(active(b2, 0, 1).volatiles.has(vol)).toBe(false);
+  });
+});

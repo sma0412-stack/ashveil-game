@@ -566,6 +566,8 @@ export interface AbilityHooks {
     forewarn?: boolean;
     /** Copies the ally's stat stages (Costar). */
     copyAllyBoosts?: boolean;
+    /** The ally on the field gains this volatile, if it has one of allyAbilities (when given); {name} = the holder in message. */
+    allyVolatile?: { volatile: Id; allyAbilities?: Id[]; message?: string };
     /** Resets the allies' stat stages (Curious Medicine). */
     clearAllyBoosts?: boolean;
   };

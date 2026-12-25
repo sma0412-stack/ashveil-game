@@ -1179,6 +1179,10 @@ immunity still comes from the Fighting half), through move `extraTypeNoResist`. 
 Blessed: damaging moves pass over the user's own ally (field `alliesAvoid`). The wiki gives no message, so
 "{name} avoided the attack!" is mine. Status moves aimed at an ally still work.
 
+Starlight Arena: Illuminate also puts Spotlight (the one-turn "center of attention" redirect) on a partner with Mirror
+Armor when it enters (switch-in `allyVolatile`). The "flared up with starlight" line for the Special Attack boost isn't
+shown; the stat message is.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

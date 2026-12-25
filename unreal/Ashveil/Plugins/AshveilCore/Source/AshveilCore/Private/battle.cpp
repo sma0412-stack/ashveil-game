@@ -1432,6 +1432,15 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     for (int& v : pal->boosts) v = 0;
     msg("[" + abilityName(c) + "] " + pal->name() + "'s stat changes were removed!");
   }
+  if (const json* av = get(si, "allyVolatile")) {
+    BattleCreature* pal = allyOf(c);
+    const std::string vv = str(get(av, "volatile"));
+    const json* aa = get(av, "allyAbilities");
+    if (pal && !pal->fainted() && !pal->volatiles.has(vv) && (!aa || jsonHas(aa, pal->ability))) {
+      if (const json* m = get(av, "message")) msg(replaceAll(m->get<std::string>(), "{name}", c.name()));
+      addVolatile(c, *pal, vv, std::nullopt);
+    }
+  }
   if (truthy(get(si, "copyAllyBoosts"))) {
     BattleCreature* pal = allyOf(c);
     bool any = false;

@@ -11999,6 +11999,13 @@
           "onSwitchIn": {
             "selfStats": {
               "spa": 2
+            },
+            "allyVolatile": {
+              "volatile": "redirect",
+              "allyAbilities": [
+                "mirror-armor"
+              ],
+              "message": "{name}'s dazzling shine put a spotlight on its partner!"
             }
           }
         },
@@ -12136,7 +12143,7 @@
       "transitions": [],
       "notes": [
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Not",
-        "done: the weather-blocked message and Illuminate's Spotlight. Room turns depend on the room data."
+        "done: the weather-blocked message. Room turns depend on the room data."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
