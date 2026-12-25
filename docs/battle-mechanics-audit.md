@@ -1183,6 +1183,10 @@ Starlight Arena: Illuminate also puts Spotlight (the one-turn "center of attenti
 Armor when it enters (switch-in `allyVolatile`). The "flared up with starlight" line for the Special Attack boost isn't
 shown; the stat message is.
 
+Flower Garden stage 5: Petal Blizzard, Petal Dance, Poison Powder, Powder, Sleep Powder, Spore and Stun Spore hit both
+foes (phase moveOverrides with target allAdjacentFoes). Petal Blizzard no longer hits the user's ally there. Petal
+Dance keeps its rampage and confusion while spreading; I checked that by hand with the real data, not in a unit test.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

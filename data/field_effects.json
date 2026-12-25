@@ -14543,13 +14543,28 @@
               ]
             },
             "poison-powder": {
-              "accuracy": 85
+              "accuracy": 85,
+              "target": "allAdjacentFoes"
             },
             "sleep-powder": {
-              "accuracy": 85
+              "accuracy": 85,
+              "target": "allAdjacentFoes"
             },
             "stun-spore": {
-              "accuracy": 85
+              "accuracy": 85,
+              "target": "allAdjacentFoes"
+            },
+            "petal-blizzard": {
+              "target": "allAdjacentFoes"
+            },
+            "petal-dance": {
+              "target": "allAdjacentFoes"
+            },
+            "powder": {
+              "target": "allAdjacentFoes"
+            },
+            "spore": {
+              "target": "allAdjacentFoes"
             }
           },
           "typeChart": {
@@ -14611,9 +14626,9 @@
       ],
       "notes": [
         "The stages are the field's phases, moved by field changes (stage up and down) rather than by time. Not done: Flower",
-        "Veil's message, the stage-5 spread powders. Cut's super effectiveness on Grass is written as a 2x power boost. The",
-        "reduced damage to Grass types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the",
-        "same message. Growth's sun boost is not separated: the field's stages replace it."
+        "Veil's message. Cut's super effectiveness on Grass is written as a 2x power boost. The reduced damage to Grass",
+        "types is a base power change. The wiki gives Ripen's +2 for moves only; it is used with the same message. Growth's",
+        "sun boost is not separated: the field's stages replace it."
       ]
     },
     {
