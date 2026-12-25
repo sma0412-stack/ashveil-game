@@ -3659,6 +3659,12 @@ export class Battle {
       const rstats = (r as { stats?: Partial<Record<BoostKey, number>> } | undefined)?.stats ?? def.residualStats;
       if (rstats) this.boost(c, rstats, src && src.c !== c ? src.c : undefined);
       if (!r || c.fainted) continue;
+      const rsd = (r as { randomStatDrop?: number }).randomStatDrop;
+      if (rsd) {
+        const open = (["atk", "def", "spa", "spd", "spe", "acc", "eva"] as BoostKey[]).filter((k) => c.boosts[k] > -6);
+        if (open.length) this.boost(c, { [open[randInt(this.rng, 0, open.length - 1)]]: -rsd }, src && src.c !== c ? src.c : undefined);
+        if (c.fainted) continue;
+      }
       if (r.damagePercent) {
         if (r.message) this.msg(this.fmtVolatile(r.message, c, def));
         let pct = (src && src.c !== c ? this.heldOf(src.c)?.volatileDamage?.[v] : undefined) ?? r.damagePercent;

@@ -1989,3 +1989,19 @@ describe("onHitDealt ignoresTypeImmunity", () => {
     }
   });
 });
+
+describe("volatileResiduals randomStatDrop", () => {
+  it("lowers a random stat each turn for volatiles set by the listed moves", async () => {
+    const data = await load();
+    const vol = [...data.volatiles.keys()].find((v) => !data.volatiles.get(v)!.residual && !data.volatiles.get(v)!.duration) ?? [...data.volatiles.keys()][0];
+    data.moves.set("t-web", { id: "t-web", name: "t-web", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "volatile", volatile: vol }] } as never);
+    data.terrains.set("t-swamp", { id: "t-swamp", name: "Swamp", defaultTurns: 0, typeMultipliers: {}, volatileResiduals: { [vol]: { moves: ["t-web"], randomStatDrop: 1 } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-web"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-swamp", 0, undefined, true, true);
+    const t = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(t.volatiles.has(vol)).toBe(true);
+    b.endOfTurn();
+    expect(Object.values(t.boosts).reduce((a, n) => a + n, 0)).toBe(-1);
+  });
+});

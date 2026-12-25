@@ -5668,6 +5668,13 @@ void Battle::volatileResiduals(BattleCreature& c) {
     }
     if (const json* rs = r && get(r, "stats") ? get(r, "stats") : get(def, "residualStats")) boost(c, *rs, src && src->c && src->c != &c ? src->c : nullptr);
     if (!r || c.fainted()) continue;
+    if (const double rsd = num(get(r, "randomStatDrop"), 0); rsd != 0) {
+      static const char* keys[] = {"atk", "def", "spa", "spd", "spe", "acc", "eva"};
+      std::vector<std::string> open;
+      for (int k = 0; k < 7; ++k) if (c.boosts[k] > -6) open.push_back(keys[k]);
+      if (!open.empty()) { json st = json::object(); st[open[randInt(rng, 0, static_cast<int>(open.size()) - 1)]] = -rsd; boost(c, st, src && src->c && src->c != &c ? src->c : nullptr); }
+      if (c.fainted()) continue;
+    }
     if (truthy(get(r, "damagePercent"))) {
       if (const json* m = get(r, "message")) msg(fmtVolatile(m->get<std::string>(), c, *def));
       const json* vd = src && src->c && src->c != &c ? get(get(heldOf(*src->c), "volatileDamage"), v) : nullptr;

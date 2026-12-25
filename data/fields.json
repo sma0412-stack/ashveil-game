@@ -2432,12 +2432,25 @@
         }
       },
       "notes": [
-        "Not done: trapping moves lowering a random stat each turn, Roar's message, the Speed-drop message (the stat message",
-        "shows instead). Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
+        "Not done: Roar's message, the Speed-drop message (the stat message shows instead). Made by the Grass Pledge and",
+        "Water Pledge combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
           "healPercent": 0.125
+        },
+        "bound": {
+          "moves": [
+            "infestation",
+            "snap-trap"
+          ],
+          "randomStatDrop": 1
+        },
+        "trapped": {
+          "moves": [
+            "spider-web"
+          ],
+          "randomStatDrop": 1
         }
       }
     },

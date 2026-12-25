@@ -1142,6 +1142,9 @@ Woods lasts 8 turns, as over a Forest.
 Corrosive and Corrosive Mist: Toxic Chain can badly poison Poison and Steel types (onHitDealt `ignoresTypeImmunity`).
 Abilities and other immunities still block it.
 
+Swamp: a creature caught by Infestation, Snap Trap or Spider Web has a random stat (one that can still fall) lowered by
+1 at each turn's end while trapped (field `volatileResiduals` with `randomStatDrop`, filtered by the move that set it).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

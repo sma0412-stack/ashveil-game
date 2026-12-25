@@ -1386,7 +1386,9 @@ export interface FieldModifiers {
   /** Changes a volatile's end-of-turn residual while this field is up (Aqua Ring healing 1/8, Ingrain hurting).
    *  The listed keys replace the volatile's own; creatures of exceptTypes keep the normal residual. With moves, only
    *  when one of those moves set the volatile (Fire Spin's binding doing 1/6). */
-  volatileResiduals?: Record<Id, { healPercent?: number; damagePercent?: number; message?: string; exceptTypes?: string[]; moves?: Id[]; /** Replaces the volatile's residualStats (Octolock). */ stats?: Partial<Record<BoostKey, number>> }>;
+  volatileResiduals?: Record<Id, { healPercent?: number; damagePercent?: number; message?: string; exceptTypes?: string[]; moves?: Id[]; /** Replaces the volatile's residualStats (Octolock). */ stats?: Partial<Record<BoostKey, number>>;
+    /** Each turn, a random stat (that can still fall) drops this many stages (trapping moves in a swamp). */
+    randomStatDrop?: number }>;
   /** Volatiles that last this many turns while this field is up (Magnet Rise 8, Encore 6). */
   volatileTurns?: Record<Id, number>;
   /** The type fieldTypeGuard effects (Shelter) guard against on this field, when it isn't the natural type. */
