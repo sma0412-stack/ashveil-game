@@ -731,7 +731,9 @@ export interface AbilityHooks {
   onBeforeMove?: {
     /** Swap between two forms depending on the move about to be used. Species ids or form keys. */
     /** Attacking moves switch to offensiveForm; status moves (only defensiveMoves, if listed) to defensiveForm. */
-    stance?: { offensiveForm: Id; defensiveForm: Id; defensiveFlag?: string; defensiveMoves?: Id[] };
+    /** toOffensiveStats / toDefensiveStats: stat changes on switching into that form (Stance Change on a fairy-tale field). */
+    stance?: { offensiveForm: Id; defensiveForm: Id; defensiveFlag?: string; defensiveMoves?: Id[];
+      toOffensiveStats?: Partial<Record<BoostKey, number>>; toDefensiveStats?: Partial<Record<BoostKey, number>> };
     /** Mega-evolve automatically before the first move if holding the matching stone. */
     autoMega?: boolean;
   };

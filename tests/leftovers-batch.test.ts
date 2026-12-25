@@ -2020,3 +2020,21 @@ describe("field typeAbsorb", () => {
     expect(t.hp).toBe(Math.floor(t.maxHp / 2) + Math.floor(t.maxHp * 0.25));
   });
 });
+
+describe("stance toOffensiveStats / toDefensiveStats", () => {
+  it("swaps stats when the stance form changes", async () => {
+    const data = await load();
+    data.abilities.set("t-stance", { id: "t-stance", name: "Stance", description: "", hooks: { onBeforeMove: { stance: { offensiveForm: "blade", defensiveForm: "base", toOffensiveStats: { atk: 1, def: -1 }, toDefensiveStats: { atk: -1, def: 1 } } } } } as never);
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 10, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.moves.set("t-guard", { id: "t-guard", name: "t-guard", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "5", 50, { ability: "t-stance", moves: ["t-hit", "t-guard"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(u.formId).toBe("5-blade");
+    expect([u.boosts.atk, u.boosts.def]).toEqual([1, -1]);
+    b.useMove(u, mv(0));
+    expect([u.boosts.atk, u.boosts.def]).toEqual([1, -1]);
+    b.useMove(u, mv(1));
+    expect([u.boosts.atk, u.boosts.def]).toEqual([0, 0]);
+  });
+});

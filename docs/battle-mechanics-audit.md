@@ -1149,6 +1149,10 @@ Desert: in sun, Grass and Water types without a Utility Umbrella absorb Water mo
 "{name} had its HP restored." (field `typeAbsorb`). It's checked just before abilities like Water Absorb, so the field's
 heal wins when both apply. Heal Block stops the heal but the move is still absorbed.
 
+Fairy Tale and Chess Board: Stance Change gives +1 Defense on entry, and each change to Blade Forme moves one stage from
+Defense to Attack (+1 Attack, -1 Defense), with the reverse on going back to Shield Forme (stance `toOffensiveStats`,
+`toDefensiveStats`). That's my reading of "swaps between Attack and Defense": it moves one stage, not the whole boost.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

@@ -2895,6 +2895,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     if (!user.megaEvolved && want && *want != user.formId) {
       user.changeForm(*want, false);
       msg(user.name() + " changed to " + user.species().name + "!");
+      if (const json* sw = get(st, move.category != "status" ? "toOffensiveStats" : "toDefensiveStats")) boost(user, *sw);
     }
   }
 

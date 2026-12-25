@@ -3012,6 +3012,8 @@ export class Battle {
       if (!user.megaEvolved && want && want !== user.formId) {
         user.changeForm(want, false);
         this.msg(`${user.name} changed to ${user.species.name}!`);
+        const sw = move.category !== "status" ? bm.stance.toOffensiveStats : bm.stance.toDefensiveStats;
+        if (sw) this.boost(user, sw);
       }
     }
 

@@ -10593,6 +10593,23 @@
             "selfStats": {
               "def": 1
             }
+          },
+          "onBeforeMove": {
+            "stance": {
+              "offensiveForm": "blade",
+              "defensiveForm": "base",
+              "defensiveMoves": [
+                "kings-shield"
+              ],
+              "toOffensiveStats": {
+                "atk": 1,
+                "def": -1
+              },
+              "toDefensiveStats": {
+                "atk": -1,
+                "def": 1
+              }
+            }
           }
         },
         "fairy-aura": {
@@ -10810,7 +10827,7 @@
         }
       },
       "notes": [
-        "Not done: Stance Change's stat swaps between forms. Switch-in boosts show the stat messages, not the wiki's."
+        "Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -16339,6 +16356,30 @@
               "multiplier": 1.2
             }
           ]
+        },
+        "stance-change": {
+          "onSwitchIn": {
+            "selfStats": {
+              "def": 1
+            }
+          },
+          "onBeforeMove": {
+            "stance": {
+              "offensiveForm": "blade",
+              "defensiveForm": "base",
+              "defensiveMoves": [
+                "kings-shield"
+              ],
+              "toOffensiveStats": {
+                "atk": 1,
+                "def": -1
+              },
+              "toDefensiveStats": {
+                "atk": -1,
+                "def": 1
+              }
+            }
+          }
         }
       },
       "moveOverrides": {
@@ -16436,8 +16477,7 @@
       "notes": [
         "The pieces are field roles (roles), worked out once the battle starts; the message and stats come on every entry.",
         "'Lowest max HP' is over the whole party. Tag battles (two trainers on one side) don't exist in the engine, so roles",
-        "are per side. Not done: Stance Change. My reading of 'canceled out by confusion': a confused target takes the 2x",
-        "whatever its ability."
+        "are per side. My reading of 'canceled out by confusion': a confused target takes the 2x whatever its ability."
       ],
       "critStageAgainstLastMove": {
         "moves": [
