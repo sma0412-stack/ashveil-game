@@ -75,7 +75,7 @@ Rejuvenation does not have Terastallization as far as I know; this follows Showd
 - Tera Blast (`teraBlast`): takes the Tera type once Terastallized; physical when Attack beats Sp. Atk, counting stages and nothing else; as Stellar it has 100 power, lowers the user's Attack and Sp. Atk by 1, and is super effective on Terastallized targets and neutral on everything else.
 - Protean, Libero and Color Change do nothing while Terastallized.
 
-Not done: Ogerpon's masks, the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
+Not done: the Tera type shown on the summary screen, and choosing Tera types outside the debug and trainer data. The 60 floor is applied after the base power modifiers (Technician and the like), which matches Showdown's `getDamage`, where it comes right after the `BasePower` event.
 
 ## Field effects (December 2026, from the Rejuvenation wiki)
 
@@ -506,7 +506,7 @@ move type (`blocksMoveTypes`), count as an ordinary weather for everything else 
 weaknesses neutral (`neutralizesWeaknessOf`). That covers Desolate Land, Primordial Sea and Delta Stream. Other new
 hooks: `clearAllyBoosts` (Curious Medicine), `allyStatusImmunities` (Pastel Veil), `quickDraw` (Quick Draw, 30%,
 damaging moves only), `resistAllAtFullHp` (Tera Shell), `onTerastallize` (Teraform Zero clears weather and
-terrain; the four Embody Aspect forms raise one stat), `terrainTypes` (Mimicry), `onKO.once` (Battle Bond, which
+terrain), `terrainTypes` (Mimicry), `onKO.once` (Battle Bond, which
 here is the Gen 9 version: +1 Attack, Sp. Atk and Speed once per battle, no form change) and `ignoresEvasion` on
 the attacker (Mind's Eye; I also gave it to Keen Eye, which has ignored evasion boosts since Gen 6). As One is
 Unnerve plus the matching Neigh ability; Neuroforce, Surge Surfer and Tangling Hair reuse existing hooks.
@@ -761,8 +761,8 @@ Rusted Shield, Red Orb and Blue Orb. A new `entryForm` (on an item's held data o
 that form as it enters: Griseous Core/Orb, Adamant Crystal and Lustrous Globe give the Origin forms, the masks give
 Ogerpon's mask forms with their abilities, the Rusted Sword and Shield give the Crowned forms, the orbs trigger Primal
 Reversion (adopting Desolate Land or Primordial Sea, with Showdown's message), and Tera Shift turns Terapagos into its
-Terastal form with Tera Shell. Differences from Showdown: the creature leaves in its normal form and takes the form
-again on each entry, silently after the first time (the message shows once a battle, as in Showdown); Crowned Zacian's Iron Head becomes Behemoth Blade and Zamazenta's becomes Behemoth Bash for the battle
+Terastal form with Tera Shell. The form lasts for the battle and the message shows once (the first version put the
+creature back in its normal form each time it left, which was wrong); Crowned Zacian's Iron Head becomes Behemoth Blade and Zamazenta's becomes Behemoth Bash for the battle
 (entry form `moveSwap`; PP used carries back to Iron Head); Terapagos's Stellar
 form on Terastallizing is done (see below). The conformance exporter now pairs these items with their species now and then.
 
@@ -1240,11 +1240,39 @@ it back into that water field, quakes break through to it ("The quake broke up t
 beneath!") and lay no Spikes; over Cave, the hot-water moves return it to Cave. Icy started directly (no field before
 it) has no sub-layer and uses the wiki's default destinations. I checked these paths by hand with the real data.
 
-Terapagos: its Terastal form always Terastallizes into the Stellar type and changes to its Stellar form, taking Teraform
-Zero, whose weather and terrain clearing then runs (hook `onTerastallize` with `teraType` and `form`). Tera Starstorm is
+Terapagos: it always Terastallizes into the Stellar type and its Terastal form changes to its Stellar form, taking Teraform
+Zero, whose weather and terrain clearing then runs (species `tera`, see the next section). Tera Starstorm is
 a single-target Normal move except from Terastallized Stellar Terapagos, where it becomes Stellar-type, uses the higher
 attacking stat and hits both foes (move `teraForms`, `teraStellarPlain`, `teraTarget`). Before this its data hit both
 foes for anyone.
+
+Forms over a whole battle. I ran every form-changing species through hurting, healing, Terastallizing, switching out and
+back, fainting and reviving, and compared it with Showdown. This is what was wrong and is fixed:
+
+- A form that should last the battle was undone by a switch: Power Construct's Complete form, the entry forms (Crowned,
+  masks, Origin, Primal) once Terastallized, and Terapagos's Stellar form. A creature now has a home form (`homeForm`)
+  that Mega Evolution, entry forms, one-way threshold forms and Tera forms move, and that fainting moves back.
+- Those forms kept the HP percentage. They now keep the damage already taken, so Complete Zygarde gains the whole
+  difference in maximum HP. After the battle the creature keeps its HP up to its own form's maximum (before, it could be
+  left with more HP than its maximum). Boss forms and Mega Evolution still go by percentage; Mega Evolution never changes
+  HP, and for bosses it's my choice.
+- Ogerpon: each mask fixes the Tera type and gives the matching Embody Aspect on Terastallizing (species `tera`, kept in
+  `data/species_effects.json`), and Ivy Cudgel takes the mask's type (move `typeByForm`). Embody Aspect raises its stat on
+  Terastallizing and again on each later entry, once per entry (`onSwitchIn.oncePerEntry` with `when.terastallized`).
+- Terapagos's Stellar form has no once-per-type limit on the Stellar boost (`tera.unlimitedStellar`).
+- Tera Shell resists every hit of a multi-hit move that found it at full HP, not only the first; it leaves moves alone that
+  are already resisted, and says so once per move. The wording of that message is from memory, so check it.
+- Intrepid Sword, Dauntless Shield and Supersweet Syrup work once per battle, the Gen 9 rule (`onSwitchIn.firstTime`).
+  On the Colosseum and Fairy Tale fields the field's own boost still comes on every entry and only the ability's part is once
+  per battle. Rejuvenation may well let the whole boost repeat; I don't know. Fairy Tale's version now adds up like
+  Colosseum's (+2/+1 on the first entry), because the wiki words them the same way.
+- Mega Evolving runs the new ability's entry effect at once (a new Drizzle, Intimidate and so on).
+- Morpeko stays in the mode it Terastallized in.
+- Fainting ends Mega Evolution, Tera and every other form, along with Disguise's and Zero to Hero's used-up state, so a
+  revived creature is itself again.
+
+Not reachable with the current data: Zygarde's species entry only lists Aura Break, so Power Construct never comes up
+unless it's given directly. Raging Bull's type by form is blocked, because Tauros's Paldean forms aren't in the data.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

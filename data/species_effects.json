@@ -1,0 +1,10 @@
+{
+  "_comment": "Hand-written battle rules for single species, by species id. Each entry's fields replace the species' own in species.json. Applied by `npx tsx tools/apply-battle-data.mts` (safe to re-run after a fetch). tera is documented in src/core/types.ts (SpeciesDef).",
+  "1017": { "tera": { "type": "Grass", "ability": "embody-aspect-teal" } },
+  "1017-wellspring-mask": { "tera": { "type": "Water", "ability": "embody-aspect-wellspring" } },
+  "1017-hearthflame-mask": { "tera": { "type": "Fire", "ability": "embody-aspect-hearthflame" } },
+  "1017-cornerstone-mask": { "tera": { "type": "Rock", "ability": "embody-aspect-cornerstone" } },
+  "1024": { "tera": { "type": "Stellar" } },
+  "1024-terastal": { "tera": { "type": "Stellar", "form": "stellar" } },
+  "1024-stellar": { "tera": { "type": "Stellar", "unlimitedStellar": true } }
+}

@@ -3497,7 +3497,11 @@
     ]
   },
   "ivy-cudgel": {
-    "critRate": 1
+    "typeByForm": {
+      "1017-wellspring-mask": "Water",
+      "1017-hearthflame-mask": "Fire",
+      "1017-cornerstone-mask": "Rock"
+    }
   },
   "leaf-storm": {
     "onHitEffects": [

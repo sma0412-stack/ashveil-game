@@ -59,6 +59,13 @@ class BattleCreature {
   int contactStacks = 0;
   bool thresholdFired = false;
   bool megaEvolved = false;
+  /** Abilities whose firstTime switch-in stats it has already had this battle. */
+  std::set<Id> firstTimeDone;
+  /** Abilities whose oncePerEntry switch-in effects it has already had since it came in. */
+  std::set<Id> entryDone;
+  /** The form it goes back to on leaving the field: its own species, until something changes it for the rest of the battle
+   *  (Mega Evolution, an entry form, Power Construct, a Tera form). Fainting undoes that. */
+  Id homeForm;
   const json* boss = nullptr;  // BossDef
   int shields = 0;
   int shieldMax = 0;
@@ -194,7 +201,10 @@ class BattleCreature {
   bool hasType(const std::string& t) const { return contains(types(), t); }
 
   /** Changes species form, keeping the HP percentage. */
-  void changeForm(const Id& formId, bool adoptAbility);
+  /** Changes species form, keeping the HP percentage, or with keepDamage the amount of HP already lost. */
+  void changeForm(const Id& f, bool adoptAbility, bool keepDamage = false);
+  /** changeForm for the rest of the battle: the form, and an ability adopted with it, survive switching out. */
+  void settleForm(const Id& f, bool adoptAbility, bool keepDamage = true);
   /** Leaving the field: volatile state resets; stance-like forms revert, megas do not. */
   void resetOnSwitchOut();
 
@@ -345,6 +355,12 @@ class Battle {
   bool typeImmune(const json* im, const BattleCreature& target, const MoveDef& move, const std::string& moveType) const;
   bool trickRoom() const;
   double effectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr, const MoveDef* move = nullptr) const;
+  /** Type effectiveness before resistAllAtFullHp (Tera Shell). */
+  double typeEffectiveness(const std::string& moveType, const BattleCreature& target, const BattleCreature* user = nullptr, const MoveDef* move = nullptr) const;
+  /** The target's resistAllAtFullHp turns a hit that would have had effectiveness m (Tera Shell). */
+  bool shellHolds(double m, const BattleCreature& target, const BattleCreature* user, const MoveDef* move) const;
+  /** Creatures whose resistAllAtFullHp has turned a hit of the move being used: the rest of its hits are resisted too. */
+  std::set<const BattleCreature*> shelled;
 
   // damage
   DamageResult computeDamage(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const DamageContext& ctx) const;

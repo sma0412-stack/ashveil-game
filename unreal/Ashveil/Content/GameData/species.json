@@ -143290,6 +143290,10 @@
         "u-turn",
         "zen-headbutt"
       ]
+    },
+    "tera": {
+      "type": "Grass",
+      "ability": "embody-aspect-teal"
     }
   },
   {
@@ -144264,6 +144268,9 @@
         "wild-charge",
         "zen-headbutt"
       ]
+    },
+    "tera": {
+      "type": "Stellar"
     }
   },
   {
@@ -148324,7 +148331,7 @@
     "altForms": [],
     "catchRate": 60,
     "baseExp": 189,
-    "weightKg": 120.0,
+    "weightKg": 120,
     "baseSpecies": "555"
   },
   {
@@ -148512,7 +148519,7 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 250,
-    "weightKg": 53.0,
+    "weightKg": 53,
     "baseSpecies": "681"
   },
   {
@@ -148679,7 +148686,7 @@
     "altForms": [],
     "catchRate": 60,
     "baseExp": 165,
-    "weightKg": 89.0,
+    "weightKg": 89,
     "baseSpecies": "875"
   },
   {
@@ -148765,7 +148772,7 @@
     "altForms": [],
     "catchRate": 180,
     "baseExp": 153,
-    "weightKg": 3.0,
+    "weightKg": 3,
     "baseSpecies": "877"
   },
   {
@@ -148964,7 +148971,7 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 354,
-    "weightKg": 610.0,
+    "weightKg": 610,
     "baseSpecies": "718"
   },
   {
@@ -149042,7 +149049,7 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 166,
-    "weightKg": 18.0,
+    "weightKg": 18,
     "baseSpecies": "845"
   },
   {
@@ -149120,7 +149127,7 @@
     "altForms": [],
     "catchRate": 45,
     "baseExp": 166,
-    "weightKg": 18.0,
+    "weightKg": 18,
     "baseSpecies": "845"
   },
   {
@@ -149206,7 +149213,7 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 340,
-    "weightKg": 650.0,
+    "weightKg": 650,
     "baseSpecies": "487"
   },
   {
@@ -149366,7 +149373,7 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 306,
-    "weightKg": 659.0,
+    "weightKg": 659,
     "baseSpecies": "484"
   },
   {
@@ -149389,7 +149396,7 @@
       "water-absorb"
     ],
     "hiddenAbility": null,
-    "genderRatio": 0.0,
+    "genderRatio": 0,
     "learnset": [
       {
         "level": 1,
@@ -149457,7 +149464,11 @@
     "catchRate": 5,
     "baseExp": 275,
     "weightKg": 39.8,
-    "baseSpecies": "1017"
+    "baseSpecies": "1017",
+    "tera": {
+      "type": "Water",
+      "ability": "embody-aspect-wellspring"
+    }
   },
   {
     "id": "1017-hearthflame-mask",
@@ -149479,7 +149490,7 @@
       "mold-breaker"
     ],
     "hiddenAbility": null,
-    "genderRatio": 0.0,
+    "genderRatio": 0,
     "learnset": [
       {
         "level": 1,
@@ -149547,7 +149558,11 @@
     "catchRate": 5,
     "baseExp": 275,
     "weightKg": 39.8,
-    "baseSpecies": "1017"
+    "baseSpecies": "1017",
+    "tera": {
+      "type": "Fire",
+      "ability": "embody-aspect-hearthflame"
+    }
   },
   {
     "id": "1017-cornerstone-mask",
@@ -149569,7 +149584,7 @@
       "sturdy"
     ],
     "hiddenAbility": null,
-    "genderRatio": 0.0,
+    "genderRatio": 0,
     "learnset": [
       {
         "level": 1,
@@ -149637,7 +149652,11 @@
     "catchRate": 5,
     "baseExp": 275,
     "weightKg": 39.8,
-    "baseSpecies": "1017"
+    "baseSpecies": "1017",
+    "tera": {
+      "type": "Rock",
+      "ability": "embody-aspect-cornerstone"
+    }
   },
   {
     "id": "888-crowned",
@@ -149722,7 +149741,7 @@
     "altForms": [],
     "catchRate": 10,
     "baseExp": 360,
-    "weightKg": 355.0,
+    "weightKg": 355,
     "baseSpecies": "888"
   },
   {
@@ -149804,7 +149823,7 @@
     "altForms": [],
     "catchRate": 10,
     "baseExp": 360,
-    "weightKg": 785.0,
+    "weightKg": 785,
     "baseSpecies": "889"
   },
   {
@@ -149975,7 +149994,7 @@
     "altForms": [],
     "catchRate": 3,
     "baseExp": 347,
-    "weightKg": 430.0,
+    "weightKg": 430,
     "baseSpecies": "382"
   },
   {
@@ -150052,8 +150071,12 @@
     "altForms": [],
     "catchRate": 255,
     "baseExp": 90,
-    "weightKg": 16.0,
-    "baseSpecies": "1024"
+    "weightKg": 16,
+    "baseSpecies": "1024",
+    "tera": {
+      "type": "Stellar",
+      "form": "stellar"
+    }
   },
   {
     "id": "1024-stellar",
@@ -150129,7 +150152,11 @@
     "altForms": [],
     "catchRate": 255,
     "baseExp": 90,
-    "weightKg": 77.0,
-    "baseSpecies": "1024"
+    "weightKg": 77,
+    "baseSpecies": "1024",
+    "tera": {
+      "type": "Stellar",
+      "unlimitedStellar": true
+    }
   }
 ]

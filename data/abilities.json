@@ -448,8 +448,10 @@
     "description": "Boosts Defense in battle.",
     "hooks": {
       "onSwitchIn": {
-        "selfStats": {
-          "def": 1
+        "firstTime": {
+          "selfStats": {
+            "def": 1
+          }
         }
       }
     }
@@ -496,12 +498,12 @@
     "description": "Prevents the first instance of battle damage.",
     "hooks": {
       "cantBeCopied": true,
+      "cantBeReplaced": true,
       "decoy": {
         "damagePercent": 0.125,
         "message": "Its disguise served it as a decoy!",
         "brokenForm": "busted"
-      },
-      "cantBeReplaced": true
+      }
     }
   },
   {
@@ -704,7 +706,6 @@
     "name": "Flower Gift",
     "description": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
     "hooks": {
-      "cantBeCopied": true,
       "allyStatMultipliers": [
         {
           "weather": [
@@ -715,7 +716,8 @@
             "spd": 1.5
           }
         }
-      ]
+      ],
+      "cantBeCopied": true
     }
   },
   {
@@ -754,7 +756,6 @@
     "name": "Forecast",
     "description": "Changes Castform's type and form to match the weather.",
     "hooks": {
-      "cantBeCopied": true,
       "weatherTypes": {
         "sun": [
           "Fire"
@@ -768,7 +769,8 @@
         "hail": [
           "Ice"
         ]
-      }
+      },
+      "cantBeCopied": true
     }
   },
   {
@@ -1072,8 +1074,8 @@
     "name": "Hunger Switch",
     "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
     "hooks": {
-      "cantBeCopied": true,
       "alternatesMode": true,
+      "cantBeCopied": true,
       "altModeForm": "hangry"
     }
   },
@@ -1143,6 +1145,7 @@
     "description": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
     "hooks": {
       "cantBeCopied": true,
+      "cantBeReplaced": true,
       "decoy": {
         "category": "physical",
         "message": "{name}'s ice face took the hit!",
@@ -1151,8 +1154,7 @@
           "hail"
         ],
         "brokenForm": "noice"
-      },
-      "cantBeReplaced": true
+      }
     }
   },
   {
@@ -1183,8 +1185,8 @@
     "name": "Illusion",
     "description": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
     "hooks": {
-      "cantBeCopied": true,
-      "illusion": true
+      "illusion": true,
+      "cantBeCopied": true
     }
   },
   {
@@ -1265,8 +1267,10 @@
     "description": "Boosts Attack in battle.",
     "hooks": {
       "onSwitchIn": {
-        "selfStats": {
-          "atk": 1
+        "firstTime": {
+          "selfStats": {
+            "atk": 1
+          }
         }
       }
     }
@@ -1631,8 +1635,8 @@
     "description": "Changes Arceus's type and form to match its held Plate.",
     "hooks": {
       "cantBeCopied": true,
-      "typeFromItem": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "typeFromItem": true
     }
   },
   {
@@ -1669,8 +1673,8 @@
     "name": "Neutralizing Gas",
     "description": "Neutralizes abilities of all Pokémon in battle.",
     "hooks": {
-      "cantBeCopied": true,
-      "neutralizesAbilities": true
+      "neutralizesAbilities": true,
+      "cantBeCopied": true
     }
   },
   {
@@ -2197,8 +2201,8 @@
     "description": "Changes this Pokémon's type to match its held Memory.",
     "hooks": {
       "cantBeCopied": true,
-      "typeFromItem": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "typeFromItem": true
     }
   },
   {
@@ -2863,8 +2867,10 @@
     "description": "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage. ",
     "hooks": {
       "onSwitchIn": {
-        "foeStats": {
-          "eva": -1
+        "firstTime": {
+          "foeStats": {
+            "eva": -1
+          }
         }
       }
     }
@@ -3720,7 +3726,11 @@
     "name": "Embody Aspect (Cornerstone)",
     "description": "Raises Defense by one stage when it Terastallizes.",
     "hooks": {
-      "onTerastallize": {
+      "onSwitchIn": {
+        "when": {
+          "terastallized": true
+        },
+        "oncePerEntry": true,
         "selfStats": {
           "def": 1
         }
@@ -3734,7 +3744,11 @@
     "name": "Embody Aspect (Hearthflame)",
     "description": "Raises Attack by one stage when it Terastallizes.",
     "hooks": {
-      "onTerastallize": {
+      "onSwitchIn": {
+        "when": {
+          "terastallized": true
+        },
+        "oncePerEntry": true,
         "selfStats": {
           "atk": 1
         }
@@ -3748,7 +3762,11 @@
     "name": "Embody Aspect (Teal)",
     "description": "Raises Speed by one stage when it Terastallizes.",
     "hooks": {
-      "onTerastallize": {
+      "onSwitchIn": {
+        "when": {
+          "terastallized": true
+        },
+        "oncePerEntry": true,
         "selfStats": {
           "spe": 1
         }
@@ -3762,7 +3780,11 @@
     "name": "Embody Aspect (Wellspring)",
     "description": "Raises Special Defense by one stage when it Terastallizes.",
     "hooks": {
-      "onTerastallize": {
+      "onSwitchIn": {
+        "when": {
+          "terastallized": true
+        },
+        "oncePerEntry": true,
         "selfStats": {
           "spd": 1
         }
@@ -3829,13 +3851,13 @@
     "name": "Power Construct",
     "description": "Changes to its Complete form at half HP or less.",
     "hooks": {
+      "cantBeCopied": true,
+      "cantBeReplaced": true,
       "onHpThreshold": {
         "threshold": 0.5,
         "formChange": "complete",
         "atEndOfTurn": true
-      },
-      "cantBeCopied": true,
-      "cantBeReplaced": true
+      }
     }
   },
   {
@@ -3902,13 +3924,11 @@
     "name": "Tera Shell",
     "description": "At full HP, damaging moves are not very effective against it.",
     "hooks": {
-      "resistAllAtFullHp": true,
+      "resistAllAtFullHp": {
+        "message": "{name} made its shell gleam! It's distorting type matchups!"
+      },
       "cantBeCopied": true,
-      "cantBeReplaced": true,
-      "onTerastallize": {
-        "teraType": "Stellar",
-        "form": "stellar"
-      }
+      "cantBeReplaced": true
     }
   }
 ]

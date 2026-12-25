@@ -6,6 +6,15 @@ import { type Creature, calcStats, displayName, evYieldOf, friendshipOf, gainEvs
 import { type Rng, chance, randInt } from "../core/rng";
 import { frac, resolveFormKey, rootSpecies } from "../core/forms";
 
+type StatChanges = Partial<Record<BoostKey, number>>;
+/** Two sets of stat changes added together; undefined when neither is given. */
+const addStats = (a: StatChanges | undefined, b: StatChanges | undefined): StatChanges | undefined => {
+  if (!a || !b) return a ?? b;
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b) as [BoostKey, number][]) out[k] = (out[k] ?? 0) + v;
+  return out;
+};
+
 export type Format = "singles" | "doubles";
 export type SideId = 0 | 1;
 export interface SlotRef { side: SideId; slot: number }
@@ -59,6 +68,13 @@ export class BattleCreature {
   contactStacks = 0;
   thresholdFired = false;
   megaEvolved = false;
+  /** Abilities whose firstTime switch-in stats it has already had this battle. */
+  firstTimeDone = new Set<Id>();
+  /** Abilities whose oncePerEntry switch-in effects it has already had since it came in. */
+  entryDone = new Set<Id>();
+  /** The form it goes back to on leaving the field: its own species, until something changes it for the rest of the battle
+   *  (Mega Evolution, an entry form, Power Construct, a Tera form). Fainting undoes that. */
+  homeForm: Id;
   /** The ability it returns to when it leaves the field (abilities copied or swapped in battle do not stick). */
   baseAbility: Id;
   /** Boss shields (see BossDef). */
@@ -154,6 +170,7 @@ export class BattleCreature {
 
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number) {
     this.formId = ref.speciesId;
+    this.homeForm = ref.speciesId;
     this.ability = ref.ability;
     this.baseAbility = ref.ability;
     this.item = ref.item;
@@ -179,7 +196,9 @@ export class BattleCreature {
     }
     return t;
   }
-  get teraType() { return this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0]; }
+  get teraType() {
+    return this.data.getSpecies(this.transformed ? this.preTransformForm : this.formId).tera?.type ?? this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0];
+  }
   get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
   /** A once-per-battle onKO boost has been used (Battle Bond). */
   koBoosted = false;
@@ -230,20 +249,26 @@ export class BattleCreature {
     return resolveFormKey(this.data.species, this.rootId, key);
   }
 
-  /** Changes species form, keeping the HP percentage. */
-  changeForm(formId: Id, adoptAbility: boolean) {
-    const ratio = this.hp / this.maxHp;
+  /** Changes species form, keeping the HP percentage, or with keepDamage the amount of HP already lost. */
+  changeForm(formId: Id, adoptAbility: boolean, keepDamage = false) {
+    const ratio = this.hp / this.maxHp, lost = this.maxHp - this.hp;
     this.formId = formId;
     this.stats = calcStats(this.data, this.ref, formId);
-    this.ref.hp = Math.max(1, Math.round(this.stats.hp * ratio));
+    this.ref.hp = Math.max(1, keepDamage ? this.stats.hp - lost : Math.round(this.stats.hp * ratio));
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
+  }
+  /** changeForm for the rest of the battle: the form, and an ability adopted with it, survive switching out. */
+  settleForm(formId: Id, adoptAbility: boolean, keepDamage = true) {
+    this.changeForm(formId, adoptAbility, keepDamage);
+    this.homeForm = formId;
+    if (adoptAbility) this.baseAbility = this.ability;
   }
   restoreMimicked() {
     for (const m of this.mimicked.reverse()) this.ref.moves[m.index] = m.keepPp ? { ...m.slot, pp: Math.min(m.slot.maxPp, this.ref.moves[m.index].pp) } : m.slot;
     this.mimicked = [];
     if (this.savedMoves) { this.ref.moves = this.savedMoves; this.savedMoves = null; }
   }
-  /** Called when leaving the field: volatile state resets; stance-like forms revert, megas do not. */
+  /** Called when leaving the field: volatile state resets; stance-like forms revert, ones for the whole battle do not. */
   resetOnSwitchOut() {
     const hf = this.hooks.heroForm;
     if (hf && !this.heroic && !this.fainted && !this.transformed) {
@@ -256,7 +281,8 @@ export class BattleCreature {
     this.illusionOf = null;
     this.typeGuard = null;
     this.gulpCatch = null;
-    this.altMode = false;
+    if (!this.terastallized) this.altMode = false;
+    this.entryDone.clear();
     if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
     this.typeRestore = null;
     this.stored = null;
@@ -288,8 +314,14 @@ export class BattleCreature {
     this.lockedMove = null;
     this.moveLock = null;
     this.isActive = false;
-    if (!this.megaEvolved && this.formId !== this.ref.speciesId) {
-      this.formId = this.ref.speciesId;
+    if (this.fainted) {
+      // whatever it had become for the battle is over: revived, it is itself again
+      this.megaEvolved = this.heroic = this.heroAnnounced = this.decoyUsed = this.entryFormAnnounced = false;
+      this.homeForm = this.ref.speciesId;
+      this.baseAbility = this.ref.ability;
+    }
+    if (this.formId !== this.homeForm) {
+      this.formId = this.homeForm;
       const ratio = this.hp / this.maxHp;
       this.stats = calcStats(this.data, this.ref, this.formId);
       this.ref.hp = Math.round(this.stats.hp * ratio);
@@ -564,8 +596,20 @@ export class Battle {
     return false;
   }
 
-  /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types). */
+  /** Type effectiveness of a move on a target, everything counted. */
   effectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
+    const m = this.typeEffectiveness(moveType, target, user, move);
+    return this.shellHolds(m, target, user, move) ? 0.5 : m;
+  }
+  /** Creatures whose resistAllAtFullHp has turned a hit of the move being used: the rest of its hits are resisted too. */
+  shelled = new Set<BattleCreature>();
+  /** The target's resistAllAtFullHp turns a hit that would have had effectiveness m (Tera Shell). */
+  shellHolds(m: number, target: BattleCreature, user?: BattleCreature, move?: MoveDef): boolean {
+    return m >= 1 && !!move && move.category !== "status" && move.id !== this.fallbackMove.id && (target.hp >= target.maxHp || this.shelled.has(target))
+      && !!this.defHooks(user, target).resistAllAtFullHp;
+  }
+  /** Type effectiveness with field immunity negation (e.g. gravity grounding airborne types), before resistAllAtFullHp. */
+  typeEffectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
     // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
     if (moveType === "Stellar") return target.terastallized ? 2 : 1;
     // an item or volatile that makes the holder airborne gives the same immunity airborne types have
@@ -598,7 +642,6 @@ export class Battle {
         if (sub) for (const t of target.types) m *= this.typeCell(sub, t);
       }
     }
-    if (m !== 0 && move && move.category !== "status" && target.hp >= target.maxHp && this.defHooks(user, target).resistAllAtFullHp) m = 0.5;
     return m;
   }
 
@@ -610,6 +653,7 @@ export class Battle {
   }
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.illusionActive !== undefined && !!c.illusionOf !== k.illusionActive) return false;
+    if (k.terastallized !== undefined && !!c.terastallized !== k.terastallized) return false;
     if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
     if (k.grounded !== undefined && this.isGrounded(c) !== k.grounded) return false;
     if (k.inForm !== undefined && c.resolveForm(k.inForm) !== c.formId) return false;
@@ -669,7 +713,11 @@ export class Battle {
     c.illusionOf = null;
     if (!c.hooks.illusion) return;
     const party = this.sides[c.side].party, at = party.indexOf(c);
-    for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) { if (party[i].ref !== c.ref) c.illusionOf = party[i].ref; break; }
+    for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) {
+      // a Terastallized creature can't pass for one whose Terastallizing looks different
+      if (party[i].ref !== c.ref && !(c.terastallized && party[i].species.tera)) c.illusionOf = party[i].ref;
+      break;
+    }
   }
   breakIllusion(c: BattleCreature) {
     if (!c.illusionOf) return;
@@ -1005,7 +1053,7 @@ export class Battle {
 
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
-    let type = user.ref.moveTypes?.[move.id] ?? move.type;
+    let type = user.ref.moveTypes?.[move.id] ?? move.typeByForm?.[user.formId] ?? move.type;
     if (move.typeFromItem) type = this.heldOf(user)?.itemType ?? type;
     if (move.naturalGift) type = this.usableItem(user)?.naturalGift?.type ?? type;
     if (this.teraBlastActive(user, move)) type = user.terastallized!;
@@ -1351,7 +1399,7 @@ export class Battle {
     if (e.form) {
       const id = c.resolveForm(e.form);
       if (id && id !== c.formId) {
-        c.changeForm(id, true);
+        c.settleForm(id, true, false); // a boss's next form keeps its HP percentage
         this.msg(`${c.name} transformed into ${c.species.name}!`);
       }
     }
@@ -1424,7 +1472,7 @@ export class Battle {
       c.thresholdFired = true;
       const target = th.formChange ? c.resolveForm(th.formChange) : null;
       if (target && target !== c.formId) {
-        c.changeForm(target, false);
+        c.settleForm(target, false);
         this.msg(`[${abName}] ${c.name} transformed into ${c.species.name}!`);
       }
       if (th.stats) this.boost(c, th.stats);
@@ -1808,17 +1856,21 @@ export class Battle {
     if (c.hooks.fixedAltMode) this.holdAltMode(c);
     const si = c.hooks.onSwitchIn;
     if (!si || (si.when && !this.condOk(c, si.when))) return;
+    if (si.oncePerEntry) { if (c.entryDone.has(c.ability)) return; c.entryDone.add(c.ability); }
+    const first = si.firstTime && !c.firstTimeDone.has(c.ability) ? si.firstTime : undefined;
+    if (first) c.firstTimeDone.add(c.ability);
+    const foeStats = addStats(si.foeStats, first?.foeStats), selfStats = addStats(si.selfStats, first?.selfStats);
     const turns = si.turns;
     if (si.clearWeather && this.weather) { this.msg(si.clearWeather.replaceAll("{name}", c.name)); this.weather = null; this.syncWeatherTypes(); }
     if (si.setWeather) this.setWeather(si.setWeather, turns, c);
     if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
-    if (si.foeStats) for (const f of this.foeSide(c).active) {
+    if (foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
       const rev = this.defHooks(c, f).intimidateReversed;
-      if (rev && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
+      if (rev && Object.values(foeStats).some((v) => (v ?? 0) < 0)) { this.msg(`[${this.abilityName(f)}] ${f.name} stood its ground!`); this.boost(f, rev); continue; }
       const fh = this.defHooks(c, f);
-      let fs = si.foeStats;
+      let fs = foeStats;
       if ((fs.atk ?? 0) < 0 && fh.intimidateImmune) {
         this.msg(`[${this.abilityName(f)}] ${f.name}'s Attack was not lowered!`);
         const { atk: _atk, ...rest } = fs;
@@ -1826,18 +1878,18 @@ export class Battle {
       }
       const atk0 = f.boosts.atk;
       if (Object.keys(fs).length) this.boost(f, fs, c);
-      if (fh.onIntimidated && (si.foeStats.atk ?? 0) < 0 && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
+      if (fh.onIntimidated && (foeStats.atk ?? 0) < 0 && f.boosts.atk < atk0 && !f.fainted) this.boost(f, fh.onIntimidated);
       const orb = this.heldOf(f)?.onIntimidatedStats;
-      if (orb && Object.values(si.foeStats).some((v) => (v ?? 0) < 0)) {
+      if (orb && Object.values(foeStats).some((v) => (v ?? 0) < 0)) {
         this.msg(`${f.name} used its ${this.data.getItem(f.item!).name}!`);
         f.item = null;
         this.boost(f, orb);
       }
     }
     if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", this.abilityName(c)));
-    if (si.selfStats) {
+    if (selfStats) {
       this.boostMessages = si.selfStatsMessages ? { c, lines: si.selfStatsMessages } : null;
-      try { this.boost(c, si.selfStats); } finally { this.boostMessages = null; }
+      try { this.boost(c, selfStats); } finally { this.boostMessages = null; }
     }
     if (si.clearScreens) {
       let any = false;
@@ -2607,6 +2659,7 @@ export class Battle {
   /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
   canTera(c: BattleCreature): boolean {
     if (c.terastallized || c.fainted || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
+    if (c.transformed && c.species.tera) return false; // a copy of a creature with Tera rules of its own
     const it = c.item ? this.data.items.get(c.item) : undefined;
     return !it?.zCrystal && !this.canMega(c);
   }
@@ -2616,15 +2669,18 @@ export class Battle {
   }
   terastallize(c: BattleCreature) {
     if (!this.canTera(c)) return;
-    const pre = c.hooks.onTerastallize;
-    c.terastallized = pre?.teraType ?? c.teraType;
+    if (c.illusionOf && this.data.getSpecies(c.illusionOf.speciesId).tera) this.breakIllusion(c);
+    const own = c.transformed ? undefined : c.species.tera, before = c.ability;
+    c.terastallized = c.teraType;
     this.ownSide(c).teraUsed = true;
     this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
-    if (pre?.form) {
-      const f = c.resolveForm(pre.form);
-      if (f && f !== c.formId) { c.changeForm(f, true); this.msg(`${c.name} changed to ${c.species.name}!`); }
-    }
-    const ot = pre?.form ? c.hooks.onTerastallize : pre;
+    const form = own?.form ? c.resolveForm(own.form) : null;
+    if (form && form !== c.formId) { c.settleForm(form, true); this.msg(`${c.name} changed to ${c.species.name}!`); }
+    // a creature that switches between modes stays in the one it is in (Hunger Switch)
+    else if (c.altMode && !c.transformed) c.homeForm = c.formId;
+    if (own?.ability) c.ability = c.baseAbility = own.ability;
+    if (c.ability !== before) this.runSwitchInAbility(c);
+    const ot = c.hooks.onTerastallize;
     if (ot?.clearWeather && this.weather) { this.weather = null; this.msg(`[${this.abilityName(c)}] The weather disappeared!`); }
     if (ot?.clearTerrain && this.terrain) { this.endField(); }
     if (ot?.selfStats) this.boost(c, ot.selfStats);
@@ -2642,11 +2698,11 @@ export class Battle {
   megaEvolve(c: BattleCreature) {
     const form = this.canMega(c);
     if (!form) return false;
-    c.changeForm(form, true);
+    c.settleForm(form, true, false);
     c.megaEvolved = true;
-    c.baseAbility = c.ability;
     this.ownSide(c).megaUsed = true;
     this.msg(`${c.name} mega evolved into ${c.species.name}!`);
+    this.runSwitchInAbility(c);
     return true;
   }
   canZ(c: BattleCreature, move: MoveDef) {
@@ -2889,6 +2945,7 @@ export class Battle {
       if (this.data.volatiles.get(v)?.failsIfRepeated) user.repeatGuard = v;
     }
     const logStart = this.log.length;
+    this.shelled.clear();
     this.moveLanded = null;
     this.moveKoed = false;
     const prevUser = this.currentMoveUser;
@@ -3470,6 +3527,11 @@ export class Battle {
         if (crit) this.queueStageEvent("crit");
         const roll = this.fieldRoll(randInt(this.rng, 0, 15));
         this.veilNote = null;
+        const shell = this.defHooks(user, target).resistAllAtFullHp;
+        if (shell && !ignoreTypeChart && !this.shelled.has(target) && this.shellHolds(this.typeEffectiveness(type, target, user, move), target, user, move)) {
+          this.shelled.add(target);
+          if (typeof shell === "object") this.msg(shell.message.replaceAll("{name}", target.name));
+        }
         const { damage, eff } = this.computeDamage(user, target, move, { moveType: type, power, spread, crit, roll, ignoreTypeChart, bondMultiplier: bond && i > 0 ? pb : undefined });
         const veilNote = this.veilNote as string | null;
         this.veilNote = null;
@@ -3560,7 +3622,7 @@ export class Battle {
       if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); hitTarget(partner, splash.powerMultiplier, true); }
     }
 
-    if (user.terastallized === "Stellar" && anyLanded) user.stellarBoosted.add(type);
+    if (user.terastallized === "Stellar" && anyLanded && !user.species.tera?.unlimitedStellar) user.stellarBoosted.add(type);
     if (anyLanded) this.fieldTrigger.used = true;
     if (move.consecutivePower) user.moveStreak = anyLanded ? { id: move.id, n: streakBefore + 1 } : null;
     if (move.stockpilePower) this.releaseStockpile(user);
@@ -4068,17 +4130,18 @@ export class Battle {
   applyEntryForms(c: BattleCreature) {
     for (const pick of [() => this.heldOf(c)?.entryForm, () => c.hooks.entryForm]) {
       const ef = pick();
-      if (!ef || c.megaEvolved || c.terastallized || c.transformed) continue;
+      if (!ef || c.megaEvolved || c.transformed) continue;
       const id = c.resolveForm(ef.form);
-      if (!id || id === c.formId) continue;
-      c.changeForm(id, !!ef.adoptAbility);
+      if (!id) continue;
+      const changed = id !== c.formId;
+      if (changed) c.settleForm(id, !!ef.adoptAbility);
       for (const [i, slot] of c.ref.moves.entries()) {
         const to = ef.moveSwap?.[slot.id];
         if (!to || !this.data.moves.has(to)) continue;
         c.mimicked.push({ index: i, slot, keepPp: true });
         c.ref.moves[i] = { ...slot, id: to };
       }
-      if (ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
+      if (changed && ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
     }
   }
   /** Gulp Missile's form: the catch's form while it holds one, the base form otherwise. */
@@ -5294,7 +5357,11 @@ export class Battle {
   /** Ends the battle and undoes battle-only changes to the creatures' lasting data (Mimic). */
   finish() {
     this.ended = true;
-    for (const side of this.sides) for (const c of side.party) c.restoreMimicked();
+    for (const side of this.sides) for (const c of side.party) {
+      c.restoreMimicked();
+      // back in its own form it keeps the HP it has, up to that form's maximum
+      if (c.formId !== c.ref.speciesId) c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
+    }
   }
   checkEnd() {
     if (this.ended) return;

@@ -6,6 +6,7 @@
  *                                 move, ability or item not in the data yet are dropped with a warning,
  *                                 so the authored file can follow the wiki and fill in as data arrives.
  *   data/move_effects.json     -> moves.json (listed fields replace the move's own; clears "stub")
+ *   data/species_effects.json  -> species.json (listed fields replace the species' own)
  *
  *   npx tsx tools/apply-battle-data.mts
  *
@@ -28,7 +29,7 @@ for (const [id, h] of Object.entries(hooks)) {
   if (id.startsWith("_")) continue;
   const a = abilities.find((x) => x.id === id);
   if (!a) { warn.push(`ability_hooks.json: no ability "${id}" in abilities.json`); continue; }
-  a.hooks = { ...a.hooks, ...h };
+  a.hooks = { ...h }; // the whole set, so a hook taken out of the hand-written file goes away here too
   // a marker like cantBeCopied alone doesn't give the ability an effect
   if (Object.keys(h).some((k) => k !== "cantBeCopied")) delete a.stub;
   nAb++;
@@ -138,7 +139,20 @@ for (const [id, patch] of Object.entries(effects)) {
 for (const m of moves as { flags?: string[]; recharge?: boolean }[]) if (m.flags?.includes("recharge")) m.recharge = true;
 write("moves.json", moves);
 
-console.log(`Applied ${nAb} ability hook sets, ${nF} field entries, ${nM} move patches.`);
+// species
+const species: { id: string | number }[] = read("species.json");
+const speciesEffects: Record<string, Record<string, unknown>> = readOpt("species_effects.json") ?? {};
+let nS = 0;
+for (const [id, patch] of Object.entries(speciesEffects)) {
+  if (id.startsWith("_")) continue;
+  const s = species.find((x) => String(x.id) === id);
+  if (!s) { warn.push(`species_effects.json: no species "${id}" in species.json`); continue; }
+  Object.assign(s, patch);
+  nS++;
+}
+write("species.json", species);
+
+console.log(`Applied ${nAb} ability hook sets, ${nF} field entries, ${nM} move patches, ${nS} species patches.`);
 for (const w of warn) console.warn("warning:", w);
 const stubAbilities = abilities.filter((a) => a.stub).length;
 console.log(`Abilities still without effects: ${stubAbilities} of ${abilities.length}.`);

@@ -387,6 +387,9 @@ export class GameData {
           chk(resolveFormKey(this.species, root, key) !== null, `species ${s.id}: ability ${ab} form "${key}" does not resolve`);
         }
       }
+      if (s.tera?.type) chk(s.tera.type === "Stellar" || types.has(s.tera.type), `species ${s.id}: tera.type ${s.tera.type} unknown`);
+      if (s.tera?.ability) chk(this.abilities.has(s.tera.ability), `species ${s.id}: tera.ability ${s.tera.ability} unknown`);
+      if (s.tera?.form) chk(resolveFormKey(this.species, root, s.tera.form) !== null, `species ${s.id}: tera.form "${s.tera.form}" does not resolve`);
       for (const k of ["hp", "atk", "def", "spa", "spd", "spe"] as const)
         chk(typeof s.baseStats?.[k] === "number", `species ${s.id}: baseStats.${k} missing`);
     }
@@ -398,6 +401,11 @@ export class GameData {
       chk(targets.includes(m.target), `move ${m.id}: unknown target ${m.target}`);
       chk(["physical", "special", "status"].includes(m.category), `move ${m.id}: unknown category ${m.category}`);
       chk(Array.isArray(m.flags), `move ${m.id}: flags must be an array`);
+      for (const [form, t] of Object.entries(m.typeByForm ?? {})) {
+        chk(this.species.has(form), `move ${m.id}: typeByForm names unknown species ${form}`);
+        chk(types.has(t), `move ${m.id}: typeByForm names unknown type ${t}`);
+      }
+      for (const form of m.teraForms ?? []) chk(this.species.has(form), `move ${m.id}: teraForms names unknown species ${form}`);
       for (const e of m.onHitEffects ?? []) {
         if (e.type === "setHazard") chk(this.hazards.has(e.hazard), `move ${m.id}: unknown hazard ${e.hazard}`);
         if (e.type === "volatile") chk(builtIn.includes(e.volatile) || this.volatiles.has(e.volatile), `move ${m.id}: unknown volatile ${e.volatile}`);

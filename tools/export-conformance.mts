@@ -154,6 +154,15 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const trainers = [...data.trainers.keys()];
   const bosses = [...data.bosses.keys()];
 
+  const formUsers: { species: string; ability?: string; item?: string; tera?: boolean }[] = [];
+  for (const a of data.abilities.values()) {
+    const h = a.hooks ?? {}, th = h.onHpThreshold, st = h.onBeforeMove?.stance;
+    const keys = [th?.formChange, th?.aboveForm, th?.belowForm, h.decoy?.brokenForm, h.heroForm?.form, h.altModeForm, h.entryForm?.form, st?.offensiveForm, ...(h.gulpMissile?.catches ?? []).map((x) => x.form)].filter((k): k is string => !!k && k !== "base");
+    for (const s of data.species.values()) if (s.learnset.length && !s.stub && keys.some((k) => data.species.has(`${s.id}-${k}`))) formUsers.push({ species: s.id, ability: a.id, tera: !!s.tera });
+  }
+  for (const s of data.species.values()) if (s.tera && s.learnset.length && !formUsers.some((f) => f.species === s.id)) formUsers.push({ species: s.id, tera: true });
+  for (const it of data.items.values()) if (it.held?.entryForm) for (const s of it.held.species ?? []) if (data.species.get(s)?.learnset.length) formUsers.push({ species: s, item: it.id, tera: true });
+
   for (let i = 0; i < 40; i++) {
     const seed = int(1, 2 ** 31 - 1);
     const speciesId = pick(usable);
@@ -232,6 +241,21 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         const lv = int(20, 100);
         side[1] = createCreature(data, { speciesId: partner, level: lv, rng: mk, moves: defaultMoves(data, partner, lv) });
         side[0].ability = ab.id;
+      }
+    }
+    // creatures that change form in battle: a species with the ability that changes it, or with Tera rules of its own,
+    // which goes out and comes back so that what it keeps and what it loses is recorded too
+    if (formUsers.length && maybe(0.1)) {
+      const u = pick(formUsers), lv = int(25, 100), side = maybe(0.7) || sc.trainer || sc.foeBosses ? 0 : 1, party = side ? p1 : p0;
+      const learn = [...new Set(data.getSpecies(u.species).learnset.map((l) => l.move))];
+      const c = createCreature(data, { speciesId: u.species, level: lv, rng: mk, ability: u.ability, item: u.item ?? null,
+        moves: [...new Set([...defaultMoves(data, u.species, lv), ...Array.from({ length: 2 }, () => pick(learn))])].slice(-4) });
+      if (maybe(0.4)) c.hp = Math.max(1, Math.floor(c.hp * (0.3 + 0.5 * R.next())));
+      party[0] = c;
+      if (u.tera) { sc.teraAllowed = side ? [maybe(0.5), true] : [true, maybe(0.5)]; sc.aiTerastallizesAll = true; }
+      if (side === 0 && p0.length > 1 && maybe(0.7)) {
+        const t = int(2, 4);
+        sc.script = [{ turn: t, action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }, { turn: t + 1, action: { kind: "switch", slot: 0, partyIndex: 0 } }];
       }
     }
     // a field's own rules for hazards, volatiles and side conditions need the moves that trigger them, which random

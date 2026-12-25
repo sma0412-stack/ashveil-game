@@ -2380,28 +2380,3 @@ describe("field sub-layers (remembersBelow, toBelow, below)", () => {
     expect(run("t-rock")).toEqual({ id: "t-ice", below: "t-rock", boosted: false, end: "t-rock" });
   });
 });
-
-describe("onTerastallize teraType/form and teraForms/teraTarget", () => {
-  it("forces the Tera type, changes form, runs the new form's hook, and gates the move's Tera behaviour by form", async () => {
-    const data = await load();
-    data.abilities.set("t-shell", { id: "t-shell", name: "Shell", description: "", hooks: { onTerastallize: { teraType: "Fire", form: "blade" } } } as never);
-    data.abilities.set("t-zero", { id: "t-zero", name: "Zero", description: "", hooks: { onTerastallize: { selfStats: { spe: 1 } } } } as never);
-    const blade = data.species.get("5-blade")!;
-    data.species.set("5-blade", { ...blade, abilities: ["t-zero"] } as never);
-    data.moves.set("t-storm", { id: "t-storm", name: "t-storm", type: "Normal", category: "special", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [],
-      teraBlast: true, teraForms: ["5-blade"], teraStellarPlain: true, teraTarget: "allAdjacentFoes" } as never);
-    const b = battle(data, [mon(data, "5", 50, { ability: "t-shell", moves: ["t-storm"] })], [mon(data, "2", 50, {})], { teraAllowed: [true, true] } as never);
-    const u = active(b, 0);
-    b.terastallize(u);
-    expect(u.terastallized).toBe("Fire");
-    expect(u.formId).toBe("5-blade");
-    expect(u.ability).toBe("t-zero");
-    expect(u.boosts.spe).toBe(1);
-    const mvd = data.moves.get("t-storm")!;
-    expect(b.teraBlastActive(u, mvd)).toBe(true);
-    expect(b.teraBlastFor(u, mvd).target).toBe("allAdjacentFoes");
-    expect(b.resolveMoveType(u, mvd).type).toBe("Fire");
-    u.formId = "5";
-    expect(b.teraBlastActive(u, mvd)).toBe(false);
-  });
-});

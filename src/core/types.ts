@@ -31,6 +31,13 @@ export interface SpeciesDef {
   types: string[];
   baseStats: Stats;
   abilities: Id[];
+  /**
+   * Rules of its own for Terastallizing (data/species_effects.json). type: the Tera type it always takes, whatever the
+   * creature's own is. form: the form it changes into. ability: the ability it takes. The form and the ability last until
+   * it faints. unlimitedStellar: the Stellar type's boost never runs out for this form. A creature that has transformed
+   * into a species with these rules can't Terastallize, and nothing can transform into one that has.
+   */
+  tera?: { type?: string; form?: Id; ability?: Id; unlimitedStellar?: boolean };
   /** Probability of being male, 0..1. null = genderless. */
   genderRatio: number | null;
   /** Level-up moves; level 0 = learned on evolving into this species. */
@@ -438,6 +445,8 @@ export interface MoveDef {
   /** Once the user has Terastallized: takes its Tera type, turns physical when Attack (with stages) beats Sp. Atk,
    * and as Stellar has 100 power and lowers the user's Attack and Sp. Atk by 1 (Tera Blast). */
   teraBlast?: boolean;
+  /** The move's type while the user is in one of these forms (Ivy Cudgel and the masks). */
+  typeByForm?: Record<Id, string>;
   /** For a teraBlast move: only these forms get the Tera behaviour (Tera Starstorm and Terapagos's Stellar form). */
   teraForms?: Id[];
   /** For a teraBlast move: no Stellar 100 power and stat drop. */
@@ -553,6 +562,11 @@ export interface AbilityHooks {
     selfStatsMessages?: Partial<Record<BoostKey, string>>;
     /** The holder becomes this single type on entry (RKS System as ??? on a glitch field). */
     setType?: string;
+    /** Added to foeStats and selfStats the first time in the battle this creature's ability does them (Intrepid Sword,
+     *  Supersweet Syrup); later entries give only the plain ones. */
+    firstTime?: { selfStats?: Partial<Record<BoostKey, number>>; foeStats?: Partial<Record<BoostKey, number>> };
+    /** Not again until the creature has left the field, even if its ability restarts (Embody Aspect). */
+    oncePerEntry?: boolean;
     /** Said before selfStats; {name} is the holder, {ability} its ability. */
     message?: string;
     /** +1 Attack if the foes' Defense total is lower than their Special Defense total, else +1 Special Attack (Download). */
@@ -640,11 +654,9 @@ export interface AbilityHooks {
   /** The holder's damaging moves get these effectiveness values against these types (Long Reach vs Flying on a sky field). */
   effectivenessOverride?: Record<string, number>;
   /** At full HP, every damaging move that would hit the holder is not very effective (Tera Shell). */
-  resistAllAtFullHp?: boolean;
+  resistAllAtFullHp?: boolean | { message: string };
   /** When the holder Terastallizes (Teraform Zero, Embody Aspect). */
-  /** teraType: the Tera type it always takes; form: the form it changes into (and takes that form's ability), before the
-   *  new form's own onTerastallize runs (Terapagos into its Stellar form). */
-  onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>>; teraType?: string; form?: Id };
+  onTerastallize?: { clearWeather?: boolean; clearTerrain?: boolean; selfStats?: Partial<Record<BoostKey, number>> };
   /** Stat multipliers for the holder and its allies, while the condition holds for the holder (Flower Gift). */
   allyStatMultipliers?: (HookCondition & { stats: Partial<Record<Exclude<StatKey, "hp">, number>> })[];
   /** Flips between two modes at the end of every turn; moves with typeByUserMode follow it (Hunger Switch). */
@@ -1012,6 +1024,8 @@ export interface HookCondition {
   otherStatuses?: MajorStatus[];
   /** The holder is (true) or isn't (false) disguised by Illusion. */
   illusionActive?: boolean;
+  /** The holder is (true) or isn't (false) Terastallized (Embody Aspect). */
+  terastallized?: boolean;
 }
 /** Matches a move (and for damage hooks, the hit). Every field given must match. */
 export interface MoveFilter {

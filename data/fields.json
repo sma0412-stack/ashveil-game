@@ -10890,6 +10890,11 @@
         },
         "dauntless-shield": {
           "onSwitchIn": {
+            "firstTime": {
+              "selfStats": {
+                "def": 1
+              }
+            },
             "selfStats": {
               "def": 1,
               "spd": 1
@@ -10902,6 +10907,11 @@
         },
         "intrepid-sword": {
           "onSwitchIn": {
+            "firstTime": {
+              "selfStats": {
+                "atk": 1
+              }
+            },
             "selfStats": {
               "atk": 1,
               "spa": 1
@@ -15200,8 +15210,13 @@
         },
         "dauntless-shield": {
           "onSwitchIn": {
+            "firstTime": {
+              "selfStats": {
+                "def": 1
+              }
+            },
             "selfStats": {
-              "def": 2,
+              "def": 1,
               "spd": 1
             },
             "selfStatsMessages": {
@@ -15212,8 +15227,13 @@
         },
         "intrepid-sword": {
           "onSwitchIn": {
+            "firstTime": {
+              "selfStats": {
+                "atk": 1
+              }
+            },
             "selfStats": {
-              "atk": 2,
+              "atk": 1,
               "spa": 1
             },
             "selfStatsMessages": {

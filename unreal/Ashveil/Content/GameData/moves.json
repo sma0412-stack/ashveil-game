@@ -8375,7 +8375,12 @@
       "mirror",
       "protect"
     ],
-    "description": ""
+    "description": "",
+    "typeByForm": {
+      "1017-wellspring-mask": "Water",
+      "1017-hearthflame-mask": "Fire",
+      "1017-cornerstone-mask": "Rock"
+    }
   },
   {
     "id": "jaw-lock",
