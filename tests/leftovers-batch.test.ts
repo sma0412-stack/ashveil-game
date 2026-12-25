@@ -2318,3 +2318,25 @@ describe("field endOfTurn boostMessages", () => {
     expect(b.log.some((l) => l.includes("Speed fell"))).toBe(false);
   });
 });
+
+describe("mutedOverlayTypes", () => {
+  it("an overlay's type boost is off on top of the muting field, its other boosts stay", async () => {
+    const data = await load();
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.terrains.set("t-zap", { id: "t-zap", name: "Zap", defaultTurns: 5, typeMultipliers: {}, overlayable: true,
+      powerMods: [{ types: ["Normal"], multiplier: 1.5, message: "Zapped!" }, { moveIds: ["t-hit"], multiplier: 1.2, message: "Charged!" }] } as never);
+    data.terrains.set("t-circuit", { id: "t-circuit", name: "Circuit", defaultTurns: 0, typeMultipliers: {}, mutedOverlayTypes: { "t-zap": ["Normal"] } } as never);
+    data.terrains.set("t-plain", { id: "t-plain", name: "Plain", defaultTurns: 0, typeMultipliers: {} } as never);
+    const run = (base: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit"] })], [mon(data, "2", 50, {})]);
+      b.setTerrain(base, 0, undefined, true, true);
+      b.setTerrain("t-zap", 5);
+      b.useMove(active(b, 0), mv(0));
+      return b.log;
+    };
+    expect(run("t-plain")).toContain("Zapped!");
+    const muted = run("t-circuit");
+    expect(muted).not.toContain("Zapped!");
+    expect(muted).toContain("Charged!");
+  });
+});

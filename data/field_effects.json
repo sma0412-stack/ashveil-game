@@ -8591,9 +8591,8 @@
       ],
       "notes": [
         "The Electric rolls cycle 0.8x, 1.5x, 0.5x, 1.2x, 2x in the wiki's roll numbering; the wiki doesn't say which roll a",
-        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Electric",
-        "Terrain's 1.3x being turned off over the field, Defragment, Super U.M.D. Move. The wiki gives several messages for",
-        "the 1.5x moves; which goes with which move is a guess."
+        "battle starts on (the first here) or that the rolls go in number order, both assumptions. Not done: Defragment,",
+        "Super U.M.D. Move. The wiki gives several messages for the 1.5x moves; which goes with which move is a guess."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -8602,6 +8601,11 @@
         "cycle": "short-circuit",
         "overlay": "electric-terrain",
         "index": 4
+      },
+      "mutedOverlayTypes": {
+        "electric-terrain": [
+          "Electric"
+        ]
       }
     },
     {

@@ -830,6 +830,7 @@ export class Battle {
       if (n > 0) power = Math.max(1, modify(power, 1 + pfa.step * n));
     }
     for (const p of this.fieldParts()) for (const pm of p.mods.powerMods ?? []) {
+      if (this.overlayPmMuted(p, pm)) continue;
       if (this.fieldFilterOk(pm, user, target, move, ctx.moveType)) power = Math.max(1, modify(power, this.powerModNow(pm).multiplier));
     }
     const pr = this.powerRoll;
@@ -2350,9 +2351,15 @@ export class Battle {
     const i = this.rollIndex(pm.cycle, pm.cycleMultipliers.length);
     return { multiplier: pm.cycleMultipliers[i], message: pm.cycleMessages?.[i] ?? pm.message };
   }
+  /** The base field mutes this overlay power mod (mutedOverlayTypes). */
+  overlayPmMuted(p: FieldPart, pm: { types?: string[] }): boolean {
+    if (!p.isOverlay || !pm.types || !this.terrain) return false;
+    const muted = this.data.terrains.get(this.terrain.id)?.mutedOverlayTypes?.[p.field.id];
+    return !!muted && pm.types.some((t) => muted.includes(t));
+  }
   fieldPowerMessages(user: BattleCreature, target: BattleCreature, move: MoveDef, type: string) {
     for (const p of this.fieldParts()) {
-      const pm = (p.mods.powerMods ?? []).find((x) => this.powerModNow(x).message && this.fieldFilterOk(x, user, target, move, type));
+      const pm = (p.mods.powerMods ?? []).find((x) => this.powerModNow(x).message && !this.overlayPmMuted(p, x) && this.fieldFilterOk(x, user, target, move, type));
       if (pm) this.msg(this.powerModNow(pm).message!.replaceAll("{name}", user.name).replaceAll("{target}", target.name).replaceAll("{field}", p.field.name));
       else {
         const bm = (p.mods.powerMods ?? []).find((x) => x.blockedMessage && x.noWeather && !this.fieldFilterOk(x, user, target, move, type) && this.fieldFilterOk({ ...x, noWeather: false }, user, target, move, type));

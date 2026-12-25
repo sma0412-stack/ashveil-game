@@ -426,6 +426,7 @@ class Battle {
   const std::vector<FieldPart>& fieldParts() const;
   int suppressedParts() const;
   std::string partsKey() const;
+  bool overlayPmMuted(const FieldPart& p, const json& pm) const;
   bool fieldIs(const json* ids) const;
   bool fieldIs(const Id& id) const;
   bool creatureOk(const BattleCreature& c, const json* f) const;

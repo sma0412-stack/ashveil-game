@@ -457,7 +457,7 @@ DamageResult Battle::computeDamage(const BattleCreature& user, const BattleCreat
   }
   for (const auto& p : fieldParts())
     if (const json* pms = get(p.mods, "powerMods"))
-      for (auto& pm : *pms) if (fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
+      for (auto& pm : *pms) if (!overlayPmMuted(p, pm) && fieldFilterOk(pm, &user, &target, move, ctx.moveType)) power = std::max(1.0, modify(power, powerModMultiplier(pm)));
   if (powerRoll && powerRoll->user == &user && powerRoll->moveId == move.id) power = std::max(1.0, modify(power, powerRoll->multiplier));
   if (gemBoost && gemBoost->user == &user && gemBoost->moveId == move.id) power = std::max(1.0, modify(power, gemBoost->multiplier));
   for (const auto& [id, n] : pseudo) if (const json* m = get(get(data.pseudo.find(id), "typePowerMultipliers"), ctx.moveType)) power = std::max(1.0, modify(power, m->get<double>()));
@@ -1865,12 +1865,21 @@ const json* Battle::powerModMessage(const json& pm) const {
   return get(pm, "message");
 }
 
+bool Battle::overlayPmMuted(const FieldPart& p, const json& pm) const {
+  const json* ts = get(&pm, "types");
+  if (!p.isOverlay || !ts || !terrain) return false;
+  const json* muted = get(get(data.terrains.find(terrain->id), "mutedOverlayTypes"), str(get(p.field, "id")));
+  if (!muted) return false;
+  for (auto& t : *ts) if (jsonHas(muted, t.get<std::string>())) return true;
+  return false;
+}
+
 void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type) {
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
     if (const json* pms = get(p.mods, "powerMods")) {
       bool shown = false;
       for (auto& pm : *pms)
-        if (truthy(powerModMessage(pm)) && fieldFilterOk(pm, &user, &target, move, type)) {
+        if (truthy(powerModMessage(pm)) && !overlayPmMuted(p, pm) && fieldFilterOk(pm, &user, &target, move, type)) {
           msg(replaceAll(replaceAll(replaceAll(str(powerModMessage(pm)), "{name}", user.name()), "{target}", target.name()), "{field}", str(get(p.field, "name"))));
           shown = true;
           break;
