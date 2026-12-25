@@ -37,6 +37,13 @@ clicking, tapping and walking with the pointer (described above). Both are off b
 
 Saves are kept by the app itself (one slot, from the menu). They survive closing the app and updating it.
 
+## Windows
+
+`Ashveil-windows-x64.zip` holds the same game for 64-bit Windows. Unzip the whole folder (don't run it from inside
+the zip) and double-click `Ashveil.exe`. Windows SmartScreen will warn that the app isn't signed: click "More info",
+then "Run anyway". It was built on Linux and not tested on a real Windows machine. Each zip carries a short
+"READ ME FIRST" text with these steps.
+
 ## Building it yourself
 
 From the repo root on a Mac with Node.js 20 or newer:
@@ -44,7 +51,7 @@ From the repo root on a Mac with Node.js 20 or newer:
 ```bash
 npm install
 npm run build
-cd desktop && npm install && npm run package:mac
+cd desktop && npm install && npm run package:mac   # or npm run package:win
 codesign --force --deep -s - out/Ashveil-darwin-arm64/Ashveil.app
 ```
 
