@@ -159,6 +159,9 @@ function buildArt(m: MapDef, flat = false): MapArt {
   if (voids.length && !flat) cutLedges(cv, m, theme, voids, seed + 6);
   if (theme === "sanctuary") drawMosaic(c, m);
   const decor = buildDecor(m, theme);
+  // the working layers are as big as the map; let their memory go now rather than whenever
+  for (const l of layers) if (l !== cv) l.width = l.height = 0;
+  layers = [];
   return { id: m.id, hasDepths: voids.length > 0, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
 }
 
@@ -236,11 +239,14 @@ function drawFungi(c: CanvasRenderingContext2D, x: number, gy: number, rgb: [num
   }
 }
 
+/** Every newLayer since the last map was finished (buildArt frees them). */
+let layers: HTMLCanvasElement[] = [];
 /** A transparent canvas the size of the map at twice the logical resolution, drawing in logical pixels. */
 function newLayer(m: MapDef): HTMLCanvasElement {
   const cv = document.createElement("canvas");
   cv.width = m.tiles[0].length * T * 2; cv.height = m.tiles.length * T * 2;
   cv.getContext("2d")!.setTransform(2, 0, 0, 2, 0, 0);
+  layers.push(cv);
   return cv;
 }
 const putLayer = (c: CanvasRenderingContext2D, layer: HTMLCanvasElement) => c.drawImage(layer, 0, 0, layer.width / 2, layer.height / 2);
@@ -259,7 +265,7 @@ function softGrassLayer(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, gr
   // a darker rim just inside the patch edge gives it a little depth
   const rim = newLayer(m), rc = rim.getContext("2d")!;
   rc.fillStyle = "rgba(20,30,10,0.16)"; rc.fillRect(0, 0, rim.width, rim.height);
-  applyMask(rim, maskOf(m, (x, y) => 0.5 + Math.min(0.06, f(x, y) - 0.5) - Math.max(0, f(x, y) - 0.56) * 4));
+  applyMask(rim, maskOf(m, f, 0.5, (v) => 0.5 + Math.min(0.06, v - 0.5) - Math.max(0, v - 0.56) * 4));
   putLayer(c, layer); putLayer(c, rim);
   for (const [x, y] of cells) {
     const px = x * T, py = y * T;
@@ -1078,27 +1084,39 @@ export function drawObjectNpc(c: CanvasRenderingContext2D, look: NonNullable<Npc
  */
 export interface FigureDraw { y: number; draw: (c: CanvasRenderingContext2D) => void; wx?: number; wy?: number; top?: boolean }
 
+const depthsOf = new WeakMap<MapDef, boolean>();
+/** Whether the map has ledges with a drop below them. */
+export function hasDepths(m: MapDef): boolean {
+  let d = depthsOf.get(m);
+  if (d === undefined) { d = m.tiles.some((row) => [...row].some((ch) => m.legend[ch]?.look === "ledge")); depthsOf.set(m, d); }
+  return d;
+}
 /** The painted ground of a map without walls, cast shadows or ledge cuts: the 3D view builds those itself. */
 export function groundFor3D(m: MapDef): HTMLCanvasElement { return buildArt(m, true).ground; }
 interface Mote { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number }
 
 export class OverworldRenderer {
+  /** Painted maps for the 2D view, oldest first; only the last two are kept, they are large. */
   private arts = new Map<string, MapArt>();
   private motes: Mote[] = [];
   private small: HTMLCanvasElement | null = null;
   private lighting = new Lighting();
   /** The map and camera of the last drawWorld, for the lighting pass that follows it. */
-  private view: { a: MapArt; camX: number; camY: number } | null = null;
+  private view: { a: MapArt | null; camX: number; camY: number } | null = null;
   constructor(private sprites: SpriteCache) {}
 
   art(m: MapDef): MapArt {
     let a = this.arts.get(m.id);
-    if (!a) { a = buildArt(m); this.arts.set(m.id, a); }
+    if (!a) {
+      a = buildArt(m);
+      this.arts.set(m.id, a);
+      for (const [id, old] of this.arts) if (this.arts.size > 2) { old.ground.width = old.ground.height = 0; this.arts.delete(id); }
+    }
     return a;
   }
 
   /** For the 3D view, which lights the scene itself: the camera the atmosphere's dapple follows. */
-  useView(m: MapDef, camX: number, camY: number) { this.view = { a: this.art(m), camX, camY }; }
+  useView(camX: number, camY: number) { this.view = { a: null, camX, camY }; }
 
   /** Ground, then standing things and figures sorted by where they meet the ground, then water and exits animation. */
   drawWorld(c: CanvasRenderingContext2D, m: MapDef, camX: number, camY: number, vw: number, vh: number, t: number, figures: FigureDraw[]) {
@@ -1193,7 +1211,7 @@ export class OverworldRenderer {
    * (px, py) is the player on screen.
    */
   drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number, lit = false) {
-    if (this.view && !lit) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
+    if (this.view?.a && !lit) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
     if (theme === "town") {
       const g = c.createLinearGradient(0, 0, vw, vh);
       g.addColorStop(0, "rgba(255,214,150,0.16)"); g.addColorStop(0.6, "rgba(255,214,150,0)"); g.addColorStop(1, "rgba(60,40,90,0.12)");

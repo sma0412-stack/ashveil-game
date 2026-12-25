@@ -26,7 +26,14 @@ export function valueNoise(seed: number, cell: number) {
   };
 }
 
-export type Field = (x: number, y: number) => number;
+export interface Field {
+  (x: number, y: number): number;
+  /**
+   * The least and most the field can be in the square between tile centres (tx, ty) and (tx + 1, ty + 1),
+   * when all four corners are alike; null where an edge runs through.
+   */
+  range(tx: number, ty: number): [number, number] | null;
+}
 export interface FieldOpts {
   /** Whether tiles beyond the map's edge count as inside (true for walls: the map's rim is rock). */
   outside: boolean;
@@ -48,29 +55,49 @@ export function makeField(m: MapDef, inside: (x: number, y: number) => boolean, 
   const at = (x: number, y: number) => occ[(Math.max(-1, Math.min(h, y)) + 1) * (w + 2) + (Math.max(-1, Math.min(w, x)) + 1)];
   const n1 = valueNoise(o.seed, 9), n2 = valueNoise(o.seed + 17, 23);
   const bias = o.bias ?? 0;
-  return (px, py) => {
+  const f = (px: number, py: number) => {
     const gx = px / T - 0.5, gy = py / T - 0.5, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
     const v = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
     return v + bias + o.amp * (0.6 * n1(px, py) + 0.4 * n2(px, py));
   };
+  const range = (tx: number, ty: number): [number, number] | null => {
+    const v = at(tx, ty);
+    return at(tx + 1, ty) === v && at(tx, ty + 1) === v && at(tx + 1, ty + 1) === v ? [v + bias - o.amp, v + bias + o.amp] : null;
+  };
+  return Object.assign(f, { range });
 }
 
 /**
- * A mask canvas the size of the map in logical pixels: opaque where the field is above `threshold`,
- * with a one-pixel soft edge. Draw it scaled with smoothing for a clean anti-aliased outline.
+ * How opaque each logical pixel of the map is in a shape: full where the field (after `shape`, if given)
+ * is above `threshold`, with a one-pixel soft edge. Squares with no edge in them are filled in one go;
+ * working out the field for every pixel of a large map takes most of a second.
  */
-export function maskOf(m: MapDef, f: Field, threshold = 0.5): HTMLCanvasElement {
+export function maskAlpha(m: MapDef, f: Field, threshold = 0.5, shape: (v: number) => number = (v) => v): Uint8ClampedArray {
+  const tw = m.tiles[0].length, th = m.tiles.length, w = tw * T, h = th * T, out = new Uint8ClampedArray(w * h);
+  // about one pixel of ramp: the field changes by roughly 1/32 per pixel near an edge
+  const alpha = (v: number) => (v >= 0.03 ? 255 : v <= -0.03 ? 0 : Math.round(((v + 0.03) / 0.06) * 255));
+  for (let ty = -1; ty < th; ty++) for (let tx = -1; tx < tw; tx++) {
+    const x0 = Math.max(0, tx * T + T / 2), x1 = Math.min(w, (tx + 1) * T + T / 2), y0 = Math.max(0, ty * T + T / 2), y1 = Math.min(h, (ty + 1) * T + T / 2);
+    const r = f.range(tx, ty);
+    if (r) {
+      const seen = new Set<number>();
+      for (let k = 0; k <= 16; k++) seen.add(alpha(shape(r[0] + ((r[1] - r[0]) * k) / 16) - threshold));
+      const [a] = seen;
+      if (seen.size === 1 && (a === 0 || a === 255)) { if (a) for (let y = y0; y < y1; y++) out.fill(a, y * w + x0, y * w + x1); continue; }
+    }
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) out[y * w + x] = alpha(shape(f(x + 0.5, y + 0.5)) - threshold);
+  }
+  return out;
+}
+
+/** maskAlpha as a canvas. Draw it scaled with smoothing for a clean anti-aliased outline. */
+export function maskOf(m: MapDef, f: Field, threshold = 0.5, shape?: (v: number) => number): HTMLCanvasElement {
   const w = m.tiles[0].length * T, h = m.tiles.length * T;
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
   const c = cv.getContext("2d")!;
-  const img = c.createImageData(w, h), d = img.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const v = f(x + 0.5, y + 0.5) - threshold;
-    // about one pixel of ramp: the field changes by roughly 1/32 per pixel near an edge
-    const a = v >= 0.03 ? 255 : v <= -0.03 ? 0 : Math.round(((v + 0.03) / 0.06) * 255);
-    d[(y * w + x) * 4 + 3] = a;
-  }
+  const img = c.createImageData(w, h), a = maskAlpha(m, f, threshold, shape);
+  for (let i = 0; i < a.length; i++) img.data[i * 4 + 3] = a[i];
   c.putImageData(img, 0, 0);
   return cv;
 }

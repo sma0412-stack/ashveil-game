@@ -4,7 +4,7 @@
 // On a Mac the result is ad-hoc signed by packager's default behaviour only if you sign it; see
 // docs/MAC_APP.md for the one Terminal command that makes macOS accept an unsigned build.
 import { packager } from "@electron/packager";
-import { cpSync, rmSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, rmSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +24,16 @@ const out = await packager({
   appCategoryType: "public.app-category.role-playing-games",
   osxSign: false,
 });
+// Electron's own menus and dialogs come in 50-odd languages, about 45 MB; the game is in English.
+const contents = join(out[0], "Ashveil.app", "Contents");
+const languages = [
+  [join(out[0], "locales"), ".pak"], // Windows
+  [join(contents, "Resources"), ".lproj"], // macOS
+  [join(contents, "Frameworks/Electron Framework.framework/Versions/A/Resources"), ".lproj"],
+];
+for (const [dir, ext] of languages) if (existsSync(dir)) for (const f of readdirSync(dir)) {
+  if (f.endsWith(ext) && !["en", "en-US"].includes(f.slice(0, -ext.length))) rmSync(join(dir, f), { recursive: true, force: true });
+}
 console.log("Built:", out.join(", "));
 
 // Optional: ad-hoc sign and zip on a non-Mac machine with rcodesign (RCODESIGN=/path/to/rcodesign).

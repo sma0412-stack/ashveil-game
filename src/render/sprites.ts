@@ -18,6 +18,8 @@ import { applyVariant, type VariantRecipe } from "./variants";
  */
 /** A decoded animation: its frames, each frame's end time in ms, and the box around every frame's pixels. */
 type Anim = { frames: (ImageBitmap | HTMLCanvasElement)[]; ends: number[]; total: number };
+/** Memory for decoded animations. One takes about 1 MB, the largest over 3. */
+const ANIM_BYTES = 32e6;
 type Sprite = { img: CanvasImageSource; w: number; h: number; box: Box; anim?: Anim; key: string };
 type Entry = Sprite | "missing" | "loading";
 export type Box = { x: number; y: number; w: number; h: number };
@@ -97,11 +99,14 @@ export class SpriteCache {
     return sprite;
   }
 
-  /** Keeps at most 48 decoded animations; the least recently drawn are freed and reload when needed. */
+  /** Past ANIM_BYTES the least recently drawn animations are freed (and reload when needed), but none still on screen. */
   private evictAnims() {
-    if (this.animUse.size <= 48) return;
-    const old = [...this.animUse.entries()].sort((a, b) => a[1] - b[1]).slice(0, this.animUse.size - 48);
-    for (const [path] of old) {
+    const bytes = (path: string) => { const e = this.files.get(path); return typeof e === "object" && e.anim ? e.w * e.h * 4 * e.anim.frames.length : 0; };
+    let total = [...this.animUse.keys()].reduce((n, p) => n + bytes(p), 0);
+    const now = performance.now();
+    for (const [path, used] of [...this.animUse.entries()].sort((a, b) => a[1] - b[1])) {
+      if (total <= ANIM_BYTES || now - used < 2000) break;
+      total -= bytes(path);
       const e = this.files.get(path);
       if (typeof e === "object" && e.anim) for (const f of e.anim.frames) if ("close" in f) f.close();
       this.files.delete(path);

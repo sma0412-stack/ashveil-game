@@ -15,6 +15,16 @@ import { CRYSTAL_HUES } from "../render/lighting";
 const T = 32;
 /** Camera: vertical field of view, pitch below the horizon, and how many tiles fill the width. */
 const FOV = 30, PITCH = (52 * Math.PI) / 180, FRAME_TILES = 13;
+/** Instanced things are kept in squares of this many tiles, so the ones out of view are skipped. */
+const CHUNK = 12;
+
+// A point light only reaches as far as its range; past it the lighting sum for that light is skipped.
+{
+  const from = "getPointLightInfo( pointLight, geometryPosition, directLight );";
+  const chunk = THREE.ShaderChunk.lights_fragment_begin, at = chunk.indexOf(from), call = "RE_Direct( directLight,";
+  const j = at < 0 ? -1 : chunk.indexOf(call, at);
+  if (j >= 0) THREE.ShaderChunk.lights_fragment_begin = `${chunk.slice(0, j)}if ( directLight.visible ) ${chunk.slice(j)}`;
+}
 
 type RGB = [number, number, number];
 const hex = (s: string): THREE.Color => {
@@ -308,9 +318,7 @@ class MapScene {
   /** The painted ground, with the ledges cut away in ragged holes and soft contact shadow under walls. */
   private buildGround() {
     const { m, w, h } = this;
-    const src = groundFor3D(m);
-    const [cv, c] = canvas(src.width, src.height);
-    c.drawImage(src, 0, 0);
+    const cv = groundFor3D(m), c = cv.getContext("2d")!;
     c.setTransform(2, 0, 0, 2, 0, 0);
     // contact shadow (ambient occlusion) round everything that stands
     const rand = seeded(strHash(m.id) + 9);
@@ -332,11 +340,39 @@ class MapScene {
     c.globalCompositeOperation = "source-over";
     const map = this.keep(tex(cv));
     map.anisotropy = 8;
+    map.onUpdate = () => { map.onUpdate = null; cv.width = cv.height = 0; }; // it is on the graphics card now
     const mat = this.keep(new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, alphaTest: 0.5 }));
     const geo = this.keep(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2).translate(w / 2, 0, h / 2));
     const ground = new THREE.Mesh(geo, mat);
     ground.receiveShadow = true;
+    ground.renderOrder = 2; // last: most of it is behind something
     this.scene.add(ground);
+  }
+
+  /**
+   * One InstancedMesh per square of the map, so the camera and the sun can each skip what they don't
+   * see. Within a square the nearest instances come first: what they hide is then never lit.
+   */
+  private instances<I extends { p: THREE.Vector3 }>(geo: THREE.BufferGeometry, mat: THREE.Material, list: I[], place: (o: THREE.Object3D, it: I, i: number) => THREE.Color, shadow: { cast: boolean; receive: boolean }, order = 0) {
+    const o = new THREE.Object3D(), m = new THREE.Matrix4();
+    const near = (p: THREE.Vector3) => p.z * Math.cos(PITCH) + p.y * Math.sin(PITCH);
+    const chunks = new Map<string, { m: THREE.Matrix4; c: THREE.Color; d: number }[]>();
+    list.forEach((it, i) => {
+      o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
+      const c = place(o, it, i).clone();
+      o.updateMatrix(); m.copy(o.matrix);
+      const k = `${Math.floor(it.p.x / CHUNK)},${Math.floor(it.p.z / CHUNK)}`;
+      if (!chunks.has(k)) chunks.set(k, []);
+      chunks.get(k)!.push({ m: m.clone(), c, d: near(it.p) });
+    });
+    for (const inst of chunks.values()) {
+      inst.sort((a, b) => b.d - a.d);
+      const mesh = new THREE.InstancedMesh(geo, mat, inst.length);
+      inst.forEach((x, i) => { mesh.setMatrixAt(i, x.m); mesh.setColorAt(i, x.c); });
+      mesh.computeBoundingSphere();
+      mesh.castShadow = shadow.cast; mesh.receiveShadow = shadow.receive; mesh.renderOrder = order;
+      this.keep(mesh); this.scene.add(mesh);
+    }
   }
 
   private buildRocks(rocks: { p: THREE.Vector3; s: THREE.Vector3; ry: number; col: THREE.Color }[], seed: number) {
@@ -345,17 +381,10 @@ class MapScene {
     const variants = 4, per: typeof rocks[] = Array.from({ length: variants }, () => []);
     rocks.forEach((r, i) => per[i % variants].push(r));
     const mat = this.keep(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92 }));
-    const o = new THREE.Object3D();
     per.forEach((list, v) => {
       if (!list.length) return;
       const geo = this.keep(rockGeometry(seed + v * 31, moss, new THREE.Color(1, 1, 1)));
-      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((r, i) => {
-        o.position.copy(r.p); o.rotation.set(0, r.ry, 0); o.scale.copy(r.s); o.updateMatrix();
-        mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, r.col);
-      });
-      mesh.castShadow = mesh.receiveShadow = true;
-      this.keep(mesh); this.scene.add(mesh);
+      this.instances(geo, mat, list, (o, r) => { o.position.copy(r.p); o.rotation.set(0, r.ry, 0); o.scale.copy(r.s); return r.col; }, { cast: true, receive: true });
     });
   }
 
@@ -363,11 +392,7 @@ class MapScene {
     if (!cores.length) return;
     const geo = this.keep(new THREE.IcosahedronGeometry(1, 1));
     const mat = this.keep(new THREE.MeshLambertMaterial({ flatShading: true }));
-    const mesh = new THREE.InstancedMesh(geo, mat, cores.length);
-    const o = new THREE.Object3D();
-    cores.forEach((c, i) => { o.position.copy(c.p); o.rotation.set(0, i, 0); o.scale.set(c.r, c.r * 0.85, c.r); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, c.col); });
-    mesh.castShadow = mesh.receiveShadow = true;
-    this.keep(mesh); this.scene.add(mesh);
+    this.instances(geo, mat, cores, (o, c, i) => { o.position.copy(c.p); o.rotation.set(0, i, 0); o.scale.set(c.r, c.r * 0.85, c.r); return c.col; }, { cast: true, receive: true });
   }
 
   private buildLeaves(leaves: { p: THREE.Vector3; n: THREE.Vector3; col: THREE.Color; s: number }[]) {
@@ -375,29 +400,27 @@ class MapScene {
     const geo = this.keep(new THREE.PlaneGeometry(1, 1));
     const mat = this.keep(new THREE.MeshLambertMaterial({ map: leafTexture(), alphaTest: 0.45, side: THREE.DoubleSide }));
     addWind(mat, this.uTime, 0.025);
-    const mesh = new THREE.InstancedMesh(geo, mat, leaves.length);
-    const o = new THREE.Object3D(), r = seeded(leaves.length);
-    leaves.forEach((l, i) => {
+    const r = seeded(leaves.length);
+    // after the hearts, which hide the leaves on the far side
+    this.instances(geo, mat, leaves, (o, l) => {
       o.position.copy(l.p);
       o.lookAt(l.p.clone().add(l.n));
       o.rotateZ(r() * Math.PI * 2); o.rotateX((r() - 0.5) * 0.9);
-      o.scale.setScalar(l.s); o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, l.col);
-    });
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    this.keep(mesh); this.scene.add(mesh);
+      o.scale.setScalar(l.s);
+      return l.col;
+    }, { cast: true, receive: true }, 1);
   }
 
   /** Tufts of tall grass on every patch where wild creatures hide. */
   private buildGrass(rand: () => number) {
     const { m, w, h } = this;
-    const tufts: { x: number; z: number; col: THREE.Color; s: number }[] = [];
+    const tufts: { p: THREE.Vector3; col: THREE.Color; s: number }[] = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const t = tileAt(m, x, y);
       if (!t?.grass) continue;
       const base = hex(t.color ?? "#4a7a32");
       const bright = base.clone().lerp(new THREE.Color(this.theme === "cave" || this.theme === "industrial" ? "#a89ca8" : "#9cc850"), 0.45);
-      for (let k = 0; k < 4; k++) tufts.push({ x: x + 0.1 + rand() * 0.8, z: y + 0.1 + rand() * 0.8, col: bright.clone().lerp(new THREE.Color("#d8e870"), rand() * 0.2).multiplyScalar(1 + rand() * 0.3), s: 0.36 + rand() * 0.2 });
+      for (let k = 0; k < 4; k++) tufts.push({ p: new THREE.Vector3(x + 0.1 + rand() * 0.8, 0, y + 0.1 + rand() * 0.8), col: bright.clone().lerp(new THREE.Color("#d8e870"), rand() * 0.2).multiplyScalar(1 + rand() * 0.3), s: 0.36 + rand() * 0.2 });
     }
     if (!tufts.length) return;
     // three crossed cards make one tuft
@@ -408,13 +431,10 @@ class MapScene {
     const mat = this.keep(new THREE.MeshBasicMaterial({ map: bladeTexture(), alphaTest: 0.4, side: THREE.DoubleSide }));
     mat.color.setScalar(this.theme === "cave" ? 0.42 : this.theme === "industrial" ? 0.75 : 0.92);
     addWind(mat, this.uTime, 0.06);
-    const mesh = new THREE.InstancedMesh(merged, mat, tufts.length);
-    const o = new THREE.Object3D();
-    tufts.forEach((tf, i) => {
-      o.position.set(tf.x, 0, tf.z); o.rotation.set(0, rand() * Math.PI, 0); o.scale.set(tf.s, tf.s * (0.85 + rand() * 0.35), tf.s); o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, tf.col);
-    });
-    this.keep(mesh); this.scene.add(mesh);
+    this.instances(merged, mat, tufts, (o, tf) => {
+      o.position.copy(tf.p); o.rotation.set(0, rand() * Math.PI, 0); o.scale.set(tf.s, tf.s * (0.85 + rand() * 0.35), tf.s);
+      return tf.col;
+    }, { cast: false, receive: false }, 1);
   }
 
   /** A clear, glossy skin over the painted water so the sun glints off moving ripples. */
@@ -647,8 +667,10 @@ function mergeGeometries(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
 
 // ------------------------------------------------------------------ renderer
 
-const CELL_W = 64, CELL_H = 96, FOOT_Y = 84, ATLAS_COLS = 16, ATLAS_ROWS = 4;
-const LIGHT_POOL = 8;
+const CELL_W = 64, CELL_H = 96, FOOT_Y = 84, ATLAS_COLS = 8, ATLAS_ROWS = 3;
+const LIGHT_POOL = 8, LANTERN = new THREE.Color("#ffc890");
+/** What the camera can see, measured from the sun: the shadow box covers this and no more (tiles). */
+const SHADOW_BOX = { left: -9.5, right: 9.5, bottom: -7.75, top: 9 }, SHADOW_PX = 1024;
 
 export class World3D {
   readonly canvas: HTMLCanvasElement;
@@ -659,10 +681,18 @@ export class World3D {
   private pool: THREE.PointLight[] = [];
   private uTime = { value: 0 };
   private current: MapScene | null = null;
+  private stale = false;
+  /** The map just left, let go after the next one is on screen so the shaders they share aren't built twice. */
+  private retired: MapScene | null = null;
   private atlas: HTMLCanvasElement;
   private atlasCtx: CanvasRenderingContext2D;
   private atlasTex: THREE.CanvasTexture;
   private cards: THREE.Mesh[] = [];
+  /** What the shadow map was last drawn for, and how many frames ago. */
+  private shadowKey = "";
+  private shadowAge = 0;
+  /** The emitters nearest the view, picked again when it has moved a little. */
+  private near: { x: number; z: number; list: Emitter[] } | null = null;
   private cardMat: THREE.MeshBasicMaterial;
   private cardTopMat: THREE.MeshBasicMaterial;
   private cardDepth: THREE.MeshDepthMaterial;
@@ -670,19 +700,22 @@ export class World3D {
   /** Throws if WebGL is not available; the caller falls back to the 2D view. */
   constructor(private pxW: number, private pxH: number) {
     this.canvas = document.createElement("canvas");
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+    // after the graphics card was reset, the map is painted and uploaded again
+    this.canvas.addEventListener("webglcontextrestored", () => { this.stale = true; });
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(pxW, pxH, false);
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false; // drawn again only when something in it has moved
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(FOV, pxW / pxH, 0.5, 120);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(SHADOW_PX, SHADOW_PX);
     const sc = this.sun.shadow.camera;
-    sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sc.near = 1; sc.far = 60;
+    Object.assign(sc, SHADOW_BOX); sc.near = 1; sc.far = 60;
     this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3;
     for (let i = 0; i < LIGHT_POOL; i++) { const p = new THREE.PointLight(0xffffff, 0, 4, 2); this.pool.push(p); }
     [this.atlas, this.atlasCtx] = canvas(CELL_W * ATLAS_COLS, CELL_H * ATLAS_ROWS);
@@ -697,14 +730,18 @@ export class World3D {
   static handles(m: MapDef): boolean { return themeOf(m) !== "sanctuary"; }
 
   private sceneFor(m: MapDef): MapScene {
-    if (this.current?.m === m) return this.current;
-    if (this.current) { for (const l of this.pool) this.current.scene.remove(l); this.current.dispose(); }
+    if (this.current?.m === m && !this.stale) return this.current;
+    this.stale = false;
+    if (this.current) { for (const l of this.pool) this.current.scene.remove(l); this.retired = this.current; }
     for (const c of this.cards) c.removeFromParent();
     const s = new MapScene(m, this.uTime);
     const mood = s.mood;
     this.sun.color.set(mood.sunColor); this.sun.intensity = mood.sun;
     this.hemi.color.set(mood.sky); this.hemi.groundColor.set(mood.ground); this.hemi.intensity = mood.hemi;
-    s.scene.add(this.sun, this.sun.target, this.hemi, ...this.pool);
+    // every light costs work on every surface, so maps with few lamps get a small pool (three sizes, to share shaders)
+    const lamps = s.emitters.length + (mood.lantern ? 1 : 0);
+    s.scene.add(this.sun, this.sun.target, this.hemi, ...this.pool.slice(0, lamps > 4 ? LIGHT_POOL : lamps ? 4 : 0));
+    this.shadowKey = ""; this.near = null;
     s.scene.fog = new THREE.Fog(mood.fog, mood.fogNear, mood.fogFar);
     this.renderer.toneMappingExposure = mood.exposure;
     this.cardMat.color.setScalar(mood.figureTint);
@@ -727,24 +764,35 @@ export class World3D {
     this.camera.position.set(tx, Math.sin(PITCH) * dist, tz + Math.cos(PITCH) * dist);
     this.camera.lookAt(tx, 0, tz);
     this.camera.updateMatrixWorld();
-    // the sun and its shadow box follow the view
-    const sd = new THREE.Vector3(...s.mood.sunDir).normalize();
-    this.sun.position.set(tx + sd.x * 25, sd.y * 25, tz - 2 + sd.z * 25);
-    this.sun.target.position.set(tx, 0, tz - 2);
+    // the sun and its shadow box follow the view, in whole shadow pixels so shadow edges stay still
+    const Z = new THREE.Vector3(...s.mood.sunDir).normalize(), X = new THREE.Vector3(0, 1, 0).cross(Z).normalize(), Y = Z.clone().cross(X);
+    const at = new THREE.Vector3(tx, 0, tz - 2);
+    const px = (SHADOW_BOX.right - SHADOW_BOX.left) / SHADOW_PX, py = (SHADOW_BOX.top - SHADOW_BOX.bottom) / SHADOW_PX;
+    const u = Math.round(at.dot(X) / px), v = Math.round(at.dot(Y) / py);
+    this.sun.target.position.copy(Z).multiplyScalar(at.dot(Z)).addScaledVector(X, u * px).addScaledVector(Y, v * py);
+    this.sun.position.copy(this.sun.target.position).addScaledVector(Z, 25);
     this.sun.target.updateMatrixWorld();
     // the nearest lights get the pool; a lantern on the player in the dark
-    const want: Emitter[] = [...s.emitters];
-    if (s.mood.lantern) want.push({ x: player.x, y: 1.3, z: player.y + 0.2, color: new THREE.Color("#ffc890"), power: 4, range: 6, flicker: 0.06 });
-    want.sort((a, b) => Math.hypot(a.x - tx, a.z - tz) - Math.hypot(b.x - tx, b.z - tz));
+    if (!this.near || Math.hypot(this.near.x - tx, this.near.z - tz) > 0.4) {
+      const d = (e: Emitter) => Math.hypot(e.x - tx, e.z - tz);
+      this.near = { x: tx, z: tz, list: s.emitters.filter((e) => d(e) <= 16).sort((a, b) => d(a) - d(b)).slice(0, LIGHT_POOL) };
+    }
+    const want = s.mood.lantern ? [{ x: player.x, y: 1.3, z: player.y + 0.2, color: LANTERN, power: 4, range: 6, flicker: 0.06 }, ...this.near.list] : this.near.list;
     this.pool.forEach((l, i) => {
       const e = want[i];
-      if (!e || Math.hypot(e.x - tx, e.z - tz) > 16) { l.intensity = 0; return; }
+      if (!e) { l.intensity = 0; return; }
       l.position.set(e.x, e.y, e.z); l.color.copy(e.color); l.distance = e.range;
       l.intensity = e.power * (1 + e.flicker * Math.sin(t * 9 + e.x * 3) * Math.sin(t * 5.3 + e.z));
     });
     if (s.water) { const n = (s.water.material as THREE.MeshStandardMaterial).normalMap!; n.offset.set(t * 0.03, t * 0.017); n.repeat.set(0.6, 0.6); }
-    this.drawCards(s, camX, camY, figures);
+    // only the figures in or near the view, which is wider at the back
+    const shown = figures.filter((f) => f.wx !== undefined && f.wy !== undefined && Math.abs(f.wx / T - tx) < 10.5 && f.wy / T - tz > -9 && f.wy / T - tz < 7.5);
+    this.drawCards(s, camX, camY, shown);
+    // shadows: again when the view or a figure moves, and now and then for creatures that breathe in place
+    const key = `${m.id}|${u},${v}|${shown.map((f) => `${Math.round(f.wx!)},${Math.round(f.wy!)}`).join(";")}`;
+    if (key !== this.shadowKey || ++this.shadowAge >= 8) { this.renderer.shadowMap.needsUpdate = true; this.shadowKey = key; this.shadowAge = 0; }
     this.renderer.render(s.scene, this.camera);
+    this.retired?.dispose(); this.retired = null;
   }
 
   /** Each figure is painted into its own cell of the atlas, then shown on a card facing the camera. */
@@ -752,7 +800,7 @@ export class World3D {
     const c = this.atlasCtx;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, this.atlas.width, this.atlas.height);
-    const list = figures.filter((f) => f.wx !== undefined && f.wy !== undefined).slice(0, ATLAS_COLS * ATLAS_ROWS);
+    const list = figures.slice(0, ATLAS_COLS * ATLAS_ROWS);
     while (this.cards.length < list.length) {
       const i = this.cards.length, col = i % ATLAS_COLS, row = Math.floor(i / ATLAS_COLS);
       const geo = new THREE.PlaneGeometry(CELL_W / T, CELL_H / T).translate(0, (CELL_H / 2 - (CELL_H - FOOT_Y)) / T, 0);

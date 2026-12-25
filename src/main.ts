@@ -13,7 +13,7 @@ import { SpriteCache } from "./render/sprites";
 import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL, typeColor as typeColorFn } from "./ui/gfx";
 import { World3D } from "./render3d/world3d";
 import { drawDepths } from "./render/depths";
-import { OverworldRenderer, themeOf, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
+import { OverworldRenderer, themeOf, hasDepths, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
 import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
@@ -157,7 +157,7 @@ const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
 const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
-(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, get owRender() { return owRender; }, sprites, startWildBattle,
+(window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, get owRender() { return owRender; }, get world3d() { return world3d; }, sprites, startWildBattle,
   startTrainerBattle: (id: string) => startTrainerBattle(data.getTrainer(id), () => {}) };
 
 // Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.
@@ -1024,12 +1024,12 @@ function drawOverworld() {
   const w3 = gfx3d && World3D.handles(map) ? get3d() : null;
   if (w3) {
     // the depths below the ledges, then the lit diorama over them
-    if (owRender.art(map).hasDepths) drawDepths(wctx, themeOf(map), camX, camY, W, H, now);
+    if (hasDepths(map)) drawDepths(wctx, themeOf(map), camX, camY, W, H, now);
     else { wctx.fillStyle = "#0b0a10"; wctx.fillRect(0, 0, W, H); }
     w3.render(map, camX, camY, W, H, now, figures, { x: pos.x, y: pos.y });
     wctx.drawImage(w3.canvas, 0, 0, W, H);
     drawExitArrows(w3, now);
-    owRender.useView(map, camX, camY);
+    owRender.useView(camX, camY);
   } else owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
   owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt, !!w3);
   ctx.drawImage(worldCanvas, 0, 0, W, H);
@@ -1189,7 +1189,19 @@ function drawTitle(m: { cursor: number }) {
   outlined("Arrows / WASD move · Z confirm · X back · M menu", W / 2, H - 16, "#c9d4e4", 10, "center", "normal");
 }
 
+// Screens of 120 Hz and up get every 2nd (3rd, 4th...) refresh: at least 60 frames a second, not twice the work.
+let refreshMs = 1000 / 60, lastTick = 0, ticks = 0;
 function loop(now: number) {
+  requestAnimationFrame(loop);
+  const gap = now - lastTick;
+  lastTick = now;
+  if (gap > 0) refreshMs += (Math.min(gap, 1000 / 60) - refreshMs) * 0.1;
+  if (++ticks < Math.floor(1000 / 58 / refreshMs)) return;
+  ticks = 0;
+  drawFrame(now);
+}
+
+function drawFrame(now: number) {
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.imageSmoothingEnabled = false;
   setHitOrigin(0);
@@ -1225,7 +1237,6 @@ function loop(now: number) {
     setHitOrigin(0);
   }
   endHitFrame();
-  requestAnimationFrame(loop);
 }
 
 // ------------------------------------------------------------------ the touch screen (two-screen layout)
