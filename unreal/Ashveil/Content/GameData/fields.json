@@ -8518,12 +8518,8 @@
           ]
         },
         "steel-beam": {
-          "onHitEffects": [
-            {
-              "type": "recoil",
-              "percentOfMaxHp": 0.25
-            }
-          ]
+          "costsHp": 0.25,
+          "onHitEffects": []
         }
       },
       "transitions": [
@@ -8850,7 +8846,8 @@
         },
         "steel-beam": {
           "onHitEffects": [],
-          "userFaints": "always"
+          "userFaints": "always",
+          "costsHp": 0
         }
       },
       "transitions": [
@@ -10432,7 +10429,7 @@
       ],
       "notes": [],
       "volatileTurns": {
-        "curse": 1
+        "curse": 2
       },
       "alliesAvoid": {
         "message": "{name} avoided the attack!"
@@ -18109,6 +18106,8 @@
   "pseudo": [
     {
       "id": "gravity",
+      "turnEnd": 2,
+      "noToggle": true,
       "name": "Gravity",
       "defaultTurns": 5,
       "accuracyMultiplier": 1.6666666666666667,
@@ -18134,24 +18133,28 @@
     },
     {
       "id": "trick-room",
+      "turnEnd": 1,
       "name": "Trick Room",
       "defaultTurns": 5,
       "reverseSpeedOrder": true
     },
     {
       "id": "magic-room",
+      "turnEnd": 6,
       "name": "Magic Room",
       "defaultTurns": 5,
       "suppressesItems": true
     },
     {
       "id": "wonder-room",
+      "turnEnd": 5,
       "name": "Wonder Room",
       "defaultTurns": 5,
       "swapsDefenses": true
     },
     {
       "id": "water-sport",
+      "turnEnd": 3,
       "name": "Water Sport",
       "defaultTurns": 5,
       "typePowerMultipliers": {
@@ -18161,6 +18164,7 @@
     },
     {
       "id": "mud-sport",
+      "turnEnd": 4,
       "name": "Mud Sport",
       "defaultTurns": 5,
       "typePowerMultipliers": {
@@ -18179,6 +18183,7 @@
   "sideConditions": [
     {
       "id": "reflect",
+      "turnEnd": 1,
       "name": "Reflect",
       "defaultTurns": 5,
       "damageReduction": {
@@ -18189,6 +18194,7 @@
     },
     {
       "id": "light-screen",
+      "turnEnd": 2,
       "name": "Light Screen",
       "defaultTurns": 5,
       "damageReduction": {
@@ -18199,6 +18205,7 @@
     },
     {
       "id": "aurora-veil",
+      "turnEnd": 10,
       "name": "Aurora Veil",
       "defaultTurns": 5,
       "damageReduction": {
@@ -18213,6 +18220,7 @@
     },
     {
       "id": "tailwind",
+      "turnEnd": 5,
       "name": "Tailwind",
       "defaultTurns": 4,
       "speedMultiplier": 2,
@@ -18220,6 +18228,7 @@
     },
     {
       "id": "safeguard",
+      "turnEnd": 3,
       "name": "Safeguard",
       "defaultTurns": 5,
       "blocksStatus": true,
@@ -18227,6 +18236,7 @@
     },
     {
       "id": "mist",
+      "turnEnd": 4,
       "name": "Mist",
       "defaultTurns": 5,
       "blocksStatDrops": true,
@@ -18234,6 +18244,7 @@
     },
     {
       "id": "lucky-chant",
+      "turnEnd": 6,
       "name": "Lucky Chant",
       "defaultTurns": 5,
       "blocksCrits": true,
@@ -18244,7 +18255,8 @@
       "name": "Quick Guard",
       "defaultTurns": 1,
       "guards": {
-        "priority": true
+        "priority": true,
+        "countsAsGuard": true
       },
       "silentEnd": true,
       "startMessage": "Quick Guard protected {name}'s team!"
@@ -18254,7 +18266,8 @@
       "name": "Wide Guard",
       "defaultTurns": 1,
       "guards": {
-        "spread": true
+        "spread": true,
+        "countsAsGuard": true
       },
       "silentEnd": true,
       "startMessage": "Wide Guard protected {name}'s team!"
@@ -18281,6 +18294,7 @@
     },
     {
       "id": "sea-of-fire",
+      "turnEnd": 8,
       "name": "Sea of Fire",
       "defaultTurns": 4,
       "startMessage": "A sea of fire enveloped {name}'s team!",
@@ -18294,6 +18308,7 @@
     },
     {
       "id": "swamp",
+      "turnEnd": 9,
       "name": "Swamp",
       "defaultTurns": 4,
       "speedMultiplier": 0.25,
@@ -18301,6 +18316,7 @@
     },
     {
       "id": "rainbow",
+      "turnEnd": 7,
       "name": "Rainbow",
       "defaultTurns": 4,
       "secondaryChanceMultiplier": 2,
@@ -18449,7 +18465,8 @@
         "drainToSource": true,
         "message": "{name}'s health is sapped by Leech Seed!"
       },
-      "passable": true
+      "passable": true,
+      "turnEnd": 8
     },
     {
       "id": "bound",
@@ -18457,15 +18474,16 @@
       "startMessage": "{name} was trapped!",
       "endMessage": "{name} was freed from the binding!",
       "duration": [
-        4,
-        5
+        5,
+        6
       ],
       "trapsHolder": true,
       "endsWhenSourceLeaves": true,
       "residual": {
         "damagePercent": 0.125,
         "message": "{name} is hurt by the binding!"
-      }
+      },
+      "turnEnd": 13
     },
     {
       "id": "trapped",
@@ -18473,7 +18491,7 @@
       "startMessage": "{name} can no longer escape!",
       "endMessage": "",
       "trapsHolder": true,
-      "passable": true
+      "endsWhenSourceLeaves": true
     },
     {
       "id": "yawn",
@@ -18483,7 +18501,8 @@
       "duration": 2,
       "needsNoStatus": true,
       "shieldAs": "slp",
-      "onEndStatus": "slp"
+      "onEndStatus": "slp",
+      "turnEnd": 23
     },
     {
       "id": "ingrain",
@@ -18498,7 +18517,8 @@
         "healPercent": 0.0625,
         "message": "{name} absorbed nutrients with its roots!"
       },
-      "passable": true
+      "passable": true,
+      "turnEnd": 7
     },
     {
       "id": "aqua-ring",
@@ -18510,7 +18530,8 @@
         "healPercent": 0.0625,
         "message": "A veil of water restored {name}'s HP!"
       },
-      "passable": true
+      "passable": true,
+      "turnEnd": 6
     },
     {
       "id": "focus-energy",
@@ -18526,8 +18547,10 @@
       "name": "Disable",
       "startMessage": "{name}'s {move} was disabled!",
       "endMessage": "{name}'s move is no longer disabled!",
-      "duration": 4,
-      "disablesLastMove": true
+      "duration": 5,
+      "disablesLastMove": true,
+      "turnEnd": 17,
+      "shorterIfNotMoved": true
     },
     {
       "id": "encore",
@@ -18535,7 +18558,9 @@
       "startMessage": "{name} received an encore!",
       "endMessage": "{name}'s encore ended!",
       "duration": 3,
-      "locksLastMove": true
+      "locksLastMove": true,
+      "turnEnd": 16,
+      "extraTurnIfMoved": true
     },
     {
       "id": "perish-song",
@@ -18545,14 +18570,18 @@
       "duration": 4,
       "faintOnEnd": true,
       "countdownMessage": "{name}'s perish count fell to {n}.",
-      "passable": true
+      "passable": true,
+      "turnEnd": 24
     },
     {
       "id": "taunt",
       "name": "Taunt",
       "startMessage": "{name} fell for the taunt!",
       "endMessage": "{name} shook off the taunt!",
-      "passable": true
+      "passable": true,
+      "turnEnd": 15,
+      "duration": 3,
+      "extraTurnIfMoved": true
     },
     {
       "id": "smacked-down",
@@ -18611,7 +18640,8 @@
       "duration": 2,
       "critStage": 3,
       "copiedWithBoosts": true,
-      "passable": true
+      "passable": true,
+      "refreshes": true
     },
     {
       "id": "magnet-rise",
@@ -18620,7 +18650,8 @@
       "endMessage": "{name}'s electromagnetism wore off!",
       "duration": 5,
       "airborne": true,
-      "passable": true
+      "passable": true,
+      "turnEnd": 18
     },
     {
       "id": "magic-coat",
@@ -18668,7 +18699,8 @@
       "duration": 3,
       "airborne": true,
       "sureHitAgainst": true,
-      "passable": true
+      "passable": true,
+      "turnEnd": 19
     },
     {
       "id": "octolock",
@@ -18680,7 +18712,8 @@
       "residualStats": {
         "def": -1,
         "spd": -1
-      }
+      },
+      "turnEnd": 14
     },
     {
       "id": "gastro-acid",
@@ -18716,7 +18749,8 @@
       "residual": {
         "damagePercent": 0.25,
         "message": "{name} is afflicted by the curse!"
-      }
+      },
+      "turnEnd": 12
     },
     {
       "id": "imprison",
@@ -18817,7 +18851,8 @@
       "disablesFlags": [
         "sound"
       ],
-      "passable": true
+      "passable": true,
+      "turnEnd": 22
     },
     {
       "id": "heal-block",
@@ -18829,7 +18864,8 @@
         "heal"
       ],
       "blocksHealing": true,
-      "passable": true
+      "passable": true,
+      "turnEnd": 20
     },
     {
       "id": "tar-shot",
@@ -18848,7 +18884,8 @@
       "endMessage": "{name} can use items again!",
       "duration": 5,
       "suppressesItem": true,
-      "passable": true
+      "passable": true,
+      "turnEnd": 21
     },
     {
       "id": "nightmare",
@@ -18859,7 +18896,8 @@
       "residual": {
         "damagePercent": 0.25,
         "message": "{name} is locked in a nightmare!"
-      }
+      },
+      "turnEnd": 11
     },
     {
       "id": "roost",
@@ -18870,7 +18908,8 @@
       "losesTypes": [
         "Flying"
       ],
-      "typeIfNoneLeft": "Normal"
+      "typeIfNoneLeft": "Normal",
+      "turnEnd": 25
     },
     {
       "id": "powder",
@@ -18916,7 +18955,8 @@
           ],
           "multiplier": 2
         }
-      }
+      },
+      "turnEnd": 13
     },
     {
       "id": "no-retreat",
@@ -19026,7 +19066,8 @@
       "residual": {
         "damagePercent": 0.25,
         "message": "{name} is afflicted by the curse!"
-      }
+      },
+      "turnEnd": 12
     },
     {
       "id": "fairy-kings-shield",
@@ -19068,6 +19109,18 @@
             "spa": -2
           }
         }
+      }
+    },
+    {
+      "id": "syrup-bomb",
+      "name": "Syrup Bomb",
+      "startMessage": "{name} got covered in sticky candy syrup!",
+      "endMessage": "",
+      "duration": 4,
+      "turnEnd": 14,
+      "endsWhenSourceLeaves": true,
+      "residualStats": {
+        "spe": -1
       }
     }
   ],

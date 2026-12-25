@@ -58,7 +58,7 @@ describe("leftovers batch", () => {
     me.hp = 10; pal.hp = 10; pal.status = "psn";
     b.useMove(me, mv(0));
     expect(me.hp).toBeGreaterThan(10);
-    expect(pal.hp).toBe(10 + Math.floor(pal.maxHp / 4));
+    expect(pal.hp).toBe(10 + Math.round(pal.maxHp / 4));
     expect(pal.status).toBeNull();
   });
 
@@ -409,6 +409,7 @@ describe("residual volatile", () => {
     data.abilities.set("t-glower", { id: "t-glower", name: "t-glower", description: "", hooks: { onResidual: [{ grounded: true, volatile: "t-glow" }] } } as never);
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-wait"], ability: "t-glower" })], [mon(data, "2", 50, { moves: ["t-wait"] })]);
     b.weather = null;
+    active(b, 0).activeTurns = 1;
     b.endOfTurn();
     expect(active(b, 0).volatiles.has("t-glow")).toBe(true);
   });

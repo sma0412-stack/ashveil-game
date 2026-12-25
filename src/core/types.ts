@@ -148,7 +148,8 @@ export type MoveEffect =
   /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
-  | { type: "volatile"; volatile: string; turns?: number; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  /** turns: how long it lasts in place of its own duration, a number or [min, max] to roll. */
+  | { type: "volatile"; volatile: string; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   /** withAllies: the user's allies are cured too (Lunar Blessing). */
   | { type: "cureStatus"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
@@ -193,7 +194,9 @@ export type MoveEffect =
   /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
   | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number;
       /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
-      target?: "target"; terrain?: Record<Id, number>; /** the user's allies are healed too (Lunar Blessing) */ withAllies?: boolean }
+      target?: "target"; terrain?: Record<Id, number>; /** the user's allies are healed too (Lunar Blessing) */ withAllies?: boolean;
+      /** how a share that isn't a whole number of HP is rounded: to the nearest, a half up (default); an exact half down; or always up */
+      rounding?: "halfDown" | "up" }
   /** Heals the user by the target's current stat (with its stages), before any later effect lowers it (Strength Sap). */
   /** multiplier scales the heal (Strength Sap on a forest); Big Root boosts it too. */
   | { type: "healByTargetStat"; stat: Exclude<StatKey, "hp">; multiplier?: number }
@@ -356,6 +359,15 @@ export interface MoveDef {
   categoryByBetterStat?: boolean;
   /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
   hitsSwitchingTarget?: boolean;
+  /** The user loses this share of its max HP whenever it uses the move, even if it misses or is blocked (Mind Blown). */
+  costsHp?: number;
+  /** Physical when the user's Attack, with its stages, is higher than its Sp. Atk (Photon Geyser). */
+  categoryByAttack?: boolean;
+  /** Only affects a sleeping target (Dream Eater), or one of the opposite gender (Captivate). */
+  needsTargetAsleep?: boolean;
+  needsOppositeGender?: boolean;
+  /** Fails unless a terrain or field is up (Steel Roller). */
+  needsTerrain?: boolean;
   /** Usable while asleep, and fails unless the user is asleep (Snore). */
   asleepOnly?: boolean;
   /** Fails unless the target holds an item (Poltergeist). */
@@ -504,7 +516,8 @@ export interface MoveDef {
    * doublesEachTurn: power doubles with each use, and doubles again while the user has `doubledByVolatile` (Rollout).
    * blocksSleep: while any creature is locked into it, nobody can fall asleep and sleepers wake (Uproar).
    */
-  lockTurns?: { turns: number; doublesEachTurn?: boolean; doubledByVolatile?: string; blocksSleep?: boolean; startMessage?: string; continueMessage?: string; endMessage?: string };
+  /** runsOn: a miss or a Protect doesn't end it, it counts down at the end of each turn (Uproar). */
+  lockTurns?: { turns: number; runsOn?: boolean; doublesEachTurn?: boolean; doubledByVolatile?: string; blocksSleep?: boolean; startMessage?: string; continueMessage?: string; endMessage?: string };
 }
 
 /** Per-target condition for an on-hit effect. */
@@ -614,6 +627,10 @@ export interface AbilityHooks {
   parentalBond?: number;
   /** When a move's damage takes the holder from above to at or below this fraction of max HP, it switches out (Emergency Exit). */
   switchOutBelow?: number;
+  /** Shakes off a status or volatile it is immune to, if the holder has one when it gets the ability (Limber, Own Tempo). */
+  shedsBlocked?: boolean;
+  /** The holder counts as asleep for moves and abilities that need a sleeper (Comatose). */
+  countsAsleep?: boolean;
   /** The holder's status moves go last in their priority bracket (Mycelium Might). */
   statusMovesLast?: boolean;
   /** The holder's status moves ignore the target's ability (Mycelium Might). */
@@ -806,7 +823,7 @@ export interface AbilityHooks {
   /** When the holder switches out (not when it faints). */
   onSwitchOut?: { healPercent?: number; cureStatus?: boolean };
   /** End of each turn (Speed Boost, Rain Dish, Shed Skin...). */
-  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; cureStatusChance?: number; message?: string;
+  onResidual?: (HookCondition & { stats?: Partial<Record<BoostKey, number>>; healPercent?: number; damagePercent?: number; cureStatusChance?: number; message?: string;
     /** After cureStatusChance cures a status: heal this share of max HP and apply these stat changes (Shed Skin in a dragon's den). */
     onCure?: { healPercent?: number; stats?: Partial<Record<BoostKey, number>> }; /** The holder gains this volatile if it lacks it. */ volatile?: Id })[];
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
@@ -1014,7 +1031,7 @@ export interface HookCondition {
   volatiles?: Id[];
   /** Every other creature on the field has already moved this turn (Analytic). */
   movesLast?: boolean;
-  /** Fewer than this many turns have ended since the holder came in (Slow Start). */
+  /** During the holder's first turns on the field, this many of them (Slow Start). The turn it was sent in on doesn't count. */
   activeTurnsBelow?: number;
   /** The holder's ally has one of these abilities (Plus, Minus). */
   allyAbilities?: Id[];
@@ -1747,6 +1764,8 @@ export interface HazardDef {
   stub?: boolean;
 }
 export interface PseudoDef {
+  /** Which of the pseudo-weathers counts down first at the end of the turn (lowest first; the rest come last). */
+  turnEnd?: number;
   /** When it starts: creatures charging a move that keeps them at one of these invulnerable tags, held up by one, or
    * carrying one of these volatiles are brought down (Gravity). {name} in message is the creature. */
   bringsDown?: { invulnerable?: string[]; volatiles?: Id[]; message: string };
@@ -1793,9 +1812,12 @@ export interface SideConditionDef {
   /** Moves can't land critical hits on this side (Lucky Chant). */
   blocksCrits?: boolean;
   /** Blocks foes' protectable moves of a kind this turn: raised priority (Quick Guard), spread (Wide Guard), status (Crafty Shield). */
-  guards?: { priority?: boolean; spread?: boolean; status?: boolean; damaging?: boolean };
+  /** countsAsGuard: using it makes the user's next Protect less likely to work (Quick Guard, Wide Guard). */
+  guards?: { priority?: boolean; spread?: boolean; status?: boolean; damaging?: boolean; countsAsGuard?: boolean };
   /** No "ended" message when it runs out (one-turn guards). */
   silentEnd?: boolean;
+  /** Which of the side conditions counts down first at the end of the turn (lowest first; the rest come last). */
+  turnEnd?: number;
 }
 export interface FieldsFile {
   weather: WeatherDef[];
@@ -1834,6 +1856,17 @@ export interface VolatileDef {
   endMessage?: string;
   /** Turns: a number, or [min, max] rolled when it starts. Missing = until the holder leaves. */
   duration?: number | [number, number];
+  /**
+   * Its place in the end-of-turn order, where it counts down and acts: 6 Aqua Ring, 7 Ingrain, 8 Leech Seed, 9 poison, 10 burn, 11 Nightmare,
+   * 12 Curse, 13 binding, 14 Octolock, 15 Taunt, 16 Encore, 17 Disable, 18 Magnet Rise... 24 Perish Song. Missing = after everything else.
+   * On the turn its count runs out it ends without acting.
+   */
+  turnEnd?: number;
+  /** Starting it on a creature that has it sets its turns back to full instead of failing (Laser Focus). */
+  refreshes?: boolean;
+  /** Lasts one turn longer on a creature that has already moved this turn (Encore, Taunt), one shorter on one that hasn't (Disable). */
+  extraTurnIfMoved?: boolean;
+  shorterIfNotMoved?: boolean;
   /** Counts down when the holder tries to move instead of at the end of the turn (confusion). */
   countOnMove?: boolean;
   /** On each move attempt: said first, then a chance to hit itself instead with a typeless physical hit. */

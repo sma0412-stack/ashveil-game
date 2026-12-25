@@ -299,7 +299,8 @@
         "frz"
       ],
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "countsAsleep": true
     }
   },
   {
@@ -1137,7 +1138,8 @@
       "onResidual": [
         {
           "weather": [
-            "snow"
+            "snow",
+            "hail"
           ],
           "healPercent": 0.0625
         }
@@ -1202,7 +1204,8 @@
     "hooks": {
       "statusImmunities": [
         "psn"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -1252,7 +1255,8 @@
     "hooks": {
       "statusImmunities": [
         "slp"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -1416,7 +1420,8 @@
     "hooks": {
       "statusImmunities": [
         "par"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -1489,7 +1494,8 @@
     "hooks": {
       "statusImmunities": [
         "frz"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -1712,7 +1718,8 @@
         "infatuation",
         "taunt"
       ],
-      "intimidateImmune": true
+      "intimidateImmune": true,
+      "shedsBlocked": true
     }
   },
   {
@@ -1779,7 +1786,8 @@
       "volatileImmunities": [
         "confusion"
       ],
-      "intimidateImmune": true
+      "intimidateImmune": true,
+      "shedsBlocked": true
     }
   },
   {
@@ -3049,7 +3057,8 @@
       },
       "statusImmunities": [
         "brn"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -3272,7 +3281,8 @@
     "hooks": {
       "statusImmunities": [
         "slp"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -3330,7 +3340,8 @@
       ],
       "statusImmunities": [
         "brn"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {
@@ -3355,7 +3366,8 @@
     "hooks": {
       "statusImmunities": [
         "brn"
-      ]
+      ],
+      "shedsBlocked": true
     }
   },
   {

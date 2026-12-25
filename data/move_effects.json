@@ -591,7 +591,8 @@
         "target": "target",
         "terrain": {
           "grassy-terrain": 0.667
-        }
+        },
+        "rounding": "up"
       }
     ]
   },
@@ -600,7 +601,8 @@
       {
         "type": "heal",
         "percent": 0.5,
-        "target": "target"
+        "target": "target",
+        "rounding": "up"
       }
     ]
   },
@@ -707,20 +709,12 @@
     }
   },
   "mind-blown": {
-    "onHitEffects": [
-      {
-        "type": "recoil",
-        "percentOfMaxHp": 0.5
-      }
-    ]
+    "costsHp": 0.5,
+    "onHitEffects": []
   },
   "steel-beam": {
-    "onHitEffects": [
-      {
-        "type": "recoil",
-        "percentOfMaxHp": 0.5
-      }
-    ]
+    "costsHp": 0.5,
+    "onHitEffects": []
   },
   "hard-press": {
     "variablePower": {
@@ -924,7 +918,8 @@
         "percent": 0.5,
         "weather": {
           "sandstorm": 0.667
-        }
+        },
+        "rounding": "halfDown"
       }
     ]
   },
@@ -934,9 +929,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ]
   },
@@ -946,9 +943,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ]
   },
@@ -958,9 +957,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ]
   },
@@ -1322,6 +1323,7 @@
   "uproar": {
     "lockTurns": {
       "turns": 3,
+      "runsOn": true,
       "blocksSleep": true,
       "startMessage": "{name} caused an uproar!",
       "continueMessage": "{name} is making an uproar!",
@@ -1607,7 +1609,8 @@
       {
         "type": "heal",
         "percent": 0.25,
-        "withAllies": true
+        "withAllies": true,
+        "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
@@ -2569,8 +2572,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "taunt",
-        "turns": 3
+        "volatile": "taunt"
       }
     ]
   },
@@ -3123,7 +3125,8 @@
     "clearsOverlay": true
   },
   "steel-roller": {
-    "clearsOverlay": true
+    "clearsOverlay": true,
+    "needsTerrain": true
   },
   "defog": {
     "onHitEffects": [
@@ -3227,6 +3230,9 @@
           "def": -1
         }
       }
+    ],
+    "usableBy": [
+      "720-unbound"
     ]
   },
   "thousand-arrows": {
@@ -3305,7 +3311,11 @@
       {
         "type": "volatile",
         "volatile": "confusion",
-        "chance": 30
+        "chance": 30,
+        "turns": [
+          3,
+          5
+        ]
       }
     ],
     "crashOnMiss": 0.5
@@ -4022,7 +4032,8 @@
     "ignoresAbility": true
   },
   "photon-geyser": {
-    "ignoresAbility": true
+    "ignoresAbility": true,
+    "categoryByAttack": true
   },
   "flying-press": {
     "extraType": "Flying"
@@ -4102,5 +4113,65 @@
     ],
     "teraStellarPlain": true,
     "teraTarget": "allAdjacentFoes"
+  },
+  "coaching": {
+    "target": "ally",
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": 1,
+          "def": 1
+        }
+      }
+    ]
+  },
+  "captivate": {
+    "needsOppositeGender": true
+  },
+  "dream-eater": {
+    "needsTargetAsleep": true
+  },
+  "memento": {
+    "userFaints": "ifHit"
+  },
+  "dark-void": {
+    "usableBy": [
+      "491"
+    ]
+  },
+  "syrup-bomb": {
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "syrup-bomb",
+        "chance": 100
+      }
+    ]
+  },
+  "jungle-healing": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.25,
+        "withAllies": true,
+        "rounding": "halfDown"
+      },
+      {
+        "type": "cureStatus",
+        "quiet": true,
+        "withAllies": true
+      }
+    ]
+  },
+  "life-dew": {
+    "onHitEffects": [
+      {
+        "type": "heal",
+        "percent": 0.25,
+        "withAllies": true
+      }
+    ]
   }
 }

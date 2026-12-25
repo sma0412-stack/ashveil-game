@@ -277,6 +277,9 @@ describe("switch-out and end-of-turn hooks", () => {
     const b = battle(data, [mon(data, "2", 50, { ability: "boost" })], [mon(data, "3", 50, { ability: "dish" })]);
     active(b, 1).hp = 10;
     b.endOfTurn();
+    expect(active(b, 0).boosts.spe).toBe(0); // not on the turn it came in
+    active(b, 0).activeTurns = 1;
+    b.endOfTurn();
     expect(active(b, 0).boosts.spe).toBe(1);
     expect(active(b, 1).hp).toBe(10); // no rain yet
     b.setWeather("downpour");

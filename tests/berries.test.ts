@@ -22,6 +22,8 @@ describe("berries and berry abilities", () => {
     const b = battle(data, [mon(data, "3", 50, { item: "small-nut" })], [mon(data, "1", 50, { item: "fury-nut" })]);
     const me = active(b, 0), foe = active(b, 1);
     b.applyDamage(me, me.maxHp - Math.floor(me.maxHp / 2));
+    expect(me.item).toBe("small-nut"); // eaten once the hit is over
+    b.update();
     expect(me.item).toBeNull();
     expect(me.hp).toBe(Math.floor(me.maxHp / 2) + 10);
     b.applyDamage(foe, foe.hp - Math.floor(foe.maxHp * 0.4));
@@ -59,21 +61,21 @@ describe("berries and berry abilities", () => {
     expect(me.lastBerry).toBe("calm-nut");
     b.weather = { id: "rain", turns: 3 };
     me.status = "par";
-    b.berryUpkeep(me);
+    b.endOfTurn();
     expect(me.status).toBeNull();
     expect(me.item).toBeNull();
     (b as { rng: unknown }).rng = new ScriptedRng([], 0.9);
     b.weather = null;
-    b.berryUpkeep(me);
+    b.endOfTurn();
     expect(me.item).toBeNull();
     b = battle(data, [mon(data, "3", 50, { item: "fury-nut", ability: "cud" })], [mon(data, "1", 50)]);
     me = active(b, 0);
     me.hp = 1;
     b.checkPinchHeal(me);
     expect(me.boosts.atk).toBe(1);
-    b.berryUpkeep(me);
+    b.endOfTurn();
     expect(me.boosts.atk).toBe(1);
-    b.berryUpkeep(me);
+    b.endOfTurn();
     expect(me.boosts.atk).toBe(2);
   });
 });

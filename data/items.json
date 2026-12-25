@@ -3792,7 +3792,7 @@
     "description": "Held: The holder's binding moves last 7 turns.",
     "held": {
       "volatileTurns": {
-        "bound": 7
+        "bound": 8
       }
     },
     "fling": {

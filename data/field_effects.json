@@ -8241,12 +8241,8 @@
           ]
         },
         "steel-beam": {
-          "onHitEffects": [
-            {
-              "type": "recoil",
-              "percentOfMaxHp": 0.25
-            }
-          ]
+          "costsHp": 0.25,
+          "onHitEffects": []
         }
       },
       "transitions": [
@@ -8591,7 +8587,8 @@
         },
         "steel-beam": {
           "onHitEffects": [],
-          "userFaints": "always"
+          "userFaints": "always",
+          "costsHp": 0
         }
       },
       "transitions": [
@@ -10185,7 +10182,7 @@
       ],
       "notes": [],
       "volatileTurns": {
-        "curse": 1
+        "curse": 2
       },
       "alliesAvoid": {
         "message": "{name} avoided the attack!"

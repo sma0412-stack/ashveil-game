@@ -1008,7 +1008,11 @@
       {
         "type": "volatile",
         "volatile": "confusion",
-        "chance": 30
+        "chance": 30,
+        "turns": [
+          3,
+          5
+        ]
       }
     ],
     "flags": [
@@ -2165,7 +2169,8 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Special Attack by two stages if it’s the opposite gender."
+    "description": "Lowers the target’s Special Attack by two stages if it’s the opposite gender.",
+    "needsOppositeGender": true
   },
   {
     "id": "charge",
@@ -3202,7 +3207,10 @@
       "protect",
       "reflectable"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "usableBy": [
+      "491"
+    ]
   },
   {
     "id": "darkest-lariat",
@@ -4197,7 +4205,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Only works on sleeping Pokémon.  Drains half the damage inflicted to heal the user."
+    "description": "Only works on sleeping Pokémon.  Drains half the damage inflicted to heal the user.",
+    "needsTargetAsleep": true
   },
   {
     "id": "drill-peck",
@@ -5847,7 +5856,8 @@
         "target": "target",
         "terrain": {
           "grassy-terrain": 0.667
-        }
+        },
+        "rounding": "up"
       }
     ],
     "flags": [
@@ -7263,7 +7273,8 @@
       {
         "type": "heal",
         "percent": 0.5,
-        "target": "target"
+        "target": "target",
+        "rounding": "up"
       }
     ],
     "flags": [
@@ -8471,7 +8482,14 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.25
+        "percent": 0.25,
+        "withAllies": true,
+        "rounding": "halfDown"
+      },
+      {
+        "type": "cureStatus",
+        "quiet": true,
+        "withAllies": true
       }
     ],
     "flags": [
@@ -8923,7 +8941,8 @@
     "onHitEffects": [
       {
         "type": "heal",
-        "percent": 0.25
+        "percent": 0.25,
+        "withAllies": true
       }
     ],
     "flags": [
@@ -9137,7 +9156,8 @@
       {
         "type": "heal",
         "percent": 0.25,
-        "withAllies": true
+        "withAllies": true,
+        "rounding": "halfDown"
       },
       {
         "type": "cureStatus",
@@ -9670,7 +9690,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Lowers the target’s Attack and Special Attack by two stages.  User faints."
+    "description": "Lowers the target’s Attack and Special Attack by two stages.  User faints.",
+    "userFaints": "ifHit"
   },
   {
     "id": "metal-burst",
@@ -9928,17 +9949,13 @@
     "target": "allAdjacent",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [
-      {
-        "type": "recoil",
-        "percentOfMaxHp": 0.5
-      }
-    ],
+    "onHitEffects": [],
     "flags": [
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up."
+    "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up.",
+    "costsHp": 0.5
   },
   {
     "id": "mind-reader",
@@ -10192,9 +10209,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ],
     "flags": [
@@ -10221,9 +10240,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ],
     "flags": [
@@ -11223,7 +11244,8 @@
       "protect"
     ],
     "description": "Inflicts regular damage with no additional effect.",
-    "ignoresAbility": true
+    "ignoresAbility": true,
+    "categoryByAttack": true
   },
   {
     "id": "pin-missile",
@@ -14081,7 +14103,8 @@
         "percent": 0.5,
         "weather": {
           "sandstorm": 0.667
-        }
+        },
+        "rounding": "halfDown"
       }
     ],
     "flags": [
@@ -15382,7 +15405,8 @@
       "protect"
     ],
     "description": "Ends the effect of Electric, Grassy, Misty, or Psychic Terrains. Fails if no Terrain is active. ",
-    "clearsOverlay": true
+    "clearsOverlay": true,
+    "needsTerrain": true
   },
   {
     "id": "steel-wing",
@@ -16248,9 +16272,11 @@
         "type": "heal",
         "percent": 0.5,
         "weather": {
-          "sun": 0.667
+          "sun": 0.667,
+          "strong-winds": 0.5
         },
-        "otherWeather": 0.25
+        "otherWeather": 0.25,
+        "rounding": "halfDown"
       }
     ],
     "flags": [
@@ -16274,11 +16300,8 @@
     "multiHit": null,
     "onHitEffects": [
       {
-        "type": "stat",
-        "target": "target",
-        "stats": {
-          "spe": -1
-        },
+        "type": "volatile",
+        "volatile": "syrup-bomb",
         "chance": 100
       }
     ],
@@ -16545,8 +16568,7 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "taunt",
-        "turns": 3
+        "volatile": "taunt"
       }
     ],
     "flags": [
@@ -17689,6 +17711,7 @@
     "description": "Forced to use this move for several turns.  Pokémon cannot fall asleep in that time.",
     "lockTurns": {
       "turns": 3,
+      "runsOn": true,
       "blocksSleep": true,
       "startMessage": "{name} caused an uproar!",
       "continueMessage": "{name} is making an uproar!",
@@ -18887,7 +18910,10 @@
       "nosketch"
     ],
     "description": "Ignores and destroys protection effects.",
-    "breaksProtect": {}
+    "breaksProtect": {},
+    "usableBy": [
+      "720-unbound"
+    ]
   },
   {
     "id": "ominous-wind",
@@ -19325,18 +19351,17 @@
     "accuracy": null,
     "pp": 10,
     "priority": 0,
-    "target": "allySide",
+    "target": "ally",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [
       {
         "type": "stat",
-        "target": "self",
+        "target": "target",
         "stats": {
           "atk": 1,
           "def": 1
-        },
-        "chance": 100
+        }
       }
     ],
     "flags": [
@@ -20054,17 +20079,13 @@
     "target": "normal",
     "critRate": 0,
     "multiHit": null,
-    "onHitEffects": [
-      {
-        "type": "recoil",
-        "percentOfMaxHp": 0.5
-      }
-    ],
+    "onHitEffects": [],
     "flags": [
       "mirror",
       "protect"
     ],
-    "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up."
+    "description": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up.",
+    "costsHp": 0.5
   },
   {
     "id": "telekinesis",

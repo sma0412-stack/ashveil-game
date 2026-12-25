@@ -184,6 +184,7 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-berry" })]);
     const t = active(b, 1);
     b.applyDamage(t, Math.ceil(t.maxHp * 0.6));
+    b.update();
     expect(t.item).toBeNull();
     expect(t.hp).toBe(t.maxHp - Math.ceil(t.maxHp * 0.6) + Math.floor(t.maxHp * 0.25));
   });
@@ -352,6 +353,7 @@ describe("held items", () => {
       const b = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-figy", nature: nat.id })]);
       const t = active(b, 1);
       b.applyDamage(t, t.maxHp - Math.floor(t.maxHp / 5));
+      b.update();
       expect(t.item).toBeNull();
       expect(t.volatiles.has("confusion")).toBe(confused);
     }
@@ -409,8 +411,10 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50, { item: "t-lansat" })], [mon(data, "3", 50, { item: "t-starf" })], {}, new ScriptedRng([0.99], 0.5));
     const me = active(b, 0), t = active(b, 1);
     b.applyDamage(me, me.maxHp - 2);
+    b.update();
     expect(me.volatiles.has("t-focus")).toBe(true);
     b.applyDamage(t, t.maxHp - 2);
+    b.update();
     expect(t.boosts.spe).toBe(2); // the last of the five stats for a roll of 0.99
   });
 
@@ -540,6 +544,7 @@ describe("held items", () => {
     const b = battle(data, [mon(data, "1", 50, { item: "t-micle" })], [mon(data, "3", 50)], {}, new ScriptedRng([0.9, 0.9]));
     const me = active(b, 0);
     b.applyDamage(me, me.maxHp - 2);
+    b.update();
     expect(me.volatiles.has("t-aim")).toBe(true);
     expect(b.accuracyCheck(me, active(b, 1), 80)).toBe(true); // 90 < 96
     expect(me.volatiles.has("t-aim")).toBe(false);

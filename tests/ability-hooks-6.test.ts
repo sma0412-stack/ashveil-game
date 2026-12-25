@@ -21,7 +21,7 @@ const use = (i: number) => ({ kind: "move" as const, slot: 0, moveIndex: i });
 
 describe("ability hooks, sixth batch", () => {
   it("a decoy takes the first matching hit for a chip of max HP, once, and comes back in its weather", async () => {
-    const data = await setup({ veil: { decoy: { category: "physical", damagePercent: 0.125, message: "{name} was shielded!", restoreInWeather: ["rain"] } } });
+    const data = await setup({ veil: { decoy: { category: "physical", damagePercent: 0.125, message: "{name} was shielded!", restoreInWeather: ["downpour"] } } });
     const b = battle(data, [mon(data, "3", 50, { moves: ["jab", "beam"] })], [mon(data, "1", 50, { ability: "veil" })]);
     const me = active(b, 0), foe = active(b, 1);
     b.useMove(me, use(1));
@@ -33,16 +33,21 @@ describe("ability hooks, sixth batch", () => {
     b.useMove(me, use(0));
     expect(foe.hp).toBeLessThan(afterSpecial - Math.floor(foe.maxHp * 0.125));
     expect(foe.decoyUsed).toBe(true);
-    b.weather = { id: "rain", turns: 3 };
+    b.weather = { id: "downpour", turns: 3 };
     b.endOfTurn();
+    expect(foe.decoyUsed).toBe(true); // only the moment the weather starts, or coming in during it
+    b.weather = null;
+    b.setWeather("downpour");
     expect(foe.decoyUsed).toBe(false);
   });
-  it("Slow Start-style: halved stats until five turns have passed since entry", async () => {
+  it("Slow Start-style: halved stats for the first five turns on the field", async () => {
     const data = await setup({ slow: { statMultipliers: [{ activeTurnsBelow: 5, stats: { atk: 0.5 } }] } });
     const b = battle(data, [mon(data, "3", 50, { ability: "slow" })], [mon(data, "1", 50)]);
     const me = active(b, 0);
     const low = b.stat(me, "atk");
-    for (let i = 0; i < 5; i++) b.endOfTurn();
+    me.activeTurns = 5;
+    expect(b.stat(me, "atk")).toBe(low);
+    me.activeTurns = 6;
     expect(b.stat(me, "atk")).toBeGreaterThan(low);
     me.resetOnSwitchOut();
     expect(b.stat(me, "atk")).toBe(low);
