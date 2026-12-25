@@ -44,6 +44,15 @@ describe("forms", () => {
     expect(at("modest")).toBe("2-frost");
     expect(at("hardy")).toBe("2-silt");
   });
+
+  it("or to a move it knows and its gender, whatever sets it off", () => {
+    const data = withForms(), s = data.getSpecies("2");
+    s.evolutions = [{ to: "2-frost", method: "level", level: 1, knows: "2" }, { to: "2-silt", method: "item", item: "twin-stone", gender: "F" }, { to: "2-dawn", method: "item", item: "twin-stone" }];
+    const levels = (moves: string[]) => findEvolution(data, mon(data, "2", 20, { moves }), { kind: "levelUp" })?.to;
+    expect([levels(["1", "2"]), levels(["1", "3"])]).toEqual(["2-frost", undefined]);
+    const stone = (gender: "M" | "F") => findEvolution(data, mon(data, "2", 20, { gender }), { kind: "item", item: "twin-stone" })?.to;
+    expect([stone("F"), stone("M")]).toEqual(["2-silt", "2-dawn"]);
+  });
 });
 
 describe("Mega Evolution", () => {

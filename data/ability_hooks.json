@@ -344,7 +344,7 @@
   "protective-rime": { "moveEffects": [{ "flags": ["sound"], "effects": [{ "type": "setSideCondition", "condition": "aurora-veil", "turns": 2, "anyWeather": true, "renews": true }] }], "sparesSide": { "flags": ["sound"], "own": true } },
   "quakeproof": { "sideTypeDamageTaken": { "types": ["Ground"], "multiplier": 0.5 } },
   "reflector": { "onSwitchIn": { "reflectsTypes": true } },
-  "resuscitation": { "revivesOnce": { "message": "{name} rose from the dead!" } },
+  "resuscitation": { "revivesOnce": { "form": "zombie", "message": "{name} rose from the dead!" } },
   "saccharine-nectar": { "onSwitchIn": { "firstTime": { "foeStats": { "spe": -1 } } } },
   "soul-eater": { "onTryHit": { "absorbType": "Ghost", "damagingOnly": true, "healPercent": 25 } },
   "stop-pn": { "onPoisonDamage": { "def": -1, "spd": -1 } },

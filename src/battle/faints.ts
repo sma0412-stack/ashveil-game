@@ -198,9 +198,10 @@ export const faints = part({
     let r = this.data.abilities.get(c.ref.ability)?.hooks?.revivesOnce;
     if (!r || c.revived) return false;
     for (const p of this.fieldParts()) r = p.mods.abilityOverrides?.[c.ref.ability]?.revivesOnce ?? r;
+    const form = r.form ? c.resolveForm(r.form) : null;
+    if (r.form && !form) return false;
     c.revived = true;
     c.falling = false;
-    const form = r.form ? c.resolveForm(r.form) : null;
     if (form && form !== c.formId) c.settleForm(form, false);
     c.status = null;
     c.hp = Math.max(1, Math.floor(c.maxHp * frac(r.healPercent ?? 1)));

@@ -4631,6 +4631,7 @@
     "description": "The first time the bearer goes down in a battle, it gets up again.",
     "hooks": {
       "revivesOnce": {
+        "form": "zombie",
         "message": "{name} rose from the dead!"
       }
     }

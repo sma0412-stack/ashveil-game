@@ -10732,6 +10732,7 @@
         },
         "resuscitation": {
           "revivesOnce": {
+            "form": "zombie",
             "message": "{name} rose from the dead!",
             "restoresStats": true
           }

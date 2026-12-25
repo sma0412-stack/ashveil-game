@@ -182,10 +182,11 @@ def map_evolution(det, to_id, to_slug):
         evo.update(method="level_gender", level=det["min_level"], gender=gender)
     elif trig == "level-up" and det.get("min_level"):
         evo.update(method="level", level=det["min_level"])
+    elif trig == "level-up" and det.get("known_move"):
+        evo.update(method="level", level=1, knows=det["known_move"]["name"], **({"gender": gender} if gender else {}))
+        extras.remove("known_move")
     elif trig == "use-item" and det.get("item"):
-        evo.update(method="item", item=det["item"]["name"])
-        if gender:
-            extras.append(f"gender={gender}")
+        evo.update(method="item", item=det["item"]["name"], **({"gender": gender} if gender else {}))
     else:
         evo.update(method="flag", flag=f"evo-{to_slug}")
         extras.insert(0, f"trigger={trig}")

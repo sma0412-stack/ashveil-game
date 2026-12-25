@@ -24,7 +24,7 @@ GROUPS = ["scarlet-violet", "sword-shield", "ultra-sun-ultra-moon"]  # the first
 STATS = ["", "hp", "atk", "def", "spa", "spd", "spe"]
 METHODS = {"2": "egg", "3": "tutor", "4": "machine"}
 # what an evolution can ask for that the engine doesn't know
-EXTRAS = {"held_item_id": "held_item", "known_move_id": "known_move", "known_move_type_id": "known_move_type", "location_id": "location",
+EXTRAS = {"held_item_id": "held_item", "known_move_type_id": "known_move_type", "location_id": "location",
           "minimum_affection": "min_affection", "minimum_beauty": "min_beauty", "needs_overworld_rain": "needs_overworld_rain",
           "party_species_id": "party_species", "party_type_id": "party_type", "relative_physical_stats": "relative_physical_stats",
           "time_of_day": "time_of_day", "trade_species_id": "trade_species", "turn_upside_down": "turn_upside_down",
@@ -132,10 +132,10 @@ def main():
         elif trig == "level-up" and r["minimum_level"]:
             gender = gender or target.get("genderLock")
             e.update(method="level_gender" if gender else "level", level=int(r["minimum_level"]), **({"gender": gender} if gender else {}))
+        elif trig == "level-up" and r["known_move_id"]:
+            e.update(method="level", level=1, knows=name_of["moves"][r["known_move_id"]], **({"gender": gender} if gender else {}))
         elif trig == "use-item":
-            e.update(method="item", item=name_of["items"][r["trigger_item_id"]])
-            if gender:
-                extras.append(f"gender={gender}")
+            e.update(method="item", item=name_of["items"][r["trigger_item_id"]], **({"gender": gender} if gender else {}))
         elif trig == "trade" and not extras:
             e.update(method="item", item="linking-cord")  # the item that stands in for a trade
         else:
@@ -241,7 +241,7 @@ def main():
         else:
             # ordinary species: only touch targets that are tied to a form somewhere
             old_way = {e["to"]: e["method"] for e in s["evolutions"]}
-            take = {e["to"] for e in mine if e["to"].split("-")[0] in form_bound or (old_way.get(e["to"]) == "flag" and e["method"] == "item")}
+            take = {e["to"] for e in mine if e["to"].split("-")[0] in form_bound or (old_way.get(e["to"]) == "flag" and (e["method"] == "item" or "knows" in e)) or (e["method"] == "item" and "gender" in e)}
             new = [e for e in s["evolutions"] if e["to"] not in take and (e["to"].split("-")[0] not in form_bound or not e["to"].isdigit())]
             new = sorted(new + [e for e in mine if e["to"] in take], key=lambda e: ([str(x["to"]) for x in s["evolutions"]] + [e["to"]]).index(e["to"]))
         for e in new:  # the same conditions as another target (day or night, say): the form waits for a flag, which is asked first

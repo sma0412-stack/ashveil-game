@@ -18,8 +18,11 @@ export interface EvolutionDef {
   level?: number;
   item?: Id;
   flag?: string;
+  /** Only creatures of this gender evolve this way. */
   gender?: Gender;
   happiness?: number;
+  /** Only creatures that know this move evolve this way. */
+  knows?: Id;
   /** Only creatures with one of these natures evolve this way (their own nature: a mint doesn't count). */
   natures?: Id[];
   /** Move learned immediately on evolving into `to`. */
@@ -1242,7 +1245,7 @@ export interface AbilityHooks {
   /** Berries the holder eats do the opposite of what they should, and to the foe across from it: they hurt, lower stats and pass on what they would cure. */
   berriesHitFoe?: boolean;
   /** The first time a creature that brought this ability along goes down, it gets up again, whatever its ability is by then. */
-  revivesOnce?: { healPercent?: number; form?: Id; message?: string; /** Its lowered stats are back to normal. */ restoresStats?: boolean };
+  revivesOnce?: { healPercent?: number; /** What it gets up as; whoever has no such form stays down. */ form?: Id; message?: string; /** Its lowered stats are back to normal. */ restoresStats?: boolean };
   /** As the holder comes in and at every turn's end another of these weathers than the one that is up, chosen at random, with its message ({name}). */
   randomWeather?: { of: Record<Id, string>; turns: number };
   /** Fields that keep weather out let these through, or any, while the holder is there. */

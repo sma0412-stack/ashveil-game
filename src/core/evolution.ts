@@ -12,13 +12,12 @@ export function findEvolution(data: GameData, c: Creature, trigger: EvoTrigger):
   const held = c.item ? data.items.get(c.item)?.blocksEvolution : undefined;
   if (trigger.kind === "levelUp" && (held === true || (Array.isArray(held) && held.includes(c.speciesId)))) return null;
   for (const e of data.getSpecies(c.speciesId).evolutions) {
-    if (!data.species.has(String(e.to)) || (e.natures && !e.natures.includes(c.nature))) continue;
+    if (!data.species.has(String(e.to)) || (e.natures && !e.natures.includes(c.nature)) || (e.gender && c.gender !== e.gender)) continue;
+    if (e.knows && !c.moves.some((m) => m.id === e.knows)) continue;
     switch (e.method) {
       case "level":
-        if (trigger.kind === "levelUp" && c.level >= (e.level ?? 1)) return e;
-        break;
       case "level_gender":
-        if (trigger.kind === "levelUp" && c.level >= (e.level ?? 1) && c.gender === e.gender) return e;
+        if (trigger.kind === "levelUp" && c.level >= (e.level ?? 1)) return e;
         break;
       case "happiness":
         if (trigger.kind === "levelUp" && friendshipOf(c) >= (e.happiness ?? 220)) return e;

@@ -381,9 +381,10 @@ export class GameData {
         const w = `species ${s.id} evolution -> ${e.to}`;
         chk(this.species.has(String(e.to)), `${w}: unknown target`);
         chk(["level", "level_gender", "happiness", "item", "flag"].includes(e.method), `${w}: unknown method ${e.method}`);
+        if (e.knows) chk(this.moves.has(e.knows), `${w}: unknown move ${e.knows}`);
         for (const n of e.natures ?? []) chk(this.natures.has(n), `${w}: unknown nature ${n}`);
         if (e.method === "level" || e.method === "level_gender") chk(typeof e.level === "number", `${w}: needs level`);
-        if (e.method === "level_gender") chk(e.gender === "M" || e.gender === "F", `${w}: needs gender M/F`);
+        if (e.gender || e.method === "level_gender") chk(e.gender === "M" || e.gender === "F", `${w}: needs gender M/F`);
         if (e.method === "happiness") chk(typeof e.happiness === "number", `${w}: needs happiness`);
         if (e.method === "item") chk(!!e.item && this.items.has(e.item), `${w}: unknown item ${e.item}`);
         if (e.method === "flag") chk(!!e.flag, `${w}: needs flag`);

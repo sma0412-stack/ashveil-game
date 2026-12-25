@@ -125,16 +125,22 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
   const evolvers = usable.filter((id) => data.getSpecies(id).evolutions.length);
   const evoItems = [...new Set(evolvers.flatMap((id) => data.getSpecies(id).evolutions.map((e) => e.item).filter(Boolean) as string[]))];
   const stoppers = [...data.items.values()].filter((it) => it.blocksEvolution).map((it) => it.id);
+  const choosy = evolvers.filter((id) => data.getSpecies(id).evolutions.some((e) => e.natures || e.gender || e.knows));
   for (let i = 0; i < 120 && evolvers.length; i++) {
     const seed = int(1, 2 ** 31 - 1);
-    const id = pick(evolvers);
+    const id = pick(choosy.length && maybe(0.4) ? choosy : evolvers);
     const sp = data.getSpecies(id);
-    const c = createCreature(data, { speciesId: id, level: int(1, 70), rng: new SeededRng(seed), ability: maybe(0.3) && sp.hiddenAbility ? sp.hiddenAbility : undefined });
-    c.friendship = int(0, 255);
+    // half of them are just what one of the evolutions asks for
+    const evo = maybe(0.5) ? pick(sp.evolutions) : undefined;
+    const c = createCreature(data, { speciesId: id, level: int(evo?.level ?? 1, 70), rng: new SeededRng(seed), ability: maybe(0.3) && sp.hiddenAbility ? sp.hiddenAbility : undefined });
+    c.friendship = int(evo?.happiness ?? 0, 255);
+    if (evo?.natures) c.nature = pick(evo.natures);
+    if (evo?.gender) c.gender = evo.gender;
+    if (evo?.knows) c.moves[0] = { ...c.moves[0], id: evo.knows };
     if (stoppers.length && maybe(0.3)) c.item = pick(stoppers);
     if (maybe(0.4)) c.hp = Math.max(1, c.hp - int(0, c.hp));
     const before = stripUids(c);
-    const trigger: EvoTrigger = maybe(0.6) || !evoItems.length
+    const trigger: EvoTrigger = evo?.item ? { kind: "item", item: evo.item } : evo || maybe(0.6) || !evoItems.length
       ? { kind: "levelUp", switches: Object.fromEntries(switchNames(data).filter(() => maybe(0.3)).map((k) => [k, true])) }
       : { kind: "item", item: pick(evoItems) };
     const result = tryEvolve(data, c, trigger);

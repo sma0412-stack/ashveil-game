@@ -5092,11 +5092,11 @@
     "id": "aevian-ampharos-crest",
     "name": "Aevian Ampharos Crest",
     "category": "held",
-    "description": "Held by Ampharos: its first move hits 50% harder (20% if Electric or Ice), and super-effective hits do 30% less.",
+    "description": "Held by Aevian Ampharos: its first move hits 50% harder (20% if Electric or Ice), and super-effective hits do 30% less.",
     "crest": [
       {
         "species": [
-          "181"
+          "181-aevian"
         ],
         "hooks": {
           "basePower": [
@@ -8920,5 +8920,452 @@
     "fling": {
       "power": 30
     }
+  },
+  {
+    "id": "venusaurite-g",
+    "name": "Venusaurite G",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "3",
+      "megaForm": "3-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "charizardite-g",
+    "name": "Charizardite G",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "6",
+      "megaForm": "6-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "blastoisinite-g",
+    "name": "Blastoisinite G",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "9",
+      "megaForm": "9-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "butterfreenite",
+    "name": "Butterfreenite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "12",
+      "megaForm": "12-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "pikachutite",
+    "name": "Pikachutite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "25",
+      "megaForm": "25-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "meowthite",
+    "name": "Meowthite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "52",
+      "megaForm": "52-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "machampite",
+    "name": "Machampite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "68",
+      "megaForm": "68-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "gengarite-g",
+    "name": "Gengarite G",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "94",
+      "megaForm": "94-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "kinglerite",
+    "name": "Kinglerite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "99",
+      "megaForm": "99-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "laprasite",
+    "name": "Laprasite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "131",
+      "megaForm": "131-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "eeveetite",
+    "name": "Eeveetite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "133",
+      "megaForm": "133-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "snorlaxite",
+    "name": "Snorlaxite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "143",
+      "megaForm": "143-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "garbodornite",
+    "name": "Garbodornite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "569",
+      "megaForm": "569-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "melmetalite",
+    "name": "Melmetalite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "809",
+      "megaForm": "809-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "rillaboomite",
+    "name": "Rillaboomite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "812",
+      "megaForm": "812-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "cinderacite",
+    "name": "Cinderacite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "815",
+      "megaForm": "815-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "inteleonite",
+    "name": "Inteleonite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "818",
+      "megaForm": "818-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "corviknite",
+    "name": "Corviknite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "823",
+      "megaForm": "823-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "orbeetlenite",
+    "name": "Orbeetlenite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "826",
+      "megaForm": "826-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "drednawtite",
+    "name": "Drednawtite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "834",
+      "megaForm": "834-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "coalossalite",
+    "name": "Coalossalite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "839",
+      "megaForm": "839-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "flappletite",
+    "name": "Flappletite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "841",
+      "megaForm": "841-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "appletunite",
+    "name": "Appletunite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "842",
+      "megaForm": "842-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "sandacondite",
+    "name": "Sandacondite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "844",
+      "megaForm": "844-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "toxtricitite",
+    "name": "Toxtricitite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "849",
+      "megaForm": "849-giga",
+      "others": [
+        {
+          "baseForm": "849-low-key",
+          "megaForm": "849-giga"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "centiskorchite",
+    "name": "Centiskorchite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "851",
+      "megaForm": "851-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "hatterenite",
+    "name": "Hatterenite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "858",
+      "megaForm": "858-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "grimmsnarlite",
+    "name": "Grimmsnarlite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "861",
+      "megaForm": "861-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "alcremite",
+    "name": "Alcremite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "869",
+      "megaForm": "869-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "copperajite",
+    "name": "Copperajite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "879",
+      "megaForm": "879-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "duraludonite",
+    "name": "Duraludonite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "884",
+      "megaForm": "884-giga"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "urshifite",
+    "name": "Urshifite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "892",
+      "megaForm": "892-giga",
+      "others": [
+        {
+          "baseForm": "892-rapid-strike",
+          "megaForm": "892-rapid-strike-giga"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "clefablite-q",
+    "name": "Clefablite Q",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "36",
+      "megaForm": "36-mega-q"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "golisopite-a",
+    "name": "Golisopite-A",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "768-aevian",
+      "megaForm": "768-aevian-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "glimmoranite-a",
+    "name": "Glimmoranite-A",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "970-aevian",
+      "megaForm": "970-aevian-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "xen-waste",
+    "name": "Xen Waste",
+    "category": "evolution"
+  },
+  {
+    "id": "nightmare-fuel",
+    "name": "Nightmare Fuel",
+    "category": "evolution"
+  },
+  {
+    "id": "reborn-flower",
+    "name": "Reborn Flower",
+    "category": "evolution"
   }
 ]

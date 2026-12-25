@@ -184,10 +184,11 @@ const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger
   for (const auto& e : d.getSpecies(c.speciesId).evolutions) {
     if (!d.species.has(idOf(e.at("to")))) continue;
     if (auto n = get(e, "natures")) if (std::none_of(n->begin(), n->end(), [&](const json& x) { return idOf(x) == c.nature; })) continue;
+    if (auto g = get(e, "gender")) if (str(g) != c.gender) continue;
+    if (auto k = get(e, "knows")) if (std::none_of(c.moves.begin(), c.moves.end(), [&](const auto& m) { return m.id == idOf(*k); })) continue;
     std::string method = str(get(e, "method"));
     double level = num(get(e, "level"), 1);
-    if (method == "level") { if (t.kind == EvoTrigger::LevelUp && c.level >= level) return &e; }
-    else if (method == "level_gender") { if (t.kind == EvoTrigger::LevelUp && c.level >= level && c.gender == str(get(e, "gender"), "\x01")) return &e; }
+    if (method == "level" || method == "level_gender") { if (t.kind == EvoTrigger::LevelUp && c.level >= level) return &e; }
     else if (method == "happiness") { if (t.kind == EvoTrigger::LevelUp && friendshipOf(c) >= num(get(e, "happiness"), 220)) return &e; }
     else if (method == "item") { if (t.kind == EvoTrigger::Item && get(e, "item") && t.item == idOf(*get(e, "item"))) return &e; }
     else if (method == "flag") {

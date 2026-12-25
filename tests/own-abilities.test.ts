@@ -204,6 +204,11 @@ describe("getting up again", () => {
     const c = singles([one("3", ["idle"])], [one("1", ["end"])]), other = active(c, 0);
     other.takeAbility("x"); turn(c, [use(0)], [use(0)]); expect(other.fainted).toBe(true);
   });
+  it("as something else, where the ability names a form: whoever has none stays down", async () => {
+    const { one, singles } = await lab({ abilities: { x: { revivesOnce: { form: "mega" } } }, moves: { end: { power: 250, type: "Grass", category: "special" } } });
+    const go = (species: string) => { const b = singles([one(species, ["idle"], { ability: "x" })], [one("3", ["end"])]), me = active(b, 0); turn(b, [use(0)], [use(0)]); return [me.formId, me.fainted]; };
+    expect([go("2"), go("4")]).toEqual([["2-mega", false], ["4", true]]);
+  });
   it("a field can have it lose its lowered stats, not its raised ones", async () => {
     const { one, singles, data } = await lab({ abilities: { x: rise }, moves: { end: { power: 250, type: "Fire" } } });
     data.terrains.set("grave", { id: "grave", name: "Grave", defaultTurns: 0, typeMultipliers: {}, abilityOverrides: { x: { revivesOnce: { restoresStats: true } } } } as never);

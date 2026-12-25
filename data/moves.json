@@ -24630,7 +24630,7 @@
   {
     "id": "unleashed-power",
     "name": "Unleashed Power",
-    "type": "Normal",
+    "type": "???",
     "category": "special",
     "power": 150,
     "accuracy": null,
@@ -24671,8 +24671,8 @@
   {
     "id": "blinding-speed",
     "name": "Blinding Speed",
-    "type": "Normal",
-    "category": "special",
+    "type": "???",
+    "category": "physical",
     "power": 80,
     "accuracy": null,
     "pp": 1,
@@ -24696,7 +24696,7 @@
   {
     "id": "elysian-shield",
     "name": "Elysian Shield",
-    "type": "Psychic",
+    "type": "Fairy",
     "category": "status",
     "power": 0,
     "accuracy": null,
@@ -24728,7 +24728,7 @@
   {
     "id": "chthonic-malady",
     "name": "Chthonic Malady",
-    "type": "Ghost",
+    "type": "???",
     "category": "status",
     "power": 0,
     "accuracy": null,
@@ -24756,16 +24756,14 @@
         "status": "ptr"
       }
     ],
-    "flags": [
-      "protect"
-    ],
+    "flags": [],
     "description": "Any holder of the darker Interceptium Z can use it. It harshly lowers the target’s Attack and Sp. Atk, torments it for 3 turns and petrifies it.",
     "isZ": true
   },
   {
     "id": "domain-shift",
     "name": "Domain Shift",
-    "type": "Psychic",
+    "type": "???",
     "category": "status",
     "power": 0,
     "accuracy": null,
@@ -24815,7 +24813,7 @@
   {
     "id": "domain-shift-renegade",
     "name": "Domain Shift",
-    "type": "Psychic",
+    "type": "???",
     "category": "status",
     "power": 0,
     "accuracy": null,
@@ -25334,7 +25332,7 @@
     "id": "beast-hunter",
     "name": "Beast Hunter",
     "type": "Dragon",
-    "category": "special",
+    "category": "physical",
     "power": 95,
     "accuracy": 100,
     "pp": 20,
@@ -25356,7 +25354,7 @@
     "name": "Bunraku Beatdown",
     "type": "Psychic",
     "category": "special",
-    "power": 50,
+    "power": 75,
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
@@ -25644,7 +25642,7 @@
     "id": "frozen-fury",
     "name": "Frozen Fury",
     "type": "Ice",
-    "category": "special",
+    "category": "physical",
     "power": 170,
     "accuracy": 100,
     "pp": 15,
@@ -25671,7 +25669,7 @@
     "name": "Gale Strike",
     "type": "Fighting",
     "category": "physical",
-    "power": 50,
+    "power": 40,
     "accuracy": 100,
     "pp": 10,
     "priority": 0,
@@ -25983,7 +25981,7 @@
     "category": "special",
     "power": 65,
     "accuracy": 100,
-    "pp": 5,
+    "pp": 15,
     "priority": 0,
     "target": "normal",
     "critRate": 0,
@@ -26035,14 +26033,14 @@
     "pp": 7,
     "priority": 1,
     "target": "normal",
-    "critRate": 0,
+    "critRate": 1,
     "multiHit": null,
     "onHitEffects": [],
     "flags": [
       "mirror",
       "protect"
     ],
-    "description": "The pain that was promised. It comes before most moves."
+    "description": "The pain that was promised. It comes before most moves and critical hits come easily."
   },
   {
     "id": "pyrokinesis",
@@ -26324,7 +26322,7 @@
     "accuracy": 100,
     "pp": 15,
     "priority": 0,
-    "target": "allAdjacentFoes",
+    "target": "allAdjacent",
     "critRate": 0,
     "multiHit": null,
     "onHitEffects": [],
@@ -26333,7 +26331,8 @@
       "mirror",
       "protect"
     ],
-    "description": "A furious tirade against every opponent."
+    "description": "A furious tirade against everyone around, for 2 or 3 turns. Then the user is confused.",
+    "rampage": true
   },
   {
     "id": "thunder-raid",
@@ -26441,7 +26440,7 @@
     "name": "Vorpal Blade",
     "type": "Fairy",
     "category": "physical",
-    "power": 80,
+    "power": 70,
     "accuracy": 100,
     "pp": 20,
     "priority": 0,
@@ -26493,6 +26492,32 @@
     ],
     "curesTargetStatus": [
       "slp"
+    ]
+  },
+  {
+    "id": "ravage",
+    "name": "Ravage",
+    "type": "Dark",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 20,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "mirror",
+      "protect"
+    ],
+    "description": "A relentless attack. It does double damage to a target with a status problem.",
+    "powerBoost": [
+      {
+        "when": "targetStatus",
+        "multiplier": 2,
+        "as": "base"
+      }
     ]
   }
 ]

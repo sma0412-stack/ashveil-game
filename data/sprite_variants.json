@@ -1054,5 +1054,1987 @@
       }
     ],
     "brief": "Mega Porygon-Z: its glitching polygons locked into a stable, crackling yellow-white lattice. Neutralise."
+  },
+  {
+    "id": "3-giga",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c890dc"
+      }
+    ]
+  },
+  {
+    "id": "6-giga",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "9-giga",
+    "ramp": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#88c8f8"
+      }
+    ]
+  },
+  {
+    "id": "12-giga",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "25-giga",
+    "ramp": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#ffe45a"
+      }
+    ]
+  },
+  {
+    "id": "36-mega-q",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "46-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "46-aevian-zombie",
+    "ramp": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "accent": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35,
+    "overlays": [
+      {
+        "kind": "mist",
+        "color": "#8a7ca8",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "47-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "47-aevian-zombie",
+    "ramp": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "accent": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35,
+    "overlays": [
+      {
+        "kind": "mist",
+        "color": "#8a7ca8",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "52-giga",
+    "ramp": [
+      "#2a241c",
+      "#6a5c4a",
+      "#a89a80",
+      "#d8ccb4",
+      "#faf4e6"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d8ccb4"
+      }
+    ]
+  },
+  {
+    "id": "68-giga",
+    "ramp": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#e08c68"
+      }
+    ]
+  },
+  {
+    "id": "94-giga",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c890dc"
+      }
+    ]
+  },
+  {
+    "id": "99-giga",
+    "ramp": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#88c8f8"
+      }
+    ]
+  },
+  {
+    "id": "129-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "130-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "131-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#30061c",
+      "#941c58",
+      "#e04c8c",
+      "#fc9cc0",
+      "#ffe8f0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "131-giga",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#bce6f4"
+      }
+    ]
+  },
+  {
+    "id": "133-giga",
+    "ramp": [
+      "#2a241c",
+      "#6a5c4a",
+      "#a89a80",
+      "#d8ccb4",
+      "#faf4e6"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d8ccb4"
+      }
+    ]
+  },
+  {
+    "id": "143-giga",
+    "ramp": [
+      "#2a241c",
+      "#6a5c4a",
+      "#a89a80",
+      "#d8ccb4",
+      "#faf4e6"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#d8ccb4"
+      }
+    ]
+  },
+  {
+    "id": "179-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "180-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "181-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "200-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "215-aevian",
+    "ramp": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "285-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "286-aevian",
+    "ramp": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "accent": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "315-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "337-fusion",
+    "ramp": [
+      "#30061c",
+      "#941c58",
+      "#e04c8c",
+      "#fc9cc0",
+      "#ffe8f0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#fc9cc0"
+      }
+    ]
+  },
+  {
+    "id": "338-fusion",
+    "ramp": [
+      "#30061c",
+      "#941c58",
+      "#e04c8c",
+      "#fc9cc0",
+      "#ffe8f0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#fc9cc0"
+      }
+    ]
+  },
+  {
+    "id": "349-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "350-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "361-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "362-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "406-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "407-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "422-west-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "422-east-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "423-west-aevian",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "accent": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "423-east-aevian",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "accent": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "429-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "436-aevian",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "accent": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "437-aevian",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "accent": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "451-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "452-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "478-aevian",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "accent": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "517-aevian",
+    "ramp": [
+      "#0c0a0a",
+      "#342c2c",
+      "#64585a",
+      "#a09498",
+      "#e4dee0"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "518-aevian",
+    "ramp": [
+      "#0c0a0a",
+      "#342c2c",
+      "#64585a",
+      "#a09498",
+      "#e4dee0"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "519-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "520-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "521-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "521-aevian-female",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "540-aevian",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "541-aevian",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "542-aevian",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "561-aevian",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "569-giga",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c890dc"
+      }
+    ]
+  },
+  {
+    "id": "607-aevian",
+    "ramp": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "accent": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "608-aevian",
+    "ramp": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "609-aevian",
+    "ramp": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "636-aevian",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "accent": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "637-aevian",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "accent": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "671-reborn",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "718-paragon",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#dcb878"
+      }
+    ]
+  },
+  {
+    "id": "718-renegade",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#dcb878"
+      }
+    ]
+  },
+  {
+    "id": "767-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "768-aevian",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "768-aevian-mega",
+    "ramp": [
+      "#241404",
+      "#6e4818",
+      "#b48440",
+      "#dcb878",
+      "#faeccc"
+    ],
+    "accent": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c8d468"
+      }
+    ]
+  },
+  {
+    "id": "769-rocky-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "769-fiery-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "769-icy-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "770-rocky-aevian",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "770-fiery-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "770-icy-aevian",
+    "ramp": [
+      "#0c2438",
+      "#386c90",
+      "#78b8d8",
+      "#bce6f4",
+      "#f4fdff"
+    ],
+    "accent": [
+      "#0e0a1c",
+      "#3a2c5c",
+      "#6c5898",
+      "#a898cc",
+      "#e6e0f6"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "782-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "783-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "784-aevian",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "accent": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "809-giga",
+    "ramp": [
+      "#2c1e00",
+      "#8a6400",
+      "#e0b010",
+      "#ffe45a",
+      "#fffad0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#ffe45a"
+      }
+    ]
+  },
+  {
+    "id": "812-giga",
+    "ramp": [
+      "#08200c",
+      "#23602a",
+      "#52a548",
+      "#a0d878",
+      "#ecfad0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#a0d878"
+      }
+    ]
+  },
+  {
+    "id": "815-giga",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#ffa850"
+      }
+    ]
+  },
+  {
+    "id": "818-giga",
+    "ramp": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#88c8f8"
+      }
+    ]
+  },
+  {
+    "id": "823-giga",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#bcc8d0"
+      }
+    ]
+  },
+  {
+    "id": "826-giga",
+    "ramp": [
+      "#30061c",
+      "#941c58",
+      "#e04c8c",
+      "#fc9cc0",
+      "#ffe8f0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#fc9cc0"
+      }
+    ]
+  },
+  {
+    "id": "834-giga",
+    "ramp": [
+      "#1e1a10",
+      "#5c5030",
+      "#988858",
+      "#c8bc90",
+      "#f2ecd6"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c8bc90"
+      }
+    ]
+  },
+  {
+    "id": "839-giga",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#ffa850"
+      }
+    ]
+  },
+  {
+    "id": "841-giga",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#a4a0f8"
+      }
+    ]
+  },
+  {
+    "id": "842-giga",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#a4a0f8"
+      }
+    ]
+  },
+  {
+    "id": "844-giga",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "849-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "849-giga",
+    "ramp": [
+      "#1a0824",
+      "#54246c",
+      "#9048b0",
+      "#c890dc",
+      "#f4e0fa"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c890dc"
+      }
+    ]
+  },
+  {
+    "id": "851-giga",
+    "ramp": [
+      "#161c04",
+      "#4c5c10",
+      "#90a424",
+      "#c8d468",
+      "#f6fad0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c8d468"
+      }
+    ]
+  },
+  {
+    "id": "858-giga",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#f8b8cc"
+      }
+    ]
+  },
+  {
+    "id": "861-giga",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#f8b8cc"
+      }
+    ]
+  },
+  {
+    "id": "869-giga",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#f8b8cc"
+      }
+    ]
+  },
+  {
+    "id": "879-giga",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#bcc8d0"
+      }
+    ]
+  },
+  {
+    "id": "884-giga",
+    "ramp": [
+      "#0e0c34",
+      "#34309c",
+      "#6460e0",
+      "#a4a0f8",
+      "#e8e8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#a4a0f8"
+      }
+    ]
+  },
+  {
+    "id": "892-giga",
+    "ramp": [
+      "#0c0a0a",
+      "#342c2c",
+      "#64585a",
+      "#a09498",
+      "#e4dee0"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#a09498"
+      }
+    ]
+  },
+  {
+    "id": "892-rapid-strike-giga",
+    "ramp": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#88c8f8"
+      }
+    ],
+    "from": "892-rapid-strike"
+  },
+  {
+    "id": "903-aevian",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "accent": [
+      "#240a08",
+      "#742820",
+      "#b84c38",
+      "#e08c68",
+      "#fcdcc4"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "940-qwattro",
+    "ramp": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "969-aevian",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "accent": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "970-aevian",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "accent": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "970-aevian-mega",
+    "ramp": [
+      "#14181c",
+      "#485460",
+      "#8494a0",
+      "#bcc8d0",
+      "#f2f6f8"
+    ],
+    "accent": [
+      "#141c38",
+      "#4a5c94",
+      "#8ca0d8",
+      "#c4d0f4",
+      "#f4f8ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#c4d0f4"
+      }
+    ]
+  },
+  {
+    "id": "976-aevian",
+    "ramp": [
+      "#2e0a04",
+      "#8c2410",
+      "#dc5a20",
+      "#ffa850",
+      "#fff0c0"
+    ],
+    "accent": [
+      "#061430",
+      "#1c4a8c",
+      "#3c8cd8",
+      "#88c8f8",
+      "#e4f6ff"
+    ],
+    "keep": 0.2,
+    "neutrals": 0.35
+  },
+  {
+    "id": "987-shaydas-friend",
+    "ramp": [
+      "#30101e",
+      "#8c4060",
+      "#d87c9c",
+      "#f8b8cc",
+      "#fff0f4"
+    ],
+    "keep": 0.85,
+    "neutrals": 0,
+    "overlays": [
+      {
+        "kind": "aura",
+        "color": "#f8b8cc"
+      }
+    ]
   }
 ]

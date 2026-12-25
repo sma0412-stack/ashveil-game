@@ -238,9 +238,10 @@ V Battle_getsUp(const V& self, const Args& a) {
   for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
     r_ = js::opt(p_.get(k_mods).get(k_abilityOverrides), [&](const V& o2) { return o2.at(c_.get(k_ref).get(k_ability)); }).oget(k_revivesOnce).nnV([&] { return r_; });
   }
+  const V form_ = (r_.get(k_form).b() ? BattleCreature_resolveForm(c_, {r_.get(k_form)}) : V::null());
+  if ((r_.get(k_form).b() && !form_.b())) { return V(false); }
   c_.put(k_revived, V(true));
   c_.put(k_falling, V(false));
-  const V form_ = (r_.get(k_form).b() ? BattleCreature_resolveForm(c_, {r_.get(k_form)}) : V::null());
   if ((form_.b() && !form_.eq(c_.get(k_formId)))) { BattleCreature_settleForm(c_, {form_, V(false)}); }
   c_.put(k_status, V::null());
   c_.put(k_hp, V(js::maxOf({1.0, std::floor(js::NN{c_.get(k_maxHp).n(), f_frac({r_.get(k_healPercent).nn(V(1.0))}).n()}.mul())})));
