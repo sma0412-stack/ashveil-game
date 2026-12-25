@@ -409,10 +409,9 @@ Transform and Imposter (`tests/transform.test.ts`). A `transform` effect and an 
 ability hook copy the target's form, stats except HP, types, ability and stat stages, and replace the
 user's moves with the target's at 5 PP each (less if the move has fewer). Everything is undone on
 switching out, and the user's own moves come back at the end of the battle. It fails into a creature
-that is already transformed or behind a substitute. Imposter picks the foe directly opposite, else the
-first foe. Unchecked against mainline: whether a copied switch-in ability (Intimidate) should activate
-when Imposter transforms; here it does not. Transforming into a Terastallized target copies its
-original types, not the Tera type. That leaves 26 abilities without effects.
+that is already transformed or behind a substitute. Imposter picks the foe directly opposite. Transforming
+into a Terastallized target copies its original types, not the Tera type. Checked again in December 2026: see
+"Transform, checked against the reference" near the end.
 
 Bide, Shed Tail and Doodle (`tests/store-and-pass.test.ts`). `storesDamage` (Bide): the user is locked
 in for two more turns, adds up the direct damage foes' moves deal it from the moment it starts, then hits
@@ -1274,6 +1273,38 @@ back, fainting and reviving, and compared it with Showdown. This is what was wro
 Not reachable with the current data: Zygarde's species entry only lists Aura Break, so Power Construct never comes up
 unless it's given directly. Raging Bull's type by form is blocked, because Tauros's Paldean forms aren't in the data.
 
+Transform, checked against the reference (Showdown's code, read only as a description of behaviour). Fixed:
+
+- The copied ability's entry effect now runs if it's a different ability from the user's own, so an Imposter turning into
+  an Intimidate or Drizzle user gets the Intimidate or the rain.
+- Imposter works only when its holder really comes in, not when it gets its ability back (Neutralizing Gas leaving), and only
+  on the foe straight across; before, it fell back to the other foe.
+- It fails if either side has an Illusion up, if the user is Terastallized into Stellar, and between a Terastallized creature
+  and one with Tera rules of its own (Ogerpon, Terapagos). A copy of one of those can't Terastallize.
+- Abilities that do nothing for a copy (hook `inertWhenTransformed`): the form changers, Neutralizing Gas, Protosynthesis,
+  Quark Drive, Embody Aspect, Battle Bond, Flower Gift and Forecast. Before, a Ditto that had copied Darmanitan or Minior could
+  turn back into "Ditto" halfway through.
+- Critical-hit boosts and the number of hits taken (Rage Fist) are copied too. Psych Up and Costar now also copy the
+  critical-hit boosts (volatile `copiedWithBoosts`).
+- Mimic and Sketch fail for a transformed user, and it can't Mega Evolve.
+- Items that work for one species (Light Ball, Thick Club, the orbs) look at the holder itself, not at what it has turned into;
+  Metal Powder and Quick Powder stop while transformed. I took this from Showdown and did not find a second source.
+- Levelling up while transformed used to recompute every stat from the copied species, and a move learned at that moment was lost
+  when the copy ended. Now only HP grows (Pokemon Essentials does the same, as far as I remember its code), the move goes to the
+  creature's own set, and a "wants to learn" question waits until the battle is over.
+
+Type changes and Trace, from the same comparison:
+
+- Trick-or-Treat and Forest's Curse add one type between them: the second replaces the first (`addedType`), and any full type
+  change removes it. Reflect Type copies the added type too and skips a missing type.
+- Conversion fails if the user already has the type among its types. Burn Up and Double Shock leave a Terastallized user's types
+  alone, and Roost doesn't ground a Flying type Terastallized into Stellar.
+- Color Change happens once, after the last hit, not if the holder already has that type, and not against Sheer Force.
+- Dragon Cheer keeps the critical-hit stage it started with if the creature's types change.
+- Trace picks at random between two foes and keeps looking until there is something to copy.
+- Baton Pass hands over more: Charge, Dragon Cheer, Embargo, Heal Block, Laser Focus, Magnet Rise, No Retreat, Tar Shot, Taunt,
+  Telekinesis and Throat Chop. This follows Showdown's list; I'm not sure of Taunt and Throat Chop in the real games.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
@@ -1377,7 +1408,7 @@ These are the gaps between this engine and Showdown, roughly in order of how muc
    - Quick Feet doesn't cancel the paralysis speed drop. Speed Boost also fires on the turn the holder switched in.
    - Flash Fire gives immunity but no Fire boost. Dry Skin doesn't hurt in sun; Solar Power doesn't cost HP. Gorilla Tactics doesn't lock the move. Steely Spirit doesn't boost allies. Inner Focus doesn't block Intimidate. Overcoat doesn't block sandstorm damage. Sheer Force doesn't cancel Life Orb recoil. Cute Charm, Static and similar roll on every contact hit of a multi-hit move.
    Added in the second batch (new generic hooks in brackets): Toxic Boost and Flare Boost (`statuses` condition), Grass Pelt and Hadron Engine (`terrain` condition), Orichalcum Pulse, Justified, Rattled, Weak Armor, Water Compaction, Thermal Exchange and Steam Engine (`onDamagingHit` filtered by type or category), Klutz, Heavy Metal and Light Metal (`weightMultiplier`), Rock Head (`noRecoil`), Steadfast (`onFlinch`), Anger Point (`onCritTaken`), Sticky Hold, Suction Cups (`anchored`), Synchronize, Early Bird, Stench (`flinchChance`), Poison Touch and Toxic Chain (`onHitDealt`), Unburden, Merciless, and data-only Victory Star (holder only, not allies), Illuminate, Wind Rider (immunity and boost; Tailwind doesn't trigger it), Aroma Veil and Sweet Veil (holder only), Comatose (status immunity; it doesn't count as asleep for Hex), Supersweet Syrup, Berserk and Anger Shell (once per switch-in).
-   Added in the third batch: Download and Trace (`onSwitchIn`; Trace skips abilities marked `cantBeCopied` and copies the first eligible foe, not a random one), the four Ruin abilities (`ruin`, x0.75 to everyone else's stat), Shadow Tag, Arena Trap and Magnet Pull (`trapsFoes`), Dazzling, Queenly Majesty and Armor Tail (`blocksPriority`, also guards the ally), Good as Gold (`onImmunity.statusMoves`), Unseen Fist (`contactIgnoresProtect`), Protean and Libero (`protean`, once per switch-in as in Gen 9), Color Change (`becomeHitType`), Truant, Pressure, and Cloud Nine and Air Lock (`suppressesWeather`: every weather effect stops while the holder is out, but the weather keeps counting down, as in the games). Known simplifications: Pressure costs one extra PP per foe target but does not affect Imprison or Snatch-style moves (neither exists here); Download compares each foe's Defense and Sp. Def with boosts included, as Showdown does, but here held items, Ruin and weather multipliers also count, which Showdown leaves out; this can flip the result in rare cases.
+   Added in the third batch: Download and Trace (`onSwitchIn`; Trace skips abilities marked `cantBeCopied`, picks at random between two eligible foes, and keeps looking until there is one), the four Ruin abilities (`ruin`, x0.75 to everyone else's stat), Shadow Tag, Arena Trap and Magnet Pull (`trapsFoes`), Dazzling, Queenly Majesty and Armor Tail (`blocksPriority`, also guards the ally), Good as Gold (`onImmunity.statusMoves`), Unseen Fist (`contactIgnoresProtect`), Protean and Libero (`protean`, once per switch-in as in Gen 9), Color Change (`becomeHitType`), Truant, Pressure, and Cloud Nine and Air Lock (`suppressesWeather`: every weather effect stops while the holder is out, but the weather keeps counting down, as in the games). Known simplifications: Pressure costs one extra PP per foe target but does not affect Imprison or Snatch-style moves (neither exists here); Download compares each foe's Defense and Sp. Def with boosts included, as Showdown does, but here held items, Ruin and weather multipliers also count, which Showdown leaves out; this can flip the result in rare cases.
    Added in the fourth batch: Aftermath and Innards Out (`onFainted`), Beast Boost (`onKO.highestStat`, by raw stat, ties go to the earlier stat), Liquid Ooze (`drainHurts`, also for Leech Seed), Wonder Guard (`onImmunity.onlySuperEffective`, fixed-damage moves included), Wonder Skin (`statusMoveAccuracy`), Moody (Gen 8+ version: never accuracy or evasion), Supreme Overlord (`powerPerFaintedAlly`), Cotton Down, Sand Spit, Seed Sower and Toxic Debris (`onDamagingHit` field effects), Tangled Feet (`volatiles` condition) and Analytic (`movesLast` condition), and Magic Bounce (`reflectsStatusMoves`: moves flagged `reflectable` bounce back once, hazards included; Protect is checked first, Mold Breaker gets through). Known differences: Damp does not stop Aftermath (Damp is still a stub); Supreme Overlord counts fainted party members at the moment it attacks, while the games fix the count when it switches in; Analytic only checks that everyone else has moved, not that the target moved before it.
    Added in the fifth batch: Mummy and Lingering Aroma (`onContact.giveAbility`), Wandering Spirit (`swapAbility`), Perish Body (`bothVolatile`), Pickpocket (`stealItem`), Magician (`stealsOnHit`) and Cursed Body (`onDamagingHit.attackerVolatile`). Abilities changed in battle (Trace, Mummy, Wandering Spirit) now revert when the creature leaves the field, which they did not before; a Mega keeps its Mega ability. Known differences: ability swaps are refused only for abilities marked `cantBeCopied`, which is close to but not exactly the games' list; stolen items are not returned after the battle because items held in battle never write back to the party anyway.
    Added in the sixth batch: Disguise and Ice Face (`decoy`: the first matching hit does no damage, Disguise then costs 1/8 of max HP; Ice Face comes back at the end of a turn in snow), Slow Start (`activeTurnsBelow` condition), Stall (moves last in its priority bracket), Friend Guard (`allyDamageTaken`), Battery and Power Spot (`allyBasePower`), Plus and Minus (`allyAbilities` condition) and Leaf Guard (`statusImmunitiesWhen`). Known differences: there are no busted Disguise or Noice Face forms in the data, so the form does not change (Ice Face's Speed drop is therefore missing); Future Sight damage is not stopped by a decoy; Ice Face is restored only at the end of a turn, not the moment snow starts or on switch-in.

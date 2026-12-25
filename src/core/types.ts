@@ -618,6 +618,8 @@ export interface AbilityHooks {
   statusMovesLast?: boolean;
   /** The holder's status moves ignore the target's ability (Mycelium Might). */
   statusMovesIgnoreAbilities?: boolean;
+  /** Does nothing for a creature that has transformed into a holder (abilities that change form, Neutralizing Gas and the like). */
+  inertWhenTransformed?: boolean;
   /** While the holder is on the field, every other creature's ability does nothing (Neutralizing Gas). */
   neutralizesAbilities?: boolean;
   /** When an ally uses up its item, the holder gives it its own (Symbiosis). */
@@ -1196,6 +1198,8 @@ export interface ItemDef {
     superEffectiveHeal?: number;
     /** Consumed: a move whose PP runs out gets this much back (Leppa Berry). */
     ppRestore?: number;
+    /** With species: not while the holder is transformed (Metal Powder, Quick Powder). */
+    notWhenTransformed?: boolean;
     /** The whole held effect only works for these species (an id, its baseSpecies or its baseDexId) (Light Ball). */
     species?: Id[];
     /** Base power multiplier for the holder's moves of these types, or of every type when omitted (Adamant Orb, masks). */
@@ -1931,7 +1935,9 @@ export interface VolatileDef {
   springsOnHit?: { categories: ("physical" | "special")[] };
   /** Stat changes for the holder each time a move hits it (Rage). */
   boostWhenHit?: Partial<Record<BoostKey, number>>;
-  /** Replaces critStage for a holder of one of these types (Dragon Cheer). */
+  /** Goes along when stat changes are copied: Transform, Psych Up, Costar (critical-hit boosts). */
+  copiedWithBoosts?: boolean;
+  /** Replaces critStage for a creature that has one of these types when it starts (Dragon Cheer). */
   critStageIfTypes?: { types: string[]; stage: number };
   /** The holder's moves become this type (Electrify). */
   forceMoveType?: string;

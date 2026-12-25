@@ -84,6 +84,8 @@ export class BattleCreature {
   bossEntryDone = false;
   /** Set by a boss effect; replaces the species types until the battle ends. */
   typeOverride: string[] | null = null;
+  /** A type on top of its own (Trick-or-Treat, Forest's Curse): one at a time, gone when its types change. */
+  addedType: string | null = null;
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
@@ -131,6 +133,8 @@ export class BattleCreature {
   facedBy = new Set<number>();
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
   volatileSource = new Map<string, { c: BattleCreature; side: SideId; slot: number; move?: Id }>();
+  /** Volatiles whose critStageIfTypes matched when they started: that doesn't change with its types (Dragon Cheer). */
+  critTyped = new Set<string>();
   substituteHp = 0;
   /** Protect-style moves used in a row (each repeat works a third as often). */
   protectStreak = 0;
@@ -157,7 +161,7 @@ export class BattleCreature {
   /** The turn Quick Draw last activated. */
   quickDrawTurn = -1;
   /** Burn Up on a field that rekindles it: the type override to go back to at the end of the turn. */
-  typeRestore: { types: string[] | null } | null = null;
+  typeRestore: { types: string[] | null; added: string | null } | null = null;
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
   boosterActive = false;
   /** Turns that have ended since it came in (Slow Start). */
@@ -185,11 +189,18 @@ export class BattleCreature {
   get sleepTurns() { return this.ref.sleepTurns ?? 0; }
   set sleepTurns(v: number) { this.ref.sleepTurns = v; }
   /** Its types before Terastallizing (still count for STAB afterwards). */
-  get baseTypes() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
+  /** Its types without Terastallization and without an added one. */
+  get ownTypes() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
+  get baseTypes() { return this.withAdded(this.ownTypes); }
+  private withAdded(t: string[]) { return this.addedType && !t.includes(this.addedType) ? [...t, this.addedType] : t; }
+  /** Replaces its types (null: back to its species' own). An added type goes with the old ones. */
+  setTypes(t: string[] | null) { this.typeOverride = t ? [...t] : null; this.addedType = null; }
   /** Its types now: the Tera type once Terastallized (Stellar keeps the original types). */
-  get types() {
-    if (this.terastallized && this.terastallized !== "Stellar") return [this.terastallized];
-    let t = this.baseTypes;
+  get types() { return this.terastallized && this.terastallized !== "Stellar" ? [this.terastallized] : this.withAdded(this.bareTypes); }
+  /** Its types now, without an added one. */
+  get bareTypes() {
+    if (this.terastallized) return this.terastallized !== "Stellar" ? [this.terastallized] : this.ownTypes;
+    let t = this.ownTypes;
     for (const [v] of this.volatiles) {
       const d = this.data.volatiles.get(v);
       if (d?.losesTypes) { t = t.filter((x) => !d.losesTypes!.includes(x)); if (!t.length) t = d.typeIfNoneLeft ? [d.typeIfNoneLeft] : []; }
@@ -228,6 +239,7 @@ export class BattleCreature {
   get hooks(): AbilityHooks {
     for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return {};
     if (this.gassed?.(this)) return {};
+    if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return {};
     return this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? {};
   }
   /** Set by the battle: the ability's hooks as the active field (and the creature's field role) changes them (undefined: unchanged). */
@@ -283,7 +295,7 @@ export class BattleCreature {
     this.gulpCatch = null;
     if (!this.terastallized) this.altMode = false;
     this.entryDone.clear();
-    if (this.weatherTyped) { this.weatherTyped = false; this.typeOverride = null; }
+    if (this.weatherTyped) { this.weatherTyped = false; this.setTypes(null); }
     this.typeRestore = null;
     this.stored = null;
     if (this.transformed) { this.transformed = false; this.formId = this.preTransformForm; this.rawStatsChanged = true; }
@@ -294,6 +306,7 @@ export class BattleCreature {
     this.boosts = zeroBoosts();
     this.volatiles.clear();
     this.volatileSource.clear();
+    this.critTyped.clear();
     this.substituteHp = 0;
     this.protectStreak = 0;
     this.disabledMove = null;
@@ -307,7 +320,7 @@ export class BattleCreature {
     this.truantLoaf = false;
     this.boosterActive = false;
     this.lastHit = null;
-    this.typeOverride = null;
+    this.setTypes(null);
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = null;
@@ -693,14 +706,19 @@ export class Battle {
   abilityNeutralized(c: BattleCreature): boolean {
     const raw = (x: BattleCreature) => this.data.abilities.get(x.ability)?.hooks;
     if (raw(c)?.cantBeReplaced || (c.item && this.fieldHeld(c.item)?.abilityShield)) return false;
-    for (const s of this.sides) for (const o of s.active) if (o && o !== c && !o.fainted && raw(o)?.neutralizesAbilities && !this.hasVolatileWith(o, (d) => !!d.suppressesAbility)) return true;
+    for (const s of this.sides) for (const o of s.active) if (o && o !== c && !o.fainted && this.gasses(o)) return true;
     return false;
+  }
+  /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
+  private gasses(c: BattleCreature): boolean {
+    const h = this.data.abilities.get(c.ability)?.hooks;
+    return !!h?.neutralizesAbilities && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
   }
   /** A creature with neutralizesAbilities is leaving: if no other one is left, returns the creatures whose abilities start working again. */
   gasLeaving(c: BattleCreature): BattleCreature[] {
-    if (!this.data.abilities.get(c.ability)?.hooks?.neutralizesAbilities || this.hasVolatileWith(c, (d) => !!d.suppressesAbility)) return [];
+    if (!this.gasses(c)) return [];
     const others = this.allActive().filter((o) => o !== c && !o.fainted);
-    if (others.some((o) => this.data.abilities.get(o.ability)?.hooks?.neutralizesAbilities)) return [];
+    if (others.some((o) => this.gasses(o))) return [];
     this.msg(`The effects of ${c.name}'s ${this.abilityName(c)} wore off!`);
     return others;
   }
@@ -734,10 +752,10 @@ export class Battle {
         ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : undefined))(this.naturalType()) : undefined);
       if (want) {
         if (c.weatherTyped && c.typeOverride?.join("/") === want.join("/")) continue;
-        c.typeOverride = [...want]; c.weatherTyped = true;
+        c.setTypes(want); c.weatherTyped = true;
         this.msg(`[${this.abilityName(c)}] ${c.name} transformed into the ${want.join("/")} type!`);
       } else if (c.weatherTyped) {
-        c.typeOverride = null; c.weatherTyped = false;
+        c.setTypes(null); c.weatherTyped = false;
         this.msg(`${c.name} returned to its original type!`);
       }
     }
@@ -1195,7 +1213,9 @@ export class Battle {
     if (c.item && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.suppressesItems)) return undefined;
     const h = c.item && !c.hooks.klutz ? this.fieldHeld(c.item) : undefined;
     if (h?.species) {
-      const sp = c.species;
+      // a copy of that species doesn't count, only the creature itself
+      const sp = c.transformed ? this.data.getSpecies(c.preTransformForm) : c.species;
+      if (c.transformed && h.notWhenTransformed) return undefined;
       if (!h.species.some((id) => id === sp.id || id === sp.baseSpecies || (sp.baseDexId != null && id === String(sp.baseDexId)))) return undefined;
     }
     return h;
@@ -1429,7 +1449,7 @@ export class Battle {
     for (const ch of e.foeSide ?? []) this.bossSideChange(this.foeSide(c), ch);
     for (const ch of e.bossSide ?? []) this.bossSideChange(this.ownSide(c), ch);
     if (e.pseudo) this.setPseudo(e.pseudo, e.pseudoTurns, false);
-    if (e.types) { c.typeOverride = [...e.types]; this.msg(`${c.name} became ${e.types.join("/")} type!`); }
+    if (e.types) { c.setTypes(e.types); this.msg(`${c.name} became ${e.types.join("/")} type!`); }
     if (e.moves) {
       c.originalMoves ??= c.ref.moves.map((m) => ({ ...m }));
       c.ref.moves = e.moves.map((id) => { const pp = this.data.getMove(id).pp; return { id, pp, maxPp: pp }; });
@@ -1456,6 +1476,7 @@ export class Battle {
     if (th.atEndOfTurn ? !(when === "turnEnd" || (when === "entry" && th.onEntry)) : when === "turnEnd") return;
     if (th.minLevel !== undefined && c.ref.level < th.minLevel) return;
     const abName = this.data.abilities.get(c.ability)?.name ?? c.ability;
+    if (c.transformed && (th.aboveForm || th.belowForm || th.formChange)) return; // a copy keeps the form it copied
     if (th.aboveForm || th.belowForm) {
       // two-way: the form always tracks which side of the threshold HP is on
       const below = c.hp <= Math.floor(c.maxHp * th.threshold);
@@ -1511,7 +1532,7 @@ export class Battle {
     this.msg(`${c.name}'s ${name} activated!`);
     this.consumeItem(c);
     if (s.rule) this.applyFieldRule(s.rule, name, [c]);
-    if (s.types && !c.fainted) { c.typeOverride = [...s.types]; this.msg(`${c.name} became ${s.types.join("/")} type!`); }
+    if (s.types && !c.fainted) { c.setTypes(s.types); this.msg(`${c.name} became ${s.types.join("/")} type!`); }
     if (s.ability && !c.fainted) { c.ability = s.ability; this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
     for (const id of s.moves ?? []) if (!c.fainted && this.data.moves.has(id)) this.applyEffects(c, this.data.getMove(id), [c], new Set(), 0);
     if (s.effects?.length && !c.fainted) this.applyEffects(c, { ...this.fallbackMove, id: "field-seed", category: "status", onHitEffects: s.effects }, [c], new Set(), 0);
@@ -1733,9 +1754,13 @@ export class Battle {
       if (share <= 0) continue;
       // effort values first (as in the games), from everyone who earns exp, even at the level cap
       gainEvs(this.data, c.ref, evYield);
+      // a transformed creature learns moves into its own set, and only its HP grows: the copied stats stay
+      const copied = c.savedMoves ? c.ref.moves : null;
+      if (copied) c.ref.moves = c.savedMoves!;
       const r = gainExp(this.data, c.ref, share, this.levelCap);
+      if (copied) c.ref.moves = copied;
       if (r.levelsGained > 0) {
-        c.stats = calcStats(this.data, c.ref, c.formId);
+        c.stats = c.transformed ? { ...c.stats, hp: calcStats(this.data, c.ref, c.preTransformForm).hp } : calcStats(this.data, c.ref, c.formId);
         this.msg(`${c.name} grew to level ${c.ref.level}!`);
       }
       r.learned.forEach((m) => this.msg(`${c.name} learned ${this.data.getMove(m).name}!`));
@@ -1752,7 +1777,7 @@ export class Battle {
     c.isActive = true;
     c.moveActions = 0;
     this.applyEntryForms(c);
-    if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.typeOverride = [it]; }
+    if (c.hooks.typeFromItem) { const it = this.heldOf(c)?.itemType; if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
     if (hw && (c.hp < c.maxHp || c.status || (hw.restorePp && c.ref.moves.some((m) => m.pp < m.maxPp)))) {
@@ -1827,8 +1852,9 @@ export class Battle {
       if (h && h !== c.formId) c.changeForm(h, false);
       if (!c.heroAnnounced) { c.heroAnnounced = true; this.msg(`[${this.abilityName(c)}] ${c.hooks.heroForm.message.replaceAll("{name}", c.name)}`); }
     }
-    this.runSwitchInAbility(c);
+    this.runSwitchInAbility(c, true);
     if (!c.fainted) this.fieldSwitchIn(c);
+    this.seekTraces();
     this.activationItems();
     if (c.boss?.onEntry && !c.bossEntryDone) {
       c.bossEntryDone = true;
@@ -1848,7 +1874,8 @@ export class Battle {
       this.boost(pal, cm.partnerStats);
     }
   }
-  runSwitchInAbility(c: BattleCreature) {
+  /** entering: it is coming onto the field, not getting or regaining an ability while out there. */
+  runSwitchInAbility(c: BattleCreature, entering = false) {
     this.syncWeatherTypes();
     this.linkCommanders();
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
@@ -1935,6 +1962,7 @@ export class Battle {
     }
     if (si.copyAllyBoosts) {
       const pal = this.allyOf(c);
+      if (pal && !pal.fainted) this.copyBoostVolatiles(pal, c);
       if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {
         c.boosts = { ...pal.boosts };
         this.msg(`[${this.abilityName(c)}] ${c.name} copied ${pal.name}'s stat changes!`);
@@ -1945,7 +1973,7 @@ export class Battle {
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
     if (si.setRandomType) this.setRandomType(c);
     if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
-      c.typeOverride = [si.setType];
+      c.setTypes([si.setType]);
       this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
     }
     if (si.download) {
@@ -1957,37 +1985,60 @@ export class Battle {
         this.boost(c, dl.both ? { atk: n, spa: n } : def < spd ? { atk: n } : { spa: n });
       }
     }
-    if (si.transform) {
-      const slot = this.ownSide(c).active.indexOf(c), foes = this.foeSide(c).active;
-      const foe = [foes[slot], ...foes].find((f): f is BattleCreature => !!f && !f.fainted);
+    // only on really coming in, and only the foe straight across (Imposter)
+    if (si.transform && entering) {
+      const foe = this.foeSide(c).active[this.ownSide(c).active.indexOf(c)];
       if (foe) this.transformInto(c, foe, `[${this.abilityName(c)}] `);
     }
-    if (si.trace) {
-      const foe = this.foeSide(c).active.find((f) => f && !f.fainted && !this.data.abilities.get(f.ability)?.hooks?.cantBeCopied);
-      if (foe) {
-        this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
-        c.ability = foe.ability;
-        this.runSwitchInAbility(c);
-      }
+    if (si.trace) this.traceFoe(c);
+  }
+  /** Trace: copies a random foe's ability, if one of them has an ability that can be copied. */
+  traceFoe(c: BattleCreature) {
+    if (this.heldOf(c)?.abilityShield) return;
+    const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted && this.data.abilities.has(f.ability) && !this.data.abilities.get(f.ability)!.hooks?.cantBeCopied);
+    if (!foes.length) return;
+    const foe = foes.length === 1 ? foes[0] : foes[randInt(this.rng, 0, foes.length - 1)];
+    this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
+    c.ability = foe.ability;
+    this.runSwitchInAbility(c);
+  }
+  /** A Trace that found nothing to copy keeps looking: whenever a creature comes in and after each action. */
+  seekTraces() {
+    for (const c of this.allActive()) if (!c.fainted && c.hooks.onSwitchIn?.trace) this.traceFoe(c);
+  }
+  /** Volatiles that go along when stat changes are copied (critical-hit boosts: Transform, Psych Up, Costar). */
+  copyBoostVolatiles(from: BattleCreature, to: BattleCreature) {
+    const goes = (v: string) => !!this.data.volatiles.get(v)?.copiedWithBoosts;
+    for (const [v] of [...to.volatiles]) if (goes(v)) { to.volatiles.delete(v); to.volatileSource.delete(v); to.critTyped.delete(v); }
+    for (const [v] of from.volatiles) if (goes(v)) {
+      const d = this.data.volatiles.get(v)!.duration;
+      to.volatiles.set(v, typeof d === "number" ? d : -1);
+      if (from.critTyped.has(v)) to.critTyped.add(v);
     }
   }
 
   /** c becomes a copy of t (Transform, Imposter); false when it can't. */
   transformInto(c: BattleCreature, t: BattleCreature, prefix = ""): boolean {
-    if (c === t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted) return false;
-    const hp = c.stats.hp;
+    if (c === t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted || c.illusionOf || t.illusionOf) return false;
+    if (c.terastallized === "Stellar" || (t.species.tera && (c.terastallized || t.terastallized))) return false;
+    const hp = c.stats.hp, before = c.ability;
     c.preTransformForm = c.formId;
     c.formId = t.formId;
     c.stats = { ...t.stats, hp };
     c.rawStatsChanged = true;
-    c.typeOverride = [...t.baseTypes];
+    c.typeOverride = [...t.ownTypes];
+    c.addedType = t.addedType;
+    c.weatherTyped = false;
     c.ability = t.ability;
     c.boosts = { ...t.boosts };
+    c.timesHit = t.timesHit;
+    this.copyBoostVolatiles(t, c);
     c.restoreMimicked();
     c.savedMoves = c.ref.moves;
     c.ref.moves = t.ref.moves.map((m) => ({ id: m.id, pp: Math.min(5, this.data.getMove(m.id).pp), maxPp: Math.min(5, this.data.getMove(m.id).pp) }));
     c.transformed = true;
     this.msg(`${prefix}${c.name} transformed into ${t.species.name}!`);
+    if (c.ability !== before) this.runSwitchInAbility(c);
     return true;
   }
 
@@ -2001,6 +2052,7 @@ export class Battle {
       boosts: pass === "substitute" ? {} : { ...out.boosts }, sub: out.substituteHp,
       vols: [...out.volatiles].filter(([v]) => passes(v)),
       src: [...out.volatileSource].filter(([v]) => passes(v)),
+      crit: [...out.critTyped].filter(passes),
     } : null;
     const restart = out ? this.gasLeaving(out) : [];
     if (out) { this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null; }
@@ -2012,6 +2064,7 @@ export class Battle {
       Object.assign(incoming.boosts, kept.boosts);
       for (const [v, n] of kept.vols) incoming.volatiles.set(v, n);
       for (const [v, s] of kept.src) incoming.volatileSource.set(v, s);
+      for (const v of kept.crit) incoming.critTyped.add(v);
       if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
     }
     this.onEntry(incoming);
@@ -2688,7 +2741,7 @@ export class Battle {
   }
 
   canMega(c: BattleCreature): Id | null {
-    if (c.megaEvolved || this.ownSide(c).megaUsed || !c.item) return null;
+    if (c.megaEvolved || c.transformed || this.ownSide(c).megaUsed || !c.item) return null;
     const ms = this.data.items.get(c.item)?.megaStone;
     if (!ms) return null;
     // a creature in a stance/threshold form can still mega evolve from its base species
@@ -2800,6 +2853,7 @@ export class Battle {
       }
       this.runEjects();
       this.activationItems();
+      this.seekTraces();
       this.checkEnd();
     }
     this.turnQueue = null;
@@ -3135,7 +3189,7 @@ export class Battle {
       const goDefensive = move.category === "status" && (!defensiveFlag || move.flags.includes(defensiveFlag)) && (!defensiveMoves || defensiveMoves.includes(move.id));
       const wantKey = move.category !== "status" ? offensiveForm : goDefensive ? defensiveForm : null;
       const want = wantKey ? user.resolveForm(wantKey) : null;
-      if (!user.megaEvolved && want && want !== user.formId) {
+      if (!user.megaEvolved && !user.transformed && want && want !== user.formId) {
         user.changeForm(want, false);
         this.msg(`${user.name} changed to ${user.species.name}!`);
         const sw = move.category !== "status" ? bm.stance.toOffensiveStats : bm.stance.toDefensiveStats;
@@ -3322,7 +3376,7 @@ export class Battle {
     if (selfKO) this.faintSelf(user);
 
     if (user.hooks.protean && !user.proteanUsed && !user.terastallized && type !== "???" && !(user.types.length === 1 && user.types[0] === type)) {
-      user.typeOverride = [type];
+      user.setTypes([type]);
       user.proteanUsed = true;
       this.msg(`[${this.abilityName(user)}] ${user.name} transformed into the ${type} type!`);
     }
@@ -3449,6 +3503,7 @@ export class Battle {
           this.afterDamagingHit(user, target, move, type, false);
           this.afterHitItems(user, target, move, 1, type);
           this.contactStatusFrom(user, target, move);
+          this.takeHitType(user, target, type);
         }
         if (fd.kind === "userHp" && !user.fainted) this.applyDamage(user, user.hp, { indirect: true });
         if (!isSplash) this.applyEffects(user, move, subbed ? [] : [target], onceDone, totalDealt);
@@ -3560,6 +3615,7 @@ export class Battle {
       }
       if (hits.count > 1 || hits.perHit) this.msg(`Hit ${landed} time(s)!`);
       if (landed > 0) anyLanded = true;
+      if (landed > 0 && !subbed) this.takeHitType(user, target, type);
       if (landed > 0 && move.damagesTargetAllies) for (const pal of this.ownSide(target).active) {
         if (!pal || pal === target || pal === user || pal.fainted) continue;
         this.msg(`The bursting flame hit ${pal.name}!`);
@@ -3629,9 +3685,11 @@ export class Battle {
     if ((move.flingsItem || move.naturalGift) && user.item) { user.lastConsumed = user.item; user.itemUsedTurn = this.turn; user.item = null; }
     this.moveLanded = anyLanded;
     if (move.usesUpType && anyLanded && !user.fainted) {
-      const left = user.baseTypes.filter((t) => t !== type);
-      if (move.usesUpType.untilTurnEnd && !user.typeRestore) user.typeRestore = { types: user.typeOverride ? [...user.typeOverride] : null };
-      user.typeOverride = left.length ? left : ["???"];
+      if (!user.terastallized) { // a Terastallized creature's types can't change
+        const left = user.ownTypes.filter((t) => t !== type);
+        if (move.usesUpType.untilTurnEnd && !user.typeRestore) user.typeRestore = { types: user.typeOverride ? [...user.typeOverride] : null, added: user.addedType };
+        user.setTypes(left.length ? left : ["???"]);
+      }
       this.msg(move.usesUpType.message.replace(/\{name\}/g, user.name));
     }
     if (move.userFaints === "ifHit" && anyLanded) this.faintSelf(user);
@@ -3710,7 +3768,7 @@ export class Battle {
     let stage = baseStage + (user?.hooks.critStage ?? 0) + (user ? this.heldOf(user)?.critStage ?? 0 : 0);
     for (const [v] of user?.volatiles ?? []) {
       const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;
-      stage += it && it.types.some((x) => user!.types.includes(x)) ? it.stage : vd?.critStage ?? 0;
+      stage += it && user!.critTyped.has(v) ? it.stage : vd?.critStage ?? 0;
     }
     if (target && user) {
       let best = 0;
@@ -3893,7 +3951,7 @@ export class Battle {
     const pool = this.data.typechart.types;
     if (c.terastallized || c.fainted || !pool.length) { if (!tagged) this.msg("But it failed!"); return; }
     const t = pool[randInt(this.rng, 0, pool.length - 1)];
-    c.typeOverride = [t];
+    c.setTypes([t]);
     this.msg(`${tagged ? `[${this.abilityName(c)}] ` : ""}${c.name} became the ${t} type!`);
   }
   /** fixedAltMode: puts the holder in its second mode and form. */
@@ -4185,6 +4243,12 @@ export class Battle {
     if (g.stats) this.boost(user, g.stats, target);
     if (g.status && !user.status && !this.statusShield(user, g.status, target) && !this.statusImmune(user, g.status, target)) this.inflictStatus(user, g.status, target);
   }
+  /** becomeHitType (Color Change): after a move's last hit the target takes the move's type, unless it already has it. */
+  takeHitType(user: BattleCreature, target: BattleCreature, type: string) {
+    if (!target.hooks.becomeHitType || target.fainted || target.terastallized || type === "???" || type === "Stellar" || target.types.includes(type) || user.hooks.suppressSecondaries) return;
+    target.setTypes([type]);
+    this.msg(`[${this.abilityName(target)}] ${target.name} became the ${type} type!`);
+  }
   afterDamagingHit(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType = move.type, crit = false) {
     if (!target.fainted) this.breakIllusion(target);
     this.contactAbility(user, target, move);
@@ -4200,10 +4264,6 @@ export class Battle {
       this.statusTypeBypass = false;
     }
     if (user.hooks.stealsOnHit && !user.fainted) this.stealItem(user, target);
-    if (target.hooks.becomeHitType && !target.fainted && !target.terastallized && !(target.types.length === 1 && target.types[0] === moveType) && moveType !== "???") {
-      target.typeOverride = [moveType];
-      this.msg(`[${this.abilityName(target)}] ${target.name} became the ${moveType} type!`);
-    }
     const of = target.hooks.onFainted;
     if (of && target.fainted && !user.fainted && (!of.contactOnly || this.makesContact(user, move)) && !this.dampActive(user, target)) {
       const amt = of.lastHp ? (target.lastHit?.amount ?? 0) : Math.floor(user.maxHp * (of.damagePercent ?? 0));
@@ -4482,16 +4542,17 @@ export class Battle {
           const src = targets[0];
           if (!t || t.fainted || ((e.copyTarget || e.resistTargetLast) && !src)) { if (e.resistTargetLast) this.msg("But it failed!"); break; }
           let nt: string[];
-          if (e.copyTarget) nt = [...src!.types];
+          if (e.copyTarget) { nt = src!.bareTypes.filter((x) => x !== "???"); if (!nt.length && src!.addedType) nt = ["Normal"]; }
           else if (e.resistTargetLast) {
             const lm = src && src.lastMoveId && this.data.moves.has(src.lastMoveId) ? this.data.getMove(src.lastMoveId).type : null;
             const opts = lm ? this.data.typechart.types.filter((x) => !user.types.includes(x) && this.typeCell(lm, x) < 1) : [];
             nt = opts.length ? [opts[randInt(this.rng, 0, opts.length - 1)]] : [];
-          } else if (e.fromFirstMove) nt = user.ref.moves[0] ? [this.data.getMove(user.ref.moves[0].id).type] : [];
-          else if (e.addType) nt = t.types.includes(e.addType) ? [] : [...t.types, e.addType];
+          } else if (e.fromFirstMove) nt = user.ref.moves[0] ? [this.data.getMove(user.ref.moves[0].id).type].filter((x) => !user.types.includes(x)) : [];
+          else if (e.addType) nt = t.types.includes(e.addType) ? [] : [e.addType];
           else nt = [...(e.types ?? [])];
-          if (!nt.length || t.terastallized || t.hooks.typeFromItem || nt.join("/") === t.types.join("/")) { this.msg("But it failed!"); break; }
-          t.typeOverride = nt;
+          if (!nt.length || t.terastallized || (t.hooks.typeFromItem && !e.addType) || (!e.copyTarget && nt.join("/") === t.types.join("/"))) { this.msg("But it failed!"); break; }
+          if (e.addType) t.addedType = e.addType;
+          else { t.setTypes(nt); if (e.copyTarget) t.addedType = src!.addedType; }
           if (e.copyTarget) this.msg(`${user.name}'s type changed to match ${src!.name}'s!`);
           else if (e.addType) this.msg(`${e.addType} type was added to ${t.name}!`);
           else this.msg(`${t.name} transformed into the ${nt.join("/")} type!`);
@@ -4523,6 +4584,7 @@ export class Battle {
           const t = targets[0];
           if (!t || t.fainted) break;
           for (const k of Object.keys(t.boosts) as BoostKey[]) user.boosts[k] = t.boosts[k];
+          this.copyBoostVolatiles(t, user);
           this.msg(`${user.name} copied ${t.name}'s stat changes!`);
           break;
         }
@@ -4703,7 +4765,7 @@ export class Battle {
           const t = targets[0], idx = user.ref.moves.findIndex((x) => x.id === move.id);
           const id = t && !t.fainted ? t.lastMoveId : null;
           const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
-          if (idx < 0 || !mv || mv.flags.includes(e.permanent ? "nosketch" : "failmimic") || user.ref.moves.some((x) => x.id === mv.id)) { this.msg("But it failed!"); break; }
+          if (user.transformed || idx < 0 || !mv || mv.flags.includes(e.permanent ? "nosketch" : "failmimic") || user.ref.moves.some((x) => x.id === mv.id)) { this.msg("But it failed!"); break; }
           if (!e.permanent) user.mimicked.push({ index: idx, slot: user.ref.moves[idx] });
           user.ref.moves[idx] = { id: mv.id, pp: mv.pp, maxPp: mv.pp };
           this.msg(e.permanent ? `${user.name} sketched ${mv.name}!` : `${user.name} learned ${mv.name}!`);
@@ -4839,7 +4901,7 @@ export class Battle {
           if (once.has(key)) break; once.add(key);
           const nt = this.naturalType() ?? e.fallback;
           if (!nt || user.terastallized || (user.types.length === 1 && user.types[0] === nt)) { this.msg("But it failed!"); break; }
-          user.typeOverride = [nt];
+          user.setTypes([nt]);
           this.msg(`${user.name} became the ${nt} type!`);
           break;
         }
@@ -5058,6 +5120,7 @@ export class Battle {
     const d = def?.duration;
     const fieldTurns = this.fieldParts().reduce<number | undefined>((n, p) => p.mods.volatileTurns?.[v] ?? n, undefined);
     t.volatiles.set(v, turns ?? (t !== user ? this.heldOf(user)?.volatileTurns?.[v] : undefined) ?? fieldTurns ?? (Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d) ?? -1);
+    if (def?.critStageIfTypes?.types.some((x) => t.types.includes(x))) t.critTyped.add(v); else t.critTyped.delete(v);
     t.volatileSource.set(v, { c: user, side: user.side, slot: this.sides[user.side].active.indexOf(user), move: this.effectMoveId ?? undefined });
     const text: Record<string, string> = { taunt: "fell for the taunt", torment: "was subjected to torment", infatuation: "fell in love", flinch: "flinched", redirect: "became the center of attention" };
     if (def?.startMessage !== undefined) { if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{move\}/g, moveName).replace(/\{source\}/g, user.name)); }
@@ -5255,7 +5318,7 @@ export class Battle {
           this.applyDamage(c, Math.max(1, Math.floor(c.maxHp / 16)) * c.toxicCounter, { indirect: true });
         }
       }
-      if (c.typeRestore) { c.typeOverride = c.typeRestore.types; c.typeRestore = null; }
+      if (c.typeRestore) { c.typeOverride = c.typeRestore.types; c.addedType = c.typeRestore.added; c.typeRestore = null; }
       for (const r of c.hooks.onResidual ?? []) {
         if (c.fainted || !this.condOk(c, r)) continue;
         if (r.healPercent && c.hp < c.maxHp) { this.heal(c, c.maxHp * frac(r.healPercent)); this.msg(r.message ? r.message.replaceAll("{name}", c.name) : `[${this.abilityName(c)}] ${c.name} restored HP.`); }

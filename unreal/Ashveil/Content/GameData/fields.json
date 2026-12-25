@@ -18518,7 +18518,8 @@
       "startMessage": "{name} is getting pumped!",
       "endMessage": "",
       "critStage": 2,
-      "passable": true
+      "passable": true,
+      "copiedWithBoosts": true
     },
     {
       "id": "disable",
@@ -18550,7 +18551,8 @@
       "id": "taunt",
       "name": "Taunt",
       "startMessage": "{name} fell for the taunt!",
-      "endMessage": "{name} shook off the taunt!"
+      "endMessage": "{name} shook off the taunt!",
+      "passable": true
     },
     {
       "id": "smacked-down",
@@ -18588,7 +18590,8 @@
         ],
         "multiplier": 2,
         "consumedOnUse": true
-      }
+      },
+      "passable": true
     },
     {
       "id": "helping-hand",
@@ -18606,7 +18609,9 @@
       "startMessage": "{name} concentrated intensely!",
       "endMessage": "",
       "duration": 2,
-      "critStage": 3
+      "critStage": 3,
+      "copiedWithBoosts": true,
+      "passable": true
     },
     {
       "id": "magnet-rise",
@@ -18614,7 +18619,8 @@
       "startMessage": "{name} levitated with electromagnetism!",
       "endMessage": "{name}'s electromagnetism wore off!",
       "duration": 5,
-      "airborne": true
+      "airborne": true,
+      "passable": true
     },
     {
       "id": "magic-coat",
@@ -18661,7 +18667,8 @@
       "endMessage": "{name} was freed from the telekinesis!",
       "duration": 3,
       "airborne": true,
-      "sureHitAgainst": true
+      "sureHitAgainst": true,
+      "passable": true
     },
     {
       "id": "octolock",
@@ -18737,7 +18744,9 @@
           "Dragon"
         ],
         "stage": 2
-      }
+      },
+      "copiedWithBoosts": true,
+      "passable": true
     },
     {
       "id": "rage",
@@ -18807,7 +18816,8 @@
       "duration": 2,
       "disablesFlags": [
         "sound"
-      ]
+      ],
+      "passable": true
     },
     {
       "id": "heal-block",
@@ -18818,7 +18828,8 @@
       "disablesFlags": [
         "heal"
       ],
-      "blocksHealing": true
+      "blocksHealing": true,
+      "passable": true
     },
     {
       "id": "tar-shot",
@@ -18827,7 +18838,8 @@
       "endMessage": "",
       "typeWeakness": {
         "Fire": 2
-      }
+      },
+      "passable": true
     },
     {
       "id": "embargo",
@@ -18835,7 +18847,8 @@
       "startMessage": "{name} can't use items anymore!",
       "endMessage": "{name} can use items again!",
       "duration": 5,
-      "suppressesItem": true
+      "suppressesItem": true,
+      "passable": true
     },
     {
       "id": "nightmare",
@@ -18910,7 +18923,8 @@
       "name": "No Retreat",
       "startMessage": "{name} can no longer escape because it used No Retreat!",
       "endMessage": "",
-      "trapsHolder": true
+      "trapsHolder": true,
+      "passable": true
     },
     {
       "id": "flash-fire",
@@ -18930,7 +18944,8 @@
       "startMessage": "{name} is getting pumped!",
       "endMessage": "",
       "critStage": 3,
-      "passable": true
+      "passable": true,
+      "copiedWithBoosts": true
     },
     {
       "id": "dragon-cheer-plus",
@@ -18943,7 +18958,9 @@
           "Dragon"
         ],
         "stage": 3
-      }
+      },
+      "copiedWithBoosts": true,
+      "passable": true
     },
     {
       "id": "obstruct-full",

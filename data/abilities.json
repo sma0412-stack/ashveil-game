@@ -497,6 +497,7 @@
     "name": "Disguise",
     "description": "Prevents the first instance of battle damage.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "decoy": {
@@ -706,6 +707,7 @@
     "name": "Flower Gift",
     "description": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
     "hooks": {
+      "inertWhenTransformed": true,
       "allyStatMultipliers": [
         {
           "weather": [
@@ -756,6 +758,7 @@
     "name": "Forecast",
     "description": "Changes Castform's type and form to match the weather.",
     "hooks": {
+      "inertWhenTransformed": true,
       "weatherTypes": {
         "sun": [
           "Fire"
@@ -924,6 +927,7 @@
     "name": "Gulp Missile",
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "gulpMissile": {
@@ -1074,6 +1078,7 @@
     "name": "Hunger Switch",
     "description": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
     "hooks": {
+      "inertWhenTransformed": true,
       "alternatesMode": true,
       "cantBeCopied": true,
       "altModeForm": "hangry"
@@ -1144,6 +1149,7 @@
     "name": "Ice Face",
     "description": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "decoy": {
@@ -1673,6 +1679,7 @@
     "name": "Neutralizing Gas",
     "description": "Neutralizes abilities of all Pokémon in battle.",
     "hooks": {
+      "inertWhenTransformed": true,
       "neutralizesAbilities": true,
       "cantBeCopied": true
     }
@@ -1972,6 +1979,7 @@
     "name": "Protosynthesis",
     "description": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "boostHighestStat": {
         "weather": [
@@ -2056,6 +2064,7 @@
     "name": "Quark Drive",
     "description": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "boostHighestStat": {
         "terrain": [
@@ -2336,6 +2345,7 @@
     "name": "Schooling",
     "description": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "onHpThreshold": {
@@ -2479,6 +2489,7 @@
     "name": "Shields Down",
     "description": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "onHpThreshold": {
@@ -2704,6 +2715,7 @@
     "name": "Stance Change",
     "description": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "onBeforeMove": {
@@ -3004,6 +3016,7 @@
     "name": "Tera Shift",
     "description": "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle. ",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "entryForm": {
@@ -3440,6 +3453,7 @@
     "name": "Zen Mode",
     "description": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "onHpThreshold": {
@@ -3455,6 +3469,7 @@
     "name": "Zero to Hero",
     "description": "Transforms into its Hero Form when switching out.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "heroForm": {
@@ -3669,6 +3684,7 @@
     "name": "Battle Bond",
     "description": "After knocking out a target, raises Attack, Special Attack and Speed by one stage. Once per battle.",
     "hooks": {
+      "inertWhenTransformed": true,
       "onKO": {
         "stats": {
           "atk": 1,
@@ -3726,6 +3742,7 @@
     "name": "Embody Aspect (Cornerstone)",
     "description": "Raises Defense by one stage when it Terastallizes.",
     "hooks": {
+      "inertWhenTransformed": true,
       "onSwitchIn": {
         "when": {
           "terastallized": true
@@ -3744,6 +3761,7 @@
     "name": "Embody Aspect (Hearthflame)",
     "description": "Raises Attack by one stage when it Terastallizes.",
     "hooks": {
+      "inertWhenTransformed": true,
       "onSwitchIn": {
         "when": {
           "terastallized": true
@@ -3762,6 +3780,7 @@
     "name": "Embody Aspect (Teal)",
     "description": "Raises Speed by one stage when it Terastallizes.",
     "hooks": {
+      "inertWhenTransformed": true,
       "onSwitchIn": {
         "when": {
           "terastallized": true
@@ -3780,6 +3799,7 @@
     "name": "Embody Aspect (Wellspring)",
     "description": "Raises Special Defense by one stage when it Terastallizes.",
     "hooks": {
+      "inertWhenTransformed": true,
       "onSwitchIn": {
         "when": {
           "terastallized": true
@@ -3851,6 +3871,7 @@
     "name": "Power Construct",
     "description": "Changes to its Complete form at half HP or less.",
     "hooks": {
+      "inertWhenTransformed": true,
       "cantBeCopied": true,
       "cantBeReplaced": true,
       "onHpThreshold": {

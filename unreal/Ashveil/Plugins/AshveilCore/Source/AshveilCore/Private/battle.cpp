@@ -73,26 +73,29 @@ BattleCreature::BattleCreature(const GameData& d, Creature* r, int s, int pi)
 
 void BattleCreature::setHp(double v) { ref->hp = static_cast<int>(std::max(0.0, std::min(static_cast<double>(stats[HP]), jsFloor(v)))); }
 
-const std::vector<std::string>& BattleCreature::baseTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
-const std::vector<std::string>& BattleCreature::types() const {
-  if (terastallized && *terastallized != "Stellar") return teraTypes_;
-  const std::vector<std::string>* t = &baseTypes();
+std::vector<std::string> BattleCreature::types() const {
+  if (terastallized && *terastallized != "Stellar") return {*terastallized};
+  return withAdded(bareTypes());
+}
+std::vector<std::string> BattleCreature::bareTypes() const {
+  if (terastallized) return *terastallized != "Stellar" ? std::vector<std::string>{*terastallized} : ownTypes();
+  std::vector<std::string> t = ownTypes();
   for (const auto& [v, n] : volatiles) {
     const json* d = data_->volatiles.find(v);
     const json* lt = get(d, "losesTypes");
     if (!lt) continue;
     std::vector<std::string> left;
-    for (const auto& x : *t) if (!jsonHas(lt, x)) left.push_back(x);
+    for (const auto& x : t) if (!jsonHas(lt, x)) left.push_back(x);
     if (left.empty()) if (const json* f = get(d, "typeIfNoneLeft")) left.push_back(f->get<std::string>());
-    typesScratch_ = std::move(left);
-    t = &typesScratch_;
+    t = std::move(left);
   }
-  return *t;
+  return t;
 }
 const json& BattleCreature::hooks() const {
   static const json kNoHooks = json::object();
   for (const auto& [v, n] : volatiles) if (truthy(get(data_->volatiles.find(v), "suppressesAbility"))) return kNoHooks;
   if (battle_ && battle_->abilityNeutralized(*this)) return kNoHooks;
+  if (transformed && truthy(get(&data_->hooksOf(ability), "inertWhenTransformed"))) return kNoHooks;
   if (battle_) if (const json* h = battle_->fieldHooks(ability, battle_->roleOf(*this), this)) return *h;
   return data_->hooksOf(ability);
 }
@@ -148,7 +151,7 @@ void BattleCreature::resetOnSwitchOut() {
   gulpCatch.reset();
   if (!terastallized) altMode = false;
   entryDone.clear();
-  if (weatherTyped) { weatherTyped = false; typeOverride.reset(); }
+  if (weatherTyped) { weatherTyped = false; setTypes(std::nullopt); }
   typeRestore.reset();
   stored.reset();
   if (transformed) { transformed = false; formId = preTransformForm; rawStatsChanged = true; }
@@ -159,6 +162,7 @@ void BattleCreature::resetOnSwitchOut() {
   boosts.fill(0);
   volatiles.clear();
   volatileSource.clear();
+  critTyped.clear();
   substituteHp = 0;
   protectStreak = 0;
   disabledMove.reset();
@@ -172,7 +176,7 @@ void BattleCreature::resetOnSwitchOut() {
   truantLoaf = false;
   boosterActive = false;
   lastHit.reset();
-  typeOverride.reset();
+  setTypes(std::nullopt);
   contactStacks = 0;
   toxicCounter = 0;
   lastMoveId.reset();
@@ -1074,7 +1078,7 @@ void Battle::applyBossEffect(BattleCreature& c, const json& e) {
   if (auto bs = get(e, "bossSide")) for (auto& ch : *bs) bossSideChange(ownSide(c), ch);
   if (auto p = get(e, "pseudo")) if (truthy(p)) setPseudo(idOf(*p), optInt(get(e, "pseudoTurns")), false);
   if (auto ty = get(e, "types")) {
-    c.typeOverride = strList(ty);
+    c.setTypes(strList(ty));
     msg(c.name() + " became " + join(*c.typeOverride, "/") + " type!");
   }
   if (auto mv = get(e, "moves")) {
@@ -1111,6 +1115,7 @@ void Battle::checkThreshold(BattleCreature& c, int when) {
   double threshold = num(get(th, "threshold"), 0);
   const json* above = get(th, "aboveForm");
   const json* below = get(th, "belowForm");
+  if (c.transformed && (truthy(above) || truthy(below) || truthy(get(th, "formChange")))) return;  // a copy keeps the form it copied
   if (truthy(above) || truthy(below)) {
     // two-way: the form always tracks which side of the threshold HP is on
     bool isBelow = c.hp() <= jsFloor(c.maxHp() * threshold);
@@ -1247,9 +1252,13 @@ void Battle::awardExp(BattleCreature& defeated) {
     if (share <= 0) continue;
     // effort values first (as in the games), from everyone who earns exp, even at the level cap
     gainEvs(data, *c->ref, evYield);
+    // a transformed creature learns moves into its own set, and only its HP grows: the copied stats stay
+    if (c->savedMoves) std::swap(c->ref->moves, *c->savedMoves);
     ExpResult r = gainExp(data, *c->ref, share, levelCap);
+    if (c->savedMoves) std::swap(c->ref->moves, *c->savedMoves);
     if (r.levelsGained > 0) {
-      c->stats = calcStats(data, *c->ref, c->formId);
+      if (c->transformed) c->stats[HP] = calcStats(data, *c->ref, c->preTransformForm)[HP];
+      else c->stats = calcStats(data, *c->ref, c->formId);
       msg(c->name() + " grew to level " + std::to_string(c->ref->level) + "!");
     }
     for (const auto& m : r.learned) msg(c->name() + " learned " + data.getMove(m).name + "!");
@@ -1265,7 +1274,7 @@ void Battle::onEntry(BattleCreature& c) {
   c.isActive = true;
   c.moveActions = 0;
   applyEntryForms(c);
-  if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.typeOverride = std::vector<std::string>{it->get<std::string>()};
+  if (truthy(get(c.hooks(), "typeFromItem"))) if (const json* it = get(heldOf(c), "itemType")) c.setTypes(std::vector<std::string>{it->get<std::string>()});
   {
     int hwSlot = -1;
     for (int k = 0; k < static_cast<int>(sides[c.side].active.size()); ++k) if (sides[c.side].active[k] == &c) hwSlot = k;
@@ -1367,8 +1376,9 @@ void Battle::onEntry(BattleCreature& c) {
     if (h && *h != c.formId) c.changeForm(*h, false);
     if (!c.heroAnnounced) { c.heroAnnounced = true; msg("[" + abilityName(c) + "] " + replaceAll(str(get(hf, "message")), "{name}", c.name())); }
   }
-  runSwitchInAbility(c);
+  runSwitchInAbility(c, true);
   if (!c.fainted()) fieldSwitchIn(c);
+  seekTraces();
   activationItems();
   if (const json* oe = get(c.boss, "onEntry"); oe && !c.bossEntryDone) {
     c.bossEntryDone = true;
@@ -1390,7 +1400,7 @@ void Battle::linkCommanders() {
   }
 }
 
-void Battle::runSwitchInAbility(BattleCreature& c) {
+void Battle::runSwitchInAbility(BattleCreature& c, bool entering) {
   syncWeatherTypes();
   linkCommanders();
   if (truthy(get(c.hooks(), "neutralizesAbilities"))) msg("[" + abilityName(c) + "] A strange gas filled the area!");
@@ -1498,6 +1508,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   }
   if (truthy(get(si, "copyAllyBoosts"))) {
     BattleCreature* pal = allyOf(c);
+    if (pal && !pal->fainted()) copyBoostVolatiles(*pal, c);
     bool any = false;
     if (pal && !pal->fainted()) for (int v : pal->boosts) if (v != 0) any = true;
     if (any) { c.boosts = pal->boosts; msg("[" + abilityName(c) + "] " + c.name() + " copied " + pal->name() + "'s stat changes!"); }
@@ -1507,7 +1518,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (const json* sv = get(si, "selfVolatile")) if (!c.volatiles.has(sv->get<std::string>())) addVolatile(c, c, sv->get<std::string>(), std::nullopt);
   if (truthy(get(si, "setRandomType"))) setRandomType(c);
   if (const json* st = get(si, "setType"); st && st->is_string() && !c.terastallized && !(c.types().size() == 1 && c.types()[0] == st->get<std::string>())) {
-    c.typeOverride = std::vector<std::string>{st->get<std::string>()};
+    c.setTypes(std::vector<std::string>{st->get<std::string>()});
     msg("[" + abilityName(c) + "] " + c.name() + " became the " + st->get<std::string>() + " type!");
   }
   if (truthy(get(si, "download"))) {
@@ -1518,23 +1529,46 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     const bool both = dl->is_object() && truthy(get(dl, "both"));
     if (any) boost(c, both ? json{{"atk", n}, {"spa", n}} : def < spd ? json{{"atk", n}} : json{{"spa", n}});
   }
-  if (truthy(get(si, "transform"))) {
+  // only on really coming in, and only the foe straight across (Imposter)
+  if (truthy(get(si, "transform")) && entering) {
     const auto& own = ownSide(c).active;
     const size_t slot = static_cast<size_t>(std::find(own.begin(), own.end(), &c) - own.begin());
     const auto& foes = foeSide(c).active;
-    BattleCreature* foe = slot < foes.size() && foes[slot] && !foes[slot]->fainted() ? foes[slot] : nullptr;
-    if (!foe) for (auto* f : foes) if (f && !f->fainted()) { foe = f; break; }
+    BattleCreature* foe = slot < foes.size() ? foes[slot] : nullptr;
     if (foe) transformInto(c, *foe, "[" + abilityName(c) + "] ");
   }
-  if (truthy(get(si, "trace"))) {
-    BattleCreature* foe = nullptr;
-    for (auto* f : foeSide(c).active) if (f && !f->fainted() && !truthy(get(get(data.abilities.find(f->ability), "hooks"), "cantBeCopied"))) { foe = f; break; }
-    if (foe) {
-      msg("[" + abilityName(c) + "] " + c.name() + " traced " + foe->name() + "'s " + abilityName(*foe) + "!");
-      c.ability = foe->ability;
-      runSwitchInAbility(c);
-    }
+  if (truthy(get(si, "trace"))) traceFoe(c);
+}
+
+void Battle::traceFoe(BattleCreature& c) {
+  if (truthy(get(heldOf(c), "abilityShield"))) return;
+  std::vector<BattleCreature*> foes;
+  for (auto* f : foeSide(c).active) if (f && !f->fainted() && data.abilities.find(f->ability) && !truthy(get(get(data.abilities.find(f->ability), "hooks"), "cantBeCopied"))) foes.push_back(f);
+  if (foes.empty()) return;
+  BattleCreature* foe = foes.size() == 1 ? foes[0] : foes[static_cast<size_t>(randInt(rng, 0, static_cast<int>(foes.size()) - 1))];
+  msg("[" + abilityName(c) + "] " + c.name() + " traced " + foe->name() + "'s " + abilityName(*foe) + "!");
+  c.ability = foe->ability;
+  runSwitchInAbility(c);
+}
+
+void Battle::seekTraces() {
+  for (auto* c : allActive()) if (!c->fainted() && truthy(get(get(c->hooks(), "onSwitchIn"), "trace"))) traceFoe(*c);
+}
+
+void Battle::copyBoostVolatiles(const BattleCreature& from, BattleCreature& to) {
+  auto goes = [&](const std::string& v) { return truthy(get(data.volatiles.find(v), "copiedWithBoosts")); };
+  for (const auto& [v, n] : to.volatiles.snapshot()) if (goes(v)) { to.volatiles.erase(v); to.volatileSource.erase(v); to.critTyped.erase(v); }
+  for (const auto& [v, n] : from.volatiles) if (goes(v)) {
+    const json* d = get(data.volatiles.find(v), "duration");
+    to.volatiles.set(v, d && d->is_number() ? d->get<int>() : -1);
+    if (from.critTyped.count(v)) to.critTyped.insert(v);
   }
+}
+
+void Battle::takeHitType(const BattleCreature& user, BattleCreature& target, const std::string& type) {
+  if (!truthy(get(target.hooks(), "becomeHitType")) || target.fainted() || target.terastallized || type == "???" || type == "Stellar" || target.hasType(type) || truthy(get(user.hooks(), "suppressSecondaries"))) return;
+  target.setTypes(std::vector<std::string>{type});
+  msg("[" + abilityName(target) + "] " + target.name() + " became the " + type + " type!");
 }
 
 void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
@@ -1548,11 +1582,13 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
   double keptSub = 0;
   std::vector<std::pair<std::string, int>> keptVols;
   std::vector<std::pair<std::string, BattleCreature::VolatileSource>> keptSrc;
+  std::vector<std::string> keptCrit;
   if (keep) {
     keptBoosts = out->boosts; keptSub = out->substituteHp;
     auto passable = [&](const std::string& v) { return pass == 2 ? get(data.volatiles.find(v), "substitute") != nullptr : truthy(get(data.volatiles.find(v), "passable")); };
     for (const auto& [v, n] : out->volatiles) if (passable(v)) keptVols.emplace_back(v, n);
     for (const auto& [v, s] : out->volatileSource) if (passable(v)) keptSrc.emplace_back(v, s);
+    for (const auto& v : out->critTyped) if (passable(v)) keptCrit.push_back(v);
   }
   std::vector<BattleCreature*> restart = out ? gasLeaving(*out) : std::vector<BattleCreature*>{};
   if (out) { primalCheck(out); freeCarried(*out, true); out->carriedBy = nullptr; }
@@ -1564,6 +1600,7 @@ void Battle::doSwitch(Side& side, int slot, int partyIndex, int pass) {
     if (pass != 2) incoming->boosts = keptBoosts;
     for (auto& [v, n] : keptVols) incoming->volatiles.set(v, n);
     for (auto& [v, s] : keptSrc) incoming->volatileSource.set(v, s);
+    for (auto& v : keptCrit) incoming->critTyped.insert(v);
     if (incoming->volatiles.has("substitute")) incoming->substituteHp = keptSub;
   }
   onEntry(*incoming);
@@ -2453,7 +2490,6 @@ void Battle::terastallize(BattleCreature& c) {
   const json* own = c.transformed ? nullptr : get(&c.species().raw, "tera");
   const Id before = c.ability;
   c.terastallized = c.teraType();
-  c.teraTypes_ = {*c.terastallized};
   ownSide(c).teraUsed = true;
   msg(c.name() + " Terastallized into the " + *c.terastallized + " type!");
   const json* tf = get(own, "form");
@@ -2489,7 +2525,7 @@ MoveDef Battle::teraBlastFor(const BattleCreature& user, const MoveDef& move) co
 }
 
 std::optional<Id> Battle::canMega(const BattleCreature& c) const {
-  if (c.megaEvolved || sides[c.side].megaUsed || !c.item) return std::nullopt;
+  if (c.megaEvolved || c.transformed || sides[c.side].megaUsed || !c.item) return std::nullopt;
   const json* ms = get(data.items.find(*c.item), "megaStone");
   if (!ms) return std::nullopt;
   // a creature in a stance/threshold form can still mega evolve from its base species
@@ -2624,6 +2660,7 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
     }
     runEjects();
     activationItems();
+    seekTraces();
     checkEnd();
   }
   turnQueue = nullptr;
@@ -2782,16 +2819,22 @@ void Battle::rollFieldPower(BattleCreature& user, const MoveDef& move, const std
 }
 
 bool Battle::transformInto(BattleCreature& c, BattleCreature& t, const std::string& prefix) {
-  if (&c == &t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted()) return false;
+  if (&c == &t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted() || c.illusionOf || t.illusionOf) return false;
+  if ((c.terastallized && *c.terastallized == "Stellar") || (get(&t.species().raw, "tera") && (c.terastallized || t.terastallized))) return false;
   const int hp = c.stats[HP];
+  const Id before = c.ability;
   c.preTransformForm = c.formId;
   c.formId = t.formId;
   c.stats = t.stats;
   c.stats[HP] = hp;
   c.rawStatsChanged = true;
-  c.typeOverride = t.baseTypes();
+  c.typeOverride = t.ownTypes();
+  c.addedType = t.addedType;
+  c.weatherTyped = false;
   c.ability = t.ability;
   c.boosts = t.boosts;
+  c.timesHit = t.timesHit;
+  copyBoostVolatiles(t, c);
   c.restoreMimicked();
   c.savedMoves = c.ref->moves;
   std::vector<MoveSlot> copied;
@@ -2799,6 +2842,7 @@ bool Battle::transformInto(BattleCreature& c, BattleCreature& t, const std::stri
   c.ref->moves = copied;
   c.transformed = true;
   msg(prefix + c.name() + " transformed into " + t.species().name + "!");
+  if (c.ability != before) runSwitchInAbility(c);
   return true;
 }
 
@@ -2942,12 +2986,12 @@ void Battle::syncWeatherTypes() {
       std::vector<std::string> w;
       for (const auto& t : *want) w.push_back(t.get<std::string>());
       if (c->weatherTyped && c->typeOverride && *c->typeOverride == w) continue;
-      c->typeOverride = w; c->weatherTyped = true;
+      c->setTypes(w); c->weatherTyped = true;
       std::string joined;
       for (size_t i = 0; i < w.size(); ++i) joined += (i ? "/" : "") + w[i];
       msg("[" + abilityName(*c) + "] " + c->name() + " transformed into the " + joined + " type!");
     } else if (c->weatherTyped) {
-      c->typeOverride.reset(); c->weatherTyped = false;
+      c->setTypes(std::nullopt); c->weatherTyped = false;
       msg(c->name() + " returned to its original type!");
     }
   }
@@ -2983,15 +3027,20 @@ bool Battle::abilityNeutralized(const BattleCreature& c) const {
   auto raw = [&](const BattleCreature& x) -> const json& { return data.hooksOf(x.ability); };
   if (truthy(get(&raw(c), "cantBeReplaced")) || (c.item && truthy(get(fieldHeld(*c.item), "abilityShield")))) return false;
   for (const auto& sd : sides) for (auto* o : sd.active)
-    if (o && o != &c && !o->fainted() && truthy(get(&raw(*o), "neutralizesAbilities")) && !hasVolatileWith(*o, "suppressesAbility")) return true;
+    if (o && o != &c && !o->fainted() && gasses(*o)) return true;
   return false;
 }
 
+bool Battle::gasses(const BattleCreature& c) const {
+  const json& h = data.hooksOf(c.ability);
+  return truthy(get(&h, "neutralizesAbilities")) && !(c.transformed && truthy(get(&h, "inertWhenTransformed"))) && !hasVolatileWith(c, "suppressesAbility");
+}
+
 std::vector<BattleCreature*> Battle::gasLeaving(BattleCreature& c) {
-  if (!truthy(get(&data.hooksOf(c.ability), "neutralizesAbilities")) || hasVolatileWith(c, "suppressesAbility")) return {};
+  if (!gasses(c)) return {};
   std::vector<BattleCreature*> others;
   for (auto* o : allActive()) if (o != &c && !o->fainted()) others.push_back(o);
-  for (auto* o : others) if (truthy(get(&data.hooksOf(o->ability), "neutralizesAbilities"))) return {};
+  for (auto* o : others) if (gasses(*o)) return {};
   msg("The effects of " + c.name() + "'s " + abilityName(c) + " wore off!");
   return others;
 }
@@ -3043,7 +3092,7 @@ void Battle::useMoveInner(BattleCreature& user, const Action& a) {
     bool goDefensive = move.category == "status" && (!truthy(df) || move.hasFlag(df->get<std::string>())) && (!dm || jsonHas(dm, move.id));
     const json* wantKey = move.category != "status" ? get(st, "offensiveForm") : goDefensive ? get(st, "defensiveForm") : nullptr;
     auto want = truthy(wantKey) ? user.resolveForm(idOf(*wantKey)) : std::nullopt;
-    if (!user.megaEvolved && want && *want != user.formId) {
+    if (!user.megaEvolved && !user.transformed && want && *want != user.formId) {
       user.changeForm(*want, false);
       msg(user.name() + " changed to " + user.species().name + "!");
       if (const json* sw = get(st, move.category != "status" ? "toOffensiveStats" : "toDefensiveStats")) boost(user, *sw);
@@ -3300,7 +3349,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
 
   const std::string type = rt.type;
   if (truthy(get(user.hooks(), "protean")) && !user.proteanUsed && !user.terastallized && type != "???" && !(user.types().size() == 1 && user.types()[0] == type)) {
-    user.typeOverride = std::vector<std::string>{type};
+    user.setTypes(std::vector<std::string>{type});
     user.proteanUsed = true;
     msg("[" + abilityName(user) + "] " + user.name() + " transformed into the " + type + " type!");
   }
@@ -3472,6 +3521,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
         afterDamagingHit(user, target, move, type, false);
         afterHitItems(user, target, move, 1, type);
         contactStatusFrom(user, target, move);
+        takeHitType(user, target, type);
       }
       if (kind == "userHp" && !user.fainted()) applyDamage(user, user.hp(), {true, nullptr});
       if (!isSplash) applyEffects(user, move, subbed ? std::vector<BattleCreature*>{} : std::vector<BattleCreature*>{&target}, onceDone, totalDealt);
@@ -3606,6 +3656,7 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
     }
     if (hits.count > 1 || hits.perHit) msg("Hit " + std::to_string(landed) + " time(s)!");
     if (landed > 0) anyLanded = true;
+    if (landed > 0 && !subbed) takeHitType(user, target, type);
     if (const json* da = get(&move.raw, "damagesTargetAllies"); landed > 0 && da) for (auto* pal : sides[target.side].active) {
       if (!pal || pal == &target || pal == &user || pal->fainted()) continue;
       msg("The bursting flame hit " + pal->name() + "!");
@@ -3686,10 +3737,12 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   if ((truthy(get(&move.raw, "flingsItem")) || truthy(get(&move.raw, "naturalGift"))) && user.item) { user.lastConsumed = user.item; user.itemUsedTurn = turn; user.item.reset(); }
   moveLanded = anyLanded;
   if (const json* ut = get(&move.raw, "usesUpType"); ut && anyLanded && !user.fainted()) {
-    std::vector<std::string> left;
-    for (const auto& t : user.baseTypes()) if (t != type) left.push_back(t);
-    if (truthy(get(ut, "untilTurnEnd")) && !user.typeRestore) user.typeRestore = user.typeOverride;
-    user.typeOverride = left.empty() ? std::vector<std::string>{"???"} : left;
+    if (!user.terastallized) {  // a Terastallized creature's types can't change
+      std::vector<std::string> left;
+      for (const auto& t : user.ownTypes()) if (t != type) left.push_back(t);
+      if (truthy(get(ut, "untilTurnEnd")) && !user.typeRestore) user.typeRestore = BattleCreature::TypeRestore{user.typeOverride, user.addedType};
+      user.setTypes(left.empty() ? std::vector<std::string>{"???"} : left);
+    }
     msg(replaceAll(str(get(ut, "message")), "{name}", user.name()));
   }
   if (get(&move.raw, "consecutivePower")) { if (anyLanded) user.moveStreak = BattleCreature::Streak{move.id, streakBefore + 1}; else user.moveStreak.reset(); }
@@ -3771,8 +3824,7 @@ bool Battle::rollCrit(int baseStage, const BattleCreature* user, const BattleCre
   if (user) for (const auto& [v, n] : user->volatiles) {
     const json* vd = data.volatiles.find(v);
     const json* it = get(vd, "critStageIfTypes");
-    bool match = false;
-    if (it) if (const json* ts = get(it, "types")) for (auto& t : *ts) if (contains(user->types(), t.get<std::string>())) { match = true; break; }
+    const bool match = it && user->critTyped.count(v);
     stage += match ? static_cast<int>(num(get(it, "stage"), 0)) : static_cast<int>(num(get(vd, "critStage"), 0));
   }
   if (target && user) if (const json* cs = get(user->hooks(), "critStageByTargetHp")) {
@@ -3925,10 +3977,6 @@ void Battle::afterDamagingHit(BattleCreature& user, BattleCreature& target, cons
     statusTypeBypass = false;
   }
   if (truthy(get(user.hooks(), "stealsOnHit")) && !user.fainted()) stealItem(user, target);
-  if (truthy(get(target.hooks(), "becomeHitType")) && !target.fainted() && !target.terastallized && !(target.types().size() == 1 && target.types()[0] == moveType) && moveType != "???") {
-    target.typeOverride = std::vector<std::string>{moveType};
-    msg("[" + abilityName(target) + "] " + target.name() + " became the " + moveType + " type!");
-  }
   if (const json* of = get(target.hooks(), "onFainted")) if (target.fainted() && !user.fainted() && (!truthy(get(of, "contactOnly")) || makesContact(user, move)) && !dampActive(user, &target)) {
     double amt = truthy(get(of, "lastHp")) ? (target.lastHit ? target.lastHit->amount : 0) : jsFloor(user.maxHp() * num(get(of, "damagePercent"), 0));
     if (amt > 0) { msg("[" + abilityName(target) + "] " + user.name() + " was hurt!"); applyDamage(user, std::max(1.0, amt), {true, nullptr}); }
@@ -4020,7 +4068,7 @@ void Battle::useFieldSeed(BattleCreature& c, const json& s) {
     std::vector<std::string> t;
     std::string joined;
     for (const auto& x : *ts) { t.push_back(x.get<std::string>()); joined += (joined.empty() ? "" : "/") + x.get<std::string>(); }
-    c.typeOverride = t;
+    c.setTypes(t);
     msg(c.name() + " became " + joined + " type!");
   }
   if (const json* ab = get(&s, "ability"); ab && !c.fainted()) { c.ability = ab->get<std::string>(); msg(c.name() + "'s ability became " + abilityName(c) + "!"); }
@@ -4440,7 +4488,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       if (!t || t->fainted() || ((copyT || resist) && !src)) { if (resist) msg("But it failed!"); continue; }
       std::vector<std::string> nt;
       const std::string add = str(get(e, "addType"));
-      if (copyT) nt = src->types();
+      if (copyT) {
+        for (auto& x : src->bareTypes()) if (x != "???") nt.push_back(x);
+        if (nt.empty() && src->addedType) nt = {"Normal"};
+      }
       else if (resist) {
         std::vector<std::string> opts;
         if (src->lastMoveId && data.moves.has(*src->lastMoveId)) {
@@ -4448,11 +4499,12 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
           for (auto& x : data.typechart["types"]) { const std::string ty = x.get<std::string>(); if (!user.hasType(ty) && typeCell(lm, ty) < 1) opts.push_back(ty); }
         }
         if (!opts.empty()) nt = {opts[randInt(rng, 0, static_cast<int>(opts.size()) - 1)]};
-      } else if (fromFirst) { if (!user.ref->moves.empty()) nt = {data.getMove(user.ref->moves[0].id).type}; }
-      else if (!add.empty()) { if (!t->hasType(add)) { nt = t->types(); nt.push_back(add); } }
+      } else if (fromFirst) { if (!user.ref->moves.empty()) { const std::string ft = data.getMove(user.ref->moves[0].id).type; if (!user.hasType(ft)) nt = {ft}; } }
+      else if (!add.empty()) { if (!t->hasType(add)) nt = {add}; }
       else if (const json* ts = get(e, "types")) for (auto& x : *ts) nt.push_back(x.get<std::string>());
-      if (nt.empty() || t->terastallized || truthy(get(t->hooks(), "typeFromItem")) || nt == t->types()) { msg("But it failed!"); continue; }
-      t->typeOverride = nt;
+      if (nt.empty() || t->terastallized || (truthy(get(t->hooks(), "typeFromItem")) && add.empty()) || (!copyT && nt == t->types())) { msg("But it failed!"); continue; }
+      if (!add.empty()) t->addedType = add;
+      else { t->setTypes(nt); if (copyT) t->addedType = src->addedType; }
       if (copyT) msg(user.name() + "'s type changed to match " + src->name() + "'s!");
       else if (!add.empty()) msg(add + " type was added to " + t->name() + "!");
       else {
@@ -4490,6 +4542,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       BattleCreature* t = targets.empty() ? nullptr : targets[0];
       if (!t || t->fainted()) continue;
       user.boosts = t->boosts;
+      copyBoostVolatiles(*t, user);
       msg(user.name() + " copied " + t->name() + "'s stat changes!");
     } else if (type == "invertBoosts") {
       if (done()) continue;
@@ -4683,7 +4736,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const MoveDef* mv = t && !t->fainted() && t->lastMoveId ? data.moves.find(*t->lastMoveId) : nullptr;
       bool known = false;
       if (mv) for (auto& x : user.ref->moves) if (x.id == mv->id) known = true;
-      if (idx < 0 || !mv || mv->hasFlag(permanent ? "nosketch" : "failmimic") || known) { msg("But it failed!"); continue; }
+      if (user.transformed || idx < 0 || !mv || mv->hasFlag(permanent ? "nosketch" : "failmimic") || known) { msg("But it failed!"); continue; }
       if (!permanent) user.mimicked.push_back({static_cast<size_t>(idx), user.ref->moves[static_cast<size_t>(idx)]});
       user.ref->moves[static_cast<size_t>(idx)] = MoveSlot{mv->id, mv->pp, mv->pp};
       msg(permanent ? user.name() + " sketched " + mv->name + "!" : user.name() + " learned " + mv->name + "!");
@@ -4829,7 +4882,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       std::string nt = naturalType();
       if (nt.empty()) nt = str(get(e, "fallback"));
       if (nt.empty() || user.terastallized || (user.types().size() == 1 && user.types()[0] == nt)) { msg("But it failed!"); continue; }
-      user.typeOverride = std::vector<std::string>{nt};
+      user.setTypes(std::vector<std::string>{nt});
       msg(user.name() + " became the " + nt + " type!");
     } else if (type == "fieldTypeGuard") {
       if (done()) continue;
@@ -5066,6 +5119,8 @@ void Battle::addVolatile(BattleCreature& user, BattleCreature& t, std::string v,
     else if (d->is_number()) n = d->get<int>();
   }
   t.volatiles.set(v, n);
+  t.critTyped.erase(v);
+  if (const json* ct = get(get(def, "critStageIfTypes"), "types")) for (const auto& x : *ct) if (t.hasType(x.get<std::string>())) { t.critTyped.insert(v); break; }
   int uslot = -1;
   for (int k = 0; k < static_cast<int>(sides[user.side].active.size()); ++k) if (sides[user.side].active[k] == &user) uslot = k;
   t.volatileSource.set(v, {&user, user.side, uslot, effectMoveId});
@@ -5310,7 +5365,7 @@ void Battle::endOfTurn() {
         applyDamage(*c, std::max(1.0, jsFloor(c->maxHp() / 16.0)) * c->toxicCounter, {true, nullptr});
       }
     }
-    if (c->typeRestore) { c->typeOverride = *c->typeRestore; c->typeRestore.reset(); }
+    if (c->typeRestore) { c->typeOverride = c->typeRestore->types; c->addedType = c->typeRestore->added; c->typeRestore.reset(); }
     if (auto res = get(c->hooks(), "onResidual")) {
       for (auto& r : *res) {
         if (c->fainted() || !condOk(*c, r)) continue;
@@ -5504,7 +5559,9 @@ const json* Battle::heldOf(const BattleCreature& c) const {
   if (c.item && pseudo.size()) for (const auto& [id, n] : pseudo) if (truthy(get(data.pseudo.find(id), "suppressesItems"))) return nullptr;
   const json* h = c.item && !truthy(get(c.hooks(), "klutz")) ? fieldHeld(*c.item) : nullptr;
   if (const json* sl = get(h, "species")) {
-    const SpeciesDef& sp = c.species();
+    // a copy of that species doesn't count, only the creature itself
+    const SpeciesDef& sp = c.transformed ? data.getSpecies(c.preTransformForm) : c.species();
+    if (c.transformed && truthy(get(h, "notWhenTransformed"))) return nullptr;
     bool ok = false;
     for (const auto& e : *sl) {
       const std::string id = e.get<std::string>();
@@ -6014,7 +6071,7 @@ void Battle::setRandomType(BattleCreature& c, bool tagged) {
   const json* pool = get(data.typechart, "types");
   if (c.terastallized || c.fainted() || !pool || pool->empty()) { if (!tagged) msg("But it failed!"); return; }
   const std::string t = (*pool)[static_cast<size_t>(randInt(rng, 0, static_cast<int>(pool->size()) - 1))].get<std::string>();
-  c.typeOverride = std::vector<std::string>{t};
+  c.setTypes(std::vector<std::string>{t});
   msg((tagged ? "[" + abilityName(c) + "] " : std::string()) + c.name() + " became the " + t + " type!");
 }
 

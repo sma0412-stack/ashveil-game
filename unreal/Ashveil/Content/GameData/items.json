@@ -3434,6 +3434,7 @@
     "category": "held",
     "description": "Held by Ditto: doubles its Defense.",
     "held": {
+      "notWhenTransformed": true,
       "species": [
         "132"
       ],
@@ -3451,6 +3452,7 @@
     "category": "held",
     "description": "Doubles Ditto’s Speed when held. The boost is lost after transforming.",
     "held": {
+      "notWhenTransformed": true,
       "species": [
         "132"
       ],

@@ -71,6 +71,8 @@ class BattleCreature {
   int shieldMax = 0;
   bool bossEntryDone = false;
   std::optional<std::vector<std::string>> typeOverride;
+  /** A type on top of its own (Trick-or-Treat, Forest's Curse): one at a time, gone when its types change. */
+  std::optional<std::string> addedType;
   bool koBoosted = false;
   BattleCreature* carriedBy = nullptr;  // the creature holding this one in the air (Sky Drop)
   Id carriedMove;
@@ -85,18 +87,17 @@ class BattleCreature {
   bool heroic = false;             // took its heroForm on switching out (Zero to Hero)
   bool heroAnnounced = false;
   bool entryFormAnnounced = false;  // an entry form's message has been shown this battle
-  bool weatherTyped = false;
+  bool weatherTyped = false;  // its types were set by weatherTypes (Forecast)
   int quickDrawTurn = -1;  // the turn Quick Draw last activated
-  // Burn Up on a field that rekindles it: the type override to go back to at the end of the turn
-  std::optional<std::optional<std::vector<std::string>>> typeRestore;       // its types were set by weatherTypes (Forecast)
+  // Burn Up on a field that rekindles it: the types to go back to at the end of the turn
+  struct TypeRestore { std::optional<std::vector<std::string>> types; std::optional<std::string> added; };
+  std::optional<TypeRestore> typeRestore;
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   bool rawStatsChanged = false;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
   std::optional<std::string> terastallized;
   /** Stellar: types that have had their one-time boost. */
   std::set<std::string> stellarBoosted;
-  std::vector<std::string> teraTypes_;  // backing store for types() while Terastallized
-  mutable std::vector<std::string> typesScratch_;  // backing store for types() while a volatile removes a type (Roost)
   std::optional<std::vector<MoveSlot>> originalMoves;
   /** Slots a temporary copy (Mimic) took over, put back when it leaves the field or the battle ends. */
   struct Mimicked { size_t index; MoveSlot slot; bool keepPp = false; };
@@ -119,6 +120,8 @@ class BattleCreature {
   /** Who caused each volatile: Leech Seed heals that slot, binding ends when that creature leaves. */
   struct VolatileSource { BattleCreature* c = nullptr; int side = 0; int slot = -1; std::string move; };
   OrderedMap<VolatileSource> volatileSource;
+  /** Volatiles whose critStageIfTypes matched when they started: that doesn't change with its types (Dragon Cheer). */
+  std::set<std::string> critTyped;
   double substituteHp = 0;
   /** Protect-style moves used in a row (each repeat works a third as often). */
   int protectStreak = 0;
@@ -179,9 +182,16 @@ class BattleCreature {
   bool fainted() const { return ref->hp <= 0; }
   int sleepTurns() const { return ref->sleepTurns.value_or(0); }
   void setSleepTurns(int v) { ref->sleepTurns = v; }
-  const std::vector<std::string>& types() const;
+  std::vector<std::string> types() const;
+  /** Its types now, without an added one. */
+  std::vector<std::string> bareTypes() const;
+  /** Its types without Terastallization and without an added one. */
+  const std::vector<std::string>& ownTypes() const { return typeOverride ? *typeOverride : data_->getSpecies(formId).types; }
+  std::vector<std::string> withAdded(std::vector<std::string> t) const { if (addedType && !contains(t, *addedType)) t.push_back(*addedType); return t; }
+  /** Replaces its types (nullopt: back to its species' own). An added type goes with the old ones. */
+  void setTypes(std::optional<std::vector<std::string>> t) { typeOverride = std::move(t); addedType.reset(); }
   /** Its types before Terastallizing (still count for STAB afterwards). */
-  const std::vector<std::string>& baseTypes() const;
+  std::vector<std::string> baseTypes() const { return withAdded(ownTypes()); }
   std::string teraType() const;
   std::string name() const;
   /** Its ability's hooks, as the active field changes them. */
@@ -418,7 +428,18 @@ class Battle {
 
   // entry / switching
   void onEntry(BattleCreature& c);
-  void runSwitchInAbility(BattleCreature& c);
+  /** entering: it is coming onto the field, not getting or regaining an ability while out there. */
+  void runSwitchInAbility(BattleCreature& c, bool entering = false);
+  /** Trace: copies a random foe's ability, if one of them has an ability that can be copied. */
+  void traceFoe(BattleCreature& c);
+  /** A Trace that found nothing to copy keeps looking: whenever a creature comes in and after each action. */
+  void seekTraces();
+  /** Volatiles that go along when stat changes are copied (critical-hit boosts: Transform, Psych Up, Costar). */
+  void copyBoostVolatiles(const BattleCreature& from, BattleCreature& to);
+  /** becomeHitType (Color Change): after a move's last hit the target takes the move's type, unless it already has it. */
+  void takeHitType(const BattleCreature& user, BattleCreature& target, const std::string& type);
+  /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
+  bool gasses(const BattleCreature& c) const;
   /** c becomes a copy of t (Transform, Imposter); false when it can't. */
   bool transformInto(BattleCreature& c, BattleCreature& t, const std::string& prefix = "");
   /** pass: 0 nothing, 1 stat stages and passable volatiles (Baton Pass), 2 only the substitute (Shed Tail). */

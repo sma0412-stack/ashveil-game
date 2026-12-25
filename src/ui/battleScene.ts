@@ -101,7 +101,7 @@ export class BattleScene {
       const at = foeEntry ? this.incoming.findIndex((l) => /^Go! /.test(l.text)) : -1;
       this.incoming.splice(at >= 0 ? at : this.incoming.length, 0, {
         text: line, snap: takeSnap(b),
-        offer: / wants to learn .+, but it already knows four moves\.$/.test(line) ? b.moveOffers[b.moveOffers.length - 1] : undefined,
+        offer: / wants to learn .+, but it already knows four moves\.$/.test(line) ? this.offerNow(b) : undefined,
         move: u ? {
           uid: u.user.ref.uid, side: u.user.side, type: u.type, category: u.move.category, power: u.move.power,
           selfTarget: ["self", "allySide", "allies", "adjacentAllyOrSelf", "entireField", "all"].includes(target),
@@ -112,6 +112,12 @@ export class BattleScene {
     this.shown = takeSnap(b);
   }
 
+  /** The move offer a line announces. One for a creature using borrowed moves (Transform, Mimic) waits until after the battle,
+   *  when it has its own back: replacing one now would be undone with the copy. */
+  private offerNow(b: Battle) {
+    const o = b.moveOffers[b.moveOffers.length - 1], c = o && b.sides[0].party.find((x) => x.ref === o.creature);
+    return c && (c.savedMoves || c.mimicked.length) ? undefined : o;
+  }
   /** Engine lines reworded the way the games announce creatures coming in. */
   private retell(t: string): string | null {
     if (/^--- Turn \d+ ---$/.test(t)) return null; // turn markers are for logs, not the player
