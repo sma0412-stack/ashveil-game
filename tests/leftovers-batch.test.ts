@@ -2214,3 +2214,15 @@ describe("field itemHooks", () => {
     expect(run("3", item)).toBeLessThan(0);
   });
 });
+
+describe("onSwitchIn selfStatsMessages", () => {
+  it("replaces the rise message per stat, and an empty line hides it", async () => {
+    const data = await load();
+    data.abilities.set("t-armor", { id: "t-armor", name: "Armor", description: "", hooks: { onSwitchIn: { selfStats: { def: 1, spd: 1 }, selfStatsMessages: { def: "{name} shone!", spd: "" } } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-armor" })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    expect([u.boosts.def, u.boosts.spd]).toEqual([1, 1]);
+    expect(b.log).toContain(`${u.name} shone!`);
+    expect(b.log.some((l) => l.includes("rose"))).toBe(false);
+  });
+});

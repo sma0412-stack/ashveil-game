@@ -3893,7 +3893,8 @@
         }
       ],
       "notes": [
-        "Not done: Arenite Wall. The sun damage happens even on the turn the sun ends. Dry Skin's rain healing is off here."
+        "Not done: Arenite Wall (not in the move data). The sun damage happens even on the turn the sun ends. Dry Skin's",
+        "rain healing is off here."
       ],
       "volatileResiduals": {
         "bound": {
@@ -4550,7 +4551,7 @@
         }
       },
       "notes": [
-        "Not done: Coal Furnace (not in the data), Arenite Wall."
+        "Not done: Coal Furnace (not in the data), Arenite Wall (not in the move data)."
       ],
       "flinchDamage": {
         "percent": 0.25,
@@ -10814,6 +10815,9 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!"
             }
           }
         },
@@ -10821,6 +10825,9 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!"
             }
           }
         },
@@ -10828,6 +10835,9 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!"
             }
           }
         },
@@ -10836,6 +10846,10 @@
             "selfStats": {
               "def": 1,
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!",
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -10844,6 +10858,10 @@
             "selfStats": {
               "atk": 1,
               "spa": 1
+            },
+            "selfStatsMessages": {
+              "atk": "The fairy king's sword empowered {name}!",
+              "spa": ""
             }
           }
         },
@@ -10851,6 +10869,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -10858,6 +10879,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -10865,6 +10889,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s reflective armor boosted its Special Defense!"
             }
           }
         },
@@ -10872,6 +10899,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -10879,6 +10909,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spa": 1
+            },
+            "selfStatsMessages": {
+              "spa": "{name}'s magical power boosted its Special Attack!"
             }
           }
         },
@@ -10913,6 +10946,10 @@
             "selfStats": {
               "def": 1,
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!",
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -11154,9 +11191,7 @@
           ]
         }
       },
-      "notes": [
-        "Switch-in boosts show the stat messages, not the wiki's."
-      ]
+      "notes": []
     },
     {
       "id": "bewitched-woods-field",
@@ -15043,6 +15078,9 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!"
             }
           }
         },
@@ -15051,6 +15089,9 @@
           "onSwitchIn": {
             "selfStats": {
               "def": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!"
             }
           }
         },
@@ -15059,6 +15100,10 @@
             "selfStats": {
               "def": 2,
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "def": "{name}'s shining armor boosted its Defense!",
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -15067,6 +15112,10 @@
             "selfStats": {
               "atk": 2,
               "spa": 1
+            },
+            "selfStatsMessages": {
+              "atk": "{name}'s ferocious heart boosted its Attack!",
+              "spa": "{name}'s ferocious heart boosted its Special Attack!"
             }
           }
         },
@@ -15083,6 +15132,10 @@
             "selfStats": {
               "atk": 1,
               "spa": 1
+            },
+            "selfStatsMessages": {
+              "atk": "{name}'s ferocious heart boosted its Attack!",
+              "spa": "{name}'s ferocious heart boosted its Special Attack!"
             }
           }
         },
@@ -15092,6 +15145,10 @@
             "selfStats": {
               "atk": 1,
               "spa": 1
+            },
+            "selfStatsMessages": {
+              "atk": "{name}'s ferocious heart boosted its Attack!",
+              "spa": "{name}'s ferocious heart boosted its Special Attack!"
             }
           }
         },
@@ -15100,6 +15157,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -15108,6 +15168,9 @@
           "onSwitchIn": {
             "selfStats": {
               "spd": 1
+            },
+            "selfStatsMessages": {
+              "spd": "{name}'s magical power boosted its Special Defense!"
             }
           }
         },
@@ -15270,9 +15333,9 @@
         }
       },
       "notes": [
-        "Not done: switching in attack order, Stalwart's message, the custom switch-in messages. The knock-out boost uses",
-        "the fallen creature's highest raw stat. Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and",
-        "the message for a blocked forced switch names its target (the wiki doesn't say who)."
+        "Not done: switching in attack order, Stalwart's message. The knock-out boost uses the fallen creature's highest raw",
+        "stat. Which of 'For Glory!' and 'For Honor!' goes with which list is a guess, and the message for a blocked forced",
+        "switch names its target (the wiki doesn't say who)."
       ],
       "petrifyDrainExempt": {
         "abilities": [
@@ -17410,9 +17473,10 @@
         }
       },
       "notes": [
-        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form, Arenite Wall, Soul Dew (not in the",
-        "data). The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate",
-        "abilities in the data. Which message goes with which boosted move is partly a guess."
+        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data), Arenite Wall",
+        "(not in the move data), Soul Dew (not in the data). The Primordial Sea change is written as a switch- in change.",
+        "The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is",
+        "partly a guess."
       ],
       "secretPower": {
         "type": "status",

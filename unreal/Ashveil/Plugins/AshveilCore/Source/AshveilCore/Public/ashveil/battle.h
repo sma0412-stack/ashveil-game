@@ -580,7 +580,9 @@ class Battle {
   bool abilityNeutralized(const BattleCreature& c) const;
   std::vector<BattleCreature*> gasLeaving(BattleCreature& c);
   void restartAbilities(std::vector<BattleCreature*> list);
-  bool copyingBoosts = false;                 // an Opportunist-style copy is being applied
+  bool copyingBoosts = false;
+  const json* boostMessages = nullptr;        // per-stat lines replacing "rose" during a switch-in selfStats boost
+  const BattleCreature* boostMessagesFor = nullptr;                 // an Opportunist-style copy is being applied
   bool vsTargetOk(const BattleCreature& user, const BattleCreature& target, const json& k) const;
   const BattleCreature* allyGuardFor(const BattleCreature& t, const BattleCreature* source) const;
   std::optional<double> calledBoost;  // power multiplier a move-calling move gives the move it calls (Me First)  // the creature being chased as it switches out (Pursuit)

@@ -539,6 +539,8 @@ export interface AbilityHooks {
     selfVolatile?: Id;
     /** Boosts the holder on entry (Intrepid Sword). */
     selfStats?: Partial<Record<BoostKey, number>>;
+    /** Lines shown in place of the usual "rose" message for these stats when selfStats raises them; {name} = the holder, "" = no line. */
+    selfStatsMessages?: Partial<Record<BoostKey, string>>;
     /** The holder becomes this single type on entry (RKS System as ??? on a glitch field). */
     setType?: string;
     /** Said before selfStats; {name} is the holder, {ability} its ability. */

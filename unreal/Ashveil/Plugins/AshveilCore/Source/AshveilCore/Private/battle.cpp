@@ -1122,7 +1122,9 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     }
     int before = c.boosts[i];
     c.boosts[i] = std::max(-6, std::min(6, before + v));
-    if (c.boosts[i] != before) {
+    const json* custom = c.boosts[i] > before && boostMessagesFor == &c ? get(boostMessages, k) : nullptr;
+    if (custom) { if (!custom->get<std::string>().empty()) msg(replaceAll(custom->get<std::string>(), "{name}", c.name())); }
+    else if (c.boosts[i] != before) {
       std::string how = std::abs(v) > 2 ? " drastically" : std::abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : "";
       msg(c.name() + "'s " + statLabel(k) + " " + (v > 0 ? "rose" : "fell") + how + "!");
     } else if (v != 0) {
@@ -1389,7 +1391,13 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
     }
   }
   if (const json* m = get(si, "message"); truthy(m)) msg(replaceAll(replaceAll(m->get<std::string>(), "{name}", c.name()), "{ability}", abilityName(c)));
-  if (auto ss = get(si, "selfStats")) boost(c, *ss);
+  if (auto ss = get(si, "selfStats")) {
+    boostMessages = get(si, "selfStatsMessages");
+    boostMessagesFor = &c;
+    try { boost(c, *ss); } catch (...) { boostMessages = nullptr; boostMessagesFor = nullptr; throw; }
+    boostMessages = nullptr;
+    boostMessagesFor = nullptr;
+  }
   if (truthy(get(si, "clearScreens"))) {
     bool any = false;
     for (auto& s : sides) for (const auto& [id, t] : s.conditions.snapshot()) if (get(data.sideConditions.find(id), "damageReduction")) { s.conditions.erase(id); any = true; }

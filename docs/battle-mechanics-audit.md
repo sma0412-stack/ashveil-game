@@ -1200,6 +1200,11 @@ as Water Absorb, Chill Drive absorbs Ice moves the same way, Shock Drive as Moto
 `itemHooks`). Its ability isn't replaced, so the "[ability]" tag in the absorb message names its real ability, and
 anything that suppresses its ability also stops the drive effect. Both of those are my choices; the wiki doesn't say.
 
+Colosseum and Fairy Tale switch-in boosts now show the wiki's lines ("shining armor", "magical power", "ferocious
+heart", "the fairy king's sword") in place of the stat messages (switch-in `selfStatsMessages`). Where a field adds to
+an ability's own boost (Intrepid Sword, Dauntless Shield) the custom line replaces the usual message for the whole rise.
+Fairy Tale's extra "The fairy king's shield protects" line for Dauntless Shield isn't shown.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

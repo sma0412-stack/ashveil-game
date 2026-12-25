@@ -1577,6 +1577,8 @@ export class Battle {
     return best;
   }
 
+  /** Set around a boost() call: lines that replace the "rose" message per stat (switch-in selfStatsMessages). */
+  boostMessages: { c: BattleCreature; lines: Partial<Record<BoostKey, string>> } | null = null;
   boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false) {
     const mult = c.hooks.statChangeMultiplier ?? 1;
     let droppedByFoe = false;
@@ -1602,7 +1604,9 @@ export class Battle {
       }
       const before = c.boosts[k];
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
-      if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
+      const custom = c.boosts[k] > before && this.boostMessages?.c === c ? this.boostMessages.lines[k] : undefined;
+      if (custom !== undefined) { if (custom) this.msg(custom.replaceAll("{name}", c.name)); }
+      else if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
       if (c.boosts[k] < before) c.loweredTurn = this.turn;
       if (c.boosts[k] > before) c.raisedTurn = this.turn;
@@ -1820,7 +1824,10 @@ export class Battle {
       }
     }
     if (si.message) this.msg(si.message.replaceAll("{name}", c.name).replaceAll("{ability}", this.abilityName(c)));
-    if (si.selfStats) this.boost(c, si.selfStats);
+    if (si.selfStats) {
+      this.boostMessages = si.selfStatsMessages ? { c, lines: si.selfStatsMessages } : null;
+      try { this.boost(c, si.selfStats); } finally { this.boostMessages = null; }
+    }
     if (si.clearScreens) {
       let any = false;
       for (const s of this.sides) for (const [id] of [...s.conditions]) if (this.data.sideConditions.get(id)?.damageReduction) { s.conditions.delete(id); any = true; }
