@@ -1459,6 +1459,11 @@ V Battle_inflictStatus(const V& self, const Args& a) {
   if (s_.is(s_tox)) { t_.put(k_toxicCounter, V(0.0)); }
   const V names_ = V::rec().p(k_brn, s_burned).p(k_par, s_paralyzed).p(k_psn, s_poisoned).p(k_tox, s_badly_poisoned).p(k_slp, s_asleep).p(k_frz, s_frozen).p(k_ptr, s_petrified);
   Battle_msg(self, {js::cat({t_.get(k_name), " is ", names_.at(s_), "!"})});
+  const V undone_ = (t_.get(k_transformed).b() ? V() : t_.get(k_species).get(k_undoneBy));
+  if (undone_.oget(k_status).eq(s_)) {
+    BattleCreature_settleForm(t_, {undone_.get(k_form), V(true)});
+    Battle_msg(self, {js::cat({t_.get(k_name), " changed to ", t_.get(k_species).get(k_name), "!"})});
+  }
   const V pp_ = source_.oget(k_hooks).oget(k_onPoisonInflicted);
   if (((((pp_.b() && !source_.eq(t_)) && (s_.is(s_psn) || s_.is(s_tox))) && self.get(k_currentMoveUser).eq(source_)) && !t_.get(k_volatiles).has(pp_.get(k_volatile)))) { Battle_aside(self, {V::fn([=](const Args& a) -> V {  return Battle_addVolatile(self, {source_, t_, pp_.get(k_volatile)}); })}); }
   if (((((((source_.b() && !source_.eq(t_)) && t_.get(k_hooks).get(k_synchronize).b()) && !s_.is(s_slp)) && !s_.is(s_frz)) && !source_.get(k_status).b()) && !source_.get(k_fainted).b())) {

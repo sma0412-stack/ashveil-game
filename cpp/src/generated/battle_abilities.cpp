@@ -590,6 +590,16 @@ V Battle_bounceBoost(const V& self, const Args& a) {
   Battle_boost(self, {c_, ob_.get(k_stats)}); return V();
 }
 
+V Battle_swapMoves(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& swap_ = a[1];
+  for (js::Iter it1(c_.get(k_ref).get(k_moves), js::Iter::Entries); it1.next();) { const V i_ = it1.at(0); const V slot_ = it1.at(1);
+    const V to_ = js::opt(swap_, [&](const V& o3) { return o3.at(slot_.get(k_id)); });
+    if ((!to_.b() || !self.get(k_data).get(k_moves).has(to_))) { continue; }
+    c_.get(k_mimicked).push({V::rec().p(k_index, i_).p(k_slot, slot_).p(k_keepPp, V(true))});
+    c_.get(k_ref).get(k_moves).putAt(i_, V::rec().spread(slot_).p(k_id, to_));
+  } return V();
+}
+
 V Battle_applyEntryForms(const V& self, const Args& a) {
   const V& c_ = a[0];
   for (js::Iter it1(V::arr({V::fn([=](const Args& a) -> V {  return Battle_heldOf(self, {c_}).oget(k_entryForm); }), V::fn([=](const Args& a) -> V {  return c_.get(k_hooks).get(k_entryForm); })})); it1.next();) { const V pick_ = it1.value();
@@ -599,12 +609,7 @@ V Battle_applyEntryForms(const V& self, const Args& a) {
     if (!id_.b()) { continue; }
     const bool changed_ = !id_.eq(c_.get(k_formId));
     if (changed_) { BattleCreature_settleForm(c_, {id_, V(!!ef_.get(k_adoptAbility).b())}); }
-    for (js::Iter it2(c_.get(k_ref).get(k_moves), js::Iter::Entries); it2.next();) { const V i_ = it2.at(0); const V slot_ = it2.at(1);
-      const V to_ = js::opt(ef_.get(k_moveSwap), [&](const V& o4) { return o4.at(slot_.get(k_id)); });
-      if ((!to_.b() || !self.get(k_data).get(k_moves).has(to_))) { continue; }
-      c_.get(k_mimicked).push({V::rec().p(k_index, i_).p(k_slot, slot_).p(k_keepPp, V(true))});
-      c_.get(k_ref).get(k_moves).putAt(i_, V::rec().spread(slot_).p(k_id, to_));
-    }
+    Battle_swapMoves(self, {c_, ef_.get(k_moveSwap)});
     if (((changed_ && ef_.get(k_message).b()) && !c_.get(k_entryFormAnnounced).b())) {
       c_.put(k_entryFormAnnounced, V(true));
       Battle_msg(self, {ef_.get(k_message).replaceAll(s_name, c_.get(k_name))});

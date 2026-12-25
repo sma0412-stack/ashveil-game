@@ -99,7 +99,7 @@ export class Battle {
     this.levelCap = opts.levelCap ?? 100;
     const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
       id, party: party.map((c, i) => new BattleCreature(data, c, id, i, opts.crests?.[id] ?? [])),
-      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
+      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, burstUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
     for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr), cr); c.gassed = (cr) => this.abilityNeutralized(cr); }

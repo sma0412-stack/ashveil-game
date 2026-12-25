@@ -117,7 +117,7 @@ const data = await loadGameDataFromDir("data");
 const heldPool = [...data.items.values()].filter((i) => ((i.held && Object.keys(i.held).length) || (i.crest && i.category === "held")) && !i.stub && !i.megaStone && !i.zCrystal).map((i) => i.id);
 const fieldIds: string[] = JSON.parse(readFileSync("data/field_effects.json", "utf8")).terrains.map((t: { id: string }) => t.id).filter((id: string) => data.terrains.has(id));
 // species with a usable learnset, leaving out forms that only exist mid-battle or for bosses
-const BATTLE_ONLY = /mega|enraged|sorrowful|unleashed|schooled|amassed|-solo|-school$|-zen$|^774-red$|-blade$|-busted$|-noice$|-hangry$|-hero$|-complete$|-gulping$|-gorging$|-primal$|-crowned$|-terastal$|-stellar$|-mask$|^(487|483|484)-origin$/;
+const BATTLE_ONLY = /mega|enraged|sorrowful|unleashed|schooled|amassed|-solo|-school$|-zen$|^774-red$|-blade$|-busted$|-noice$|-hangry$|-hero$|-complete$|-gulping$|-gorging$|-primal$|-crowned$|-terastal$|-stellar$|-ultra$|-pirouette$|^351-|-mask$|^(487|483|484)-origin$/;
 const pool = [...data.species.keys()].filter((id) => !BATTLE_ONLY.test(id) && randomMoves(data, id, 100) !== null);
 
 mkdirSync(OUT, { recursive: true });

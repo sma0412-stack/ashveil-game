@@ -12,7 +12,7 @@ export function findEvolution(data: GameData, c: Creature, trigger: EvoTrigger):
   const held = c.item ? data.items.get(c.item)?.blocksEvolution : undefined;
   if (trigger.kind === "levelUp" && (held === true || (Array.isArray(held) && held.includes(c.speciesId)))) return null;
   for (const e of data.getSpecies(c.speciesId).evolutions) {
-    if (!data.species.has(String(e.to))) continue;
+    if (!data.species.has(String(e.to)) || (e.natures && !e.natures.includes(c.nature))) continue;
     switch (e.method) {
       case "level":
         if (trigger.kind === "levelUp" && c.level >= (e.level ?? 1)) return e;

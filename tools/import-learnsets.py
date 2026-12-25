@@ -4,8 +4,8 @@
 Each species gets {"machine": [ids], "egg": [ids], "tutor": [ids]} (empty lists left out) from the same game
 (version group) its level-up learnset came from (data/fetch-report.json versionGroupBySpecies), so the
 moves are legal together in one game. Egg moves are also inherited down evolution lines (a creature
-can carry the egg moves of the species it evolved from). Only the numbered species get a list; forms
-and custom entries fall back to their base species at runtime (GameData.teachableMoves).
+can carry the egg moves of the species it evolved from). Only the numbered species get a list here: forms keep
+the one tools/import-forms.py gave them, or fall back to their base species' at runtime (GameData.teachableMoves).
 
 Moves that aren't in data/moves.json are left out and listed; fetch them with
   python3 tools/fetch_1025_species.py --extras-only --mirror --moves a,b,c
@@ -67,14 +67,16 @@ def main():
         if sid in seen:
             return set()
         seen.add(sid)
-        mine = {m for m, meth in own.get(sid, {}).items() if meth == "egg"}
+        s = by_id[sid]
+        mine = {m for m, meth in own.get(sid, {}).items() if meth == "egg"} | (set() if sid.isdigit() else set(s.get("teachable", {}).get("egg", [])))
         for par in parents.get(sid, []):
             mine |= eggs_of(par, seen)
         return mine
 
     for s in species:
         if s["id"] not in own:
-            s.pop("teachable", None)
+            if s["id"].isdigit():
+                s.pop("teachable", None)
             continue
         moves = dict(own[s["id"]])
         for m in eggs_of(s["id"], set()):

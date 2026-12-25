@@ -16,7 +16,9 @@ export type Action =
 /** One entry of a turn's action order. */
 /** order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket (Quick Claw, Stall). */
 /** at: who stood where a move was aimed as the turn began. */
-export type TurnEntry = { a: Action; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
+/** What a creature does ahead of its move, as an entry of its own in the turn's order. */
+export type Prepare = { kind: "prepare"; slot: number; what: "mode" | "mega" | "tera" | "ready" };
+export type TurnEntry = { a: Action | Prepare; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
 export interface Side {
   id: SideId;
   party: BattleCreature[];
@@ -24,6 +26,7 @@ export interface Side {
   hazards: Map<Id, number>; // hazard id -> layers
   conditions: Map<Id, number>; // side condition id -> turns left
   megaUsed: boolean;
+  burstUsed: boolean;
   zUsed: boolean;
   teraUsed: boolean;
   /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */

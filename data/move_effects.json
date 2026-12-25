@@ -111,7 +111,15 @@
     "commandedStats": {
       "atk": 1
     },
-    "boostedAsSecondary": true
+    "boostedAsSecondary": true,
+    "commandedStatsBy": {
+      "978-droopy": {
+        "def": 1
+      },
+      "978-stretchy": {
+        "spe": 1
+      }
+    }
   },
   "sky-drop": {
     "charge": {
@@ -1003,7 +1011,12 @@
       "light-screen",
       "aurora-veil",
       "arenite-wall"
-    ]
+    ],
+    "typeByForm": {
+      "128-paldea-combat-breed": "Fighting",
+      "128-paldea-blaze-breed": "Fire",
+      "128-paldea-aqua-breed": "Water"
+    }
   },
   "psychic-fangs": {
     "breaksScreens": [

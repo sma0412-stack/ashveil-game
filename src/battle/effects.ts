@@ -987,6 +987,8 @@ export const effects = part({
     if (s === "tox") t.toxicCounter = 0;
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen", ptr: "petrified" };
     this.msg(`${t.name} is ${names[s]}!`);
+    const undone = t.transformed ? undefined : t.species.undoneBy;
+    if (undone?.status === s) { t.settleForm(undone.form, true); this.msg(`${t.name} changed to ${t.species.name}!`); }
     const pp = source?.hooks.onPoisonInflicted;
     if (pp && source !== t && (s === "psn" || s === "tox") && this.currentMoveUser === source && !t.volatiles.has(pp.volatile)) this.aside(() => this.addVolatile(source!, t, pp.volatile));
     if (source && source !== t && t.hooks.synchronize && s !== "slp" && s !== "frz" && !source.status && !source.fainted) {

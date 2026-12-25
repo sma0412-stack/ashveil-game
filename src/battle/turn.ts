@@ -3,7 +3,7 @@ import { frac } from "../core/forms";
 import { chance, randInt } from "../core/rng";
 import type { Id, ItemDef } from "../core/types";
 import type { BattleCreature } from "./creature";
-import type { Action, TurnEntry } from "./types";
+import type { Action, Prepare, TurnEntry } from "./types";
 import { ORDER, modify, part } from "./util";
 
 export const turn = part({
@@ -20,6 +20,7 @@ export const turn = part({
     for (const c of this.allActive()) c.activeTurns++;
     const queue: TurnEntry[] = [];
     const zTaken = [false, false];
+    this.chosen = new Map();
     for (const [sid, acts] of [[0, actions0], [1, actions1]] as const) for (const act of acts) {
       let a = this.lockedAction(sid, act);
       const side = this.sides[sid], c = side.active[a.slot];
@@ -28,11 +29,11 @@ export const turn = part({
       if (a.kind === "move" && a.z) {
         if (zTaken[sid] || !this.canZ(c, a.moveIndex)) a = { ...a, z: false }; else zTaken[sid] = true;
       }
+      this.chosen.set(c, a);
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
       const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : ORDER.leave;
       queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
     }
-    this.chosen = new Map(queue.map((q) => [q.c, q.a]));
     this.clearTurnFlags();
     this.turnQueue = queue;
     this.turnPos = 0;
@@ -86,6 +87,7 @@ export const turn = part({
   act(q: TurnEntry): boolean {
     const { a, c, side } = q;
     if (c.fainted || side.active[a.slot] !== c) return false;
+    if (a.kind === "prepare") return this.prepare(c, a.what);
     c.movedThisTurn = true;
     if (a.kind !== "move" && c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     switch (a.kind) {
@@ -148,22 +150,35 @@ export const turn = part({
     if (!t?.isActive || t.fainted || !(q.c.hooks.ignoresRedirection || this.moveFor(q.c, a).flags.includes("snipe"))) return a;
     return { ...a, target: { side: t.side, slot: this.sides[t.side].active.indexOf(t) } };
   },
-  /** Between the switches and the moves: Mega Evolution, then Terastallization, then moves that show themselves early (Focus Punch). */
+  /**
+   * Between the switches and the moves: whoever does something ahead of its move gets an entry of its own for it. Mega Evolution comes
+   * first, then Terastallization, then moves that show themselves early (Focus Punch).
+   */
   beforeMoves(queue: TurnEntry[]) {
-    const movers = () => {
-      const on = queue.filter((q) => q.a.kind === "move" && !q.c.fainted && q.side.active[q.a.slot] === q.c);
-      for (const q of on) q.spe = this.turnSpeed(q.c);
-      return on.sort((x, y) => y.spe - x.spe || x.tie - y.tie);
-    };
-    for (const q of movers()) if (q.a.kind === "move" && q.c.hooks.modeByCategory && !q.c.fainted) this.takeMode(q.c, this.chosenMove(q.c, q.a).category);
-    for (const q of movers()) if (q.a.kind === "move" && q.a.mega && !q.c.fainted) this.megaEvolve(q.c);
-    for (const q of movers()) if (q.a.kind === "move" && q.a.tera && !q.c.fainted) this.terastallize(q.c);
-    for (const q of movers()) {
-      const pt = q.a.kind === "move" && !q.c.volatiles.has("recharge") ? this.moveFor(q.c, q.a).preTurn : undefined;
-      if (pt?.message) this.msg(pt.message.replace(/\{name\}/g, q.c.name));
-      if (pt?.volatile) this.addVolatile(q.c, q.c, pt.volatile);
+    for (const q of queue.slice(this.turnPos)) {
+      const a = q.a, c = q.c;
+      if (a.kind !== "move" || c.fainted || q.side.active[a.slot] !== c) continue;
+      const add = (order: number, what: Prepare["what"]) => queue.push({ a: { kind: "prepare", slot: a.slot, what }, c, side: q.side, order, edge: 0, prio: 0, spe: 0, tie: q.tie });
+      if (c.hooks.modeByCategory) add(ORDER.mode, "mode");
+      if (a.mega) add(ORDER.mega, "mega");
+      if (a.tera) add(ORDER.tera, "tera");
+      if (!c.volatiles.has("recharge") && this.moveFor(c, a).preTurn) add(ORDER.ready, "ready");
     }
-    this.checkEnd();
+  },
+  prepare(c: BattleCreature, what: Prepare["what"]): boolean {
+    const mine = this.turnQueue!.find((e) => e.c === c && e.a.kind === "move"), a = mine?.a;
+    if (!mine || a?.kind !== "move") return false;
+    if (what === "mode") this.takeMode(c, this.chosenMove(c, a).category);
+    else if (what === "mega") {
+      // a crystal that has just made its holder burst has its Z-Move only from the next turn on
+      if (this.megaEvolve(c) && a.z) mine.a = { ...a, z: false };
+    } else if (what === "tera") this.terastallize(c);
+    else {
+      const pt = this.moveFor(c, a).preTurn;
+      if (pt?.message) this.msg(pt.message.replace(/\{name\}/g, c.name));
+      if (pt?.volatile) this.addVolatile(c, c, pt.volatile);
+    }
+    return true;
   },
   /** Someone still has a move or a switch to come this turn; guards fail without one. True outside a turn. */
   willAct(): boolean {

@@ -630,7 +630,7 @@ V Battle_hitAbility(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2]; const V& moveType_ = a[3]; const V& dh_ = a[4]; const V& name_ = a[5];
   if (((dh_.get(k_ignorable).b() && Battle_getsPast(self, {user_, target_}).b()) || !Battle_moveMatches(self, {dh_, move_, moveType_}).b())) { return V(); }
   if (dh_.get(k_stats).b()) { Battle_boost(self, {target_, dh_.get(k_stats)}); }
-  const V av_ = dh_.get(k_attackerVolatile); const V pct_ = (((av_.b() && target_.get(k_fainted).b()) && !av_.get(k_faintChance).isUndef()) ? av_.get(k_faintChance) : av_.oget(k_chance));
+  const V av_ = (move_.get(k_delayed).b() ? V() : dh_.get(k_attackerVolatile)); const V pct_ = (((av_.b() && target_.get(k_fainted).b()) && !av_.get(k_faintChance).isUndef()) ? av_.get(k_faintChance) : av_.oget(k_chance));
   if ((((av_.b() && !user_.get(k_fainted).b()) && !user_.get(k_volatiles).has(av_.get(k_id))) && (pct_.isUndef() || f_chance({self.get(k_rng), V((pct_.n() / 100.0))}).b()))) { Battle_addVolatile(self, {target_, user_, av_.get(k_id)}); }
   if ((((dh_.get(k_attackerStatus).b() && !user_.get(k_fainted).b()) && !user_.get(k_status).b()) && !Battle_statusImmune(self, {user_, dh_.get(k_attackerStatus), target_}).b())) { Battle_inflictStatus(self, {user_, dh_.get(k_attackerStatus), target_}); }
   if (dh_.get(k_attackerStats).b()) { Battle_boost(self, {user_, dh_.get(k_attackerStats), target_}); }
@@ -765,7 +765,8 @@ V Battle_afterLanding(const V& self, const Args& a) {
   const V before_ = user_.get(k_hp);
   if (!Battle_sheered(self, {user_, move_}).b()) {
     if ((u_.get(k_ko).b() && move_.get(k_koStats).b())) { Battle_boost(self, {user_, move_.get(k_koStats)}); }
-    if ((move_.get(k_commandedStats).b() && user_.get(k_commandedBy).b())) { Battle_boost(self, {user_, move_.get(k_commandedStats)}); }
+    const V orders_ = (user_.get(k_commandedBy).b() ? js::opt(move_.get(k_commandedStatsBy), [&](const V& o2) { return o2.at(user_.get(k_commandedBy).get(k_formId)); }).nnV([&] { return move_.get(k_commandedStats); }) : V());
+    if (orders_.b()) { Battle_boost(self, {user_, orders_}); }
     if (((((user_.get(k_hooks).get(k_stealsOnHit).b() && !user_.get(k_fainted).b()) && !move_.get(k_flingsItem).b()) && !self.get(k_gemBoost).b()) && u_.get(k_struck).at(0.0).b())) { Battle_stealItem(self, {user_, u_.get(k_struck).at(0.0).get(k_t)}); }
     const V held_ = Battle_heldOf(self, {user_});
     if ((held_.oget(k_recoilPercent).b() && !self.get(k_pendingDrags).includes(user_))) { Battle_applyDamage(self, {user_, V(js::maxOf({1.0, std::floor((user_.get(k_maxHp).n() * held_.get(k_recoilPercent).n()))})), V::rec().p(k_indirect, V(true))}); }
@@ -783,7 +784,7 @@ V Battle_afterLanding(const V& self, const Args& a) {
   }
   if ((((move_.get(k_recharge).b() && !user_.get(k_fainted).b()) && !Battle_swift(self, {user_, move_}).b()) && !(u_.get(k_ko).b() && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_noRechargeOnKo).b(); })))) { user_.get(k_volatiles).mSet(s_recharge, V(2.0)); }
   if (((move_.get(k_curesTargetStatus).b() && Battle_hasSecondary(self, {move_}).b()) && !Battle_sheered(self, {user_, move_}).b())) {
-    for (js::Iter it1(u_.get(k_struck)); it1.next();) { const V t2 = it1.value(); const V t_ = t2.get(k_t);
+    for (js::Iter it3(u_.get(k_struck)); it3.next();) { const V t4 = it3.value(); const V t_ = t4.get(k_t);
       if (((u_.get(k_struck).len() > 1.0) || !(Battle_defHooks(self, {user_, t_}).get(k_blockSecondaries).b() || Battle_heldOf(self, {t_}).oget(k_blockSecondaries).b()))) { Battle_cureHit(self, {move_, t_}); }
     }
   } return V();

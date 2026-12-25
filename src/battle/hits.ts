@@ -512,7 +512,7 @@ export const hits = part({
   hitAbility(user: BattleCreature, target: BattleCreature, move: MoveDef, moveType: string, dh: NonNullable<AbilityHooks["onDamagingHit"]>, name: string): void {
     if ((dh.ignorable && this.getsPast(user, target)) || !this.moveMatches(dh, move, moveType)) return;
     if (dh.stats) this.boost(target, dh.stats);
-    const av = dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
+    const av = move.delayed ? undefined : dh.attackerVolatile, pct = av && target.fainted && av.faintChance !== undefined ? av.faintChance : av?.chance;
     if (av && !user.fainted && !user.volatiles.has(av.id) && (pct === undefined || chance(this.rng, pct / 100))) this.addVolatile(target, user, av.id);
     if (dh.attackerStatus && !user.fainted && !user.status && !this.statusImmune(user, dh.attackerStatus, target)) this.inflictStatus(user, dh.attackerStatus, target);
     if (dh.attackerStats) this.boost(user, dh.attackerStats, target);
@@ -627,7 +627,8 @@ export const hits = part({
     const before = user.hp;
     if (!this.sheered(user, move)) {
       if (u.ko && move.koStats) this.boost(user, move.koStats);
-      if (move.commandedStats && user.commandedBy) this.boost(user, move.commandedStats);
+      const orders = user.commandedBy ? move.commandedStatsBy?.[user.commandedBy.formId] ?? move.commandedStats : undefined;
+      if (orders) this.boost(user, orders);
       if (user.hooks.stealsOnHit && !user.fainted && !move.flingsItem && !this.gemBoost && u.struck[0]) this.stealItem(user, u.struck[0].t);
       const held = this.heldOf(user);
       if (held?.recoilPercent && !this.pendingDrags.includes(user)) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * held.recoilPercent)), { indirect: true });

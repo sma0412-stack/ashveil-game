@@ -11693,7 +11693,15 @@
     "commandedStats": {
       "atk": 1
     },
-    "boostedAsSecondary": true
+    "boostedAsSecondary": true,
+    "commandedStatsBy": {
+      "978-droopy": {
+        "def": 1
+      },
+      "978-stretchy": {
+        "spe": 1
+      }
+    }
   },
   {
     "id": "origin-pulse",
@@ -13450,7 +13458,12 @@
       "light-screen",
       "aurora-veil",
       "arenite-wall"
-    ]
+    ],
+    "typeByForm": {
+      "128-paldea-combat-breed": "Fighting",
+      "128-paldea-blaze-breed": "Fire",
+      "128-paldea-aqua-breed": "Water"
+    }
   },
   {
     "id": "raging-fury",

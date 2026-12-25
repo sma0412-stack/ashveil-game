@@ -33,7 +33,7 @@ export const zmoves = part({
   },
   /** c's side still has its Z-Move, and c can make one of its move number i. Not if all it could do otherwise is struggle. */
   canZ(c: BattleCreature, i: number): boolean {
-    return !this.ownSide(c).zUsed && !c.locked && !!this.crystalOf(c) && this.validMoves(c).length > 0 && !!this.zForm(c, i);
+    return !this.ownSide(c).zUsed && !c.noChoice && !!this.crystalOf(c) && this.validMoves(c).length > 0 && !!this.zForm(c, i);
   },
   /** The Z-Move this action stands for, or null. */
   zMoveOf(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef | null {

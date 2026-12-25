@@ -180,6 +180,11 @@ GameData::GameData(const JsonReader& read) {
                          {"fields", &fi}, {"typechart", &tc}, {"progression", &pr}});
 
   for (const auto& e : sp) { SpeciesDef s = readSpecies(e); Id id = s.id; species.add(id, std::move(s), "species"); }
+  // a form that says nothing about its learnset has its base species'; that one's comes first if it is such a form too
+  for (int i = 0; i < 3; ++i) for (const Id& id : species.ids()) {
+    SpeciesDef* s = species.find(id);
+    if (s->baseSpecies && !get(s->raw, "learnset")) if (const SpeciesDef* b = species.find(*s->baseSpecies)) s->learnset = b->learnset;
+  }
   for (const auto& e : mv) { MoveDef m = readMove(e); Id id = m.id; moves.add(id, std::move(m), "moves"); }
   indexJson(abilities, &ab, "abilities");
   indexJson(items, &it, "items");

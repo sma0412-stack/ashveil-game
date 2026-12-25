@@ -95,7 +95,7 @@ export interface NameIndex {
   species: { id: string; name: string; baseSpecies?: string | null; requiredItem?: string; abilities?: string[]; hiddenAbility?: string | null }[];
   moves: { id: string; name: string }[];
   abilities: { id: string; name: string }[];
-  items: { id: string; name: string }[];
+  items: { id: string; name: string; megaStone?: { baseForm: string; megaForm: string; others?: { baseForm: string; megaForm: string }[] } }[];
   natures: NatureDef[];
 }
 
@@ -123,6 +123,11 @@ export class Resolver {
     return id;
   }
   speciesInfo(id: string) { return this.index.species.find((s) => s.id === id); }
+  /** Who becomes `megaForm` with this stone. */
+  holderOf(stone: string, megaForm: string): string | undefined {
+    const ms = this.index.items.find((i) => i.id === stone)?.megaStone;
+    return ms && [ms, ...(ms.others ?? [])].find((p) => p.megaForm === megaForm)?.baseForm;
+  }
   species(n: string, ctx: string) { return this.find("species", n, ctx); }
   move(n: string, ctx: string) { return this.find("moves", n.replace(/\s*\[.*\]$/, ""), ctx); }
   ability(n: string, ctx: string) { return this.find("abilities", n, ctx); }
@@ -162,7 +167,7 @@ export function convertTeam(team: ParsedTeam, r: Resolver, o: ConvertOptions): T
     let ability: string | null = null;
     if (info?.requiredItem && info.baseSpecies && s.item && r.tryFind("items", s.item) === info.requiredItem) {
       const megaAbilities = [...(info.abilities ?? []), ...(info.hiddenAbility ? [info.hiddenAbility] : [])];
-      speciesId = String(info.baseSpecies);
+      speciesId = r.holderOf(info.requiredItem, speciesId) ?? String(info.baseSpecies);
       info = r.speciesInfo(speciesId);
       const given = s.ability ? r.tryFind("abilities", s.ability) : null;
       const baseAbilities = [...(info?.abilities ?? []), ...(info?.hiddenAbility ? [info.hiddenAbility] : [])];

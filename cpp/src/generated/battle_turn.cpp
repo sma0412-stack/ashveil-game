@@ -14,6 +14,7 @@ V Battle_runTurn(const V& self, const Args& a) {
   }
   const V queue_ = V::arr({});
   const V zTaken_ = V::arr({V(false), V(false)});
+  self.put(k_chosen, V::map());
   for (js::Iter it2(V::arr({V::arr({V(0.0), actions0_}), V::arr({V(1.0), actions1_})})); it2.next();) { const V sid_ = it2.at(0); const V acts_ = it2.at(1);
     for (js::Iter it3(acts_); it3.next();) { const V act_ = it3.value();
       V a_ = Battle_lockedAction(self, {sid_, act_});
@@ -22,12 +23,12 @@ V Battle_runTurn(const V& self, const Args& a) {
       if ((a_.get(k_kind).is(s_move) && a_.get(k_z).b())) {
         if ((zTaken_.at(sid_).b() || !Battle_canZ(self, {c_, a_.get(k_moveIndex)}).b())) { a_ = V::rec().spread(a_).p(k_z, V(false)); } else { zTaken_.putAt(sid_, V(true)); }
       }
+      self.get(k_chosen).mSet(c_, a_);
       const bool amongMoves_ = (a_.get(k_kind).is(s_move) || (a_.get(k_kind).is(s_switch) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_switchInMoveOrder).b(); })));
       const V order_ = (amongMoves_ ? c_ORDER().get(k_move) : ((a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)) ? c_ORDER().get(k_item) : c_ORDER().get(k_leave)));
       queue_.push({V::rec().p(k_a, a_).p(k_c, c_).p(k_side, side_).p(k_order, order_).p(k_edge, (a_.get(k_kind).is(s_move) ? Battle_turnEdge(self, {c_, a_}) : V(0.0))).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, self.get(k_rng).get(k_next)({})).p(k_at, ((a_.get(k_kind).is(s_move) && a_.get(k_target).b()) ? self.get(k_sides).at(a_.get(k_target).get(k_side)).get(k_active).at(a_.get(k_target).get(k_slot)) : V::null()))});
     }
   }
-  self.put(k_chosen, V::map(queue_.mapV([&](const V& q_, const V&) -> V { return V::arr({q_.get(k_c), q_.get(k_a)}); })));
   Battle_clearTurnFlags(self, {});
   self.put(k_turnQueue, queue_);
   self.put(k_turnPos, V(0.0));
@@ -84,6 +85,7 @@ V Battle_act(const V& self, const Args& a) {
   const V& q_ = a[0];
   const V a_ = q_.get(k_a); const V c_ = q_.get(k_c); const V side_ = q_.get(k_side);
   if ((c_.get(k_fainted).b() || !side_.get(k_active).at(a_.get(k_slot)).eq(c_))) { return V(false); }
+  if (a_.get(k_kind).is(s_prepare)) { return Battle_prepare(self, {c_, a_.get(k_what)}); }
   c_.put(k_movedThisTurn, V(true));
   if ((!a_.get(k_kind).is(s_move) && c_.get(k_volatiles).has(s_recharge))) {
     c_.get(k_volatiles).del(s_recharge);
@@ -177,26 +179,29 @@ V Battle_tracking(const V& self, const Args& a) {
 
 V Battle_beforeMoves(const V& self, const Args& a) {
   const V& queue_ = a[0];
-  const auto movers_ = [&](const Args& a) -> V {  const V on_ = queue_.filter([&](const V& q_, const V&) -> bool { return ((q_.get(k_a).get(k_kind).is(s_move) && !q_.get(k_c).get(k_fainted).b()) && q_.get(k_side).get(k_active).at(q_.get(k_a).get(k_slot)).eq(q_.get(k_c))); });
-    for (js::Iter it1(on_); it1.next();) { const V q_ = it1.value();
-      q_.put(k_spe, Battle_turnSpeed(self, {q_.get(k_c)}));
-    }
-    return on_.sort([&](const V& x_, const V& y_) -> double { return V((y_.get(k_spe).n() - x_.get(k_spe).n())).orV([&] { return V((x_.get(k_tie).n() - y_.get(k_tie).n())); }).n(); }); return V(); };
-  for (js::Iter it2(movers_({})); it2.next();) { const V q_ = it2.value();
-    if (((q_.get(k_a).get(k_kind).is(s_move) && q_.get(k_c).get(k_hooks).get(k_modeByCategory).b()) && !q_.get(k_c).get(k_fainted).b())) { Battle_takeMode(self, {q_.get(k_c), Battle_chosenMove(self, {q_.get(k_c), q_.get(k_a)}).get(k_category)}); }
+  for (js::Iter it1(queue_.slice(self.get(k_turnPos).n())); it1.next();) { const V q_ = it1.value();
+    const V a_ = q_.get(k_a); const V c_ = q_.get(k_c);
+    if (((!a_.get(k_kind).is(s_move) || c_.get(k_fainted).b()) || !q_.get(k_side).get(k_active).at(a_.get(k_slot)).eq(c_))) { continue; }
+    const auto add_ = [&](const Args& a) -> double { const V& order_ = a[0]; const V& what_ = a[1]; return queue_.push({V::rec().p(k_a, V::rec().p(k_kind, s_prepare).p(k_slot, a_.get(k_slot)).p(k_what, what_)).p(k_c, c_).p(k_side, q_.get(k_side)).p(k_order, order_).p(k_edge, V(0.0)).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, q_.get(k_tie))}); };
+    if (c_.get(k_hooks).get(k_modeByCategory).b()) { add_({c_ORDER().get(k_mode), s_mode}); }
+    if (a_.get(k_mega).b()) { add_({c_ORDER().get(k_mega), s_mega}); }
+    if (a_.get(k_tera).b()) { add_({c_ORDER().get(k_tera), s_tera}); }
+    if ((!c_.get(k_volatiles).has(s_recharge) && Battle_moveFor(self, {c_, a_}).get(k_preTurn).b())) { add_({c_ORDER().get(k_ready), s_ready}); }
+  } return V();
+}
+
+V Battle_prepare(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& what_ = a[1];
+  const V mine_ = self.get(k_turnQueue).find([&](const V& e_, const V&) -> bool { return (e_.get(k_c).eq(c_) && e_.get(k_a).get(k_kind).is(s_move)); }); const V a_ = mine_.oget(k_a);
+  if ((!mine_.b() || !a_.oget(k_kind).is(s_move))) { return V(false); }
+  if (what_.is(s_mode)) { Battle_takeMode(self, {c_, Battle_chosenMove(self, {c_, a_}).get(k_category)}); } else if (what_.is(s_mega)) {
+    if ((Battle_megaEvolve(self, {c_}).b() && a_.get(k_z).b())) { mine_.put(k_a, V::rec().spread(a_).p(k_z, V(false))); }
+  } else if (what_.is(s_tera)) { Battle_terastallize(self, {c_}); } else {
+    const V pt_ = Battle_moveFor(self, {c_, a_}).get(k_preTurn);
+    if (pt_.oget(k_message).b()) { Battle_msg(self, {pt_.get(k_message).replaceAll(s_name, c_.get(k_name))}); }
+    if (pt_.oget(k_volatile).b()) { Battle_addVolatile(self, {c_, c_, pt_.get(k_volatile)}); }
   }
-  for (js::Iter it3(movers_({})); it3.next();) { const V q_ = it3.value();
-    if (((q_.get(k_a).get(k_kind).is(s_move) && q_.get(k_a).get(k_mega).b()) && !q_.get(k_c).get(k_fainted).b())) { Battle_megaEvolve(self, {q_.get(k_c)}); }
-  }
-  for (js::Iter it4(movers_({})); it4.next();) { const V q_ = it4.value();
-    if (((q_.get(k_a).get(k_kind).is(s_move) && q_.get(k_a).get(k_tera).b()) && !q_.get(k_c).get(k_fainted).b())) { Battle_terastallize(self, {q_.get(k_c)}); }
-  }
-  for (js::Iter it5(movers_({})); it5.next();) { const V q_ = it5.value();
-    const V pt_ = ((q_.get(k_a).get(k_kind).is(s_move) && !q_.get(k_c).get(k_volatiles).has(s_recharge)) ? Battle_moveFor(self, {q_.get(k_c), q_.get(k_a)}).get(k_preTurn) : V());
-    if (pt_.oget(k_message).b()) { Battle_msg(self, {pt_.get(k_message).replaceAll(s_name, q_.get(k_c).get(k_name))}); }
-    if (pt_.oget(k_volatile).b()) { Battle_addVolatile(self, {q_.get(k_c), q_.get(k_c), pt_.get(k_volatile)}); }
-  }
-  Battle_checkEnd(self, {}); return V();
+  return V(true); return V();
 }
 
 V Battle_willAct(const V& self, const Args& a) {

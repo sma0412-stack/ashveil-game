@@ -43,7 +43,7 @@ export function joinHooks(base: AbilityHooks, more: AbilityHooks): AbilityHooks 
   return out as AbilityHooks;
 }
 /** next: told to act right away (After You); leave: switching and running; last: told to wait (Quash). */
-export const ORDER = { next: 3, leave: 103, item: 104, move: 200, last: 201 };
+export const ORDER = { next: 3, leave: 103, item: 104, mode: 110, mega: 111, tera: 112, ready: 113, move: 200, last: 201 };
 /** Alternate names accepted for engine volatiles. */
 export const VOLATILE_ALIASES: Record<string, string> = { attract: "infatuation" };
 /** Volatiles a boss clears with `clearVolatiles: true`. Data can name any others explicitly. */

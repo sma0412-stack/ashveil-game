@@ -37,7 +37,7 @@ V Battle_asZ(const V& self, const Args& a) {
 
 V Battle_canZ(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& i_ = a[1];
-  return V(((((!Battle_ownSide(self, {c_}).get(k_zUsed).b() && !c_.get(k_locked).b()) && !!Battle_crystalOf(self, {c_}).b()) && (Battle_validMoves(self, {c_}).len() > 0.0)) && !!Battle_zForm(self, {c_, i_}).b())); return V();
+  return V(((((!Battle_ownSide(self, {c_}).get(k_zUsed).b() && !c_.get(k_noChoice).b()) && !!Battle_crystalOf(self, {c_}).b()) && (Battle_validMoves(self, {c_}).len() > 0.0)) && !!Battle_zForm(self, {c_, i_}).b())); return V();
 }
 
 V Battle_zMoveOf(const V& self, const Args& a) {

@@ -183,6 +183,7 @@ const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger
   }
   for (const auto& e : d.getSpecies(c.speciesId).evolutions) {
     if (!d.species.has(idOf(e.at("to")))) continue;
+    if (auto n = get(e, "natures")) if (std::none_of(n->begin(), n->end(), [&](const json& x) { return idOf(x) == c.nature; })) continue;
     std::string method = str(get(e, "method"));
     double level = num(get(e, "level"), 1);
     if (method == "level") { if (t.kind == EvoTrigger::LevelUp && c.level >= level) return &e; }

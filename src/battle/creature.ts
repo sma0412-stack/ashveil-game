@@ -334,6 +334,8 @@ export class BattleCreature {
     return resolveFormKey(this.data.species, this.rootId, key);
   }
 
+  /** It has no say in what it does this turn: a move goes on by itself, or it has to recharge. */
+  get noChoice(): boolean { return !!this.locked || this.volatiles.has("recharge"); }
   /** Gives it another ability for now; what the old one had used up starts over, and what it had given is lost. */
   takeAbility(id: Id) {
     if (this.hooks.locksMove) this.lockedMove = null;
@@ -352,7 +354,7 @@ export class BattleCreature {
     if (!this.hooks.typeFromItem) { this.setTypes(null); this.weatherTyped = false; }
     this.stats = this.statsAs(formId);
     this.ref.hp = Math.max(1, keepDamage ? this.stats.hp - lost : Math.round(this.stats.hp * ratio));
-    if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
+    if (adoptAbility) this.takeAbility(this.data.getSpecies(formId).abilities[0] ?? this.ability);
   }
   /** Its stats as they are without the weather's Crest form, the same share of its HP left. */
   leaveWeatherForm() {

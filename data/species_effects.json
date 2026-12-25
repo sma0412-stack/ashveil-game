@@ -1,5 +1,6 @@
 {
-  "_comment": "Hand-written battle rules for single species, by species id. Each entry's fields replace the species' own in species.json. Applied by `npx tsx tools/apply-battle-data.mts` (safe to re-run after a fetch). tera is documented in src/core/types.ts (SpeciesDef).",
+  "_comment": "Hand-written battle rules for single species, by species id. Each entry's fields replace the species' own in species.json. Applied by `npx tsx tools/apply-battle-data.mts` (safe to re-run after a fetch). tera and undoneBy are documented in src/core/types.ts (SpeciesDef).",
+  "492-sky": { "undoneBy": { "status": "frz", "form": "492" } },
   "1017": { "tera": { "type": "Grass", "ability": "embody-aspect-teal" } },
   "1017-wellspring-mask": { "tera": { "type": "Water", "ability": "embody-aspect-wellspring" } },
   "1017-hearthflame-mask": { "tera": { "type": "Fire", "ability": "embody-aspect-hearthflame" } },

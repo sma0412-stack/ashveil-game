@@ -232,7 +232,7 @@ export const switching = part({
   },
   /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
   canTera(c: BattleCreature): boolean {
-    if (c.terastallized || c.fainted || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
+    if (c.terastallized || c.fainted || c.noChoice || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
     if (c.transformed && c.species.tera) return false; // a copy of a creature with Tera rules of its own
     const it = c.item ? this.data.items.get(c.item) : undefined;
     return !it?.zCrystal && !this.canMega(c);
@@ -262,21 +262,25 @@ export const switching = part({
     this.settleBoosts();
   },
   canMega(c: BattleCreature): Id | null {
-    if (c.megaEvolved || c.transformed || this.ownSide(c).megaUsed || !c.item) return null;
-    const ms = this.data.items.get(c.item)?.megaStone;
-    if (!ms) return null;
+    if (c.megaEvolved || c.transformed || c.noChoice) return null;
+    const item = c.item ? this.data.items.get(c.item) : undefined, side = this.ownSide(c), ms = item?.megaStone;
     // a creature in a stance/threshold form can still mega evolve from its base species
-    const base = String(ms.baseForm);
-    return base === c.formId || base === c.ref.speciesId ? String(ms.megaForm) : null;
+    const pair = ms ? [ms, ...(ms.others ?? [])].find((p) => String(p.baseForm) === c.formId || String(p.baseForm) === c.ref.speciesId) : undefined;
+    if (ms && pair && !(ms.burst ? side.burstUsed : side.megaUsed)) return String(pair.megaForm);
+    if (side.megaUsed || item?.zCrystal) return null;
+    return this.data.getSpecies(c.ref.speciesId).altForms.find((f) => c.ref.moves.some((m) => m.id === this.data.species.get(f)?.requiredMove)) ?? null;
   },
+  /** Mega Evolution, or the Ultra Burst of a creature holding the crystal for it. */
   megaEvolve(c: BattleCreature) {
     const form = this.canMega(c);
     if (!form) return false;
-    const gas = this.gasOf(c);
+    const ms = c.item ? this.data.items.get(c.item)?.megaStone : undefined, side = this.ownSide(c), gas = this.gasOf(c);
+    if (ms?.burst) this.msg(`Bright light is about to burst out of ${c.name}!`);
     c.settleForm(form, true, false);
     c.megaEvolved = true;
-    this.ownSide(c).megaUsed = true;
-    this.msg(`${c.name} mega evolved into ${c.species.name}!`);
+    if (ms?.burst) side.burstUsed = true; else side.megaUsed = true;
+    this.msg(ms?.burst ? `${c.name} regained its true power through Ultra Burst!` : `${c.name} mega evolved into ${c.species.name}!`);
+    this.swapMoves(c, ms?.moveSwap);
     if (!this.gasOf(c)) this.endGas(c, gas);
     this.runSwitchInAbility(c);
     this.settleBoosts();

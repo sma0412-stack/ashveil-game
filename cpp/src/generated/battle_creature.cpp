@@ -26,7 +26,8 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_species{BattleCreature_get_species, nullptr};
   static const js::Access a_baseExp{BattleCreature_get_baseExp, nullptr};
   static const js::Access a_rootId{BattleCreature_get_rootId, nullptr};
-  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}};
+  static const js::Access a_noChoice{BattleCreature_get_noChoice, nullptr};
+  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}, {k_noChoice, &a_noChoice}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_ref, V());
@@ -271,7 +272,7 @@ V BattleCreature_changeForm(const V& self, const Args& a) {
   }
   self.put(k_stats, BattleCreature_statsAs(self, {formId_}));
   self.get(k_ref).put(k_hp, V(js::maxOf({1.0, (keepDamage_.b() ? (self.get(k_stats).get(k_hp).n() - lost_) : js::round((self.get(k_stats).get(k_hp).n() * ratio_)))})));
-  if (adoptAbility_.b()) { self.put(k_ability, GameData_getSpecies(self.get(k_data), {formId_}).get(k_abilities).at(0.0).nnV([&] { return self.get(k_ability); })); } return V();
+  if (adoptAbility_.b()) { BattleCreature_takeAbility(self, {GameData_getSpecies(self.get(k_data), {formId_}).get(k_abilities).at(0.0).nnV([&] { return self.get(k_ability); })}); } return V();
 }
 
 V BattleCreature_leaveWeatherForm(const V& self, const Args& a) {
@@ -515,6 +516,10 @@ V BattleCreature_get_baseExp(const V& self) {
 
 V BattleCreature_get_rootId(const V& self) {
   return f_rootSpecies({self.get(k_data).get(k_species), self.get(k_ref).get(k_speciesId)}); return V();
+}
+
+V BattleCreature_get_noChoice(const V& self) {
+  return V((!!self.get(k_locked).b() || self.get(k_volatiles).has(s_recharge))); return V();
 }
 }  // namespace gen
 }  // namespace ashveil

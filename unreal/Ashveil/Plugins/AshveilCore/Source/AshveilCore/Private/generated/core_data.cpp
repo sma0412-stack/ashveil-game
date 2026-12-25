@@ -48,6 +48,7 @@ V GameData_new(const Args& a) {
   self.put(k_progression, raw_.get(k_progression));
   self.put(k_world, raw_.get(k_world));
   self.put(k_maps, f_indexById({self.get(k_world).get(k_maps), s_world_maps}));
+  const V bare_ = V::arr().spread(self.get(k_species).values()).filter([&](const V& s_, const V&) -> bool { return (!s_.get(k_learnset).b() && !s_.get(k_baseSpecies).none()); });
   for (js::Iter it1(self.get(k_species), js::Iter::Values); it1.next();) { const V s_ = it1.value();
     s_.put(k_altForms, s_.get(k_altForms).nnV([&] { return V::arr({}); }).mapV([&](const V& x2, const V& i3) -> V { return js::toStr(x2); }));
     s_.put(k_abilities, s_.get(k_abilities).mapV([&](const V& x4, const V& i5) -> V { return js::toStr(x4); }));
@@ -61,25 +62,28 @@ V GameData_new(const Args& a) {
     if (!s_.get(k_baseSpecies).none()) { s_.put(k_baseSpecies, js::toStr(s_.get(k_baseSpecies))); }
     if (!s_.get(k_hiddenAbility).none()) { s_.put(k_hiddenAbility, js::toStr(s_.get(k_hiddenAbility))); }
   }
+  { double i_ = 0.0; for (; (i_ < 3.0); i_++) { for (js::Iter it9(bare_); it9.next();) { const V s_ = it9.value();
+        s_.put(k_learnset, self.get(k_species).mGet(s_.get(k_baseSpecies)).oget(k_learnset).nnV([&] { return V::arr({}); }));
+      } } }
   const auto normMon_ = [&](const Args& a) -> V { const V& p_ = a[0]; p_.put(k_speciesId, js::toStr(p_.get(k_speciesId)));
-    if (p_.get(k_moves).b()) { p_.put(k_moves, p_.get(k_moves).mapV([&](const V& x9, const V& i10) -> V { return js::toStr(x9); })); }
+    if (p_.get(k_moves).b()) { p_.put(k_moves, p_.get(k_moves).mapV([&](const V& x10, const V& i11) -> V { return js::toStr(x10); })); }
     if (!p_.get(k_ability).none()) { p_.put(k_ability, js::toStr(p_.get(k_ability))); }
     if (!p_.get(k_item).none()) { p_.put(k_item, js::toStr(p_.get(k_item))); } return V(); };
   const auto normBoss_ = [&](const Args& a) -> V { const V& b_ = a[0]; b_.put(k_id, js::toStr(b_.get(k_id)));
     if (b_.get(k_mon).b()) { normMon_({b_.get(k_mon)}); }
-    if (b_.get(k_immunities).oget(k_moves).b()) { b_.get(k_immunities).put(k_moves, b_.get(k_immunities).get(k_moves).mapV([&](const V& x11, const V& i12) -> V { return js::toStr(x11); })); }
-    for (js::Iter it13(V::arr().a(b_.get(k_onEntry)).spread(js::objValues(b_.get(k_onBreak).nnV([&] { return V::rec(); })))); it13.next();) { const V e_ = it13.value();
+    if (b_.get(k_immunities).oget(k_moves).b()) { b_.get(k_immunities).put(k_moves, b_.get(k_immunities).get(k_moves).mapV([&](const V& x12, const V& i13) -> V { return js::toStr(x12); })); }
+    for (js::Iter it14(V::arr().a(b_.get(k_onEntry)).spread(js::objValues(b_.get(k_onBreak).nnV([&] { return V::rec(); })))); it14.next();) { const V e_ = it14.value();
       if (!e_.b()) { continue; }
-      if (e_.get(k_moves).b()) { e_.put(k_moves, e_.get(k_moves).mapV([&](const V& x14, const V& i15) -> V { return js::toStr(x14); })); }
+      if (e_.get(k_moves).b()) { e_.put(k_moves, e_.get(k_moves).mapV([&](const V& x15, const V& i16) -> V { return js::toStr(x15); })); }
       if (!e_.get(k_item).none()) { e_.put(k_item, js::toStr(e_.get(k_item))); }
       if (!e_.get(k_ability).none()) { e_.put(k_ability, js::toStr(e_.get(k_ability))); }
       if (!e_.get(k_form).none()) { e_.put(k_form, js::toStr(e_.get(k_form))); }
     } return V(); };
-  for (js::Iter it16(self.get(k_bosses), js::Iter::Values); it16.next();) { const V b_ = it16.value();
+  for (js::Iter it17(self.get(k_bosses), js::Iter::Values); it17.next();) { const V b_ = it17.value();
     normBoss_({b_});
   }
-  for (js::Iter it17(self.get(k_trainers), js::Iter::Values); it17.next();) { const V t_ = it17.value();
-    for (js::Iter it18(t_.get(k_party)); it18.next();) { const V p_ = it18.value();
+  for (js::Iter it18(self.get(k_trainers), js::Iter::Values); it18.next();) { const V t_ = it18.value();
+    for (js::Iter it19(t_.get(k_party)); it19.next();) { const V p_ = it19.value();
       normMon_({p_});
       if ((!p_.get(k_boss).none() && !p_.get(k_boss).isStr())) { normBoss_({p_.get(k_boss)}); } else if (!p_.get(k_boss).none()) { p_.put(k_boss, js::toStr(p_.get(k_boss))); }
     }

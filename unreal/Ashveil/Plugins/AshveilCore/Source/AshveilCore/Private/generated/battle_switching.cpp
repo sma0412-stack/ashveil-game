@@ -293,7 +293,7 @@ V Battle_releaseHeld(const V& self, const Args& a) {
 
 V Battle_canTera(const V& self, const Args& a) {
   const V& c_ = a[0];
-  if ((((c_.get(k_terastallized).b() || c_.get(k_fainted).b()) || !js::opt(self.get(k_opts).get(k_teraAllowed), [&](const V& o1) { return o1.at(c_.get(k_side)); }).b()) || Battle_ownSide(self, {c_}).get(k_teraUsed).b())) { return V(false); }
+  if (((((c_.get(k_terastallized).b() || c_.get(k_fainted).b()) || c_.get(k_noChoice).b()) || !js::opt(self.get(k_opts).get(k_teraAllowed), [&](const V& o1) { return o1.at(c_.get(k_side)); }).b()) || Battle_ownSide(self, {c_}).get(k_teraUsed).b())) { return V(false); }
   if ((c_.get(k_transformed).b() && c_.get(k_species).get(k_tera).b())) { return V(false); }
   const V it_ = (c_.get(k_item).b() ? self.get(k_data).get(k_items).mGet(c_.get(k_item)) : V());
   return V((!it_.oget(k_zCrystal).b() && !Battle_canMega(self, {c_}).b())); return V();
@@ -334,22 +334,25 @@ V Battle_terastallize(const V& self, const Args& a) {
 
 V Battle_canMega(const V& self, const Args& a) {
   const V& c_ = a[0];
-  if ((((c_.get(k_megaEvolved).b() || c_.get(k_transformed).b()) || Battle_ownSide(self, {c_}).get(k_megaUsed).b()) || !c_.get(k_item).b())) { return V::null(); }
-  const V ms_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_megaStone);
-  if (!ms_.b()) { return V::null(); }
-  const V base_ = js::toStr(ms_.get(k_baseForm));
-  return ((base_.eq(c_.get(k_formId)) || base_.eq(c_.get(k_ref).get(k_speciesId))) ? js::toStr(ms_.get(k_megaForm)) : V::null()); return V();
+  if (((c_.get(k_megaEvolved).b() || c_.get(k_transformed).b()) || c_.get(k_noChoice).b())) { return V::null(); }
+  const V item_ = (c_.get(k_item).b() ? self.get(k_data).get(k_items).mGet(c_.get(k_item)) : V()); const V side_ = Battle_ownSide(self, {c_}); const V ms_ = item_.oget(k_megaStone);
+  const V pair_ = (ms_.b() ? V::arr().a(ms_).spread(ms_.get(k_others).nnV([&] { return V::arr({}); })).find([&](const V& p_, const V&) -> bool { return (js::toStr(p_.get(k_baseForm)).eq(c_.get(k_formId)) || js::toStr(p_.get(k_baseForm)).eq(c_.get(k_ref).get(k_speciesId))); }) : V());
+  if (((ms_.b() && pair_.b()) && !(ms_.get(k_burst).b() ? side_.get(k_burstUsed).b() : side_.get(k_megaUsed).b()))) { return js::toStr(pair_.get(k_megaForm)); }
+  if ((side_.get(k_megaUsed).b() || item_.oget(k_zCrystal).b())) { return V::null(); }
+  return GameData_getSpecies(self.get(k_data), {c_.get(k_ref).get(k_speciesId)}).get(k_altForms).find([&](const V& f_, const V&) -> bool { return c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(self.get(k_data).get(k_species).mGet(f_).oget(k_requiredMove)); }); }).nn(V::null()); return V();
 }
 
 V Battle_megaEvolve(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V form_ = Battle_canMega(self, {c_});
   if (!form_.b()) { return V(false); }
-  const V gas_ = Battle_gasOf(self, {c_});
+  const V ms_ = (c_.get(k_item).b() ? self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_megaStone) : V()); const V side_ = Battle_ownSide(self, {c_}); const V gas_ = Battle_gasOf(self, {c_});
+  if (ms_.oget(k_burst).b()) { Battle_msg(self, {js::cat({"Bright light is about to burst out of ", c_.get(k_name), "!"})}); }
   BattleCreature_settleForm(c_, {form_, V(true), V(false)});
   c_.put(k_megaEvolved, V(true));
-  Battle_ownSide(self, {c_}).put(k_megaUsed, V(true));
-  Battle_msg(self, {js::cat({c_.get(k_name), " mega evolved into ", c_.get(k_species).get(k_name), "!"})});
+  if (ms_.oget(k_burst).b()) { side_.put(k_burstUsed, V(true)); } else { side_.put(k_megaUsed, V(true)); }
+  Battle_msg(self, {(ms_.oget(k_burst).b() ? js::cat({c_.get(k_name), " regained its true power through Ultra Burst!"}) : js::cat({c_.get(k_name), " mega evolved into ", c_.get(k_species).get(k_name), "!"}))});
+  Battle_swapMoves(self, {c_, ms_.oget(k_moveSwap)});
   if (!Battle_gasOf(self, {c_}).b()) { Battle_endGas(self, {c_, gas_}); }
   Battle_runSwitchInAbility(self, {c_});
   Battle_settleBoosts(self, {});

@@ -671,7 +671,7 @@ function nextSlot(m: BattleMode) {
     do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
     // A creature that must recharge, or is locked into a two-turn move or rampage, gets no command:
     // the engine skips or replaces whatever is queued for it.
-    if (m.slot < act.length && skipsCommand(act[m.slot]!)) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
+    if (m.slot < act.length && act[m.slot]!.noChoice) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
     break;
   }
   if (m.slot >= act.length) {
@@ -713,7 +713,6 @@ function finishBattle(m: BattleMode) {
   m.onEnd(won && b.winner !== 1);
 }
 
-function skipsCommand(c: BattleCreature): boolean { return c.volatiles.has("recharge") || !!c.locked; }
 /** Who can come in: the bench, less anyone the partner's switch, chosen just before, is already bringing in. */
 function switchable(m: BattleMode): number[] {
   return m.b.benchFor(0).filter((i) => m.phase !== "party" || !m.actions.some((a) => a.kind === "switch" && a.partyIndex === i));
@@ -800,7 +799,7 @@ function battleInput(m: BattleMode, k: string) {
     }
     case "command": {
       m.cursor = moveCursor(k, 4, m.cursor, 2);
-      const autoSkipped = (a: Action) => { const c = b.sides[0].active[a.slot]; return !!c && skipsCommand(c); };
+      const autoSkipped = (a: Action) => { const c = b.sides[0].active[a.slot]; return !!c?.noChoice; };
       while (isBack(k) && m.actions.length && autoSkipped(m.actions[m.actions.length - 1])) m.actions.pop();
       if (isBack(k) && m.actions.length) {
         const prev = m.actions.pop()!;
@@ -1087,12 +1086,13 @@ function moveRows(m: BattleMode) {
   });
 }
 /** The crystal it holds can do something for one of its moves, and nobody on this side has used one or is about to. */
+const megaWord = (m: BattleMode) => (data.items.get(cur(m).item ?? "")?.megaStone?.burst ? "Burst" : "Mega");
 const canCrystal = (m: BattleMode) => {
   const c = cur(m);
   return !m.actions.some((a) => a.kind === "move" && a.z) && (m.b.crystalOf(c)?.moves ?? c.ref.moves).some((_, i) => m.b.canZ(c, i));
 };
 function moveFlags(m: BattleMode) {
-  return [m.b.canMega(cur(m)) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : "",
+  return [m.b.canMega(cur(m)) ? `[M] ${megaWord(m)} ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : "",
     m.b.canTera(cur(m)) ? `[T] Tera (${cur(m).teraType}) ${m.tera ? "ON" : "off"}` : ""].filter(Boolean).join("  ");
 }
 /** What the top screen's message box says while the touch screen holds the choices. */
@@ -1323,7 +1323,7 @@ function drawBottomBattle(m: BattleMode) {
       }));
       back(16, 230, 140, 76);
       const c = cur(m);
-      if (m.b.canMega(c)) button(166, 230, 144, 76, { label: m.mega ? "Mega: ON" : "Mega: off", color: m.mega ? "#c84a9a" : "#5a4a6a", onClick: () => battleKey(m, "m") });
+      if (m.b.canMega(c)) button(166, 230, 144, 76, { label: `${megaWord(m)}: ${m.mega ? "ON" : "off"}`, color: m.mega ? "#c84a9a" : "#5a4a6a", onClick: () => battleKey(m, "m") });
       if (m.b.canTera(c) && !m.b.canMega(c)) button(166, 230, 144, 76, { label: m.tera ? `Tera: ON` : `Tera ${c.teraType}`, color: m.tera ? "#3ab0c8" : "#5a4a6a", onClick: () => battleKey(m, "t") });
       if (canCrystal(m)) button(320, 230, 144, 76, { label: m.z ? "Crystal: ON" : "Crystal: off", color: m.z ? "#c8a03a" : "#5a4a6a", onClick: () => battleKey(m, "c") });
       break;

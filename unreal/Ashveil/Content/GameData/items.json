@@ -5926,7 +5926,8 @@
     "category": "held",
     "description": "Held by Zorua: the stats of its evolution, and the ability and types of whoever it looks like. Held by Pangoro: Dark Aura, and both defenses up by 30%.",
     "blocksEvolution": [
-      "570"
+      "570",
+      "570-hisui"
     ],
     "crest": [
       {
@@ -5935,6 +5936,39 @@
         ],
         "stats": {
           "of": "571"
+        },
+        "copiesDisguise": {
+          "except": [
+            "multitype",
+            "comatose",
+            "disguise",
+            "schooling",
+            "rks-system",
+            "imposter",
+            "shields-down",
+            "power-of-alchemy",
+            "receiver",
+            "forecast",
+            "flower-gift",
+            "illusion",
+            "wonder-guard",
+            "zen-mode",
+            "power-construct",
+            "ice-face",
+            "neutralizing-gas",
+            "hadron-engine",
+            "orichalcum-pulse",
+            "resuscitation",
+            "prism-power"
+          ]
+        }
+      },
+      {
+        "species": [
+          "570-hisui"
+        ],
+        "stats": {
+          "of": "571-hisui"
         },
         "copiesDisguise": {
           "except": [
@@ -6297,7 +6331,10 @@
     "crest": [
       {
         "species": [
-          "741"
+          "741",
+          "741-pom-pom",
+          "741-pau",
+          "741-sensu"
         ],
         "stats": {
           "times": {
@@ -6537,6 +6574,66 @@
               "Normal"
             ],
             "toType": "Water",
+            "powerMultiplier": 1.2
+          }
+        }
+      },
+      {
+        "species": [
+          "586-summer"
+        ],
+        "hooks": {
+          "onSwitchIn": {
+            "replaceType": {
+              "from": "Normal",
+              "to": "Fire"
+            }
+          },
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Fire",
+            "powerMultiplier": 1.2
+          }
+        }
+      },
+      {
+        "species": [
+          "586-autumn"
+        ],
+        "hooks": {
+          "onSwitchIn": {
+            "replaceType": {
+              "from": "Normal",
+              "to": "Ground"
+            }
+          },
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Ground",
+            "powerMultiplier": 1.2
+          }
+        }
+      },
+      {
+        "species": [
+          "586-winter"
+        ],
+        "hooks": {
+          "onSwitchIn": {
+            "replaceType": {
+              "from": "Normal",
+              "to": "Ice"
+            }
+          },
+          "onModifyMoveType": {
+            "fromTypes": [
+              "Normal"
+            ],
+            "toType": "Ice",
             "powerMultiplier": 1.2
           }
         }
@@ -6986,7 +7083,8 @@
     "crest": [
       {
         "species": [
-          "157"
+          "157",
+          "157-hisui"
         ],
         "hooks": {
           "attackStat": [
@@ -7535,7 +7633,9 @@
       "from": "stone-edge",
       "move": "splintered-stormshards",
       "species": [
-        "745"
+        "745",
+        "745-midnight",
+        "745-dusk"
       ]
     }
   },
@@ -7605,7 +7705,8 @@
       "from": "moongeist-beam",
       "move": "menacing-moonraze-maelstrom",
       "species": [
-        "792"
+        "792",
+        "800-dawn"
       ]
     }
   },
@@ -7620,6 +7721,62 @@
       "species": [
         "802"
       ]
+    }
+  },
+  {
+    "id": "aloraichium-z",
+    "name": "Aloraichium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Alolan Raichu can turn Thunderbolt into Stoked Sparksurfer. It isn’t used up.",
+    "zCrystal": {
+      "from": "thunderbolt",
+      "move": "stoked-sparksurfer",
+      "species": [
+        "26-alola"
+      ]
+    }
+  },
+  {
+    "id": "pikashunium-z",
+    "name": "Pikashunium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, a Pikachu in one of the travelling caps can turn Thunderbolt into 10,000,000 Volt Thunderbolt. It isn’t used up.",
+    "zCrystal": {
+      "from": "thunderbolt",
+      "move": "10-000-000-volt-thunderbolt",
+      "species": [
+        "25-original-cap",
+        "25-hoenn-cap",
+        "25-sinnoh-cap",
+        "25-unova-cap",
+        "25-kalos-cap",
+        "25-alola-cap",
+        "25-partner-cap"
+      ]
+    }
+  },
+  {
+    "id": "ultranecrozium-z",
+    "name": "Ultranecrozium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Dusk Mane or Dawn Wings Necrozma can undergo Ultra Burst; after that it can turn Photon Geyser into Light That Burns the Sky. It isn’t used up.",
+    "zCrystal": {
+      "from": "photon-geyser",
+      "move": "light-that-burns-the-sky",
+      "species": [
+        "800-ultra"
+      ]
+    },
+    "megaStone": {
+      "baseForm": "800-dusk",
+      "megaForm": "800-ultra",
+      "others": [
+        {
+          "baseForm": "800-dawn",
+          "megaForm": "800-ultra"
+        }
+      ],
+      "burst": true
     }
   },
   {
@@ -7672,6 +7829,1096 @@
     },
     "fling": {
       "power": 10
+    }
+  },
+  {
+    "id": "absolite",
+    "name": "Absolite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "359",
+      "megaForm": "359-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "absolite-z",
+    "name": "Absolite Z",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "359",
+      "megaForm": "359-mega-z"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "aerodactylite",
+    "name": "Aerodactylite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "142",
+      "megaForm": "142-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "aggronite",
+    "name": "Aggronite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "306",
+      "megaForm": "306-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "alakazite",
+    "name": "Alakazite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "65",
+      "megaForm": "65-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "altarianite",
+    "name": "Altarianite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "334",
+      "megaForm": "334-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "ampharosite",
+    "name": "Ampharosite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "181",
+      "megaForm": "181-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "audinite",
+    "name": "Audinite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "531",
+      "megaForm": "531-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "banettite",
+    "name": "Banettite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "354",
+      "megaForm": "354-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "barbaracite",
+    "name": "Barbaracite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "689",
+      "megaForm": "689-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "baxcalibrite",
+    "name": "Baxcalibrite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "998",
+      "megaForm": "998-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "blastoisinite",
+    "name": "Blastoisinite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "9",
+      "megaForm": "9-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "blazikenite",
+    "name": "Blazikenite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "257",
+      "megaForm": "257-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "cameruptite",
+    "name": "Cameruptite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "323",
+      "megaForm": "323-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "chandelurite",
+    "name": "Chandelurite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "609",
+      "megaForm": "609-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "charizardite-x",
+    "name": "Charizardite X",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "6",
+      "megaForm": "6-mega-x"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "charizardite-y",
+    "name": "Charizardite Y",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "6",
+      "megaForm": "6-mega-y"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "chesnaughtite",
+    "name": "Chesnaughtite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "652",
+      "megaForm": "652-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "chimechite",
+    "name": "Chimechite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "358",
+      "megaForm": "358-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "clefablite",
+    "name": "Clefablite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "36",
+      "megaForm": "36-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "crabominite",
+    "name": "Crabominite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "740",
+      "megaForm": "740-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "darkranite",
+    "name": "Darkranite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "491",
+      "megaForm": "491-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "delphoxite",
+    "name": "Delphoxite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "655",
+      "megaForm": "655-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "dragalgite",
+    "name": "Dragalgite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "691",
+      "megaForm": "691-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "dragoninite",
+    "name": "Dragoninite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "149",
+      "megaForm": "149-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "drampanite",
+    "name": "Drampanite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "780",
+      "megaForm": "780-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "eelektrossite",
+    "name": "Eelektrossite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "604",
+      "megaForm": "604-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "emboarite",
+    "name": "Emboarite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "500",
+      "megaForm": "500-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "excadrite",
+    "name": "Excadrite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "530",
+      "megaForm": "530-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "falinksite",
+    "name": "Falinksite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "870",
+      "megaForm": "870-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "feraligite",
+    "name": "Feraligite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "160",
+      "megaForm": "160-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "floettite",
+    "name": "Floettite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "670-eternal",
+      "megaForm": "670-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "froslassite",
+    "name": "Froslassite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "478",
+      "megaForm": "478-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "garchompite",
+    "name": "Garchompite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "445",
+      "megaForm": "445-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "garchompite-z",
+    "name": "Garchompite Z",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "445",
+      "megaForm": "445-mega-z"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "gardevoirite",
+    "name": "Gardevoirite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "282",
+      "megaForm": "282-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "gengarite",
+    "name": "Gengarite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "94",
+      "megaForm": "94-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "glalitite",
+    "name": "Glalitite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "362",
+      "megaForm": "362-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "glimmoranite",
+    "name": "Glimmoranite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "970",
+      "megaForm": "970-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "golisopite",
+    "name": "Golisopite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "768",
+      "megaForm": "768-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "golurkite",
+    "name": "Golurkite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "623",
+      "megaForm": "623-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "greninjite",
+    "name": "Greninjite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "658",
+      "megaForm": "658-mega",
+      "others": [
+        {
+          "baseForm": "658-battle-bond",
+          "megaForm": "658-mega"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "gyaradosite",
+    "name": "Gyaradosite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "130",
+      "megaForm": "130-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "hawluchanite",
+    "name": "Hawluchanite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "701",
+      "megaForm": "701-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "heatranite",
+    "name": "Heatranite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "485",
+      "megaForm": "485-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "heracronite",
+    "name": "Heracronite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "214",
+      "megaForm": "214-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "houndoominite",
+    "name": "Houndoominite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "229",
+      "megaForm": "229-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "kangaskhanite",
+    "name": "Kangaskhanite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "115",
+      "megaForm": "115-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "latiasite",
+    "name": "Latiasite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "380",
+      "megaForm": "380-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "latiosite",
+    "name": "Latiosite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "381",
+      "megaForm": "381-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "lopunnite",
+    "name": "Lopunnite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "428",
+      "megaForm": "428-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "lucarionite",
+    "name": "Lucarionite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "448",
+      "megaForm": "448-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "lucarionite-z",
+    "name": "Lucarionite Z",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "448",
+      "megaForm": "448-mega-z"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "magearnite",
+    "name": "Magearnite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "801",
+      "megaForm": "801-mega",
+      "others": [
+        {
+          "baseForm": "801-original",
+          "megaForm": "801-original-mega"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "malamarite",
+    "name": "Malamarite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "687",
+      "megaForm": "687-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "manectite",
+    "name": "Manectite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "310",
+      "megaForm": "310-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "mawilite",
+    "name": "Mawilite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "303",
+      "megaForm": "303-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "medichamite",
+    "name": "Medichamite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "308",
+      "megaForm": "308-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "meganiumite",
+    "name": "Meganiumite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "154",
+      "megaForm": "154-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "meowsticite",
+    "name": "Meowsticite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "678",
+      "megaForm": "678-male-mega",
+      "others": [
+        {
+          "baseForm": "678-female",
+          "megaForm": "678-female-mega"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "metagrossite",
+    "name": "Metagrossite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "376",
+      "megaForm": "376-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "mewtwonite-x",
+    "name": "Mewtwonite X",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "150",
+      "megaForm": "150-mega-x"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "mewtwonite-y",
+    "name": "Mewtwonite Y",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "150",
+      "megaForm": "150-mega-y"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "pidgeotite",
+    "name": "Pidgeotite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "18",
+      "megaForm": "18-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "pinsirite",
+    "name": "Pinsirite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "127",
+      "megaForm": "127-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "pyroarite",
+    "name": "Pyroarite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "668",
+      "megaForm": "668-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "raichunite-x",
+    "name": "Raichunite X",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "26",
+      "megaForm": "26-mega-x"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "raichunite-y",
+    "name": "Raichunite Y",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "26",
+      "megaForm": "26-mega-y"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "sablenite",
+    "name": "Sablenite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "302",
+      "megaForm": "302-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "sceptilite",
+    "name": "Sceptilite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "254",
+      "megaForm": "254-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "scizorite",
+    "name": "Scizorite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "212",
+      "megaForm": "212-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "scolipite",
+    "name": "Scolipite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "545",
+      "megaForm": "545-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "scovillainite",
+    "name": "Scovillainite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "952",
+      "megaForm": "952-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "scraftinite",
+    "name": "Scraftinite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "560",
+      "megaForm": "560-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "sharpedonite",
+    "name": "Sharpedonite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "319",
+      "megaForm": "319-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "skarmorite",
+    "name": "Skarmorite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "227",
+      "megaForm": "227-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "slowbronite",
+    "name": "Slowbronite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "80",
+      "megaForm": "80-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "staraptite",
+    "name": "Staraptite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "398",
+      "megaForm": "398-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "starminite",
+    "name": "Starminite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "121",
+      "megaForm": "121-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "steelixite",
+    "name": "Steelixite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "208",
+      "megaForm": "208-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "tatsugirinite",
+    "name": "Tatsugirinite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "978",
+      "megaForm": "978-curly-mega",
+      "others": [
+        {
+          "baseForm": "978-droopy",
+          "megaForm": "978-droopy-mega"
+        },
+        {
+          "baseForm": "978-stretchy",
+          "megaForm": "978-stretchy-mega"
+        }
+      ]
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "tyranitarite",
+    "name": "Tyranitarite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "248",
+      "megaForm": "248-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "venusaurite",
+    "name": "Venusaurite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "3",
+      "megaForm": "3-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "victreebelite",
+    "name": "Victreebelite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "71",
+      "megaForm": "71-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "zeraorite",
+    "name": "Zeraorite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "807",
+      "megaForm": "807-mega"
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "zygardite",
+    "name": "Zygardite",
+    "category": "megaStone",
+    "megaStone": {
+      "baseForm": "718-complete",
+      "megaForm": "718-mega",
+      "moveSwap": {
+        "core-enforcer": "nihil-light"
+      }
+    },
+    "fling": {
+      "power": 80
+    }
+  },
+  {
+    "id": "galarica-cuff",
+    "name": "Galarica Cuff",
+    "category": "evolution",
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
+  },
+  {
+    "id": "oval-stone",
+    "name": "Oval Stone",
+    "category": "evolution",
+    "stub": true,
+    "fling": {
+      "power": 30
+    }
+  },
+  {
+    "id": "scroll-of-waters",
+    "name": "Scroll of Waters",
+    "category": "evolution",
+    "stub": true,
+    "fling": {
+      "power": 30
     }
   }
 ]

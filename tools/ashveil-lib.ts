@@ -294,7 +294,9 @@ export function mergeAshveil(input: Bundle, ash: AshveilInput): { bundle: Bundle
     if (!s.requiredItem || !s.baseSpecies) continue;
     const existing = items.get(s.requiredItem);
     if (existing && !existing.megaStone && !existing.stub) { r.errors.push(`item ${s.requiredItem}: exists but is not a mega stone (needed by ${s.id})`); continue; }
-    const it: ItemDef = { id: s.requiredItem, name: existing?.name ?? titleCase(s.requiredItem), category: "megaStone", megaStone: { baseForm: s.baseSpecies, megaForm: s.id } };
+    const pair = { baseForm: s.baseSpecies, megaForm: s.id }, had = existing?.megaStone;
+    if (had && [had, ...(had.others ?? [])].some((p) => p.megaForm === s.id)) continue; // the stone knows its holder, which needn't be the base species
+    const it: ItemDef = { id: s.requiredItem, name: existing?.name ?? titleCase(s.requiredItem), category: "megaStone", megaStone: had ? { ...had, others: [...(had.others ?? []), pair] } : pair };
     if (!existing) r.converted.megaItems++;
     upsert(b.items, it); items.set(it.id, it);
   }
@@ -325,7 +327,7 @@ export function mergeAshveil(input: Bundle, ash: AshveilInput): { bundle: Bundle
   for (const s of b.species) {
     s.abilities.forEach(needAbility);
     if (s.hiddenAbility) needAbility(s.hiddenAbility);
-    s.learnset.forEach((l) => needMove(l.move));
+    s.learnset?.forEach((l) => needMove(l.move)); // forms may leave it out
     s.types.forEach(needType);
     for (const e of s.evolutions) {
       if (!species.has(String(e.to))) r.errors.push(`species ${s.id}: evolves into unknown species ${e.to}`);

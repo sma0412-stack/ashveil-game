@@ -80,6 +80,7 @@ export class GameData {
     this.progression = raw.progression as ProgressionFile;
     this.world = raw.world as WorldFile;
     this.maps = indexById(this.world.maps, "world.maps");
+    const bare = [...this.species.values()].filter((s) => !s.learnset && s.baseSpecies != null);
     // normalise id references that may have been written as numbers
     for (const s of this.species.values()) {
       s.altForms = (s.altForms ?? []).map(String);
@@ -94,6 +95,8 @@ export class GameData {
       if (s.baseSpecies != null) s.baseSpecies = String(s.baseSpecies);
       if (s.hiddenAbility != null) s.hiddenAbility = String(s.hiddenAbility);
     }
+    // a form that says nothing about its learnset has its base species'; that one's comes first if it is such a form too
+    for (let i = 0; i < 3; i++) for (const s of bare) s.learnset = this.species.get(s.baseSpecies!)?.learnset ?? [];
     const normMon = (p: TrainerMon) => {
       p.speciesId = String(p.speciesId);
       if (p.moves) p.moves = p.moves.map(String);
@@ -372,10 +375,13 @@ export class GameData {
       if (s.hiddenAbility) chk(this.abilities.has(s.hiddenAbility), `species ${s.id}: unknown hiddenAbility ${s.hiddenAbility}`);
       if (s.genderLock != null) chk(["M", "F", "N"].includes(s.genderLock), `species ${s.id}: bad genderLock ${s.genderLock}`);
       if (s.baseSpecies) chk(this.species.has(s.baseSpecies), `species ${s.id}: unknown baseSpecies ${s.baseSpecies}`);
+      if (s.undoneBy) chk(this.species.has(s.undoneBy.form), `species ${s.id}: unknown form ${s.undoneBy.form}`);
+      if (s.requiredMove) chk(this.moves.has(s.requiredMove), `species ${s.id}: unknown requiredMove ${s.requiredMove}`);
       s.evolutions.forEach((e) => {
         const w = `species ${s.id} evolution -> ${e.to}`;
         chk(this.species.has(String(e.to)), `${w}: unknown target`);
         chk(["level", "level_gender", "happiness", "item", "flag"].includes(e.method), `${w}: unknown method ${e.method}`);
+        for (const n of e.natures ?? []) chk(this.natures.has(n), `${w}: unknown nature ${n}`);
         if (e.method === "level" || e.method === "level_gender") chk(typeof e.level === "number", `${w}: needs level`);
         if (e.method === "level_gender") chk(e.gender === "M" || e.gender === "F", `${w}: needs gender M/F`);
         if (e.method === "happiness") chk(typeof e.happiness === "number", `${w}: needs happiness`);
@@ -412,6 +418,7 @@ export class GameData {
       }
       for (const id of m.targetWhen?.terrains ?? []) chk(this.terrains.has(id), `move ${m.id}: targetWhen names unknown field ${id}`);
       if (m.targetWhen) chk(targets.includes(m.targetWhen.target), `move ${m.id}: targetWhen has unknown target ${m.targetWhen.target}`);
+      for (const form of Object.keys(m.commandedStatsBy ?? {})) chk(this.species.has(form), `move ${m.id}: commandedStatsBy names unknown species ${form}`);
       for (const form of m.teraForms ?? []) chk(this.species.has(form), `move ${m.id}: teraForms names unknown species ${form}`);
       for (const e of m.onHitEffects ?? []) {
         if (e.type === "setHazard") chk(this.hazards.has(e.hazard), `move ${m.id}: unknown hazard ${e.hazard}`);
@@ -462,8 +469,11 @@ export class GameData {
         for (const id of z.species ?? []) chk(this.species.has(String(id)), `item ${it.id}: zCrystal names unknown species ${id}`);
       }
       if (it.megaStone) {
-        chk(this.species.has(String(it.megaStone.baseForm)), `item ${it.id}: unknown baseForm`);
-        chk(this.species.has(String(it.megaStone.megaForm)), `item ${it.id}: unknown megaForm`);
+        for (const p of [it.megaStone, ...(it.megaStone.others ?? [])]) {
+          chk(this.species.has(String(p.baseForm)), `item ${it.id}: unknown baseForm ${p.baseForm}`);
+          chk(this.species.has(String(p.megaForm)), `item ${it.id}: unknown megaForm ${p.megaForm}`);
+        }
+        for (const m of Object.entries(it.megaStone.moveSwap ?? {}).flat()) chk(this.moves.has(m), `item ${it.id}: moveSwap names unknown move ${m}`);
       }
     }
     for (const t of this.trainers.values()) {

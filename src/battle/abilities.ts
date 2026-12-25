@@ -503,6 +503,15 @@ export const abilities = part({
     if (ob.message) this.msg(ob.message.replaceAll("{name}", c.name));
     this.boost(c, ob.stats);
   },
+  /** Moves that turn into others for the rest of the battle, with the PP they have left. */
+  swapMoves(c: BattleCreature, swap: Record<Id, Id> | undefined): void {
+    for (const [i, slot] of c.ref.moves.entries()) {
+      const to = swap?.[slot.id];
+      if (!to || !this.data.moves.has(to)) continue;
+      c.mimicked.push({ index: i, slot, keepPp: true });
+      c.ref.moves[i] = { ...slot, id: to };
+    }
+  },
   /** Forms taken on entry from the held item, then the ability (an ability adopted from the item's form counts). */
   applyEntryForms(c: BattleCreature) {
     for (const pick of [() => this.heldOf(c)?.entryForm, () => c.hooks.entryForm]) {
@@ -512,12 +521,7 @@ export const abilities = part({
       if (!id) continue;
       const changed = id !== c.formId;
       if (changed) c.settleForm(id, !!ef.adoptAbility);
-      for (const [i, slot] of c.ref.moves.entries()) {
-        const to = ef.moveSwap?.[slot.id];
-        if (!to || !this.data.moves.has(to)) continue;
-        c.mimicked.push({ index: i, slot, keepPp: true });
-        c.ref.moves[i] = { ...slot, id: to };
-      }
+      this.swapMoves(c, ef.moveSwap);
       if (changed && ef.message && !c.entryFormAnnounced) { c.entryFormAnnounced = true; this.msg(ef.message.replaceAll("{name}", c.name)); }
     }
   },

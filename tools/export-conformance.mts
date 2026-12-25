@@ -172,6 +172,13 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const crests = items.flatMap((item) => (item.crest ?? []).flatMap((e) => e.species.filter((s) => data.species.get(s)?.learnset.length)
     .map((species) => ({ item, species, moves: [...new Set(named({ ...e, inWeather: null, copiesDisguise: null }))] }))));
 
+  // each Mega Stone with each creature it is for, and whoever needs only a move
+  const evolvers = [
+    ...items.flatMap((i) => (i.megaStone ? [i.megaStone, ...(i.megaStone.others ?? [])] : [])
+      .map((p) => ({ species: String(p.baseForm), item: i.id as string | null, know: [i.zCrystal?.from, ...Object.keys(i.megaStone!.moveSwap ?? {})].filter((m): m is string => !!m) }))),
+    ...[...data.species.values()].filter((s) => s.requiredMove).map((s) => ({ species: s.baseSpecies!, item: null, know: [s.requiredMove!] })),
+  ].filter((e) => data.species.get(e.species)?.learnset.length);
+
   for (let i = 0; i < 40; i++) {
     const seed = int(1, 2 ** 31 - 1);
     const speciesId = pick(usable);
@@ -280,6 +287,11 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         const t = int(2, 4);
         sc.script = [{ turn: t, action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }, { turn: t + 1, action: { kind: "switch", slot: 0, partyIndex: 0 } }];
       }
+    }
+    // the same for Mega Stones
+    if (evolvers.length && maybe(0.2)) {
+      const { species, item, know } = pick(evolvers), lv = int(20, 100), side = maybe(0.6) || sc.trainer || sc.foeBosses ? 0 : 1;
+      (side ? p1 : p0)[0] = createCreature(data, { speciesId: species, level: lv, rng: mk, item, moves: [...new Set([...know, pick([...data.legalMoves(species)]), ...defaultMoves(data, species, lv)])].slice(0, 4) });
     }
     // a crystal is nothing without a creature and a move that go with it
     if (crystals.length && maybe(0.2)) {
