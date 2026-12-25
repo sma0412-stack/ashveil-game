@@ -200,6 +200,26 @@ void Battle::replace(int side, int slot, int partyIndex) {
   writeState();
 }
 bool Battle::canSwitchOut(const BattleCreature& c) { js::UseHeap use(s_->heap); return gen::Battle_canSwitchOut(s_->battle, {s_->creature(c.side, c.partyIndex)}).b(); }
+bool Battle::canMega(const BattleCreature& c) { js::UseHeap use(s_->heap); return gen::Battle_canMega(s_->battle, {s_->creature(c.side, c.partyIndex)}).b(); }
+bool Battle::canTera(const BattleCreature& c) { js::UseHeap use(s_->heap); return gen::Battle_canTera(s_->battle, {s_->creature(c.side, c.partyIndex)}).b(); }
+std::vector<Battle::ZMove> Battle::zMoves(const BattleCreature& c) {
+  js::UseHeap use(s_->heap);
+  readParties();
+  const V user = s_->creature(c.side, c.partyIndex);
+  std::vector<ZMove> out;
+  bool any = false;
+  const size_t n = std::max<size_t>(c.ref ? c.ref->moves.size() : 0, 4);
+  for (size_t i = 0; i < n; ++i) {
+    const V at(static_cast<double>(i));
+    out.emplace_back();
+    if (!gen::Battle_canZ(s_->battle, {user, at}).b()) continue;
+    const V m = gen::Battle_zForm(s_->battle, {user, at});
+    out.back() = {m.get(js::key("id")).s(), m.get(js::key("name")).s(), m.get(js::key("target")).s()};
+    any = true;
+  }
+  if (!any) out.clear();
+  return out;
+}
 void Battle::msg(const std::string& line) { js::UseHeap use(s_->heap); gen::Battle_msg(s_->battle, {V::str(line)}); writeState(); }
 
 std::vector<Action> chooseActions(Battle& b, int side, int tier) {

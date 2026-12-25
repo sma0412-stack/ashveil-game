@@ -19,9 +19,15 @@ export const turn = part({
     this.noteMatchups();
     for (const c of this.allActive()) c.activeTurns++;
     const queue: TurnEntry[] = [];
+    const zTaken = [false, false];
     for (const [sid, acts] of [[0, actions0], [1, actions1]] as const) for (const act of acts) {
-      const a = this.lockedAction(sid, act), side = this.sides[sid], c = side.active[a.slot];
+      let a = this.lockedAction(sid, act);
+      const side = this.sides[sid], c = side.active[a.slot];
       if (!c || c.fainted) continue;
+      // one Z-Move a side: the first that asks for it
+      if (a.kind === "move" && a.z) {
+        if (zTaken[sid] || !this.canZ(c, a.moveIndex)) a = { ...a, z: false }; else zTaken[sid] = true;
+      }
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
       const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : ORDER.leave;
       queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
@@ -213,7 +219,7 @@ export const turn = part({
       if (--w.turns > 0) continue;
       this.wishes.splice(this.wishes.indexOf(w), 1);
       const t = this.sides[w.side].active[w.slot];
-      if (!t || t.fainted || t.hp >= t.maxHp || this.hasVolatileWith(t, (d) => !!d.blocksHealing)) continue;
+      if (!t || t.fainted || t.hp >= t.maxHp || this.healBlocked(t)) continue;
       this.msg(`${w.from}'s wish came true!`);
       this.healMI(t, w.amount);
     }

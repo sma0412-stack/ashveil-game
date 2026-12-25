@@ -23,17 +23,20 @@ V f_chooseFor(const Args& a) {
   const V tera_ = Battle_canTera(b_, {c_}).andV([&] { return Battle_teraPlanned(b_, {c_}); });
   if ((tier_.n() <= 0.0)) {
     const V mi_ = valid_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), valid_.len()}.mul()));
-    return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, mi_).p(k_target, ref_({foes_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), foes_.len()}.mul()))})).p(k_mega, V(mega_)).p(k_tera, tera_);
+    const V target_ = ref_({foes_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), foes_.len()}.mul()))});
+    const V zs_ = (Battle_crystalOf(b_, {c_}).b() ? Battle_crystalOf(b_, {c_}).get(k_moves).nnV([&] { return c_.get(k_ref).get(k_moves); }).mapV([&](const V& __, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return Battle_canZ(b_, {c_, i_}).b(); }) : V::arr({}));
+    if ((js::truthy(zs_.len()) && (b_.get(k_rng).get(k_next)({}).n() < 0.3))) { return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, zs_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), zs_.len()}.mul()))).p(k_target, target_).p(k_mega, V(mega_)).p(k_z, V(true)).p(k_tera, tera_); }
+    return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, mi_).p(k_target, target_).p(k_mega, V(mega_)).p(k_tera, tera_);
   }
   V best_ = V::rec().p(k_score, V(-INFINITY)).p(k_moveIndex, valid_.at(0.0)).p(k_target, foes_.at(0.0));
   for (js::Iter it1(valid_); it1.next();) { const V mi_ = it1.value();
-    const V mv2_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(mi_).get(k_id)});
+    const V mv_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(mi_).get(k_id)});
     for (js::Iter it2(foes_); it2.next();) { const V t_ = it2.value();
-      V score_ = f_expected({b_, c_, t_, mi_});
+      V score_ = f_expected({b_, c_, t_, mv_});
       if ((tier_.n() >= 2.0)) {
-        if ((score_.n() >= t_.get(k_hp).n())) { score_ = V(((10000.0 + ((mv2_.get(k_priority).n() > 0.0) ? 500.0 : 0.0)) + (score_.n() / 100.0))); } else if ((score_.n() > 0.0)) { score_ = V(((score_.n() / t_.get(k_hp).n()) * 100.0)); }
-        if (mv2_.get(k_category).is(s_status)) { score_ = f_statusMoveScore({b_, c_, mv2_, t_}); }
-        if ((c_.get(k_volatiles).has(s_torment) && c_.get(k_lastMoveId).eq(mv2_.get(k_id)))) { score_ = V(-INFINITY); }
+        if ((score_.n() >= t_.get(k_hp).n())) { score_ = V(((10000.0 + ((mv_.get(k_priority).n() > 0.0) ? 500.0 : 0.0)) + (score_.n() / 100.0))); } else if ((score_.n() > 0.0)) { score_ = V(((score_.n() / t_.get(k_hp).n()) * 100.0)); }
+        if (mv_.get(k_category).is(s_status)) { score_ = f_statusMoveScore({b_, c_, mv_, t_}); }
+        if ((c_.get(k_volatiles).has(s_torment) && c_.get(k_lastMoveId).eq(mv_.get(k_id)))) { score_ = V(-INFINITY); }
       }
       if ((score_.n() > best_.get(k_score).n())) { best_ = V::rec().p(k_score, score_).p(k_moveIndex, mi_).p(k_target, t_); }
     }
@@ -46,9 +49,9 @@ V f_chooseFor(const Args& a) {
       return V::rec().p(k_kind, s_switch).p(k_slot, slot_).p(k_partyIndex, to_);
     }
   }
-  const V mv_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(best_.get(k_moveIndex)).get(k_id)});
-  const V z_ = ((tier_.n() >= 2.0) ? Battle_canZ(b_, {c_, mv_}) : V(false)).andV([&] { return V((best_.get(k_score).n() < (best_.get(k_target).get(k_hp).n() * 2.0))); });
-  return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, best_.get(k_moveIndex)).p(k_target, ref_({best_.get(k_target)})).p(k_mega, V(((tier_.n() >= 1.0) && mega_))).p(k_z, z_).p(k_tera, tera_); return V();
+  const V zm_ = ((tier_.n() >= 2.0) ? f_bestZ({b_, c_, foes_, best_}) : V::null());
+  if (zm_.b()) { return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, zm_.get(k_moveIndex)).p(k_target, ref_({zm_.get(k_target)})).p(k_mega, V(mega_)).p(k_z, V(true)).p(k_tera, tera_); }
+  return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, best_.get(k_moveIndex)).p(k_target, ref_({best_.get(k_target)})).p(k_mega, V(((tier_.n() >= 1.0) && mega_))).p(k_tera, tera_); return V();
 }
 
 V f_pickReplacement(const Args& a) {
@@ -70,8 +73,8 @@ V f_pickReplacement(const Args& a) {
 }
 
 V f_expected(const Args& a) {
-  const V& b_ = a[0]; const V& user_ = a[1]; const V& target_ = a[2]; const V& moveIndex_ = a[3];
-  const V mv_ = Battle_asUsedBy(b_, {user_, GameData_getMove(b_.get(k_data), {user_.get(k_ref).get(k_moves).at(moveIndex_).get(k_id)})});
+  const V& b_ = a[0]; const V& user_ = a[1]; const V& target_ = a[2]; const V& move_ = a[3];
+  const V mv_ = Battle_asUsedBy(b_, {user_, move_});
   if (mv_.get(k_category).is(s_status)) { return V(0.0); }
   if ((mv_.get(k_firstTurnOnly).b() && (user_.get(k_moveActions).n() > 0.0))) { return V(0.0); }
   const V t1 = Battle_resolveMoveType(b_, {user_, mv_}); const V type_ = t1.get(k_type); const V powerMult_ = t1.get(k_powerMult); const V ignoreTypeChart_ = t1.get(k_ignoreTypeChart);
@@ -204,10 +207,31 @@ V f_statusMoveScore(const Args& a) {
   return score_; return V();
 }
 
+V f_bestZ(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& foes_ = a[2]; const V& best_ = a[3];
+  const V crystal_ = Battle_crystalOf(b_, {c_});
+  if (!crystal_.b()) { return V::null(); }
+  const V options_ = crystal_.get(k_moves).nnV([&] { return c_.get(k_ref).get(k_moves); }).mapV([&](const V& __, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return Battle_canZ(b_, {c_, i_}).b(); });
+  const V attacks_ = options_.filter([&](const V& i_, const V&) -> bool { return !Battle_zForm(b_, {c_, i_}).get(k_category).is(s_status); });
+  V pick_ = V::null();
+  for (js::Iter it1(foes_); it1.next();) { const V t_ = it1.value();
+    const double other_ = js::maxOf(V::arr().a(V(0.0)).spread(Battle_validMoves(b_, {c_}).mapV([&](const V& i_, const V&) -> V { return f_expected({b_, c_, t_, GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(i_).get(k_id)})}); })));
+    if ((other_ >= t_.get(k_hp).n())) { continue; }
+    for (js::Iter it2(attacks_); it2.next();) { const V i_ = it2.value();
+      const V n_ = f_expected({b_, c_, t_, Battle_zForm(b_, {c_, i_})}); const double worth_ = ((n_.n() >= t_.get(k_hp).n()) ? 2.0 : (n_.n() / t_.get(k_hp).n()));
+      if ((((worth_ == 2.0) || ((worth_ >= 0.5) && (n_.n() >= (other_ * 1.5)))) && (!pick_.b() || (worth_ > pick_.get(k_worth).n())))) { pick_ = V::rec().p(k_moveIndex, i_).p(k_target, t_).p(k_worth, V(worth_)); }
+    }
+  }
+  if ((pick_.b() || js::truthy(attacks_.len()))) { return pick_; }
+  const V own_ = options_.find([&](const V& i_, const V&) -> bool { return !Battle_zForm(b_, {c_, i_}).get(k_id).eq(c_.get(k_ref).get(k_moves).at(i_).oget(k_id)); });
+  if (!own_.isUndef()) { return (((c_.get(k_hp).n() > (c_.get(k_maxHp).n() * 0.6)) && (best_.get(k_score).n() < 10000.0)) ? V::rec().p(k_moveIndex, own_).p(k_target, best_.get(k_target)) : V::null()); }
+  return (options_.includes(best_.get(k_moveIndex)) ? V::rec().p(k_moveIndex, best_.get(k_moveIndex)).p(k_target, best_.get(k_target)) : V::null()); return V();
+}
+
 V f_matchUp(const Args& a) {
   const V& b_ = a[0]; const V& c_ = a[1]; const V& f_ = a[2];
   double hit_ = 0.0; double worst_ = 0.0;
-  c_.get(k_ref).get(k_moves).forEach([&](const V& m_, const V& i_) -> void { if ((m_.get(k_pp).n() > 0.0)) { hit_ = js::maxOf({hit_, js::minOf({1.0, js::NN{f_expected({b_, c_, f_, i_}).n(), f_.get(k_hp).n()}.div()})}); } });
+  c_.get(k_ref).get(k_moves).forEach([&](const V& m_, const V&) -> void { if ((m_.get(k_pp).n() > 0.0)) { hit_ = js::maxOf({hit_, js::minOf({1.0, js::NN{f_expected({b_, c_, f_, GameData_getMove(b_.get(k_data), {m_.get(k_id)})}).n(), f_.get(k_hp).n()}.div()})}); } });
   for (js::Iter it1(f_.get(k_types)); it1.next();) { const V t_ = it1.value();
     worst_ = js::maxOf({worst_, Battle_effectiveness(b_, {t_, c_, f_}).n()});
   }

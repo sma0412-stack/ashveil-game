@@ -195,7 +195,7 @@
   "color-change": { "becomeHitType": true },
   "truant": { "truant": true, "keepsAgainstMoves": true },
   "pressure": { "pressure": true },
-  "multitype": { "cantBeCopied": true, "cantBeReplaced": true, "typeFromItem": "plate", "cantBeSwapped": true },
+  "multitype": { "cantBeCopied": true, "cantBeReplaced": true, "typeFromItem": ["plate", "crystal"], "cantBeSwapped": true },
   "rks-system": { "cantBeCopied": true, "cantBeReplaced": true, "typeFromItem": "memory", "cantBeSwapped": true },
   "stance-change": { "inertWhenTransformed": true, "cantBeCopied": true, "cantBeReplaced": true, "onBeforeMove": { "stance": { "offensiveForm": "blade", "defensiveForm": "base", "defensiveMoves": ["kings-shield"] } }, "cantBeSwapped": true },
   "schooling": { "inertWhenTransformed": true, "cantBeCopied": true, "cantBeReplaced": true, "onHpThreshold": { "threshold": 0.25, "aboveForm": "school", "belowForm": "base", "atEndOfTurn": true, "onEntry": true, "minLevel": 20 }, "cantBeSwapped": true },

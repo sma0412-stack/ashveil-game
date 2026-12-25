@@ -73,6 +73,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_stockpile, V(0.0));
   self.put(k_stockpileGains, V::rec());
   self.put(k_lastMoveId, V::null());
+  self.put(k_lastWasZ, V(false));
   self.put(k_lastUsedId, V::null());
   self.put(k_lockedMove, V::null());
   self.put(k_moveLock, V::null());
@@ -363,6 +364,7 @@ V BattleCreature_resetOnSwitchOut(const V& self, const Args& a) {
   self.put(k_contactStacks, V(0.0));
   self.put(k_toxicCounter, V(0.0));
   self.put(k_lastMoveId, self.set(k_lastUsedId, V::null()));
+  self.put(k_lastWasZ, V(false));
   self.put(k_lastAim, V());
   self.put(k_lockedMove, V::null());
   self.put(k_moveLock, V::null());

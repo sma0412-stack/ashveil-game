@@ -660,57 +660,6 @@
     }
   },
   {
-    "id": "psychium-z",
-    "name": "Psychium Z",
-    "category": "zCrystal",
-    "description": "Lets the holder turn one Psychic-type damaging move into a stronger Z-move once per battle.",
-    "zCrystal": {
-      "type": "Psychic",
-      "powerTable": [
-        [
-          55,
-          100
-        ],
-        [
-          65,
-          120
-        ],
-        [
-          75,
-          140
-        ],
-        [
-          85,
-          160
-        ],
-        [
-          95,
-          175
-        ],
-        [
-          100,
-          180
-        ],
-        [
-          110,
-          185
-        ],
-        [
-          125,
-          190
-        ],
-        [
-          130,
-          195
-        ],
-        [
-          999,
-          200
-        ]
-      ]
-    }
-  },
-  {
     "id": "swampertite",
     "name": "Swampertite",
     "category": "megaStone",
@@ -7227,6 +7176,497 @@
     "blocksEvolution": true,
     "fling": {
       "power": 30
+    }
+  },
+  {
+    "id": "normalium-z",
+    "name": "Normalium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Normal-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Normal",
+      "move": "breakneck-blitz"
+    },
+    "held": {
+      "itemType": "Normal",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "firium-z",
+    "name": "Firium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Fire-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Fire",
+      "move": "inferno-overdrive"
+    },
+    "held": {
+      "itemType": "Fire",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "waterium-z",
+    "name": "Waterium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Water-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Water",
+      "move": "hydro-vortex"
+    },
+    "held": {
+      "itemType": "Water",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "electrium-z",
+    "name": "Electrium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Electric-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Electric",
+      "move": "gigavolt-havoc"
+    },
+    "held": {
+      "itemType": "Electric",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "grassium-z",
+    "name": "Grassium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Grass-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Grass",
+      "move": "bloom-doom"
+    },
+    "held": {
+      "itemType": "Grass",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "icium-z",
+    "name": "Icium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Ice-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Ice",
+      "move": "subzero-slammer"
+    },
+    "held": {
+      "itemType": "Ice",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "fightinium-z",
+    "name": "Fightinium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Fighting-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Fighting",
+      "move": "all-out-pummeling"
+    },
+    "held": {
+      "itemType": "Fighting",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "poisonium-z",
+    "name": "Poisonium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Poison-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Poison",
+      "move": "acid-downpour"
+    },
+    "held": {
+      "itemType": "Poison",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "groundium-z",
+    "name": "Groundium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Ground-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Ground",
+      "move": "tectonic-rage"
+    },
+    "held": {
+      "itemType": "Ground",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "flyinium-z",
+    "name": "Flyinium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Flying-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Flying",
+      "move": "supersonic-skystrike"
+    },
+    "held": {
+      "itemType": "Flying",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "psychium-z",
+    "name": "Psychium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Psychic-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Psychic",
+      "move": "shattered-psyche"
+    },
+    "held": {
+      "itemType": "Psychic",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "buginium-z",
+    "name": "Buginium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Bug-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Bug",
+      "move": "savage-spin-out"
+    },
+    "held": {
+      "itemType": "Bug",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "rockium-z",
+    "name": "Rockium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Rock-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Rock",
+      "move": "continental-crush"
+    },
+    "held": {
+      "itemType": "Rock",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "ghostium-z",
+    "name": "Ghostium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Ghost-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Ghost",
+      "move": "never-ending-nightmare"
+    },
+    "held": {
+      "itemType": "Ghost",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "dragonium-z",
+    "name": "Dragonium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Dragon-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Dragon",
+      "move": "devastating-drake"
+    },
+    "held": {
+      "itemType": "Dragon",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "darkinium-z",
+    "name": "Darkinium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Dark-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Dark",
+      "move": "black-hole-eclipse"
+    },
+    "held": {
+      "itemType": "Dark",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "steelium-z",
+    "name": "Steelium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Steel-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Steel",
+      "move": "corkscrew-crash"
+    },
+    "held": {
+      "itemType": "Steel",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "fairium-z",
+    "name": "Fairium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, the holder can turn a Fairy-type move into a Z-Move. It isn’t used up.",
+    "zCrystal": {
+      "type": "Fairy",
+      "move": "twinkle-tackle"
+    },
+    "held": {
+      "itemType": "Fairy",
+      "itemTypeKind": "crystal"
+    }
+  },
+  {
+    "id": "pikanium-z",
+    "name": "Pikanium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Pikachu can turn Volt Tackle into Catastropika. It isn’t used up.",
+    "zCrystal": {
+      "from": "volt-tackle",
+      "move": "catastropika",
+      "species": [
+        "25"
+      ]
+    }
+  },
+  {
+    "id": "eevium-z",
+    "name": "Eevium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Eevee can turn Last Resort into Extreme Evoboost. It isn’t used up.",
+    "zCrystal": {
+      "from": "last-resort",
+      "move": "extreme-evoboost",
+      "species": [
+        "133"
+      ]
+    }
+  },
+  {
+    "id": "snorlium-z",
+    "name": "Snorlium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Snorlax can turn Giga Impact into Pulverizing Pancake. It isn’t used up.",
+    "zCrystal": {
+      "from": "giga-impact",
+      "move": "pulverizing-pancake",
+      "species": [
+        "143"
+      ]
+    }
+  },
+  {
+    "id": "mewnium-z",
+    "name": "Mewnium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Mew can turn Psychic into Genesis Supernova. It isn’t used up.",
+    "zCrystal": {
+      "from": "psychic",
+      "move": "genesis-supernova",
+      "species": [
+        "151"
+      ]
+    }
+  },
+  {
+    "id": "decidium-z",
+    "name": "Decidium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Decidueye can turn Spirit Shackle into Sinister Arrow Raid. It isn’t used up.",
+    "zCrystal": {
+      "from": "spirit-shackle",
+      "move": "sinister-arrow-raid",
+      "species": [
+        "724"
+      ]
+    }
+  },
+  {
+    "id": "incinium-z",
+    "name": "Incinium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Incineroar can turn Darkest Lariat into Malicious Moonsault. It isn’t used up.",
+    "zCrystal": {
+      "from": "darkest-lariat",
+      "move": "malicious-moonsault",
+      "species": [
+        "727"
+      ]
+    }
+  },
+  {
+    "id": "primarium-z",
+    "name": "Primarium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Primarina can turn Sparkling Aria into Oceanic Operetta. It isn’t used up.",
+    "zCrystal": {
+      "from": "sparkling-aria",
+      "move": "oceanic-operetta",
+      "species": [
+        "730"
+      ]
+    }
+  },
+  {
+    "id": "lycanium-z",
+    "name": "Lycanium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Lycanroc can turn Stone Edge into Splintered Stormshards. It isn’t used up.",
+    "zCrystal": {
+      "from": "stone-edge",
+      "move": "splintered-stormshards",
+      "species": [
+        "745"
+      ]
+    }
+  },
+  {
+    "id": "mimikium-z",
+    "name": "Mimikium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Mimikyu can turn Play Rough into Let’s Snuggle Forever. It isn’t used up.",
+    "zCrystal": {
+      "from": "play-rough",
+      "move": "lets-snuggle-forever",
+      "species": [
+        "778",
+        "778-busted"
+      ]
+    }
+  },
+  {
+    "id": "kommonium-z",
+    "name": "Kommonium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Kommo-o can turn Clanging Scales into Clangorous Soulblaze. It isn’t used up.",
+    "zCrystal": {
+      "from": "clanging-scales",
+      "move": "clangorous-soulblaze",
+      "species": [
+        "784"
+      ]
+    }
+  },
+  {
+    "id": "tapunium-z",
+    "name": "Tapunium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, one of the four Tapu can turn Nature’s Madness into Guardian of Alola. It isn’t used up.",
+    "zCrystal": {
+      "from": "natures-madness",
+      "move": "guardian-of-alola",
+      "species": [
+        "785",
+        "786",
+        "787",
+        "788"
+      ]
+    }
+  },
+  {
+    "id": "solganium-z",
+    "name": "Solganium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Solgaleo or Dusk Mane Necrozma can turn Sunsteel Strike into Searing Sunraze Smash. It isn’t used up.",
+    "zCrystal": {
+      "from": "sunsteel-strike",
+      "move": "searing-sunraze-smash",
+      "species": [
+        "791",
+        "800-dusk"
+      ]
+    }
+  },
+  {
+    "id": "lunalium-z",
+    "name": "Lunalium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Lunala or Dawn Wings Necrozma can turn Moongeist Beam into Menacing Moonraze Maelstrom. It isn’t used up.",
+    "zCrystal": {
+      "from": "moongeist-beam",
+      "move": "menacing-moonraze-maelstrom",
+      "species": [
+        "792"
+      ]
+    }
+  },
+  {
+    "id": "marshadium-z",
+    "name": "Marshadium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, Marshadow can turn Spectral Thief into Soul-Stealing 7-Star Strike. It isn’t used up.",
+    "zCrystal": {
+      "from": "spectral-thief",
+      "move": "soul-stealing-7-star-strike",
+      "species": [
+        "802"
+      ]
+    }
+  },
+  {
+    "id": "interceptium-z",
+    "name": "Interceptium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, any holder can use one of the crystal’s own Z-Moves: Unleashed Power, Blinding Speed, Elysian Shield or Domain Shift. It isn’t used up.",
+    "zCrystal": {
+      "moves": [
+        "unleashed-power",
+        "blinding-speed",
+        "elysian-shield",
+        "domain-shift"
+      ]
+    }
+  },
+  {
+    "id": "interceptium-z-renegade",
+    "name": "Interceptium Z",
+    "category": "zCrystal",
+    "description": "Held: Once per battle, any holder can use one of the crystal’s own Z-Moves: Unleashed Power, Blinding Speed, Chthonic Malady or Domain Shift. It isn’t used up.",
+    "zCrystal": {
+      "moves": [
+        "unleashed-power",
+        "blinding-speed",
+        "chthonic-malady",
+        "domain-shift-renegade"
+      ]
+    }
+  },
+  {
+    "id": "amulet-coin",
+    "name": "Amulet Coin",
+    "category": "held",
+    "description": "Held: Doubles the prize money of a battle the holder takes part in.",
+    "held": {
+      "prizeMultiplier": 2
+    },
+    "fling": {
+      "power": 30
+    }
+  },
+  {
+    "id": "luck-incense",
+    "name": "Luck Incense",
+    "category": "held",
+    "description": "Held: Doubles the prize money of a battle the holder takes part in.",
+    "held": {
+      "prizeMultiplier": 2
+    },
+    "fling": {
+      "power": 10
     }
   }
 ]

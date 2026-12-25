@@ -75,7 +75,11 @@ function randomMon(data: GameData, pool: string[], level: number, taken: Set<str
     const abilities = [...new Set([...sp.abilities, ...(sp.hiddenAbility ? [sp.hiddenAbility] : [])])].filter((a) => data.abilities.has(a));
     const items = itemsFor(data, speciesId).filter((id) => !taken.has(id));
     // a species with a Crest of its own wears it half of the time
-    const crest = items.find((id) => data.items.get(id)!.crest), item = crest && R.next() < 0.5 ? crest : items.length ? pick(items) : null;
+    const crest = items.find((id) => data.items.get(id)!.crest);
+    // and now and then one brings the crystal for one of its moves
+    const crystals = [...data.items.values()].filter((i) => i.zCrystal && !taken.has(i.id) && (i.zCrystal.moves
+      || (i.zCrystal.from ? i.zCrystal.species!.includes(speciesId) && moves.includes(i.zCrystal.from) : moves.some((m) => data.getMove(m).type === i.zCrystal!.type && data.getMove(m).category !== "status")))).map((i) => i.id);
+    const item = crest && R.next() < 0.5 ? crest : crystals.length && R.next() < 0.1 ? pick(crystals) : items.length ? pick(items) : null;
     if (item) taken.add(item);
     return createCreature(data, { speciesId, level, rng: R, moves, ability: abilities.length ? pick(abilities) : undefined, evs: randomEvs(), item });
   }

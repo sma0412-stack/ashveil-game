@@ -101,7 +101,7 @@ V Battle_checkPinchHeal(const V& self, const Args& a) {
   const V held_ = Battle_heldOf(self, {c_});
   const V h_ = held_.oget(k_pinchHeal); const V ps_ = held_.oget(k_pinchStats); const V pv_ = held_.oget(k_pinchVolatile);
   if ((c_.get(k_fainted).b() || !Battle_canEatBerry(self, {c_}).b())) { return V(); }
-  if ((h_.b() && (c_.get(k_healsWait).b() || Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b()))) { return V(); }
+  if ((h_.b() && (c_.get(k_healsWait).b() || Battle_healBlocked(self, {c_}).b()))) { return V(); }
   if ((h_.b() && js::NN{c_.get(k_hp).n(), js::NN{c_.get(k_maxHp).n(), Battle_pinchAt(self, {c_, h_.get(k_belowPercent)}).n()}.mul()}.le())) {
     const V name_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).get(k_name); const V m_ = (held_.oget(k_berry).b() ? Battle_berryMult(self, {c_}) : V(1.0));
     Battle_consumeItem(self, {c_});

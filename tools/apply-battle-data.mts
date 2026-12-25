@@ -7,6 +7,7 @@
  *                                 move, ability or item not in the data yet are dropped with a warning,
  *                                 so the authored file can follow the wiki and fill in as data arrives.
  *   data/move_effects.json     -> moves.json (listed fields replace the move's own; clears "stub")
+ *   data/z_effects.json        -> moves.json (what a Z-Crystal's power adds to status moves; Z-Move powers off the usual scale)
  *   data/species_effects.json  -> species.json (listed fields replace the species' own)
  *
  *   npx tsx tools/apply-battle-data.mts
@@ -149,6 +150,18 @@ for (const [id, patch] of Object.entries(effects)) {
   delete m.stub;
   nM++;
 }
+// what a Z-Crystal does for each move
+const zfx: { zEffects?: { effects: unknown[]; moves: string[] }[]; zPower?: Record<string, string[]> } = readOpt("z_effects.json") ?? {};
+let nZ = 0;
+for (const m of moves as (typeof moves[number] & { zEffects?: unknown; zPower?: unknown })[]) { delete m.zEffects; delete m.zPower; }
+const zSet = (id: string, key: string, value: unknown) => {
+  const m = moves.find((x) => x.id === id) as Record<string, unknown> | undefined;
+  if (!m) { warn.push(`z_effects.json: no move "${id}" in moves.json`); return; }
+  m[key] = value;
+  nZ++;
+};
+for (const g of zfx.zEffects ?? []) for (const id of g.moves) zSet(id, "zEffects", g.effects);
+for (const [p, ids] of Object.entries(zfx.zPower ?? {})) for (const id of ids) zSet(id, "zPower", Number(p));
 // Moves the import flags "recharge" (the user must rest next turn) get the engine field.
 for (const m of moves as { flags?: string[]; recharge?: boolean }[]) if (m.flags?.includes("recharge")) m.recharge = true;
 write("moves.json", moves);
@@ -166,7 +179,7 @@ for (const [id, patch] of Object.entries(speciesEffects)) {
 }
 write("species.json", species);
 
-console.log(`Applied ${nAb} ability hook sets, ${nF} field entries, ${nM} move patches, ${nS} species patches.`);
+console.log(`Applied ${nAb} ability hook sets, ${nF} field entries, ${nM} move patches, ${nZ} Z-Crystal effects, ${nS} species patches.`);
 for (const w of warn) console.warn("warning:", w);
 const stubAbilities = abilities.filter((a) => a.stub).length;
 console.log(`Abilities still without effects: ${stubAbilities} of ${abilities.length}.`);

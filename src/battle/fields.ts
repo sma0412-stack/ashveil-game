@@ -139,7 +139,7 @@ export const fields = part({
    * limited time comes back afterwards. A field with `blocksFields` stops all of this unless `force`.
    */
   /** `replace`: a transition transforms the field, so a permanent field isn't kept underneath to return. */
-  setTerrain(id: Id, turns?: number, source?: BattleCreature, force = false, replace = false): boolean {
+  setTerrain(id: Id, turns?: number, source?: BattleCreature, force = false, replace: boolean | "layer" = false): boolean {
     const def = this.data.terrains.get(id);
     if (!def) return false;
     const cur = this.terrain && this.data.terrains.get(this.terrain.id);
@@ -154,7 +154,7 @@ export const fields = part({
       this.syncWeatherTypes();
       return true;
     }
-    if (!replace && this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
+    if (replace !== true && this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
     const prev = this.terrain;
     this.terrain = this.newTerrainState(id, t);
     if (def.remembersBelow && prev) this.terrain.below = prev.id === id ? prev.below : prev.id;
@@ -526,10 +526,11 @@ export const fields = part({
     }
     const combo = this.data.fieldCombos.find((c) => c.moves.includes(ft.move.id));
     if (!combo || this.fieldParts().some((p) => p.mods.blocksCombos)) return;
+    if ((ft.user.item && combo.blockedByItems?.includes(ft.user.item) && this.usableItem(ft.user)) || (this.terrain && combo.notOver?.includes(this.terrain.id))) return;
     const ext = this.heldOf(ft.user)?.extendsTurns?.[combo.field];
     const turns = (ext !== undefined && combo.extendedTurns !== undefined ? combo.extendedTurns : ext) ?? combo.turns ?? 4;
     if (combo.moves.length === 1) {
-      if (this.terrain || (ft.user.item && combo.blockedByItems?.includes(ft.user.item) && this.usableItem(ft.user))) return;
+      if (this.fieldIs([combo.field])) return;
       if (combo.message) this.msg(combo.message);
       this.setTerrain(combo.field, turns, ft.user);
       return;
@@ -541,7 +542,11 @@ export const fields = part({
       return;
     }
     const other = combo.moves[0] === ft.move.id ? combo.moves[1] : combo.moves[0];
-    if (!this.comboMoves.has(other)) { this.comboMoves.add(ft.move.id); return; }
+    if (!this.comboMoves.has(other)) {
+      this.comboMoves.add(ft.move.id);
+      if (combo.firstMessage) this.msg(combo.firstMessage);
+      return;
+    }
     this.comboMoves.delete(other);
     if (combo.message) this.msg(combo.message);
     this.setTerrain(combo.field, turns, ft.user);

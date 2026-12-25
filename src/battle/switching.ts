@@ -54,6 +54,11 @@ export const switching = part({
     this.doSwitch(side, slot, to, x.pass ?? false);
   },
   onEntry(c: BattleCreature) { this.arrive([c]); },
+  raisePrize(by: string, times: number): void {
+    if (this.prizeRaisedBy.has(by)) return;
+    this.prizeRaisedBy.add(by);
+    this.prizeMultiplier *= times;
+  },
   /** Creatures that come out at the same moment: each one's hazards and ability in order of speed, then what waits for all of them. */
   arrive(list: BattleCreature[]): void {
     const order = [...list].sort((a, b) => this.speed(b) - this.speed(a));
@@ -75,7 +80,10 @@ export const switching = part({
       c.bossEntryDone = true;
       this.applyBossEffect(c, c.boss.onEntry);
     }
-    if (!this.openingEntries) this.settleBoosts();
+    if (!this.openingEntries) {
+      this.settleBoosts();
+      this.update(); // a berry can keep it above the half at which it would leave again
+    }
     order.forEach((c, i) => this.exitIfHurt(c, hp[i]));
   },
   /** A creature whose Crest draws on its friends adds a share of their stats to its own until it leaves. */
@@ -91,16 +99,20 @@ export const switching = part({
   /** One creature's own entry, up to its ability. Returns the HP it came in with. */
   comeIn(c: BattleCreature): number {
     this.applyEntryForms(c);
+    const coin = c.side === 0 && c.item ? this.data.items.get(c.item)?.held?.prizeMultiplier : undefined;
+    if (coin) this.raisePrize("item", coin);
     this.drawOnParty(c);
     if (c.hooks.modeByCategory && c.ref.moves[0]) this.takeMode(c, this.data.getMove(c.ref.moves[0].id).category);
     if (c.hooks.typeFromItem) { const it = this.itemTypeFor(c, c.hooks.typeFromItem); if (it) c.setTypes([it]); }
     const hwSlot = this.sides[c.side].active.indexOf(c);
     const hw = this.healingWishes.find((w) => w.side === c.side && w.slot === hwSlot);
-    if (hw && (c.hp < c.maxHp || c.status || (hw.restorePp && c.ref.moves.some((m) => m.pp < m.maxPp)))) {
+    if (hw && (hw.hpOnly || c.hp < c.maxHp || c.status || (hw.restorePp && c.ref.moves.some((m) => m.pp < m.maxPp)))) {
       this.healingWishes.splice(this.healingWishes.indexOf(hw), 1);
-      c.hp = c.maxHp; c.status = null;
+      const hurt = c.hp < c.maxHp;
+      c.hp = c.maxHp;
+      if (!hw.hpOnly) c.status = null;
       if (hw.restorePp) for (const m of c.ref.moves) m.pp = m.maxPp;
-      this.msg(hw.message.replace(/\{name\}/g, c.name));
+      if (!hw.hpOnly || hurt) this.msg(hw.message.replace(/\{name\}/g, c.name));
       if (hw.stats) this.boost(c, hw.stats);
     }
     const hpOnEntry = c.hp;
@@ -269,11 +281,6 @@ export const switching = part({
     this.runSwitchInAbility(c);
     this.settleBoosts();
     return true;
-  },
-  canZ(c: BattleCreature, move: MoveDef) {
-    if (this.ownSide(c).zUsed || !c.item || move.category === "status") return false;
-    const z = this.data.items.get(c.item)?.zCrystal;
-    return !!z && z.type === move.type;
   },
   /** Trapping volatiles keep a creature in; Ghost types get out unless a trapsFoes ability catches ghosts. */
   canSwitchOut(c: BattleCreature): boolean {

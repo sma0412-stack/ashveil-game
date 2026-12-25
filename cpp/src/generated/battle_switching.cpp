@@ -62,6 +62,13 @@ V Battle_onEntry(const V& self, const Args& a) {
   Battle_arrive(self, {V::arr({c_})}); return V();
 }
 
+V Battle_raisePrize(const V& self, const Args& a) {
+  const V& by_ = a[0]; const V& times_ = a[1];
+  if (self.get(k_prizeRaisedBy).has(by_)) { return V(); }
+  self.get(k_prizeRaisedBy).add1(by_);
+  self.upd(k_prizeMultiplier, [&](const V& old1) { return V(old1.n() * times_.n()); }); return V();
+}
+
 V Battle_arrive(const V& self, const Args& a) {
   const V& list_ = a[0];
   const V order_ = V::arr().spread(list_).sort([&](const V& a_, const V& b_) -> double { return js::NN{Battle_speed(self, {b_}).n(), Battle_speed(self, {a_}).n()}.sub(); });
@@ -92,7 +99,10 @@ V Battle_arrive(const V& self, const Args& a) {
       Battle_applyBossEffect(self, {c_, c_.get(k_boss).get(k_onEntry)});
     }
   }
-  if (!self.get(k_openingEntries).b()) { Battle_settleBoosts(self, {}); }
+  if (!self.get(k_openingEntries).b()) {
+    Battle_settleBoosts(self, {});
+    Battle_update(self, {});
+  }
   order_.forEach([&](const V& c_, const V& i_) -> void { Battle_exitIfHurt(self, {c_, hp_.at(i_)}); }); return V();
 }
 
@@ -114,6 +124,8 @@ V Battle_drawOnParty(const V& self, const Args& a) {
 V Battle_comeIn(const V& self, const Args& a) {
   const V& c_ = a[0];
   Battle_applyEntryForms(self, {c_});
+  const V coin_ = ((c_.get(k_side).eqN(0.0) && c_.get(k_item).b()) ? self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_held).oget(k_prizeMultiplier) : V());
+  if (coin_.b()) { Battle_raisePrize(self, {s_item, coin_}); }
   Battle_drawOnParty(self, {c_});
   if ((c_.get(k_hooks).get(k_modeByCategory).b() && c_.get(k_ref).get(k_moves).at(0.0).b())) { Battle_takeMode(self, {c_, GameData_getMove(self.get(k_data), {c_.get(k_ref).get(k_moves).at(0.0).get(k_id)}).get(k_category)}); }
   if (c_.get(k_hooks).get(k_typeFromItem).b()) {
@@ -122,14 +134,15 @@ V Battle_comeIn(const V& self, const Args& a) {
   }
   const double hwSlot_ = self.get(k_sides).at(c_.get(k_side)).get(k_active).indexOf(c_);
   const V hw_ = self.get(k_healingWishes).find([&](const V& w_, const V&) -> bool { return (w_.get(k_side).eq(c_.get(k_side)) && w_.get(k_slot).eqN(hwSlot_)); });
-  if ((hw_.b() && (((c_.get(k_hp).n() < c_.get(k_maxHp).n()) || c_.get(k_status).b()) || (hw_.get(k_restorePp).b() && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return (m_.get(k_pp).n() < m_.get(k_maxPp).n()); }))))) {
+  if ((hw_.b() && (((hw_.get(k_hpOnly).b() || (c_.get(k_hp).n() < c_.get(k_maxHp).n())) || c_.get(k_status).b()) || (hw_.get(k_restorePp).b() && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return (m_.get(k_pp).n() < m_.get(k_maxPp).n()); }))))) {
     self.get(k_healingWishes).splice({V(self.get(k_healingWishes).indexOf(hw_)), V(1.0)});
+    const bool hurt_ = (c_.get(k_hp).n() < c_.get(k_maxHp).n());
     c_.put(k_hp, c_.get(k_maxHp));
-    c_.put(k_status, V::null());
+    if (!hw_.get(k_hpOnly).b()) { c_.put(k_status, V::null()); }
     if (hw_.get(k_restorePp).b()) { for (js::Iter it1(c_.get(k_ref).get(k_moves)); it1.next();) { const V m_ = it1.value();
         m_.put(k_pp, m_.get(k_maxPp));
       } }
-    Battle_msg(self, {hw_.get(k_message).replaceAll(s_name, c_.get(k_name))});
+    if ((!hw_.get(k_hpOnly).b() || hurt_)) { Battle_msg(self, {hw_.get(k_message).replaceAll(s_name, c_.get(k_name))}); }
     if (hw_.get(k_stats).b()) { Battle_boost(self, {c_, hw_.get(k_stats)}); }
   }
   const V hpOnEntry_ = c_.get(k_hp);
@@ -341,13 +354,6 @@ V Battle_megaEvolve(const V& self, const Args& a) {
   Battle_runSwitchInAbility(self, {c_});
   Battle_settleBoosts(self, {});
   return V(true); return V();
-}
-
-V Battle_canZ(const V& self, const Args& a) {
-  const V& c_ = a[0]; const V& move_ = a[1];
-  if (((Battle_ownSide(self, {c_}).get(k_zUsed).b() || !c_.get(k_item).b()) || move_.get(k_category).is(s_status))) { return V(false); }
-  const V z_ = self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_zCrystal);
-  return V((!!z_.b() && z_.get(k_type).eq(move_.get(k_type)))); return V();
 }
 
 V Battle_canSwitchOut(const V& self, const Args& a) {

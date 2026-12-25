@@ -19,8 +19,8 @@ export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
   return actions;
 }
 
-function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveIndex: number) {
-  const mv = b.asUsedBy(user, b.data.getMove(user.ref.moves[moveIndex].id));
+function expected(b: Battle, user: BattleCreature, target: BattleCreature, move: MoveDef) {
+  const mv = b.asUsedBy(user, move);
   if (mv.category === "status") return 0;
   if (mv.firstTurnOnly && user.moveActions > 0) return 0;
   const { type, powerMult, ignoreTypeChart } = b.resolveMoveType(user, mv);
@@ -73,14 +73,18 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
 
   if (tier <= 0) {
     const mi = valid[Math.floor(b.rng.next() * valid.length)];
-    return { kind: "move", slot, moveIndex: mi, target: ref(foes[Math.floor(b.rng.next() * foes.length)]), mega, tera };
+    const target = ref(foes[Math.floor(b.rng.next() * foes.length)]);
+    // a crystal's power goes off whenever
+    const zs = b.crystalOf(c) ? (b.crystalOf(c)!.moves ?? c.ref.moves).map((_, i) => i).filter((i) => b.canZ(c, i)) : [];
+    if (zs.length && b.rng.next() < 0.3) return { kind: "move", slot, moveIndex: zs[Math.floor(b.rng.next() * zs.length)], target, mega, z: true, tera };
+    return { kind: "move", slot, moveIndex: mi, target, mega, tera };
   }
 
   let best = { score: -Infinity, moveIndex: valid[0], target: foes[0] };
   for (const mi of valid) {
     const mv = b.data.getMove(c.ref.moves[mi].id);
     for (const t of foes) {
-      let score = expected(b, c, t, mi);
+      let score = expected(b, c, t, mv);
       if (tier >= 2) {
         // damage counts as the share of the target's remaining HP (0-100) so it compares with status scores
         if (score >= t.hp) score = 10000 + (mv.priority > 0 ? 500 : 0) + score / 100; // prefer the KO, priority if possible
@@ -101,9 +105,34 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
       return { kind: "switch", slot, partyIndex: to };
     }
   }
-  const mv = b.data.getMove(c.ref.moves[best.moveIndex].id);
-  const z = tier >= 2 && b.canZ(c, mv) && best.score < best.target.hp * 2;
-  return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z, tera };
+  const zm = tier >= 2 ? bestZ(b, c, foes, best) : null;
+  if (zm) return { kind: "move", slot, moveIndex: zm.moveIndex, target: ref(zm.target), mega, z: true, tera };
+  return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, tera };
+}
+
+/**
+ * The Z-Move worth its one use now, if there is one: it takes a foe down that nothing else would, or takes at least half of what it has
+ * left and half as much again as the best other attack. A status move gets the crystal's power when the crystal has no attack to give it to.
+ */
+function bestZ(b: Battle, c: BattleCreature, foes: BattleCreature[], best: { score: number; moveIndex: number; target: BattleCreature }): { moveIndex: number; target: BattleCreature } | null {
+  const crystal = b.crystalOf(c);
+  if (!crystal) return null;
+  const options = (crystal.moves ?? c.ref.moves).map((_, i) => i).filter((i) => b.canZ(c, i));
+  const attacks = options.filter((i) => b.zForm(c, i)!.category !== "status");
+  let pick: { moveIndex: number; target: BattleCreature; worth: number } | null = null;
+  for (const t of foes) {
+    const other = Math.max(0, ...b.validMoves(c).map((i) => expected(b, c, t, b.data.getMove(c.ref.moves[i].id))));
+    if (other >= t.hp) continue;
+    for (const i of attacks) {
+      const n = expected(b, c, t, b.zForm(c, i)!), worth = n >= t.hp ? 2 : n / t.hp;
+      if ((worth === 2 || (worth >= 0.5 && n >= other * 1.5)) && (!pick || worth > pick.worth)) pick = { moveIndex: i, target: t, worth };
+    }
+  }
+  if (pick || attacks.length) return pick;
+  // a crystal that turns a move into a boost of its own is for a creature in good shape
+  const own = options.find((i) => b.zForm(c, i)!.id !== c.ref.moves[i]?.id);
+  if (own !== undefined) return c.hp > c.maxHp * 0.6 && best.score < 10000 ? { moveIndex: own, target: best.target } : null;
+  return options.includes(best.moveIndex) ? { moveIndex: best.moveIndex, target: best.target } : null;
 }
 
 /**
@@ -128,7 +157,7 @@ export function pickReplacement(b: Battle, side: SideId, bench: number[], tier: 
 /** How well c would stand against f: the share of f's HP its best move takes, less how hard f's own types hit it. */
 function matchUp(b: Battle, c: BattleCreature, f: BattleCreature): number {
   let hit = 0, worst = 0;
-  c.ref.moves.forEach((m, i) => { if (m.pp > 0) hit = Math.max(hit, Math.min(1, expected(b, c, f, i) / f.hp)); });
+  c.ref.moves.forEach((m) => { if (m.pp > 0) hit = Math.max(hit, Math.min(1, expected(b, c, f, b.data.getMove(m.id)) / f.hp)); });
   for (const t of f.types) worst = Math.max(worst, b.effectiveness(t, c, f));
   const first = hit >= 1 && b.speed(c) > b.speed(f) ? 0.25 : 0;
   return hit + first - (worst / 4) * Math.min(2, c.maxHp / c.hp);

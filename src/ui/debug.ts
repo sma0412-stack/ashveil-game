@@ -283,7 +283,7 @@ function editCreature(h: DebugHost, c: Creature, onBack: () => void) {
 
 function movesMenu(h: DebugHost, c: Creature, onBack: () => void) {
   const { data } = h;
-  const allMoves = [...data.moves.values()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ label: m.name, sub: `${m.type} ${m.category}${m.power ? " " + m.power : ""}`, value: m.id }));
+  const allMoves = [...data.moves.values()].filter((m) => !m.isZ).sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ label: m.name, sub: `${m.type} ${m.category}${m.power ? " " + m.power : ""}`, value: m.id }));
   const self: MenuScreen = new MenuScreen("Moves", () => [0, 1, 2, 3].map((i) => ({
     label: () => `Slot ${i + 1}: ${c.moves[i] ? data.moves.get(c.moves[i].id)?.name ?? c.moves[i].id : "—"}`,
     value: () => (c.moves[i] ? `PP ${c.moves[i].pp}/${c.moves[i].maxPp}` : ""),

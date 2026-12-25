@@ -22,5 +22,6 @@
 {"accuracy": null, "pp": 15, "priority": 0, "target": "self", "critRate": 0, "multiHit": null, "onHitEffects": [{"type": "fieldType", "fallback": "Normal"}], "flags": [], "id": "21", "name": "Blend In", "type": "Normal", "category": "status", "power": 0},
 {"accuracy": null, "pp": 15, "priority": 0, "target": "normal", "critRate": 0, "multiHit": null, "onHitEffects": [], "flags": [], "id": "22", "name": "Wild Call", "type": "Normal", "category": "status", "power": 0, "naturePower": "7"},
 {"accuracy": 100, "pp": 15, "priority": 0, "target": "normal", "critRate": 0, "multiHit": null, "onHitEffects": [{"type": "status", "status": "par", "chance": 30}], "flags": [], "id": "23", "name": "Hidden Strike", "type": "Normal", "category": "physical", "power": 70, "secretPower": true},
-{"accuracy": null, "pp": 15, "priority": 0, "target": "field", "critRate": 0, "multiHit": null, "onHitEffects": [], "flags": [], "id": "24", "name": "Clearing Wind", "type": "Air", "category": "status", "power": 0, "clearsOverlay": true}
+{"accuracy": null, "pp": 15, "priority": 0, "target": "field", "critRate": 0, "multiHit": null, "onHitEffects": [], "flags": [], "id": "24", "name": "Clearing Wind", "type": "Air", "category": "status", "power": 0, "clearsOverlay": true},
+{"accuracy": null, "pp": 1, "priority": 0, "target": "normal", "critRate": 0, "multiHit": null, "onHitEffects": [], "flags": [], "id": "25", "name": "Mountain Verdict", "type": "Stone", "category": "physical", "power": 1, "isZ": true}
 ]

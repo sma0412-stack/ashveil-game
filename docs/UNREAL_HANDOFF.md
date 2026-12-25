@@ -129,6 +129,11 @@ Hide or refuse Switch and Run when `CanSwitchOut(Slot)` is false (trapped). A sw
 Switch, Baton Pass...) needs nothing special: the question comes after the hit, as above. `SwitchInAfter` names
 someone beforehand instead, and then nobody is asked.
 
+**Mega Evolution, Tera and Z-Moves.** Show those buttons only when `CanMegaEvolve(Slot)`, `CanTerastallize(Slot)` or a
+non-empty `GetZMoves(Slot)` says so, and pass at most one of them on to `ChooseMove`. `GetZMoves` has one name per move ("" where
+the held crystal does nothing for that move). A crystal that brings moves of its own gives four names of its own instead, and then
+`MoveIndex` counts in that list. Each side has one Z-Move per battle; after that the list is empty.
+
 **Learning a fifth move.** A creature that already knows four moves never loses one on its own.
 Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the
 player: "forget which move?". Answer with `TeachMove(Uid, ForgetIndex, MoveId)`, or do nothing if

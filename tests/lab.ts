@@ -10,6 +10,7 @@ export interface LabParts {
   abilities?: Record<string, AbilityHooks>;
   items?: Record<string, NonNullable<ItemDef["held"]>>;
   crests?: Record<string, CrestDef[]>;
+  crystals?: Record<string, NonNullable<ItemDef["zCrystal"]>>;
   volatiles?: Record<string, Partial<VolatileDef>>;
   sides?: Record<string, Partial<SideConditionDef>>;
 }
@@ -25,6 +26,7 @@ export async function lab(parts: LabParts = {}) {
   for (const [id, hooks] of Object.entries({ none: {}, ...parts.abilities })) data.abilities.set(id, { id, name: id, hooks } as never);
   for (const [id, held] of Object.entries(parts.items ?? {})) data.items.set(id, { id, name: id, category: "held", held } as never);
   for (const [id, crest] of Object.entries(parts.crests ?? {})) data.items.set(id, { id, name: id, category: "held", crest } as never);
+  for (const [id, zCrystal] of Object.entries(parts.crystals ?? {})) data.items.set(id, { id, name: id, category: "zCrystal", zCrystal } as never);
   const shield = { protect: { name: "Protect", startMessage: "{name} protected itself!", duration: 1, protect: {} } };
   for (const [id, v] of Object.entries({ ...shield, ...parts.volatiles })) data.volatiles.set(id, { id, name: id, ...(v as object) } as never);
   for (const [id, v] of Object.entries(parts.sides ?? {})) data.sideConditions.set(id, { id, name: id, ...v } as never);

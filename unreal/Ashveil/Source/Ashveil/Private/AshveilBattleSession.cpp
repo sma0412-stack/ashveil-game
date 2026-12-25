@@ -95,13 +95,13 @@ void UAshveilBattleSession::ReplaceFainted(int32 Slot, int32 PartyIndex)
 	if (Impl && Impl->Battle && ValidSlot(*Impl, Slot)) Impl->Battle->replace(0, Slot, PartyIndex);
 }
 
-void UAshveilBattleSession::ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide, int32 TargetSlot, bool bMegaEvolve, bool bZMove, int32 SwitchInAfter)
+void UAshveilBattleSession::ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide, int32 TargetSlot, bool bMegaEvolve, bool bZMove, int32 SwitchInAfter, bool bTerastallize)
 {
 	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
 	EnsureSlots(*Impl);
 	std::optional<SlotRef> Target;
 	if (TargetSide >= 0 && TargetSlot >= 0) Target = SlotRef{TargetSide, TargetSlot};
-	Action A = Action::move(Slot, MoveIndex, Target, bMegaEvolve, bZMove);
+	Action A = Action::move(Slot, MoveIndex, Target, bMegaEvolve, bZMove, bTerastallize);
 	A.pivotTo = SwitchInAfter;
 	Impl->Chosen[static_cast<size_t>(Slot)] = A;
 }
@@ -132,6 +132,26 @@ bool UAshveilBattleSession::CanSwitchOut(int32 Slot) const
 {
 	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
 	return C && Impl->Battle->canSwitchOut(*C);
+}
+
+bool UAshveilBattleSession::CanMegaEvolve(int32 Slot) const
+{
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	return C && Impl->Battle->canMega(*C);
+}
+
+bool UAshveilBattleSession::CanTerastallize(int32 Slot) const
+{
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	return C && Impl->Battle->canTera(*C);
+}
+
+TArray<FString> UAshveilBattleSession::GetZMoves(int32 Slot) const
+{
+	TArray<FString> Out;
+	ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	if (C) for (const auto& M : Impl->Battle->zMoves(*C)) Out.Add(FString(UTF8_TO_TCHAR(M.name.c_str())));
+	return Out;
 }
 
 void UAshveilBattleSession::ChooseSwitch(int32 Slot, int32 PartyIndex)

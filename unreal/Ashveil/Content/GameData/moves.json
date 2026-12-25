@@ -100,7 +100,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by two stages."
+    "description": "Raises the user’s Defense by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "acid-spray",
@@ -191,7 +196,15 @@
     "flags": [
       "metronome"
     ],
-    "description": "Raises one of a friendly Pokémon’s stats at random by two stages."
+    "description": "Raises one of a friendly Pokémon’s stats at random by two stages.",
+    "zEffects": [
+      {
+        "volatile": "focus-energy",
+        "unlessHas": [
+          "dragon-cheer"
+        ]
+      }
+    ]
   },
   {
     "id": "aerial-ace",
@@ -262,7 +275,14 @@
       "bypasssub"
     ],
     "description": "Makes the target act next this turn.",
-    "needsDoubles": true
+    "needsDoubles": true,
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "agility",
@@ -289,7 +309,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Speed by two stages."
+    "description": "Raises the user’s Speed by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "air-cutter",
@@ -362,7 +387,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "User switches places with the friendly Pokémon opposite it."
+    "description": "User switches places with the friendly Pokémon opposite it.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "amnesia",
@@ -389,7 +421,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Defense by two stages."
+    "description": "Raises the user’s Special Defense by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "anchor-shot",
@@ -543,7 +580,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Restores 1/16 of the user’s max HP each turn."
+    "description": "Restores 1/16 of the user’s max HP each turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "aqua-step",
@@ -672,7 +716,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Cures the entire party of major status effects."
+    "description": "Cures the entire party of major status effects.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "aromatic-mist",
@@ -699,7 +748,14 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Raises a selected ally’s Special Defense by one stage."
+    "description": "Raises a selected ally’s Special Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 2
+        }
+      }
+    ]
   },
   {
     "id": "assist",
@@ -828,7 +884,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Target falls in love if it has the opposite gender, and has a 50% chance to refuse attacking the user."
+    "description": "Target falls in love if it has the opposite gender, and has a 50% chance to refuse attacking the user.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "aura-sphere",
@@ -939,7 +1000,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Reduces damage five turns, but must be used during hail."
+    "description": "Reduces damage five turns, but must be used during hail.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "autotomize",
@@ -971,7 +1039,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Speed by two stages and halves the user’s weight."
+    "description": "Raises the user’s Speed by two stages and halves the user’s weight.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "avalanche",
@@ -1061,7 +1134,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack by one stage."
+    "description": "Lowers the target’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "baneful-bunker",
@@ -1085,7 +1165,14 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Grants the user protection for the rest of the turn and poisons any Pokémon that tries to use a contact move on it."
+    "description": "Grants the user protection for the rest of the turn and poisons any Pokémon that tries to use a contact move on it.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "barb-barrage",
@@ -1144,7 +1231,12 @@
     "flags": [
       "metronome"
     ],
-    "description": "Allows the trainer to switch out the user and pass effects along to its replacement."
+    "description": "Allows the trainer to switch out the user and pass effects along to its replacement.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "beak-blast",
@@ -1253,7 +1345,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "User pays half its max HP to max out its Attack."
+    "description": "User pays half its max HP to max out its Attack.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "bide",
@@ -1477,7 +1574,14 @@
       "mirror",
       "reflectable"
     ],
-    "description": "Prevents the target from leaving battle."
+    "description": "Prevents the target from leaving battle.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "blue-flare",
@@ -1633,7 +1737,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "bonemerang",
@@ -1973,7 +2078,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack and Defense by one stage."
+    "description": "Raises the user’s Attack and Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "bulldoze",
@@ -2049,7 +2161,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "burn-up",
@@ -2126,7 +2239,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Attack and Special Defense by one stage."
+    "description": "Raises the user’s Special Attack and Special Defense by one stage.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "camouflage",
@@ -2150,7 +2268,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "User’s type changes to match the terrain."
+    "description": "User’s type changes to match the terrain.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "captivate",
@@ -2180,7 +2305,14 @@
       "reflectable"
     ],
     "description": "Lowers the target’s Special Attack by two stages if it’s the opposite gender.",
-    "needsOppositeGender": true
+    "needsOppositeGender": true,
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 2
+        }
+      }
+    ]
   },
   {
     "id": "charge",
@@ -2211,7 +2343,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Defense by one stage.  User’s Electric moves have doubled power next turn."
+    "description": "Raises the user’s Special Defense by one stage.  User’s Electric moves have doubled power next turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "charge-beam",
@@ -2270,7 +2409,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack by two stages."
+    "description": "Lowers the target’s Attack by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "chatter",
@@ -2505,7 +2651,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack, Defense, and accuracy by one stage each."
+    "description": "Raises the user’s Attack, Defense, and accuracy by one stage each.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "collision-course",
@@ -2612,7 +2763,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers the target’s Special Attack by one stage."
+    "description": "Lowers the target’s Special Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "confuse-ray",
@@ -2638,7 +2796,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Confuses the target."
+    "description": "Confuses the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "confusion",
@@ -2688,7 +2853,18 @@
       "metronome",
       "snatch"
     ],
-    "description": "User’s type changes to the type of one of its moves at random."
+    "description": "User’s type changes to the type of one of its moves at random.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "conversion-2",
@@ -2712,7 +2888,12 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Changes the user’s type to a random type either resistant or immune to the last move used against it."
+    "description": "Changes the user’s type to a random type either resistant or immune to the last move used against it.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "copycat",
@@ -2739,7 +2920,14 @@
     "callsMove": {
       "from": "lastUsed",
       "excludeFlag": "failcopycat"
-    }
+    },
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "core-enforcer",
@@ -2766,7 +2954,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Nullifies the target’s ability if it moves earlier."
+    "description": "Nullifies the target’s ability if it moves earlier.",
+    "zPower": 140
   },
   {
     "id": "cosmic-power",
@@ -2794,7 +2983,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense and Special Defense by one stage."
+    "description": "Raises the user’s Defense and Special Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "cotton-guard",
@@ -2821,7 +3017,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by three stages."
+    "description": "Raises the user’s Defense by three stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "cotton-spore",
@@ -2851,7 +3052,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Speed by two stages."
+    "description": "Lowers the target’s Speed by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "counter",
@@ -2967,7 +3173,14 @@
       }
     ],
     "flags": [],
-    "description": "Protects all friendly Pokémon from non-damaging moves."
+    "description": "Protects all friendly Pokémon from non-damaging moves.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "cross-chop",
@@ -3102,7 +3315,8 @@
     "variablePower": {
       "kind": "targetHpHigh",
       "max": 120
-    }
+    },
+    "zPower": 190
   },
   {
     "id": "curse",
@@ -3148,7 +3362,23 @@
         "Ghost"
       ],
       "target": "foe"
-    }
+    },
+    "zEffects": [
+      {
+        "userTypes": [
+          "Ghost"
+        ],
+        "heals": true
+      },
+      {
+        "notUserTypes": [
+          "Ghost"
+        ],
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "cut",
@@ -3228,6 +3458,11 @@
     "description": "Puts the target to sleep.",
     "usableBy": [
       "491"
+    ],
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
     ]
   },
   {
@@ -3326,7 +3561,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense and Special Defense by one stage."
+    "description": "Raises the user’s Defense and Special Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "defense-curl",
@@ -3357,7 +3599,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises user’s Defense by one stage."
+    "description": "Raises user’s Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "defog",
@@ -3400,7 +3649,14 @@
       "reflectable"
     ],
     "description": "Lowers the target’s evasion by one stage.  Removes field effects from the enemy field.",
-    "clearsOverlay": true
+    "clearsOverlay": true,
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "destiny-bond",
@@ -3425,7 +3681,12 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "If the user faints this turn, the target automatically will, too."
+    "description": "If the user faints this turn, the target automatically will, too.",
+    "zEffects": [
+      {
+        "volatile": "redirect"
+      }
+    ]
   },
   {
     "id": "detect",
@@ -3449,7 +3710,14 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Prevents any moves from hitting the user this turn."
+    "description": "Prevents any moves from hitting the user this turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "diamond-storm",
@@ -3566,7 +3834,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Disables the target’s last used move for 1-8 turns."
+    "description": "Disables the target’s last used move for 1-8 turns.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "disarming-voice",
@@ -3766,7 +4039,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits twice in one turn."
+    "description": "Hits twice in one turn.",
+    "zPower": 140
   },
   {
     "id": "double-iron-bash",
@@ -3796,7 +4070,8 @@
       "punch"
     ],
     "description": "Hits twice in one turn.",
-    "secondaryPerHit": true
+    "secondaryPerHit": true,
+    "zPower": 180
   },
   {
     "id": "double-kick",
@@ -3893,7 +4168,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s evasion by one stage."
+    "description": "Raises the user’s evasion by one stage.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "dragon-ascent",
@@ -3999,7 +4279,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack and Speed by one stage."
+    "description": "Raises the user’s Attack and Speed by one stage.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "dragon-darts",
@@ -4513,7 +4798,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Special Attack by two stages."
+    "description": "Lowers the target’s Special Attack by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "electric-terrain",
@@ -4537,7 +4829,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "For five turns, prevents all Pokémon on the ground from sleeping and strengthens their Electric moves to 1.5× their power."
+    "description": "For five turns, prevents all Pokémon on the ground from sleeping and strengthens their Electric moves to 1.5× their power.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "electrify",
@@ -4564,7 +4863,14 @@
       "protect"
     ],
     "description": "Changes the target’s move’s type to Electric if it hasn’t moved yet this turn.",
-    "needsTargetToMove": true
+    "needsTargetToMove": true,
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "electro-ball",
@@ -4588,7 +4894,8 @@
     "description": "Power is higher when the user has greater Speed than the target, up to a maximum of 150.",
     "variablePower": {
       "kind": "fasterIsStronger"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "electro-drift",
@@ -4728,7 +5035,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Forces the target to repeat its last used move every turn for 2 to 6 turns."
+    "description": "Forces the target to repeat its last used move every turn for 2 to 6 turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "endeavor",
@@ -4753,7 +5067,8 @@
     "description": "Lowers the target’s HP to equal the user’s.",
     "fixedDamage": {
       "kind": "hpDifference"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "endure",
@@ -4777,7 +5092,12 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Prevents the user’s HP from lowering below 1 this turn."
+    "description": "Prevents the user’s HP from lowering below 1 this turn.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "energy-ball",
@@ -4834,7 +5154,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Copies the user’s ability onto the target."
+    "description": "Copies the user’s ability onto the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "eruption",
@@ -5031,7 +5358,14 @@
       "metronome",
       "mirror"
     ],
-    "description": "Prevents all Pokémon from fleeing or switching out during the next turn."
+    "description": "Prevents all Pokémon from fleeing or switching out during the next turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "fairy-wind",
@@ -5110,7 +5444,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Special Defense by two stages."
+    "description": "Lowers the target’s Special Defense by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "false-surrender",
@@ -5183,7 +5524,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack by two stages."
+    "description": "Lowers the target’s Attack by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "feint",
@@ -5359,7 +5707,8 @@
     "description": "Inflicts damage equal to the user’s remaining HP.  User faints.",
     "fixedDamage": {
       "kind": "userHp"
-    }
+    },
+    "zPower": 180
   },
   {
     "id": "fire-blast",
@@ -5576,7 +5925,8 @@
     "description": "Causes a one-hit KO.",
     "fixedDamage": {
       "kind": "ohko"
-    }
+    },
+    "zPower": 180
   },
   {
     "id": "flail",
@@ -5600,7 +5950,8 @@
     "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power.",
     "variablePower": {
       "kind": "userHpLow"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "flame-burst",
@@ -5800,7 +6151,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Raises the target’s Special Attack by one stage and confuses the target."
+    "description": "Raises the target’s Special Attack by one stage and confuses the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "fleur-cannon",
@@ -5907,7 +6265,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Heals the target for ½ its max HP, or ⅔ on Grassy Terrain."
+    "description": "Heals the target for ½ its max HP, or ⅔ on Grassy Terrain.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "flower-shield",
@@ -5938,7 +6301,14 @@
       "metronome"
     ],
     "description": "Raises the Defense of all Grass Pokémon in battle.",
-    "stoppedByWards": true
+    "stoppedByWards": true,
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "flower-trick",
@@ -6015,7 +6385,8 @@
       "protect"
     ],
     "description": "Deals both Fighting and Flying-type damage.",
-    "extraType": "Flying"
+    "extraType": "Flying",
+    "zPower": 170
   },
   {
     "id": "focus-blast",
@@ -6069,7 +6440,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Increases the user’s chance to score a critical hit."
+    "description": "Increases the user’s chance to score a critical hit.",
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "focus-punch",
@@ -6125,7 +6503,12 @@
       "noassist"
     ],
     "description": "Redirects the target’s single-target effects to the user for this turn.",
-    "needsDoubles": true
+    "needsDoubles": true,
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "force-palm",
@@ -6179,7 +6562,15 @@
       "protect",
       "reflectable"
     ],
-    "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost."
+    "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost.",
+    "zEffects": [
+      {
+        "volatile": "focus-energy",
+        "unlessHas": [
+          "dragon-cheer"
+        ]
+      }
+    ]
   },
   {
     "id": "forests-curse",
@@ -6206,7 +6597,18 @@
       "protect",
       "reflectable"
     ],
-    "description": "Adds Grass to the target’s types."
+    "description": "Adds Grass to the target’s types.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "foul-play",
@@ -6457,7 +6859,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Nullifies target’s ability until it leaves battle."
+    "description": "Nullifies target’s ability until it leaves battle.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "gear-grind",
@@ -6480,7 +6889,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits twice in one turn."
+    "description": "Hits twice in one turn.",
+    "zPower": 180
   },
   {
     "id": "gear-up",
@@ -6514,7 +6924,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the Attack and Special Attack of all friendly Pokémon with Plus or Minus by one stage."
+    "description": "Raises the Attack and Special Attack of all friendly Pokémon with Plus or Minus by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "geomancy",
@@ -6549,7 +6966,18 @@
     "description": "Takes one turn to charge, then raises the user’s Special Attack, Special Defense, and Speed by two stages.",
     "charge": {
       "message": "{name} is absorbing power!"
-    }
+    },
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "giga-drain",
@@ -6701,7 +7129,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Paralyzes the target."
+    "description": "Paralyzes the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "grass-knot",
@@ -6726,7 +7161,8 @@
     "description": "Inflicts more damage to heavier targets, with a maximum of 120 power.",
     "variablePower": {
       "kind": "targetWeight"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "grassy-terrain",
@@ -6750,7 +7186,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "For five turns, heals all Pokémon on the ground for 1/16 max HP each turn and strengthens their Grass moves to 1.5× their power."
+    "description": "For five turns, heals all Pokémon on the ground for 1/16 max HP each turn and strengthens their Grass moves to 1.5× their power.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "grav-apple",
@@ -6811,7 +7254,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "Disables moves and immunities that involve flying or levitating for five turns."
+    "description": "Disables moves and immunities that involve flying or levitating for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "growl",
@@ -6842,7 +7292,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers the target’s Attack by one stage."
+    "description": "Lowers the target’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "growth",
@@ -6873,7 +7330,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack and Special Attack by one stage."
+    "description": "Raises the user’s Attack and Special Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "grudge",
@@ -6897,7 +7361,12 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "If the user faints this turn, the PP of the move that fainted it drops to 0."
+    "description": "If the user faints this turn, the PP of the move that fainted it drops to 0.",
+    "zEffects": [
+      {
+        "volatile": "redirect"
+      }
+    ]
   },
   {
     "id": "guard-split",
@@ -6926,7 +7395,14 @@
       "metronome",
       "protect"
     ],
-    "description": "Averages Defense and Special Defense with the target."
+    "description": "Averages Defense and Special Defense with the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "guard-swap",
@@ -6957,7 +7433,14 @@
       "mirror",
       "protect"
     ],
-    "description": "User swaps Defense and Special Defense changes with the target."
+    "description": "User swaps Defense and Special Defense changes with the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "guillotine",
@@ -6981,7 +7464,8 @@
     "description": "Causes a one-hit KO.",
     "fixedDamage": {
       "kind": "ohko"
-    }
+    },
+    "zPower": 180
   },
   {
     "id": "gunk-shot",
@@ -7067,7 +7551,8 @@
     "description": "Power raises when the user has lower Speed, up to a maximum of 150.",
     "variablePower": {
       "kind": "slowerIsStronger"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "hail",
@@ -7090,7 +7575,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "Changes the weather to a hailstorm for five turns."
+    "description": "Changes the weather to a hailstorm for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "hammer-arm",
@@ -7147,7 +7639,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by one stage."
+    "description": "Raises the user’s Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "haze",
@@ -7170,7 +7669,12 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Resets all Pokémon’s stats, accuracy, and evasion."
+    "description": "Resets all Pokémon’s stats, accuracy, and evasion.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "head-charge",
@@ -7307,7 +7811,12 @@
       "snatch",
       "sound"
     ],
-    "description": "Cures the entire party of major status effects."
+    "description": "Cures the entire party of major status effects.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "heal-pulse",
@@ -7338,7 +7847,12 @@
       "pulse",
       "reflectable"
     ],
-    "description": "Heals the target for half its max HP."
+    "description": "Heals the target for half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "healing-wish",
@@ -7388,7 +7902,15 @@
       "mirror",
       "protect"
     ],
-    "description": "User and target swap stat changes."
+    "description": "User and target swap stat changes.",
+    "zEffects": [
+      {
+        "volatile": "focus-energy",
+        "unlessHas": [
+          "dragon-cheer"
+        ]
+      }
+    ]
   },
   {
     "id": "heat-crash",
@@ -7414,7 +7936,8 @@
     "description": "Power is higher when the user weighs more than the target, up to a maximum of 120.",
     "variablePower": {
       "kind": "weightRatio"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "heat-wave",
@@ -7467,7 +7990,8 @@
     "description": "Power is higher when the user weighs more than the target, up to a maximum of 120.",
     "variablePower": {
       "kind": "weightRatio"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "helping-hand",
@@ -7492,7 +8016,12 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Ally’s next move inflicts half more damage."
+    "description": "Ally’s next move inflicts half more damage.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "hex",
@@ -7519,7 +8048,8 @@
         "multiplier": 2,
         "as": "base"
       }
-    ]
+    ],
+    "zPower": 160
   },
   {
     "id": "hidden-power",
@@ -7629,7 +8159,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack and accuracy by one stage."
+    "description": "Raises the user’s Attack and accuracy by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "horn-attack",
@@ -7674,7 +8211,8 @@
     "description": "Causes a one-hit KO.",
     "fixedDamage": {
       "kind": "ohko"
-    }
+    },
+    "zPower": 180
   },
   {
     "id": "horn-leech",
@@ -7729,7 +8267,14 @@
       "snatch",
       "sound"
     ],
-    "description": "Raises the user’s Attack by one stage."
+    "description": "Raises the user’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "hurricane",
@@ -7946,7 +8491,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "ice-beam",
@@ -8154,7 +8706,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "icy-wind",
@@ -8210,7 +8763,14 @@
       "mustpressure",
       "snatch"
     ],
-    "description": "Prevents the target from using any moves that the user also knows."
+    "description": "Prevents the target from using any moves that the user also knows.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 2
+        }
+      }
+    ]
   },
   {
     "id": "incinerate",
@@ -8311,7 +8871,14 @@
       "nonsky",
       "snatch"
     ],
-    "description": "Prevents the user from leaving battle.  User regains 1/16 of its max HP every turn."
+    "description": "Prevents the user from leaving battle.  User regains 1/16 of its max HP every turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "instruct",
@@ -8336,7 +8903,14 @@
       "failinstruct",
       "protect"
     ],
-    "description": "Forces the target to repeat its last used move."
+    "description": "Forces the target to repeat its last used move.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "iron-defense",
@@ -8363,7 +8937,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by two stages."
+    "description": "Raises the user’s Defense by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "iron-head",
@@ -8578,7 +9157,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s accuracy by one stage."
+    "description": "Lowers the target’s accuracy by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "kings-shield",
@@ -8603,7 +9189,12 @@
       "failinstruct",
       "noassist"
     ],
-    "description": "Blocks damaging attacks and lowers attacking Pokémon’s Attack by two stages on contact.  Switches Aegislash to Shield Forme."
+    "description": "Blocks damaging attacks and lowers attacking Pokémon’s Attack by two stages on contact.  Switches Aegislash to Shield Forme.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "knock-off",
@@ -8674,7 +9265,8 @@
       "nonsky",
       "protect"
     ],
-    "description": "Inflicts regular damage with no additional effect."
+    "description": "Inflicts regular damage with no additional effect.",
+    "zPower": 185
   },
   {
     "id": "laser-focus",
@@ -8698,7 +9290,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Guarantees a critical hit with the user’s next move."
+    "description": "Guarantees a critical hit with the user’s next move.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "last-resort",
@@ -8919,7 +9518,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Seeds the target, stealing HP from it every turn."
+    "description": "Seeds the target, stealing HP from it every turn.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "leer",
@@ -8949,7 +9553,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Defense by one stage."
+    "description": "Lowers the target’s Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "lick",
@@ -9026,7 +9637,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Reduces damage from special attacks by 50% for five turns."
+    "description": "Reduces damage from special attacks by 50% for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "liquidation",
@@ -9081,7 +9699,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Ensures that the user’s next move will hit the target."
+    "description": "Ensures that the user’s next move will hit the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "lovely-kiss",
@@ -9107,7 +9732,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "low-kick",
@@ -9131,7 +9763,8 @@
     "description": "Inflicts more damage to heavier targets, with a maximum of 120 power.",
     "variablePower": {
       "kind": "targetWeight"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "low-sweep",
@@ -9352,7 +9985,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "Reflects back the first effect move used on the user this turn."
+    "description": "Reflects back the first effect move used on the user this turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 2
+        }
+      }
+    ]
   },
   {
     "id": "magic-powder",
@@ -9406,7 +10046,14 @@
       "metronome",
       "mirror"
     ],
-    "description": "Negates held items for five turns."
+    "description": "Negates held items for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "magical-leaf",
@@ -9476,7 +10123,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "User is immune to Ground moves and effects for five turns."
+    "description": "User is immune to Ground moves and effects for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "magnetic-flux",
@@ -9511,7 +10165,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the Defense and Special Defense of all friendly Pokémon with Plus or Minus by one stage."
+    "description": "Raises the Defense and Special Defense of all friendly Pokémon with Plus or Minus by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "make-it-rain",
@@ -9623,7 +10284,14 @@
       "mirror",
       "reflectable"
     ],
-    "description": "Prevents the target from leaving battle."
+    "description": "Prevents the target from leaving battle.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "mega-drain",
@@ -9649,7 +10317,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Drains half the damage inflicted to heal the user."
+    "description": "Drains half the damage inflicted to heal the user.",
+    "zPower": 120
   },
   {
     "id": "mega-kick",
@@ -9743,7 +10412,12 @@
       "protect"
     ],
     "description": "Lowers the target’s Attack and Special Attack by two stages.  User faints.",
-    "userFaints": "ifHit"
+    "userFaints": "ifHit",
+    "zEffects": [
+      {
+        "healsNext": true
+      }
+    ]
   },
   {
     "id": "metal-burst",
@@ -9830,7 +10504,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers the target’s Special Defense by two stages."
+    "description": "Lowers the target’s Special Defense by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "meteor-assault",
@@ -9957,7 +10638,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "mimic",
@@ -9987,7 +10673,14 @@
       "nosleeptalk",
       "protect"
     ],
-    "description": "Copies the target’s last used move."
+    "description": "Copies the target’s last used move.",
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "mind-blown",
@@ -10033,7 +10726,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Ensures that the user’s next move will hit the target."
+    "description": "Ensures that the user’s next move will hit the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "minimize",
@@ -10064,7 +10764,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s evasion by two stages."
+    "description": "Raises the user’s evasion by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "mirror-coat",
@@ -10116,7 +10821,14 @@
     "callsMove": {
       "from": "targetLast",
       "requireFlag": "mirror"
-    }
+    },
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 2
+        }
+      }
+    ]
   },
   {
     "id": "mist",
@@ -10140,7 +10852,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Protects the user’s stats from being changed by enemy moves."
+    "description": "Protects the user’s stats from being changed by enemy moves.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "mist-ball",
@@ -10194,7 +10911,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "For five turns, protects all Pokémon on the ground from major status ailments and confusion, and halves the power of incoming Dragon moves."
+    "description": "For five turns, protects all Pokémon on the ground from major status ailments and confusion, and halves the power of incoming Dragon moves.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "moonblast",
@@ -10274,7 +10998,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP.  Affected by weather."
+    "description": "Heals the user by half its max HP.  Affected by weather.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "morning-sun",
@@ -10305,7 +11034,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP.  Affected by weather."
+    "description": "Heals the user by half its max HP.  Affected by weather.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "mortal-spin",
@@ -10450,7 +11184,8 @@
       "protect"
     ],
     "description": "If the user is holding a appropriate plate or drive, the damage inflicted will match it.",
-    "typeFromItem": "memory"
+    "typeFromItem": "memory",
+    "zPower": 185
   },
   {
     "id": "mystical-fire",
@@ -10535,7 +11270,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Attack by two stages."
+    "description": "Raises the user’s Special Attack by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "natural-gift",
@@ -10556,7 +11296,8 @@
       "protect"
     ],
     "description": "Power and type depend on the held berry.",
-    "naturalGift": true
+    "naturalGift": true,
+    "zPower": 160
   },
   {
     "id": "nature-power",
@@ -10751,7 +11492,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers the target’s Attack and Special Attack by one stage."
+    "description": "Lowers the target’s Attack and Special Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "nuzzle",
@@ -10911,7 +11659,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost."
+    "description": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it’s a Ghost.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "order-up",
@@ -11050,7 +11805,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Sets the user’s and targets’s HP to the average of their current HP."
+    "description": "Sets the user’s and targets’s HP to the average of their current HP.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "parabolic-charge",
@@ -11112,7 +11874,12 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers all targets’ Attack and Special Attack by one stage.  Makes the user switch out."
+    "description": "Lowers all targets’ Attack and Special Attack by one stage.  Makes the user switch out.",
+    "zEffects": [
+      {
+        "healsNext": true
+      }
+    ]
   },
   {
     "id": "pay-day",
@@ -11210,7 +11977,12 @@
       "sound"
     ],
     "description": "User and target both faint after three turns.",
-    "stoppedByWards": true
+    "stoppedByWards": true,
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "petal-blizzard",
@@ -11328,7 +12100,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "plasma-fists",
@@ -11386,7 +12159,14 @@
       "mirror",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack by one stage."
+    "description": "Lowers the target’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "play-rough",
@@ -11493,7 +12273,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Poisons the target."
+    "description": "Poisons the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "poison-jab",
@@ -11547,7 +12334,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Poisons the target."
+    "description": "Poisons the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "poison-sting",
@@ -11743,7 +12537,14 @@
       "metronome",
       "protect"
     ],
-    "description": "Averages Attack and Special Attack with the target."
+    "description": "Averages Attack and Special Attack with the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "power-swap",
@@ -11774,7 +12575,14 @@
       "mirror",
       "protect"
     ],
-    "description": "User swaps Attack and Special Attack changes with the target."
+    "description": "User swaps Attack and Special Attack changes with the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "power-trick",
@@ -11802,7 +12610,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "User swaps Attack and Defense."
+    "description": "User swaps Attack and Defense.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "power-trip",
@@ -11824,7 +12639,8 @@
       "protect"
     ],
     "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×.",
-    "powerPerBoost": 20
+    "powerPerBoost": 20,
+    "zPower": 160
   },
   {
     "id": "power-up-punch",
@@ -11980,7 +12796,12 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Prevents any moves from hitting the user this turn."
+    "description": "Prevents any moves from hitting the user this turn.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "psybeam",
@@ -12061,7 +12882,12 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Discards the user’s stat changes and copies the target’s."
+    "description": "Discards the user’s stat changes and copies the target’s.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "psychic",
@@ -12141,7 +12967,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "Protects Pokémon on the ground from priority moves and increases the power of their  Psychic moves by 50%."
+    "description": "Protects Pokémon on the ground from priority moves and increases the power of their  Psychic moves by 50%.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "psycho-boost",
@@ -12214,7 +13047,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Transfers the user’s major status effect to the target."
+    "description": "Transfers the user’s major status effect to the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 2
+        }
+      }
+    ]
   },
   {
     "id": "psyshield-bash",
@@ -12316,7 +13156,18 @@
       "protect",
       "reflectable"
     ],
-    "description": "Cures the target of a major status ailment and heals the user for 50% of its max HP."
+    "description": "Cures the target of a major status ailment and heals the user for 50% of its max HP.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "pursuit",
@@ -12391,7 +13242,14 @@
       "protect"
     ],
     "description": "Makes the target act last this turn.",
-    "needsDoubles": true
+    "needsDoubles": true,
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "quick-attack",
@@ -12435,7 +13293,14 @@
     "flags": [
       "snatch"
     ],
-    "description": "Prevents any priority moves from hitting friendly Pokémon this turn."
+    "description": "Prevents any priority moves from hitting friendly Pokémon this turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "quiver-dance",
@@ -12465,7 +13330,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Attack, Special Defense, and Speed by one stage each."
+    "description": "Raises the user’s Special Attack, Special Defense, and Speed by one stage each.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "rage",
@@ -12543,7 +13413,12 @@
       "powder"
     ],
     "description": "Redirects the target’s single-target effects to the user for this turn.",
-    "needsDoubles": true
+    "needsDoubles": true,
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "raging-bull",
@@ -12611,7 +13486,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "Changes the weather to rain for five turns."
+    "description": "Changes the weather to rain for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "rapid-spin",
@@ -12726,7 +13608,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "recycle",
@@ -12749,7 +13636,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "User recovers the item it last used up."
+    "description": "User recovers the item it last used up.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "reflect",
@@ -12773,7 +13667,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Reduces damage from physical attacks by half."
+    "description": "Reduces damage from physical attacks by half.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "reflect-type",
@@ -12799,7 +13700,14 @@
       "metronome",
       "protect"
     ],
-    "description": "User becomes the target’s type."
+    "description": "User becomes the target’s type.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "relic-song",
@@ -12850,7 +13758,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "User sleeps for two turns, completely healing itself."
+    "description": "User sleeps for two turns, completely healing itself.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "retaliate",
@@ -12951,7 +13864,8 @@
     "description": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power.",
     "variablePower": {
       "kind": "userHpLow"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "revival-blessing",
@@ -13035,7 +13949,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon."
+    "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "roar-of-time",
@@ -13081,7 +14002,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "rock-polish",
@@ -13108,7 +14030,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Speed by two stages."
+    "description": "Raises the user’s Speed by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "rock-slide",
@@ -13261,7 +14188,14 @@
       "bypasssub",
       "metronome"
     ],
-    "description": "Copies the target’s ability."
+    "description": "Copies the target’s ability.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "rollout",
@@ -13319,7 +14253,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "rototiller",
@@ -13353,7 +14292,14 @@
       "nonsky"
     ],
     "description": "Raises the Attack and Special Attack of all Grass Pokémon in battle.",
-    "stoppedByWards": true
+    "stoppedByWards": true,
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "round",
@@ -13473,7 +14419,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Protects the user’s field from major status ailments and confusion for five turns."
+    "description": "Protects the user’s field from major status ailments and confusion for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "salt-cure",
@@ -13527,7 +14480,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s accuracy by one stage."
+    "description": "Lowers the target’s accuracy by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "sand-tomb",
@@ -13606,7 +14566,14 @@
       "metronome",
       "wind"
     ],
-    "description": "Changes the weather to a sandstorm for five turns."
+    "description": "Changes the weather to a sandstorm for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "scald",
@@ -13664,7 +14631,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Speed by two stages."
+    "description": "Lowers the target’s Speed by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "scratch",
@@ -13717,7 +14691,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Lowers the target’s Defense by two stages."
+    "description": "Lowers the target’s Defense by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "searing-shot",
@@ -14016,7 +14997,12 @@
     ],
     "flags": [],
     "description": "",
-    "needsBench": true
+    "needsBench": true,
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "sheer-cold",
@@ -14043,7 +15029,8 @@
         "Ice"
       ],
       "offTypeAccuracy": 20
-    }
+    },
+    "zPower": 180
   },
   {
     "id": "shell-smash",
@@ -14074,7 +15061,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises user’s Attack, Special Attack, and Speed by two stages.  Lower user’s Defense and Special Defense by one stage."
+    "description": "Raises user’s Attack, Special Attack, and Speed by two stages.  Lower user’s Defense and Special Defense by one stage.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "shell-trap",
@@ -14132,7 +15124,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack by one stage and its Speed by two stages."
+    "description": "Raises the user’s Attack by one stage and its Speed by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "shock-wave",
@@ -14181,7 +15178,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user for ½ its max HP, or ⅔ during a sandstorm."
+    "description": "Heals the user for ½ its max HP, or ⅔ during a sandstorm.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "silk-trap",
@@ -14262,7 +15264,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Changes the target’s ability to Simple."
+    "description": "Changes the target’s ability to Simple.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "sing",
@@ -14290,7 +15299,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "sketch",
@@ -14321,7 +15337,18 @@
       "nosketch",
       "nosleeptalk"
     ],
-    "description": "Permanently becomes the target’s last used move."
+    "description": "Permanently becomes the target’s last used move.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "skill-swap",
@@ -14348,7 +15375,14 @@
       "mirror",
       "protect"
     ],
-    "description": "User and target swap abilities."
+    "description": "User and target swap abilities.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "skitter-smack",
@@ -14466,7 +15500,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "slam",
@@ -14537,7 +15576,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "sleep-talk",
@@ -14565,7 +15611,15 @@
       "from": "ownMoves",
       "excludeFlag": "nosleeptalk",
       "whileAsleep": true
-    }
+    },
+    "zEffects": [
+      {
+        "volatile": "focus-energy",
+        "unlessHas": [
+          "dragon-cheer"
+        ]
+      }
+    ]
   },
   {
     "id": "sludge",
@@ -14749,7 +15803,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s accuracy by one stage."
+    "description": "Lowers the target’s accuracy by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "snarl",
@@ -14878,7 +15939,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Changes the target’s type to Water."
+    "description": "Changes the target’s type to Water.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "soft-boiled",
@@ -14903,7 +15971,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "solar-beam",
@@ -15112,7 +16185,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Exchanges the user’s Speed with the target’s."
+    "description": "Exchanges the user’s Speed with the target’s.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "spicy-extract",
@@ -15167,7 +16247,14 @@
       "nonsky",
       "reflectable"
     ],
-    "description": "Scatters Spikes, hurting opposing Pokémon that switch in."
+    "description": "Scatters Spikes, hurting opposing Pokémon that switch in.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "spiky-shield",
@@ -15191,7 +16278,14 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Blocks damaging attacks and damages attacking Pokémon for 1/8 their max HP."
+    "description": "Blocks damaging attacks and damages attacking Pokémon for 1/8 their max HP.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "spin-out",
@@ -15323,7 +16417,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the PP of the target’s last used move by 4."
+    "description": "Lowers the PP of the target’s last used move by 4.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "splash",
@@ -15346,7 +16445,14 @@
       "gravity",
       "metronome"
     ],
-    "description": "Does nothing."
+    "description": "Does nothing.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 3
+        }
+      }
+    ]
   },
   {
     "id": "spore",
@@ -15373,7 +16479,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "springtide-storm",
@@ -15427,7 +16538,14 @@
       "mustpressure",
       "reflectable"
     ],
-    "description": "Causes damage when opposing Pokémon switch in."
+    "description": "Causes damage when opposing Pokémon switch in.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "steam-eruption",
@@ -15531,7 +16649,14 @@
       "metronome",
       "reflectable"
     ],
-    "description": "Covers the opposing field, lowering opponents’ Speed by one stage upon switching in."
+    "description": "Covers the opposing field, lowering opponents’ Speed by one stage upon switching in.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "stockpile",
@@ -15559,7 +16684,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Stores energy up to three times for use with Spit Up and Swallow."
+    "description": "Stores energy up to three times for use with Spit Up and Swallow.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "stomp",
@@ -15685,7 +16815,8 @@
       "protect"
     ],
     "description": "Power is higher the more the user’s stats have been raised, to a maximum of 31×.",
-    "powerPerBoost": 20
+    "powerPerBoost": 20,
+    "zPower": 160
   },
   {
     "id": "storm-throw",
@@ -15761,7 +16892,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Heals the user by the target’s current Attack stat and lowers the target’s Attack by one stage."
+    "description": "Heals the user by the target’s current Attack stat and lowers the target’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "string-shot",
@@ -15790,7 +16928,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Speed by two stages."
+    "description": "Lowers the target’s Speed by two stages.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "struggle-bug",
@@ -15878,7 +17023,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Paralyzes the target."
+    "description": "Paralyzes the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "submission",
@@ -15929,7 +17081,12 @@
       "nonsky",
       "snatch"
     ],
-    "description": "Transfers 1/4 of the user’s max HP into a doll, protecting the user from further damage or status changes until it breaks."
+    "description": "Transfers 1/4 of the user’s max HP into a doll, protecting the user from further damage or status changes until it breaks.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "sucker-punch",
@@ -15974,7 +17131,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "Changes the weather to sunny for five turns."
+    "description": "Changes the weather to sunny for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "sunsteel-strike",
@@ -16078,7 +17242,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Confuses the target."
+    "description": "Confuses the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "surf",
@@ -16146,7 +17317,12 @@
       "protect",
       "reflectable"
     ],
-    "description": "Raises the target’s Attack by two stages and confuses the target."
+    "description": "Raises the target’s Attack by two stages and confuses the target.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "swallow",
@@ -16176,7 +17352,12 @@
       "snatch"
     ],
     "description": "Recovers 1/4 HP after one Stockpile, 1/2 HP after two Stockpiles, or full HP after three Stockpiles.",
-    "needsStockpile": true
+    "needsStockpile": true,
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "sweet-kiss",
@@ -16202,7 +17383,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Confuses the target."
+    "description": "Confuses the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "sweet-scent",
@@ -16231,7 +17419,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s evasion by one stage."
+    "description": "Lowers the target’s evasion by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "swift",
@@ -16277,7 +17472,14 @@
       "noassist",
       "protect"
     ],
-    "description": "User and target swap items."
+    "description": "User and target swap items.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "swords-dance",
@@ -16305,7 +17507,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack by two stages."
+    "description": "Raises the user’s Attack by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "synchronoise",
@@ -16357,7 +17564,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP.  Affected by weather."
+    "description": "Heals the user by half its max HP.  Affected by weather.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "syrup-bomb",
@@ -16407,7 +17619,8 @@
       "protect",
       "slicing"
     ],
-    "description": ""
+    "description": "",
+    "zPower": 180
   },
   {
     "id": "tackle",
@@ -16455,7 +17668,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Special Attack by three stages."
+    "description": "Raises the user’s Special Attack by three stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "tail-slap",
@@ -16479,7 +17697,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 140
   },
   {
     "id": "tail-whip",
@@ -16508,7 +17727,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Defense by one stage."
+    "description": "Lowers the target’s Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "tailwind",
@@ -16533,7 +17759,15 @@
       "snatch",
       "wind"
     ],
-    "description": "For three turns, friendly Pokémon have doubled Speed."
+    "description": "For three turns, friendly Pokémon have doubled Speed.",
+    "zEffects": [
+      {
+        "volatile": "focus-energy",
+        "unlessHas": [
+          "dragon-cheer"
+        ]
+      }
+    ]
   },
   {
     "id": "take-down",
@@ -16651,7 +17885,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "For the next few turns, the target can only use damaging moves."
+    "description": "For the next few turns, the target can only use damaging moves.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "tearful-look",
@@ -16681,7 +17922,14 @@
       "mirror",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack and Special Attack by one stage."
+    "description": "Lowers the target’s Attack and Special Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "teatime",
@@ -16751,7 +17999,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Confuses the target."
+    "description": "Confuses the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "teleport",
@@ -16774,7 +18029,12 @@
     "flags": [
       "metronome"
     ],
-    "description": "Immediately ends wild battles.  No effect otherwise."
+    "description": "Immediately ends wild battles.  No effect otherwise.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "tera-blast",
@@ -16851,7 +18111,8 @@
       "natural": true,
       "groundedOnly": true,
       "powerMultiplier": 2
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "thief",
@@ -16904,7 +18165,8 @@
     "hitsAirborne": true,
     "hitsInvulnerable": [
       "air"
-    ]
+    ],
+    "zPower": 180
   },
   {
     "id": "thousand-waves",
@@ -17150,7 +18412,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Paralyzes the target."
+    "description": "Paralyzes the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "thunderbolt",
@@ -17228,7 +18497,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack and Defense by one stage."
+    "description": "Lowers the target’s Attack and Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "tidy-up",
@@ -17285,7 +18561,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Inverts the target’s stat modifiers."
+    "description": "Inverts the target’s stat modifiers.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "torch-song",
@@ -17343,7 +18626,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Prevents the target from using the same move twice in a row."
+    "description": "Prevents the target from using the same move twice in a row.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "toxic",
@@ -17372,6 +18662,13 @@
     "description": "Badly poisons the target, inflicting more damage every turn.",
     "sureHitForTypes": [
       "Poison"
+    ],
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
     ]
   },
   {
@@ -17398,7 +18695,14 @@
       "nonsky",
       "reflectable"
     ],
-    "description": "Scatters poisoned spikes, poisoning opposing Pokémon that switch in."
+    "description": "Scatters poisoned spikes, poisoning opposing Pokémon that switch in.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "toxic-thread",
@@ -17433,7 +18737,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Poisons the target and lowers its Speed by one stage."
+    "description": "Poisons the target and lowers its Speed by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "transform",
@@ -17460,7 +18771,12 @@
       "failmimic",
       "noassist"
     ],
-    "description": "User becomes a copy of the target until it leaves battle."
+    "description": "User becomes a copy of the target until it leaves battle.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "tri-attack",
@@ -17517,7 +18833,14 @@
       "noassist",
       "protect"
     ],
-    "description": "User and target swap items."
+    "description": "User and target swap items.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "trick-or-treat",
@@ -17544,7 +18867,18 @@
       "protect",
       "reflectable"
     ],
-    "description": "Adds Ghost to the target’s types."
+    "description": "Adds Ghost to the target’s types.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "trick-room",
@@ -17568,7 +18902,14 @@
       "metronome",
       "mirror"
     ],
-    "description": "For five turns, slower Pokémon will act before faster Pokémon."
+    "description": "For five turns, slower Pokémon will act before faster Pokémon.",
+    "zEffects": [
+      {
+        "stats": {
+          "acc": 1
+        }
+      }
+    ]
   },
   {
     "id": "triple-dive",
@@ -17616,7 +18957,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits three times, increasing power by 100% with each successful hit."
+    "description": "Hits three times, increasing power by 100% with each successful hit.",
+    "zPower": 120
   },
   {
     "id": "trop-kick",
@@ -17823,7 +19165,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Lowers the user’s Defense, Special Defense, and Speed by one stage each."
+    "description": "Lowers the user’s Defense, Special Defense, and Speed by one stage each.",
+    "zPower": 220
   },
   {
     "id": "vacuum-wave",
@@ -17878,7 +19221,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s Attack, Special Attack, and Speed by one stage if it is poisoned."
+    "description": "Lowers the target’s Attack, Special Attack, and Speed by one stage if it is poisoned.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "venoshock",
@@ -18124,7 +19474,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "Halves all Fire-type damage."
+    "description": "Halves all Fire-type damage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "water-spout",
@@ -18232,7 +19589,8 @@
         "hail": "Ice"
       },
       "powerMultiplier": 2
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "whirlpool",
@@ -18299,7 +19657,14 @@
       "reflectable",
       "wind"
     ],
-    "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon."
+    "description": "Immediately ends wild battles.  Forces trainers to switch Pokémon.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "wicked-blow",
@@ -18343,7 +19708,14 @@
     "flags": [
       "snatch"
     ],
-    "description": "Prevents any multi-target moves from hitting friendly Pokémon this turn."
+    "description": "Prevents any multi-target moves from hitting friendly Pokémon this turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "wild-charge",
@@ -18425,7 +19797,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Burns the target."
+    "description": "Burns the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "wing-attack",
@@ -18473,7 +19852,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "User will recover half its max HP at the end of the next turn."
+    "description": "User will recover half its max HP at the end of the next turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "withdraw",
@@ -18500,7 +19886,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by one stage."
+    "description": "Raises the user’s Defense by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "wonder-room",
@@ -18524,7 +19917,14 @@
       "metronome",
       "mirror"
     ],
-    "description": "All Pokémon’s Defense and Special Defense are swapped for 5 turns."
+    "description": "All Pokémon’s Defense and Special Defense are swapped for 5 turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "wood-hammer",
@@ -18578,7 +19978,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack and Special Attack by one stage each."
+    "description": "Raises the user’s Attack and Special Attack by one stage each.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "worry-seed",
@@ -18605,7 +20012,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Changes the target’s ability to Insomnia."
+    "description": "Changes the target’s ability to Insomnia.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "wrap",
@@ -18656,7 +20070,8 @@
     "variablePower": {
       "kind": "targetHpHigh",
       "max": 120
-    }
+    },
+    "zPower": 190
   },
   {
     "id": "x-scissor",
@@ -18704,7 +20119,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Target sleeps at the end of the next turn."
+    "description": "Target sleeps at the end of the next turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "zap-cannon",
@@ -18962,7 +20384,14 @@
       "reflectable",
       "sound"
     ],
-    "description": "Puts the target to sleep."
+    "description": "Puts the target to sleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "hyperspace-fury",
@@ -19111,7 +20540,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack by one stage."
+    "description": "Raises the user’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "supercell-slam",
@@ -19356,7 +20792,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Defense by two stages."
+    "description": "Raises the user’s Defense by two stages.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "blast-burn",
@@ -19600,7 +21041,8 @@
     "description": "Power increases as happiness decreases, up to a maximum of 102.",
     "variablePower": {
       "kind": "unfriendship"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "grass-pledge",
@@ -19765,7 +21207,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Prevents the target from scoring critical hits for five turns."
+    "description": "Prevents the target from scoring critical hits for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "me-first",
@@ -19796,7 +21245,14 @@
       "from": "targetChosen",
       "excludeFlag": "failmefirst",
       "powerMultiplier": 1.5
-    }
+    },
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "meteor-beam",
@@ -19879,7 +21335,14 @@
       "metronome",
       "nonsky"
     ],
-    "description": "Halves all Electric-type damage."
+    "description": "Halves all Electric-type damage.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "pounce",
@@ -19963,7 +21426,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Cleanses the user of a burn, paralysis, or poison."
+    "description": "Cleanses the user of a burn, paralysis, or poison.",
+    "zEffects": [
+      {
+        "heals": true
+      }
+    ]
   },
   {
     "id": "return",
@@ -19987,7 +21455,8 @@
     "description": "Power increases with happiness, up to a maximum of 102.",
     "variablePower": {
       "kind": "friendship"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "rock-climb",
@@ -20047,7 +21516,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Boosts the user’s Speed and lowers their Defense by one stage after inflicting damage two to five times in a row."
+    "description": "Boosts the user’s Speed and lowers their Defense by one stage after inflicting damage two to five times in a row.",
+    "zPower": 140
   },
   {
     "id": "signal-beam",
@@ -20133,7 +21603,14 @@
       "mustpressure",
       "noassist"
     ],
-    "description": "Steals the target’s move, if it’s self-targeted."
+    "description": "Steals the target’s move, if it’s self-targeted.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "spotlight",
@@ -20161,7 +21638,14 @@
       "reflectable"
     ],
     "description": "Forces the target’s opponents to aim at the target for the rest of the turn.",
-    "needsDoubles": true
+    "needsDoubles": true,
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 1
+        }
+      }
+    ]
   },
   {
     "id": "steel-beam",
@@ -20209,7 +21693,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Moves have 100% accuracy against the target for three turns."
+    "description": "Moves have 100% accuracy against the target for three turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "temper-flare",
@@ -20262,7 +21753,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits three times, increasing power by 100% with each successful hit."
+    "description": "Hits three times, increasing power by 100% with each successful hit.",
+    "zPower": 120
   },
   {
     "id": "upper-hand",
@@ -20444,7 +21936,14 @@
       "mirror",
       "noassist"
     ],
-    "description": "Gives the user’s held item to the target."
+    "description": "Gives the user’s held item to the target.",
+    "zEffects": [
+      {
+        "stats": {
+          "spe": 2
+        }
+      }
+    ]
   },
   {
     "id": "blazing-torque",
@@ -20607,7 +22106,18 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Does nothing."
+    "description": "Does nothing.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "chilly-reception",
@@ -20817,7 +22327,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Target cannot use held items."
+    "description": "Target cannot use held items.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "esper-wing",
@@ -20921,7 +22438,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Lowers the target’s accuracy by one stage."
+    "description": "Lowers the target’s accuracy by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "eva": 1
+        }
+      }
+    ]
   },
   {
     "id": "freeze-shock",
@@ -21019,7 +22543,18 @@
     "flags": [
       "metronome"
     ],
-    "description": "Doubles prize money."
+    "description": "Doubles prize money.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "heal-block",
@@ -21045,7 +22580,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Prevents target from restoring its HP for five turns."
+    "description": "Prevents target from restoring its HP for five turns.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 2
+        }
+      }
+    ]
   },
   {
     "id": "heal-order",
@@ -21070,7 +22612,12 @@
       "metronome",
       "snatch"
     ],
-    "description": "Heals the user by half its max HP."
+    "description": "Heals the user by half its max HP.",
+    "zEffects": [
+      {
+        "resetsLowered": true
+      }
+    ]
   },
   {
     "id": "heart-stamp",
@@ -21148,7 +22695,18 @@
       "noassist",
       "nosleeptalk"
     ],
-    "description": "Does nothing."
+    "description": "Does nothing.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        }
+      }
+    ]
   },
   {
     "id": "ice-ball",
@@ -21266,7 +22824,14 @@
     "flags": [
       "metronome"
     ],
-    "description": "Changes all Normal moves to Electric moves for the rest of the turn."
+    "description": "Changes all Normal moves to Electric moves for the rest of the turn.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "jump-kick",
@@ -21451,7 +23016,8 @@
         "multiplier": 2,
         "as": "damage"
       }
-    ]
+    ],
+    "zPower": 140
   },
   {
     "id": "mat-block",
@@ -21478,7 +23044,14 @@
       "snatch"
     ],
     "description": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out.",
-    "firstTurnOnly": true
+    "firstTurnOnly": true,
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "meditate",
@@ -21505,7 +23078,14 @@
       "metronome",
       "snatch"
     ],
-    "description": "Raises the user’s Attack by one stage."
+    "description": "Raises the user’s Attack by one stage.",
+    "zEffects": [
+      {
+        "stats": {
+          "atk": 1
+        }
+      }
+    ]
   },
   {
     "id": "miracle-eye",
@@ -21532,7 +23112,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Forces the target to have no evasion, and allows it to be hit by Psychic moves even if it’s Dark."
+    "description": "Forces the target to have no evasion, and allows it to be hit by Psychic moves even if it’s Dark.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "mirror-shot",
@@ -21639,7 +23226,14 @@
       "mirror",
       "protect"
     ],
-    "description": "Target loses 1/4 its max HP every turn as long as it’s asleep."
+    "description": "Target loses 1/4 its max HP every turn as long as it’s asleep.",
+    "zEffects": [
+      {
+        "stats": {
+          "spa": 1
+        }
+      }
+    ]
   },
   {
     "id": "noxious-torque",
@@ -21699,7 +23293,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Explodes if the target uses a Fire move this turn, damaging it for 1/4 its max HP and preventing the move."
+    "description": "Explodes if the target uses a Fire move this turn, damaging it for 1/4 its max HP and preventing the move.",
+    "zEffects": [
+      {
+        "stats": {
+          "spd": 2
+        }
+      }
+    ]
   },
   {
     "id": "power-shift",
@@ -21774,7 +23375,8 @@
     "variablePower": {
       "kind": "targetBoosts",
       "max": 200
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "rolling-kick",
@@ -22024,7 +23626,14 @@
       "protect",
       "reflectable"
     ],
-    "description": "Prevents the target from leaving battle."
+    "description": "Prevents the target from leaving battle.",
+    "zEffects": [
+      {
+        "stats": {
+          "def": 1
+        }
+      }
+    ]
   },
   {
     "id": "spike-cannon",
@@ -22047,7 +23656,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Hits 2-5 times in one turn."
+    "description": "Hits 2-5 times in one turn.",
+    "zPower": 120
   },
   {
     "id": "steamroller",
@@ -22123,7 +23733,8 @@
       "protect",
       "punch"
     ],
-    "description": "Hits three times. Always scores a critical hit."
+    "description": "Hits three times. Always scores a critical hit.",
+    "zPower": 140
   },
   {
     "id": "thunderous-kick",
@@ -22210,7 +23821,8 @@
     "description": "Power increases when this move has less PP, up to a maximum of 200.",
     "variablePower": {
       "kind": "ppLeft"
-    }
+    },
+    "zPower": 160
   },
   {
     "id": "victory-dance",
@@ -22331,5 +23943,896 @@
       "protect"
     ],
     "description": "What follows the attacks of a Probopass with its Crest."
+  },
+  {
+    "id": "breakneck-blitz",
+    "name": "Breakneck Blitz",
+    "type": "Normal",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Normal-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "inferno-overdrive",
+    "name": "Inferno Overdrive",
+    "type": "Fire",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Fire-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "hydro-vortex",
+    "name": "Hydro Vortex",
+    "type": "Water",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Water-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "gigavolt-havoc",
+    "name": "Gigavolt Havoc",
+    "type": "Electric",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Electric-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "bloom-doom",
+    "name": "Bloom Doom",
+    "type": "Grass",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Grass-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "subzero-slammer",
+    "name": "Subzero Slammer",
+    "type": "Ice",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Ice-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "all-out-pummeling",
+    "name": "All-Out Pummeling",
+    "type": "Fighting",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Fighting-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "acid-downpour",
+    "name": "Acid Downpour",
+    "type": "Poison",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Poison-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "tectonic-rage",
+    "name": "Tectonic Rage",
+    "type": "Ground",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Ground-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "supersonic-skystrike",
+    "name": "Supersonic Skystrike",
+    "type": "Flying",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Flying-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "shattered-psyche",
+    "name": "Shattered Psyche",
+    "type": "Psychic",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Psychic-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "savage-spin-out",
+    "name": "Savage Spin-Out",
+    "type": "Bug",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Bug-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "continental-crush",
+    "name": "Continental Crush",
+    "type": "Rock",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Rock-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "never-ending-nightmare",
+    "name": "Never-Ending Nightmare",
+    "type": "Ghost",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Ghost-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "devastating-drake",
+    "name": "Devastating Drake",
+    "type": "Dragon",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Dragon-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "black-hole-eclipse",
+    "name": "Black Hole Eclipse",
+    "type": "Dark",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Dark-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "corkscrew-crash",
+    "name": "Corkscrew Crash",
+    "type": "Steel",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Steel-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "twinkle-tackle",
+    "name": "Twinkle Tackle",
+    "type": "Fairy",
+    "category": "physical",
+    "power": 1,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "A Fairy-type Z-Move. Its power and category go by the move it comes from.",
+    "isZ": true
+  },
+  {
+    "id": "catastropika",
+    "name": "Catastropika",
+    "type": "Electric",
+    "category": "physical",
+    "power": 210,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ],
+    "description": "The Z-Move that Pikachu makes of Volt Tackle.",
+    "isZ": true
+  },
+  {
+    "id": "10-000-000-volt-thunderbolt",
+    "name": "10,000,000 Volt Thunderbolt",
+    "type": "Electric",
+    "category": "special",
+    "power": 195,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 2,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that a Pikachu in a cap makes of Thunderbolt. Critical hits land far more easily.",
+    "isZ": true
+  },
+  {
+    "id": "stoked-sparksurfer",
+    "name": "Stoked Sparksurfer",
+    "type": "Electric",
+    "category": "special",
+    "power": 175,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 100
+      }
+    ],
+    "flags": [],
+    "description": "The Z-Move that Alolan Raichu makes of Thunderbolt. It leaves the target with paralysis.",
+    "isZ": true
+  },
+  {
+    "id": "extreme-evoboost",
+    "name": "Extreme Evoboost",
+    "type": "Normal",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 2,
+          "def": 2,
+          "spa": 2,
+          "spd": 2,
+          "spe": 2
+        }
+      }
+    ],
+    "flags": [],
+    "description": "The Z-Move that Eevee makes of Last Resort. It sharply raises all of its stats.",
+    "isZ": true
+  },
+  {
+    "id": "pulverizing-pancake",
+    "name": "Pulverizing Pancake",
+    "type": "Normal",
+    "category": "physical",
+    "power": 210,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ],
+    "description": "The Z-Move that Snorlax makes of Giga Impact.",
+    "isZ": true
+  },
+  {
+    "id": "genesis-supernova",
+    "name": "Genesis Supernova",
+    "type": "Psychic",
+    "category": "special",
+    "power": 185,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "psychic-terrain"
+      }
+    ],
+    "flags": [],
+    "description": "The Z-Move that Mew makes of Psychic. It covers the ground in Psychic Terrain.",
+    "isZ": true
+  },
+  {
+    "id": "sinister-arrow-raid",
+    "name": "Sinister Arrow Raid",
+    "type": "Ghost",
+    "category": "physical",
+    "power": 180,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that Decidueye makes of Spirit Shackle.",
+    "isZ": true
+  },
+  {
+    "id": "malicious-moonsault",
+    "name": "Malicious Moonsault",
+    "type": "Dark",
+    "category": "physical",
+    "power": 180,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "minimize"
+    ],
+    "description": "The Z-Move that Incineroar makes of Darkest Lariat. It hits a target that used Minimize twice as hard.",
+    "isZ": true
+  },
+  {
+    "id": "oceanic-operetta",
+    "name": "Oceanic Operetta",
+    "type": "Water",
+    "category": "special",
+    "power": 195,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that Primarina makes of Sparkling Aria.",
+    "isZ": true
+  },
+  {
+    "id": "splintered-stormshards",
+    "name": "Splintered Stormshards",
+    "type": "Rock",
+    "category": "physical",
+    "power": 190,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that Lycanroc makes of Stone Edge. It sweeps any terrain away.",
+    "isZ": true,
+    "clearsOverlay": "asItHits"
+  },
+  {
+    "id": "lets-snuggle-forever",
+    "name": "Let’s Snuggle Forever",
+    "type": "Fairy",
+    "category": "physical",
+    "power": 190,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ],
+    "description": "The Z-Move that Mimikyu makes of Play Rough.",
+    "isZ": true
+  },
+  {
+    "id": "clangorous-soulblaze",
+    "name": "Clangorous Soulblaze",
+    "type": "Dragon",
+    "category": "special",
+    "power": 185,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "atk": 1,
+          "def": 1,
+          "spa": 1,
+          "spd": 1,
+          "spe": 1
+        },
+        "afterMove": true
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "sound"
+    ],
+    "description": "The Z-Move that Kommo-o makes of Clanging Scales. It hits both foes and raises all of the user’s stats.",
+    "isZ": true
+  },
+  {
+    "id": "guardian-of-alola",
+    "name": "Guardian of Alola",
+    "type": "Fairy",
+    "category": "special",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that the four Tapu make of Nature’s Madness. It takes three quarters of the HP the target has left.",
+    "isZ": true,
+    "fixedDamage": {
+      "kind": "targetHpFraction",
+      "value": 0.75
+    }
+  },
+  {
+    "id": "searing-sunraze-smash",
+    "name": "Searing Sunraze Smash",
+    "type": "Steel",
+    "category": "physical",
+    "power": 200,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ],
+    "description": "The Z-Move that Solgaleo and Dusk Mane Necrozma make of Sunsteel Strike. The target’s ability can’t get in its way.",
+    "isZ": true,
+    "ignoresAbility": true
+  },
+  {
+    "id": "menacing-moonraze-maelstrom",
+    "name": "Menacing Moonraze Maelstrom",
+    "type": "Ghost",
+    "category": "special",
+    "power": 200,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that Lunala and Dawn Wings Necrozma make of Moongeist Beam. The target’s ability can’t get in its way.",
+    "isZ": true,
+    "ignoresAbility": true
+  },
+  {
+    "id": "light-that-burns-the-sky",
+    "name": "Light That Burns the Sky",
+    "type": "Psychic",
+    "category": "special",
+    "power": 200,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "The Z-Move that Ultra Necrozma makes of Photon Geyser. It is physical if the user’s Attack is higher, and the target’s ability can’t get in its way.",
+    "isZ": true,
+    "ignoresAbility": true,
+    "categoryByAttack": true
+  },
+  {
+    "id": "soul-stealing-7-star-strike",
+    "name": "Soul-Stealing 7-Star Strike",
+    "type": "Ghost",
+    "category": "physical",
+    "power": 195,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact"
+    ],
+    "description": "The Z-Move that Marshadow makes of Spectral Thief.",
+    "isZ": true
+  },
+  {
+    "id": "unleashed-power",
+    "name": "Unleashed Power",
+    "type": "Normal",
+    "category": "special",
+    "power": 150,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [],
+    "description": "Any holder of the Interceptium Z can use it. It has the type of the user’s Hidden Power, is physical or special, whichever does more, and breaks screens.",
+    "isZ": true,
+    "typeFromIvs": [
+      "Fighting",
+      "Flying",
+      "Poison",
+      "Ground",
+      "Rock",
+      "Bug",
+      "Ghost",
+      "Steel",
+      "Fire",
+      "Water",
+      "Grass",
+      "Electric",
+      "Psychic",
+      "Ice",
+      "Dragon",
+      "Dark"
+    ],
+    "categoryByBetterStat": "noContact",
+    "breaksScreens": [
+      "reflect",
+      "light-screen"
+    ]
+  },
+  {
+    "id": "blinding-speed",
+    "name": "Blinding Speed",
+    "type": "Normal",
+    "category": "special",
+    "power": 80,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 2,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "turnOrder",
+        "position": "next",
+        "partner": true
+      }
+    ],
+    "flags": [],
+    "description": "Any holder of the Interceptium Z can use it. It goes early, has the user’s first type, is physical or special, whichever does more, and lets the user’s partner go next.",
+    "isZ": true,
+    "typeFromUser": true,
+    "categoryByBetterStat": "noContact"
+  },
+  {
+    "id": "elysian-shield",
+    "name": "Elysian Shield",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "self",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setSideCondition",
+        "condition": "aurora-veil",
+        "turns": 5,
+        "anyWeather": true
+      },
+      {
+        "type": "stat",
+        "target": "self",
+        "stats": {
+          "def": 1,
+          "spd": 1
+        }
+      }
+    ],
+    "flags": [],
+    "description": "Any holder of the Interceptium Z can use it. It puts up an Aurora Veil and raises the user’s Defense and Sp. Def.",
+    "isZ": true
+  },
+  {
+    "id": "chthonic-malady",
+    "name": "Chthonic Malady",
+    "type": "Ghost",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "atk": -2,
+          "spa": -2
+        }
+      },
+      {
+        "type": "volatile",
+        "volatile": "torment",
+        "turns": 3
+      },
+      {
+        "type": "status",
+        "status": "ptr"
+      }
+    ],
+    "flags": [
+      "protect"
+    ],
+    "description": "Any holder of the darker Interceptium Z can use it. It harshly lowers the target’s Attack and Sp. Atk, torments it for 3 turns and petrifies it.",
+    "isZ": true
+  },
+  {
+    "id": "domain-shift",
+    "name": "Domain Shift",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "electric-terrain",
+        "oneOf": [
+          "electric-terrain",
+          "grassy-terrain",
+          "misty-terrain",
+          "swamp-field",
+          "desert-field",
+          "icy-field",
+          "rocky-field",
+          "cave-field",
+          "mountain-field",
+          "deep-earth-field",
+          "psychic-terrain",
+          "haunted-field",
+          "city-field",
+          "rainbow-field",
+          "forest-field",
+          "factory-field",
+          "water-surface-field",
+          "crystal-cavern-field",
+          "snowy-mountain-field",
+          "blessed-field",
+          "fairy-tale-field",
+          "starlight-arena-field",
+          "bewitched-woods-field",
+          "sky-field"
+        ],
+        "turns": 5,
+        "whole": true
+      }
+    ],
+    "flags": [],
+    "description": "Any holder of the Interceptium Z can use it. It turns the battlefield into another one at random for 5 turns.",
+    "isZ": true
+  },
+  {
+    "id": "domain-shift-renegade",
+    "name": "Domain Shift",
+    "type": "Psychic",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setTerrain",
+        "terrain": "electric-terrain",
+        "oneOf": [
+          "electric-terrain",
+          "grassy-terrain",
+          "misty-terrain",
+          "swamp-field",
+          "desert-field",
+          "icy-field",
+          "rocky-field",
+          "cave-field",
+          "mountain-field",
+          "deep-earth-field",
+          "psychic-terrain",
+          "haunted-field",
+          "city-field",
+          "dark-crystal-cavern-field",
+          "volcanic-field",
+          "corrosive-field",
+          "corrosive-mist-field",
+          "volcanic-top-field",
+          "short-circuit-field",
+          "murkwater-surface-field",
+          "dragons-den-field",
+          "dimensional-field",
+          "frozen-dimensional-field",
+          "infernal-field",
+          "back-alley-field"
+        ],
+        "turns": 5,
+        "whole": true
+      }
+    ],
+    "flags": [],
+    "description": "Any holder of the darker Interceptium Z can use it. It turns the battlefield into another one at random for 5 turns.",
+    "isZ": true
   }
 ]

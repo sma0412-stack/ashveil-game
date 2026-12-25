@@ -73,6 +73,8 @@ export class BattleCreature {
   stockpile = 0;
   stockpileGains: Partial<Record<BoostKey, number>> = {};
   lastMoveId: Id | null = null;
+  /** That was a Z-Move: nothing can repeat, copy or lock it. */
+  lastWasZ = false;
   /** The move that came of it, if it called another (Metronome, Nature Power). */
   lastUsedId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
@@ -419,6 +421,7 @@ export class BattleCreature {
     this.contactStacks = 0;
     this.toxicCounter = 0;
     this.lastMoveId = this.lastUsedId = null;
+    this.lastWasZ = false;
     this.lastAim = undefined;
     this.lockedMove = null;
     this.moveLock = null;

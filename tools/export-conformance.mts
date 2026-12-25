@@ -138,7 +138,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   formItems = null;
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
   const special = new Set(["rest", "fieldTypeGuard", "clearAllBoosts", "forceSwitch", "nothing", "selfSwitch", "fieldType", "delayedHeal", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "cureStatus", "transferStatus", "reducePp", "setSideCondition", "swapItems", "removeItem", "restoreItem", "setPseudo", "healingWish", "revive", "swapSides", "eatBerries", "copyMove", "turnOrder", "repeatMove", "stockpile", "releaseStockpile", "clearHazards", "heal", "healByTargetStat", "clearAllBoosts", "cureTarget", "transform", "swapPositions", "giveItem", "turnRetype", "prizeMultiplier", "nothing"]);
-  featurePool = [...data.moves.values()].filter((m) => m.callsMove || m.failsIfUserHas || m.combo || m.commandedStats || m.chainsWithAllies || m.powerChance || m.powerIfPrecededBy || m.healsAllies || m.damagesTargetAllies || m.typeFromIvs || m.scattersMoney || m.typeFromUser || m.needsSharedType || m.categoryByBetterStat || m.storesDamage || m.needsBench || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
+  featurePool = [...data.moves.values()].filter((m) => !m.isZ).filter((m) => m.callsMove || m.failsIfUserHas || m.combo || m.commandedStats || m.chainsWithAllies || m.powerChance || m.powerIfPrecededBy || m.healsAllies || m.damagesTargetAllies || m.typeFromIvs || m.scattersMoney || m.typeFromUser || m.needsSharedType || m.categoryByBetterStat || m.storesDamage || m.needsBench || m.hitsSwitchingTarget || m.flingsItem || m.naturalGift || m.asleepOnly || m.secretPower || m.priorityInTerrain || m.powerPerFaintedAlly || m.curesTargetStatus || m.usesUpType || m.needsTargetItem || m.needsTargetPriority || m.breaksScreens || m.leavesOneHp || m.effectivenessOverride || m.weatherAccuracy || m.stealsTargetItem || m.koStats || m.lockTurns || m.stockpilePower || m.needsStockpile || m.randomPower || m.partyHits || m.preTurn || m.consecutivePower || m.fieldStreakPower || m.powerPerTimesHit || m.needsOtherMovesUsed || m.needsBerryEaten || m.needsBerry || m.eatsTargetBerry || m.burnsTargetItem || m.fixedDamage || m.variablePower || m.powerBoost || m.powerPerBoost || m.statSource
     || m.firstTurnOnly || m.needsTargetAttacking || m.removesTargetItem || m.recharge || m.charge || m.rampage || m.hitsInvulnerable || m.delayed || m.typeByField || m.teraBlast || m.breaksProtect || m.hitsAirborne || m.clearsOverlay || m.naturePower || m.secretPower
     || m.onHitEffects?.some((e) => special.has(e.type) || (e.type === "volatile" && data.volatiles.has(e.volatile)) || (e.type === "stat" && (!!e.hpCost || !!e.doubledInWeather || !!e.ifTargetStatus)))).map((m) => m.id);
   protectPool = [...data.moves.values()].filter((m) => m.onHitEffects?.some((e) => e.type === "volatile" && data.volatiles.get(e.volatile)?.protect)).map((m) => m.id);
@@ -147,7 +147,8 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   featureAbilities = [...data.abilities.values()].filter((a) => RARE_HOOKS.some((k) => k in (a.hooks ?? {})) || ["download", "trace", "clearScreens", "allyHealPercent", "frisk"].some((k) => k in (a.hooks?.onSwitchIn ?? {})) || ["onlySuperEffective", "allyMoves"].some((k) => k in (a.hooks?.onImmunity ?? {}))
     || ["giveAbility", "swapAbility", "bothVolatile", "stealItem"].some((k) => k in (a.hooks?.onContact ?? {})) || "attackerVolatile" in (a.hooks?.onDamagingHit ?? {})).map((a) => a.id);
   const items = [...data.items.values()];
-  const heldPool = items.filter((i) => i.held || i.megaStone || i.zCrystal).map((i) => i.id);
+  const crystals = items.filter((i) => i.zCrystal);
+  const heldPool = items.filter((i) => (i.held || i.megaStone) && !i.zCrystal).map((i) => i.id);
   rareItemPool = items.filter((i) => RARE_ITEM_KEYS.some((k) => i.held && k in i.held)).map((i) => i.id);
   berryPool = items.filter((i) => i.held?.berry && (i.held.pinchHeal || i.held.pinchStats || i.held.curesStatus)).map((i) => i.id);
   const captureItems = items.filter((i) => i.capture).map((i) => i.id);
@@ -279,6 +280,19 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         const t = int(2, 4);
         sc.script = [{ turn: t, action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }, { turn: t + 1, action: { kind: "switch", slot: 0, partyIndex: 0 } }];
       }
+    }
+    // a crystal is nothing without a creature and a move that go with it
+    if (crystals.length && maybe(0.2)) {
+      const item = pick(crystals), z = item.zCrystal!, side = maybe(0.6) || sc.trainer || sc.foeBosses ? 0 : 1, party = side ? p1 : p0, homes = (z.species ?? []).filter((s) => data.species.get(s)?.learnset.length);
+      if (z.from && homes.length) {
+        const species = pick(homes), lv = int(30, 100);
+        party[0] = createCreature(data, { speciesId: species, level: lv, rng: mk, item: item.id, moves: [...new Set([z.from, ...defaultMoves(data, species, lv)])].slice(0, 4) });
+      } else if (!z.from) {
+        const c = party[0], fits = [...data.moves.values()].filter((m) => !m.isZ && m.type === z.type).map((m) => m.id);
+        c.item = item.id;
+        for (const id of z.type ? [pick(fits), pick(fits)] : []) if (!c.moves.some((x) => x.id === id)) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id, pp: 10, maxPp: 10 });
+      }
+      if (side) sc.tier1 = pick([0, 2]); else sc.tier0 = pick([0, 2]);
     }
     // a field's own rules for hazards, volatiles and side conditions need the moves that trigger them, which random
     // teams rarely carry: on such a field, now and then hand those moves out (and a switch, so hazards land)

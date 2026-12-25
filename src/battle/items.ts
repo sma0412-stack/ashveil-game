@@ -85,7 +85,7 @@ export const items = part({
     const held = this.heldOf(c);
     const h = held?.pinchHeal, ps = held?.pinchStats, pv = held?.pinchVolatile;
     if (c.fainted || !this.canEatBerry(c)) return;
-    if (h && (c.healsWait || this.hasVolatileWith(c, (d) => !!d.blocksHealing))) return;
+    if (h && (c.healsWait || this.healBlocked(c))) return;
     if (h && c.hp <= c.maxHp * this.pinchAt(c, h.belowPercent)) {
       const name = this.data.items.get(c.item!)!.name, m = held?.berry ? this.berryMult(c) : 1;
       this.consumeItem(c);

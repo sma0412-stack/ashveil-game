@@ -1703,7 +1703,10 @@
     "hooks": {
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "typeFromItem": "plate",
+      "typeFromItem": [
+        "plate",
+        "crystal"
+      ],
       "cantBeSwapped": true
     }
   },

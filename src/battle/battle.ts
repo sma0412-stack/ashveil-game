@@ -15,13 +15,14 @@ import { switching } from "./switching";
 import { turn } from "./turn";
 import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Side, SideId, TurnEntry } from "./types";
 import { FALLBACK_MOVE, tr } from "./util";
+import { zmoves } from "./zmoves";
 
 export { BattleCreature } from "./creature";
 export { modify } from "./util";
 export type { Action, BattleOptions, DamageContext, Format, Side, SideId, SlotRef } from "./types";
 
 export interface Battle extends BattleParts {}
-type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn;
+type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn & typeof zmoves;
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
@@ -249,6 +250,8 @@ export class Battle {
   /** Money scattered by the player's moves (Pay Day), and the prize multiplier (Happy Hour), for the game to pay out. */
   moneyScattered = 0;
   prizeMultiplier = 1;
+  /** What has raised it so far: a held item, a move. Each counts once. */
+  prizeRaisedBy = new Set<string>();
   /** The first ball that failed to catch this battle, and whether a Ball Fetch has taken it. */
   failedBall: Id | null = null;
   ballFetched = false;
@@ -257,14 +260,15 @@ export class Battle {
   moveAborted = false;
   /** A status move got as far as doing something to someone. */
   moveReached = false;
-  /** The last move anyone used, for Copycat. */
+  /** The last move anyone used, for Copycat, and whether it was a Z-Move. */
   lastMoveUsedId: Id | null = null;
+  lastMoveUsedZ = false;
   /** The move that called the one being used (Metronome, Nature Power): what goes by priority goes by it. */
   calledBy: { user: BattleCreature; move: MoveDef; encored?: boolean } | null = null;
   /** What the latest use of a move became and the type it had; null if it never got that far. */
   usedAs: { move: MoveDef; type: string } | null = null;
-  /** Set by protectedFrom when a piercesProtect move goes through a protection: the hit's power scale. */
-  pierceScale = 0;
+  /** Set by protectedFrom when a move gets through a guard: how much of its power (piercesProtect) and damage (a Z-Move), and which guard. */
+  pierced: { power: number; damage: number; guard: string | null } | null = null;
   /** A Protect-style move stopped the current move on some target (spares a Mirror Arena crash). */
   protectStopped = false;
   /** The type a "random" field sub-type rolled for the move being used. */
@@ -274,15 +278,16 @@ export class Battle {
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
 
-  /** The move whose added effects are being applied, recorded on the volatiles it sets. */
+  /** The move whose added effects are being applied, recorded on the volatiles it sets, and whether it is a Z-Move. */
   effectMoveId: Id | null = null;
+  zRunning = false;
   /** True when the foe side has a boss: no running. */
   get isBossBattle() { return this.sides[1].party.some((c) => c.boss); }
 
   /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */
-  healingWishes: { side: SideId; slot: number; restorePp: boolean; message: string; stats?: Partial<Record<BoostKey, number>> }[] = [];
+  healingWishes: { side: SideId; slot: number; restorePp: boolean; message: string; stats?: Partial<Record<BoostKey, number>>; hpOnly?: boolean }[] = [];
   /** Delayed heals (Wish) waiting on a position. */
   wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
 }
 
-Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn);
+Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves);

@@ -1,0 +1,34 @@
+{
+  "_note": "What a Z-Crystal's power adds. zEffects: what each status move does for its user before it goes off (MoveDef.zEffects). zPower: damaging moves whose Z-Move is not as strong as their own power says (MoveDef.zPower). Merged into moves.json by tools/apply-battle-data.mts.",
+  "zEffects": [
+    {"effects": [{"resetsLowered": true}], "moves": ["acid-armor", "agility", "amnesia", "attract", "autotomize", "barrier", "baton-pass", "calm-mind", "coil", "cotton-guard", "cotton-spore", "dark-void", "disable", "double-team", "dragon-dance", "endure", "floral-healing", "follow-me", "heal-order", "heal-pulse", "helping-hand", "iron-defense", "kings-shield", "leech-seed", "milk-drink", "minimize", "moonlight", "morning-sun", "nasty-plot", "perish-song", "protect", "quiver-dance", "rage-powder", "recover", "rest", "rock-polish", "roost", "shed-tail", "shell-smash", "shift-gear", "shore-up", "slack-off", "soft-boiled", "spore", "substitute", "swagger", "swallow", "swords-dance", "synthesis", "tail-glow"]},
+    {"effects": [{"stats": {"def": 1}}], "moves": ["aqua-ring", "baby-doll-eyes", "baneful-bunker", "block", "charm", "defend-order", "fairy-lock", "feather-dance", "flower-shield", "grassy-terrain", "growl", "harden", "mat-block", "noble-roar", "pain-split", "play-nice", "poison-gas", "poison-powder", "quick-guard", "reflect", "roar", "spider-web", "spikes", "spiky-shield", "stealth-rock", "strength-sap", "tearful-look", "tickle", "torment", "toxic", "toxic-spikes", "venom-drench", "wide-guard", "withdraw"]},
+    {"effects": [{"stats": {"spe": 1}}], "moves": ["after-you", "aurora-veil", "electric-terrain", "encore", "gastro-acid", "grass-whistle", "guard-split", "guard-swap", "hail", "hypnosis", "lock-on", "lovely-kiss", "power-split", "power-swap", "quash", "rain-dance", "role-play", "safeguard", "sandstorm", "scary-face", "sing", "skill-swap", "sleep-powder", "speed-swap", "sticky-web", "string-shot", "sunny-day", "supersonic", "toxic-thread", "worry-seed", "yawn"]},
+    {"effects": [{"stats": {"spd": 1}}], "moves": ["charge", "confide", "cosmic-power", "crafty-shield", "eerie-impulse", "entrainment", "flatter", "glare", "ingrain", "light-screen", "magic-room", "magnetic-flux", "mean-look", "misty-terrain", "mud-sport", "spotlight", "stun-spore", "thunder-wave", "water-sport", "whirlwind", "wish", "wonder-room"]},
+    {"effects": [{"stats": {"spa": 1}}], "moves": ["confuse-ray", "electrify", "embargo", "fake-tears", "gear-up", "gravity", "growth", "instruct", "ion-deluge", "metal-sound", "mind-reader", "miracle-eye", "nightmare", "psychic-terrain", "reflect-type", "simple-beam", "soak", "sweet-kiss", "teeter-dance", "telekinesis"]},
+    {"effects": [{"stats": {"atk": 1}}], "moves": ["bulk-up", "hone-claws", "howl", "laser-focus", "leer", "meditate", "odor-sleuth", "power-trick", "rototiller", "screech", "sharpen", "tail-whip", "taunt", "topsy-turvy", "will-o-wisp", "work-up"]},
+    {"effects": [{"heals": true}], "moves": ["aromatherapy", "belly-drum", "conversion-2", "haze", "heal-bell", "mist", "psych-up", "refresh", "spite", "stockpile", "teleport", "transform"]},
+    {"effects": [{"stats": {"atk": 1, "def": 1, "spa": 1, "spd": 1, "spe": 1}}], "moves": ["celebrate", "conversion", "forests-curse", "geomancy", "happy-hour", "hold-hands", "purify", "sketch", "trick-or-treat"]},
+    {"effects": [{"stats": {"eva": 1}}], "moves": ["camouflage", "detect", "flash", "kinesis", "lucky-chant", "magnet-rise", "sand-attack", "smokescreen"]},
+    {"effects": [{"stats": {"spe": 2}}], "moves": ["ally-switch", "bestow", "me-first", "recycle", "snatch", "switcheroo", "trick"]},
+    {"effects": [{"stats": {"acc": 1}}], "moves": ["copycat", "defense-curl", "defog", "focus-energy", "mimic", "sweet-scent", "trick-room"]},
+    {"effects": [{"volatile": "focus-energy", "unlessHas": ["dragon-cheer"]}], "moves": ["acupressure", "foresight", "heart-swap", "sleep-talk", "tailwind"]},
+    {"effects": [{"stats": {"spd": 2}}], "moves": ["aromatic-mist", "captivate", "imprison", "magic-coat", "powder"]},
+    {"effects": [{"volatile": "redirect"}], "moves": ["destiny-bond", "grudge"]},
+    {"effects": [{"stats": {"spa": 2}}], "moves": ["heal-block", "psycho-shift"]},
+    {"effects": [{"healsNext": true}], "moves": ["memento", "parting-shot"]},
+    {"effects": [{"userTypes": ["Ghost"], "heals": true}, {"notUserTypes": ["Ghost"], "stats": {"atk": 1}}], "moves": ["curse"]},
+    {"effects": [{"stats": {"atk": 2}}], "moves": ["mirror-move"]},
+    {"effects": [{"stats": {"atk": 3}}], "moves": ["splash"]}
+  ],
+  "zPower": {
+    "120": ["mega-drain", "spike-cannon", "triple-axel", "triple-kick"],
+    "140": ["bone-rush", "bullet-seed", "core-enforcer", "double-hit", "icicle-spear", "magnitude", "pin-missile", "rock-blast", "scale-shot", "surging-strikes", "tail-slap"],
+    "160": ["electro-ball", "endeavor", "flail", "frustration", "grass-knot", "gyro-ball", "heat-crash", "heavy-slam", "hex", "low-kick", "natural-gift", "power-trip", "punishment", "return", "reversal", "stored-power", "terrain-pulse", "trump-card", "weather-ball"],
+    "170": ["flying-press"],
+    "180": ["double-iron-bash", "final-gambit", "fissure", "gear-grind", "guillotine", "horn-drill", "sheer-cold", "tachyon-cutter", "thousand-arrows"],
+    "185": ["lands-wrath", "multi-attack"],
+    "190": ["crush-grip", "wring-out"],
+    "220": ["v-create"]
+  }
+}

@@ -1877,7 +1877,7 @@ describe("weatherTransitions revertMessage and onResidual onCure", () => {
 });
 
 describe("single-move fieldCombos", () => {
-  it("one move makes a field only while none is up", async () => {
+  it("one move makes a field, over another one if it can lie on top, unless that one is named or the user's item stops it", async () => {
     const data = await load();
     data.terrains.set("t-fog", { id: "t-fog", name: "Fog", defaultTurns: 5, typeMultipliers: {} } as never);
     data.terrains.set("t-other", { id: "t-other", name: "Other", defaultTurns: 0, typeMultipliers: {} } as never);
@@ -1888,8 +1888,34 @@ describe("single-move fieldCombos", () => {
     expect(b.terrain?.id).toBe("t-fog");
     expect(b.terrain?.turns).toBe(3);
     b.setTerrain("t-other", 0, undefined, true, true);
+    data.terrains.get("t-fog")!.overlayable = true;
     b.useMove(active(b, 0), mv(0));
-    expect(b.terrain?.id).toBe("t-other");
+    expect([b.terrain?.id, b.overlay]).toEqual(["t-other", { id: "t-fog", turns: 3 }]);
+    b.useMove(active(b, 0), mv(0));
+    expect(b.overlay!.turns).toBe(3);
+    b.overlay = null;
+    data.fieldCombos.at(-1)!.notOver = ["t-other"];
+    b.useMove(active(b, 0), mv(0));
+    expect(b.overlay).toBeNull();
+    data.fieldCombos.at(-1)!.notOver = [];
+    data.fieldCombos.at(-1)!.blockedByItems = ["t-stone"];
+    data.items.set("t-stone", { id: "t-stone", name: "Stone", category: "held" } as never);
+    active(b, 0).item = "t-stone";
+    b.useMove(active(b, 0), mv(0));
+    expect(b.overlay).toBeNull();
+  });
+  it("a pair says so after the first move, and a user holding a blocking item counts for neither", async () => {
+    const data = await load();
+    data.terrains.set("t-fog", { id: "t-fog", name: "Fog", defaultTurns: 5, typeMultipliers: {} } as never);
+    data.items.set("t-stone", { id: "t-stone", name: "Stone", category: "held" } as never);
+    for (const id of ["t-one", "t-two"]) data.moves.set(id, { ...data.getMove("15"), id, name: id });
+    data.fieldCombos.push({ moves: ["t-one", "t-two"], field: "t-fog", turns: 3, firstMessage: "Something is left...", blockedByItems: ["t-stone"] });
+    const go = (item?: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-one", "t-two"], item })], [mon(data, "2", 50, {})]);
+      b.useMove(active(b, 0), mv(0)); active(b, 0).item = null; b.useMove(active(b, 0), mv(1));
+      return [b.terrain?.id, b.log.filter((l) => l === "Something is left...").length];
+    };
+    expect([go(), go("t-stone")]).toEqual([["t-fog", 1], [undefined, 1]]);
   });
 });
 

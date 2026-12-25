@@ -180,7 +180,8 @@ export type MoveEffect =
   /** The two sides trade hazards and side conditions (Court Change). */
   | { type: "swapSides" }
   /** Moves the target's not-yet-taken action this turn to right after the user's ("next", After You) or to the end ("last", Quash). `{name}` in the message is the target. */
-  | { type: "turnOrder"; position: "next" | "last"; message?: string }
+  /** partner: the user's partner instead of the target, if it still has something to do; nothing is said otherwise. */
+  | { type: "turnOrder"; position: "next" | "last"; message?: string; partner?: boolean }
   /** The target uses its last move again right after the user (Instruct). */
   | { type: "repeatMove" }
   /** Every creature on the field eats its held berry, whatever the berry's trigger (Teatime). */
@@ -203,9 +204,11 @@ export type MoveEffect =
   /** bothSides: a layer on each side, with `message` in place of the usual line (quakes breaking ice into spikes). */
   | { type: "setHazard"; hazard: Id; layers?: number; bothSides?: boolean; message?: string }
   | { type: "setWeather"; weather: Id; turns?: number }
-  | { type: "setTerrain"; terrain: Id; turns?: number }
+  /** oneOf: one of these at random that isn't up yet. whole: takes the place of the field that is up, also where it would only be laid over it. */
+  | { type: "setTerrain"; terrain: Id; turns?: number; oneOf?: Id[]; whole?: boolean }
   | { type: "setPseudo"; pseudo: Id; turns?: number }
-  | { type: "setSideCondition"; condition: Id; turns?: number }
+  /** anyWeather: also without the weather the condition asks for. */
+  | { type: "setSideCondition"; condition: Id; turns?: number; anyWeather?: boolean }
   /** `weather`: the fraction in these weathers; `otherWeather`: in any other weather (Moonlight, Shore Up). */
   | { type: "heal"; percent: number; weather?: Record<Id, number>; otherWeather?: number;
       /** heal the move's targets instead of the user (Heal Pulse); `terrain`: the fraction while one of these is up (Floral Healing) */
@@ -259,9 +262,31 @@ export type MoveEffect =
    *  until it switches out (Shelter). Nothing happens with no field up. */
   | { type: "fieldTypeGuard"; multiplier: number; message?: string };
 
+/** One thing a crystal's power does for whoever uses a status move with it. Nothing blocks it, turns it around or doubles it. */
+export interface ZEffect {
+  /** Only for a user with / without one of these types. */
+  userTypes?: string[]; notUserTypes?: string[];
+  stats?: Partial<Record<BoostKey, number>>;
+  /** Lowered stats go back to normal. */
+  resetsLowered?: boolean;
+  /** All HP back: the user's, or that of whoever comes in next in its place. */
+  heals?: boolean; healsNext?: boolean;
+  /** Not given to a user that already has it or one of `unlessHas`. */
+  volatile?: string; unlessHas?: string[];
+}
+
 export interface MoveDef {
   id: Id;
   name: string;
+  /**
+   * A Z-Move: an entry that other moves turn into (ItemDef.zCrystal); never learned, called or copied. A guard lets it through for a
+   * quarter of its damage, and what keeps a creature from using a move (Taunt, Disable, Heal Block...) doesn't touch it.
+   */
+  isZ?: boolean;
+  /** Its power as a Z-Move, where that doesn't follow from `power` the usual way. */
+  zPower?: number;
+  /** What a status move adds when it is used with a crystal's power. */
+  zEffects?: ZEffect[];
   type: string;
   category: MoveCategory;
   power: number;
@@ -378,8 +403,8 @@ export interface MoveDef {
   typeFromUser?: boolean;
   /** Doesn't affect a target that shares no type with the user (Synchronoise). */
   needsSharedType?: boolean;
-  /** Becomes a physical contact move when that would deal more damage to the target (Shell Side Arm). */
-  categoryByBetterStat?: boolean;
+  /** Becomes a physical move when that would deal more damage to the target, and then makes contact (Shell Side Arm) unless "noContact". */
+  categoryByBetterStat?: boolean | "noContact";
   /** When the target switches out this turn, the user strikes first, before the switch, at double power (Pursuit). */
   hitsSwitchingTarget?: boolean;
   /** The user loses this share of its max HP whenever it uses the move, even if it misses or is blocked (Mind Blown). */
@@ -1045,8 +1070,8 @@ export interface AbilityHooks {
   locksMove?: boolean;
   /** Weathers that don't hurt the holder (Sand Veil, Overcoat). */
   weatherImmunities?: Id[];
-  /** On entry the holder's type becomes its held item's `itemType`; a name takes only items of that `itemTypeKind` (Multitype, RKS System). */
-  typeFromItem?: boolean | string;
+  /** On entry the holder's type becomes its held item's `itemType`; a name takes only items of that `itemTypeKind` or of several (Multitype, RKS System). */
+  typeFromItem?: boolean | string | string[];
   /** The holder's held item has no effect (Klutz). */
   klutz?: boolean;
   /** Multiplies the holder's weight (Heavy Metal 2, Light Metal 0.5). */
@@ -1450,11 +1475,19 @@ export interface ItemDef {
     itemType?: string;
     /** The family the item belongs to, for the moves and abilities that only answer to one ("plate"). */
     itemTypeKind?: string;
+    /** Prize money is multiplied once its holder has been out (Amulet Coin). */
+    prizeMultiplier?: number;
     /** Consumed: what the item does when the holder is out on one of these fields (Rejuvenation's seeds), by field id. */
     fieldSeeds?: Record<Id, FieldSeedEffect>;
   };
   megaStone?: { baseForm: Id; megaForm: Id };
-  zCrystal?: { type: string; powerTable: [number, number][] };
+  /**
+   * A Z-Crystal: once per battle its side can turn a move of the holder's into a Z-Move. The crystal stays, and can't be taken.
+   * `type`: damaging moves of that type become `move`, with a power that follows from theirs (MoveDef.zPower); status moves of that type stay
+   * what they are and add their zEffects. `from`: only this move becomes `move`, for the forms in `species`.
+   * `moves`: whoever holds it has these Z-Moves to choose from, whatever moves it knows.
+   */
+  zCrystal?: { type?: string; move?: Id; from?: Id; species?: Id[]; moves?: Id[] };
   /** What it does for the creatures it was made for; several entries when it does different things for different ones. */
   crest?: CrestDef[];
   stub?: boolean;
@@ -2077,9 +2110,14 @@ export interface FieldsFile {
    * A held item's `extendsTurns` for the field beats `turns`.
    */
   fieldCombos?: { moves: [Id, Id] | [Id]; field: Id; turns?: number; message?: string; refreshMessage?: string;
-    /** One move alone (Mist making Misty Terrain): only while no field is up; extendedTurns replaces an item's
-     *  extendsTurns for the field, and a user holding one of blockedByItems makes nothing. */
-    extendedTurns?: number; blockedByItems?: Id[] }[];
+    /** Said after the first of the two moves. */
+    firstMessage?: string;
+    /** One move alone (Mist making Misty Terrain); extendedTurns replaces an item's extendsTurns for the field. */
+    extendedTurns?: number;
+    /** Nothing comes of the move of a user that holds one of these. */
+    blockedByItems?: Id[];
+    /** Nor while one of these is the field. */
+    notOver?: Id[] }[];
   /** A weather from one group replacing one from the other starts this field for as long as the new weather lasts. */
   weatherSwapFields?: { between: [Id[], Id[]]; field: Id; message?: string; refreshMessage?: string }[];
 }

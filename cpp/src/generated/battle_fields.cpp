@@ -207,7 +207,7 @@ V Battle_setTerrain(const V& self, const Args& a) {
     Battle_syncWeatherTypes(self, {});
     return V(true);
   }
-  if (((((!replace_.b() && self.get(k_terrain).b()) && (self.get(k_terrain).get(k_turns).n() <= 0.0)) && (t_.n() > 0.0)) && !self.get(k_terrain).get(k_id).eq(id_))) { self.get(k_fieldLayers).push({self.get(k_terrain)}); }
+  if (((((!replace_.eqB(true) && self.get(k_terrain).b()) && (self.get(k_terrain).get(k_turns).n() <= 0.0)) && (t_.n() > 0.0)) && !self.get(k_terrain).get(k_id).eq(id_))) { self.get(k_fieldLayers).push({self.get(k_terrain)}); }
   const V prev_ = self.get(k_terrain);
   self.put(k_terrain, Battle_newTerrainState(self, {id_, t_}));
   if ((def_.get(k_remembersBelow).b() && prev_.b())) { self.get(k_terrain).put(k_below, (prev_.get(k_id).eq(id_) ? prev_.get(k_below) : prev_.get(k_id))); }
@@ -635,10 +635,11 @@ V Battle_afterMoveField(const V& self, const Args& a) {
   }
   const V combo_ = self.get(k_data).get(k_fieldCombos).find([&](const V& c_, const V&) -> bool { return c_.get(k_moves).includes(ft_.get(k_move).get(k_id)); });
   if ((!combo_.b() || Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksCombos).b(); }))) { return V(); }
-  const V ext_ = js::opt(Battle_heldOf(self, {ft_.get(k_user)}).oget(k_extendsTurns), [&](const V& o6) { return o6.at(combo_.get(k_field)); });
+  if ((((ft_.get(k_user).get(k_item).b() && js::optB(combo_.get(k_blockedByItems), [&](const V& o5) { return o5.includes(ft_.get(k_user).get(k_item)); })) && Battle_usableItem(self, {ft_.get(k_user)}).b()) || (self.get(k_terrain).b() && js::optB(combo_.get(k_notOver), [&](const V& o6) { return o6.includes(self.get(k_terrain).get(k_id)); })))) { return V(); }
+  const V ext_ = js::opt(Battle_heldOf(self, {ft_.get(k_user)}).oget(k_extendsTurns), [&](const V& o8) { return o8.at(combo_.get(k_field)); });
   const V turns_ = ((!ext_.isUndef() && !combo_.get(k_extendedTurns).isUndef()) ? combo_.get(k_extendedTurns) : ext_).nnV([&] { return combo_.get(k_turns); }).nn(V(4.0));
   if ((combo_.get(k_moves).len() == 1.0)) {
-    if ((self.get(k_terrain).b() || ((ft_.get(k_user).get(k_item).b() && js::optB(combo_.get(k_blockedByItems), [&](const V& o7) { return o7.includes(ft_.get(k_user).get(k_item)); })) && Battle_usableItem(self, {ft_.get(k_user)}).b()))) { return V(); }
+    if (Battle_fieldIs(self, {V::arr({combo_.get(k_field)})}).b()) { return V(); }
     if (combo_.get(k_message).b()) { Battle_msg(self, {combo_.get(k_message)}); }
     Battle_setTerrain(self, {combo_.get(k_field), turns_, ft_.get(k_user)});
     return V();
@@ -651,6 +652,7 @@ V Battle_afterMoveField(const V& self, const Args& a) {
   const V other_ = (combo_.get(k_moves).at(0.0).eq(ft_.get(k_move).get(k_id)) ? combo_.get(k_moves).at(1.0) : combo_.get(k_moves).at(0.0));
   if (!self.get(k_comboMoves).has(other_)) {
     self.get(k_comboMoves).add1(ft_.get(k_move).get(k_id));
+    if (combo_.get(k_firstMessage).b()) { Battle_msg(self, {combo_.get(k_firstMessage)}); }
     return V();
   }
   self.get(k_comboMoves).del(other_);

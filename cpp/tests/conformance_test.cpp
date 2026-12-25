@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     return *p;
   };
 
-  int failures = 0, creaturesOk = 0, battlesOk = 0;
+  int failures = 0, creaturesOk = 0, battlesOk = 0, zChosen = 0;
   const int maxReports = 8;
 
   for (const auto& cc : cases["creatures"]) {
@@ -113,6 +113,15 @@ int main(int argc, char** argv) {
           for (auto& s : *script)
             if (s["turn"].get<int>() == b.turn + 1 && !a0.empty()) { a0[0] = actionFromJson(s["action"]); break; }
         auto a1 = chooseActions(b, 1, tier1);
+        // what a screen asks before it offers a button has to agree with what the AI does
+        for (int side = 0; side < 2; ++side) for (const Action& a : side ? a1 : a0) {
+          if (a.kind != Action::Move || !(a.mega || a.z || a.tera)) continue;
+          const BattleCreature& c = *b.sides[side].active.at(static_cast<size_t>(a.slot));
+          const auto z = a.z ? b.zMoves(c) : std::vector<Battle::ZMove>{};
+          if ((a.mega && !b.canMega(c)) || (a.tera && !b.canTera(c)) || (a.z && (a.moveIndex >= static_cast<int>(z.size()) || z[static_cast<size_t>(a.moveIndex)].id.empty())))
+            throw std::runtime_error("canMega, canTera or zMoves doesn't know of what the AI chose");
+          if (a.z) ++zChosen;
+        }
         b.runTurn(a0, a1);
         for (auto gaps = b.pendingReplacements(0); !gaps.empty() && !b.ended; gaps = b.pendingReplacements(0)) {
           const auto bench = b.benchFor(0);
@@ -160,6 +169,6 @@ int main(int argc, char** argv) {
   }
 
   std::cout << "creatures " << creaturesOk << "/" << cases["creatures"].size() << ", battles " << battlesOk << "/"
-            << cases["battles"].size() << "\n";
+            << cases["battles"].size() << " (" << zChosen << " Z-Moves chosen)\n";
   return failures == 0 ? 0 : 1;
 }

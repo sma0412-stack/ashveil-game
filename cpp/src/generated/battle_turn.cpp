@@ -13,10 +13,15 @@ V Battle_runTurn(const V& self, const Args& a) {
     c_.inc(k_activeTurns, 1.0);
   }
   const V queue_ = V::arr({});
+  const V zTaken_ = V::arr({V(false), V(false)});
   for (js::Iter it2(V::arr({V::arr({V(0.0), actions0_}), V::arr({V(1.0), actions1_})})); it2.next();) { const V sid_ = it2.at(0); const V acts_ = it2.at(1);
     for (js::Iter it3(acts_); it3.next();) { const V act_ = it3.value();
-      const V a_ = Battle_lockedAction(self, {sid_, act_}); const V side_ = self.get(k_sides).at(sid_); const V c_ = side_.get(k_active).at(a_.get(k_slot));
+      V a_ = Battle_lockedAction(self, {sid_, act_});
+      const V side_ = self.get(k_sides).at(sid_); const V c_ = side_.get(k_active).at(a_.get(k_slot));
       if ((!c_.b() || c_.get(k_fainted).b())) { continue; }
+      if ((a_.get(k_kind).is(s_move) && a_.get(k_z).b())) {
+        if ((zTaken_.at(sid_).b() || !Battle_canZ(self, {c_, a_.get(k_moveIndex)}).b())) { a_ = V::rec().spread(a_).p(k_z, V(false)); } else { zTaken_.putAt(sid_, V(true)); }
+      }
       const bool amongMoves_ = (a_.get(k_kind).is(s_move) || (a_.get(k_kind).is(s_switch) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_switchInMoveOrder).b(); })));
       const V order_ = (amongMoves_ ? c_ORDER().get(k_move) : ((a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)) ? c_ORDER().get(k_item) : c_ORDER().get(k_leave)));
       queue_.push({V::rec().p(k_a, a_).p(k_c, c_).p(k_side, side_).p(k_order, order_).p(k_edge, (a_.get(k_kind).is(s_move) ? Battle_turnEdge(self, {c_, a_}) : V(0.0))).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, self.get(k_rng).get(k_next)({})).p(k_at, ((a_.get(k_kind).is(s_move) && a_.get(k_target).b()) ? self.get(k_sides).at(a_.get(k_target).get(k_side)).get(k_active).at(a_.get(k_target).get(k_slot)) : V::null()))});
@@ -261,7 +266,7 @@ V Battle_landWishes(const V& self, const Args& a) {
     if ((w_.inc(k_turns, -1.0) > 0.0)) { continue; }
     self.get(k_wishes).splice({V(self.get(k_wishes).indexOf(w_)), V(1.0)});
     const V t_ = self.get(k_sides).at(w_.get(k_side)).get(k_active).at(w_.get(k_slot));
-    if ((((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n())) || Battle_hasVolatileWith(self, {t_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_blocksHealing).b()); })}).b())) { continue; }
+    if ((((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n())) || Battle_healBlocked(self, {t_}).b())) { continue; }
     Battle_msg(self, {js::cat({w_.get(k_from), "'s wish came true!"})});
     Battle_healMI(self, {t_, w_.get(k_amount)});
   } return V();

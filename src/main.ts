@@ -822,17 +822,18 @@ function battleInput(m: BattleMode, k: string) {
     }
     case "moves": {
       const c = cur(m);
-      m.cursor = moveCursor(k, c.ref.moves.length, m.cursor, 2);
+      m.cursor = moveCursor(k, moveRows(m).length, m.cursor, 2);
       if (k === "m" && b.canMega(c)) m.mega = !m.mega;
-      if (k === "c") m.z = !m.z;
+      if (k === "c" && canCrystal(m)) { m.z = !m.z; m.cursor = Math.min(m.cursor, moveRows(m).length - 1); }
       if (k === "t" && b.canTera(c)) m.tera = !m.tera;
       if (isBack(k)) { m.phase = "command"; m.cursor = 0; return; }
       if (!isOk(k)) return;
+      const z = m.z && b.canZ(c, m.cursor);
+      if (m.z && !z) { say("The crystal has no power to give to that move."); return; }
       const chk = b.canUseMove(c, m.cursor);
-      if (!chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
-      const mv = data.getMove(c.ref.moves[m.cursor].id);
-      if (b.format === "doubles" && ASKS_TARGET.includes(b.asUsedBy(c, mv).target)) { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
-      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z: m.z && b.canZ(c, mv), tera: m.tera && b.canTera(c) });
+      if (!z && !chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
+      if (b.format === "doubles" && ASKS_TARGET.includes(b.asUsedBy(c, moveAt(m, m.cursor)).target)) { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z, tera: m.tera && b.canTera(c) });
       break;
     }
     case "target": {
@@ -840,8 +841,8 @@ function battleInput(m: BattleMode, k: string) {
       m.cursor = moveCursor(k, opts.length, m.cursor);
       if (isBack(k)) { m.phase = "moves"; m.cursor = m.pendingMove ?? 0; return; }
       if (!isOk(k) || !opts.length) return;
-      const c = cur(m), mv = data.getMove(c.ref.moves[m.pendingMove!].id);
-      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, mv), tera: m.tera && b.canTera(c) });
+      const c = cur(m);
+      queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, m.pendingMove!), tera: m.tera && b.canTera(c) });
       break;
     }
     case "bag": {
@@ -904,7 +905,7 @@ function bagItems(m: BattleMode): Id[] {
 /** Moves whose target the player picks in a double battle. */
 const ASKS_TARGET = ["normal", "any", "foe", "selfOrAlly"];
 function targetOptions(m: BattleMode) {
-  const b = m.b, me = cur(m), at = b.asUsedBy(me, data.getMove(me.ref.moves[m.pendingMove!].id)).target;
+  const b = m.b, me = cur(m), at = b.asUsedBy(me, moveAt(m, m.pendingMove!)).target;
   const list: { label: string; ref: { side: SideId; slot: number } }[] = [];
   if (at !== "selfOrAlly") b.sides[1].active.forEach((c, i) => c && !c.fainted && list.push({ label: c.name, ref: { side: 1, slot: i } }));
   if (at !== "foe") b.sides[0].active.forEach((c, i) => c && !c.fainted && (c !== me || at === "selfOrAlly") && list.push({ label: c === me ? c.name : `${c.name} (ally)`, ref: { side: 0, slot: i } }));
@@ -1071,14 +1072,25 @@ function drawBattle(m: BattleMode) {
     }
   }
 }
+/** The move behind row i: the creature's own, or what the crystal makes of it once that is switched on. */
+const moveAt = (m: BattleMode, i: number) => (m.z ? m.b.zForm(cur(m), i) : null) ?? data.getMove(cur(m).ref.moves[i].id);
 function moveRows(m: BattleMode) {
-  const c = cur(m), b = m.b;
+  const c = cur(m), b = m.b, own = m.z ? b.crystalOf(c)?.moves : undefined;
+  if (own) return own.map((_, i) => {
+    const d = moveAt(m, i);
+    return { name: d.name, type: b.resolveMoveType(c, d).type, pp: 1, maxPp: 1, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canZ(c, i), description: d.description };
+  });
   return c.ref.moves.map((mv, i) => {
-    const d = data.getMove(mv.id);
+    const d = moveAt(m, i);
+    if (m.z) return { name: d.name, type: d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canZ(c, i), description: d.description };
     return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok, description: d.description };
   });
 }
-const canCrystal = (m: BattleMode) => { const c = cur(m); return !!c.item && !!data.items.get(c.item)?.zCrystal && !m.b.sides[0].zUsed; };
+/** The crystal it holds can do something for one of its moves, and nobody on this side has used one or is about to. */
+const canCrystal = (m: BattleMode) => {
+  const c = cur(m);
+  return !m.actions.some((a) => a.kind === "move" && a.z) && (m.b.crystalOf(c)?.moves ?? c.ref.moves).some((_, i) => m.b.canZ(c, i));
+};
 function moveFlags(m: BattleMode) {
   return [m.b.canMega(cur(m)) ? `[M] Mega ${m.mega ? "ON" : "off"}` : "", canCrystal(m) ? `[C] Crystal ${m.z ? "ON" : "off"}` : "",
     m.b.canTera(cur(m)) ? `[T] Tera (${cur(m).teraType}) ${m.tera ? "ON" : "off"}` : ""].filter(Boolean).join("  ");

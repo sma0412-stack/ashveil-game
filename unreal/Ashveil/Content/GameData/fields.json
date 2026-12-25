@@ -476,7 +476,8 @@
             "self-destruct",
             "smack-down",
             "surf",
-            "thousand-arrows"
+            "thousand-arrows",
+            "hydro-vortex"
           ],
           "multiplier": 1.5,
           "message": "The attack became hyper-charged!"
@@ -513,7 +514,8 @@
             "self-destruct",
             "smack-down",
             "surf",
-            "thousand-arrows"
+            "thousand-arrows",
+            "hydro-vortex"
           ],
           "type": "Electric"
         }
@@ -790,7 +792,8 @@
               "self-destruct",
               "smack-down",
               "surf",
-              "thousand-arrows"
+              "thousand-arrows",
+              "hydro-vortex"
             ],
             "multiplier": 1.5,
             "message": "The attack became hyper-charged!"
@@ -867,10 +870,19 @@
               "powerMultiplier": 1.5
             }
           }
-        }
+        },
+        "transitions": [
+          {
+            "moveIds": [
+              "tectonic-rage"
+            ],
+            "to": null,
+            "message": "The hyper-charged terrain shorted out!"
+          }
+        ]
       },
       "notes": [
-        "Not done: Tectonic Rage ending it (Z-moves aren't in the data). Volt Absorb's end- of-turn heal prints no message."
+        "The wiki gives no message for Tectonic Rage ending it; the one for Mud Sport is used. Raikou's Crest doesn't set it (its own page doesn't say so, this field's page does). Volt Absorb's end- of-turn heal prints no message."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -904,7 +916,16 @@
             }
           }
         }
-      }
+      },
+      "transitions": [
+        {
+          "moveIds": [
+            "tectonic-rage"
+          ],
+          "to": null,
+          "message": "The hyper-charged terrain shorted out!"
+        }
+      ]
     },
     {
       "id": "grassy-terrain",
@@ -1121,7 +1142,8 @@
       "transitions": [
         {
           "moveIds": [
-            "sludge-wave"
+            "sludge-wave",
+            "acid-downpour"
           ],
           "keepTurns": true,
           "to": "corrosive-field",
@@ -1430,6 +1452,7 @@
             "gust",
             "hurricane",
             "razor-wind",
+            "supersonic-skystrike",
             "tailwind",
             "twister",
             "whirlwind"
@@ -1446,6 +1469,17 @@
           ],
           "counter": "corrode",
           "add": 1,
+          "needs": 2,
+          "keepTurns": true,
+          "to": "corrosive-mist-field",
+          "message": "The mist was corroded!"
+        },
+        {
+          "moveIds": [
+            "acid-downpour"
+          ],
+          "counter": "corrode",
+          "add": 2,
           "needs": 2,
           "keepTurns": true,
           "to": "corrosive-mist-field",
@@ -1808,6 +1842,46 @@
               }
             }
           ]
+        },
+        "shattered-psyche": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "confusion",
+              "chance": 100
+            }
+          ]
+        },
+        "miracle-eye": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "miracle-eye"
+            },
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "spa": 2
+              }
+            }
+          ]
+        },
+        "telekinesis": {
+          "onHitEffects": [
+            {
+              "type": "volatile",
+              "volatile": "telekinesis"
+            },
+            {
+              "type": "stat",
+              "target": "target",
+              "stats": {
+                "def": -2,
+                "spd": -2
+              }
+            }
+          ]
         }
       },
       "overlay": {
@@ -1874,8 +1948,7 @@
         }
       },
       "notes": [
-        "Not done: Miracle Eye and Telekinesis (not in the move data), Shattered Psyche confusing (Z-moves aren't in the",
-        "data). The wiki's Anticipation and Forewarn boosts replace those abilities' own (stub) effects here."
+        "The wiki's Anticipation and Forewarn boosts replace those abilities' own (stub) effects here."
       ]
     },
     {
@@ -1935,10 +2008,12 @@
           "moveIds": [
             "brine",
             "gunk-shot",
+            "hydro-vortex",
             "mud-bomb",
             "mud-shot",
             "mud-slap",
             "muddy-water",
+            "savage-spin-out",
             "sludge-wave"
           ],
           "multiplier": 1.5,
@@ -2716,7 +2791,8 @@
             "razor-wind",
             "tailwind",
             "twister",
-            "whirlwind"
+            "whirlwind",
+            "supersonic-skystrike"
           ],
           "keepTurns": true,
           "to": "cave-field",
@@ -2729,7 +2805,9 @@
             "surf",
             "water-pledge",
             "water-sport",
-            "water-spout"
+            "water-spout",
+            "hydro-vortex",
+            "oceanic-operetta"
           ],
           "keepTurns": true,
           "to": "cave-field",
@@ -2737,7 +2815,8 @@
         },
         {
           "moveIds": [
-            "sand-tomb"
+            "sand-tomb",
+            "continental-crush"
           ],
           "keepTurns": true,
           "to": "cave-field",
@@ -2828,6 +2907,7 @@
             "mist-ball",
             "moonblast",
             "mystical-fire",
+            "oceanic-operetta",
             "prismatic-laser",
             "relic-song",
             "sacred-fire",
@@ -2837,6 +2917,7 @@
             "solar-blade",
             "sparkling-aria",
             "tri-attack",
+            "twinkle-tackle",
             "water-pledge",
             "weather-ball",
             "zen-headbutt"
@@ -2854,6 +2935,7 @@
         {
           "moveIds": [
             "dark-pulse",
+            "never-ending-nightmare",
             "night-daze",
             "shadow-ball"
           ],
@@ -2971,6 +3053,17 @@
               "percent": 0.75
             }
           ]
+        },
+        "meditate": {
+          "onHitEffects": [
+            {
+              "type": "stat",
+              "target": "self",
+              "stats": {
+                "atk": 3
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -2980,6 +3073,13 @@
           ],
           "to": null,
           "message": "The sandstorm blocked out the rainbow!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "to": null,
+          "message": "The rainbow was consumed!"
         }
       ],
       "weatherTransitions": [
@@ -3031,6 +3131,7 @@
               "mist-ball",
               "moonblast",
               "mystical-fire",
+              "oceanic-operetta",
               "prismatic-laser",
               "relic-song",
               "sacred-fire",
@@ -3040,6 +3141,7 @@
               "solar-blade",
               "sparkling-aria",
               "tri-attack",
+              "twinkle-tackle",
               "water-pledge",
               "weather-ball",
               "zen-headbutt"
@@ -3088,7 +3190,7 @@
         "flinchIgnoresAbilityChance": true
       },
       "notes": [
-        "Not done: Meditate (not in the move data). Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
+        "Made by the Fire Pledge and Water Pledge combo (fieldCombos)."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -3641,7 +3743,8 @@
             "razor-wind",
             "tailwind",
             "twister",
-            "whirlwind"
+            "whirlwind",
+            "supersonic-skystrike"
           ],
           "to": null,
           "message": "The mist was blown away!"
@@ -3658,7 +3761,8 @@
             "lava-plume",
             "mind-blown",
             "searing-shot",
-            "self-destruct"
+            "self-destruct",
+            "inferno-overdrive"
           ],
           "rule": {
             "damagePercent": 1,
@@ -3769,6 +3873,7 @@
             "sandsear-storm",
             "scald",
             "scorching-sands",
+            "searing-sunraze-smash",
             "shadow-bone",
             "solar-beam",
             "solar-blade",
@@ -4051,9 +4156,11 @@
         {
           "moveIds": [
             "bulldoze",
+            "continental-crush",
             "earthquake",
             "fissure",
-            "magnitude"
+            "magnitude",
+            "tectonic-rage"
           ],
           "counter": "collapse",
           "needs": 2,
@@ -4116,6 +4223,7 @@
         },
         {
           "moveIds": [
+            "acid-downpour",
             "sludge-wave"
           ],
           "keepTurns": true,
@@ -4146,6 +4254,7 @@
         },
         {
           "moveIds": [
+            "devastating-drake",
             "draco-meteor"
           ],
           "keepTurns": true,
@@ -4157,7 +4266,8 @@
         },
         {
           "moveIds": [
-            "blizzard"
+            "blizzard",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "icy-field",
@@ -4307,7 +4417,8 @@
             "bulldoze",
             "earthquake",
             "fissure",
-            "magnitude"
+            "magnitude",
+            "tectonic-rage"
           ],
           "addEffects": [
             {
@@ -4414,7 +4525,8 @@
             "lava-plume",
             "mind-blown",
             "raging-fury",
-            "searing-shot"
+            "searing-shot",
+            "inferno-overdrive"
           ],
           "keepTurns": true,
           "to": "cave-field",
@@ -4460,7 +4572,8 @@
             "dive",
             "earthquake",
             "fissure",
-            "magnitude"
+            "magnitude",
+            "tectonic-rage"
           ],
           "below": [
             "water-surface-field",
@@ -4801,7 +4914,8 @@
           "moveIds": [
             "blizzard",
             "glaciate",
-            "mountain-gale"
+            "mountain-gale",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "snowy-mountain-field",
@@ -4810,6 +4924,7 @@
         {
           "moveIds": [
             "eruption",
+            "inferno-overdrive",
             "lava-plume"
           ],
           "keepTurns": true,
@@ -5080,6 +5195,7 @@
             "flame-burst",
             "heat-wave",
             "incinerate",
+            "inferno-overdrive",
             "lava-plume",
             "mind-blown",
             "raging-fury",
@@ -5482,6 +5598,7 @@
           "moveIds": [
             "dive",
             "whirlpool",
+            "hydro-vortex",
             "muddy-water",
             "octazooka",
             "origin-pulse",
@@ -5754,8 +5871,20 @@
         },
         {
           "moveIds": [
+            "acid-downpour"
+          ],
+          "keepTurns": true,
+          "counter": "pollute",
+          "add": 2,
+          "needs": 2,
+          "to": "murkwater-surface-field",
+          "message": "The water was polluted!"
+        },
+        {
+          "moveIds": [
             "blizzard",
-            "glaciate"
+            "glaciate",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "icy-field",
@@ -6117,6 +6246,25 @@
           "counter": "pollute",
           "needs": 2,
           "add": 1,
+          "rule": {
+            "damagePercent": 1,
+            "exemptTypes": [
+              "Poison",
+              "Steel"
+            ],
+            "message": "{name} was overcome by the grime!"
+          },
+          "to": "murkwater-surface-field",
+          "message": "The grime sank beneath the battlers!"
+        },
+        {
+          "moveIds": [
+            "acid-downpour"
+          ],
+          "keepTurns": true,
+          "counter": "pollute",
+          "needs": 2,
+          "add": 2,
           "rule": {
             "damagePercent": 1,
             "exemptTypes": [
@@ -6514,7 +6662,8 @@
         {
           "moveIds": [
             "blizzard",
-            "glaciate"
+            "glaciate",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "icy-field",
@@ -6862,7 +7011,9 @@
         {
           "moveIds": [
             "hydro-pump",
+            "hydro-vortex",
             "muddy-water",
+            "oceanic-operetta",
             "sparkling-aria",
             "surf",
             "water-pledge",
@@ -7104,7 +7255,8 @@
         {
           "moveIds": [
             "blizzard",
-            "glaciate"
+            "glaciate",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "mountain-field",
@@ -7113,7 +7265,9 @@
         {
           "moveIds": [
             "hydro-pump",
+            "hydro-vortex",
             "muddy-water",
+            "oceanic-operetta",
             "sparkling-aria",
             "surf",
             "water-pledge",
@@ -7430,6 +7584,7 @@
             "dazzling-gleam",
             "doom-desire",
             "flash-cannon",
+            "menacing-moonraze-maelstrom",
             "mirror-shot",
             "moongeist-beam",
             "photon-geyser",
@@ -7490,6 +7645,7 @@
           "moveIds": [
             "dark-pulse",
             "dark-void",
+            "light-that-burns-the-sky",
             "night-daze"
           ],
           "keepTurns": true,
@@ -7507,6 +7663,17 @@
           "counter": "crack",
           "needs": 2,
           "countMessage": "The crystals are starting to crack...",
+          "to": "cave-field",
+          "message": "The crystals were broken up!"
+        },
+        {
+          "moveIds": [
+            "tectonic-rage"
+          ],
+          "keepTurns": true,
+          "counter": "crack",
+          "add": 2,
+          "needs": 2,
           "to": "cave-field",
           "message": "The crystals were broken up!"
         }
@@ -7576,6 +7743,7 @@
             "flash-cannon",
             "lumina-crash",
             "luster-purge",
+            "menacing-moonraze-maelstrom",
             "mirror-shot",
             "moongeist-beam",
             "photon-geyser",
@@ -7588,6 +7756,7 @@
         },
         {
           "moveIds": [
+            "black-hole-eclipse",
             "dark-pulse",
             "night-daze",
             "night-slash",
@@ -7600,6 +7769,13 @@
           ],
           "multiplier": 1.5,
           "message": "The darkness strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "multiplier": 0.5,
+          "message": "{name} couldn't consume much light..."
         }
       ],
       "subTypes": [
@@ -7967,6 +8143,7 @@
             "blast-burn",
             "eruption",
             "heat-wave",
+            "inferno-overdrive",
             "lava-plume"
           ],
           "keepTurns": true,
@@ -8320,7 +8497,10 @@
       "transitions": [
         {
           "moveIds": [
-            "glaciate"
+            "glaciate",
+            "hydro-vortex",
+            "oceanic-operetta",
+            "subzero-slammer"
           ],
           "keepTurns": true,
           "to": "cave-field",
@@ -8352,7 +8532,23 @@
           "message": "{name} was hurt by the molten stealth rocks!"
         }
       },
-      "statusImmunities": []
+      "statusImmunities": [
+        {
+          "items": [
+            "amulet-coin"
+          ],
+          "blocks": [
+            "brn",
+            "par",
+            "psn",
+            "tox",
+            "slp",
+            "frz",
+            "ptr"
+          ],
+          "message": "Amulet Coin prevents {name} from being inflicted by status on Dragon's Den!"
+        }
+      ]
     },
     {
       "id": "factory-field",
@@ -8543,7 +8739,8 @@
             "aura-wheel",
             "discharge",
             "ion-deluge",
-            "overdrive"
+            "overdrive",
+            "gigavolt-havoc"
           ],
           "keepTurns": true,
           "to": "short-circuit-field",
@@ -8556,11 +8753,20 @@
             "explosion",
             "fissure",
             "magnitude",
-            "self-destruct"
+            "self-destruct",
+            "tectonic-rage"
           ],
           "keepTurns": true,
           "to": "short-circuit-field",
           "message": "The field was broken!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "keepTurns": true,
+          "to": "short-circuit-field",
+          "message": "All the light was consumed!"
         }
       ],
       "notes": [
@@ -8628,7 +8834,8 @@
             "gyro-ball",
             "magnet-bomb",
             "muddy-water",
-            "surf"
+            "surf",
+            "hydro-vortex"
           ],
           "multiplier": 1.5,
           "message": "The attack picked up electricity!"
@@ -8648,6 +8855,13 @@
           ],
           "multiplier": 1.3,
           "message": "The darkness strengthened the attack!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "multiplier": 0.5,
+          "message": "{name} couldn't consume much light..."
         }
       ],
       "cycleSteps": [
@@ -8874,7 +9088,8 @@
             "ion-deluge",
             "overdrive",
             "parabolic-charge",
-            "wild-charge"
+            "wild-charge",
+            "gigavolt-havoc"
           ],
           "keepTurns": true,
           "to": "factory-field",
@@ -9186,6 +9401,45 @@
               "quiet": true
             }
           ]
+        },
+        "celebrate": {
+          "zEffects": [
+            {
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "conversion": {
+          "zEffects": [
+            {
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              }
+            }
+          ]
+        },
+        "happy-hour": {
+          "zEffects": [
+            {
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -9201,7 +9455,7 @@
         }
       ],
       "notes": [
-        "Not done: the Z-status moves. Switch-in boosts show the stat messages, not the wiki's."
+        "Switch-in boosts show the stat messages, not the wiki's."
       ]
     },
     {
@@ -9621,6 +9875,19 @@
               "amount": 2
             }
           ]
+        },
+        "conversion": {
+          "zEffects": [
+            {
+              "stats": {
+                "atk": 2,
+                "def": 2,
+                "spa": 2,
+                "spd": 2,
+                "spe": 2
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -9637,8 +9904,7 @@
         }
       ],
       "notes": [
-        "Not done: Z-Conversion (Z-moves aren't in the data). Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and",
-        "Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
+        "Hexing Slash, Slash and Burn, Gilded Arrow, Gilded Helix and Quicksilver Spear are Rejuvenation moves not in the data. Switch-in boosts show the stat messages, not the wiki's."
       ],
       "moveItemHealMultiplier": 0.67
     },
@@ -10087,6 +10353,43 @@
               "curesStatusAt": 3
             }
           ]
+        },
+        "acid-downpour": {
+          "onHitEffects": [
+            {
+              "type": "status",
+              "status": "psn",
+              "statusOneOf": [
+                "brn",
+                "frz",
+                "par",
+                "psn"
+              ],
+              "randomStatus": {
+                "immuneTypes": [
+                  "Poison",
+                  "Steel"
+                ],
+                "immuneTypesIgnoredBy": [
+                  "corrosion"
+                ],
+                "immuneAbilities": [
+                  "immunity",
+                  "shield-dust"
+                ],
+                "immuneItems": [
+                  "covert-cloak"
+                ],
+                "onlyFor": {
+                  "abilities": [
+                    "toxic-boost",
+                    "poison-heal"
+                  ],
+                  "status": "psn"
+                }
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -10318,9 +10621,11 @@
             "dynamax-cannon",
             "eternabeam",
             "fleur-cannon",
+            "genesis-supernova",
             "hyperspace-hole",
             "lands-wrath",
             "luster-purge",
+            "menacing-moonraze-maelstrom",
             "mist-ball",
             "moongeist-beam",
             "origin-pulse",
@@ -10330,6 +10635,7 @@
             "psystrike",
             "relic-song",
             "roar-of-time",
+            "searing-sunraze-smash",
             "secret-sword",
             "spacial-rend",
             "sunsteel-strike"
@@ -10440,6 +10746,13 @@
           "keepTurns": true,
           "to": "haunted-field",
           "message": "Evil spirits gathered!"
+        },
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "to": null,
+          "message": "The holy light was consumed!"
         }
       ],
       "notes": [],
@@ -10840,8 +11153,10 @@
             "eerie-spell",
             "fleur-cannon",
             "magical-leaf",
+            "menacing-moonraze-maelstrom",
             "moongeist-beam",
             "mystical-fire",
+            "oceanic-operetta",
             "relic-song",
             "sparkling-aria"
           ],
@@ -12013,7 +12328,8 @@
             "bulldoze",
             "boomburst",
             "hyper-voice",
-            "magnitude"
+            "magnitude",
+            "tectonic-rage"
           ],
           "to": null,
           "message": "The mirror arena shattered!",
@@ -12130,15 +12446,19 @@
         },
         {
           "moveIds": [
+            "black-hole-eclipse",
             "comet-punch",
             "draco-meteor",
             "hyperspace-fury",
             "hyperspace-hole",
+            "light-that-burns-the-sky",
+            "menacing-moonraze-maelstrom",
             "meteor-assault",
             "meteor-beam",
             "meteor-mash",
             "moongeist-beam",
             "spacial-rend",
+            "searing-sunraze-smash",
             "sunsteel-strike",
             "swift"
           ],
@@ -12347,7 +12667,15 @@
           ]
         }
       },
-      "transitions": [],
+      "transitions": [
+        {
+          "moveIds": [
+            "light-that-burns-the-sky"
+          ],
+          "to": null,
+          "message": "The cosmic light was consumed!"
+        }
+      ],
       "notes": [
         "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Room",
         "turns depend on the room data."
@@ -12428,6 +12756,7 @@
         {
           "moveIds": [
             "brine",
+            "clangorous-soulblaze",
             "hidden-power",
             "smelling-salts"
           ],
@@ -12767,6 +13096,7 @@
             "blast-burn",
             "infernal-parade",
             "inferno",
+            "inferno-overdrive",
             "earth-power",
             "precipice-blades",
             "raging-fury"
@@ -13002,7 +13332,15 @@
       },
       "waivesStatusFor": [
         "nightmare"
-      ]
+      ],
+      "itemOverrides": {
+        "soul-dew": {
+          "typeDamageTaken": {
+            "Dark": 0.5,
+            "Ghost": 0.5
+          }
+        }
+      }
     },
     {
       "id": "dimensional-field",
@@ -13354,8 +13692,7 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves and Shadow Sky, Soul Eater (not in the data), Soul Dew (not in the data). Switch-in",
-        "boosts show the stat messages."
+        "Not done: Shadow-type moves and Shadow Sky, Soul Eater (not in the data). Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -13385,6 +13722,14 @@
           "wonder-room",
           "gravity"
         ]
+      },
+      "itemOverrides": {
+        "soul-dew": {
+          "typeDamageTaken": {
+            "Dark": 0.5,
+            "Ghost": 0.5
+          }
+        }
       }
     },
     {
@@ -13424,6 +13769,7 @@
         },
         {
           "moveIds": [
+            "black-hole-eclipse",
             "fiery-wrath",
             "freezing-glare",
             "lash-out",
@@ -13745,6 +14091,7 @@
         {
           "moveIds": [
             "eruption",
+            "inferno-overdrive",
             "lava-plume"
           ],
           "keepTurns": true,
@@ -13778,7 +14125,7 @@
         }
       ],
       "notes": [
-        "Not done: Soul Dew (not in the data). Parting Shot's Speed drop is added after its switch effect."
+        "Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -13794,6 +14141,12 @@
         "never-melt-ice": {
           "typeDamageTaken": {
             "Fire": 0.67
+          }
+        },
+        "soul-dew": {
+          "typeDamageTaken": {
+            "Dark": 0.5,
+            "Ghost": 0.5
           }
         }
       },
@@ -13851,11 +14204,13 @@
         {
           "moveIds": [
             "ancient-power",
+            "black-hole-eclipse",
             "comet-punch",
             "draco-meteor",
             "future-sight",
             "hyperspace-fury",
             "hyperspace-hole",
+            "light-that-burns-the-sky",
             "meteor-beam",
             "meteor-mash",
             "moonblast",
@@ -13872,6 +14227,7 @@
             "aurora-beam",
             "blue-flare",
             "bolt-strike",
+            "continental-crush",
             "core-enforcer",
             "crush-grip",
             "dazzling-gleam",
@@ -13884,11 +14240,13 @@
             "freeze-shock",
             "fusion-bolt",
             "fusion-flare",
+            "genesis-supernova",
             "ice-burn",
             "judgment",
             "lands-wrath",
             "luster-purge",
             "magma-storm",
+            "menacing-moonraze-maelstrom",
             "mind-blown",
             "mirror-shot",
             "mist-ball",
@@ -13908,10 +14266,12 @@
             "sacred-fire",
             "sacred-sword",
             "searing-shot",
+            "searing-sunraze-smash",
             "secret-sword",
             "seed-flare",
             "shadow-force",
             "signal-beam",
+            "soul-stealing-7-star-strike",
             "spectral-thief",
             "steam-eruption",
             "sunsteel-strike",
@@ -14164,6 +14524,7 @@
       "transitions": [
         {
           "moveIds": [
+            "bloom-doom",
             "flower-shield",
             "grassy-terrain",
             "growth",
@@ -14183,6 +14544,7 @@
         },
         {
           "moveIds": [
+            "bloom-doom",
             "flower-shield",
             "grassy-terrain",
             "growth",
@@ -14202,6 +14564,13 @@
           ],
           "stage": -1,
           "message": "The garden was cut down a bit!"
+        },
+        {
+          "moveIds": [
+            "acid-downpour"
+          ],
+          "toStage": 0,
+          "message": "The acid melted the bloom!"
         }
       ],
       "switchInChanges": [
@@ -14554,6 +14923,7 @@
                 "fire-pledge",
                 "flame-burst",
                 "heat-wave",
+                "inferno-overdrive",
                 "lava-plume",
                 "mind-blown",
                 "searing-shot"
@@ -14792,6 +15162,7 @@
                 "fire-pledge",
                 "flame-burst",
                 "heat-wave",
+                "inferno-overdrive",
                 "lava-plume",
                 "mind-blown",
                 "searing-shot"
@@ -15046,6 +15417,7 @@
                 "fire-pledge",
                 "flame-burst",
                 "heat-wave",
+                "inferno-overdrive",
                 "lava-plume",
                 "mind-blown",
                 "searing-shot"
@@ -16194,6 +16566,7 @@
             "bounce",
             "brutal-swing",
             "bulldoze",
+            "continental-crush",
             "crabhammer",
             "double-iron-bash",
             "dragon-hammer",
@@ -16726,8 +17099,10 @@
         {
           "moveIds": [
             "ancient-power",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "multiplier": 1.5,
@@ -16737,8 +17112,10 @@
           "moveIds": [
             "ancient-power",
             "barrage",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "target": {
@@ -16752,8 +17129,10 @@
           "moveIds": [
             "ancient-power",
             "barrage",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "target": {
@@ -16774,8 +17153,10 @@
           "moveIds": [
             "ancient-power",
             "barrage",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "target": {
@@ -16813,8 +17194,10 @@
           "moveIds": [
             "ancient-power",
             "barrage",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "type": "Rock"
@@ -16825,8 +17208,10 @@
           "moveIds": [
             "ancient-power",
             "barrage",
+            "continental-crush",
             "psychic",
             "secret-power",
+            "shattered-psyche",
             "strength"
           ],
           "user": {
@@ -17137,6 +17522,13 @@
           ],
           "multiplier": 1.5,
           "message": "The Lord's judgment is swift and merciless!"
+        },
+        {
+          "moveIds": [
+            "hydro-vortex"
+          ],
+          "multiplier": 1.5,
+          "message": "The world was flooded!"
         },
         {
           "moveIds": [
@@ -17609,10 +18001,7 @@
         }
       },
       "notes": [
-        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data), Arenite Wall",
-        "(not in the move data), Soul Dew (not in the data). The Primordial Sea change is written as a switch- in change.",
-        "The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is",
-        "partly a guess."
+        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form (not in the species data), Arenite Wall (not in the move data). Soul Dew's 1.5x for Dark moves is given here only: the wiki says the effect is shared with the Dimensional fields, but their own pages name only the resistances. The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
@@ -17651,7 +18040,21 @@
           "damagePercent": 0.25
         }
       },
-      "itemOverrides": {},
+      "itemOverrides": {
+        "amulet-coin": {
+          "critShieldsSide": true
+        },
+        "soul-dew": {
+          "typeDamageTaken": {
+            "Dark": 0.5,
+            "Ghost": 0.5
+          },
+          "typeBoost": {
+            "type": "Dark",
+            "multiplier": 1.5
+          }
+        }
+      },
       "aurasOwnSide": true
     },
     {
@@ -17746,7 +18149,8 @@
             "lands-wrath",
             "precipice-blades",
             "thousand-arrows",
-            "thousand-waves"
+            "thousand-waves",
+            "tectonic-rage"
           ],
           "multiplier": 2,
           "message": "The power of the earth is utterly overwhelming!"
@@ -19219,7 +19623,12 @@
         "conversion-2"
       ],
       "field": "glitch-field",
-      "turns": 5
+      "turns": 5,
+      "message": "TH~ R0GUE DAa/ta cor$upt?@####",
+      "firstMessage": "Some rogue data remains...",
+      "blockedByItems": [
+        "everstone"
+      ]
     },
     {
       "moves": [
@@ -19230,6 +19639,45 @@
       "extendedTurns": 6,
       "blockedByItems": [
         "everstone"
+      ]
+    },
+    {
+      "moves": [
+        "plasma-fists"
+      ],
+      "field": "electric-terrain",
+      "turns": 3,
+      "extendedTurns": 6,
+      "blockedByItems": [
+        "everstone"
+      ]
+    },
+    {
+      "moves": [
+        "ion-deluge"
+      ],
+      "field": "electric-terrain",
+      "turns": 3,
+      "extendedTurns": 6,
+      "blockedByItems": [
+        "everstone"
+      ]
+    },
+    {
+      "moves": [
+        "stoked-sparksurfer"
+      ],
+      "field": "electric-terrain",
+      "turns": 3
+    },
+    {
+      "moves": [
+        "bloom-doom"
+      ],
+      "field": "grassy-terrain",
+      "turns": 3,
+      "notOver": [
+        "forest-field"
       ]
     }
   ]

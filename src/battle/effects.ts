@@ -22,15 +22,17 @@ export const effects = part({
       if (cs && !user.status && !this.statusImmune(user, cs, target)) this.inflictStatus(user, cs, target);
     }
   },
+  /** Heal Block keeps c from getting HP back. It has no say over what a Z-Move does. */
+  healBlocked(c: BattleCreature): boolean { return !this.zRunning && this.hasVolatileWith(c, (d) => !!d.blocksHealing); },
   heal(c: BattleCreature, amount: number) {
-    if (c.fainted || this.hasVolatileWith(c, (d) => !!d.blocksHealing)) return;
+    if (c.fainted || this.healBlocked(c)) return;
     c.hp = c.hp + Math.max(1, Math.floor(amount));
     this.checkThreshold(c);
   },
-  /** Changes c's stats; true if any of them moved (or the change was thrown back at its source). */
-  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false): boolean {
+  /** Changes c's stats; true if any of them moved (or the change was thrown back at its source). plain: its ability doesn't turn the change around or double it. */
+  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false, plain = false): boolean {
     if (c.fainted || !c.isActive) return false;
-    const mult = this.defHooks(this.currentMoveUser ?? undefined, c).statChangeMultiplier ?? 1;
+    const mult = plain ? 1 : this.defHooks(this.currentMoveUser ?? undefined, c).statChangeMultiplier ?? 1;
     let moved = false;
     const gained: Partial<Record<BoostKey, number>> = {};
     for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
@@ -217,9 +219,10 @@ export const effects = part({
     this.heal(c, m === 1 ? amount : amount * m);
   },
   applyEffects(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number, phase?: EffectPhase) {
-    const prevEffectMove = this.effectMoveId;
+    const prevEffectMove = this.effectMoveId, prevZ = this.zRunning;
     this.effectMoveId = move.id;
-    try { this.applyEffectsInner(user, move, allTargets, once, damageDealt, phase); } finally { this.effectMoveId = prevEffectMove; }
+    this.zRunning = !!move.isZ;
+    try { this.applyEffectsInner(user, move, allTargets, once, damageDealt, phase); } finally { this.effectMoveId = prevEffectMove; this.zRunning = prevZ; }
   },
   applyEffectsInner(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number, phase?: EffectPhase) {
     let statsMoved = false; // a stat change of this move did something
@@ -370,7 +373,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const t = targets[0];
           if (t && shielded(t)) break;
-          const slot = t && !t.fainted && t.lastMoveId ? t.ref.moves.find((m) => m.id === t.lastMoveId) : undefined;
+          const slot = t && !t.fainted && t.lastMoveId && !t.lastWasZ ? t.ref.moves.find((m) => m.id === t.lastMoveId) : undefined;
           if (!slot || slot.pp <= 0) { this.fail(); break; }
           const n = Math.min(e.amount, slot.pp);
           slot.pp -= n;
@@ -571,9 +574,9 @@ export const effects = part({
         }
         case "turnOrder": {
           if (once.has(key)) break; once.add(key);
-          const t = targets[0], q = this.turnQueue;
+          const t = e.partner ? this.ownSide(user).active.find((x) => !!x && x !== user && !x.fainted) : targets[0], q = this.turnQueue;
           const at = t && q ? q.findIndex((x, i) => i > this.turnPos && x.c === t) : -1;
-          if (!t || !q || at < 0) { this.fail(); break; }
+          if (!t || !q || at < 0) { if (!e.partner) this.fail(); break; }
           if (e.position === "next") this.actNext(q[at]);
           else { const [entry] = q.splice(at, 1); entry.order = ORDER.last; q.push(entry); }
           if (e.message) this.msg(e.message.replace(/\{name\}/g, t.name));
@@ -582,7 +585,7 @@ export const effects = part({
         case "repeatMove": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0], q = this.turnQueue;
-          const id = t && !t.fainted ? t.lastMoveId : null;
+          const id = t && !t.fainted && !t.lastWasZ ? t.lastMoveId : null;
           const idx = t && id ? t.ref.moves.findIndex((x) => x.id === id) : -1;
           const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
           const next = t && this.willMove(t) ? this.chosen.get(t) : undefined;
@@ -669,7 +672,7 @@ export const effects = part({
         case "copyMove": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0], idx = user.ref.moves.findIndex((x) => x.id === move.id);
-          const id = t && !t.fainted ? t.lastMoveId : null;
+          const id = t && !t.fainted && !t.lastWasZ ? t.lastMoveId : null;
           const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
           if (user.transformed || idx < 0 || !mv || mv.flags.includes(e.permanent ? "nosketch" : "failmimic") || user.ref.moves.some((x) => x.id === mv.id)) { this.fail(); break; }
           if (!e.permanent) user.mimicked.push({ index: idx, slot: user.ref.moves[idx] });
@@ -749,10 +752,12 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           if (this.weather?.id === e.weather) this.fail(); else this.setWeather(e.weather, e.turns, user);
           break;
-        case "setTerrain":
+        case "setTerrain": {
           if (once.has(key)) break; once.add(key);
-          if (this.fieldIs([e.terrain])) this.fail(); else this.setTerrain(e.terrain, e.turns, user);
+          const open = e.oneOf?.filter((x) => !this.fieldIs([x])), id = open?.length ? open[randInt(this.rng, 0, open.length - 1)] : e.terrain;
+          if (!this.fieldIs([id])) this.setTerrain(id, e.turns, user, false, e.whole ? "layer" : false); else if (move.category === "status") this.fail();
           break;
+        }
         case "setPseudo": if (!once.has(key)) { once.add(key); this.setPseudo(e.pseudo, e.turns, true, true, user); } break;
         case "setSideCondition": {
           if (once.has(key)) break; once.add(key);
@@ -787,7 +792,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
           const healUser = () => {
-            if (!e.healUser || user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) return false;
+            if (!e.healUser || user.hp >= user.maxHp || this.healBlocked(user)) return false;
             this.healMI(user, Math.ceil(user.maxHp * e.healUser));
             this.msg(`${user.name} regained health!`);
             return true;
@@ -805,7 +810,7 @@ export const effects = part({
           if (!t || t.boosts[e.stat] <= -6) { this.fail(); over = true; break; } // it can't be sapped any further
           const amt = Math.round(this.stagedStat(t, e.stat) * (e.multiplier ?? 1) * this.drainBoost(user));
           if (t.hooks.drainHurts) { this.oozeHurts(user, t, amt); break; }
-          if (user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.effectMissed = true; break; }
+          if (user.hp >= user.maxHp || this.healBlocked(user)) { this.effectMissed = true; break; }
           this.healMI(user, amt);
           this.msg(`${user.name} regained health!`);
           break;
@@ -853,7 +858,7 @@ export const effects = part({
         }
         case "prizeMultiplier": {
           if (once.has(key)) break; once.add(key);
-          if (user.side === 0) this.prizeMultiplier = Math.max(this.prizeMultiplier, e.multiplier);
+          if (user.side === 0) this.raisePrize("move", e.multiplier);
           this.msg(e.message ?? "Everyone is caught up in the happy atmosphere!");
           break;
         }
@@ -884,7 +889,7 @@ export const effects = part({
             const list = e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals];
             each(list, (c) => {
               if (move.category === "status" && c.hp >= c.maxHp) { this.fail(`${c.name}'s HP is full!`); return; }
-              if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.fail(); return; }
+              if (this.healBlocked(c)) { this.fail(); return; }
               this.healMI(c, rounding === "up" ? Math.ceil(c.maxHp * pct) : rounding === "halfDown" ? modify(c.maxHp, pct) : Math.round(c.maxHp * pct));
               if (c !== user) this.msg(`${c.name}'s HP was restored.`);
             });
@@ -1042,7 +1047,7 @@ export const effects = part({
       for (const x of def.endsVolatiles ?? []) if (t.volatiles.delete(x)) t.volatileSource.delete(x);
     }
     if (def?.disablesLastMove || def?.locksLastMove) {
-      const last = t.lastMoveId;
+      const last = t.lastWasZ ? null : t.lastMoveId;
       if (!last || last === this.fallbackMove.id || !t.ref.moves.some((m) => m.id === last && m.pp > 0) || (def.notForFlag && this.data.getMove(last).flags.includes(def.notForFlag))) { this.fail(); return; }
       if (def.disablesLastMove) t.disabledMove = last; else t.encoreMove = last;
       moveName = this.data.getMove(last).name;

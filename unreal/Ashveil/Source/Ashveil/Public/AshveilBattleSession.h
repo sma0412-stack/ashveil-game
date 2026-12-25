@@ -47,8 +47,14 @@ public:
 
 	/** TargetSide/TargetSlot only matter in doubles for single-target moves; -1 = default target.
 	 *  SwitchInAfter: for a move that switches the user out (MoveSwitchesUser), the party index to bring in without asking; -1 = ask after the hit
-	 *  through GetPendingReplacements, as the games do. */
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false, int32 SwitchInAfter = -1);
+	 *  through GetPendingReplacements, as the games do. bMegaEvolve, bZMove and bTerastallize: only one of them, and only where
+	 *  CanMegaEvolve, GetZMoves or CanTerastallize says so; a Z-Move's MoveIndex counts in the list GetZMoves gives. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false, int32 SwitchInAfter = -1, bool bTerastallize = false);
+	/** Whether the creature in this slot could Mega Evolve or Terastallize as it uses a move this turn: show the button only then. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanMegaEvolve(int32 Slot) const;
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanTerastallize(int32 Slot) const;
+	/** What the held crystal would make of each move, by name ("" for a move it does nothing for); empty when there is no Z-Move to use now. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<FString> GetZMoves(int32 Slot) const;
 	/** True when this move switches the user out afterwards (U-turn style). */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MoveSwitchesUser(int32 Slot, int32 MoveIndex) const;
 	/** True when the creature in this slot gets no command this turn (recharging after Hyper Beam, or locked

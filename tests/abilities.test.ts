@@ -257,18 +257,15 @@ describe("switch-in hooks, mega evolution and Z-crystals", async () => {
     expect(u.megaEvolved).toBe(true);
   });
 
-  it("Z-crystal boosts power from its table and is consumed", () => {
-    const z = data.getItem("stone-crystal").zCrystal!;
+  it("a Z-Crystal turns a move of its type into a Z-Move, once per battle, and stays", () => {
     const b = battle(data, [mon(data, "4", 50, { item: "stone-crystal", moves: ["6"] })], [mon(data, "5", 80)]);
     const u = active(b, 0), t = active(b, 1), mv = data.getMove("6");
-    const zPower = z.powerTable.find(([max]) => mv.power <= max)![1];
-    const expected = b.computeDamage(u, t, mv, ctxFor(mv.type, zPower)).damage;
+    const expected = b.computeDamage(u, t, mv, ctxFor(mv.type, 100)).damage; // power 50 becomes 100
     const before = t.hp;
     b.useMove(u, { kind: "move", slot: 0, moveIndex: 0, z: true });
     expect(before - t.hp).toBe(Math.min(before, expected));
-    expect(u.item).toBeNull();
-    expect(u.ref.item).toBeNull();
-    expect(b.sides[0].zUsed).toBe(true);
+    expect([u.item, u.ref.item]).toEqual(["stone-crystal", "stone-crystal"]);
+    expect([b.sides[0].zUsed, b.canZ(u, 0), b.log.some((l) => l.includes("used Mountain Verdict!"))]).toEqual([true, false, true]);
   });
 });
 

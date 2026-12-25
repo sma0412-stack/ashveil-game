@@ -434,7 +434,7 @@ V Battle_resistBerryApplies(const V& self, const Args& a) {
 V Battle_itemTypeFor(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& kind_ = a[1];
   const V held_ = Battle_heldOf(self, {c_});
-  return ((held_.b() && (kind_.eqB(true) || held_.get(k_itemTypeKind).eq(kind_))) ? held_.get(k_itemType) : V()); return V();
+  return ((held_.b() && (kind_.eqB(true) || (kind_.isArr() ? (!!held_.get(k_itemTypeKind).b() && kind_.includes(held_.get(k_itemTypeKind))) : held_.get(k_itemTypeKind).eq(kind_)))) ? held_.get(k_itemType) : V()); return V();
 }
 
 V Battle_resolveMoveType(const V& self, const Args& a) {
@@ -455,7 +455,7 @@ V Battle_resolveMoveType(const V& self, const Args& a) {
   bool ignoreTypeChart_ = false;
   type_ = ((move_.get(k_randomType).b() && self.get(k_rolledMoveType).oget(k_id).eq(move_.get(k_id))) ? self.get(k_rolledMoveType).get(k_type) : Battle_typeFromField(self, {user_, move_})).nnV([&] { return type_; });
   const V mt_ = user_.get(k_hooks).get(k_onModifyMoveType);
-  const bool settled_ = !!((((((move_.get(k_typeFromItem).b() || move_.get(k_naturalGift).b()) || move_.get(k_typeFromUser).b()) || move_.get(k_typeByField).b()) || move_.get(k_typeFromIvs).b()) || move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) || Battle_teraBlastActive(self, {user_, move_}).b());
+  const bool settled_ = !!((((((((move_.get(k_isZ).b() && !move_.get(k_category).is(s_status)) || move_.get(k_typeFromItem).b()) || move_.get(k_naturalGift).b()) || move_.get(k_typeFromUser).b()) || move_.get(k_typeByField).b()) || move_.get(k_typeFromIvs).b()) || move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) || Battle_teraBlastActive(self, {user_, move_}).b());
   if ((((mt_.b() && (!settled_ || mt_.get(k_flags).b())) && (!mt_.get(k_fromTypes).b() || mt_.get(k_fromTypes).includes(type_))) && (!mt_.get(k_flags).b() || mt_.get(k_flags).some([&](const V& f_, const V&) -> bool { return move_.get(k_flags).includes(f_); })))) {
     type_ = mt_.get(k_toType);
     powerMult_ = powerMult_ * js::nnN(mt_.get(k_powerMultiplier), 1.0);

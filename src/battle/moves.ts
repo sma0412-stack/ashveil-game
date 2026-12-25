@@ -122,16 +122,20 @@ export const moves = part({
     return !(user.hooks.noGuard || target.hooks.noGuard);
   },
   moveFor(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
+    const z = this.zMoveOf(c, a);
+    if (z && !z.naturePower) return z;
     const slot = c.ref.moves[a.moveIndex];
     // tied to a move it was only lent (Metronome calling a two-turn move)
     if (!slot) return a.moveIndex < 0 && c.locked ? this.fieldMove(this.data.getMove(c.locked.moveId)) : this.fallbackMove;
     const m = this.data.getMove(slot.id);
-    return m.naturePower ? this.naturePowerMove(m) : this.fieldMove(m);
+    if (!m.naturePower) return this.fieldMove(m);
+    const called = this.naturePowerMove(m);
+    return (z && called.category !== "status" ? this.asZ(called, called.type) : null) ?? called;
   },
   /** The move as it was picked: one that becomes another as it is used (Nature Power) is still itself for the turn order and for what stops moves. */
   chosenMove(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef {
     const slot = c.ref.moves[a.moveIndex], m = slot && this.data.getMove(slot.id);
-    return m?.naturePower ? this.fieldMove(m) : this.moveFor(c, a);
+    return m?.naturePower ? this.zMoveOf(c, a) ?? this.fieldMove(m) : this.moveFor(c, a);
   },
   /** Powder and the like don't work on this creature (by its type, item or ability). */
   immuneToFlag(c: BattleCreature, flag: string): boolean {
@@ -258,10 +262,13 @@ export const moves = part({
       }
       return false;
     }
-    if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
-    { const v = this.flagDisabledBy(c, move); if (v) { this.msg(`${c.name} can't use ${move.name} because of ${v}!`); return false; } }
-    if (c.volatiles.has("taunt") && this.passive(move)) { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
-    if (this.imprisoned(c, move.id)) { this.msg(`${c.name} can't use its sealed ${move.name}!`); return false; }
+    if (!move.isZ) {
+      if (c.disabledMove === move.id) { this.msg(`${c.name}'s ${move.name} is disabled!`); return false; }
+      const v = this.flagDisabledBy(c, move);
+      if (v) { this.msg(`${c.name} can't use ${move.name} because of ${v}!`); return false; }
+      if (c.volatiles.has("taunt") && this.passive(move)) { this.msg(`${c.name} can't use ${move.name} after the taunt!`); return false; }
+      if (this.imprisoned(c, move.id)) { this.msg(`${c.name} can't use its sealed ${move.name}!`); return false; }
+    }
     for (const [v, n] of [...c.volatiles]) {
       const def = this.data.volatiles.get(v);
       if (!def?.selfHit) continue;
@@ -332,13 +339,14 @@ export const moves = part({
   },
   /** c uses a move on top of its own turn: no PP, nothing that keeps c from acting stops it, and it leaves no trace in what counts c's moves. */
   useExtra(c: BattleCreature, move: MoveDef, target?: SlotRef): void {
-    const was = { failed: c.failedTurn, worked: c.workedTurn, streak: c.moveStreak, uses: c.consecutiveUses, held: c.usedWith, last: c.lastUsedId }, last = this.lastMoveUsedId, prior = this.precedingMove, before = this.extraMove;
+    const was = { failed: c.failedTurn, worked: c.workedTurn, streak: c.moveStreak, uses: c.consecutiveUses, held: c.usedWith, last: c.lastUsedId }, last = this.lastMoveUsedId, lastZ = this.lastMoveUsedZ, prior = this.precedingMove, before = this.extraMove;
     this.extraMove = true;
     this.externalMove = { user: c, move };
     try { this.useMove(c, { kind: "move", slot: this.sides[c.side].active.indexOf(c), moveIndex: -1, target }); }
     finally { this.extraMove = before; this.externalMove = null; }
     c.failedTurn = was.failed; c.workedTurn = was.worked; c.moveStreak = was.streak; c.consecutiveUses = was.uses; c.usedWith = was.held; c.lastUsedId = was.last;
     this.lastMoveUsedId = last;
+    this.lastMoveUsedZ = lastZ;
     this.precedingMove = prior;
   },
   /** The move that c's followUps add to the one it has just made, which went for `at` last. */
@@ -457,14 +465,14 @@ export const moves = part({
     if (cm.from === "any") pool = [...this.data.moves.keys()].sort();
     else if (cm.from === "ownMoves") pool = this.asleep(user) ? user.ref.moves.map((m) => m.id) : [];
     else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user).flatMap((p) => p.ref.moves.map((m) => m.id));
-    else if (cm.from === "lastUsed") pool = this.lastMoveUsedId ? [this.lastMoveUsedId] : [];
+    else if (cm.from === "lastUsed") pool = this.lastMoveUsedId && !this.lastMoveUsedZ ? [this.lastMoveUsedId] : [];
     else if (cm.from === "targetChosen") {
       const ta = t ? this.chosen.get(t) : undefined;
       const tm = t && !t.movedThisTurn && !t.volatiles.has("recharge") && ta?.kind === "move" ? this.chosenMove(t, ta) : undefined;
-      pool = tm && tm.category !== "status" ? [tm.id] : [];
-    } else pool = t?.lastMoveId ? [t.lastMoveId] : [];
+      pool = tm && tm.category !== "status" && !tm.isZ ? [tm.id] : [];
+    } else pool = t?.lastMoveId && !t.lastWasZ ? [t.lastMoveId] : [];
     const list = pool.filter((id) => this.data.moves.has(id)).map((id) => this.data.getMove(id)).filter((m) => m.id !== this.fallbackMove.id
-      && !m.callsMove
+      && !m.callsMove && !m.isZ
       && (!cm.requireFlag || m.flags.includes(cm.requireFlag)) && (!cm.excludeFlag || !m.flags.includes(cm.excludeFlag))
       && (!cm.minPower || m.power >= cm.minPower));
     if (!list.length) return null;
@@ -475,9 +483,11 @@ export const moves = part({
     this.syncWeatherTypes();
     const ext = this.externalMove?.user === user ? this.externalMove.move : null;
     this.externalMove = null;
+    // with a crystal's power; one that brings its own moves leaves the holder's alone
+    const z = !ext && !!this.zMoveOf(user, a), lent = z && !!this.crystalOf(user)?.moves;
     let move = ext ? this.fieldMove(ext) : this.moveFor(user, a);
     // Encore takes the place of whatever move was chosen, at a random target; when in the turn it comes stays as it was
-    const encored = !ext && user.encoreMove && move.id !== this.fallbackMove.id && user.ref.moves[a.moveIndex]?.id !== user.encoreMove ? user.ref.moves.findIndex((m) => m.id === user.encoreMove) : -1;
+    const encored = !ext && !z && user.encoreMove && move.id !== this.fallbackMove.id && user.ref.moves[a.moveIndex]?.id !== user.encoreMove ? user.ref.moves.findIndex((m) => m.id === user.encoreMove) : -1;
     if (encored >= 0) {
       this.calledBy = { user, move: this.chosenMove(user, a), encored: true };
       a = { ...a, moveIndex: encored, target: undefined };
@@ -503,16 +513,18 @@ export const moves = part({
     const bm = user.hooks.onBeforeMove;
     if (bm?.autoMega) this.megaEvolve(user);
     if (move.failsIfHit && user.struck) { this.msg(move.failsIfHit.message.replace(/\{name\}/g, user.name)); this.moveAborted = true; return; }
-    const slot = ext ? undefined : user.ref.moves[a.moveIndex];
+    const slot = ext || lent ? undefined : user.ref.moves[a.moveIndex];
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) {
       if (slot.pp <= 0) { this.msg(`${user.name} has no PP left for ${move.name}!`); this.moveAborted = true; return; }
       slot.pp--;
     }
-    if (!ext) { user.lastMoveId = slot?.id ?? move.id; user.lastAim = a.target; }
+    if (!ext) { user.lastMoveId = z ? picked.id : slot?.id ?? move.id; user.lastWasZ = z; user.lastAim = a.target; }
     user.movesUsed.add(slot?.id ?? move.id);
     // from here on a Choice item holds it to this move, whatever comes of it
-    if ((this.heldOf(user)?.lockMove || user.hooks.locksMove) && !user.lockedMove && !this.snatching && !this.extraMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
+    if ((this.heldOf(user)?.lockMove || user.hooks.locksMove) && !z && !user.lockedMove && !this.snatching && !this.extraMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
+    if (z) this.unleash(user);
+    let bonus = z; // the crystal's part of a status move is still to come
     if (!move.callsMove) this.takeStance(user, move);
     if (move.needsSprung && !user.sprung) {
       if (slot) this.pressPp(user, move, slot, this.resolveTargets(user, move, a.target));
@@ -526,36 +538,30 @@ export const moves = part({
       const called = this.calledMove(user, move, aim);
       this.calledBy ??= { user, move };
       this.msg(`${user.name} used ${move.name}!`);
+      if (bonus) { bonus = false; this.zBonus(user, picked); }
       // one that goes by its target has to get to it first
       if (aim && aim !== user && this.invulnerableTo(user, aim, move)) { this.fail(`${user.name}'s move missed ${aim.name}!`); return; }
       if (aim && aim !== user && (this.priorityBlocked(user, aim, move) || this.protectedFrom(user, aim, move) || this.abilityImmune(aim, move, move.type, user) || this.boostBlocked(user, aim, move, move.type))) return;
-      if (!called) { this.fail(); this.lastMoveUsedId = move.id; return; }
+      if (!called) { this.fail(); this.lastMoveUsedId = move.id; this.lastMoveUsedZ = z; return; }
       if (move.callsMove.message) this.msg(move.callsMove.message.replace(/\{name\}/g, user.name).replace(/\{move\}/g, called.name));
       if (move.callsMove.selfStats) this.boost(user, move.callsMove.selfStats);
       move = called.naturePower ? this.naturePowerMove(called) : this.fieldMove(called);
+      if (z && move.category !== "status") move = this.asZ(move, move.type) ?? move;
       if (move.callsMove === undefined && moveCaller.callsMove!.powerMultiplier) this.calledBoost = moveCaller.callsMove!.powerMultiplier;
       a = { ...a, target: aim ? { side: aim.side, slot: this.sides[aim.side].active.indexOf(aim) } : undefined };
-      const stopped = this.flagDisabledBy(user, move);
-      if (stopped) { this.lastMoveUsedId = move.id; this.fail(`${user.name} can't use ${move.name} because of ${stopped}!`); return; }
+      const stopped = z ? undefined : this.flagDisabledBy(user, move);
+      if (stopped) { this.lastMoveUsedId = move.id; this.lastMoveUsedZ = false; this.fail(`${user.name} can't use ${move.name} because of ${stopped}!`); return; }
       this.takeStance(user, move);
     }
     this.lastMoveUsedId = move.id;
+    this.lastMoveUsedZ = !!move.isZ;
     // broken by another move, a miss, or a turn without it
     const streakBefore = user.moveStreak?.id === move.id && user.moveStreak.turn >= this.turn - 1 ? user.moveStreak.n : 0;
     if (!streakBefore) user.moveStreak = null;
     if (move.locksUser && slot) user.moveLock = slot.id;
 
-    // Z-crystal: single-use power-up, consumes the crystal
-    let zPower: number | null = null;
-    if (a.z && this.canZ(user, move)) {
-      const z = this.data.items.get(user.item!)!.zCrystal!;
-      zPower = z.powerTable.find(([max]) => move.power <= max)?.[1] ?? z.powerTable[z.powerTable.length - 1][1];
-      this.ownSide(user).zUsed = true;
-      this.msg(`${user.name} unleashed its full power with the ${this.data.getItem(user.item!).name}!`);
-      user.item = null;
-      user.ref.item = null;
-    }
-    if (move.charge && !continuing && !zPower) {
+    if (move.charge && !continuing) {
+      if (bonus) { bonus = false; this.zBonus(user, picked); }
       const ch = move.charge, ct = move.carriesTarget;
       // a field that makes the move fail stops it before it charges (Dig on a water surface)
       for (const p of this.fieldParts()) {
@@ -658,6 +664,7 @@ export const moves = part({
     // an ability on the field stops the whole move before it is made
     const damp = move.explodes ? this.allActive().find((o) => this.defHooks(user, o).preventsSelfKO) : undefined;
     const stopper = damp ?? this.priorityWard(user, move, targets);
+    if (stopper && bonus) this.zBonus(user, picked);
     if (stopper) { this.fail(`[${this.abilityName(stopper)}] ${user.name} cannot use ${move.name}!`); return; }
 
     this.usedAs = { move, type };
@@ -666,11 +673,12 @@ export const moves = part({
     if (picked.naturePower) this.calledBy ??= { user, move: picked };
     if (called?.naturePower) {
       const aim = this.aimFor(user, called, a.target);
-      this.msg(`${user.name} used ${called.name}!`);
+      this.msg(`${user.name} used ${z ? picked.name : called.name}!`);
       if (aim && aim !== user && this.abilityImmune(aim, called, called.type, user)) { this.usingMove = null; return; }
       this.msg(`${called.name} turned into ${move.name}!`);
     }
-    this.msg(`${user.name} used ${zPower ? "Z-" : ""}${move.name}!`);
+    this.msg(`${user.name} used ${move.name}!`);
+    if (bonus) this.zBonus(user, picked);
     this.usingMove = null;
     if (drewIn) this.msg(`${drewIn.name} drew in the attack!`);
     if (this.activeCombo?.user === user && move.combo) this.msg(move.combo.comboMessage);
@@ -713,7 +721,7 @@ export const moves = part({
     const why = this.wontWork(user, move, type, targets);
     if (why) { this.fail(why); return; }
     this.proteanShift(user, move, type);
-    if (move.flags.includes("snatch") && !this.snatching) {
+    if (move.flags.includes("snatch") && !this.snatching && !move.isZ) {
       const thief = this.allActive().find((o) => o !== user && !o.fainted && this.hasVolatileWith(o, (d) => !!d.snatches));
       if (thief) {
         for (const [v] of [...thief.volatiles]) if (this.data.volatiles.get(v)?.snatches) { thief.volatiles.delete(v); thief.volatileSource.delete(v); }
@@ -732,10 +740,10 @@ export const moves = part({
       const t = targets[0], base = Math.floor((2 * user.ref.level) / 5 + 2) * move.power;
       const phys = Math.floor(Math.floor((base * this.stagedStat(user, "atk")) / this.weighedStat(t, "def")) / 50);
       const spec = Math.floor(Math.floor((base * this.stagedStat(user, "spa")) / this.weighedStat(t, "spd")) / 50);
-      move = phys > spec || (phys === spec && randInt(this.rng, 0, 1) === 0) ? { ...move, category: "physical", flags: [...move.flags, "contact"] } : { ...move, category: "special" };
+      move = phys > spec || (phys === spec && randInt(this.rng, 0, 1) === 0) ? { ...move, category: "physical", flags: move.categoryByBetterStat === "noContact" ? move.flags : [...move.flags, "contact"] } : { ...move, category: "special" };
     }
     if (move.category === "status") { this.applyStatusMove(user, move, targets, type); return; }
-    if (move.delayed && !zPower) {
+    if (move.delayed) {
       const t = targets[0], slot = this.sides[t.side].active.indexOf(t);
       if (this.futureAttacks.some((f) => f.side === t.side && f.slot === slot)) { this.fail(); return; }
       this.futureAttacks.push({ side: t.side, slot, user, moveId: move.id, type, turns: move.delayed.turns });
@@ -763,7 +771,7 @@ export const moves = part({
       if (st.type === "random" && st.randomFrom?.length && this.fieldFilterOk(st, user, undefined, move, type))
         this.rolledSubType = st.randomFrom[randInt(this.rng, 0, st.randomFrom.length - 1)];
 
-    const u = this.moveUse(user, move, type, { powerMult, ignoreTypeChart, zPower, spread, whileAsleep });
+    const u = this.moveUse(user, move, type, { powerMult, ignoreTypeChart, spread, whileAsleep });
     this.strike(u, targets);
     if (!u.paid) this.payHp(user, move);
     // Doubles splash: single-target hits also strike the target's ally at reduced power
@@ -790,7 +798,7 @@ export const moves = part({
   },
   /** A move about to be carried out on its targets. */
   moveUse(user: BattleCreature, move: MoveDef, type: string, more: Partial<MoveUse> = {}): MoveUse {
-    return { user, move, type, powerMult: 1, ignoreTypeChart: false, zPower: null, spread: false, whileAsleep: false, dealt: 0, subDealt: 0,
+    return { user, move, type, powerMult: 1, ignoreTypeChart: false, spread: false, whileAsleep: false, dealt: 0, subDealt: 0,
       landed: false, ko: false, fieldSaid: false, paid: false, once: new Set(), struck: [], ...more };
   },
   /** Conditions of the move itself that aren't met, so it fails before it gets to anyone (Fake Out, Sucker Punch, Counter...). */
@@ -804,7 +812,7 @@ export const moves = part({
     if ((move.needsBerryEaten && !user.ateBerry && !user.hooks.usableWithoutBerry?.includes(move.id)) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) return no;
     if (move.usesUpType && !user.types.includes(type)) return no;
     if (move.needsTargetItem && !targets[0]?.item) return no;
-    if (move.healsAllies && targets[0]?.side === user.side && this.hasVolatileWith(user, (d) => !!d.blocksHealing)) return no;
+    if (move.healsAllies && targets[0]?.side === user.side && this.healBlocked(user)) return no;
     if (move.asleepOnly && !this.asleep(user)) return no;
     if (move.needsTerrain && !this.terrain && !this.overlay) return no;
     if (move.usableBy && !user.isOf(move.usableBy)) return no;
@@ -818,7 +826,7 @@ export const moves = part({
       if (e.type === "setSideCondition") {
         const d = this.data.sideConditions.get(e.condition)!;
         if (d.guards && !this.willAct()) return no;
-        if (d.requiresWeather && !d.requiresWeather.includes(this.activeWeather?.id ?? "") && !this.fieldParts().some((p) => p.mods.waivesWeatherFor?.includes(e.condition))) return no;
+        if (d.requiresWeather && !e.anyWeather && !d.requiresWeather.includes(this.activeWeather?.id ?? "") && !this.fieldParts().some((p) => p.mods.waivesWeatherFor?.includes(e.condition))) return no;
       }
       if (e.type === "volatile" && move.target === "self") {
         const d = this.data.volatiles.get(e.volatile);
@@ -850,13 +858,17 @@ export const moves = part({
   /** The target is behind Protect (or similar) and this move is stopped by it. */
   protectedFrom(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
     if (target === user || move.breaksProtect) return false;
-    const open = !move.flags.includes("protect") || (!!user.hooks.contactIgnoresProtect && move.flags.includes("contact"));
+    // a Z-Move gets a quarter of its damage through any guard, whatever could or couldn't get past it
+    const z = !!move.isZ && move.category !== "status";
+    let slips = false;
+    const open = !z && (!move.flags.includes("protect") || (!!user.hooks.contactIgnoresProtect && move.flags.includes("contact")));
     // what guards a whole side does so against its own members too (Wide Guard and an ally's Earthquake)
     for (const [id] of this.sides[target.side].conditions) {
       const g = this.data.sideConditions.get(id)?.guards;
       if (!g) continue;
       if (g.status ? move.category === "status" : !open && ((g.priority && this.priorityOf(user, move) > 0)
         || (g.spread && (move.target === "allAdjacentFoes" || move.target === "allAdjacent")) || (g.damaging && move.category !== "status"))) {
+        if (z) { slips = true; continue; }
         this.msg(`${this.data.sideConditions.get(id)!.name} protected ${target.name}!`);
         return true;
       }
@@ -865,23 +877,31 @@ export const moves = part({
     for (const [v] of target.volatiles) {
       const p = this.data.volatiles.get(v)?.protect;
       if (!p || (p.damagingOnly && move.category === "status")) continue;
+      if (z) { slips = true; this.pierced = { power: 1, damage: 0.25, guard: v }; continue; }
       this.protectStopped = true;
       if (move.piercesProtect && move.category !== "status") {
         this.protectStopped = false;
         this.msg(`${target.name} couldn't fully protect itself and got hurt!`);
-        this.pierceScale = move.piercesProtect;
+        this.pierced = { power: move.piercesProtect, damage: 1, guard: null };
         return false;
       }
       this.msg(`${target.name} protected itself!`);
-      const k = p.contact;
-      if (k && this.makesContact(user, move) && !user.fainted) {
-        if (k.damagePercent) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * k.damagePercent)), { indirect: true });
-        if (k.status && !user.fainted && !user.status && !this.statusImmune(user, k.status, target)) this.inflictStatus(user, k.status, target);
-        if (k.stats && !user.fainted) this.boost(user, k.stats, target);
-      }
+      this.guardAnswers(user, target, move, v);
       return true;
     }
+    if (slips) {
+      this.pierced ??= { power: 1, damage: 0.25, guard: null };
+      this.msg(`${target.name} couldn't fully protect itself and got hurt!`);
+    }
     return false;
+  },
+  /** What a guard does to whoever touches it (King's Shield, Spiky Shield). */
+  guardAnswers(user: BattleCreature, target: BattleCreature, move: MoveDef, guard: string): void {
+    const k = this.data.volatiles.get(guard)?.protect?.contact;
+    if (!k || !this.makesContact(user, move) || user.fainted) return;
+    if (k.damagePercent) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * k.damagePercent)), { indirect: true });
+    if (k.status && !user.fainted && !user.status && !this.statusImmune(user, k.status, target)) this.inflictStatus(user, k.status, target);
+    if (k.stats && !user.fainted) this.boost(user, k.stats, target);
   },
   /** A substitute takes this move instead of the target (sound moves and bypasssub moves go through). */
   subBlocks(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {

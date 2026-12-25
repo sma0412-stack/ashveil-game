@@ -365,9 +365,9 @@ export const damage = part({
     return !!rb && rb.type === moveType && (eff > 1 || !!rb.anyHit) && this.canEatBerry(target);
   },
   /** The type its held item lends a move or ability that asks for one, if the item is of the kind asked for. */
-  itemTypeFor(c: BattleCreature, kind: boolean | string): string | undefined {
+  itemTypeFor(c: BattleCreature, kind: boolean | string | string[]): string | undefined {
     const held = this.heldOf(c);
-    return held && (kind === true || held.itemTypeKind === kind) ? held.itemType : undefined;
+    return held && (kind === true || (Array.isArray(kind) ? !!held.itemTypeKind && kind.includes(held.itemTypeKind) : held.itemTypeKind === kind)) ? held.itemType : undefined;
   },
   /** Works out the move's final type/power after ability and field transforms. */
   resolveMoveType(user: BattleCreature, move: MoveDef): { type: string; powerMult: number; ignoreTypeChart: boolean } {
@@ -388,7 +388,7 @@ export const damage = part({
     type = (move.randomType && this.rolledMoveType?.id === move.id ? this.rolledMoveType.type : this.typeFromField(user, move)) ?? type;
     // abilities that change a type leave the moves alone that settle their own (Judgment, Weather Ball), unless they go by flag (Liquid Voice)
     const mt = user.hooks.onModifyMoveType;
-    const settled = !!(move.typeFromItem || move.naturalGift || move.typeFromUser || move.typeByField || move.typeFromIvs || move.id === this.fallbackMove.id || this.teraBlastActive(user, move));
+    const settled = !!((move.isZ && move.category !== "status") || move.typeFromItem || move.naturalGift || move.typeFromUser || move.typeByField || move.typeFromIvs || move.id === this.fallbackMove.id || this.teraBlastActive(user, move));
     if (mt && (!settled || mt.flags) && (!mt.fromTypes || mt.fromTypes.includes(type)) && (!mt.flags || mt.flags.some((f) => move.flags.includes(f)))) {
       type = mt.toType;
       powerMult *= mt.powerMultiplier ?? 1;

@@ -91,7 +91,7 @@ export interface FieldTrigger {
 }
 /** A move while it is carried out on its targets. */
 export interface MoveUse {
-  user: BattleCreature; move: MoveDef; type: string; powerMult: number; ignoreTypeChart: boolean; zPower: number | null;
+  user: BattleCreature; move: MoveDef; type: string; powerMult: number; ignoreTypeChart: boolean;
   /** Aimed at more than one creature: each takes 0.75x. */
   spread: boolean;
   /** It works while the user sleeps (Snore, or a move Sleep Talk called). */
@@ -118,6 +118,8 @@ export interface Strike {
   t: BattleCreature;
   /** Power scale for this target: a protection that was only pierced, a splash. */
   scale: number;
+  /** A guard let the move through: the share of the damage that is left, and the guard, which still answers a touch. */
+  share: number; guard: string | null;
   /** A substitute takes this hit. */
   sub: boolean;
   damage: number; eff: number; crit: boolean; veil: string | null;

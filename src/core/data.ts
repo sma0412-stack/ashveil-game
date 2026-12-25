@@ -326,7 +326,7 @@ export class GameData {
     }
     this.fieldCombos.forEach((c, i) => {
       c.moves.forEach((id) => chk(this.moves.has(id), `fieldCombos[${i}]: unknown move ${id}`));
-      chk(this.terrains.has(c.field), `fieldCombos[${i}]: unknown field ${c.field}`);
+      for (const id of [c.field, ...(c.notOver ?? [])]) chk(this.terrains.has(id), `fieldCombos[${i}]: unknown field ${id}`);
     });
     this.weatherSwapFields.forEach((c, i) => {
       chk(this.terrains.has(c.field), `weatherSwapFields[${i}]: unknown field ${c.field}`);
@@ -412,9 +412,13 @@ export class GameData {
         if (e.type === "setHazard") chk(this.hazards.has(e.hazard), `move ${m.id}: unknown hazard ${e.hazard}`);
         if (e.type === "volatile") chk(builtIn.includes(e.volatile) || this.volatiles.has(e.volatile), `move ${m.id}: unknown volatile ${e.volatile}`);
         if (e.type === "setWeather") chk(this.weather.has(e.weather), `move ${m.id}: unknown weather ${e.weather}`);
-        if (e.type === "setTerrain") chk(this.terrains.has(e.terrain), `move ${m.id}: unknown terrain ${e.terrain}`);
+        if (e.type === "setTerrain") for (const id of [e.terrain, ...(e.oneOf ?? [])]) chk(this.terrains.has(id), `move ${m.id}: unknown terrain ${id}`);
         if (e.type === "setPseudo") chk(this.pseudo.has(e.pseudo), `move ${m.id}: unknown pseudo ${e.pseudo}`);
         if (e.type === "setSideCondition") chk(this.sideConditions.has(e.condition), `move ${m.id}: unknown side condition ${e.condition}`);
+      }
+      for (const e of m.zEffects ?? []) {
+        for (const v of [...(e.volatile ? [e.volatile] : []), ...(e.unlessHas ?? [])]) chk(builtIn.includes(v) || this.volatiles.has(v), `move ${m.id}: zEffects names unknown volatile ${v}`);
+        for (const t of [...(e.userTypes ?? []), ...(e.notUserTypes ?? [])]) chk(types.has(t), `move ${m.id}: zEffects names unknown type ${t}`);
       }
     }
     const hooks = (h: AbilityHooks, where: string) => {
@@ -439,6 +443,14 @@ export class GameData {
         for (const id of [...(k.copiesDisguise?.except ?? []), ...Object.values(k.abilityByItem ?? {}), ...Object.values(k.inWeather ?? {}).map((x) => x.ability)]) chk(this.abilities.has(id), `item ${it.id}: crest names unknown ability ${id}`);
         for (const id of Object.keys(k.abilityByItem ?? {})) chk(id === "none" || this.items.has(id), `item ${it.id}: crest names unknown item ${id}`);
         for (const [w, x] of Object.entries(k.inWeather ?? {})) { chk(this.weather.has(w), `item ${it.id}: crest names unknown weather ${w}`); for (const t of x.types) chk(types.has(t), `item ${it.id}: crest has unknown type ${t}`); }
+      }
+      const z = it.zCrystal;
+      if (z) {
+        chk(!!z.moves?.length || (!!z.move && !!(z.type ?? z.from)), `item ${it.id}: a Z-Crystal needs a type or a move to start from, and a Z-Move`);
+        if (z.type) chk(types.has(z.type), `item ${it.id}: zCrystal has unknown type ${z.type}`);
+        for (const id of [...(z.move ? [z.move] : []), ...(z.moves ?? [])]) chk(!!this.moves.get(id)?.isZ, `item ${it.id}: ${id} is no Z-Move`);
+        if (z.from) chk(this.moves.has(z.from) && !!z.species?.length, `item ${it.id}: zCrystal starts from unknown move ${z.from}, or names no species`);
+        for (const id of z.species ?? []) chk(this.species.has(String(id)), `item ${it.id}: zCrystal names unknown species ${id}`);
       }
       if (it.megaStone) {
         chk(this.species.has(String(it.megaStone.baseForm)), `item ${it.id}: unknown baseForm`);

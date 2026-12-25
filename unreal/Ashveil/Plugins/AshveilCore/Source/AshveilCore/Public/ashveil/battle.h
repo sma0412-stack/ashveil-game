@@ -135,6 +135,13 @@ class Battle {
   std::vector<int> benchFor(int side);
   void replace(int side, int slot, int partyIndex);
   bool canSwitchOut(const BattleCreature& c);
+  /** Whether it could Mega Evolve or Terastallize as it uses a move this turn. */
+  bool canMega(const BattleCreature& c);
+  bool canTera(const BattleCreature& c);
+  /** The Z-Move behind each move number, for Action::move with z = true: its id, name and target, all empty where there is none. A
+   *  crystal with moves of its own gives its own list. Nothing at all when the creature can't use one now. */
+  struct ZMove { Id id; std::string name, target; };
+  std::vector<ZMove> zMoves(const BattleCreature& c);
   void msg(const std::string& line);
 
  private:
