@@ -3347,6 +3347,15 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       else { healMI(target, target.maxHp() * num(get(&*rolledPower, "healPercent"), 0)); msg(target.name() + " regained health!"); }
       return;
     }
+    if (&target != &user) {
+      const json* fa = nullptr;
+      for (const auto& p : fieldParts()) if (const json* ta = get(p.mods, "typeAbsorb")) for (auto& a : *ta) if (!fa && str(get(a, "moveType")) == type && creatureOk(target, &a)) fa = &a;
+      if (fa) {
+        msg(get(fa, "message") ? replaceAll(str(get(fa, "message")), "{name}", target.name()) : target.name() + " had its HP restored.");
+        if (!hasVolatileWith(target, "blocksHealing")) healMI(target, target.maxHp() * num(get(fa, "healPercent"), 0));
+        return;
+      }
+    }
     // onTryHit: elemental absorb + reflect
     const json* th = get(defHooks(&user, target), "onTryHit");
     if (th && str(get(th, "absorbType")) == type) {

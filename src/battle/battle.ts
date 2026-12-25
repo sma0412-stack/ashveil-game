@@ -3341,6 +3341,12 @@ export class Battle {
         else { this.healMI(target, target.maxHp * this.rolledPower.healPercent); this.msg(`${target.name} regained health!`); }
         return;
       }
+      const fa = target !== user ? this.fieldParts().flatMap((p) => p.mods.typeAbsorb ?? []).find((a) => a.moveType === type && this.creatureOk(target, a)) : undefined;
+      if (fa) {
+        this.msg(fa.message ? fa.message.replaceAll("{name}", target.name) : `${target.name} had its HP restored.`);
+        if (!this.hasVolatileWith(target, (d) => !!d.blocksHealing)) this.healMI(target, target.maxHp * fa.healPercent);
+        return;
+      }
       // onTryHit: elemental absorb + reflect
       const th = this.defHooks(user, target).onTryHit;
       if (th && th.absorbType === type) {

@@ -2005,3 +2005,18 @@ describe("volatileResiduals randomStatDrop", () => {
     expect(Object.values(t.boosts).reduce((a, n) => a + n, 0)).toBe(-1);
   });
 });
+
+describe("field typeAbsorb", () => {
+  it("creatures passing the filter absorb the move type and heal", async () => {
+    const data = await load();
+    const tp = data.species.get("2")!.types[0];
+    data.terrains.set("t-dry", { id: "t-dry", name: "Dry", defaultTurns: 0, typeMultipliers: {}, typeAbsorb: [{ moveType: "Normal", healPercent: 0.25, types: [tp] }] } as never);
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-dry", 0, undefined, true, true);
+    const t = active(b, 1);
+    t.hp = Math.floor(t.maxHp / 2);
+    b.useMove(active(b, 0), mv(0));
+    expect(t.hp).toBe(Math.floor(t.maxHp / 2) + Math.floor(t.maxHp * 0.25));
+  });
+});

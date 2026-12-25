@@ -1145,6 +1145,10 @@ Abilities and other immunities still block it.
 Swamp: a creature caught by Infestation, Snap Trap or Spider Web has a random stat (one that can still fall) lowered by
 1 at each turn's end while trapped (field `volatileResiduals` with `randomStatDrop`, filtered by the move that set it).
 
+Desert: in sun, Grass and Water types without a Utility Umbrella absorb Water moves and heal 1/4 of max HP, saying
+"{name} had its HP restored." (field `typeAbsorb`). It's checked just before abilities like Water Absorb, so the field's
+heal wins when both apply. Heal Block stops the heal but the move is still absorbed.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

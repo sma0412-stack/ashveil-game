@@ -3471,8 +3471,7 @@
         }
       ],
       "notes": [
-        "Not done: Grass and Water types healing from Water moves in sun, Arenite Wall. The sun damage happens even on the",
-        "turn the sun ends. Dry Skin's rain healing is off here."
+        "Not done: Arenite Wall. The sun damage happens even on the turn the sun ends. Dry Skin's rain healing is off here."
       ],
       "volatileResiduals": {
         "bound": {
@@ -3484,7 +3483,23 @@
       },
       "weatherDamage": {
         "sandstorm": 0.125
-      }
+      },
+      "typeAbsorb": [
+        {
+          "moveType": "Water",
+          "healPercent": 0.25,
+          "weather": [
+            "sun"
+          ],
+          "types": [
+            "Grass",
+            "Water"
+          ],
+          "exemptItems": [
+            "utility-umbrella"
+          ]
+        }
+      ]
     },
     {
       "id": "cave-field",

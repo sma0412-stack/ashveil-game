@@ -1371,6 +1371,8 @@ export interface FieldModifiers {
   blocksOverlays?: Id[];
   /** How long an overlay lasts when laid over this field, if nothing else sets its turns (Grassy Terrain over a forest). */
   overlayTurns?: Record<Id, number>;
+  /** Creatures passing the filter absorb moves of moveType like Water Absorb: no damage, heal healPercent of max HP. */
+  typeAbsorb?: (CreatureFilter & { moveType: string; healPercent: number; message?: string })[];
   /** Nothing can force a foe out here (Dragon Tail, Roar, Red Card); a status move that tries says message ({name}: its target). */
   blocksForcedSwitches?: { message?: string };
   /** While this overlay is up, the named roll stays at this index (Electric Terrain over a short-circuit field). */
