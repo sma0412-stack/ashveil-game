@@ -2304,3 +2304,17 @@ describe("blocked field, overlay and weather messages", () => {
     expect(b.log).toEqual(expect.arrayContaining(["No weather!", "No overlay!", "No field!"]));
   });
 });
+
+describe("field endOfTurn boostMessages", () => {
+  it("replaces the stat-drop message", async () => {
+    const data = await load();
+    data.terrains.set("t-bog", { id: "t-bog", name: "Bog", defaultTurns: 0, typeMultipliers: {}, endOfTurn: [{ boosts: { spe: -1 }, boostMessages: { spe: "{name} sank!" } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-bog", 0, undefined, true, true);
+    b.endOfTurn();
+    const u = active(b, 0);
+    expect(u.boosts.spe).toBe(-1);
+    expect(b.log).toContain(`${u.name} sank!`);
+    expect(b.log.some((l) => l.includes("Speed fell"))).toBe(false);
+  });
+});

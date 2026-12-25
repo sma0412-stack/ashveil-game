@@ -1614,7 +1614,7 @@ export class Battle {
       }
       const before = c.boosts[k];
       c.boosts[k] = Math.max(-6, Math.min(6, before + v));
-      const custom = c.boosts[k] > before && this.boostMessages?.c === c ? this.boostMessages.lines[k] : undefined;
+      const custom = c.boosts[k] !== before && this.boostMessages?.c === c ? this.boostMessages.lines[k] : undefined;
       if (custom !== undefined) { if (custom) this.msg(custom.replaceAll("{name}", c.name)); }
       else if (c.boosts[k] !== before) this.msg(`${c.name}'s ${STAT_LABEL[k]} ${v > 0 ? "rose" : "fell"}${Math.abs(v) > 2 ? " drastically" : Math.abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : ""}!`);
       else if (v !== 0) this.msg(`${c.name}'s ${STAT_LABEL[k]} won't go any ${v > 0 ? "higher" : "lower"}!`);
@@ -2514,7 +2514,11 @@ export class Battle {
         this.msg(rule.clearAllBoosts);
         for (const o of this.allActive()) for (const k of Object.keys(o.boosts) as BoostKey[]) o.boosts[k] = 0;
       }
-      if (rule.boosts && !exempt) { say(); this.boost(c, rule.boosts); }
+      if (rule.boosts && !exempt) {
+        say();
+        this.boostMessages = rule.boostMessages ? { c, lines: rule.boostMessages } : null;
+        try { this.boost(c, rule.boosts); } finally { this.boostMessages = null; }
+      }
       if (rule.status && !exempt && !c.status && chance(this.rng, (rule.statusChance ?? 100) / 100)) { say(); this.inflictStatus(c, rule.status); }
       if (rule.cureStatuses && c.status && rule.cureStatuses.includes(c.status)) { say(); c.status = null; }
       if (rule.removeVolatiles) {

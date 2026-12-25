@@ -1983,6 +1983,9 @@
             "exemptVolatiles": [
               "bound"
             ]
+          },
+          "boostMessages": {
+            "spe": "{name}'s Speed sank...!"
           }
         },
         {
@@ -2005,6 +2008,9 @@
             "volatiles": [
               "bound"
             ]
+          },
+          "boostMessages": {
+            "spe": "{name}'s Speed sank...!"
           }
         },
         {
@@ -2454,8 +2460,7 @@
         }
       },
       "notes": [
-        "Not done: the Speed-drop message (the stat message shows instead). Made by the Grass Pledge and Water Pledge combo",
-        "(fieldCombos)."
+        "Made by the Grass Pledge and Water Pledge combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "aqua-ring": {

@@ -1129,7 +1129,7 @@ void Battle::boost(BattleCreature& c, const json& stats, const BattleCreature* s
     }
     int before = c.boosts[i];
     c.boosts[i] = std::max(-6, std::min(6, before + v));
-    const json* custom = c.boosts[i] > before && boostMessagesFor == &c ? get(boostMessages, k) : nullptr;
+    const json* custom = c.boosts[i] != before && boostMessagesFor == &c ? get(boostMessages, k) : nullptr;
     if (custom) { if (!custom->get<std::string>().empty()) msg(replaceAll(custom->get<std::string>(), "{name}", c.name())); }
     else if (c.boosts[i] != before) {
       std::string how = std::abs(v) > 2 ? " drastically" : std::abs(v) > 1 ? (v > 0 ? " sharply" : " harshly") : "";
@@ -2295,7 +2295,14 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
       msg(cab->get<std::string>());
       for (auto* o : allActive()) o->boosts.fill(0);
     }
-    if (auto b = get(rule, "boosts")) if (!exempt) { say(); boost(*c, *b); }
+    if (auto b = get(rule, "boosts")) if (!exempt) {
+      say();
+      boostMessages = get(rule, "boostMessages");
+      boostMessagesFor = c;
+      try { boost(*c, *b); } catch (...) { boostMessages = nullptr; boostMessagesFor = nullptr; throw; }
+      boostMessages = nullptr;
+      boostMessagesFor = nullptr;
+    }
     const json* st = get(rule, "status");
     if (truthy(st) && !exempt && !c->status() && chance(rng, num(get(rule, "statusChance"), 100) / 100)) { say(); inflictStatus(*c, st->get<std::string>()); }
     if (const json* cs = get(rule, "cureStatuses")) if (c->status() && jsonHas(cs, *c->status())) { say(); c->setStatus(std::nullopt); }

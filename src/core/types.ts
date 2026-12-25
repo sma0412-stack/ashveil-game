@@ -1270,6 +1270,8 @@ export interface FieldRule {
   damagePercent?: number;
   healTypes?: string[];
   healPercent?: number;
+  /** Lines replacing the stat-change message per stat for `boosts`; {name} = the creature. */
+  boostMessages?: Partial<Record<BoostKey, string>>;
   boosts?: Partial<Record<BoostKey, number>>;
   status?: MajorStatus;
   /** Percent chance (0-100) per creature that `status` is inflicted. Default 100. */

@@ -1224,6 +1224,9 @@ New World and Underwater now use the wiki's lines when they stop a field, a terr
 `blockedFieldMessage`, `blockedOverlayMessage`, `blockedWeatherMessage`). New World has two weather lines on the wiki;
 only "The weather disappeared into space!" is used.
 
+Swamp: the end-of-turn Speed drop says "{name}'s Speed sank...!" in place of the stat message (field rule
+`boostMessages`), for both the 1-stage and the trapped 2-stage drop.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
