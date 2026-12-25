@@ -16,7 +16,7 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 | Path | What it is |
 | --- | --- |
 | `data/*.json` | All game content. `species.json` is about 1.5 MB: never read it whole, use `grep`/`jq`/`node -e`. |
-| `src/` | TypeScript reference implementation and browser prototype (Vite + Canvas). `src/battle/battle.ts` is the battle engine. |
+| `src/` | TypeScript reference implementation and browser prototype (Vite + Canvas). `src/battle/` is the battle engine, one file per topic (see below). |
 | `tests/` | Vitest suite (about 270 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
 | `cpp/` | Engine-independent C++20 port of the rules (battle, AI, creatures, scripts, saves, evolution, encounters, waystones). No Unreal headers. |
 | `cpp/tests/conformance/*.json` | Recorded results from the TypeScript engine. The C++ must reproduce them exactly. |
@@ -44,7 +44,7 @@ npm run unreal:sync         # copy cpp/ and data/ into the Unreal project
 ## How to change a game rule (the workflow that keeps everything in step)
 
 1. Change the TypeScript (`src/`), add or update a Vitest test, `npm test`.
-2. Make the same change in `cpp/src` (the files mirror the TS ones: `battle.ts` -> `battle.cpp`, etc.).
+2. Make the same change in `cpp/src` (`src/battle/<topic>.ts` -> `battle_<topic>.cpp`, `battle.ts` -> `battle.cpp`).
 3. `npm run conformance:export` then `npm run cpp:test`. A mismatch prints the first differing log line.
 4. `npm run unreal:sync`. `tests/unreal-sync.test.ts` fails if you forget.
 5. Commit everything together.
@@ -55,6 +55,28 @@ species can know".
 
 Content-only changes (new species, trainers, maps, dialogue) are just JSON: edit `data/`, run
 `npm test`, then `npm run unreal:sync`.
+
+## Where battle code lives
+
+The Battle class is split over files by topic. `src/battle/<topic>.ts` has the same methods as
+`cpp/src/battle_<topic>.cpp`. Open only the file you need; to find a method, `grep -n "^  name(" src/battle/*.ts`.
+
+| Topic | What is in it |
+| --- | --- |
+| `battle` | Battle state and setup only. |
+| `turn` | Turn order (`runTurn`), end of turn. |
+| `moves` | Choosing and using a move up to the hits, targets, "can it act", protection and immunity, status moves. |
+| `hits` | A damaging move: who it reaches, each hit, drain, recoil, contact and item reactions, what follows the move. |
+| `damage` | Stats, speed, type match-ups, base power, crits, accuracy, `computeDamage`. |
+| `effects` | Every `onHitEffects` type (`applyEffectsInner`), stat changes, statuses, volatiles. |
+| `abilities`, `items` | Ability and item behaviour that isn't part of a hit. `items` also has the bag, catching and running. |
+| `fields` | Weather, terrain and field effects. |
+| `switching` | Entering, leaving, dragging out, Mega Evolution, Terastallizing. |
+| `faints` | Losing HP, boss shields, fainting, exp, end of battle. |
+| `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
+
+In TS a topic file is `export const topic = part({ ...methods })`; `this` is the Battle. State with an
+initial value stays in the class in `battle.ts`. C++ helpers shared by the files are in `battle_internal.h`.
 
 ## C++ port gotchas
 

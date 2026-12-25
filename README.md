@@ -40,7 +40,7 @@ data/                 live game data (replace with your region)
   progression.json world.json typechart.json natures.json id-map.json
 assets/sprites/       {id}.png, optional
 src/core/             data types + loader + validator, creature model, RNG
-src/battle/           battle.ts (engine), ai.ts (trainer AI tiers 0-2)
+src/battle/           the engine, one file per topic (list in CLAUDE.md), ai.ts (trainer AI tiers 0-2)
 src/overworld/        gameState.ts (flags), save.ts, script.ts (NPC events), overworld.ts
 src/render/           sprite loader with fallback
 src/main.ts           browser UI (title, overworld, dialogue, menus, battle screens)

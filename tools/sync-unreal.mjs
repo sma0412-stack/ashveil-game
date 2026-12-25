@@ -26,7 +26,7 @@ const addDir = (from, to, filter) => {
 };
 addDir(join(root, "cpp", "include", "ashveil"), join(core, "Public", "ashveil"), (f) => f.endsWith(".h"));
 addDir(join(root, "cpp", "third_party", "nlohmann"), join(core, "Public", "nlohmann"), (f) => f.endsWith(".hpp"));
-addDir(join(root, "cpp", "src"), join(core, "Private"), (f) => f.endsWith(".cpp"));
+addDir(join(root, "cpp", "src"), join(core, "Private"), (f) => /\.(cpp|h)$/.test(f));
 for (const f of DATA_FILES) plan.push([join(root, "data", f + ".json"), join(project, "Content", "GameData", f + ".json")]);
 
 const check = process.argv.includes("--check");
@@ -40,12 +40,12 @@ for (const [from, to] of plan) {
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, src);
 }
-// core .cpp files that were deleted from cpp/src
+// core files that were deleted from cpp/src
 const wanted = new Set(plan.map(([, to]) => to));
 const priv = join(core, "Private");
 if (existsSync(priv)) for (const f of readdirSync(priv)) {
   const p = join(priv, f);
-  if (f.endsWith(".cpp") && f !== "AshveilCoreModule.cpp" && !wanted.has(p)) {
+  if (/\.(cpp|h)$/.test(f) && f !== "AshveilCoreModule.cpp" && !wanted.has(p)) {
     stale++;
     if (check) console.error(`no longer in cpp/src: ${p.slice(root.length + 1)}`); else unlinkSync(p);
   }
