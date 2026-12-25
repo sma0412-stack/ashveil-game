@@ -591,7 +591,9 @@ ResolvedType Battle::resolveMoveType(const BattleCreature& user, const MoveDef& 
   }
   double powerMult = 1;
   bool ignoreTypeChart = false;
-  const json* tfn = move.typeByField.is_object() ? &move.typeByField : nullptr;
+  const bool rolled = truthy(get(&move.raw, "randomType")) && rolledMoveTypeFor == move.id;
+  if (rolled) type = rolledMoveType;
+  const json* tfn = !rolled && move.typeByField.is_object() ? &move.typeByField : nullptr;
   if (tfn && truthy(get(tfn, "natural"))) {
     std::string nt = naturalType();
     if (!nt.empty() && (!truthy(get(tfn, "groundedOnly")) || isGrounded(user))) { type = nt; powerMult *= num(get(tfn, "powerMultiplier"), 1); }
@@ -3122,6 +3124,10 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
       }
     }
   }
+  if (truthy(get(&move.raw, "randomType"))) if (const json* pool = get(data.typechart, "types"); pool && !pool->empty()) {
+    rolledMoveType = (*pool)[static_cast<size_t>(randInt(rng, 0, static_cast<int>(pool->size()) - 1))].get<std::string>();
+    rolledMoveTypeFor = move.id;
+  }
   ResolvedType rt = resolveMoveType(user, move);
   // a damaging move that changes the field hits 1.3x harder
   const Transition transition = fieldTransition(user, move, rt.type);
@@ -4714,6 +4720,10 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
       const double amt = jsRound(stat(*t, boostIndex(str(get(e, "stat"))) + 1) * num(get(e, "multiplier"), 1) * num(get(heldOf(user), "drainMultiplier"), 1));
       if (hasVolatileWith(user, "blocksHealing")) continue;
       if (user.hp() < user.maxHp()) { healMI(user, amt); msg(user.name() + " regained health!"); }
+    } else if (type == "randomType") {
+      if (done()) continue;
+      mark();
+      setRandomType(user, false);
     } else if (type == "fieldType") {
       if (done()) continue;
       mark();
@@ -5896,12 +5906,12 @@ const json* Battle::firstFieldMod(const char* key) const {
   return nullptr;
 }
 
-void Battle::setRandomType(BattleCreature& c) {
+void Battle::setRandomType(BattleCreature& c, bool tagged) {
   const json* pool = get(data.typechart, "types");
-  if (c.terastallized || c.fainted() || !pool || pool->empty()) return;
+  if (c.terastallized || c.fainted() || !pool || pool->empty()) { if (!tagged) msg("But it failed!"); return; }
   const std::string t = (*pool)[static_cast<size_t>(randInt(rng, 0, static_cast<int>(pool->size()) - 1))].get<std::string>();
   c.typeOverride = std::vector<std::string>{t};
-  msg("[" + abilityName(c) + "] " + c.name() + " became the " + t + " type!");
+  msg((tagged ? "[" + abilityName(c) + "] " : std::string()) + c.name() + " became the " + t + " type!");
 }
 
 void Battle::holdAltMode(BattleCreature& c) {

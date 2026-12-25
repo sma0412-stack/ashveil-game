@@ -663,6 +663,7 @@ class Battle {
   bool moveKoed = false;  // the move being used knocked out a target
   double pierceScale = 0;  // set by protectedFrom when a piercesProtect move goes through a protection
   bool protectStopped = false;  // a Protect-style move stopped the current move on some target
+  std::string rolledMoveType, rolledMoveTypeFor;  // the type a randomType move rolled for its current use, and that move
   std::string rolledSubType;    // the type a "random" field sub-type rolled for the move being used
   void petrifyDrain(BattleCreature& c);
   void healMI(BattleCreature& c, double amount);
@@ -672,7 +673,7 @@ class Battle {
   int rollIndex(const Id& cycle, size_t n) const;
   void bounceBoost(BattleCreature& c);
   void holdAltMode(BattleCreature& c);
-  void setRandomType(BattleCreature& c);
+  void setRandomType(BattleCreature& c, bool tagged = true);
   bool randomStatusBlocked(const json& r, const BattleCreature& user, const BattleCreature& t) const;
   void burstSwallowedHazards(const std::vector<BattleCreature*>& order);  // healing from a move or held item; fields can scale it
 

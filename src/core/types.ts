@@ -173,6 +173,8 @@ export type MoveEffect =
   /** The targets' held items are destroyed (Corrosive Gas). */
   /** statsOnRemoval: the target's stat changes when its item is destroyed (Corrosive Gas in a corrosive mist). */
   | { type: "removeItem"; statsOnRemoval?: Partial<Record<BoostKey, number>> }
+  /** The user becomes a random type from the type chart (Camouflage in a new world). */
+  | { type: "randomType" }
   /** The user gets back the last item it used up (Recycle). */
   | { type: "restoreItem" }
   /** bothSides: a layer on each side, with `message` in place of the usual line (quakes breaking ice into spikes). */
@@ -459,6 +461,8 @@ export interface MoveDef {
   extraType?: string;
   /** The extraType's resistances count as neutral (Flying Press on a sky field). */
   extraTypeNoResist?: boolean;
+  /** The move takes a random type from the type chart, rolled once each time it's used (Terrain Pulse in a new world). */
+  randomType?: boolean;
   /** Two-turn move: the first turn says `message` ({name}) and may raise stats; `invulnerable` tags the
    * state the user is in until it strikes (only moves with that tag in hitsInvulnerable reach it).
    * skipInWeather strikes at once in those weathers. */

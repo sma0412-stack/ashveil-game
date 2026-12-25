@@ -1018,7 +1018,8 @@ export class Battle {
     if (move.typeFromUser) type = user.terastallized && user.terastallized !== "Stellar" ? user.terastallized : user.types[0] ?? "???";
     let powerMult = 1;
     let ignoreTypeChart = false;
-    const tf = move.typeByField;
+    const tf = move.randomType && this.rolledMoveType?.id === move.id ? undefined : move.typeByField;
+    if (move.randomType && this.rolledMoveType?.id === move.id) type = this.rolledMoveType.type;
     if (tf?.natural) {
       const nt = this.naturalType();
       if (nt && (!tf.groundedOnly || this.isGrounded(user))) { type = nt; powerMult *= tf.powerMultiplier ?? 1; }
@@ -3162,6 +3163,7 @@ export class Battle {
         return;
       }
     }
+    if (move.randomType && this.data.typechart.types.length) this.rolledMoveType = { id: move.id, type: this.data.typechart.types[randInt(this.rng, 0, this.data.typechart.types.length - 1)] };
     const resolved = this.resolveMoveType(user, move);
     const { type, ignoreTypeChart } = resolved;
     let powerMult = resolved.powerMult;
@@ -3796,12 +3798,12 @@ export class Battle {
   }
 
   /** setRandomType / randomTypeEachTurn: a random type from the type chart. */
-  setRandomType(c: BattleCreature) {
+  setRandomType(c: BattleCreature, tagged = true) {
     const pool = this.data.typechart.types;
-    if (c.terastallized || c.fainted || !pool.length) return;
+    if (c.terastallized || c.fainted || !pool.length) { if (!tagged) this.msg("But it failed!"); return; }
     const t = pool[randInt(this.rng, 0, pool.length - 1)];
     c.typeOverride = [t];
-    this.msg(`[${this.abilityName(c)}] ${c.name} became the ${t} type!`);
+    this.msg(`${tagged ? `[${this.abilityName(c)}] ` : ""}${c.name} became the ${t} type!`);
   }
   /** fixedAltMode: puts the holder in its second mode and form. */
   holdAltMode(c: BattleCreature) {
@@ -3859,6 +3861,8 @@ export class Battle {
   protectStopped = false;
   /** The type a "random" field sub-type rolled for the move being used. */
   rolledSubType: string | null = null;
+  /** The type a randomType move rolled for its current use. */
+  rolledMoveType: { id: Id; type: string } | null = null;
   /** Set when the move being used knocks out a target; a petrified user then isn't drained. */
   moveKoed = false;
   /** After a petrified creature's move: it loses 1/8 of max HP and the first active foe gets that much back. */
@@ -4735,6 +4739,10 @@ export class Battle {
           if (user.hp < user.maxHp) { this.healMI(user, amt); this.msg(`${user.name} regained health!`); }
           break;
         }
+        case "randomType":
+          if (once.has(key)) break; once.add(key);
+          this.setRandomType(user, false);
+          break;
         case "fieldType": {
           if (once.has(key)) break; once.add(key);
           const nt = this.naturalType() ?? e.fallback;

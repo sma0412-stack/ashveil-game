@@ -1215,6 +1215,11 @@ Starlight Arena: Strong Winds no longer switch off the field's power boosts (fil
 other weather a move that would have been boosted shows "The weather blocked out the starry sky!" (powerMods
 `blockedMessage`).
 
+New World: Multitype and RKS System make their holder a random type on entry and at each turn's end; Mimicry gives a
+random type on entry; Camouflage gives the user a random type (effect `randomType`); Terrain Pulse rolls a random type
+each time it's used (move `randomType`). The pool is the whole type chart, so a roll can repeat the current type, and
+Camouflage then still "changes" it rather than failing. Mimicry doesn't reroll when the field changes.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

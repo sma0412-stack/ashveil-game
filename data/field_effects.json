@@ -13722,6 +13722,24 @@
               "multiplier": 1.5
             }
           ]
+        },
+        "multitype": {
+          "onSwitchIn": {
+            "setRandomType": true
+          },
+          "randomTypeEachTurn": true
+        },
+        "rks-system": {
+          "onSwitchIn": {
+            "setRandomType": true
+          },
+          "randomTypeEachTurn": true
+        },
+        "mimicry": {
+          "naturalFieldType": false,
+          "onSwitchIn": {
+            "setRandomType": true
+          }
         }
       },
       "moveOverrides": {
@@ -13807,6 +13825,16 @@
               "type": "splitHp"
             }
           ]
+        },
+        "camouflage": {
+          "onHitEffects": [
+            {
+              "type": "randomType"
+            }
+          ]
+        },
+        "terrain-pulse": {
+          "randomType": true
         }
       },
       "transitions": [
@@ -13828,9 +13856,9 @@
         }
       ],
       "notes": [
-        "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set), World",
-        "of Nightmares (not in the data), the field and weather messages. Gravity changes the field when the move is used,",
-        "not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
+        "Not done: World of Nightmares (not in the data), the field and weather messages. Gravity changes the field when the",
+        "move is used, not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used",
+        "each."
       ],
       "guardType": "Dark"
     },

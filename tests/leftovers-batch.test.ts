@@ -2270,3 +2270,19 @@ describe("powerMods blockedMessage and noWeatherExcept", () => {
     expect(run(wx[1])).toContain("Stars!");
   });
 });
+
+describe("randomType move and effect", () => {
+  it("a randomType move uses the rolled type, and the randomType effect retypes the user", async () => {
+    const data = await load();
+    data.moves.set("t-pulse", { id: "t-pulse", name: "t-pulse", type: "Normal", category: "special", power: 50, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [], randomType: true } as never);
+    data.moves.set("t-camo", { id: "t-camo", name: "t-camo", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "randomType" }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-pulse", "t-camo"] })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    b.useMove(u, mv(0));
+    expect(b.rolledMoveType?.id).toBe("t-pulse");
+    expect(b.resolveMoveType(u, data.moves.get("t-pulse")!).type).toBe(b.rolledMoveType!.type);
+    b.useMove(u, mv(1));
+    expect(data.typechart.types).toContain(u.types[0]);
+    expect(b.log).toContain(`${u.name} became the ${u.types[0]} type!`);
+  });
+});
