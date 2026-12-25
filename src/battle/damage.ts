@@ -56,9 +56,9 @@ export const damage = part({
     return this.allActive().map((c) => ({ c, v: this.turnSpeed(c) })).sort((a, b) => b.v - a.v).map((x) => x.c);
   },
   /** Pulled to the ground by Gravity or Smack Down, whatever its type, item or ability. */
-  forcedGrounded(c: BattleCreature) {
+  forcedGrounded(c: BattleCreature, byItem = true): boolean {
     if (!c.hooks.floatsThroughGravity) for (const id of this.activePseudo()) if (this.data.pseudo.get(id)?.groundsAll) return true;
-    if (this.heldOf(c)?.grounds) return true;
+    if (byItem && this.heldOf(c)?.grounds) return true;
     return this.hasVolatileWith(c, (d) => !!d.grounds);
   },
   isGrounded(c: BattleCreature) {
@@ -87,6 +87,8 @@ export const damage = part({
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
     // one that reaches airborne targets is neutral on an airborne type still in the air, whatever its other type (Thousand Arrows)
     if (move?.hitsAirborne && !this.isGrounded(target) && target.types.some((t) => this.data.typechart.airborneTypes.includes(t) && this.typeCell(moveType, t) === 0)) return 1;
+    // the same goes for one that only its item holds down (Iron Ball)
+    if (this.heldOf(target)?.grounds && !this.forcedGrounded(target, false) && target.types.some((t) => this.data.typechart.airborneTypes.includes(t) && this.typeCell(moveType, t) === 0)) return 1;
     let m = 1;
     for (const t of target.types) {
       let e = move?.effectivenessOverride?.[t] ?? (move && move.category !== "status" ? user?.hooks.effectivenessOverride?.[t] : undefined) ?? this.typeCell(moveType, t);

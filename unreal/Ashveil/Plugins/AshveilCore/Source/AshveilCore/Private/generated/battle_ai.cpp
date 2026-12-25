@@ -1,0 +1,209 @@
+// Written by tools/generate-cpp.mjs from the TypeScript engine (npm run cpp:generate). Don't edit: change src/battle instead.
+#include "names.h"
+
+namespace ashveil {
+namespace gen {
+V f_chooseActions(const Args& a) {
+  const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2];
+  const V actions_ = V::arr({});
+  const V s_ = b_.get(k_sides).at(side_);
+  const V reservedSwitch_ = V::set();
+  s_.get(k_active).forEach([&](const V& c_, const V& slot_) -> void { if ((!c_.b() || c_.get(k_fainted).b())) { return; }
+    actions_.push({f_chooseFor({b_, c_, slot_, tier_, reservedSwitch_})}); });
+  return actions_; return V();
+}
+
+V f_chooseFor(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& slot_ = a[2]; const V& tier_ = a[3]; const V& reserved_ = a[4];
+  const V valid_ = Battle_validMoves(b_, {c_});
+  const V foes_ = Battle_foeSide(b_, {c_}).get(k_active).filter([&](const V& x_, const V&) -> bool { return (!!x_.b() && !x_.get(k_fainted).b()); });
+  if (((valid_.len() == 0.0) || (foes_.len() == 0.0))) { return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, V(0.0)); }
+  const auto ref_ = [=](const Args& a) -> V { const V& t_ = a[0]; return V::rec().p(k_side, t_.get(k_side)).p(k_slot, V(b_.get(k_sides).at(t_.get(k_side)).get(k_active).indexOf(t_))); };
+  const bool mega_ = !!Battle_canMega(b_, {c_}).b();
+  const V tera_ = Battle_canTera(b_, {c_}).andV([&] { return Battle_teraPlanned(b_, {c_}); });
+  if ((tier_.n() <= 0.0)) {
+    const V mi_ = valid_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), valid_.len()}.mul()));
+    return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, mi_).p(k_target, ref_({foes_.at(std::floor(js::NN{b_.get(k_rng).get(k_next)({}).n(), foes_.len()}.mul()))})).p(k_mega, V(mega_)).p(k_tera, tera_);
+  }
+  V best_ = V::rec().p(k_score, V(-INFINITY)).p(k_moveIndex, valid_.at(0.0)).p(k_target, foes_.at(0.0));
+  for (js::Iter it1(valid_); it1.next();) { const V mi_ = it1.value();
+    const V mv2_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(mi_).get(k_id)});
+    for (js::Iter it2(foes_); it2.next();) { const V t_ = it2.value();
+      V score_ = f_expected({b_, c_, t_, mi_});
+      if ((tier_.n() >= 2.0)) {
+        if ((score_.n() >= t_.get(k_hp).n())) { score_ = V(((10000.0 + ((mv2_.get(k_priority).n() > 0.0) ? 500.0 : 0.0)) + (score_.n() / 100.0))); } else if ((score_.n() > 0.0)) { score_ = V(((score_.n() / t_.get(k_hp).n()) * 100.0)); }
+        if (mv2_.get(k_category).is(s_status)) { score_ = f_statusMoveScore({b_, c_, mv2_, t_}); }
+        if ((c_.get(k_volatiles).has(s_torment) && c_.get(k_lastMoveId).eq(mv2_.get(k_id)))) { score_ = V(-INFINITY); }
+      }
+      if ((score_.n() > best_.get(k_score).n())) { best_ = V::rec().p(k_score, score_).p(k_moveIndex, mi_).p(k_target, t_); }
+    }
+  }
+  if ((((tier_.n() >= 2.0) && (best_.get(k_score).n() <= 0.0)) && Battle_canSwitchOut(b_, {c_}).b())) {
+    const V bench_ = Battle_benchFor(b_, {c_.get(k_side)}).filter([&](const V& i_, const V&) -> bool { return !reserved_.has(i_); });
+    if (js::truthy(bench_.len())) {
+      reserved_.add1(bench_.at(0.0));
+      return V::rec().p(k_kind, s_switch).p(k_slot, slot_).p(k_partyIndex, bench_.at(0.0));
+    }
+  }
+  const V mv_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(best_.get(k_moveIndex)).get(k_id)});
+  const V z_ = ((tier_.n() >= 2.0) ? Battle_canZ(b_, {c_, mv_}) : V(false)).andV([&] { return V((best_.get(k_score).n() < (best_.get(k_target).get(k_hp).n() * 2.0))); });
+  return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, best_.get(k_moveIndex)).p(k_target, ref_({best_.get(k_target)})).p(k_mega, V(((tier_.n() >= 1.0) && mega_))).p(k_z, z_).p(k_tera, tera_); return V();
+}
+
+V f_expected(const Args& a) {
+  const V& b_ = a[0]; const V& user_ = a[1]; const V& target_ = a[2]; const V& moveIndex_ = a[3];
+  const V mv_ = Battle_asUsedBy(b_, {user_, GameData_getMove(b_.get(k_data), {user_.get(k_ref).get(k_moves).at(moveIndex_).get(k_id)})});
+  if (mv_.get(k_category).is(s_status)) { return V(0.0); }
+  if ((mv_.get(k_firstTurnOnly).b() && (user_.get(k_moveActions).n() > 0.0))) { return V(0.0); }
+  const V t1 = Battle_resolveMoveType(b_, {user_, mv_}); const V type_ = t1.get(k_type); const V powerMult_ = t1.get(k_powerMult); const V ignoreTypeChart_ = t1.get(k_ignoreTypeChart);
+  const V hits_ = (mv_.get(k_multiHit).b() ? mv_.get(k_multiHit).get(k_hits).nnV([&] { return V((mv_.get(k_multiHit).get(k_min).nn(V(2.0)).add(mv_.get(k_multiHit).get(k_max).nn(V(5.0))).n() / 2.0)); }) : V(1.0));
+  if (!Battle_wouldAffect(b_, {user_, target_, mv_, type_}).b()) { return V(0.0); }
+  if (mv_.get(k_fixedDamage).b()) {
+    if ((!ignoreTypeChart_.b() && Battle_effectiveness(b_, {type_, target_, user_, mv_}).eqN(0.0))) { return V(0.0); }
+    const V d_ = Battle_fixedDamageFor(b_, {user_, target_, mv_});
+    if ((d_.isNull() || (d_.n() <= 0.0))) { return V(0.0); }
+    if (mv_.get(k_fixedDamage).get(k_kind).is(s_ohko)) {
+      if (Battle_defHooks(b_, {user_, target_}).get(k_sturdy).b()) { return V(0.0); }
+      return V(((d_.n() * js::maxOf({0.0, (V(30.0).add(user_.get(k_ref).get(k_level)).n() - target_.get(k_ref).get(k_level).n())})) / 100.0));
+    }
+    const V worth_ = ((mv_.get(k_fixedDamage).get(k_kind).is(s_userHp) && (d_.n() < target_.get(k_hp).n())) ? V((d_.n() / 2.0)) : d_);
+    return V((worth_.n() * (js::nnN(mv_.get(k_accuracy), 100.0) / 100.0)));
+  }
+  const V own_ = Battle_powerOf(b_, {user_, target_, mv_});
+  const V t2 = Battle_computeDamage(b_, {user_, target_, mv_, V::rec().p(k_moveType, type_).p(k_power, own_.get(k_power)).p(k_mods, V::arr().a(powerMult_).spread(own_.get(k_mods))).p(k_damageMods, own_.get(k_damageMods)).p(k_spread, V(false)).p(k_crit, V(false)).p(k_roll, V(7.0)).p(k_ignoreTypeChart, ignoreTypeChart_)}); const V damage_ = t2.get(k_damage); const V eff_ = t2.get(k_eff);
+  if (eff_.eqN(0.0)) { return V(0.0); }
+  const bool absorbed_ = target_.get(k_hooks).get(k_onTryHit).oget(k_absorbType).eq(type_);
+  if (absorbed_) { return V(-1.0); }
+  double v_ = ((damage_.n() * hits_.n()) * (js::nnN(mv_.get(k_accuracy), 100.0) / 100.0));
+  if ((mv_.get(k_recharge).b() && ((damage_.n() * hits_.n()) < target_.get(k_hp).n()))) { v_ = v_ * 0.6; }
+  if (mv_.get(k_needsTargetAttacking).b()) { v_ = v_ * 0.75; }
+  if ((mv_.get(k_failsIfHit).b() && !Battle_hasVolatileWith(b_, {user_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_substitute).b()); })}).b())) { v_ = v_ * 0.5; }
+  if (mv_.get(k_needsSprung).b()) { v_ = v_ * (target_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return b_.get(k_data).get(k_moves).mGet(m_.get(k_id)).oget(k_category).is(s_physical); }) ? 0.6 : 0.1); }
+  const bool instant_ = (((!mv_.get(k_charge).b() || user_.get(k_locked).oget(k_moveId).eq(mv_.get(k_id))) || (!!Battle_heldOf(b_, {user_}).oget(k_skipCharge).b() && !mv_.get(k_carriesTarget).b())) || !!js::optB(mv_.get(k_charge).get(k_skipInWeather), [&](const V& o3) { return o3.includes(Battle_weatherFor(b_, {user_}).nn(s_)); }));
+  if (!instant_) { v_ = v_ * 0.5; }
+  if (Battle_invulnerableTo(b_, {user_, target_, mv_}).b()) { v_ = v_ * 0.3; }
+  if (mv_.get(k_delayed).b()) { v_ = (b_.get(k_futureAttacks).some([&](const V& f_, const V&) -> bool { return (f_.get(k_side).eq(target_.get(k_side)) && f_.get(k_slot).eqN(b_.get(k_sides).at(target_.get(k_side)).get(k_active).indexOf(target_))); }) ? 0.0 : (v_ * 0.5)); }
+  return V(v_); return V();
+}
+
+V f_statusMoveScore(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& mv_ = a[2]; const V& t_ = a[3];
+  if ((c_AT_FOES().includes(mv_.get(k_target)) && !Battle_wouldAffect(b_, {c_, t_, mv_, Battle_resolveMoveType(b_, {c_, mv_}).get(k_type)}).b())) { return V(0.0); }
+  const V on_ = (mv_.get(k_target).is(s_ally_2) ? Battle_allyOf(b_, {c_}) : (c_AT_OWN().includes(mv_.get(k_target)) ? c_ : t_));
+  if (!on_.b()) { return V(0.0); }
+  const V foeSide_ = Battle_foeSide(b_, {c_});
+  const double foesLeft_ = foeSide_.get(k_party).filter([&](const V& x_, const V&) -> bool { return !x_.get(k_fainted).b(); }).len();
+  V score_ = V(0.0);
+  for (js::Iter it1(mv_.get(k_onHitEffects)); it1.next();) { const V e_ = it1.value();
+    { static const js::Cases cases2{"setPseudo", "setSideCondition", "setWeather", "setTerrain", "setHazard", "stat", "volatile", "rest", "clearAllBoosts", "forceSwitch", "selfSwitch", "status", "heal"};
+      const V on3 = e_.get(k_type);
+      switch (cases2.of(on3)) {
+        case 0: {
+          if (!b_.get(k_pseudo).has(e_.get(k_pseudo))) { score_ = score_.add(V(((b_.get(k_turn).n() <= 1.0) ? 120.0 : 40.0))); }
+          break;
+        }
+        case 1: {
+          {
+            const V def_ = b_.get(k_data).get(k_sideConditions).mGet(e_.get(k_condition));
+            const bool weatherOk_ = (!def_.oget(k_requiresWeather).b() || def_.get(k_requiresWeather).includes(b_.get(k_activeWeather).oget(k_id).nn(s_)));
+            if ((!Battle_ownSide(b_, {c_}).get(k_conditions).has(e_.get(k_condition)) && weatherOk_)) { score_ = score_.add(V(((b_.get(k_turn).n() <= 1.0) ? 110.0 : 30.0))); }
+            break;
+          }
+        }
+        case 2: {
+          if (!b_.get(k_weather).oget(k_id).eq(e_.get(k_weather))) { score_ = score_.add(V(60.0)); }
+          break;
+        }
+        case 3: {
+          if (!b_.get(k_terrain).oget(k_id).eq(e_.get(k_terrain))) { score_ = score_.add(V(60.0)); }
+          break;
+        }
+        case 4: {
+          {
+            const V max_ = b_.get(k_data).get(k_hazards).mGet(e_.get(k_hazard)).oget(k_maxLayers).nn(V(1.0));
+            if ((js::nnN(foeSide_.get(k_hazards).mGet(e_.get(k_hazard)), 0.0) < max_.n())) { score_ = score_.add(V(((foesLeft_ > 1.0) ? 50.0 : 5.0))); }
+            break;
+          }
+        }
+        case 5: {
+          {
+            const V h_ = (e_.get(k_target).is(s_self) ? c_ : on_);
+            if (h_.get(k_side).eq(c_.get(k_side))) {
+              const V ups_ = js::objEntries(e_.get(k_stats)).filter([&](const V& p5, const V&) -> bool { const V v_ = p5.at(1.0); return (js::nnN(v_, 0.0) > 0.0); });
+              if (ups_.some([&](const V& p6, const V&) -> bool { const V k_ = p6.at(0.0); return (h_.get(k_boosts).at(k_).n() < 6.0); })) { score_ = score_.add(V((ups_.every([&](const V& p7, const V&) -> bool { const V k_ = p7.at(0.0); return (h_.get(k_boosts).at(k_).n() >= 2.0); }) ? 10.0 : 45.0))); }
+            } else {
+              const V downs_ = js::objEntries(e_.get(k_stats)).filter([&](const V& p9, const V&) -> bool { const V v_ = p9.at(1.0); return (js::nnN(v_, 0.0) < 0.0); });
+              if (downs_.every([&](const V& p10, const V&) -> bool { const V k_ = p10.at(0.0); return (t_.get(k_boosts).at(k_).n() >= 0.0); })) { score_ = score_.add(V(10.0)); }
+            }
+            break;
+          }
+        }
+        case 6: {
+          score_ = score_.add(f_volatileScore({b_, c_, on_, e_.get(k_volatile)}));
+          break;
+        }
+        case 7: {
+          if ((((c_.get(k_hp).n() < (c_.get(k_maxHp).n() * 0.4)) && !c_.get(k_status).is(s_slp)) && !Battle_statusImmune(b_, {c_, s_slp, c_}).b())) { score_ = score_.add(V(65.0)); }
+          break;
+        }
+        case 8: {
+          {
+            const auto up_ = [=](const Args& a) -> V { const V& x_ = a[0]; return js::objValues(x_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0)); };
+            const auto down_ = [&](const Args& a) -> V { const V& x_ = a[0]; return js::objValues(x_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, -v_.n()}))); }, V(0.0)); };
+            score_ = score_.add(V((15.0 * foeSide_.get(k_active).reduce([&](const V& n_, const V& x_, const V&) -> V { return n_.add(((x_.b() && !x_.get(k_fainted).b()) ? up_({x_}) : V(0.0))); }, V(0.0)).add(down_({c_})).n())));
+            break;
+          }
+        }
+        case 9: {
+          {
+            const V boosted_ = js::objValues(t_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0));
+            score_ = score_.add(V((((boosted_.n() >= 2.0) && (foesLeft_ > 1.0)) ? 40.0 : 5.0)));
+            break;
+          }
+        }
+        case 10: {
+          {
+            if (!js::truthy(Battle_benchFor(b_, {c_.get(k_side)}).len())) { break; }
+            const V up_ = js::objValues(c_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0));
+            score_ = score_.add(V((e_.get(k_passBoosts).b() ? (15.0 * up_.n()) : 5.0)));
+            break;
+          }
+        }
+        case 11: {
+          if ((!t_.get(k_status).b() && !Battle_statusImmune(b_, {t_, e_.get(k_status), c_}).b())) { score_ = score_.add(V(55.0)); }
+          break;
+        }
+        case 12: {
+          {
+            const V h_ = (e_.get(k_target).is(s_target) ? on_ : c_);
+            if (h_.get(k_side).eq(c_.get(k_side))) { score_ = score_.add(V(((h_.get(k_hp).n() < (h_.get(k_maxHp).n() / 2.0)) ? 70.0 : ((h_.get(k_hp).n() < h_.get(k_maxHp).n()) ? 15.0 : 0.0)))); }
+            break;
+          }
+        }
+      } }
+  }
+  return score_; return V();
+}
+
+const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal_2, s_any, s_foe_2, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
+
+const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_2, s_selfOrAlly, s_allies}); }(); return v; }
+
+V f_volatileScore(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& h_ = a[2]; const V& v_ = a[3];
+  if (h_.get(k_volatiles).has(v_)) { return V(0.0); }
+  const V d_ = b_.get(k_data).get(k_volatiles).mGet(v_);
+  if (!d_.b()) { return V(35.0); }
+  if (js::optB(d_.get(k_immuneTypes), [&](const V& o1) { return o1.some([&](const V& x_, const V&) -> bool { return h_.get(k_types).includes(x_); }); })) { return V(0.0); }
+  if ((d_.get(k_needsNoStatus).b() && h_.get(k_status).b())) { return V(0.0); }
+  if (((d_.get(k_shieldAs).b() && !h_.eq(c_)) && Battle_statusShield(b_, {h_, d_.get(k_shieldAs), c_}).b())) { return V(0.0); }
+  if (((d_.get(k_disablesLastMove).b() || d_.get(k_locksLastMove).b()) && !h_.get(k_lastMoveId).b())) { return V(0.0); }
+  if ((d_.get(k_protect).b() || d_.get(k_endure).b())) { return (h_.get(k_protectStreak).eqN(0.0) ? V(8.0) : V(0.0)); }
+  if (d_.get(k_substitute).b()) { return ((h_.get(k_hp).n() > (h_.get(k_maxHp).n() / 2.0)) ? V(30.0) : V(0.0)); }
+  if (d_.get(k_residual).oget(k_healPercent).b()) { return ((h_.get(k_hp).n() < (h_.get(k_maxHp).n() * 0.75)) ? V(25.0) : V(5.0)); }
+  if ((d_.get(k_trapsHolder).b() && !h_.eq(c_))) { return V(10.0); }
+  if (d_.get(k_critStage).b()) { return V(20.0); }
+  return V(35.0); return V();
+}
+}  // namespace gen
+}  // namespace ashveil

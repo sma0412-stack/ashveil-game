@@ -46,8 +46,9 @@ works too.
 ### Honest status of the Unreal code
 
 The plain C++ core (`cpp/`, copied into `Plugins/AshveilCore`) is tested: it compiles with gcc and
-clang in C++20 with strict warnings, and reproduces 300 recorded battles, 80 creature rolls and 528
-world-logic cases from the TypeScript engine exactly.
+clang in C++20 with strict warnings, and reproduces 600 recorded battles, 80 creature rolls and 528
+world-logic cases from the TypeScript engine exactly (12,000 more battles were replayed while it was made).
+The battle engine in it (`cpp/src/generated/`) is not written by hand: a tool translates it from the TypeScript.
 
 The Unreal-facing code (`Source/Ashveil/*`, the `.Build.cs` and `.Target.cs` files, the `.uplugin`)
 has NOT been compiled by Unreal yet. It was written against the UE 5.x API from memory. Expect a few
@@ -62,12 +63,16 @@ small fixes on the first build. The most likely ones:
 | `FString(int32, const TCHAR*)` constructor missing in `AshveilCoreBridge.h` | Use `FString(UTF8_TO_TCHAR(S.c_str()))` instead |
 
 If you fix something in the core, fix it in `cpp/` (not the copy), run `npm run cpp:test`, then
-`npm run unreal:sync`.
+`npm run unreal:sync`. For the generated battle files that means changing the tool (`tools/generate-cpp.mjs`) or the runtime
+under them (`cpp/include/ashveil/js.h`), then `npm run cpp:generate`. If a compiler complains about a warning in them, silence it in
+the list at the top of `names.h` (also written by the tool).
 
 ## 3. How the code is split
 
 ```
+src/battle/                  the battle rules (TypeScript)
 cpp/                         plain C++ rules, no Unreal (source of the copy below)
+cpp/src/generated/           the battle engine in C++, written by tools/generate-cpp.mjs from src/battle
 unreal/Ashveil/
   Ashveil.uproject
   Config/                    default game mode = AAshveilGameMode, Enhanced Input on,
@@ -221,16 +226,21 @@ creatures, evolution, story scripts, factions and reputation, chapters and level
 travel, encounters, saves. Chapters 1 to 3 are playable in the browser prototype.
 
 Not done (see `docs/battle-mechanics-audit.md` for the exact list, it is kept up to date):
-many abilities have no effect yet, a large share of status moves do nothing, fixed-damage moves,
-several move-specific behaviours, and only the held items in the data. Unreal: no levels, art, UI,
-audio or battle scene yet.
+a few rare battle rules. Unreal: no levels, art, UI, audio or battle scene yet.
 
 Open design questions from the project owner are listed in `docs/OPEN_QUESTIONS.md`.
 
 ## 9. Keeping the rules in step
 
-Rules exist twice: TypeScript (`src/`, quick to test, runs in a browser) and C++ (`cpp/`, what Unreal
-runs). The conformance tests prove they agree. Recommended while the rules are still changing: change
-TS first with a test, port to C++, `npm run conformance:export`, `npm run cpp:test`,
-`npm run unreal:sync`. If you later decide to drop the TypeScript, delete the conformance tests and
-write C++ unit tests instead; until then, don't change only one side.
+The battle rules exist once, in TypeScript (`src/battle/`, quick to test, runs in a browser). `npm run cpp:generate`
+writes the C++ that Unreal runs. The rest of the rules (creatures, data loading, evolution, scripts, saves,
+encounters) exist twice, in `src/` and `cpp/src/`, and need the same change on both sides. The conformance
+tests prove that the two agree. After a change: a test in TypeScript, `npm run cpp:generate`,
+`npm run conformance:export`, `npm run cpp:test`, `npm run unreal:sync`.
+
+If you later decide to drop the TypeScript, keep the generated files as they are and edit them from then on,
+or rewrite the battle engine in ordinary C++ with the recorded battles as the check. The generated code is
+correct but not pleasant to read.
+
+Run battles on one thread only (the game thread). Several can be open at the same time, but they share a table of
+texts and reference counts that are not protected against two threads at once.

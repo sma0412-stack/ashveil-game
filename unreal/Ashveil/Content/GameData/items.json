@@ -774,14 +774,15 @@
     "id": "mental-herb",
     "name": "Mental Herb",
     "category": "held",
-    "description": "Held: Consumed to cure infatuation. Gen V: Also removes Taunt, Encore, Torment, Disable, and Cursed Body.",
+    "description": "Held: Consumed to cure infatuation, Taunt, Encore, Torment, Disable and Heal Block.",
     "held": {
       "curesVolatiles": [
         "infatuation",
         "taunt",
         "encore",
         "torment",
-        "disable"
+        "disable",
+        "heal-block"
       ]
     },
     "fling": {
@@ -839,7 +840,11 @@
       "statMultipliers": {
         "spd": 1.5
       },
-      "blocksStatusMoves": true
+      "blocksStatusMoves": {
+        "except": [
+          "me-first"
+        ]
+      }
     },
     "fling": {
       "power": 80

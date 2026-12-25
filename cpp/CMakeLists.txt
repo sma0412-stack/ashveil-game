@@ -7,7 +7,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-file(GLOB ASHVEIL_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+# src/generated is written by tools/generate-cpp.mjs from the TypeScript battle engine
+file(GLOB ASHVEIL_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/generated/*.cpp)
 add_library(ashveil_core STATIC ${ASHVEIL_SOURCES})
 target_include_directories(ashveil_core PUBLIC include third_party)
 if(MSVC)

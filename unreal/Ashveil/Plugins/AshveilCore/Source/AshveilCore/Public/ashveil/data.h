@@ -6,6 +6,7 @@
 #include <array>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -136,6 +137,8 @@ using JsonReader = std::function<json(const std::string& name, bool optional)>;
 /** Reader for a folder on disk. */
 JsonReader directoryReader(const std::string& dir);
 
+struct RulesData;
+
 class GameData {
  public:
   explicit GameData(const JsonReader& read);
@@ -173,6 +176,8 @@ class GameData {
   /** Pairs of moves that create a field once both have been used (fields.json "fieldCombos"). */
   json fieldCombos = json::array();
   json weatherSwapFields = json::array();
+  /** The same content in the form the generated battle engine reads. */
+  std::shared_ptr<RulesData> rules;
 
  private:
   json emptyObject_ = json::object();

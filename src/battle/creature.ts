@@ -111,6 +111,8 @@ export class BattleCreature {
   damagedThisTurn = false;
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
+  /** What it held as it last used a move. */
+  usedWith: Id | null = null;
   /** Where its last move was aimed (Instruct). */
   lastAim: SlotRef | undefined;
   /** The last turn on which a move it used did something. */

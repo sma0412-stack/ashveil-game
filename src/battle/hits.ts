@@ -528,7 +528,7 @@ export const hits = part({
   /** Once the whole move is over, those its last hit struck use what waits for that: the Eject Button first, then faster creatures first. */
   afterTargets(u: MoveUse, struck: Strike[]): void {
     const { user, move, type } = u;
-    for (const { t } of struck) {
+    for (const { t } of move.delayed ? [] : struck) {
       if (!this.heldOf(t)?.ejectOnHit || t.fainted || t === user || t.commanding || t.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(t) || !this.benchFor(t.side).length) continue;
       this.msg(`${t.name} is switched out with the ${this.data.getItem(t.item!).name}!`);
       this.consumeItem(t);

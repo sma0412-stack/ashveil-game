@@ -1,5 +1,7 @@
 #include "ashveil/data.h"
 
+#include "rules.h"
+
 #include <cctype>
 #include <fstream>
 #include <sstream>
@@ -174,6 +176,8 @@ GameData::GameData(const JsonReader& read) {
   json sp = read("species", false), mv = read("moves", false), ab = read("abilities", false), it = read("items", false);
   json fi = read("fields", false), tr = read("trainers", false), pr = read("progression", false), wo = read("world", false);
   json tc = read("typechart", false), na = read("natures", false), bo = read("bosses", true), qu = read("quests", true);
+  rules = makeRulesData({{"species", &sp}, {"moves", &mv}, {"abilities", &ab}, {"items", &it}, {"natures", &na}, {"trainers", &tr}, {"bosses", &bo},
+                         {"fields", &fi}, {"typechart", &tc}, {"progression", &pr}});
 
   for (const auto& e : sp) { SpeciesDef s = readSpecies(e); Id id = s.id; species.add(id, std::move(s), "species"); }
   for (const auto& e : mv) { MoveDef m = readMove(e); Id id = m.id; moves.add(id, std::move(m), "moves"); }

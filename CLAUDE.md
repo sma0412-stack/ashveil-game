@@ -15,10 +15,11 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 
 | Path | What it is |
 | --- | --- |
-| `data/*.json` | All game content. `species.json` is about 1.5 MB: never read it whole, use `grep`/`jq`/`node -e`. |
+| `data/*.json` | All game content. `species.json` is about 2.6 MB: never read it whole, use `grep`/`jq`/`node -e`. |
 | `src/` | TypeScript reference implementation and browser prototype (Vite + Canvas). `src/battle/` is the battle engine, one file per topic (see below). |
-| `tests/` | Vitest suite (about 270 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
-| `cpp/` | Engine-independent C++20 port of the rules (battle, AI, creatures, scripts, saves, evolution, encounters, waystones). No Unreal headers. |
+| `tests/` | Vitest suite (about 900 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
+| `cpp/` | Engine-independent C++17 core (battle, AI, creatures, scripts, saves, evolution, encounters, waystones). No Unreal headers. |
+| `cpp/src/generated/` | The C++ battle engine and AI, WRITTEN BY `tools/generate-cpp.mjs` from `src/battle`. Never edit or read it: change the TypeScript. |
 | `cpp/tests/conformance/*.json` | Recorded results from the TypeScript engine. The C++ must reproduce them exactly. |
 | `unreal/Ashveil/` | The Unreal project. Open `Ashveil.uproject`. |
 | `unreal/Ashveil/Plugins/AshveilCore/` | COPY of `cpp/` made by `tools/sync-unreal.mjs`. Never edit the copy. |
@@ -36,6 +37,7 @@ npm install                 # once
 npm test                    # vitest, must stay green
 npm run typecheck
 npm run dev                 # browser prototype at http://localhost:5173
+npm run cpp:generate        # write the C++ battle engine from src/battle
 npm run conformance:export  # re-record TS reference results into cpp/tests/conformance/
 npm run cpp:test            # build the C++ core with CMake and replay the conformance cases
 npm run unreal:sync         # copy cpp/ and data/ into the Unreal project
@@ -44,7 +46,9 @@ npm run unreal:sync         # copy cpp/ and data/ into the Unreal project
 ## How to change a game rule (the workflow that keeps everything in step)
 
 1. Change the TypeScript (`src/`), add or update a Vitest test, `npm test`.
-2. Make the same change in `cpp/src` (`src/battle/<topic>.ts` -> `battle_<topic>.cpp`, `battle.ts` -> `battle.cpp`).
+2. Battle rules (`src/battle/`): `npm run cpp:generate`. The C++ writes itself; `tests/cpp-generated.test.ts` fails if you forget.
+   Everything else (creatures, data loading, evolution, scripts, saves, encounters) is still written twice: make the same change
+   by hand in `cpp/src/*.cpp`.
 3. `npm run conformance:export` then `npm run cpp:test`. A mismatch prints the first differing log line.
 4. `npm run unreal:sync`. `tests/unreal-sync.test.ts` fails if you forget.
 5. Commit everything together.
@@ -58,8 +62,8 @@ Content-only changes (new species, trainers, maps, dialogue) are just JSON: edit
 
 ## Where battle code lives
 
-The Battle class is split over files by topic. `src/battle/<topic>.ts` has the same methods as
-`cpp/src/battle_<topic>.cpp`. Open only the file you need; to find a method, `grep -n "^  name(" src/battle/*.ts`.
+The Battle class is split over files by topic (`src/battle/<topic>.ts`). Open only the file you need; to find a method,
+`grep -n "^  name(" src/battle/*.ts`.
 
 | Topic | What is in it |
 | --- | --- |
@@ -76,9 +80,19 @@ The Battle class is split over files by topic. `src/battle/<topic>.ts` has the s
 | `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
 
 In TS a topic file is `export const topic = part({ ...methods })`; `this` is the Battle. State with an
-initial value stays in the class in `battle.ts`. C++ helpers shared by the files are in `battle_internal.h`.
+initial value stays in the class in `battle.ts`. Give methods an explicit return type.
 
-## C++ port gotchas
+## The generated C++ battle engine
+
+`tools/generate-cpp.mjs` translates the TypeScript to C++ on a small runtime (`cpp/include/ashveil/js.h`, `cpp/src/js.cpp`:
+values, records, lists, maps). It knows the part of the language the engine uses; anything else stops it with the file and the
+code in question. Then write the rule another way or teach the tool. Things it refuses: `catch`, labels, `for...in`, regular
+expressions other than `/\{word\}/g` in `replace`, `switch` on anything but texts, `x++` used as a value on a variable that isn't
+plainly a number, and a function kept for later that uses a variable which still changes.
+`cpp/include/ashveil/battle.h` and `cpp/src/battle.cpp` are the hand-written class around it that Unreal talks to. A new thing for
+Unreal to see goes there (`writeState`).
+
+## Gotchas in the hand-written C++
 
 - RNG must be consumed in exactly the same order as the TS, or every later number differs. Keep
   short-circuit order (`a && rng.next() < p` is not `rng.next() < p && a`).

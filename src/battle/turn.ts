@@ -162,6 +162,7 @@ export const turn = part({
         for (const v of hk.volatileImmunities ?? []) if (c.volatiles.has(v)) this.endVolatile(c, v);
       }
       this.checkPinchHeal(c);
+      this.cureVolatiles(c);
       const h = this.heldOf(c), cure = h?.curesStatus;
       if (c.status && (cure === true || (Array.isArray(cure) && cure.includes(c.status))) && this.canEatBerry(c)) {
         this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} cured its status!`);

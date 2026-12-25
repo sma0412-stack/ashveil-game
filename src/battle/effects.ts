@@ -574,7 +574,9 @@ export const effects = part({
           const id = t && !t.fainted ? t.lastMoveId : null;
           const idx = t && id ? t.ref.moves.findIndex((x) => x.id === id) : -1;
           const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
+          const next = t && this.willMove(t) ? this.chosen.get(t) : undefined;
           if (!t || !q || !mv || idx < 0 || t.ref.moves[idx].pp <= 0 || t.locked || mv.charge || mv.recharge
+            || (next?.kind === "move" && this.moveFor(t, next).preTurn) // busy with something it prepares for (Focus Punch)
             || mv.flags.includes("failinstruct") || mv.flags.includes("charge")) { this.fail(); break; }
           q.splice(this.turnPos + 1, 0, { a: { kind: "move", slot: this.sides[t.side].active.indexOf(t), moveIndex: idx, target: t.lastAim }, c: t, side: this.sides[t.side], order: ORDER.next, edge: 0, prio: 0, spe: 0, tie: 0 });
           this.msg(`${t.name} followed ${user.name}'s instructions!`);
@@ -1052,10 +1054,6 @@ export const effects = part({
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} activated!`);
       this.aside(() => this.addVolatile(t, user, v));
     }
-    if (this.heldOf(t)?.curesVolatiles?.includes(v) && this.canEatBerry(t)) {
-      this.msg(`${t.name} used its ${this.data.getItem(t.item!).name}!`);
-      this.consumeItem(t);
-      this.endVolatile(t, v);
-    }
+    this.cureVolatiles(t);
   },
 });

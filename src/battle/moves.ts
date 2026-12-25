@@ -78,7 +78,8 @@ export const moves = part({
     if (mv.needsBerryEaten && !c.ateBerry) return { ok: false, reason: "no berry eaten yet" };
     if (mv.needsBerry && !(c.item && this.data.items.get(c.item)?.held?.berry)) return { ok: false, reason: "no berry held" };
     if (c.encoreMove && c.encoreMove !== mv.id && c.ref.moves.some((m) => m.id === c.encoreMove && m.pp > 0)) return { ok: false, reason: "encored" };
-    if (mv.category === "status" && this.heldOf(c)?.blocksStatusMoves) return { ok: false, reason: "its item prevents status moves" };
+    const bans = mv.category === "status" ? this.heldOf(c)?.blocksStatusMoves : undefined;
+    if (bans && (bans === true || !bans.except.includes(mv.id))) return { ok: false, reason: "its item prevents status moves" };
     if (c.moveLock && c.moveLock !== mv.id && c.ref.moves.some((m) => m.id === c.moveLock && m.pp > 0)) return { ok: false, reason: "locked into its move" };
     if (c.lockedMove && c.lockedMove !== mv.id && c.ref.moves.some((m) => m.id === c.lockedMove && m.pp > 0)) {
       if (this.heldOf(c)?.lockMove) return { ok: false, reason: "locked in by its item" };
@@ -405,7 +406,7 @@ export const moves = part({
     else if (cm.from === "lastUsed") pool = this.lastMoveUsedId ? [this.lastMoveUsedId] : [];
     else if (cm.from === "targetChosen") {
       const ta = t ? this.chosen.get(t) : undefined;
-      const tm = t && !t.movedThisTurn && ta?.kind === "move" ? this.chosenMove(t, ta) : undefined;
+      const tm = t && !t.movedThisTurn && !t.volatiles.has("recharge") && ta?.kind === "move" ? this.chosenMove(t, ta) : undefined;
       pool = tm && tm.category !== "status" ? [tm.id] : [];
     } else pool = t?.lastMoveId ? [t.lastMoveId] : [];
     const list = pool.filter((id) => this.data.moves.has(id)).map((id) => this.data.getMove(id)).filter((m) => m.id !== this.fallbackMove.id
@@ -487,7 +488,10 @@ export const moves = part({
     this.lastMoveUsedId = move.id;
     // uses in a row only count while each one worked; the second half of a two-turn move counts too
     const again = user.lastUsedId === move.id;
-    if (again && user.workedTurn >= 0 && user.workedTurn >= this.turn - 1) user.consecutiveUses++;
+    const newItem = !!this.heldOf(user)?.consecutiveBoost && user.item !== user.usedWith; // it counts from when it was got (Metronome)
+    user.usedWith = user.item;
+    if (newItem) user.consecutiveUses = 0;
+    else if (again && user.workedTurn >= 0 && user.workedTurn >= this.turn - 1) user.consecutiveUses++;
     else if (continuing && lockBefore?.kind === "charge") user.consecutiveUses = again ? user.consecutiveUses + 1 : 1;
     else user.consecutiveUses = 0;
     user.lastUsedId = move.id;
@@ -532,9 +536,9 @@ export const moves = part({
       if (user.fainted) { if (carried) this.freeCarried(user, false); return; }
       if (ch.selfStats) this.boost(user, ch.selfStats);
       const inWeather = !!ch.skip || !!ch.skipInWeather?.includes(this.weatherFor(user) ?? "");
-      if (!inWeather && this.heldOf(user)?.skipCharge) {
+      if (!inWeather && !move.carriesTarget && this.heldOf(user)?.skipCharge) {
         this.msg(`${user.name} became fully charged due to its ${this.data.getItem(user.item!).name}!`);
-        user.item = null;
+        this.consumeItem(user);
       } else if (!inWeather) {
         if (slot) this.pressPp(user, move, slot, carried ? [carried] : this.resolveTargets(user, move, a.target));
         this.proteanShift(user, move, this.resolveMoveType(user, move).type);
@@ -634,7 +638,7 @@ export const moves = part({
     }
     for (const [v] of user.volatiles) {
       const bu = this.data.volatiles.get(v)?.blowsUpOnType;
-      if (!bu || bu.type !== type) continue;
+      if (!bu || bu.type !== type || (move.usesUpType && !user.types.includes(type))) continue; // without the type, Burn Up fails before anything catches fire
       this.fail((bu.message ?? "{name} exploded!").replaceAll("{name}", user.name));
       if (!user.hooks.magicGuard) this.applyDamage(user, Math.max(1, Math.round(user.maxHp * bu.damagePercent)), { indirect: true });
       return;
@@ -957,6 +961,6 @@ export const moves = part({
     if (this.fieldTrigger) this.fieldTrigger.used = true; // one that got nowhere does nothing to the field either
     this.applyEffects(user, move, targets, new Set(), 0);
     if (move.userFaints === "ifHit" && !bounced) this.faintSelf(user);
-    if (!this.failSaid && (!aimed || targets.some((t) => t !== user))) this.afterMoveItem(user, move);
+    if (!this.failSaid && (!aimed || targets.length)) this.afterMoveItem(user, move);
   },
 });

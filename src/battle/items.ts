@@ -108,6 +108,14 @@ export const items = part({
     }
   },
   /** Items that fire as soon as a field or pseudo-weather is up (terrain seeds, Room Service). */
+  /** An item that ends conditions of its holder (Mental Herb, Persim Berry): it is used up and ends every one of them it can. */
+  cureVolatiles(c: BattleCreature): void {
+    const cures = this.heldOf(c)?.curesVolatiles?.filter((v) => c.volatiles.has(v));
+    if (!cures?.length || !this.canEatBerry(c)) return;
+    this.msg(`${c.name} used its ${this.data.getItem(c.item!).name}!`);
+    this.consumeItem(c);
+    for (const v of cures) this.endVolatile(c, v);
+  },
   activationItems() {
     const fields = [this.terrain?.id, this.overlay?.id];
     for (const c of this.allActive()) {

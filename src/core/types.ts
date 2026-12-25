@@ -1174,7 +1174,7 @@ export interface ItemDef {
     /** Damage multiplier for the holder's super-effective hits (Expert Belt). */
     superEffectiveMultiplier?: number;
     /** The holder can't pick status moves (Assault Vest). */
-    blocksStatusMoves?: boolean;
+    blocksStatusMoves?: boolean | { except: Id[] };
     /** Weather, side conditions and so on the holder starts last this many turns instead (Light Clay, Damp Rock). */
     extendsTurns?: Record<Id, number>;
     /** Consumed: halves one hit of this type, if super effective (or any hit with anyHit) (resist berries). */

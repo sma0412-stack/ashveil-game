@@ -1,106 +1,210 @@
-/** The battle itself: setting up, and what everything else builds on. Mirrors src/battle/battle.ts; the rest is in battle_*.cpp, one file per topic. */
-#include "battle_internal.h"
+#include "ashveil/battle.h"
+
+#include <stdexcept>
+
+#include "ashveil/ai.h"
+#include "generated/names.h"
+#include "rules.h"
 
 namespace ashveil {
+using js::V;
 
-const char* const BOOST_NAMES[7] = {"atk", "def", "spa", "spd", "spe", "acc", "eva"};
-
-int boostIndex(const std::string& n) {
-  for (int i = 0; i < 7; ++i) if (n == BOOST_NAMES[i]) return i;
-  return -1;
-}
-
-double modify(double value, double mult) {
-  double m = jsRound(mult * 4096);
-  return jsTrunc((jsTrunc(value * m) + 2048 - 1) / 4096);
-}
-
-// ======================================================================= Battle setup
-Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Creature*> party1, BattleOptions o)
-    : data(d), opts(std::move(o)), rng(*opts.rng), format(opts.format), levelCap(opts.levelCap.value_or(100)) {
-  fallback_.id = "__fallback"; fallback_.name = "Frantic Swipe"; fallback_.type = "???"; fallback_.category = "physical";
-  fallback_.power = 50; fallback_.pp = 1; fallback_.target = "normal"; fallback_.flags = {"contact"};
-  fallback_.onHitEffects = json::array({{{"type", "recoil"}, {"percentOfMaxHp", 0.25}}});
-  std::vector<Creature*>* parties[2] = {&party0, &party1};
-  for (int id = 0; id < 2; ++id) {
-    sides[id].id = id;
-    for (size_t i = 0; i < parties[id]->size(); ++i)
-      sides[id].party.push_back(std::make_unique<BattleCreature>(d, (*parties[id])[i], id, static_cast<int>(i)));
+js::V toValue(const json& j) {
+  switch (j.type()) {
+    case json::value_t::object: { V o = V::rec(); for (auto it = j.begin(); it != j.end(); ++it) o.put(js::key(it.key().c_str()), toValue(it.value())); return o; }
+    case json::value_t::array: { std::vector<V> l; l.reserve(j.size()); for (const auto& e : j) l.push_back(toValue(e)); return V::arr(std::move(l)); }
+    case json::value_t::string: { const std::string& t = j.get_ref<const std::string&>(); return t.size() <= 40 ? V::lit(t) : V::str(t); }
+    case json::value_t::boolean: return V(j.get<bool>());
+    case json::value_t::null: case json::value_t::discarded: return V::null();
+    default: return V(j.get<double>());
   }
-  sides[1].trainer = opts.foeTrainer;
-  for (auto& sd : sides) for (auto& c : sd.party) c->battle_ = this;
-  for (size_t i = 0; i < sides[1].party.size(); ++i) {
-    BattleCreature& c = *sides[1].party[i];
-    const json* def = i < opts.foeBosses.size() ? opts.foeBosses[i] : nullptr;
-    if (!def && opts.foeTrainer) {
-      const json* party = get(opts.foeTrainer, "party");
-      if (party && i < party->size()) def = d.bossFor(&(*party)[i]);
-    }
-    if (!def) continue;
-    c.boss = def;
-    c.shields = c.shieldMax = static_cast<int>(num(get(def, "shields"), 0));
-    if (truthy(get(def, "name")) && !c.ref->nickname) c.ref->nickname = str(get(def, "name"));
-  }
-  if (opts.startTerrain) terrain = newTerrainState(*opts.startTerrain, -1);
-  if (opts.startWeather) weather = Weather{*opts.startWeather, -1};
+}
+json toJson(const js::V& v) { return json::parse(js::toJsonText(v)); }
+
+std::shared_ptr<RulesData> makeRulesData(const std::vector<std::pair<const char*, const json*>>& files) {
+  auto r = std::make_shared<RulesData>();
+  js::UseHeap use(r->heap);
+  V raw = V::rec().p(js::key("world"), V::rec().p(js::key("maps"), V::arr()));
+  for (auto& f : files) if (f.second && !f.second->is_null()) raw.put(js::key(f.first), toValue(*f.second));
+  r->data = gen::GameData_new({raw});
+  return r;
 }
 
-void Battle::start() {
-  for (auto& side : sides) {
-    std::vector<BattleCreature*> healthy;
-    for (auto& c : side.party) if (!c->fainted()) healthy.push_back(c.get());
-    side.active.assign(slotsPerSide(), nullptr);
-    for (int s = 0; s < slotsPerSide(); ++s) side.active[s] = s < static_cast<int>(healthy.size()) ? healthy[s] : nullptr;
-    for (auto* c : side.active) if (c) c->startedActive = true;
-  }
-  started = true;
-  auto entrants = allActive();
-  std::stable_sort(entrants.begin(), entrants.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });
-  for (auto* c : entrants) { disguise(*c); c->isActive = true; msg(c->name() + " entered the battle."); }
-  // creatures already out at the start did not switch in, so hazards laid now (a field seed) wait for later switch-ins
-  openingEntries = true;
-  try { for (auto* c : entrants) onEntry(*c); } catch (...) { openingEntries = false; throw; }
-  openingEntries = false;
-  runEjects();
-}
+namespace {
+V value(const std::optional<Id>& s) { return s ? V::lit(*s) : V(); }
+int whole(const V& v) { return v.none() ? 0 : static_cast<int>(v.n()); }
+V slotValue(const SlotRef& t) { return V::rec().p(js::key("side"), V(t.side)).p(js::key("slot"), V(t.slot)); }
+const char* const KINDS[] = {"move", "switch", "item", "capture", "run"};
 
-std::vector<BattleCreature*> Battle::allActive() const {
-  std::vector<BattleCreature*> out;
-  for (const auto& s : sides) for (auto* c : s.active) if (c && !c->fainted()) out.push_back(c);
+V actionValue(const Action& a) {
+  V o = V::rec().p(js::key("kind"), V::lit(KINDS[a.kind])).p(js::key("slot"), V(a.slot));
+  if (a.kind == Action::Move) {
+    o.p(js::key("moveIndex"), V(a.moveIndex)).p(js::key("target"), a.target ? slotValue(*a.target) : V()).p(js::key("mega"), V(a.mega)).p(js::key("z"), V(a.z)).p(js::key("tera"), V(a.tera));
+    if (a.pivotTo >= 0) o.put(js::key("switchTo"), V(a.pivotTo));
+  }
+  if (a.kind == Action::Switch || a.kind == Action::Item) o.put(js::key("partyIndex"), V(a.partyIndex));
+  if (a.kind == Action::Item || a.kind == Action::Capture) o.put(js::key("itemId"), V::lit(a.itemId));
+  return o;
+}
+Action actionFrom(const V& v) {
+  Action a;
+  const std::string kind = v.get(js::key("kind")).s();
+  for (int i = 0; i < 5; ++i) if (kind == KINDS[i]) a.kind = static_cast<Action::Kind>(i);
+  a.slot = whole(v.get(js::key("slot")));
+  a.moveIndex = whole(v.get(js::key("moveIndex")));
+  a.partyIndex = whole(v.get(js::key("partyIndex")));
+  a.mega = v.get(js::key("mega")).b();
+  a.z = v.get(js::key("z")).b();
+  a.tera = v.get(js::key("tera")).b();
+  if (V id = v.get(js::key("itemId")); !id.none()) a.itemId = id.s();
+  if (V to = v.get(js::key("switchTo")); !to.none()) a.pivotTo = whole(to);
+  if (V t = v.get(js::key("target")); !t.none()) a.target = SlotRef{whole(t.get(js::key("side"))), whole(t.get(js::key("slot")))};
+  return a;
+}
+V actionValues(const std::vector<Action>& l) { V out = V::arr(); for (const Action& a : l) out.a(actionValue(a)); return out; }
+std::vector<int> wholes(const V& l) { std::vector<int> out; for (const V& x : l.list()) out.push_back(whole(x)); return out; }
+std::map<std::string, int> counts(const V& v, js::Iter::Kind kind) {
+  std::map<std::string, int> out;
+  for (js::Iter it(v, kind); it.next();) out[it.at(0).s()] = whole(it.at(1));
   return out;
 }
+}  // namespace
 
-BattleCreature* Battle::allyOf(const BattleCreature& c) const {
-  for (auto* a : sides[c.side].active) if (a && a != &c && !a->fainted()) return a;
-  return nullptr;
+struct Battle::State {
+  js::Heap heap;
+  std::shared_ptr<RulesData> rules;
+  V battle;
+  std::vector<V> refs[2];  // the party creatures as the engine keeps them
+  V creature(int side, int index) const { return battle.get(js::key("sides")).at(double(side)).get(js::key("party")).at(double(index)); }
+};
+
+Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Creature*> party1, BattleOptions o)
+    : data(d), opts(std::move(o)), format(opts.format), s_(std::make_unique<State>()) {
+  if (!opts.rng) throw std::runtime_error("a battle needs a random source");
+  s_->rules = d.rules;
+  js::UseHeap use(s_->heap);
+  V parties[2] = {V::arr(), V::arr()};
+  for (int side = 0; side < 2; ++side) for (Creature* c : side ? party1 : party0) {
+    auto b = std::make_unique<BattleCreature>();
+    b->ref = c;
+    b->side = side;
+    b->partyIndex = static_cast<int>(sides[side].party.size());
+    b->synced_ = creatureToJson(*c).dump();
+    s_->refs[side].push_back(js::parseJson(b->synced_));
+    parties[side].a(s_->refs[side].back());
+    sides[side].party.push_back(std::move(b));
+  }
+  Rng* rng = opts.rng;
+  V v = V::rec().p(js::key("format"), V::lit(opts.format)).p(js::key("wild"), V(opts.wild)).p(js::key("expShare"), V(opts.expShare));
+  v.put(js::key("rng"), V::rec().p(js::key("next"), V::fn([rng](const js::Args&) { return V(rng->next()); })));
+  if (opts.levelCap) v.put(js::key("levelCap"), V(*opts.levelCap));
+  if (opts.foeTrainer) v.put(js::key("foeTrainer"), toValue(*opts.foeTrainer));
+  if (!opts.foeBosses.empty()) { V l = V::arr(); for (const json* b : opts.foeBosses) l.a(b ? toValue(*b) : V::null()); v.put(js::key("foeBosses"), l); }
+  v.put(js::key("startTerrain"), value(opts.startTerrain));
+  v.put(js::key("startWeather"), value(opts.startWeather));
+  v.put(js::key("teraAllowed"), V::arr({V(opts.teraAllowed[0]), V(opts.teraAllowed[1])}));
+  v.put(js::key("aiTerastallizesAll"), V(opts.aiTerastallizesAll));
+  s_->battle = gen::Battle_new({s_->rules->data, parties[0], parties[1], v});
+  s_->battle.put(js::key("observer"), V::fn([this](const js::Args& a) { if (observer) { writeState(); observer(a[0].s()); } return V(); }));
+  writeState();
+}
+Battle::~Battle() = default;
+
+/** A party creature may have been changed from outside since the last call (an item used from the bag). */
+void Battle::readParties() {
+  for (int side = 0; side < 2; ++side) for (auto& c : sides[side].party) {
+    std::string now = creatureToJson(*c->ref).dump();
+    if (now == c->synced_) continue;
+    js::assign(s_->refs[side][static_cast<size_t>(c->partyIndex)], {js::parseJson(now)});
+    c->synced_ = std::move(now);
+  }
+}
+void Battle::writeState() {
+  const V& b = s_->battle;
+  turn = whole(b.get(js::key("turn")));
+  ended = b.get(js::key("ended")).b();
+  fled = b.get(js::key("fled")).b();
+  V w = b.get(js::key("winner"));
+  winner = w.none() ? std::nullopt : std::optional<int>(whole(w));
+  auto condition = [&](const char* name) -> std::optional<Condition> {
+    V x = b.get(js::key(name));
+    if (x.none()) return std::nullopt;
+    return Condition{x.get(js::key("id")).s(), whole(x.get(js::key("turns")))};
+  };
+  weather = condition("weather");
+  terrain = condition("terrain");
+  // lists are held by name while they are read: some are made on the spot and would be gone otherwise
+  const V written = b.get(js::key("log"));
+  const std::vector<V>& lines = written.list();
+  for (size_t i = log.size(); i < lines.size(); ++i) log.push_back(lines[i].s());
+
+  auto owner = [&](const V& ref) -> Creature* {
+    for (int side = 0; side < 2; ++side) for (size_t i = 0; i < s_->refs[side].size(); ++i) if (s_->refs[side][i].eq(ref)) return sides[side].party[i]->ref;
+    return nullptr;
+  };
+  for (int side = 0; side < 2; ++side) {
+    for (auto& c : sides[side].party) {
+      const V x = s_->creature(side, c->partyIndex);
+      std::string now = js::toJsonText(s_->refs[side][static_cast<size_t>(c->partyIndex)]);
+      if (now != c->synced_) {
+        std::string uid = c->ref->uid;
+        *c->ref = creatureFromJson(json::parse(now));
+        if (c->ref->uid.empty()) c->ref->uid = uid;
+        c->synced_ = creatureToJson(*c->ref).dump();
+      }
+      c->isActive = x.get(js::key("isActive")).b();
+      c->formId = x.get(js::key("formId")).s();
+      c->ability = x.get(js::key("ability")).s();
+      V item = x.get(js::key("item")), locked = x.get(js::key("locked"));
+      c->item = item.none() ? std::nullopt : std::optional<Id>(item.s());
+      c->locked = locked.none() ? std::nullopt : std::optional<Id>(locked.get(js::key("moveId")).s());
+      c->shields = whole(x.get(js::key("shields")));
+      c->shieldMax = whole(x.get(js::key("shieldMax")));
+      c->boosts = counts(x.get(js::key("boosts")), js::Iter::Props);
+      c->volatiles.turns = counts(x.get(js::key("volatiles")), js::Iter::Entries);
+      c->name_ = x.get(js::key("name")).s();
+      c->maxHp_ = whole(x.get(js::key("maxHp")));
+      c->types_.clear();
+      const V types = x.get(js::key("types"));
+      for (const V& t : types.list()) c->types_.push_back(t.s());
+    }
+    sides[side].active.clear();
+    const V standing = b.get(js::key("sides")).at(double(side)).get(js::key("active"));
+    for (const V& a : standing.list())
+      sides[side].active.push_back(a.none() ? nullptr : sides[side].party[static_cast<size_t>(whole(a.get(js::key("partyIndex"))))].get());
+  }
+  V got = b.get(js::key("captured"));
+  captured = got.none() ? nullptr : owner(got);
+  moveOffers.clear();
+  const V offers = b.get(js::key("moveOffers"));
+  for (const V& m : offers.list()) moveOffers.push_back({owner(m.get(js::key("creature"))), m.get(js::key("move")).s()});
 }
 
-const Battle::Weather* Battle::activeWeather() const {
-  if (!weather) return nullptr;
-  for (auto* c : allActive()) if (!c->fainted() && truthy(get(c->hooks(), "suppressesWeather"))) return nullptr;
-  if (const json* as = get(data.weather.find(weather->id), "countsAs")) { weatherView_ = {as->get<std::string>(), weather->turns}; return &weatherView_; }
-  return &*weather;
+void Battle::start() { js::UseHeap use(s_->heap); readParties(); gen::Battle_start(s_->battle, {}); writeState(); }
+void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1) {
+  js::UseHeap use(s_->heap);
+  readParties();
+  gen::Battle_runTurn(s_->battle, {actionValues(actions0), actionValues(actions1)});
+  writeState();
 }
-
-const json* Battle::rawWeatherDef() const {
-  if (!weather) return nullptr;
-  for (auto* c : allActive()) if (!c->fainted() && truthy(get(c->hooks(), "suppressesWeather"))) return nullptr;
-  return data.weather.find(weather->id);
+std::vector<int> Battle::pendingReplacements(int side) { js::UseHeap use(s_->heap); return wholes(gen::Battle_pendingReplacements(s_->battle, {V(side)})); }
+std::vector<int> Battle::benchFor(int side) { js::UseHeap use(s_->heap); return wholes(gen::Battle_benchFor(s_->battle, {V(side)})); }
+void Battle::replace(int side, int slot, int partyIndex) {
+  js::UseHeap use(s_->heap);
+  readParties();
+  gen::Battle_replace(s_->battle, {V(side), V(slot), V(partyIndex)});
+  writeState();
 }
+bool Battle::canSwitchOut(const BattleCreature& c) { js::UseHeap use(s_->heap); return gen::Battle_canSwitchOut(s_->battle, {s_->creature(c.side, c.partyIndex)}).b(); }
+void Battle::msg(const std::string& line) { js::UseHeap use(s_->heap); gen::Battle_msg(s_->battle, {V::str(line)}); writeState(); }
 
-bool Battle::trickRoom() const {
-  for (const auto& id : activePseudo()) if (truthy(get(data.pseudo.find(id), "reverseSpeedOrder"))) return true;
-  return false;
-}
-
-const MoveDef& Battle::fallbackMove() const {
-  const MoveDef* m = data.moves.find("__fallback");
-  return m ? *m : fallback_;
-}
-
-bool Battle::isBossBattle() const {
-  for (const auto& c : sides[1].party) if (c->boss) return true;
-  return false;
+std::vector<Action> chooseActions(Battle& b, int side, int tier) {
+  js::UseHeap use(b.s_->heap);
+  b.readParties();
+  std::vector<Action> out;
+  const V chosen = gen::f_chooseActions({b.s_->battle, V(side), V(tier)});
+  for (const V& a : chosen.list()) out.push_back(actionFrom(a));
+  return out;
 }
 
 }  // namespace ashveil
