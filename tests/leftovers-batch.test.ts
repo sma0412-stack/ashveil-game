@@ -2057,3 +2057,17 @@ describe("field rule invulnerableMultipliers", () => {
     expect(t.maxHp - t.hp).toBe(Math.floor(t.maxHp * 0.0625));
   });
 });
+
+describe("setRandomType and randomTypeEachTurn", () => {
+  it("picks a type from the chart on entry and again at each turn's end", async () => {
+    const data = await load();
+    data.abilities.set("t-dl", { id: "t-dl", name: "DL", description: "", hooks: { onSwitchIn: { setRandomType: true }, randomTypeEachTurn: true } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-dl" })], [mon(data, "2", 50, {})]);
+    const u = active(b, 0);
+    expect(u.typeOverride?.length).toBe(1);
+    expect(data.typechart.types).toContain(u.typeOverride![0]);
+    const n = b.log.filter((l) => l.includes("became the")).length;
+    b.endOfTurn();
+    expect(b.log.filter((l) => l.includes("became the")).length).toBe(n + 1);
+  });
+});

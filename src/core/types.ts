@@ -549,6 +549,8 @@ export interface AbilityHooks {
     allyHealPercent?: number;
     /** Announces the foes' held items (Frisk). */
     frisk?: boolean;
+    /** The holder becomes a random type from the type chart (Download on a dimensional field). */
+    setRandomType?: boolean;
     /** After frisking, an empty-handed holder steals the first item it found (a back alley). */
     friskSteals?: boolean;
     /** Shudders if a foe knows a super-effective, one-hit-KO or self-fainting move (Anticipation). */
@@ -840,6 +842,8 @@ export interface AbilityHooks {
   randomBoostEachTurn?: boolean;
   /** The holder stays in its second mode (Hunger Switch always Hangry); set on entry and each turn's end. */
   fixedAltMode?: boolean;
+  /** The holder becomes a random type at the end of each turn. */
+  randomTypeEachTurn?: boolean;
   /** The holder's moves ignore its accuracy and the target's evasion stages, good or bad, unless the target has one of these abilities. */
   ignoresAccEvaStages?: { unlessTargetAbilities?: Id[] };
   /** Stat changes after the holder uses a move with this flag (Dancer on a big top). */

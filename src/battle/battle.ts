@@ -1858,6 +1858,7 @@ export class Battle {
     if (si.frisk) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item) this.msg(`[${this.abilityName(c)}] ${c.name} frisked ${f.name} and found its ${this.data.items.get(f.item)?.name ?? f.item}!`);
     if (si.friskSteals && !c.item) for (const f of this.foeSide(c).active) if (f && !f.fainted && f.item && !c.item) this.stealItem(c, f);
     if (si.selfVolatile && !c.volatiles.has(si.selfVolatile)) this.addVolatile(c, c, si.selfVolatile);
+    if (si.setRandomType) this.setRandomType(c);
     if (si.setType && !c.terastallized && !(c.types.length === 1 && c.types[0] === si.setType)) {
       c.typeOverride = [si.setType];
       this.msg(`[${this.abilityName(c)}] ${c.name} became the ${si.setType} type!`);
@@ -3751,6 +3752,14 @@ export class Battle {
     return dealt;
   }
 
+  /** setRandomType / randomTypeEachTurn: a random type from the type chart. */
+  setRandomType(c: BattleCreature) {
+    const pool = this.data.typechart.types;
+    if (c.terastallized || c.fainted || !pool.length) return;
+    const t = pool[randInt(this.rng, 0, pool.length - 1)];
+    c.typeOverride = [t];
+    this.msg(`[${this.abilityName(c)}] ${c.name} became the ${t} type!`);
+  }
   /** fixedAltMode: puts the holder in its second mode and form. */
   holdAltMode(c: BattleCreature) {
     if (c.fainted || c.terastallized) return;
@@ -5102,6 +5111,7 @@ export class Battle {
         const keys = (["atk", "def", "spa", "spd", "spe", "acc", "eva"] as const).filter((k) => c.boosts[k] < 6);
         if (keys.length) this.boost(c, { [keys[randInt(this.rng, 0, keys.length - 1)]]: 1 });
       }
+      if (c.hooks.randomTypeEachTurn && !c.fainted) this.setRandomType(c);
       if (c.hooks.picksUpItems && !c.fainted && !c.item) {
         const from = this.allActive().filter((o) => o !== c && o.lastConsumed && o.itemUsedTurn === this.turn);
         if (from.length) {

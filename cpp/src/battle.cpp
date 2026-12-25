@@ -1436,6 +1436,7 @@ void Battle::runSwitchInAbility(BattleCreature& c) {
   if (truthy(get(si, "frisk"))) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item) msg("[" + abilityName(c) + "] " + c.name() + " frisked " + f->name() + " and found its " + itemName(f->item) + "!");
   if (truthy(get(si, "friskSteals")) && !c.item) for (auto* f : foeSide(c).active) if (f && !f->fainted() && f->item && !c.item) stealItem(c, *f);
   if (const json* sv = get(si, "selfVolatile")) if (!c.volatiles.has(sv->get<std::string>())) addVolatile(c, c, sv->get<std::string>(), std::nullopt);
+  if (truthy(get(si, "setRandomType"))) setRandomType(c);
   if (const json* st = get(si, "setType"); st && st->is_string() && !c.terastallized && !(c.types().size() == 1 && c.types()[0] == st->get<std::string>())) {
     c.typeOverride = std::vector<std::string>{st->get<std::string>()};
     msg("[" + abilityName(c) + "] " + c.name() + " became the " + st->get<std::string>() + " type!");
@@ -5147,6 +5148,7 @@ void Battle::endOfTurn() {
       for (const char* k : {"atk", "def", "spa", "spd", "spe", "acc", "eva"}) if (c->boosts[boostIndex(k)] < 6) keys.push_back(k);
       if (!keys.empty()) boost(*c, json{{keys[static_cast<size_t>(randInt(rng, 0, static_cast<int>(keys.size()) - 1))], 1}});
     }
+    if (truthy(get(c->hooks(), "randomTypeEachTurn")) && !c->fainted()) setRandomType(*c);
     if (truthy(get(c->hooks(), "fetchesFailedBall")) && !c->fainted() && !c->item && c->side == 0 && failedBall && !ballFetched) {
       c->item = failedBall; ballFetched = true;
       msg("[" + abilityName(*c) + "] " + c->name() + " found a " + itemName(c->item) + "!");
@@ -5811,6 +5813,14 @@ std::optional<int> Battle::randomTurns(const std::string& kind) {
 const json* Battle::firstFieldMod(const char* key) const {
   for (const auto& p : fieldParts()) if (const json* v = get(p.mods, key)) return v;
   return nullptr;
+}
+
+void Battle::setRandomType(BattleCreature& c) {
+  const json* pool = get(data.typechart, "types");
+  if (c.terastallized || c.fainted() || !pool || pool->empty()) return;
+  const std::string t = (*pool)[static_cast<size_t>(randInt(rng, 0, static_cast<int>(pool->size()) - 1))].get<std::string>();
+  c.typeOverride = std::vector<std::string>{t};
+  msg("[" + abilityName(c) + "] " + c.name() + " became the " + t + " type!");
 }
 
 void Battle::holdAltMode(BattleCreature& c) {

@@ -2331,7 +2331,8 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace, Fire Mane. Made by the Fire Pledge and Grass Pledge combo (fieldCombos)."
+        "Not done: Coal Furnace (not in the data), Fire Mane (not in the data). Made by the Fire Pledge and Grass Pledge",
+        "combo (fieldCombos)."
       ],
       "volatileResiduals": {
         "bound": {
@@ -4120,7 +4121,7 @@
         }
       },
       "notes": [
-        "Not done: Coal Furnace, Arenite Wall."
+        "Not done: Coal Furnace (not in the data), Arenite Wall."
       ],
       "flinchDamage": {
         "percent": 0.25,
@@ -4917,8 +4918,8 @@
         }
       ],
       "notes": [
-        "Not done: Honey Gather, Jungle Beat, Wildfire (not in the data). Growth's +2 may stack with sun here, which the",
-        "wiki says it shouldn't."
+        "Not done: Honey Gather, Jungle Beat (not in the data), Wildfire (not in the data). Growth's +2 may stack with sun",
+        "here, which the wiki says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -6295,8 +6296,8 @@
         }
       ],
       "notes": [
-        "Not done: Lunar Idol and Solar Idol and Flying Press ignoring resistances. The Big Pecks and Levitate boosts show",
-        "the stat message, not the wiki's."
+        "Not done: Lunar Idol and Solar Idol (not in the data) and Flying Press ignoring resistances. The Big Pecks and",
+        "Levitate boosts show the stat message, not the wiki's."
       ]
     },
     {
@@ -6788,8 +6789,9 @@
         }
       ],
       "notes": [
-        "Not done: Coal Furnace, Fire Mane. The steam moves get both the 0.9x Water and the 0.5x steam changes here; the",
-        "wiki doesn't say whether they stack. Steam lowers accuracy through the stat message, not the wiki's."
+        "Not done: Coal Furnace (not in the data), Fire Mane (not in the data). The steam moves get both the 0.9x Water and",
+        "the 0.5x steam changes here; the wiki doesn't say whether they stack. Steam lowers accuracy through the stat",
+        "message, not the wiki's."
       ],
       "hazardTypes": {
         "stealth-rock": {
@@ -7908,8 +7910,8 @@
         }
       ],
       "notes": [
-        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize. Shed Skin here cures every turn with its usual",
-        "message."
+        "Not done: Pay Day and Make It Rain giving 100x money, Dragonize (not in the data). Shed Skin here cures every turn",
+        "with its usual message."
       ],
       "volatileResiduals": {
         "bound": {
@@ -8167,7 +8169,8 @@
         }
       ],
       "notes": [
-        "Not done: Defragment, Super U.M.D. Move. Light Metal and Heavy Metal show the stat messages, not the wiki's."
+        "Not done: Defragment (not in the data), Super U (not in the data).M.D. Move. Light Metal and Heavy Metal show the",
+        "stat messages, not the wiki's."
       ],
       "volatileTurns": {
         "magnet-rise": 8
@@ -12699,6 +12702,13 @@
             "bothVolatile": "perish-song",
             "trapsAttacker": true
           }
+        },
+        "download": {
+          "onSwitchIn": {
+            "download": true,
+            "setRandomType": true
+          },
+          "randomTypeEachTurn": true
         }
       },
       "moveOverrides": {
@@ -12849,8 +12859,8 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves and Shadow Sky, Download's random type, Soul Eater, Soul Dew. Switch-in boosts show the",
-        "stat messages."
+        "Not done: Shadow-type moves and Shadow Sky, Soul Eater (not in the data), Soul Dew (not in the data). Switch-in",
+        "boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -13275,7 +13285,7 @@
         }
       ],
       "notes": [
-        "Not done: Soul Dew. Parting Shot's Speed drop is added after its switch effect."
+        "Not done: Soul Dew (not in the data). Parting Shot's Speed drop is added after its switch effect."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
@@ -13616,8 +13626,8 @@
       ],
       "notes": [
         "Not done: the random types (Multitype, RKS System, Camouflage and Terrain Pulse, so no natural type is set), World",
-        "of Nightmares, the field and weather messages. Gravity changes the field when the move is used, not \"while Gravity",
-        "is active\". The wiki gives several messages for the boosted moves; one is used each."
+        "of Nightmares (not in the data), the field and weather messages. Gravity changes the field when the move is used,",
+        "not \"while Gravity is active\". The wiki gives several messages for the boosted moves; one is used each."
       ],
       "guardType": "Dark"
     },
@@ -17062,9 +17072,9 @@
         }
       },
       "notes": [
-        "Not done: Soul Eater, Normal moves against the Salt Form, Arenite Wall, Soul Dew. The Primordial Sea change is",
-        "written as a switch- in change. The As One forms' neighs aren't separate abilities in the data. Which message goes",
-        "with which boosted move is partly a guess."
+        "Not done: Soul Eater (not in the data), Normal moves against the Salt Form, Arenite Wall, Soul Dew (not in the",
+        "data). The Primordial Sea change is written as a switch- in change. The As One forms' neighs aren't separate",
+        "abilities in the data. Which message goes with which boosted move is partly a guess."
       ],
       "secretPower": {
         "type": "status",
