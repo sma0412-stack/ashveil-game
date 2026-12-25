@@ -1,7 +1,7 @@
 import { type Creature, calcStats, displayName } from "../core/creature";
 import type { GameData } from "../core/data";
 import { resolveFormKey, rootSpecies } from "../core/forms";
-import type { AbilityHooks, BoostKey, BossDef, GulpCatch, Id, MajorStatus, Stats } from "../core/types";
+import type { AbilityHooks, BoostKey, BossDef, GulpCatch, Id, MajorStatus, StatKey, Stats } from "../core/types";
 import type { HitRecord, SideId, SlotRef } from "./types";
 import { zeroBoosts } from "./util";
 
@@ -36,6 +36,8 @@ export class BattleCreature {
   addedType: string | null = null;
   /** Raw stats were split or swapped by a move and are recalculated on switching out. */
   rawStatsChanged = false;
+  /** Two of its own stats have traded places (Power Trick); Baton Pass hands that on. */
+  statTrick: [Exclude<StatKey, "hp">, Exclude<StatKey, "hp">] | null = null;
   /** The Tera type it has taken, for the rest of the battle (cleared if it faints). */
   terastallized: string | null = null;
   /** Stellar: types that have had their one-time boost (kept for the whole battle). */
@@ -53,7 +55,7 @@ export class BattleCreature {
   /** Its form before it transformed. */
   preTransformForm: Id = "";
   /** Hits in a row with one move (Fury Cutter). */
-  moveStreak: { id: Id; n: number } | null = null;
+  moveStreak: { id: Id; n: number; turn: number } | null = null;
   /** The turn this creature's move last failed: missed, was blocked or did nothing (Stomping Tantrum). */
   failedTurn = -1;
   /** The turn a stat stage of this creature last went down (Lash Out). */
@@ -71,6 +73,8 @@ export class BattleCreature {
   stockpile = 0;
   stockpileGains: Partial<Record<BoostKey, number>> = {};
   lastMoveId: Id | null = null;
+  /** The move that came of it, if it called another (Metronome, Nature Power). */
+  lastUsedId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
   /** A locksUser move this creature is stuck using. */
@@ -98,6 +102,10 @@ export class BattleCreature {
   damagedThisTurn = false;
   /** Times in a row the current move has been used (Metronome item). */
   consecutiveUses = 0;
+  /** Where its last move was aimed (Instruct). */
+  lastAim: SlotRef | undefined;
+  /** The last turn on which a move it used did something. */
+  workedTurn = -1;
   proteanUsed = false;
   /** The last berry this creature ate (Harvest), and one waiting to be eaten again (Cud Chew). */
   lastBerry: Id | null = null;
@@ -119,6 +127,8 @@ export class BattleCreature {
   /** Turns that have ended since it came in (Slow Start). */
   activeTurns = 0;
   truantLoaf = false;
+  /** How many of its team had fainted when it came in (Supreme Overlord). */
+  fallen = 0;
   /** The last hit a foe's move landed on it this turn: of any kind, and for each category (Metal Burst, Counter, Mirror Coat). */
   lastHits: { any?: HitRecord; physical?: HitRecord; special?: HitRecord } = {};
   /** A single hit just took HP from this holder of an afterHitBelow ability: its healing items wait until the ability has had its turn (Berserk). */
@@ -223,10 +233,14 @@ export class BattleCreature {
     return resolveFormKey(this.data.species, this.rootId, key);
   }
 
+  /** Gives it another ability for now; what the old one had used up starts over. */
+  takeAbility(id: Id) { this.ability = id; this.proteanUsed = false; }
   /** Changes species form, keeping the HP percentage, or with keepDamage the amount of HP already lost. */
   changeForm(formId: Id, adoptAbility: boolean, keepDamage = false) {
     const ratio = this.hp / this.maxHp, lost = this.maxHp - this.hp;
     this.formId = formId;
+    // a new form brings its own types, whatever they had been changed to
+    if (!this.hooks.typeFromItem) { this.setTypes(null); this.weatherTyped = false; }
     this.stats = calcStats(this.data, this.ref, formId);
     this.ref.hp = Math.max(1, keepDamage ? this.stats.hp - lost : Math.round(this.stats.hp * ratio));
     if (adoptAbility) this.ability = this.data.getSpecies(formId).abilities[0] ?? this.ability;
@@ -288,7 +302,8 @@ export class BattleCreature {
     this.setTypes(null);
     this.contactStacks = 0;
     this.toxicCounter = 0;
-    this.lastMoveId = null;
+    this.lastMoveId = this.lastUsedId = null;
+    this.lastAim = undefined;
     this.lockedMove = null;
     this.moveLock = null;
     this.isActive = false;
@@ -310,6 +325,7 @@ export class BattleCreature {
       this.stats = { ...calcStats(this.data, this.ref, this.formId), hp };
     }
     this.rawStatsChanged = false;
+    this.statTrick = null;
     this.ability = this.baseAbility;
   }
 }

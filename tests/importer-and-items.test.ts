@@ -111,7 +111,7 @@ const TEST_ITEMS = [
   { id: "t-iron", name: "Iron", category: "held", held: { grounds: true, statMultipliers: { spe: 0.5 } } },
   { id: "t-float", name: "Float", category: "held", held: { weightMultiplier: 0.5 } },
   { id: "t-grip", name: "Grip", category: "held", held: { volatileTurns: { "t-bind": 7 }, volatileDamage: { "t-bind": 1 / 6 } } },
-  { id: "t-umbrella", name: "Umbrella", category: "held", held: { ignoresWeather: true } },
+  { id: "t-umbrella", name: "Umbrella", category: "held", held: { ignoresWeather: ["downpour"] } },
   { id: "t-ring", name: "Ring", category: "held", held: { noTypeImmunities: true } },
   { id: "t-shell", name: "Shell", category: "held", held: { ignoresTrapping: true } },
   { id: "t-knot", name: "Knot", category: "held", held: { sharesVolatiles: ["t-bind"] } },

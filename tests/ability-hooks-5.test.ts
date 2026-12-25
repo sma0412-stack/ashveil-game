@@ -22,7 +22,7 @@ async function setup(abilities: Record<string, AbilityHooks>) {
 }
 const use = (i: number) => ({ kind: "move" as const, slot: 0, moveIndex: i });
 const pair = async (mine: AbilityHooks, theirs: AbilityHooks, o: { myItem?: string; theirItem?: string } = {}) => {
-  const data = await setup({ mine, theirs, plain: {}, fixed: { cantBeCopied: true } });
+  const data = await setup({ mine, theirs, plain: {}, fixed: { cantBeSwapped: true } });
   const b = battle(data, [mon(data, "3", 50, { ability: "mine", moves: ["jab", "beam"], item: o.myItem ?? null })],
     [mon(data, "1", 50, { ability: "theirs", moves: ["jab", "beam"], item: o.theirItem ?? null })]);
   return { data, b, me: active(b, 0), foe: active(b, 1) };
@@ -38,7 +38,7 @@ describe("ability hooks, fifth batch", () => {
     me.resetOnSwitchOut();
     expect(me.ability).toBe("mine");
   });
-  it("Wandering Spirit-style swap, refused for abilities that can't be copied", async () => {
+  it("Wandering Spirit-style swap, refused for abilities that can't be swapped", async () => {
     let { b, me, foe } = await pair({}, { onContact: { swapAbility: true } });
     b.useMove(me, use(0));
     expect([me.ability, foe.ability]).toEqual(["theirs", "mine"]);

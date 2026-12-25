@@ -78,13 +78,15 @@ describe("ability hooks, fourth batch", () => {
     const vals = Object.values(me.boosts).filter((v) => v !== 0).sort();
     expect(vals).toEqual([-1, 2]);
   });
-  it("power per fainted party member, capped", async () => {
+  it("power per party member that had fainted when the holder came in", async () => {
     const data = await setup({ overlord: { powerPerFaintedAlly: { step: 0.1, max: 5 } } });
     const b = battle(data, [mon(data, "3", 50, { ability: "overlord", moves: ["plain"] }), mon(data, "2", 50), mon(data, "4", 50)], [mon(data, "1", 50)]);
     const me = active(b, 0), foe = active(b, 1), mv = data.getMove("plain");
     const dmg = () => b.computeDamage(me, foe, mv, { moveType: "Normal", power: 60, spread: false, crit: false, roll: 15, ignoreTypeChart: false }).damage;
     const base = dmg();
     b.sides[0].party[1].hp = 0; b.sides[0].party[2].hp = 0;
+    expect(dmg()).toBe(base); // too late to count
+    b.runSwitchInAbility(me, true);
     expect(dmg()).toBeGreaterThan(base);
   });
   it("onDamagingHit field effects: others' stats, a hazard on the attacker's side", async () => {

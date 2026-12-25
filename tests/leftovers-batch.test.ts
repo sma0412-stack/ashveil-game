@@ -743,7 +743,7 @@ describe("fixed damage, Metronome floor and quiet target cures", () => {
     foe.status = "par";
     b.useMove(active(b, 0), mv(0));
     expect(foe.status).toBe("par");
-    expect(b.log).not.toContain("But it failed!");
+    expect(b.log.at(-1)).toBe("But it failed!"); // a status move that does nothing at all still says so
     foe.status = "slp";
     b.useMove(active(b, 0), mv(0));
     expect(foe.status).toBe(null);
@@ -752,7 +752,7 @@ describe("fixed damage, Metronome floor and quiet target cures", () => {
 });
 
 describe("random drops and field-scaled weather and burn damage", () => {
-  it("randomStat with a negative amount lowers a stat, quietly when none can fall", async () => {
+  it("randomStat with a negative amount lowers a stat; as an added effect it says nothing when none can fall", async () => {
     const data = await load();
     data.moves.set("t-sap", { id: "t-sap", name: "t-sap", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [],
       onHitEffects: [{ type: "randomStat", stats: ["atk", "def"], amount: -1, quiet: true }] } as never);
@@ -761,8 +761,10 @@ describe("random drops and field-scaled weather and burn damage", () => {
     b.useMove(active(b, 0), mv(0));
     expect(foe.boosts.atk + foe.boosts.def).toBe(-1);
     foe.boosts.atk = -6; foe.boosts.def = -6;
-    b.useMove(active(b, 0), mv(0));
+    b.applyEffects(active(b, 0), { ...data.getMove("t-sap"), category: "physical" }, [foe], new Set(), 0);
     expect(b.log).not.toContain("But it failed!");
+    b.useMove(active(b, 0), mv(0));
+    expect(b.log.at(-1)).toBe("But it failed!");
   });
   it("weatherDamage and burnDamageMultiplier change with the field", async () => {
     const data = await load();
@@ -1306,7 +1308,7 @@ describe("onSwitchIn message and field consecutiveBoost", () => {
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-rep"] })], [mon(data, "2", 50, {})]);
     const me = active(b, 0), foe = active(b, 1);
     const ctx = { moveType: "Normal", power: 40, spread: false, crit: false, roll: 15, ignoreTypeChart: false } as never;
-    me.lastMoveId = "t-rep"; me.consecutiveUses = 2;
+    me.lastUsedId = "t-rep"; me.consecutiveUses = 2;
     const plain = b.computeDamage(me, foe, data.getMove("t-rep"), ctx).damage;
     b.setTerrain("t-encore", 0, undefined, true, true);
     expect(b.computeDamage(me, foe, data.getMove("t-rep"), ctx).damage).toBeGreaterThan(plain * 1.8);

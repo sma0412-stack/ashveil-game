@@ -64,13 +64,21 @@ describe("ability-changing effects", () => {
     expect(me.ability).toBe("steady");
   });
 
-  it("an unreplaceable ability refuses to be overwritten or swapped", async () => {
-    const { b, foe } = await duel("1", "4");
-    for (const m of ["t-give", "t-entrain", "t-trade"]) {
+  it("an unreplaceable ability refuses to be overwritten, and one that can't be swapped refuses that", async () => {
+    const { b, me, foe } = await duel("1", "4");
+    for (const m of ["t-give", "t-entrain"]) {
       use(b, 0, m);
       expect(last(b)).toBe("But it failed!");
     }
     expect(foe.ability).toBe("fracture-shift");
+    const hooks = b.data.abilities.get("fracture-shift")!.hooks;
+    hooks.cantBeSwapped = true;
+    use(b, 0, "t-trade");
+    expect([last(b), foe.ability]).toEqual(["But it failed!", "fracture-shift"]);
+    // the two rules are separate: some abilities can change hands but not be written over
+    hooks.cantBeSwapped = false;
+    use(b, 0, "t-trade");
+    expect([me.ability, foe.ability]).toEqual(["fracture-shift", "steady"]);
   });
 });
 

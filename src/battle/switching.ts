@@ -22,7 +22,7 @@ export const switching = part({
     this.runDrags();
     while (this.pendingEjects.length) {
       const { holder: h, how } = this.pendingEjects.shift()!;
-      if (this.ended || h.fainted || !h.isActive) continue;
+      if (this.ended || h.fainted || !h.isActive || !this.foeSide(h).party.some((p) => !p.fainted)) continue;
       if (how === "ability" && this.opts.wild && h.side === 1) { this.msg(`[${this.abilityName(h)}] ${h.name} fled!`); this.fled = true; this.finish(); return; }
       if (!this.benchFor(h.side).length) continue;
       this.pursue(h);
@@ -134,7 +134,7 @@ export const switching = part({
       boosts: pass === "substitute" ? {} : { ...out.boosts }, sub: out.substituteHp,
       vols: [...out.volatiles].filter(([v]) => passes(v)),
       src: [...out.volatileSource].filter(([v]) => passes(v)),
-      crit: [...out.critTyped].filter(passes),
+      crit: [...out.critTyped].filter(passes), trick: pass === "substitute" ? null : out.statTrick,
     } : null;
     const restart = out ? this.gasLeaving(out) : [];
     if (out) { this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null; }
@@ -147,6 +147,7 @@ export const switching = part({
       for (const [v, n] of kept.vols) incoming.volatiles.set(v, n);
       for (const [v, s] of kept.src) incoming.volatileSource.set(v, s);
       for (const v of kept.crit) incoming.critTyped.add(v);
+      if (kept.trick) this.tradeStats(incoming, kept.trick);
       if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
     }
     this.onEntry(incoming);
@@ -236,11 +237,13 @@ export const switching = part({
   },
   /** Trapping volatiles keep a creature in; Ghost types get out unless a trapsFoes ability catches ghosts. */
   canSwitchOut(c: BattleCreature): boolean {
+    if (c.commanding || c.commandedBy) return false;
     if (this.heldOf(c)?.ignoresTrapping) return true;
+    if (c.carriedBy) return false;
     const ghost = c.types.includes("Ghost");
     if (!ghost) {
       if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
-      if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder) || c.carriedBy || c.commanding || c.commandedBy) return false;
+      if (c.volatiles.has("trapped") || this.hasVolatileWith(c, (d) => !!d.trapsHolder)) return false;
     }
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;

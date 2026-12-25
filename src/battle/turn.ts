@@ -95,7 +95,7 @@ export const turn = part({
       e.spe = this.turnSpeed(e.c);
       if (e.a.kind !== "move") continue;
       const mv = this.moveFor(e.c, e.a);
-      e.prio = mv.priority + this.priorityBonus(e.c, mv) + e.edge;
+      e.prio = (e.c.volatiles.has("recharge") ? 0 : mv.priority + this.priorityBonus(e.c, mv)) + e.edge;
     }
     q.push(...rest.sort((x, y) => x.order - y.order || y.prio - x.prio || y.spe - x.spe || x.tie - y.tie));
   },
@@ -121,7 +121,7 @@ export const turn = part({
     for (const q of movers()) if (q.a.kind === "move" && q.a.mega && !q.c.fainted) this.megaEvolve(q.c);
     for (const q of movers()) if (q.a.kind === "move" && q.a.tera && !q.c.fainted) this.terastallize(q.c);
     for (const q of movers()) {
-      const pt = q.a.kind === "move" ? this.moveFor(q.c, q.a).preTurn : undefined;
+      const pt = q.a.kind === "move" && !q.c.volatiles.has("recharge") ? this.moveFor(q.c, q.a).preTurn : undefined;
       if (pt?.message) this.msg(pt.message.replace(/\{name\}/g, q.c.name));
       if (pt?.volatile) this.addVolatile(q.c, q.c, pt.volatile);
     }
@@ -138,6 +138,7 @@ export const turn = part({
   /** Things that wait for a quiet moment (after each hit, each action, the weather and the end of the turn): berries, abilities shaking off a status. */
   update() {
     if (this.ended) return;
+    this.primalCheck();
     for (const c of this.bySpeed()) {
       if (c.fainted) continue;
       this.syncBestStat(c);
@@ -150,7 +151,7 @@ export const turn = part({
       }
       const hk = c.hooks;
       if (hk.shedsBlocked) {
-        const blocked = (st: string) => !!hk.statusImmunities?.some((x) => x === st || (x === "psn" && st === "tox"));
+        const blocked = (st: string) => !![...hk.statusImmunities ?? [], ...hk.allyStatusImmunities ?? []].some((x) => x === st || (x === "psn" && st === "tox"));
         if (c.status && blocked(c.status)) { c.status = null; this.msg(`[${this.abilityName(c)}] ${c.name} was cured of its status!`); }
         for (const v of hk.volatileImmunities ?? []) if (c.volatiles.has(v)) this.endVolatile(c, v);
       }
@@ -234,7 +235,7 @@ export const turn = part({
       one(c, 100, 0, () => {
         // whoever falls asleep in the middle of a rampage calms down, without the confusion
         if (c.status === "slp" && c.locked?.kind === "rampage" && this.data.getMove(c.locked.moveId).rampage) c.locked = null;
-        if (c.rampageOver && c.status !== "slp" && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
+        if (c.rampageOver && !c.volatiles.has("confusion")) this.addVolatile(c, c, "confusion");
         c.rampageOver = false;
       });
       for (const v of c.volatiles.keys()) one(c, this.data.volatiles.get(v)?.turnEnd ?? 100, 0, () => this.volatileTurnEnd(c, v));
@@ -284,7 +285,7 @@ export const turn = part({
     for (const c of order) {
       if (c.fainted) continue;
       this.residualHooks(c, "weather");
-      if (!pct || c.fainted || c.hooks.magicGuard || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
+      if (!pct || c.fainted || c.hooks.magicGuard || c.hooks.weatherImmunities?.includes(w.id) || w.immuneTypes?.some((t) => c.types.includes(t)) || this.heldOf(c)?.weatherImmune) continue;
       if (c.locked?.invulnerable && w.sparesInvulnerable?.includes(c.locked.invulnerable)) continue;
       this.msg(`${c.name} is buffeted by the ${w.name}!`);
       this.applyDamage(c, Math.max(1, Math.floor(c.maxHp * pct)), { indirect: true });

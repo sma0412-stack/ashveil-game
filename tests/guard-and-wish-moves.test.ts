@@ -85,11 +85,16 @@ describe("sealing, locking and swapping", () => {
   it("swaps hazards and side conditions between the sides", async () => {
     const { b } = await duel();
     b.sides[0].hazards.set("shards", 1);
+    b.sides[1].conditions.set("barrier-veil", 3);
     b.sides[1].conditions.set("t-qguard", 1);
     use(b, 0, "t-court");
     expect(b.sides[1].hazards.get("shards")).toBe(1);
-    expect(b.sides[0].conditions.has("t-qguard")).toBe(true);
+    expect(b.sides[0].conditions.get("barrier-veil")).toBe(3);
+    expect(b.sides[1].conditions.has("t-qguard")).toBe(true); // a guard put up this turn stays where it is
     expect(b.sides[0].hazards.size).toBe(0);
+    b.sides[1].hazards.clear(); b.sides[0].conditions.clear();
+    use(b, 0, "t-court");
+    expect(b.log.at(-1)).toBe("But it failed!"); // nothing to swap
   });
 });
 

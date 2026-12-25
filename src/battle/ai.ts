@@ -54,7 +54,7 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, moveI
   if (mv.failsIfHit && !b.hasVolatileWith(user, (d) => !!d.substitute)) v *= 0.5;
   if (mv.needsSprung) v *= target.ref.moves.some((m) => b.data.moves.get(m.id)?.category === "physical") ? 0.6 : 0.1;
   // A two-turn move is about half as good unless it strikes at once; a target out of reach may still be there.
-  const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || (!!b.activeWeather && !!mv.charge.skipInWeather?.includes(b.activeWeather.id));
+  const instant = !mv.charge || user.locked?.moveId === mv.id || !!b.heldOf(user)?.skipCharge || !!mv.charge.skipInWeather?.includes(b.weatherFor(user) ?? "");
   if (!instant) v *= 0.5;
   if (b.invulnerableTo(user, target, mv)) v *= 0.3;
   // A delayed attack lands later and fails while one is already pending on that position.

@@ -18503,6 +18503,9 @@
     {
       "id": "trapped",
       "name": "trapped",
+      "immuneTypes": [
+        "Ghost"
+      ],
       "startMessage": "{name} can no longer escape!",
       "endMessage": "",
       "trapsHolder": true,

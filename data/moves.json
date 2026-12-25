@@ -261,7 +261,8 @@
       "allyanim",
       "bypasssub"
     ],
-    "description": "Makes the target act next this turn."
+    "description": "Makes the target act next this turn.",
+    "needsDoubles": true
   },
   {
     "id": "agility",
@@ -4556,7 +4557,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Changes the target’s move’s type to Electric if it hasn’t moved yet this turn."
+    "description": "Changes the target’s move’s type to Electric if it hasn’t moved yet this turn.",
+    "needsTargetToMove": true
   },
   {
     "id": "electro-ball",
@@ -6114,7 +6116,8 @@
       "failcopycat",
       "noassist"
     ],
-    "description": "Redirects the target’s single-target effects to the user for this turn."
+    "description": "Redirects the target’s single-target effects to the user for this turn.",
+    "needsDoubles": true
   },
   {
     "id": "force-palm",
@@ -6767,7 +6770,16 @@
       "mirror",
       "protect"
     ],
-    "description": "Lower the targets Defense by 1 stage. Damage is increased by 50% during Gravitys effect."
+    "description": "Lower the targets Defense by 1 stage. Damage is increased by 50% during Gravitys effect.",
+    "powerBoost": [
+      {
+        "when": "pseudo",
+        "pseudo": [
+          "gravity"
+        ],
+        "multiplier": 1.5
+      }
+    ]
   },
   {
     "id": "gravity",
@@ -8442,12 +8454,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "trapped"
-      },
-      {
-        "type": "volatile",
         "volatile": "trapped",
-        "toSelf": true
+        "both": true
       }
     ],
     "flags": [
@@ -11077,7 +11085,8 @@
         }
       },
       {
-        "type": "selfSwitch"
+        "type": "selfSwitch",
+        "ifStatsMoved": true
       }
     ],
     "flags": [
@@ -12366,7 +12375,8 @@
       "mirror",
       "protect"
     ],
-    "description": "Makes the target act last this turn."
+    "description": "Makes the target act last this turn.",
+    "needsDoubles": true
   },
   {
     "id": "quick-attack",
@@ -12517,7 +12527,8 @@
       "noassist",
       "powder"
     ],
-    "description": "Redirects the target’s single-target effects to the user for this turn."
+    "description": "Redirects the target’s single-target effects to the user for this turn.",
+    "needsDoubles": true
   },
   {
     "id": "raging-bull",
@@ -13284,7 +13295,8 @@
       },
       {
         "type": "volatile",
-        "volatile": "roost"
+        "volatile": "roost",
+        "unlessFailed": true
       }
     ],
     "flags": [
@@ -16874,7 +16886,10 @@
       "protect"
     ],
     "description": "Grounds the target, and hits even Flying-type or levitating Pokémon.",
-    "hitsAirborne": true
+    "hitsAirborne": true,
+    "hitsInvulnerable": [
+      "air"
+    ]
   },
   {
     "id": "thousand-waves",
@@ -20130,7 +20145,8 @@
       "protect",
       "reflectable"
     ],
-    "description": "Forces the target’s opponents to aim at the target for the rest of the turn."
+    "description": "Forces the target’s opponents to aim at the target for the rest of the turn.",
+    "needsDoubles": true
   },
   {
     "id": "steel-beam",

@@ -108,7 +108,7 @@ describe("healing and stat effects aimed at the target", () => {
   it("sap heals by the target's Attack before lowering it", async () => {
     const { b, me, foe } = await duel();
     me.hp = 1;
-    const atk = b.stat(foe, "atk");
+    const atk = b.stagedStat(foe, "atk"); // with its stages, without what its ability adds
     use(b, "t-sap");
     expect(me.hp).toBe(Math.min(me.maxHp, 1 + atk));
     expect(foe.boosts.atk).toBe(-1);

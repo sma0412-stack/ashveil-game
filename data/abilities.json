@@ -106,7 +106,16 @@
         "taunt",
         "encore",
         "torment",
-        "disable"
+        "disable",
+        "heal-block"
+      ],
+      "allyVolatileImmunities": [
+        "infatuation",
+        "taunt",
+        "encore",
+        "torment",
+        "disable",
+        "heal-block"
       ]
     }
   },
@@ -301,7 +310,8 @@
       ],
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "countsAsleep": true
+      "countsAsleep": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -310,7 +320,6 @@
     "description": "Goes inside the mouth of an ally Dondozo if one is on the field.",
     "hooks": {
       "cantBeCopied": true,
-      "cantBeReplaced": true,
       "commander": {
         "partnerSpecies": [
           "977"
@@ -323,7 +332,8 @@
           "spe": 2
         },
         "message": "{name} was swallowed by {partner} and became {partner}'s commander!"
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -506,7 +516,8 @@
         "damagePercent": 0.125,
         "message": "Its disguise served it as a decoy!",
         "brokenForm": "busted"
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -579,6 +590,12 @@
             "rain"
           ],
           "healPercent": 0.125
+        },
+        {
+          "weather": [
+            "sun"
+          ],
+          "damagePercent": 0.125
         }
       ]
     }
@@ -608,12 +625,21 @@
     "description": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
     "hooks": {
       "onContact": {
-        "statuses": [
-          "psn",
-          "par",
-          "slp"
+        "statusChances": [
+          [
+            "slp",
+            11
+          ],
+          [
+            "par",
+            10
+          ],
+          [
+            "psn",
+            9
+          ]
         ],
-        "chance": 30
+        "blockedByFlag": "powder"
       }
     }
   },
@@ -932,7 +958,6 @@
     "description": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
     "hooks": {
       "inertWhenTransformed": true,
-      "cantBeCopied": true,
       "cantBeReplaced": true,
       "gulpMissile": {
         "moves": [
@@ -1086,7 +1111,8 @@
       "inertWhenTransformed": true,
       "alternatesMode": true,
       "cantBeCopied": true,
-      "altModeForm": "hangry"
+      "altModeForm": "hangry",
+      "cantBeSwapped": true
     }
   },
   {
@@ -1148,6 +1174,10 @@
           ],
           "healPercent": 0.0625
         }
+      ],
+      "weatherImmunities": [
+        "hail",
+        "snow"
       ]
     }
   },
@@ -1167,7 +1197,8 @@
           "hail"
         ],
         "brokenForm": "noice"
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -1199,7 +1230,8 @@
     "description": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
     "hooks": {
       "illusion": true,
-      "cantBeCopied": true
+      "cantBeCopied": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -1653,7 +1685,8 @@
     "hooks": {
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "typeFromItem": true
+      "typeFromItem": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -1692,7 +1725,8 @@
     "hooks": {
       "inertWhenTransformed": true,
       "neutralizesAbilities": true,
-      "cantBeCopied": true
+      "cantBeCopied": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -1764,7 +1798,12 @@
         "flags": [
           "powder"
         ]
-      }
+      },
+      "weatherImmunities": [
+        "sandstorm",
+        "hail",
+        "snow"
+      ]
     }
   },
   {
@@ -1908,7 +1947,8 @@
       "onPoisonInflicted": {
         "volatile": "confusion"
       },
-      "cantBeCopied": true
+      "cantBeCopied": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -1999,9 +2039,11 @@
         "weather": [
           "sun"
         ],
+        "evenSheltered": true,
         "multiplier": 1.3,
         "speMultiplier": 1.5
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -2087,7 +2129,8 @@
         ],
         "multiplier": 1.3,
         "speMultiplier": 1.5
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -2227,7 +2270,8 @@
     "hooks": {
       "cantBeCopied": true,
       "cantBeReplaced": true,
-      "typeFromItem": true
+      "typeFromItem": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -2289,6 +2333,9 @@
           ],
           "multiplier": 1.3
         }
+      ],
+      "weatherImmunities": [
+        "sandstorm"
       ]
     }
   },
@@ -2306,6 +2353,9 @@
             "spe": 2
           }
         }
+      ],
+      "weatherImmunities": [
+        "sandstorm"
       ]
     }
   },
@@ -2341,6 +2391,9 @@
           ],
           "multiplier": 0.8
         }
+      ],
+      "weatherImmunities": [
+        "sandstorm"
       ]
     }
   },
@@ -2372,7 +2425,8 @@
         "atEndOfTurn": true,
         "onEntry": true,
         "minLevel": 20
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -2528,7 +2582,8 @@
             "tox"
           ]
         }
-      ]
+      ],
+      "cantBeSwapped": true
     }
   },
   {
@@ -2571,7 +2626,8 @@
       "statMultipliers": [
         {
           "weather": [
-            "snow"
+            "snow",
+            "hail"
           ],
           "stats": {
             "spe": 2
@@ -2601,10 +2657,15 @@
       "evasion": [
         {
           "weather": [
-            "snow"
+            "snow",
+            "hail"
           ],
           "multiplier": 0.8
         }
+      ],
+      "weatherImmunities": [
+        "hail",
+        "snow"
       ]
     }
   },
@@ -2631,6 +2692,14 @@
           "stats": {
             "spa": 1.5
           }
+        }
+      ],
+      "onResidual": [
+        {
+          "weather": [
+            "sun"
+          ],
+          "damagePercent": 0.125
         }
       ]
     }
@@ -2744,7 +2813,8 @@
             "kings-shield"
           ]
         }
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -2949,6 +3019,9 @@
     "hooks": {
       "statusImmunities": [
         "slp"
+      ],
+      "allyStatusImmunities": [
+        "slp"
       ]
     }
   },
@@ -3051,7 +3124,8 @@
         "form": "terastal",
         "adoptAbility": true,
         "message": "{name} transformed!"
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -3227,7 +3301,8 @@
     "name": "Truant",
     "description": "Skips every second turn.",
     "hooks": {
-      "truant": true
+      "truant": true,
+      "keepsAgainstMoves": true
     }
   },
   {
@@ -3294,7 +3369,8 @@
         {
           "multiplier": 1.1
         }
-      ]
+      ],
+      "allyAccuracy": 1.1
     }
   },
   {
@@ -3448,6 +3524,9 @@
           "wind"
         ],
         "selfVolatile": "charge"
+      },
+      "onAllyTailwind": {
+        "volatile": "charge"
       }
     }
   },
@@ -3463,6 +3542,12 @@
         "stats": {
           "atk": 1
         }
+      },
+      "onAllyTailwind": {
+        "stats": {
+          "atk": 1
+        },
+        "onEntry": true
       }
     }
   },
@@ -3474,7 +3559,9 @@
       "cantBeCopied": true,
       "onImmunity": {
         "onlySuperEffective": true
-      }
+      },
+      "traceable": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -3498,7 +3585,8 @@
         "aboveForm": "base",
         "belowForm": "zen",
         "atEndOfTurn": true
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -3512,7 +3600,8 @@
       "heroForm": {
         "form": "hero",
         "message": "{name} underwent a heroic transformation!"
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -3683,7 +3772,8 @@
             "atk": 1.5
           }
         }
-      ]
+      ],
+      "locksMove": true
     }
   },
   {
@@ -3698,7 +3788,8 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -3713,7 +3804,8 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -3731,7 +3823,8 @@
         "once": true
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeReplaced": true,
+      "cantBeSwapped": true
     }
   },
   {
@@ -3790,7 +3883,7 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   },
   {
@@ -3809,7 +3902,7 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   },
   {
@@ -3828,7 +3921,7 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   },
   {
@@ -3847,7 +3940,7 @@
         }
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   },
   {
@@ -3900,7 +3993,9 @@
       "allyStatusImmunities": [
         "psn",
         "tox"
-      ]
+      ],
+      "shedsBlocked": true,
+      "curesAllies": true
     }
   },
   {
@@ -3915,7 +4010,8 @@
         "threshold": 0.5,
         "formChange": "complete",
         "atEndOfTurn": true
-      }
+      },
+      "cantBeSwapped": true
     }
   },
   {
@@ -3974,7 +4070,7 @@
         "clearTerrain": true
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   },
   {
@@ -3986,7 +4082,7 @@
         "message": "{name} made its shell gleam! It's distorting type matchups!"
       },
       "cantBeCopied": true,
-      "cantBeReplaced": true
+      "cantBeSwapped": true
     }
   }
 ]

@@ -113,7 +113,7 @@ export const fields = part({
     if (!def) return;
     const cur = this.weather ? this.data.weather.get(this.weather.id) : undefined;
     if (cur?.primal && !def.primal) { this.msg(cur.blockMessage ?? "But it failed!"); return; }
-    if (cur?.primal && cur.id === id) return;
+    if ((cur?.primal || source) && cur?.id === id) return; // already up
     if (this.weatherBlocked(id)) { this.msg(this.fieldParts().find((p) => p.mods.blockedWeatherMessage)?.mods.blockedWeatherMessage ?? `The ${def.name} couldn't start here!`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.weatherTurns?.[id] ?? fieldTurns;
@@ -236,7 +236,8 @@ export const fields = part({
     if (!f) return true;
     if (f.types && !f.types.some((t) => c.types.includes(t))) return false;
     if (f.notTypes && f.notTypes.some((t) => c.types.includes(t))) return false;
-    if (f.grounded !== undefined && this.isGrounded(c) !== f.grounded) return false;
+    // what is underground, underwater or high in the air isn't touching the field
+    if (f.grounded !== undefined && (this.isGrounded(c) && !(f.grounded && this.hiddenIn(c))) !== f.grounded) return false;
     if (f.exemptAbilities && f.exemptAbilities.includes(c.ability)) return false;
     if (f.abilities && !f.abilities.includes(c.ability)) return false;
     if (f.statuses && !(c.status && f.statuses.includes(c.status))) return false;
@@ -637,7 +638,7 @@ export const fields = part({
     const def = this.data.pseudo.get(id);
     if (!def) return;
     if (toggle && !def.noToggle && this.pseudo.has(id)) { this.pseudo.delete(id); this.msg(`${def.name} ended.`); return; }
-    if ((!allowRefresh || def.noToggle) && this.pseudo.has(id)) { this.msg(`${def.name} is already in effect.`); return; }
+    if ((!allowRefresh || def.noToggle) && this.pseudo.has(id)) { this.fail(`${def.name} is already in effect.`); return; }
     let fieldTurns: number | undefined;
     for (const p of this.fieldParts()) fieldTurns = p.mods.pseudoTurns?.[id] ?? fieldTurns;
     this.pseudo.set(id, turns ?? this.randomTurns(id) ?? (source ? this.heldOf(source)?.extendsTurns?.[id] : undefined) ?? fieldTurns ?? def.defaultTurns);

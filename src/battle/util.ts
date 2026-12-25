@@ -45,6 +45,6 @@ export const zeroBoosts = () => Object.fromEntries(BOOST_KEYS.map((k) => [k, 0])
  */
 export const FALLBACK_MOVE: MoveDef = {
   id: "__fallback", name: "Frantic Swipe", type: "???", category: "physical", power: 50, accuracy: null, pp: 1,
-  priority: 0, target: "randomFoe", critRate: 0, multiHit: null, flags: ["contact"],
+  priority: 0, target: "randomFoe", critRate: 0, multiHit: null, flags: ["contact", "protect"],
   onHitEffects: [{ type: "recoil", percentOfMaxHp: 0.25, direct: true }],
 };

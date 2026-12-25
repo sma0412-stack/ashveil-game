@@ -75,6 +75,9 @@ export class Battle {
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   chosen = new Map<BattleCreature, Action>();
   /** Set by a selfSwitch effect; carried out once the move has finished. */
+  /** While a move's effects run: the current one did nothing; an earlier one did something. */
+  effectMissed = false;
+  effectWorked = false;
   selfSwitch: { c: BattleCreature; passBoosts: boolean | "substitute"; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
@@ -128,6 +131,7 @@ export class Battle {
     // creatures already out when the battle begins did not switch in, so hazards laid now (a field seed) wait for later switch-ins
     this.openingEntries = true;
     try { for (const c of entrants) this.onEntry(c); } finally { this.openingEntries = false; }
+    this.update();
     this.settleBoosts();
     this.runEjects();
   }
@@ -216,8 +220,6 @@ export class Battle {
   /** A move a creature uses that isn't one of its own slots (Dancer); read once by useMoveInner. */
   externalMove: { user: BattleCreature; move: MoveDef } | null = null;
   dancing = false;
-  /** The category a categoryByBetterStat move picked for this use (Shell Side Arm); physical also makes contact. */
-  categoryShift: { user: BattleCreature; moveId: Id; category: "physical" | "special" } | null = null;
   /** Creatures pulled forward by an ally's chainsWithAllies move this turn (Round). */
   chained = new Set<BattleCreature>();
   snatching = false;
@@ -228,7 +230,6 @@ export class Battle {
   chanceBoost = 1;
   /** The move announced before the current one, and on which turn (Fusion Flare and Bolt). */
   precedingMove: { id: Id; turn: number } | null = null;
-  lastAnnounced: { id: Id; turn: number } | null = null;
   /** Type changes that last for the rest of a turn (Ion Deluge). */
   turnRetypes: { turn: number; from: string; to: string }[] = [];
   /** Money scattered by the player's moves (Pay Day), and the prize multiplier (Happy Hour), for the game to pay out. */

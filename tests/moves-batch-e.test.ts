@@ -70,7 +70,6 @@ describe("moves batch e", () => {
     const b = battle(data, [mon(data, "1", 50, { moves: ["t-flare"] })], [mon(data, "3", 50, { moves: ["t-bolt"] })]);
     const me = active(b, 0), foe = active(b, 1);
     b.useMove(foe, mv(0));
-    b.precedingMove = b.lastAnnounced;
     expect(b.basePowerFor(me, foe, data.getMove("t-flare"))).toBe(100);
     b.precedingMove = { id: "t-wait", turn: b.turn };
     expect(b.basePowerFor(me, foe, data.getMove("t-flare"))).toBe(50);

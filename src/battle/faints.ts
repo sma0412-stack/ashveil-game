@@ -87,7 +87,7 @@ export const faints = part({
   },
   bossImmune(target: BattleCreature, move: MoveDef): boolean {
     if (!target.boss?.immunities?.moves?.includes(move.id)) return false;
-    this.msg(`${target.name} resisted the attack!`);
+    this.fail(`${target.name} resisted the attack!`);
     return true;
   },
   bossSideChange(side: Side, ch: BossSideChange) {
@@ -103,7 +103,7 @@ export const faints = part({
     side.conditions.set(ch.id, ch.turns ?? sc.defaultTurns);
     this.msg(`${sc.name} took hold on ${side.id === 0 ? "your" : "the opposing"} side!`);
     if ((sc.speedMultiplier ?? 1) > 1) {
-      for (const a of side.active) if (a && !a.fainted && a.hooks.onAllyTailwind) this.boost(a, a.hooks.onAllyTailwind.stats);
+      for (const a of side.active) if (a && !a.fainted) this.catchTailwind(a);
     }
   },
   /** Applies a boss effect (on entry or on a shield break), in BossEffect field order. */
@@ -122,7 +122,7 @@ export const faints = part({
       }
     }
     if (e.ability) {
-      c.ability = e.ability;
+      c.takeAbility(e.ability);
       this.msg(`${c.name} gained ${this.data.abilities.get(e.ability)?.name ?? e.ability}!`);
       this.runSwitchInAbility(c);
     }
@@ -214,7 +214,7 @@ export const faints = part({
     for (const o of this.allActive()) if (o !== c && o.hooks.onAnyFaint) this.boost(o, o.hooks.onAnyFaint.stats);
     const heir = this.allyOf(c);
     if (heir?.hooks.inheritsAllyAbility && !this.data.abilities.get(c.ability)?.hooks?.cantBeCopied && heir.ability !== c.ability) {
-      heir.ability = c.ability;
+      heir.takeAbility(c.ability);
       this.msg(`${heir.name} took over ${c.name}'s ${this.abilityName(heir)}!`);
     }
     if (c.side === 1) this.awardExp(c);

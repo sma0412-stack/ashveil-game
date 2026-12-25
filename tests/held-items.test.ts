@@ -83,14 +83,23 @@ describe("held items", () => {
     const data = await setup();
     const b = battle(data, [mon(data, "3", 50, { moves: ["plain"], item: "tempo-ring" })], [mon(data, "1", 50)]);
     const me = active(b, 0), foe = active(b, 1), plain = data.getMove("plain");
-    me.lastMoveId = "plain";
+    me.lastUsedId = "plain";
     me.consecutiveUses = 0;
     const d0 = b.computeDamage(me, foe, plain, ctx("Normal")).damage;
     me.consecutiveUses = 2;
     expect(b.computeDamage(me, foe, plain, ctx("Normal")).damage).toBeGreaterThan(d0);
     foe.stats.hp = 999; foe.hp = 999;
-    b.useMove(me, move()); b.useMove(me, move()); b.useMove(me, move());
-    expect(me.consecutiveUses).toBe(5);
+    const use = () => { b.useMove(me, move()); b.turn++; };
+    use(); use(); use();
+    expect(me.consecutiveUses).toBe(2);
+    // a use that doesn't get through ends the row
+    data.volatiles.set("t-guard", { id: "t-guard", name: "Guard", startMessage: "", endMessage: "", duration: 1, protect: {} } as never);
+    plain.flags = ["protect"];
+    foe.volatiles.set("t-guard", 1);
+    use();
+    foe.volatiles.delete("t-guard");
+    use();
+    expect(me.consecutiveUses).toBe(0);
   });
   it("Mental Herb style: the volatile is removed at once and the herb used", async () => {
     const data = await setup();

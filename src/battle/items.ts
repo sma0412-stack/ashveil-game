@@ -134,7 +134,7 @@ export const items = part({
     this.consumeItem(c);
     if (s.rule) this.applyFieldRule(s.rule, name, [c]);
     if (s.types && !c.fainted) { c.setTypes(s.types); this.msg(`${c.name} became ${s.types.join("/")} type!`); }
-    if (s.ability && !c.fainted) { c.ability = s.ability; this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
+    if (s.ability && !c.fainted) { c.takeAbility(s.ability); this.msg(`${c.name}'s ability became ${this.abilityName(c)}!`); }
     for (const id of s.moves ?? []) if (!c.fainted && this.data.moves.has(id)) this.applyEffects(c, this.data.getMove(id), [c], new Set(), 0);
     if (s.effects?.length && !c.fainted) this.applyEffects(c, { ...this.fallbackMove, id: "field-seed", category: "status", onHitEffects: s.effects }, [c], new Set(), 0);
     for (const h of s.hazardsBothSides ?? []) {

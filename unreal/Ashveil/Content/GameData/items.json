@@ -365,6 +365,9 @@
     "megaStone": {
       "baseForm": "373",
       "megaForm": "373-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -374,6 +377,9 @@
     "megaStone": {
       "baseForm": "475",
       "megaForm": "475-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -383,6 +389,9 @@
     "megaStone": {
       "baseForm": "15",
       "megaForm": "15-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -392,6 +401,9 @@
     "megaStone": {
       "baseForm": "719",
       "megaForm": "719-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -401,6 +413,9 @@
     "megaStone": {
       "baseForm": "460",
       "megaForm": "460-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -702,6 +717,9 @@
     "megaStone": {
       "baseForm": "260",
       "megaForm": "260-mega"
+    },
+    "fling": {
+      "power": 80
     }
   },
   {
@@ -3083,6 +3101,9 @@
         "multiplier": 1.2
       },
       "itemType": "Dragon"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3096,6 +3117,9 @@
         "multiplier": 1.2
       },
       "itemType": "Dark"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3109,6 +3133,9 @@
         "multiplier": 1.2
       },
       "itemType": "Ground"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3122,6 +3149,9 @@
         "multiplier": 1.2
       },
       "itemType": "Fighting"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3135,6 +3165,9 @@
         "multiplier": 1.2
       },
       "itemType": "Fire"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3148,6 +3181,9 @@
         "multiplier": 1.2
       },
       "itemType": "Ice"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3161,6 +3197,9 @@
         "multiplier": 1.2
       },
       "itemType": "Bug"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3174,6 +3213,9 @@
         "multiplier": 1.2
       },
       "itemType": "Steel"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3187,6 +3229,9 @@
         "multiplier": 1.2
       },
       "itemType": "Grass"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3200,6 +3245,9 @@
         "multiplier": 1.2
       },
       "itemType": "Psychic"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3213,6 +3261,9 @@
         "multiplier": 1.2
       },
       "itemType": "Fairy"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3226,6 +3277,9 @@
         "multiplier": 1.2
       },
       "itemType": "Flying"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3239,6 +3293,9 @@
         "multiplier": 1.2
       },
       "itemType": "Water"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3252,6 +3309,9 @@
         "multiplier": 1.2
       },
       "itemType": "Ghost"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3265,6 +3325,9 @@
         "multiplier": 1.2
       },
       "itemType": "Rock"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3278,6 +3341,9 @@
         "multiplier": 1.2
       },
       "itemType": "Poison"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3291,6 +3357,9 @@
         "multiplier": 1.2
       },
       "itemType": "Electric"
+    },
+    "fling": {
+      "power": 90
     }
   },
   {
@@ -3804,9 +3873,12 @@
     "id": "utility-umbrella",
     "name": "Utility Umbrella",
     "category": "held",
-    "description": "Held: Rain and harsh sunlight don't change the damage of moves that hit the holder.",
+    "description": "Held: Rain and harsh sunlight don't affect the holder: not the damage of moves that hit it, nor its own weather abilities and moves.",
     "held": {
-      "ignoresWeather": true
+      "ignoresWeather": [
+        "rain",
+        "sun"
+      ]
     },
     "fling": {
       "power": 60
@@ -3965,6 +4037,9 @@
     "description": "Held: A Silvally with RKS System becomes Bug type, and Multi-Attack becomes Bug type.",
     "held": {
       "itemType": "Bug"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -3974,6 +4049,9 @@
     "description": "Held: A Silvally with RKS System becomes Dark type, and Multi-Attack becomes Dark type.",
     "held": {
       "itemType": "Dark"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -3983,6 +4061,9 @@
     "description": "Held: A Silvally with RKS System becomes Dragon type, and Multi-Attack becomes Dragon type.",
     "held": {
       "itemType": "Dragon"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -3992,6 +4073,9 @@
     "description": "Held: A Silvally with RKS System becomes Electric type, and Multi-Attack becomes Electric type.",
     "held": {
       "itemType": "Electric"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4001,6 +4085,9 @@
     "description": "Held: A Silvally with RKS System becomes Fairy type, and Multi-Attack becomes Fairy type.",
     "held": {
       "itemType": "Fairy"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4010,6 +4097,9 @@
     "description": "Held: A Silvally with RKS System becomes Fighting type, and Multi-Attack becomes Fighting type.",
     "held": {
       "itemType": "Fighting"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4019,6 +4109,9 @@
     "description": "Held: A Silvally with RKS System becomes Fire type, and Multi-Attack becomes Fire type.",
     "held": {
       "itemType": "Fire"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4028,6 +4121,9 @@
     "description": "Held: A Silvally with RKS System becomes Flying type, and Multi-Attack becomes Flying type.",
     "held": {
       "itemType": "Flying"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4037,6 +4133,9 @@
     "description": "Held: A Silvally with RKS System becomes Ghost type, and Multi-Attack becomes Ghost type.",
     "held": {
       "itemType": "Ghost"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4046,6 +4145,9 @@
     "description": "Held: A Silvally with RKS System becomes Grass type, and Multi-Attack becomes Grass type.",
     "held": {
       "itemType": "Grass"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4055,6 +4157,9 @@
     "description": "Held: A Silvally with RKS System becomes Ground type, and Multi-Attack becomes Ground type.",
     "held": {
       "itemType": "Ground"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4064,6 +4169,9 @@
     "description": "Held: A Silvally with RKS System becomes Ice type, and Multi-Attack becomes Ice type.",
     "held": {
       "itemType": "Ice"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4073,6 +4181,9 @@
     "description": "Held: A Silvally with RKS System becomes Poison type, and Multi-Attack becomes Poison type.",
     "held": {
       "itemType": "Poison"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4082,6 +4193,9 @@
     "description": "Held: A Silvally with RKS System becomes Psychic type, and Multi-Attack becomes Psychic type.",
     "held": {
       "itemType": "Psychic"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4091,6 +4205,9 @@
     "description": "Held: A Silvally with RKS System becomes Rock type, and Multi-Attack becomes Rock type.",
     "held": {
       "itemType": "Rock"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4100,6 +4217,9 @@
     "description": "Held: A Silvally with RKS System becomes Steel type, and Multi-Attack becomes Steel type.",
     "held": {
       "itemType": "Steel"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4109,6 +4229,9 @@
     "description": "Held: A Silvally with RKS System becomes Water type, and Multi-Attack becomes Water type.",
     "held": {
       "itemType": "Water"
+    },
+    "fling": {
+      "power": 50
     }
   },
   {
@@ -4118,6 +4241,9 @@
     "description": "Grants Genesect a blue, Water-type Techno Blast.",
     "held": {
       "itemType": "Water"
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -4127,6 +4253,9 @@
     "description": "Grants Genesect a yellow, Electric-type Techno Blast.",
     "held": {
       "itemType": "Electric"
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -4136,6 +4265,9 @@
     "description": "Grants Genesect a red, Fire-type Techno Blast.",
     "held": {
       "itemType": "Fire"
+    },
+    "fling": {
+      "power": 70
     }
   },
   {
@@ -4145,6 +4277,9 @@
     "description": "Grants Genesect a white, Ice-type Techno Blast.",
     "held": {
       "itemType": "Ice"
+    },
+    "fling": {
+      "power": 70
     }
   },
   {

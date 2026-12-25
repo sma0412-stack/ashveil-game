@@ -58,8 +58,9 @@ describe("stockpiling", () => {
     const { b, me } = await duel();
     use(b, 0, "t-hoard"); use(b, 0, "t-hoard");
     use(b, 0, "t-gulp");
-    expect(b.log[b.log.length - 1]).toBe("But it failed!");
-    expect(me.stockpile).toBe(2);
+    expect(b.log).toContain("But it failed!");
+    expect(me.stockpile).toBe(0); // gone all the same
+    use(b, 0, "t-hoard"); use(b, 0, "t-hoard");
     me.hp = 1;
     use(b, 0, "t-gulp");
     expect(me.hp).toBe(1 + Math.floor(me.maxHp * 0.5));

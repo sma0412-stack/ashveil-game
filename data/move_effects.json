@@ -525,7 +525,8 @@
       },
       {
         "type": "volatile",
-        "volatile": "roost"
+        "volatile": "roost",
+        "unlessFailed": true
       }
     ]
   },
@@ -672,12 +673,8 @@
     "onHitEffects": [
       {
         "type": "volatile",
-        "volatile": "trapped"
-      },
-      {
-        "type": "volatile",
         "volatile": "trapped",
-        "toSelf": true
+        "both": true
       }
     ]
   },
@@ -1496,7 +1493,8 @@
         "position": "next",
         "message": "{name} took the kind offer!"
       }
-    ]
+    ],
+    "needsDoubles": true
   },
   "quash": {
     "onHitEffects": [
@@ -1505,7 +1503,8 @@
         "position": "last",
         "message": "{name}'s move was postponed!"
       }
-    ]
+    ],
+    "needsDoubles": true
   },
   "instruct": {
     "onHitEffects": [
@@ -1759,7 +1758,8 @@
         "type": "volatile",
         "volatile": "redirect"
       }
-    ]
+    ],
+    "needsDoubles": true
   },
   "rage-powder": {
     "onHitEffects": [
@@ -1767,7 +1767,8 @@
         "type": "volatile",
         "volatile": "powder-redirect"
       }
-    ]
+    ],
+    "needsDoubles": true
   },
   "spotlight": {
     "onHitEffects": [
@@ -1775,7 +1776,8 @@
         "type": "volatile",
         "volatile": "spotlight"
       }
-    ]
+    ],
+    "needsDoubles": true
   },
   "foresight": {
     "onHitEffects": [
@@ -1839,7 +1841,8 @@
         "type": "volatile",
         "volatile": "electrify"
       }
-    ]
+    ],
+    "needsTargetToMove": true
   },
   "destiny-bond": {
     "onHitEffects": [
@@ -2834,7 +2837,8 @@
         }
       },
       {
-        "type": "selfSwitch"
+        "type": "selfSwitch",
+        "ifStatsMoved": true
       }
     ]
   },
@@ -3283,6 +3287,9 @@
   },
   "thousand-arrows": {
     "hitsAirborne": true,
+    "hitsInvulnerable": [
+      "air"
+    ],
     "onHitEffects": [
       {
         "type": "volatile",
@@ -4271,5 +4278,16 @@
   },
   "dragon-darts": {
     "splitsHits": true
+  },
+  "grav-apple": {
+    "powerBoost": [
+      {
+        "when": "pseudo",
+        "pseudo": [
+          "gravity"
+        ],
+        "multiplier": 1.5
+      }
+    ]
   }
 }

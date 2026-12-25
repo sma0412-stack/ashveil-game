@@ -83,6 +83,8 @@ export const damage = part({
     // an item or volatile that makes the holder airborne gives the same immunity airborne types have
     if ((this.heldOf(target)?.airborneUntilHit || this.hasVolatileWith(target, (d) => !!d.airborne)) && !this.isGrounded(target) && !move?.hitsAirborne
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
+    // one that reaches airborne targets is neutral on an airborne type still in the air, whatever its other type (Thousand Arrows)
+    if (move?.hitsAirborne && !this.isGrounded(target) && target.types.some((t) => this.data.typechart.airborneTypes.includes(t) && this.typeCell(moveType, t) === 0)) return 1;
     let m = 1;
     for (const t of target.types) {
       let e = move?.effectivenessOverride?.[t] ?? (move && move.category !== "status" ? user?.hooks.effectivenessOverride?.[t] : undefined) ?? this.typeCell(moveType, t);
@@ -112,10 +114,15 @@ export const damage = part({
     }
     return m;
   },
+  /** The weather as c feels it: none while its item keeps it off (Utility Umbrella in rain or sun). */
+  weatherFor(c: BattleCreature): string | undefined {
+    const id = this.activeWeather?.id;
+    return id && !this.heldOf(c)?.ignoresWeather?.includes(id) ? id : undefined;
+  },
   condOk(c: BattleCreature, k: HookCondition): boolean {
     if (k.illusionActive !== undefined && !!c.illusionOf !== k.illusionActive) return false;
     if (k.terastallized !== undefined && !!c.terastallized !== k.terastallized) return false;
-    if (k.weather && !(this.activeWeather && k.weather.includes(this.activeWeather.id))) return false;
+    if (k.weather && !k.weather.includes((k.evenSheltered ? this.activeWeather?.id : this.weatherFor(c)) ?? "")) return false;
     if (k.grounded !== undefined && this.isGrounded(c) !== k.grounded) return false;
     if (k.inForm !== undefined && c.resolveForm(k.inForm) !== c.formId) return false;
     if (k.statused !== undefined && !!c.status !== k.statused) return false;
@@ -125,7 +132,7 @@ export const damage = part({
     if (k.statuses && !(c.status && k.statuses.includes(c.status))) return false;
     if (k.terrain && !this.fieldIs(k.terrain)) return false;
     if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
-    if (k.movesLast && !this.allActive().every((o) => o === c || o.fainted || o.movedThisTurn)) return false;
+    if (k.movesLast && this.allActive().some((o) => o !== c && this.stillToMove(o))) return false;
     if (k.activeTurnsBelow !== undefined && c.activeTurns > k.activeTurnsBelow) return false;
     if (k.allyAbilities) { const al = this.allyOf(c); if (!al || al.fainted || !k.allyAbilities.includes(al.ability)) return false; }
     return true;
@@ -177,7 +184,7 @@ export const damage = part({
   computeDamage(user: BattleCreature, target: BattleCreature, move: MoveDef, ctx: DamageContext): { damage: number; eff: number } {
     const type = ctx.moveType, eff = ctx.ignoreTypeChart ? 1 : this.effectiveness(type, target, user, move);
     if (eff === 0 || ctx.power <= 0) return { damage: 0, eff };
-    const phys = this.catOf(user, move) === "physical", hit = { eff, crit: ctx.crit };
+    const phys = move.category === "physical", hit = { eff, crit: ctx.crit };
     const tHooks = this.defHooks(user, target), held = this.heldOf(user), uAlly = this.allyOf(user), tAlly = this.allyOf(target);
     const parts = this.fieldParts(), present = this.present();
     const onStat: number[] = [];
@@ -198,7 +205,7 @@ export const damage = part({
     ctx.mods?.forEach(onPower);
     if (uAlly && !uAlly.fainted) for (const bp of uAlly.hooks.allyBasePower ?? []) if (this.moveMatches(bp, move, type)) onPower(bp.multiplier);
     const pfa = user.hooks.powerPerFaintedAlly;
-    if (pfa) onPower(1 + pfa.step * Math.min(pfa.max, this.sides[user.side].party.filter((p) => p.fainted).length));
+    if (pfa) onPower(1 + pfa.step * Math.min(pfa.max, user.fallen));
     const ownAuras = parts.some((p) => p.mods.aurasOwnSide);
     if (present.some((o) => o.hooks.aura === type && (!ownAuras || o.side === user.side))) onPower(present.some((o) => o.hooks.auraBreak) ? 3072 / 4096 : 5448 / 4096);
     if (held?.typeBoost?.type === type) onPower(held.typeBoost.multiplier);
@@ -225,7 +232,8 @@ export const damage = part({
     const special = (k: Exclude<StatKey, "hp">) => highSpecial && (k === "spa" || k === "spd");
     const attacker = ss?.attacker === "target" ? target : user, ignA = tHooks.unaware ? "all" : ctx.crit ? "negative" : "none";
     const attack = (k: Exclude<StatKey, "hp">, mod: Exclude<StatKey, "hp">) => this.modifiedStat(user, mod, this.stagedStat(attacker, k, this.keptStage(attacker.boosts[k], ignA)), onStat);
-    const atkKey = ss?.attackStat ?? own;
+    // in Wonder Room, attacking with a defense uses the number it normally would, with the other defense's stages
+    const atkKey = ss?.attackStat === "def" && this.defensesSwapped() ? "spd" : ss?.attackStat ?? own;
     const A = special(atkKey) ? Math.max(attack("spa", "spa"), attack("spd", "spd")) : attack(atkKey, own);
     const ignD = user.hooks.unaware || move.ignoresTargetBoosts ? "all" : ctx.crit ? "positive" : "none";
     this.statAttacker = user;
@@ -237,11 +245,11 @@ export const damage = part({
     // then in this order: spread, weather, field, crit, random, STAB, type, burn, and the chained rest
     if (ctx.spread) dmg = modify(dmg, user.hooks.spreadModifier ?? 0.75);
     else if (ctx.bondMultiplier) dmg = modify(dmg, ctx.bondMultiplier);
-    if (this.activeWeather && !this.heldOf(target)?.ignoresWeather)
-      dmg = modify(dmg, move.weatherMultiplierOverride?.[this.activeWeather.id] ?? this.data.weather.get(this.activeWeather.id)?.typeMultipliers[type] ?? 1);
+    const w = this.weatherFor(target);
+    if (w) dmg = modify(dmg, move.weatherMultiplierOverride?.[w] ?? this.data.weather.get(w)?.typeMultipliers[type] ?? 1);
     for (const p of parts) if (!p.grounded || this.isGrounded(user)) dmg = modify(dmg, p.mods.typeMultipliers?.[type] ?? 1);
     const gt = this.terrain && this.data.terrains.get(this.terrain.id)?.groundedTargetTypeMultipliers?.[type];
-    if (gt != null && this.isGrounded(target)) dmg = modify(dmg, gt);
+    if (gt != null && this.isGrounded(target) && !this.hiddenIn(target)) dmg = modify(dmg, gt);
     if (ctx.crit && !this.sides[target.side].active.some((a) => a && !a.fainted && this.heldOf(a)?.critShieldsSide)) dmg = tr(dmg * 1.5);
     dmg = tr((dmg * (85 + ctx.roll)) / 100);
     dmg = modify(dmg, this.stabFor(user, type));
@@ -251,7 +259,7 @@ export const damage = part({
     if (held?.damageMultiplier) onDamage(held.damageMultiplier);
     if (held?.superEffectiveMultiplier && eff > 1) onDamage(held.superEffectiveMultiplier);
     const cb = held?.consecutiveBoost ?? parts.find((p) => p.mods.consecutiveBoost)?.mods.consecutiveBoost;
-    if (cb && user.lastMoveId === move.id) onDamage(Math.min(cb.max, Math.floor((1 + cb.step * user.consecutiveUses) * 4096) / 4096));
+    if (cb && user.lastUsedId === move.id) onDamage(Math.min(cb.max, Math.floor((1 + cb.step * user.consecutiveUses) * 4096) / 4096));
     if (!ctx.sub && this.resistBerryApplies(target, type, eff)) onDamage(this.berryMult(target) >= 2 ? 0.25 : 0.5);
     onDamage(this.heldOf(target)?.typeDamageTaken?.[type] ?? 1);
     onDamage(user.hooks.onModifyDamage?.damageMultiplier ?? 1);
@@ -275,7 +283,7 @@ export const damage = part({
       const sv = c && !c.fainted ? this.defHooks(user, c).sideTypeDamageTaken : undefined;
       if (sv && sv.types.includes(type)) onDamage(sv.multiplier);
     }
-    if (!ctx.crit) {
+    if (!ctx.crit && !this.slipsPast(user, target)) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
         // screens are weaker when they cover two targets; two screens for the same category do not stack
@@ -330,8 +338,10 @@ export const damage = part({
     let powerMult = 1;
     let ignoreTypeChart = false;
     type = (move.randomType && this.rolledMoveType?.id === move.id ? this.rolledMoveType.type : this.typeFromField(user, move)) ?? type;
+    // abilities that change a type leave the moves alone that settle their own (Judgment, Weather Ball), unless they go by flag (Liquid Voice)
     const mt = user.hooks.onModifyMoveType;
-    if (mt && (!mt.fromTypes || mt.fromTypes.includes(type)) && (!mt.flags || mt.flags.some((f) => move.flags.includes(f)))) {
+    const settled = !!(move.typeFromItem || move.naturalGift || move.typeFromUser || move.typeByField || move.typeFromIvs || move.id === this.fallbackMove.id || this.teraBlastActive(user, move));
+    if (mt && (!settled || mt.flags) && (!mt.fromTypes || mt.fromTypes.includes(type)) && (!mt.flags || mt.flags.some((f) => move.flags.includes(f)))) {
       type = mt.toType;
       powerMult *= mt.powerMultiplier ?? 1;
       ignoreTypeChart = !!mt.ignoreTypeChart;
@@ -351,11 +361,11 @@ export const damage = part({
     const tf = move.typeByField, ground = !tf?.groundedOnly || this.isGrounded(user);
     if (!tf || (move.randomType && this.rolledMoveType?.id === move.id)) return undefined;
     if (tf.natural) return (ground && this.naturalType()) || undefined;
-    return (this.activeWeather && tf.weather?.[this.activeWeather.id]) || (ground && ((this.overlay && tf.terrain?.[this.overlay.id]) || (this.terrain && tf.terrain?.[this.terrain.id]))) || undefined;
+    return tf.weather?.[this.weatherFor(user) ?? ""] || (ground && ((this.overlay && tf.terrain?.[this.overlay.id]) || (this.terrain && tf.terrain?.[this.terrain.id]))) || undefined;
   },
   /** The move makes contact for this user (Long Reach turns contact off). */
   makesContact(user: BattleCreature, move: MoveDef) {
-    if ((!move.flags.includes("contact") && this.catOf(user, move) === move.category) || user.hooks.noContact) return false;
+    if (!move.flags.includes("contact") || user.hooks.noContact) return false;
     const h = this.heldOf(user);
     return !h?.noContact && !(h?.flagPower?.noContact && move.flags.includes(h.flagPower.flag));
   },
@@ -365,9 +375,15 @@ export const damage = part({
     for (const k of ["def", "spa", "spd", "spe"] as const) if (c.stats[k] > c.stats[best]) best = k;
     return best;
   },
+  defensesSwapped(): boolean { return this.pseudo.size > 0 && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.swapsDefenses); },
+  /** What an ability or move that weighs one stat against another goes by (Download): Wonder Room leaves the numbers alone but trades their stages. */
+  weighedStat(c: BattleCreature, key: Exclude<StatKey, "hp">): number {
+    const other = this.defensesSwapped() ? (key === "def" ? "spd" : key === "spd" ? "def" : key) : key;
+    return Math.floor(c.stats[key] * this.stageMult(c.boosts[other]));
+  },
   /** A stat with its stages and nothing else (Wonder Room swaps the defenses first). */
   stagedStat(c: BattleCreature, key: Exclude<StatKey, "hp">, stage = c.boosts[key]): number {
-    const swap = (key === "def" || key === "spd") && this.pseudo.size && [...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.swapsDefenses);
+    const swap = (key === "def" || key === "spd") && this.defensesSwapped();
     return Math.floor(c.stats[swap ? (key === "def" ? "spd" : "def") : key] * this.stageMult(stage));
   },
   /** The highest stat with stages counted: what Protosynthesis raises. */
@@ -386,10 +402,6 @@ export const damage = part({
   selfHitDamage(c: BattleCreature, power: number, roll: number): number {
     const dmg = tr(tr(tr(tr((2 * c.ref.level) / 5 + 2) * power * this.stagedStat(c, "atk")) / this.stagedStat(c, "def")) / 50) + 2;
     return Math.max(1, tr((dmg * (85 + roll)) / 100));
-  },
-  catOf(user: BattleCreature, move: MoveDef): MoveDef["category"] {
-    const cs = this.categoryShift;
-    return cs && cs.user === user && cs.moveId === move.id ? cs.category : move.category;
   },
   /** Tera Blast as a Terastallized user fires it: physical if Attack beats Sp. Atk (stages count, nothing else); Stellar: 100 power and a drop. */
   teraBlastActive(user: BattleCreature, move: MoveDef): boolean {
@@ -468,15 +480,15 @@ export const damage = part({
   },
   /** laterHit: one of the further checks of a move that rolls for every hit. */
   accuracyCheck(user: BattleCreature, target: BattleCreature, accuracy: number | null, move?: MoveDef, laterHit = false): boolean {
-    const wa = move?.weatherAccuracy, w = this.activeWeather?.id;
+    const wa = move?.weatherAccuracy, w = this.weatherFor(target);
     if (wa && w && w in wa) accuracy = wa[w];
     if (accuracy === null) return true;
     if (this.sureToHit(user, target, move)) return true;
     const tHooks = this.defHooks(user, target), iae = user.hooks.ignoresAccEvaStages;
     const flat = !!iae && !iae.unlessTargetAbilities?.includes(target.ability);
-    let eva = flat || move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
+    let eva = flat || user.hooks.unaware || move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
     if (eva > 0 && (this.hasVolatileWith(target, (d) => !!d.ignoresEvasion) || user.hooks.ignoresEvasion)) eva = 0;
-    const own = flat ? 0 : user.boosts.acc;
+    const own = flat || tHooks.unaware ? 0 : user.boosts.acc;
     if (move?.category === "status" && tHooks.statusMoveAccuracy !== undefined && target !== user) accuracy = Math.min(accuracy, tHooks.statusMoveAccuracy);
     // the modifiers are chained onto the move's accuracy, then the stages count (the other way round for later hits, in plain fractions)
     let chain = ONE;
@@ -484,9 +496,10 @@ export const damage = part({
     for (const id of this.activePseudo()) by(this.data.pseudo.get(id)?.accuracyMultiplier);
     by(this.fieldMods().accuracyMultiplier);
     if (move) for (const a of user.hooks.accuracy ?? []) if (this.moveMatches(a, move, move.type)) by(a.multiplier);
+    by(this.allyOf(user)?.hooks.allyAccuracy);
     for (const e of tHooks.evasion ?? []) if (this.condOk(target, e)) by(e.multiplier);
     by(this.heldOf(user)?.accuracyMultiplier);
-    if (target !== user && target.movedThisTurn) by(this.heldOf(user)?.accuracyIfMovingLast);
+    if (target !== user && !this.stillToMove(target)) by(this.heldOf(user)?.accuracyIfMovingLast);
     by(this.heldOf(target)?.evasionMultiplier);
     let acc: number;
     if (laterHit) acc = applyChain(Math.floor(accuracy * this.accStageMult(own) / this.accStageMult(eva)), chain);
@@ -562,11 +575,12 @@ export const damage = part({
       case "targetNotMoved": return !target.movedThisTurn;
       case "targetDamaged": return target.damagedThisTurn;
       case "targetInvulnerable": { const at = this.hiddenIn(target); return !!at && (!pb.tags || pb.tags.includes(at)); }
-      case "weather": return !!this.activeWeather && (!pb.weathers || pb.weathers.includes(this.activeWeather.id));
+      case "weather": { const w = this.weatherFor(user); return !!w && (!pb.weathers || pb.weathers.includes(w)); }
       case "allyFaintedLastTurn": { const n = this.sides[user.side].lastFaintTurn; return n >= 0 && n === this.turn - 1; }
       case "userLoweredThisTurn": return user.loweredTurn === this.turn;
       case "userFailedLastTurn": return user.failedTurn >= 0 && user.failedTurn === this.turn - 1;
       case "canSteal": return !user.item && this.itemRemovable(target) && !target.hooks.stickyHold;
+      case "pseudo": return this.activePseudo().some((id) => !!pb.pseudo?.includes(id));
       case "terrain": return this.terrainUp(pb.terrains ?? []) && (!pb.grounded || this.isGrounded(pb.grounded === "user" ? user : target));
       case "superEffective": return this.effectiveness(this.resolveMoveType(user, move).type, target, user, move) > 1;
     }
@@ -588,7 +602,7 @@ export const damage = part({
         const p = Math.floor((48 * user.hp) / user.maxHp);
         return p <= 1 ? 200 : p <= 4 ? 150 : p <= 9 ? 100 : p <= 16 ? 80 : p <= 32 ? 40 : 20;
       }
-      case "targetHpHigh": return Math.max(1, Math.floor(((vp.max ?? 120) * target.hp) / target.maxHp));
+      case "targetHpHigh": return Math.max(1, Math.floor(Math.floor(((vp.max ?? 120) * (100 * Math.floor((target.hp * ONE) / target.maxHp)) + 2047) / ONE) / 100));
       case "targetBoosts": return Math.min(vp.max ?? 200, 60 + 20 * Object.values(target.boosts).reduce((n, b) => n + Math.max(0, b), 0));
       case "ppLeft": {
         const pp = user.ref.moves.find((m) => m.id === move.id)?.pp ?? 0;
@@ -621,7 +635,7 @@ export const damage = part({
         const h = this.counterRecord(user, move);
         return h ? Math.max(1, Math.floor(h.amount * (fd.value ?? 1))) : null;
       }
-      case "ohko": return target.ref.level > user.ref.level || fd.immuneTypes?.some((t) => target.types.includes(t)) ? null : target.hp;
+      case "ohko": return target.ref.level > user.ref.level || fd.immuneTypes?.some((t) => target.types.includes(t)) ? null : target.maxHp;
     }
     return null;
   },

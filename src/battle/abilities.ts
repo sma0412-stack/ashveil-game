@@ -66,7 +66,7 @@ export const abilities = part({
       this.syncBestStat(c);
       if (c.fainted || c.terastallized) continue;
       const wt = c.hooks.weatherTypes, tt = c.hooks.terrainTypes;
-      const want = (wt && this.activeWeather ? wt[this.activeWeather.id] : undefined)
+      const want = wt?.[this.weatherFor(c) ?? ""]
         ?? (tt ? Object.entries(tt).find(([id]) => this.terrainUp([id]))?.[1] : undefined)
         ?? (c.hooks.naturalFieldType ? ((nt) => (nt ? [nt] : undefined))(this.naturalType()) : undefined);
       if (want) {
@@ -141,6 +141,15 @@ export const abilities = part({
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     if (c.hooks.fixedAltMode) this.holdAltMode(c);
+    if (c.hooks.powerPerFaintedAlly) c.fallen = this.ownSide(c).party.filter((p) => p.fainted).length;
+    // picked up in the middle of battle, Truant starts with a lazy turn if its new holder has already moved
+    if (c.hooks.truant) c.truantLoaf = c.activeTurns > 0 && !this.stillToMove(c);
+    for (const g of entering ? this.allActive() : [c]) if (g.hooks.curesAllies && !g.fainted) for (const p of this.ownSide(g).active) {
+      if (!p || p.fainted || !p.status || !g.hooks.allyStatusImmunities?.includes(p.status)) continue;
+      p.status = null;
+      this.msg(`[${this.abilityName(g)}] ${p.name} was cured of its status!`);
+    }
+    if (c.hooks.onAllyTailwind?.onEntry && [...this.ownSide(c).conditions.keys()].some((id) => (this.data.sideConditions.get(id)?.speedMultiplier ?? 1) > 1)) this.catchTailwind(c);
     const si = c.hooks.onSwitchIn;
     if (!si || (si.when && !this.condOk(c, si.when))) return;
     if (si.oncePerEntry) { if (c.entryDone.has(c.ability)) return; c.entryDone.add(c.ability); }
@@ -150,7 +159,7 @@ export const abilities = part({
     const turns = si.turns;
     if (si.clearWeather && this.weather) { this.msg(si.clearWeather.replaceAll("{name}", c.name)); this.weather = null; this.syncWeatherTypes(); }
     if (si.setWeather) this.setWeather(si.setWeather, turns, c);
-    if (si.setTerrain) this.setTerrain(si.setTerrain, turns, c);
+    if (si.setTerrain && !this.fieldIs([si.setTerrain])) this.setTerrain(si.setTerrain, turns, c);
     if (si.setPseudo) this.setPseudo(si.setPseudo, turns, false, si.allowRefresh ?? true);
     if (foeStats) for (const f of this.foeSide(c).active) {
       if (!f || f.fainted) continue;
@@ -239,7 +248,7 @@ export const abilities = part({
     if (si.download) {
       const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted);
       if (foes.length) {
-        const def = foes.reduce((n, f) => n + this.stat(f, "def"), 0), spd = foes.reduce((n, f) => n + this.stat(f, "spd"), 0);
+        const def = foes.reduce((n, f) => n + this.weighedStat(f, "def"), 0), spd = foes.reduce((n, f) => n + this.weighedStat(f, "spd"), 0);
         const dl = typeof si.download === "object" ? si.download : {};
         const n = dl.stages ?? 1;
         this.boost(c, dl.both ? { atk: n, spa: n } : def < spd ? { atk: n } : { spa: n });
@@ -252,14 +261,21 @@ export const abilities = part({
     }
     if (si.trace) this.traceFoe(c);
   },
+  /** A tailwind on c's side sets off its ability (Wind Rider, Wind Power). */
+  catchTailwind(c: BattleCreature): void {
+    const tw = c.hooks.onAllyTailwind;
+    if (tw?.stats) this.boost(c, tw.stats);
+    if (tw?.volatile) this.addVolatile(c, c, tw.volatile);
+  },
   /** Trace: copies a random foe's ability, if one of them has an ability that can be copied. */
   traceFoe(c: BattleCreature) {
     if (this.heldOf(c)?.abilityShield) return;
-    const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted && this.data.abilities.has(f.ability) && !this.data.abilities.get(f.ability)!.hooks?.cantBeCopied);
+    const traceable = (id: string) => { const a = this.data.abilities.get(id); return !!a && (!a.hooks?.cantBeCopied || !!a.hooks.traceable); };
+    const foes = this.foeSide(c).active.filter((f): f is BattleCreature => !!f && !f.fainted && traceable(f.ability));
     if (!foes.length) return;
     const foe = foes.length === 1 ? foes[0] : foes[randInt(this.rng, 0, foes.length - 1)];
     this.msg(`[${this.abilityName(c)}] ${c.name} traced ${foe.name}'s ${this.abilityName(foe)}!`);
-    c.ability = foe.ability;
+    c.takeAbility(foe.ability);
     this.runSwitchInAbility(c);
   },
   /** A Trace that found nothing to copy keeps looking: whenever a creature comes in and after each action. */
@@ -288,7 +304,7 @@ export const abilities = part({
     c.typeOverride = [...t.ownTypes];
     c.addedType = t.addedType;
     c.weatherTyped = false;
-    c.ability = t.ability;
+    c.takeAbility(t.ability);
     c.boosts = { ...t.boosts };
     c.timesHit = t.timesHit;
     this.copyBoostVolatiles(t, c);

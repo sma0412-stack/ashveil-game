@@ -1,6 +1,6 @@
 /** What moves do besides damage: every effect in the data (applyEffectsInner), stat changes, statuses and volatiles. */
 import { chance, randInt } from "../core/rng";
-import type { BoostKey, Id, MajorStatus, MoveDef, RandomStatusRules, VolatileDef } from "../core/types";
+import type { BoostKey, Id, MajorStatus, MoveDef, RandomStatusRules, VolatileDef, StatKey } from "../core/types";
 import type { BattleCreature } from "./creature";
 import type { EffectPhase, Side } from "./types";
 import { ORDER, STAT_LABEL, VOLATILE_ALIASES, addStats, modify, part, zeroBoosts } from "./util";
@@ -27,17 +27,18 @@ export const effects = part({
     c.hp = c.hp + Math.max(1, Math.floor(amount));
     this.checkThreshold(c);
   },
-  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false) {
-    if (c.fainted || !c.isActive) return;
+  /** Changes c's stats; true if any of them moved (or the change was thrown back at its source). */
+  boost(c: BattleCreature, stats: Partial<Record<BoostKey, number>>, source?: BattleCreature, reflected = false): boolean {
+    if (c.fainted || !c.isActive) return false;
     const mult = c.hooks.statChangeMultiplier ?? 1;
-    let droppedByFoe = false;
+    let moved = false;
     const gained: Partial<Record<BoostKey, number>> = {};
     for (const [k, v0] of Object.entries(stats) as [BoostKey, number][]) {
       const v = v0 * mult;
-      if (v < 0 && source && source.side !== c.side && [...this.ownSide(c).conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksStatDrops)) {
+      if (v < 0 && source && source !== c && !(this.effectMoveId && this.slipsPast(source, c)) && [...this.ownSide(c).conditions.keys()].some((id) => this.data.sideConditions.get(id)?.blocksStatDrops)) {
         this.msg(`${c.name} is protected by the mist!`); continue;
       }
-      if (v < 0 && source && source.side !== c.side && this.heldOf(c)?.blocksFoeStatDrops) {
+      if (v < 0 && source && source !== c && this.heldOf(c)?.blocksFoeStatDrops) {
         this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} prevents its stats from being lowered!`); continue;
       }
       const veil = v < 0 ? this.allyGuardFor(c, source) : undefined;
@@ -45,9 +46,10 @@ export const effects = part({
       if (v < 0 && source && source !== c) {
         const p = this.defHooks(source, c).preventStatDrops;
         if (p === true || p?.includes(k)) { this.msg(`[${this.abilityName(c)}] ${c.name}'s ${STAT_LABEL[k]} was not lowered!`); continue; }
-        if (!reflected && source.side !== c.side && this.defHooks(source, c).mirrorStats) {
+        if (!reflected && this.defHooks(source, c).mirrorStats) {
           this.msg(`[${this.abilityName(c)}] ${c.name} reflected the stat drop!`);
           this.boost(source, { [k]: v0 }, c, true);
+          moved = true;
           continue;
         }
       }
@@ -60,18 +62,20 @@ export const effects = part({
       if (c.boosts[k] < before) c.loweredTurn = this.turn;
       if (c.boosts[k] > before) c.raisedTurn = this.turn;
       if ((k === "eva" && c.boosts[k] > before) || ((k === "eva" || k === "acc") && c.boosts[k] < before)) this.queueStageEvent("accuracyEvasion");
-      if (c.boosts[k] < before && source && source !== c) droppedByFoe = true;
+      if (c.boosts[k] !== before) moved = true;
       if (c.boosts[k] > before) gained[k] = (gained[k] ?? 0) + c.boosts[k] - before;
       // not when the move that lowered it takes its user out anyway (Parting Shot)
       if (c.boosts[k] < before && !(this.fieldTrigger?.move.category === "status" && this.fieldTrigger.move.onHitEffects.some((e) => e.type === "selfSwitch"))) c.waiting.dropped = true;
+      // once for every stat a foe lowers (Defiant)
+      if (c.boosts[k] < before && source && source.side !== c.side && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
     }
-    if (droppedByFoe && !c.fainted && c.hooks.onStatDropped) this.boost(c, c.hooks.onStatDropped.stats);
-    if (this.copyingBoosts || !Object.keys(gained).length) return;
+    if (this.copyingBoosts || !Object.keys(gained).length) return moved;
     for (const o of this.foeSide(c).active) {
       if (!o || o.fainted) continue;
       if (o.hooks.copyFoeBoosts) o.waiting.ability = addStats(o.waiting.ability, gained);
       if (this.heldOf(o)?.copiesFoeBoosts) o.waiting.item = addStats(o.waiting.item, gained);
     }
+    return moved;
   },
   /**
    * What answers stat changes waits until the move (or the entry, the transformation, the turn) is over: lowered stats go back to normal
@@ -218,7 +222,20 @@ export const effects = part({
     try { this.applyEffectsInner(user, move, allTargets, once, damageDealt, phase); } finally { this.effectMoveId = prevEffectMove; }
   },
   applyEffectsInner(user: BattleCreature, move: MoveDef, allTargets: BattleCreature[], once: Set<string>, damageDealt: number, phase?: EffectPhase) {
+    let statsMoved = false; // a stat change of this move did something
+    const workedBefore = this.effectWorked;
+    this.effectWorked = false;
+    let over = false; // nothing after this part happens
+    // nothing came of it, and a message has said why
+    const missed = () => { this.failSaid = this.effectMissed = true; };
+    // an effect on several creatures did nothing only if it did nothing to all of them
+    const each = (list: BattleCreature[], fn: (t: BattleCreature) => boolean | void) => {
+      let ok = false;
+      for (const t of list) { this.effectMissed = false; if (fn(t) !== false && !this.effectMissed) ok = true; }
+      this.effectMissed = !ok;
+    };
     for (const [i, e] of (move.onHitEffects ?? []).entries()) {
+      if (over) break;
       if (phase && this.phaseOf(e) !== phase) continue;
       const key = `${i}`;
       const tf = e as { ifTargetRaisedThisTurn?: boolean; ifTargetMoved?: boolean };
@@ -234,6 +251,7 @@ export const effects = part({
       const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
       if (ut.userTypes && !ut.userTypes.some((x) => user.types.includes(x))) continue;
       if (ut.notUserTypes?.some((x) => user.types.includes(x))) continue;
+      this.effectMissed = false;
       switch (e.type) {
         case "stat":
           if (e.hpCost) {
@@ -242,87 +260,101 @@ export const effects = part({
             const room = Object.entries(e.stats).some(([k, n]) => (n ?? 0) > 0 ? user.boosts[k as BoostKey] < 6 : user.boosts[k as BoostKey] > -6);
             if (user.hp <= cost || !room) { this.fail(); break; }
             user.hp -= cost;
-            if (e.message) {
-              for (const [k, n] of Object.entries(e.stats)) user.boosts[k as BoostKey] = Math.max(-6, Math.min(6, user.boosts[k as BoostKey] + (n ?? 0)));
-              this.msg(e.message.replace(/\{name\}/g, user.name));
-            } else this.boost(user, e.stats);
+            // the message stands in for the usual lines, unless an ability turns the change around (Contrary)
+            const own = (user.hooks.statChangeMultiplier ?? 1) > 0 ? e.message : undefined;
+            if (own) this.boostMessages = { c: user, lines: Object.fromEntries(Object.keys(e.stats).map((k, i) => [k, i ? "" : own])) };
+            try { if (!this.boost(user, e.stats)) missed(); } finally { if (own) this.boostMessages = null; }
             break;
           }
-          if (e.doubledInWeather && this.activeWeather && e.doubledInWeather.includes(this.activeWeather.id)) {
-            if (!once.has(key)) this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])));
+          if (e.doubledInWeather?.includes(this.weatherFor(user) ?? "")) {
+            if (!once.has(key) && !this.boost(user, Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * 2])))) missed();
             once.add(key);
           } else if (e.ownSide) {
             if (once.has(key)) break; once.add(key);
             const pal = this.allyOf(user);
             const hit = [user, ...(pal ? [pal] : [])].filter((c) => !c.fainted && (!e.onlyAbilities || e.onlyAbilities.includes(c.ability)));
             if (!hit.length) { this.fail(); break; }
-            for (const c of hit) {
+            each(hit, (c) => {
               const m = e.abilityMultiplier?.abilities.includes(c.ability) ? e.abilityMultiplier.multiplier : 1;
-              this.boost(c, m === 1 ? e.stats : Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * m])), c === user ? undefined : user);
-            }
+              return this.boost(c, m === 1 ? e.stats : Object.fromEntries(Object.entries(e.stats).map(([k, v]) => [k, v * m])), c === user ? undefined : user);
+            });
+            if (this.effectMissed) missed();
           } else if (e.allWithTypes) {
             if (once.has(key)) break; once.add(key);
             const types = e.allWithTypes;
             const hit = this.allActive().filter((c) => !c.fainted && ((e.includeUser && c === user) || (types.some((t) => c.types.includes(t)) && (!e.grounded || this.isGrounded(c)))));
             if (!hit.length) { this.fail(); break; }
-            for (const c of hit) this.boost(c, e.stats, c === user ? undefined : user);
-          } else if (e.target === "self") { if (!once.has(key) && roll(e.chance)) this.boost(user, e.stats); once.add(key); }
-          else for (const t of targets) {
-            if (e.notThroughSubstitute && t.substituteHp > 0 && t !== user && !user.hooks.infiltrator) continue;
-            if (t.fainted || shielded(t) || (e.ifTargetStatus && !(t.status && e.ifTargetStatus.includes(t.status)))) continue;
-            if (roll(e.chance)) this.boost(t, e.stats, user);
+            each(hit, (c) => this.boost(c, e.stats, c === user ? undefined : user));
+            if (this.effectMissed) missed();
+          } else if (e.target === "self") { if (!once.has(key) && roll(e.chance) && !this.boost(user, e.stats)) missed(); once.add(key); }
+          else {
+            let tried = false, moved = false;
+            for (const t of targets) {
+              if (e.notThroughSubstitute && t.substituteHp > 0 && t !== user && !user.hooks.infiltrator) continue;
+              if (t.fainted || shielded(t) || (e.ifTargetStatus && !(t.status && e.ifTargetStatus.includes(t.status)))) continue;
+              if (!roll(e.chance)) continue;
+              tried = true;
+              if (this.boost(t, e.stats, user)) moved = statsMoved = true;
+            }
+            if (!moved) { if (tried) missed(); else this.effectMissed = true; }
           }
           break;
         case "status":
-          for (const t of targets) {
-            if (t.fainted || shielded(t) || !roll(e.chance)) continue;
-            if (e.randomStatus && this.randomStatusBlocked(e.randomStatus, user, t)) continue;
+          each(targets, (t) => {
+            if (t.fainted || shielded(t) || !roll(e.chance)) return false;
+            if (e.randomStatus && this.randomStatusBlocked(e.randomStatus, user, t)) return false;
             const only = e.randomStatus?.onlyFor?.abilities.includes(t.ability) ? e.randomStatus.onlyFor.status : undefined;
             const pickedS = only ?? (e.statusOneOf?.length ? e.statusOneOf[randInt(this.rng, 0, e.statusOneOf.length - 1)] : e.status);
-            if (pickedS === "confusion") { if (!t.volatiles.has("confusion")) this.addVolatile(user, t, "confusion"); continue; }
+            if (pickedS === "confusion") { if (t.volatiles.has("confusion")) return false; this.addVolatile(user, t, "confusion"); return; }
             const s = pickedS;
             // only a status move announces failure; a damaging move's added effect fails silently
             if (move.category === "status") { if (t.status) this.fail(); else this.inflictStatus(t, s, user); }
             else if (!t.status && !this.statusImmune(t, s, user)) this.inflictStatus(t, s, user);
-          }
+          });
           break;
         case "volatile": {
+          const immune = (c: BattleCreature) => !!this.data.volatiles.get(e.volatile)?.immuneTypes?.some((x) => c.types.includes(x));
+          if (e.both) {
+            const t = targets[0];
+            if (!t || t === user || [t, user].some((c) => c.fainted || c.volatiles.has(e.volatile) || immune(c))) { this.effectMissed = true; break; }
+            this.addVolatile(t, user, e.volatile);
+            this.addVolatile(user, t, e.volatile);
+            break;
+          }
           const foe = e.toFoe ? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted) : undefined;
           if (e.toFoe && !foe) { this.fail("But there was no target..."); break; }
           const allies = e.toAllies ? this.ownSide(user).active.filter((f): f is BattleCreature => !!f && !f.fainted && f !== user) : [];
           if (e.toAllies && !allies.length) { this.fail(); break; }
           // a move on everyone passes over those who already have it, unless that is all of them (Perish Song)
           if (move.target === "all" && targets.length && targets.every((t) => t.volatiles.has(e.volatile))) { this.fail(); break; }
-          for (const t of foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets) {
-            if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) continue;
-            if (t === user && user.repeatGuard === e.volatile && !this.fieldParts().some((p) => p.mods.allowsRepeats)) { this.fail(); continue; }
+          each(foe ? [foe] : e.toAllies ? allies : e.toSelf ? [user] : targets, (t) => {
+            if (t.fainted || shielded(t) || !this.effectConditionMet(e.condition, user, t)) return false;
+            if (t === user && user.repeatGuard === e.volatile && !this.fieldParts().some((p) => p.mods.allowsRepeats)) { this.fail(); return; }
             const had = t.volatiles.has(e.volatile);
-            if (had && move.target === "all") continue;
-            if (had && move.category !== "status" && !this.data.volatiles.get(e.volatile)?.refreshes) continue;
-            // something the user brings on itself together with the target holds as long as the target stays (Jaw Lock)
-            const by = t === user && e.toSelf && targets[0] && targets[0] !== user && this.data.volatiles.get(VOLATILE_ALIASES[e.volatile] ?? e.volatile)?.endsWhenSourceLeaves ? targets[0] : user;
-            if (by !== user && by.fainted) continue;
-            if (roll(e.chance)) this.addVolatile(by, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
+            if (had && move.target === "all") return false;
+            if (had && move.category !== "status" && !this.data.volatiles.get(e.volatile)?.refreshes) return false;
+            if ((e.unlessFailed && this.failSaid) || (move.category !== "status" && immune(t))) return false;
+            if (!roll(e.chance)) return false;
+            this.addVolatile(user, t, e.volatile, e.turns, e.substituteCost !== undefined ? { cost: e.substituteCost, hp: e.substituteHp ?? e.substituteCost } : undefined);
             if (e.hpCost && !had && t.volatiles.has(e.volatile) && !user.fainted) {
               const cost = Math.floor(user.maxHp * e.hpCost);
               if (cost >= user.hp) this.faintSelf(user); else user.hp -= cost;
             }
-          }
+          });
           break;
         }
-        case "cureStatus":
-          if (e.target === "target") {
-            for (const t of targets) if (!t.fainted && t.status && (!e.statuses || e.statuses.includes(t.status))) { t.status = null; this.msg(`${t.name}'s status returned to normal!`); }
-            break;
-          }
+        case "cureStatus": {
+          const cure = (c: BattleCreature) => {
+            if (c.fainted || !c.status || (e.statuses && !e.statuses.includes(c.status))) return false;
+            c.status = null;
+            this.msg(`${c.name}'s status returned to normal!`);
+          };
+          if (e.target === "target") { each(targets, cure); break; }
           if (once.has(key)) break; once.add(key);
-          if (user.status && (!e.statuses || e.statuses.includes(user.status))) { user.status = null; this.msg(`${user.name}'s status returned to normal!`); }
-          else if (!e.quiet) this.fail();
-          if (e.withAllies) for (const pal of this.ownSide(user).active) {
-            if (!pal || pal === user || pal.fainted || !pal.status || (e.statuses && !e.statuses.includes(pal.status))) continue;
-            pal.status = null; this.msg(`${pal.name}'s status returned to normal!`);
-          }
+          each([user, ...(e.withAllies ? this.ownSide(user).active.filter((c): c is BattleCreature => !!c && c !== user) : [])], cure);
+          if (this.effectMissed && !e.quiet) this.fail();
           break;
+        }
         case "transferStatus": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0], s = user.status;
@@ -348,31 +380,35 @@ export const effects = part({
           const hk = (id: Id) => this.data.abilities.get(id)?.hooks ?? {};
           const nm = (id: Id) => this.data.abilities.get(id)?.name ?? id;
           const locked = (c: BattleCreature) => !!hk(c.ability).cantBeReplaced || !!this.heldOf(c)?.abilityShield;
+          // Truant can't be talked over by a move that would give its holder another ability
+          const kept = (c: BattleCreature) => locked(c) || !!hk(c.ability).keepsAgainstMoves;
           const mode = e.mode ?? "give";
           if (mode === "give") {
-            if (!e.ability || t.ability === e.ability || locked(t)) { this.fail(); break; }
-            t.ability = e.ability;
+            if (!e.ability || t.ability === e.ability || kept(t)) { this.fail(); break; }
+            t.takeAbility(e.ability);
             this.msg(`${t.name} acquired ${nm(t.ability)}!`);
             this.runSwitchInAbility(t);
           } else if (mode === "giveUsers") {
-            if (t.ability === user.ability || hk(user.ability).cantBeCopied || locked(t)) { this.fail(); break; }
-            t.ability = user.ability;
+            if (t.ability === user.ability || hk(user.ability).cantBeCopied || kept(t)) { this.fail(); break; }
+            t.takeAbility(user.ability);
             this.msg(`${t.name} acquired ${nm(t.ability)}!`);
             this.runSwitchInAbility(t);
           } else if (mode === "copyTargetToTeam") {
             if (hk(t.ability).cantBeCopied) { this.fail(); break; }
             const team = this.ownSide(user).active.filter((c): c is BattleCreature => !!c && !c.fainted && c.ability !== t.ability && !locked(c));
             if (!team.length) { this.fail(); break; }
-            for (const c of team) { c.ability = t.ability; this.msg(`${c.name} copied ${t.name}'s ${nm(t.ability)}!`); }
+            for (const c of team) { c.takeAbility(t.ability); this.msg(`${c.name} copied ${t.name}'s ${nm(t.ability)}!`); }
             for (const c of team) this.runSwitchInAbility(c);
           } else if (mode === "copyTarget") {
             if (t.ability === user.ability || hk(t.ability).cantBeCopied || locked(user)) { this.fail(); break; }
-            user.ability = t.ability;
+            user.takeAbility(t.ability);
             this.msg(`${user.name} copied ${t.name}'s ${nm(t.ability)}!`);
             this.runSwitchInAbility(user);
           } else {
-            if (hk(t.ability).cantBeCopied || hk(user.ability).cantBeCopied || locked(t) || locked(user)) { this.fail(); break; }
-            [user.ability, t.ability] = [t.ability, user.ability];
+            if ([t, user].some((c) => hk(c.ability).cantBeSwapped || this.heldOf(c)?.abilityShield)) { this.fail(); break; }
+            const mine = user.ability;
+            user.takeAbility(t.ability);
+            t.takeAbility(mine);
             this.msg(`${user.name} swapped Abilities with its target!`);
             this.runSwitchInAbility(user);
             this.runSwitchInAbility(t);
@@ -404,20 +440,20 @@ export const effects = part({
         case "cureTeam":
           if (once.has(key)) break; once.add(key);
           if (e.message) this.msg(e.message);
-          for (const p of this.sides[user.side].party) {
-            if (p.fainted || !p.status) continue;
+          each(this.sides[user.side].party, (p) => {
+            if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
-            if (p !== user && (this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) continue;
+            if (p !== user && (this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
             p.status = null;
             this.msg(`${p.name} was cured of its status!`);
-          }
+          });
           break;
         case "randomStat": {
           if (once.has(key)) break; once.add(key);
           const t = targets[0] ?? user;
           const open = e.stats.filter((k) => (e.amount < 0 ? t.boosts[k] > -6 : t.boosts[k] < 6));
-          if (t.fainted || !open.length) { if (!e.quiet) this.fail(); break; }
-          this.boost(t, { [open[randInt(this.rng, 0, open.length - 1)]]: e.amount }, user);
+          if (t.fainted || !open.length) { if (e.quiet) this.effectMissed = true; else this.fail(); break; }
+          if (!this.boost(t, { [open[randInt(this.rng, 0, open.length - 1)]]: e.amount }, user)) missed();
           break;
         }
         case "swapBoosts": {
@@ -459,9 +495,7 @@ export const effects = part({
         case "swapStats": {
           if (once.has(key)) break; once.add(key);
           if (e.own) {
-            const [a, b] = e.own;
-            [user.stats[a], user.stats[b]] = [user.stats[b], user.stats[a]];
-            user.rawStatsChanged = true;
+            this.tradeStats(user, e.own);
           } else {
             const t = targets[0];
             if (!t || t.fainted) break;
@@ -500,19 +534,21 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const foe = targets.find((t) => t.side !== user.side) ?? this.foeSide(user).active.find((f): f is BattleCreature => !!f && !f.fainted);
           const sides: [Side, string][] = [[this.ownSide(user), user.name]];
+          this.effectMissed = true; // until something goes
           if (e.sides === "both") sides.push([this.foeSide(user), foe?.name ?? "the foe"]);
           for (const [side, who] of sides) for (const [id] of [...side.hazards]) {
             side.hazards.delete(id);
+            this.effectMissed = false;
             this.msg(`The ${this.data.hazards.get(id)?.name ?? id} around ${who}'s team disappeared!`);
           }
           if (foe) for (const id of e.conditions ?? []) {
             const side = this.sides[foe.side];
-            if (side.conditions.delete(id)) this.msg(`${foe.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`);
+            if (side.conditions.delete(id)) { this.effectMissed = false; this.msg(`${foe.name}'s team's ${this.data.sideConditions.get(id)?.name ?? id} wore off!`); }
           }
-          for (const v of e.volatiles ?? []) if (user.volatiles.has(v)) { user.volatiles.delete(v); user.volatileSource.delete(v); this.msg(`${user.name} was freed from ${this.data.volatiles.get(v)?.name ?? v}!`); }
+          for (const v of e.volatiles ?? []) if (user.volatiles.has(v)) { user.volatiles.delete(v); user.volatileSource.delete(v); this.effectMissed = false; this.msg(`${user.name} was freed from ${this.data.volatiles.get(v)?.name ?? v}!`); }
           if (e.removesSubstitutes) for (const c of this.allActive()) for (const [v] of [...c.volatiles]) {
             if (!this.data.volatiles.get(v)?.substitute) continue;
-            c.volatiles.delete(v); c.volatileSource.delete(v); c.substituteHp = 0;
+            c.volatiles.delete(v); c.volatileSource.delete(v); c.substituteHp = 0; this.effectMissed = false;
             this.msg(`${c.name}'s substitute faded!`);
           }
           if (e.message) this.msg(e.message.replaceAll("{name}", user.name));
@@ -536,15 +572,13 @@ export const effects = part({
           const mv = id && this.data.moves.has(id) ? this.data.getMove(id) : undefined;
           if (!t || !q || !mv || idx < 0 || t.ref.moves[idx].pp <= 0 || t.locked || mv.charge || mv.recharge
             || mv.flags.includes("failinstruct") || mv.flags.includes("charge")) { this.fail(); break; }
-          const prev = this.chosen.get(t);
-          const aim = prev?.kind === "move" && prev.moveIndex === idx ? prev.target : undefined;
-          q.splice(this.turnPos + 1, 0, { a: { kind: "move", slot: this.sides[t.side].active.indexOf(t), moveIndex: idx, target: aim }, c: t, side: this.sides[t.side], order: ORDER.next, edge: 0, prio: 0, spe: 0, tie: 0 });
+          q.splice(this.turnPos + 1, 0, { a: { kind: "move", slot: this.sides[t.side].active.indexOf(t), moveIndex: idx, target: t.lastAim }, c: t, side: this.sides[t.side], order: ORDER.next, edge: 0, prio: 0, spe: 0, tie: 0 });
           this.msg(`${t.name} followed ${user.name}'s instructions!`);
           break;
         }
         case "stockpile": {
           if (once.has(key)) break; once.add(key);
-          if (user.stockpile >= e.max) { this.msg(`${user.name} can't stockpile any more!`); break; }
+          if (user.stockpile >= e.max) { this.fail(`${user.name} can't stockpile any more!`); break; }
           user.stockpile++;
           this.msg(`${user.name} stockpiled ${user.stockpile}!`);
           const before = { ...user.boosts };
@@ -556,7 +590,7 @@ export const effects = part({
           if (once.has(key)) break; once.add(key);
           const cures = e.curesStatusAt !== undefined && user.stockpile >= e.curesStatusAt && !!user.status;
           if (e.heals?.length) {
-            if (user.hp >= user.maxHp && !cures) { this.fail(); break; }
+            if (user.hp >= user.maxHp && !cures) { this.fail(); this.releaseStockpile(user); break; }
             if (user.hp < user.maxHp) {
               this.healMI(user, modify(user.maxHp, e.heals[Math.min(user.stockpile, e.heals.length) - 1]));
               this.msg(`${user.name} regained health!`);
@@ -624,9 +658,12 @@ export const effects = part({
         }
         case "swapSides": {
           if (once.has(key)) break; once.add(key);
-          const [a, b] = this.sides;
+          // a guard put up this turn stays where it is
+          const [a, b] = this.sides, going = [a, b].map((s) => [...s.conditions].filter(([id]) => !this.data.sideConditions.get(id)?.guards));
+          if (!a.hazards.size && !b.hazards.size && !going.some((l) => l.length)) { this.fail(); break; }
           [a.hazards, b.hazards] = [b.hazards, a.hazards];
-          [a.conditions, b.conditions] = [b.conditions, a.conditions];
+          for (const [i, s] of [a, b].entries()) for (const [id] of going[i]) s.conditions.delete(id);
+          for (const [i, s] of [b, a].entries()) for (const [id, n] of going[i]) s.conditions.set(id, n);
           this.msg(`${user.name} swapped the battle effects affecting each side of the field!`);
           break;
         }
@@ -642,12 +679,12 @@ export const effects = part({
           break;
         }
         case "removeItem":
-          for (const t of targets) {
-            if (t.fainted || !t.item || !this.itemRemovable(t) || t.hooks.stickyHold) continue;
+          each(targets, (t) => {
+            if (t.fainted || !t.item || !this.itemRemovable(t) || t.hooks.stickyHold) return false;
             this.msg(`${user.name} corroded ${t.name}'s ${this.data.getItem(t.item).name}!`);
             t.item = null;
             if (e.statsOnRemoval) this.boost(t, e.statsOnRemoval, user);
-          }
+          });
           break;
         case "restoreItem":
           if (once.has(key)) break; once.add(key);
@@ -657,12 +694,12 @@ export const effects = part({
           this.msg(`${user.name} found one ${this.data.getItem(user.item).name}!`);
           break;
         case "delayedHeal":
-          for (const t of targets) {
+          each(targets, (t) => {
             const slot = this.sides[t.side].active.indexOf(t);
-            if (t.fainted || slot < 0 || !roll(e.chance)) continue;
-            if (this.wishes.some((w) => w.side === t.side && w.slot === slot)) { this.fail(); continue; }
+            if (t.fainted || slot < 0 || !roll(e.chance)) return false;
+            if (this.wishes.some((w) => w.side === t.side && w.slot === slot)) { this.fail(); return; }
             this.wishes.push({ side: t.side, slot, from: user.name, amount: Math.floor(user.maxHp * e.percent), turns: e.turns });
-          }
+          });
           break;
         case "setHazard": {
           if (once.has(key)) break; once.add(key);
@@ -673,13 +710,13 @@ export const effects = part({
               const cur = sd.hazards.get(e.hazard) ?? 0;
               if (cur < def.maxLayers) { sd.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1))); added = true; }
             }
-            if (added) this.msg(e.message ?? `${def.name} scattered around both sides!`);
+            if (added) this.msg(e.message ?? `${def.name} scattered around both sides!`); else this.fail(`${def.name} can't be stacked any higher.`);
             break;
           }
           const side = this.foeSide(user);
           const def = this.data.hazards.get(e.hazard)!;
           const cur = side.hazards.get(e.hazard) ?? 0;
-          if (cur >= def.maxLayers) { if (move.category === "status") this.msg(`${def.name} can't be stacked any higher.`); break; }
+          if (cur >= def.maxLayers) { if (move.category === "status") this.fail(`${def.name} can't be stacked any higher.`); break; }
           side.hazards.set(e.hazard, Math.min(def.maxLayers, cur + (e.layers ?? 1)));
           this.msg(`${def.name} scattered around the opposing side!`);
           const sw = this.swallowedHazard(e.hazard);
@@ -706,7 +743,7 @@ export const effects = part({
           side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
           if ((def.speedMultiplier ?? 1) > 1) {
-            for (const c of side.active) if (c && !c.fainted && c.hooks.onAllyTailwind) this.boost(c, c.hooks.onAllyTailwind.stats);
+            for (const c of side.active) if (c && !c.fainted) this.catchTailwind(c);
           }
           break;
         }
@@ -729,8 +766,13 @@ export const effects = part({
         case "cureTarget": {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
-          const healUser = () => { if (e.healUser && user.hp < user.maxHp && !this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.healMI(user, Math.ceil(user.maxHp * e.healUser)); this.msg(`${user.name} regained health!`); } };
-          if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (e.alwaysHealUser) healUser(); else if (!e.quiet) this.fail(); break; }
+          const healUser = () => {
+            if (!e.healUser || user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) return false;
+            this.healMI(user, Math.ceil(user.maxHp * e.healUser));
+            this.msg(`${user.name} regained health!`);
+            return true;
+          };
+          if (!t || !t.status || (e.statuses && !e.statuses.includes(t.status))) { if (e.alwaysHealUser) this.effectMissed = !healUser(); else if (e.quiet) this.effectMissed = true; else this.fail(); break; }
           t.status = null;
           this.msg(e.message ? e.message.replace(/\{name\}/g, t.name) : `${t.name} was cured of its status!`);
           healUser();
@@ -740,10 +782,11 @@ export const effects = part({
         case "healByTargetStat": {
           if (once.has(key)) break; once.add(key);
           const t = targets.find((x) => !x.fainted && x !== user);
-          if (!t) break;
-          const amt = Math.round(this.stat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
-          if (this.hasVolatileWith(user, (d) => !!d.blocksHealing)) break;
-          if (user.hp < user.maxHp) { this.healMI(user, amt); this.msg(`${user.name} regained health!`); }
+          if (!t || t.boosts[e.stat] <= -6) { this.fail(); over = true; break; } // it can't be sapped any further
+          const amt = Math.round(this.stagedStat(t, e.stat) * (e.multiplier ?? 1) * (this.heldOf(user)?.drainMultiplier ?? 1));
+          if (user.hp >= user.maxHp || this.hasVolatileWith(user, (d) => !!d.blocksHealing)) { this.effectMissed = true; break; }
+          this.healMI(user, amt);
+          this.msg(`${user.name} regained health!`);
           break;
         }
         case "randomType":
@@ -761,7 +804,7 @@ export const effects = part({
         case "fieldTypeGuard": {
           if (once.has(key)) break; once.add(key);
           const gt = this.fieldParts().reduce<string | undefined>((g, p) => p.mods.guardType ?? g, undefined) ?? this.naturalType();
-          if (!gt || user.fainted) break;
+          if (!gt || user.fainted || (user.typeGuard?.type === gt && user.typeGuard.multiplier === e.multiplier)) { this.effectMissed = true; break; }
           user.typeGuard = { type: gt, multiplier: e.multiplier };
           if (e.message) this.msg(e.message.replaceAll("{name}", user.name).replaceAll("{type}", gt));
           break;
@@ -774,11 +817,11 @@ export const effects = part({
           break;
         }
         case "giveItem": {
-          for (const t of targets) {
-            if (!user.item || t.item || t.fainted || !this.itemRemovable(user) || this.data.getItem(user.item).category === "megaStone") { this.fail(); continue; }
+          each(targets, (t) => {
+            if (!user.item || t.item || t.fainted || !this.itemRemovable(user) || this.data.getItem(user.item).category === "megaStone") { this.fail(); return; }
             t.item = user.item; user.item = null;
             this.msg(`${t.name} received ${this.data.getItem(t.item).name} from ${user.name}!`);
-          }
+          });
           break;
         }
         case "turnRetype": {
@@ -795,50 +838,64 @@ export const effects = part({
         }
         case "selfSwitch":
           if (once.has(key)) break; once.add(key);
-          if (e.passSubstitute && this.failSaid) break; // Shed Tail: no substitute, no switch
-          if (!this.benchFor(user.side).length && !(e.fleesWild && this.opts.wild && user.side === 1)) { if (move.category === "status") this.fail(); break; }
+          if ((e.passSubstitute && this.failSaid) || (e.ifStatsMoved && !statsMoved)) { this.effectMissed = true; break; } // Shed Tail: no substitute, no switch
+          if (!this.benchFor(user.side).length && !(e.fleesWild && this.opts.wild && user.side === 1)) { if (move.category === "status" && !this.effectWorked) this.fail(); else this.effectMissed = true; break; }
           this.selfSwitch = { c: user, passBoosts: e.passSubstitute ? "substitute" : !!e.passBoosts, fleesWild: !!e.fleesWild };
           break;
         case "forceSwitch":
-          for (const t of targets) {
-            if (t.fainted || t === user || user.fainted || this.ended) continue;
+          each(targets, (t) => {
+            if (t.fainted || t === user || user.fainted || this.ended) return false;
             const quiet = move.category !== "status";
             const bfs = this.fieldParts().find((p) => p.mods.blocksForcedSwitches)?.mods.blocksForcedSwitches;
-            if (bfs && !this.standsFirm(t)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); continue; }
-            if (bfs || this.standsFirm(t) || !(this.opts.wild || this.benchFor(t.side).length)) { if (!quiet) this.fail(); continue; }
+            if (bfs && !this.standsFirm(t)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); return false; }
+            if (bfs || this.standsFirm(t) || !(this.opts.wild || this.benchFor(t.side).length)) { if (!quiet) this.fail(); return false; }
             if (!this.pendingDrags.includes(t)) this.pendingDrags.push(t);
-          }
+          });
           break;
         case "heal":
           if (once.has(key)) break; once.add(key);
           {
-            const w = this.activeWeather?.id;
+            const w = this.weatherFor(user);
             let pct = w && e.weather && w in e.weather ? e.weather[w] : w && e.otherWeather !== undefined ? e.otherWeather : e.percent;
             let rounding = e.rounding;
             for (const [id, tp] of Object.entries(e.terrain ?? {})) if (this.terrainUp([id])) { pct = tp; rounding = "halfDown"; }
             const pals = e.withAllies ? this.ownSide(user).active.filter((x): x is BattleCreature => !!x && x !== user && !x.fainted) : [];
-            for (const c of e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals]) {
-              if (move.category === "status" && c.hp >= c.maxHp) { this.msg(`${c.name}'s HP is full!`); continue; }
-              if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.fail(); continue; }
+            const list = e.target === "target" ? targets.filter((t) => !t.fainted) : [user, ...pals];
+            each(list, (c) => {
+              if (move.category === "status" && c.hp >= c.maxHp) { this.fail(`${c.name}'s HP is full!`); return; }
+              if (this.hasVolatileWith(c, (d) => !!d.blocksHealing)) { this.fail(); return; }
               this.healMI(c, rounding === "up" ? Math.ceil(c.maxHp * pct) : rounding === "halfDown" ? modify(c.maxHp, pct) : Math.round(c.maxHp * pct));
               if (c !== user) this.msg(`${c.name}'s HP was restored.`);
-            }
+            });
           }
           break;
       }
+      if (!this.effectMissed) this.effectWorked = true;
     }
+    // a status move of several parts worked if any of them did; if none did and nothing has said why, it says so now
+    if (move.category === "status" && move.onHitEffects?.length) { if (this.effectWorked) this.failSaid = false; else if (!this.failSaid) this.fail(); }
+    this.effectWorked = workedBefore;
+  },
+  /** Two of a creature's own stats trade places until it leaves (Power Trick). */
+  tradeStats(c: BattleCreature, pair: [Exclude<StatKey, "hp">, Exclude<StatKey, "hp">]) {
+    const [a, b] = pair;
+    [c.stats[a], c.stats[b]] = [c.stats[b], c.stats[a]];
+    c.rawStatsChanged = true;
+    c.statTrick = c.statTrick ? null : pair;
   },
   /** True if `t`'s types make it immune to `s` (typechart statusImmunities), unless the source ignores that. */
   /** Why a status cannot be given by a side condition or terrain, or null. */
+  /** Infiltrator: screens, Safeguard and Mist don't stop what the user does to a foe. */
+  slipsPast(user: BattleCreature, t: BattleCreature): boolean { return !!user.hooks.infiltrator && user.side !== t.side; },
   statusShield(t: BattleCreature, s: MajorStatus, source?: BattleCreature): string | null {
-    if (source && source.side !== t.side) {
+    if (source && source !== t && !this.slipsPast(source, t)) {
       for (const [id] of this.ownSide(t).conditions) {
         const d = this.data.sideConditions.get(id);
         if (d?.blocksStatus) return `${t.name} is protected by ${d.name}!`;
       }
     }
     const td = this.terrain && this.data.terrains.get(this.terrain.id);
-    if (td?.preventStatus?.includes(s) && this.isGrounded(t)) return `${t.name} is protected by the ${td.name}!`;
+    if (td?.preventStatus?.includes(s) && this.isGrounded(t) && !this.hiddenIn(t)) return `${t.name} is protected by the ${td.name}!`;
     return this.fieldStatusShield(t, s);
   },
   /** A field rule keeps this creature from getting the status or volatile; returns the message. */
@@ -858,7 +915,7 @@ export const effects = part({
   },
   statusImmune(t: BattleCreature, s: MajorStatus, source?: BattleCreature): boolean {
     if (s === "slp" && this.uproarActive()) return true;
-    if (this.activeWeather && this.data.weather.get(this.activeWeather.id)?.preventsStatus?.includes(s) && !this.heldOf(t)?.ignoresWeather) return true;
+    if (this.data.weather.get(this.weatherFor(t) ?? "")?.preventsStatus?.includes(s)) return true;
     if (this.allyGuardFor(t, source)) return true;
     for (const g of this.ownSide(t).active) if (g && !g.fainted && this.defHooks(source, g).allyStatusImmunities?.some((x) => x === s || (s === "tox" && x === "psn"))) return true;
     if (this.statusShield(t, s, source)) return true;
@@ -873,7 +930,7 @@ export const effects = part({
   inflictStatus(t: BattleCreature, s: MajorStatus, source?: BattleCreature) {
     if (t.status || t.fainted) return;
     const shield = this.statusShield(t, s, source);
-    if (shield) { if (source) this.msg(shield); return; }
+    if (shield) { if (source) this.fail(shield); return; }
     if (this.statusImmune(t, s, source)) { if (source) this.fail(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
     if (s === "slp") { t.sleepTurns = randInt(this.rng, 1, 3); if (t.hooks.earlyBird) t.sleepTurns = Math.floor(t.sleepTurns / 2); }
@@ -881,10 +938,10 @@ export const effects = part({
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen", ptr: "petrified" };
     this.msg(`${t.name} is ${names[s]}!`);
     const pp = source?.hooks.onPoisonInflicted;
-    if (pp && source !== t && (s === "psn" || s === "tox") && this.currentMoveUser === source && !t.volatiles.has(pp.volatile)) this.addVolatile(source!, t, pp.volatile);
+    if (pp && source !== t && (s === "psn" || s === "tox") && this.currentMoveUser === source && !t.volatiles.has(pp.volatile)) this.aside(() => this.addVolatile(source!, t, pp.volatile));
     if (source && source !== t && t.hooks.synchronize && s !== "slp" && s !== "frz" && !source.status && !source.fainted) {
       this.msg(`[${this.abilityName(t)}] ${t.name} passed the status on!`);
-      this.inflictStatus(source, s, t);
+      this.aside(() => this.inflictStatus(source, s, t));
     }
     const cure = this.heldOf(t)?.curesStatus;
     if ((cure === true || (Array.isArray(cure) && cure.includes(s))) && this.canEatBerry(t)) {
@@ -908,14 +965,16 @@ export const effects = part({
     v = VOLATILE_ALIASES[v] ?? v;
     const turnCount = (d: number | [number, number] | undefined) => Array.isArray(d) ? randInt(this.rng, d[0], d[1]) : d;
     if (this.defHooks(user, t).volatileImmunities?.includes(v)) {
-      if (v !== "flinch") this.msg(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
+      if (v !== "flinch") this.fail(`[${this.abilityName(t)}] ${t.name} is unaffected!`);
       return;
     }
-    { const why = this.fieldStatusShield(t, v); if (why) { this.msg(why); return; } }
+    const veil = this.ownSide(t).active.find((g) => g && g !== t && !g.fainted && this.defHooks(user, g).allyVolatileImmunities?.includes(v));
+    if (veil) { this.fail(`[${this.abilityName(veil)}] ${t.name} is unaffected!`); return; }
+    { const why = this.fieldStatusShield(t, v); if (why) { this.fail(why); return; } }
     const def = this.data.volatiles.get(v);
     if (def) {
       if (def.immuneTypes?.some((x) => t.types.includes(x))) { this.fail(`It doesn't affect ${t.name}...`); return; }
-      if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.msg(why); return; } }
+      if (def.shieldAs && t !== user) { const why = this.statusShield(t, def.shieldAs as MajorStatus, user); if (why) { this.fail(why); return; } }
       if (def.needsNoStatus && t.status) { this.fail(); return; }
       if (def.needsStatus && !this.hasStatus(t, def.needsStatus) && !this.statusWaived(v)) { this.fail(); return; }
       if (def.immuneSpecies?.length && this.isSpecies(t, def.immuneSpecies)) { this.fail(`It doesn't affect ${t.name}...`); return; }
@@ -937,6 +996,8 @@ export const effects = part({
       if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{source\}/g, user.name));
       return;
     }
+    // nothing to add to what an earlier part of the move did (Defense Curl a second time)
+    if (t.volatiles.has(v) && this.effectWorked) { this.effectMissed = true; return; }
     if (t.volatiles.has(v)) { this.fail(def?.substitute ? `${t.name} already has a substitute!` : undefined); return; }
     if (v === "infatuation") {
       const g1 = user.ref.gender, g2 = t.ref.gender;
@@ -973,7 +1034,7 @@ export const effects = part({
     else if (v !== "flinch") this.msg(`${t.name} ${text[v] ?? `is affected by ${v}`}!`);
     if (t !== user && !user.fainted && !user.volatiles.has(v) && this.heldOf(t)?.sharesVolatiles?.includes(v)) {
       this.msg(`${t.name}'s ${this.data.getItem(t.item!).name} activated!`);
-      this.addVolatile(t, user, v);
+      this.aside(() => this.addVolatile(t, user, v));
     }
     if (this.heldOf(t)?.curesVolatiles?.includes(v) && this.canEatBerry(t)) {
       this.msg(`${t.name} used its ${this.data.getItem(t.item!).name}!`);

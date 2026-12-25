@@ -127,7 +127,7 @@ export type MoveEffect =
        *  (fails when nobody qualifies), abilityMultiplier scales the stages for holders of its abilities (Magnetic Flux, Gear Up). */
       ownSide?: boolean; onlyAbilities?: Id[]; abilityMultiplier?: { abilities: Id[]; multiplier: number } }
   /** Changes abilities. give: the target gets `ability` (Worry Seed); giveUsers: the target gets the user's (Entrainment);
-   *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeReplaced refuse. */
+   *  copyTarget: the user gets the target's (Role Play); swap: they trade (Skill Swap). Abilities marked cantBeCopied / cantBeSwapped / cantBeReplaced refuse. */
   /** copyTargetToTeam: the user and its allies on the field take the target's ability (Doodle). */
   | { type: "setAbility"; ability?: Id; mode?: "give" | "giveUsers" | "copyTarget" | "swap" | "copyTargetToTeam" }
   /** Changes types: the target becomes `types` (Soak), or gains `addType` (Forest's Curse); copyTarget: the user takes the
@@ -159,7 +159,9 @@ export type MoveEffect =
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
   /** turns: how long it lasts in place of its own duration, a number or [min, max] to roll. */
-  | { type: "volatile"; volatile: string; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  /** unlessFailed: not once an earlier effect of the move has failed (Roost at full HP). */
+  /** both: takes hold of user and target together, or of neither if one of them can't be held or already is (Jaw Lock). */
+  | { type: "volatile"; volatile: string; both?: boolean; unlessFailed?: boolean; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   /** withAllies: the user's allies are cured too. target "target": every target is cured instead, and it never fails (Lunar Blessing). */
   | { type: "cureStatus"; target?: "self" | "target"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
@@ -234,7 +236,8 @@ export type MoveEffect =
   /** The user switches out after the move (U-turn style). passBoosts also hands over stat stages and
    * volatiles marked `passable` (Baton Pass); fleesWild makes a wild user leave the battle instead. */
   /** passSubstitute: only the user's substitute goes to the replacement (Shed Tail). */
-  | { type: "selfSwitch"; passBoosts?: boolean; passSubstitute?: boolean; fleesWild?: boolean }
+  /** ifStatsMoved: only if the move's stat changes did anything (Parting Shot). */
+  | { type: "selfSwitch"; ifStatsMoved?: boolean; passBoosts?: boolean; passSubstitute?: boolean; fleesWild?: boolean }
   /** Does nothing, and says so (or shows message: {name} the user, {target} the target; needsAlly: fails without a partner). */
   | { type: "nothing"; message?: string; needsAlly?: boolean }
   /** The user hands its held item to the target, which must hold nothing (Bestow). */
@@ -314,10 +317,10 @@ export interface MoveDef {
    */
   powerBoost?: { when: "targetStatus" | "userStatus" | "targetBelowHalf" | "userNoItem" | "targetHasItem"
     | "userHitByTarget" | "targetMoved" | "targetNotMoved" | "targetDamaged" | "targetInvulnerable" | "weather" | "allyFaintedLastTurn"
-    | "userLoweredThisTurn" | "terrain" | "superEffective" | "userFailedLastTurn"
+    | "userLoweredThisTurn" | "terrain" | "pseudo" | "superEffective" | "userFailedLastTurn"
     /** The user has no item and the target's can be taken (Covet on a back alley). */
     | "canSteal";
-    statuses?: MajorStatus[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[];
+    statuses?: MajorStatus[]; /** for pseudo: the field-wide conditions that count (Grav Apple under Gravity) */ pseudo?: Id[]; /** for targetInvulnerable */ tags?: string[]; /** for weather */ weathers?: Id[];
     /** for terrain: the terrains (or overlay fields) that count, and who must be on the ground */ terrains?: Id[]; grounded?: "user" | "target"; as?: "base" | "damage"; multiplier: number }[];
   /** Priority added while one of these terrains is up and the user is grounded (Grassy Glide). */
   priorityInTerrain?: { terrains: Id[]; amount: number };
@@ -360,6 +363,8 @@ export interface MoveDef {
   storesDamage?: { turns: number; multiplier: number };
   /** Fails unless the user has a party member it could switch to (Shed Tail). */
   needsBench?: boolean;
+  /** Fails in single battles, with nobody beside the user or the target (Follow Me, After You). */
+  needsDoubles?: boolean;
   /** Allies that chose the same move this turn act right after the user, at double power (Round). */
   chainsWithAllies?: boolean;
   /** Each hit scatters this many times the user's level in money, collected after a battle the player doesn't lose (Pay Day). */
@@ -399,6 +404,8 @@ export interface MoveDef {
   failsIfUserHas?: Id[];
   /** Fails unless the target has chosen a damaging move and not used it yet this turn (Sucker Punch). */
   needsTargetAttacking?: boolean;
+  /** Fails once the target has made its move this turn (Electrify). */
+  needsTargetToMove?: boolean;
   /** Knocks the target's held item away for the rest of the battle. */
   removesTargetItem?: boolean;
   /** Can't be used while a creature with a preventsSelfKO ability is out (Explosion, Mind Blown). */
@@ -725,8 +732,10 @@ export interface AbilityHooks {
    * statusMoves: other creatures' status moves don't affect it (Good as Gold). */
   /** airborne: the immunity comes from floating (Levitate), so the holder isn't grounded and Gravity or Smack Down cancel it. */
   onImmunity?: { flags?: string[]; types?: string[]; airborne?: boolean; statusMoves?: boolean; onlySuperEffective?: boolean; allyMoves?: boolean; stats?: Partial<Record<BoostKey, number>> };
-  /** Boost when a speed-boosting side condition (tailwind-style) starts on the holder's side. */
-  onAllyTailwind?: { stats: Partial<Record<BoostKey, number>> };
+  /** What a speed-boosting side condition (tailwind-style) starting on the holder's side does for it; onEntry: also when it comes in with one up. */
+  onAllyTailwind?: { stats?: Partial<Record<BoostKey, number>>; volatile?: Id; onEntry?: boolean };
+  /** Whenever a creature comes in, the holder's allies lose the statuses it keeps off them (Pastel Veil). */
+  curesAllies?: boolean;
   /** Doubles: draws in single-target foe moves of these types (all types if omitted). */
   onRedirect?: { types?: string[] };
   onModifyMoveType?: {
@@ -778,7 +787,7 @@ export interface AbilityHooks {
     /** A volatile the holder gains (Electromorphosis, Wind Power: charge). */
     selfVolatile?: Id;
   };
-  /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the holder had (lastHp). */
+  /** When a move knocks the holder out, the attacker loses a share of its max HP, or as much HP as the move took from the holder (lastHp). */
   onFainted?: { damagePercent?: number; contactOnly?: boolean; lastHp?: boolean };
   /** Gulp Missile: using one of `moves` makes the holder catch the first catch whose HP threshold it is above
    *  (hp > maxHp * minHpPercent; no threshold always matches). The next damaging hit it takes spits the catch at the
@@ -792,7 +801,7 @@ export interface AbilityHooks {
   statusMoveAccuracy?: number;
   /** End of turn: one random stat +2, another -1 (Moody). */
   moody?: boolean;
-  /** Base power x(1 + step per fainted party member, up to max of them) (Supreme Overlord). */
+  /** Base power x(1 + step per party member that had fainted when the holder came in, up to max of them) (Supreme Overlord). */
   powerPerFaintedAlly?: { step: number; max: number };
   onHpThreshold?: {
     /** Fraction of max HP, e.g. 0.5. Triggers when HP falls to or below it. */
@@ -858,7 +867,8 @@ export interface AbilityHooks {
   /** When a contact move hits the holder (Static, Flame Body, Rough Skin, Gooey...). Chance is a percentage. */
   /** Hit by a contact move. bothVolatile goes on the attacker and the holder (Perish Body); giveAbility makes the attacker's
    * ability the holder's (Mummy); swapAbility trades them (Wandering Spirit); stealItem takes the attacker's item when the holder has none (Pickpocket). */
-  onContact?: { statuses?: MajorStatus[]; chance?: number; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string;
+  onContact?: { statuses?: MajorStatus[]; chance?: number; /** Statuses with a percentage chance each, decided by one roll (Effect Spore). */ statusChances?: [MajorStatus, number][];
+    /** Attackers immune to moves with this flag are safe (Effect Spore and powder). */ blockedByFlag?: string; damagePercent?: number; attackerStats?: Partial<Record<BoostKey, number>>; volatile?: string;
     bothVolatile?: string; giveAbility?: boolean; swapAbility?: boolean; stealItem?: boolean;
     /** bothVolatile lasts this many turns instead of its own duration, announced with bothMessage. */
     bothVolatileTurns?: number; bothMessage?: string;
@@ -874,6 +884,10 @@ export interface AbilityHooks {
   statusImmunities?: MajorStatus[];
   /** Volatiles the holder can't get (Inner Focus: flinch, Oblivious: infatuation, taunt). */
   volatileImmunities?: string[];
+  /** Volatiles the holder keeps off its allies (Aroma Veil). */
+  allyVolatileImmunities?: string[];
+  /** The accuracy of its allies' moves (Victory Star). */
+  allyAccuracy?: number;
   /** Other creatures can't lower these stats (true = all) (Clear Body, Hyper Cutter...). */
   preventStatDrops?: true | BoostKey[];
   /** Boost when another creature lowers one of the holder's stats (Defiant, Competitive). */
@@ -993,6 +1007,16 @@ export interface AbilityHooks {
   cantBeCopied?: boolean;
   /** Moves that change abilities (Worry Seed, Entrainment, Skill Swap) can't overwrite this one. */
   cantBeReplaced?: boolean;
+  /** Skill Swap and Wandering Spirit leave the ability alone. */
+  cantBeSwapped?: boolean;
+  /** Trace can copy it although nothing else can (Wonder Guard). */
+  traceable?: boolean;
+  /** Moves that give the holder another ability fail (Truant). */
+  keepsAgainstMoves?: boolean;
+  /** The holder can only use the first move it picked after coming in (Gorilla Tactics). */
+  locksMove?: boolean;
+  /** Weathers that don't hurt the holder (Sand Veil, Overcoat). */
+  weatherImmunities?: Id[];
   /** On entry the holder's type becomes its held item's `itemType` (Multitype, RKS System). */
   typeFromItem?: boolean;
   /** The holder's held item has no effect (Klutz). */
@@ -1041,8 +1065,9 @@ export interface HookCondition {
   inForm?: Id;
   /** The holder is (true) or isn't (false) on the ground. */
   grounded?: boolean;
-  /** The active weather is one of these. */
+  /** The active weather is one of these; evenSheltered: even if the holder's item keeps that weather off (Protosynthesis). */
   weather?: Id[];
+  evenSheltered?: boolean;
   /** The holder has (true) or doesn't have (false) a major status. */
   statused?: boolean;
   /** The holder's HP is at most this fraction of max HP. */
@@ -1260,8 +1285,8 @@ export interface ItemDef {
     volatileTurns?: Record<Id, number>;
     /** Residual damage (fraction of max HP) of volatiles the holder started (Binding Band). */
     volatileDamage?: Record<Id, number>;
-    /** Weather doesn't change the damage of moves that hit the holder (Utility Umbrella). */
-    ignoresWeather?: boolean;
+    /** These weathers don't reach the holder: not the damage of moves that hit it, nor its weather abilities and moves (Utility Umbrella). */
+    ignoresWeather?: Id[];
     /** The holder's type immunities don't apply (Ring Target). */
     noTypeImmunities?: boolean;
     /** The holder can always switch out (Shed Shell). */
