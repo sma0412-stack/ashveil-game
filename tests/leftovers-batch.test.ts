@@ -2251,3 +2251,22 @@ describe("veilMessage", () => {
     expect(b.log).toContain(`Softened for ${active(b, 1, 1).name}!`);
   });
 });
+
+describe("powerMods blockedMessage and noWeatherExcept", () => {
+  it("shows the blocked line in weather, and a listed weather doesn't block", async () => {
+    const data = await load();
+    const wx = [...data.weather.keys()];
+    data.moves.set("t-hit", { id: "t-hit", name: "t-hit", type: "Normal", category: "physical", power: 40, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [] } as never);
+    data.terrains.set("t-stars", { id: "t-stars", name: "Stars", defaultTurns: 0, typeMultipliers: {},
+      powerMods: [{ types: ["Normal"], noWeather: true, noWeatherExcept: [wx[1]], multiplier: 1.5, message: "Stars!", blockedMessage: "Blocked!" }] } as never);
+    const run = (w: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-hit"] })], [mon(data, "2", 50, {})]);
+      b.setTerrain("t-stars", 0, undefined, true, true);
+      b.weather = { id: w, turns: 5 };
+      b.useMove(active(b, 0), mv(0));
+      return b.log;
+    };
+    expect(run(wx[0])).toContain("Blocked!");
+    expect(run(wx[1])).toContain("Stars!");
+  });
+});

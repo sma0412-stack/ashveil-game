@@ -1743,7 +1743,7 @@ bool Battle::fieldFilterOk(const json& f, const BattleCreature* user, const Batt
   if (pr == "positive" && !(move.priority > 0)) return false;
   if (pr == "negative" && !(move.priority < 0)) return false;
   if (const json* w = get(f, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
-  if (truthy(get(f, "noWeather")) && activeWeather()) return false;
+  if (truthy(get(f, "noWeather")) && activeWeather() && !jsonHas(get(f, "noWeatherExcept"), activeWeather()->id)) return false;
   if (const json* u = get(f, "user")) if (!(user && creatureOk(*user, u))) return false;
   if (const json* t = get(f, "target")) if (!(target && creatureOk(*target, t))) return false;
   return true;
@@ -1860,12 +1860,22 @@ const json* Battle::powerModMessage(const json& pm) const {
 
 void Battle::fieldPowerMessages(const BattleCreature& user, const BattleCreature& target, const MoveDef& move, const std::string& type) {
   for (const auto& p : std::vector<FieldPart>(fieldParts()))
-    if (const json* pms = get(p.mods, "powerMods"))
+    if (const json* pms = get(p.mods, "powerMods")) {
+      bool shown = false;
       for (auto& pm : *pms)
         if (truthy(powerModMessage(pm)) && fieldFilterOk(pm, &user, &target, move, type)) {
           msg(replaceAll(replaceAll(replaceAll(str(powerModMessage(pm)), "{name}", user.name()), "{target}", target.name()), "{field}", str(get(p.field, "name"))));
+          shown = true;
           break;
         }
+      if (!shown)
+        for (auto& pm : *pms) {
+          if (!get(pm, "blockedMessage") || !truthy(get(pm, "noWeather")) || fieldFilterOk(pm, &user, &target, move, type)) continue;
+          json loose = pm;
+          loose["noWeather"] = false;
+          if (fieldFilterOk(loose, &user, &target, move, type)) { msg(str(get(pm, "blockedMessage"))); break; }
+        }
+    }
 }
 
 const json* Battle::fieldHooks(const Id& id, const json* role, const BattleCreature* c) const {

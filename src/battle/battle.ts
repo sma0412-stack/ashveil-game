@@ -2144,7 +2144,7 @@ export class Battle {
     if (f.priority === "positive" && !(move.priority > 0)) return false;
     if (f.priority === "negative" && !(move.priority < 0)) return false;
     if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
-    if (f.noWeather && this.activeWeather) return false;
+    if (f.noWeather && this.activeWeather && !f.noWeatherExcept?.includes(this.activeWeather.id)) return false;
     if (f.user && !(user && this.creatureOk(user, f.user))) return false;
     if (f.target && !(target && this.creatureOk(target, f.target))) return false;
     return true;
@@ -2353,6 +2353,10 @@ export class Battle {
     for (const p of this.fieldParts()) {
       const pm = (p.mods.powerMods ?? []).find((x) => this.powerModNow(x).message && this.fieldFilterOk(x, user, target, move, type));
       if (pm) this.msg(this.powerModNow(pm).message!.replaceAll("{name}", user.name).replaceAll("{target}", target.name).replaceAll("{field}", p.field.name));
+      else {
+        const bm = (p.mods.powerMods ?? []).find((x) => x.blockedMessage && x.noWeather && !this.fieldFilterOk(x, user, target, move, type) && this.fieldFilterOk({ ...x, noWeather: false }, user, target, move, type));
+        if (bm) this.msg(bm.blockedMessage!);
+      }
     }
   }
   /** The first field transition this move use triggers, if any. */

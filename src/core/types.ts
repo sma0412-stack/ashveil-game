@@ -1316,6 +1316,8 @@ export interface FieldModifiers {
   /** Base power multipliers for moves that pass the filter ("Fire-type moves from grounded users: 1.5x"). */
   powerMods?: (FieldFilter & {
     multiplier: number; message?: string;
+    /** Shown in place of `message` when only noWeather stops the boost ("The weather blocked out the starry sky!"). */
+    blockedMessage?: string;
     /** A named roll (Short-Circuit): the multiplier and message are the entries at its current position instead. */
     cycle?: Id; cycleMultipliers?: number[]; cycleMessages?: string[];
   })[];
@@ -1567,6 +1569,8 @@ export interface FieldFilter extends MoveFilter {
   /** Only while one of these weathers is active / only while no weather is. */
   weather?: Id[];
   noWeather?: boolean;
+  /** Weathers that don't count for noWeather (Strong Winds on a starlit field). */
+  noWeatherExcept?: Id[];
 }
 /** Picks out creatures for a field rule. Every field given must match. */
 export interface CreatureFilter {

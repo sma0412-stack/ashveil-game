@@ -1211,6 +1211,10 @@ Swamp: Roar says "What are ya doin' in my swamp?!" as it's used, before the usua
 Flower Garden (stages 3 to 5): Flower Veil shows "The Flower Veil softened the attack!" when it halves a hit on its
 holder or a Grass-type ally (hook `veilMessage`), after the field's power line.
 
+Starlight Arena: Strong Winds no longer switch off the field's power boosts (filter `noWeatherExcept`), and in any
+other weather a move that would have been boosted shows "The weather blocked out the starry sky!" (powerMods
+`blockedMessage`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

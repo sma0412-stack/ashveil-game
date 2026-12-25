@@ -12020,7 +12020,11 @@
           ],
           "noWeather": true,
           "multiplier": 1.5,
-          "message": "The night sky boosted the attack!"
+          "message": "The night sky boosted the attack!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         },
         {
           "types": [
@@ -12028,7 +12032,11 @@
           ],
           "noWeather": true,
           "multiplier": 1.5,
-          "message": "The astral energy boosted the attack!"
+          "message": "The astral energy boosted the attack!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         },
         {
           "types": [
@@ -12036,7 +12044,11 @@
           ],
           "noWeather": true,
           "multiplier": 1.3,
-          "message": "Starlight supercharged the attack!"
+          "message": "Starlight supercharged the attack!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         },
         {
           "moveIds": [
@@ -12044,7 +12056,11 @@
           ],
           "noWeather": true,
           "multiplier": 4,
-          "message": "A star came crashing down!"
+          "message": "A star came crashing down!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         },
         {
           "moveIds": [
@@ -12062,7 +12078,11 @@
           ],
           "noWeather": true,
           "multiplier": 2,
-          "message": "The astral energy boosted the attack!"
+          "message": "The astral energy boosted the attack!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         },
         {
           "moveIds": [
@@ -12082,7 +12102,11 @@
           ],
           "noWeather": true,
           "multiplier": 1.5,
-          "message": "Starlight surged through the attack!"
+          "message": "Starlight surged through the attack!",
+          "noWeatherExcept": [
+            "strong-winds"
+          ],
+          "blockedMessage": "The weather blocked out the starry sky!"
         }
       ],
       "subTypes": [
@@ -12259,8 +12283,8 @@
       },
       "transitions": [],
       "notes": [
-        "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Not",
-        "done: the weather-blocked message. Room turns depend on the room data."
+        "The field's power boosts stop in any weather, but the sub-types don't (the wiki only says the boosts stop). Room",
+        "turns depend on the room data."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
