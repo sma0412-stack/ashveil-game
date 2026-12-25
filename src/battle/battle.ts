@@ -2908,7 +2908,7 @@ export class Battle {
   afterBattleFinds(): { creature: Creature; item: Id }[] {
     const out: { creature: Creature; item: Id }[] = [];
     for (const c of this.sides[0].party) {
-      const ab = this.data.abilities.get(c.ability)?.hooks?.afterBattleItem;
+      const ab = c.hooks.afterBattleItem;
       if (!ab || c.ref.item || !ab.items.length) continue;
       const p = ab.chance ?? (ab.chancePerTenLevels ?? 0) * Math.ceil(c.ref.level / 10);
       if (!chance(this.rng, Math.min(1, p))) continue;

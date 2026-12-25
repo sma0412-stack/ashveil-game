@@ -4597,6 +4597,14 @@
               "amount": 1
             }
           ]
+        },
+        "ball-fetch": {
+          "afterBattleItem": {
+            "chance": 1,
+            "items": [
+              "snowball"
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -4682,9 +4690,7 @@
           "message": "The snow melted away!"
         }
       ],
-      "notes": [
-        "Not done: Ball Fetch's Snowball."
-      ],
+      "notes": [],
       "waivesWeatherFor": [
         "aurora-veil"
       ]
@@ -4851,6 +4857,14 @@
               "message": "{name} drank tree sap to recover!"
             }
           ]
+        },
+        "honey-gather": {
+          "afterBattleItem": {
+            "chance": 1,
+            "items": [
+              "honey"
+            ]
+          }
         }
       },
       "moveOverrides": {
@@ -4971,8 +4985,8 @@
         }
       ],
       "notes": [
-        "Not done: Honey Gather, Jungle Beat (not in the data), Wildfire (not in the data). Growth's +2 may stack with sun",
-        "here, which the wiki says it shouldn't."
+        "Not done: Jungle Beat (not in the data), Wildfire (not in the data). Growth's +2 may stack with sun here, which the",
+        "wiki says it shouldn't."
       ],
       "volatileResiduals": {
         "ingrain": {

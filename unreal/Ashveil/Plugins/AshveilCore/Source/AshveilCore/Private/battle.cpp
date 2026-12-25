@@ -2824,7 +2824,7 @@ std::vector<Battle::Find> Battle::afterBattleFinds() {
   std::vector<Find> out;
   for (auto& up : sides[0].party) {
     BattleCreature& c = *up;
-    const json* ab = get(&data.hooksOf(c.ability), "afterBattleItem");
+    const json* ab = get(c.hooks(), "afterBattleItem");
     const json* items = get(ab, "items");
     if (!ab || c.ref->item || !items || items->empty()) continue;
     const double p = get(ab, "chance") ? num(get(ab, "chance"), 0) : num(get(ab, "chancePerTenLevels"), 0) * std::ceil(c.ref->level / 10.0);

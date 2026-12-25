@@ -2179,3 +2179,16 @@ describe("onSwitchIn allyVolatile", () => {
     expect(active(b2, 0, 1).volatiles.has(vol)).toBe(false);
   });
 });
+
+describe("afterBattleItem reads field ability overrides", () => {
+  it("a field can make the find certain, for benched creatures too", async () => {
+    const data = await load();
+    const item = [...data.items.keys()][0];
+    data.abilities.set("t-gather", { id: "t-gather", name: "Gather", description: "", hooks: { afterBattleItem: { chance: 0, items: [item] } } } as never);
+    data.terrains.set("t-wood", { id: "t-wood", name: "Wood", defaultTurns: 0, typeMultipliers: {}, abilityOverrides: { "t-gather": { afterBattleItem: { chance: 1, items: [item] } } } } as never);
+    const b = battle(data, [mon(data, "1", 50, { ability: "t-gather" }), mon(data, "3", 50, { ability: "t-gather" })], [mon(data, "2", 50, {})]);
+    expect(b.afterBattleFinds().length).toBe(0);
+    b.setTerrain("t-wood", 0, undefined, true, true);
+    expect(b.afterBattleFinds().map((f) => f.item)).toEqual([item, item]);
+  });
+});

@@ -1187,6 +1187,10 @@ Flower Garden stage 5: Petal Blizzard, Petal Dance, Poison Powder, Powder, Sleep
 foes (phase moveOverrides with target allAdjacentFoes). Petal Blizzard no longer hits the user's ally there. Petal
 Dance keeps its rampage and confusion while spreading; I checked that by hand with the real data, not in a unit test.
 
+After-battle finds (Pickup, Honey Gather) now read the creature's hooks with field overrides, so a field can change
+them. Forest: Honey Gather always finds Honey. Snowy Mountain: Ball Fetch always finds a Snowball if its holder has no
+item. Both need the field still up when the battle ends, which is how the engine keeps it.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
