@@ -104,6 +104,7 @@ Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Cre
   v.put(js::key("startWeather"), value(opts.startWeather));
   v.put(js::key("teraAllowed"), V::arr({V(opts.teraAllowed[0]), V(opts.teraAllowed[1])}));
   v.put(js::key("aiTerastallizesAll"), V(opts.aiTerastallizesAll));
+  v.put(js::key("asksWhoComesIn"), V(opts.asksWhoComesIn));
   s_->battle = gen::Battle_new({s_->rules->data, parties[0], parties[1], v});
   s_->battle.put(js::key("observer"), V::fn([this](const js::Args& a) { if (observer) { writeState(); observer(a[0].s()); } return V(); }));
   writeState();

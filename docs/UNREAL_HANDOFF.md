@@ -46,8 +46,8 @@ works too.
 ### Honest status of the Unreal code
 
 The plain C++ core (`cpp/`, copied into `Plugins/AshveilCore`) is tested: it compiles with gcc and
-clang in C++20 with strict warnings, and reproduces 600 recorded battles, 80 creature rolls and 528
-world-logic cases from the TypeScript engine exactly (12,000 more battles were replayed while it was made).
+clang in C++20 with strict warnings, and reproduces 300 recorded battles, 80 creature rolls and 554
+world-logic cases from the TypeScript engine exactly (thousands more battles are replayed while it is worked on).
 The battle engine in it (`cpp/src/generated/`) is not written by hand: a tool translates it from the TypeScript.
 
 The Unreal-facing code (`Source/Ashveil/*`, the `.Build.cs` and `.Target.cs` files, the `.uplugin`)
@@ -112,17 +112,22 @@ It returns true with a battle session when an encounter starts.
 
 **A battle.** Loop: show `GetNewLog()` lines one by one. If `IsOver()`, call `FinishBattle` and
 handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`), `Evolutions` and `MoveOffers`. If
-`GetPendingReplacements()` isn't empty, let the player pick from `GetBench()` and
-`ReplaceFainted`. Otherwise for each player slot pick `ChooseMove` / `ChooseSwitch` / `ChooseItem`
-/ `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside `CommitTurn`.
+`GetPendingReplacements()` isn't empty, let the player pick from `GetBench()`, call
+`ReplaceFainted` and go back to the start of the loop. Otherwise for each player slot pick `ChooseMove` /
+`ChooseSwitch` / `ChooseItem` / `ChooseCatch` / `ChooseRun`, then `CommitTurn()`. The foe's AI runs inside
+`CommitTurn`.
+
+**Who comes in.** `GetPendingReplacements()` isn't only for creatures that fainted. When one of the player's leaves
+in the middle of a turn (U-turn, Baton Pass, Eject Button, Emergency Exit), the turn stops there and waits for the same
+answer; `ReplaceFainted` then plays the rest of the turn, so there are new log lines afterwards. It can also happen
+right as the battle starts. The foe's own replacement comes in once the player's gaps are filled, at the same moment.
 
 **Command menu checks.** Before showing a slot's commands, call `SkipsCommand(Slot)`: if true the
 creature has no choice this turn (recharging after Hyper Beam, or locked into Fly, Solar Beam, Outrage
 and similar), so skip the menu and call `ChooseMove(Slot, 0)`; the core replaces or skips it.
-Hide or refuse Switch and Run when `CanSwitchOut(Slot)` is false (trapped). When the player picks a
-move and `MoveSwitchesUser(Slot, MoveIndex)` is true (U-turn, Volt Switch, Baton Pass...), ask who
-comes in and pass that party index as `SwitchInAfter`. The prototype asks at selection time; the
-games ask after the hit lands, which would need the turn to pause and is not supported yet.
+Hide or refuse Switch and Run when `CanSwitchOut(Slot)` is false (trapped). A switching move (U-turn, Volt
+Switch, Baton Pass...) needs nothing special: the question comes after the hit, as above. `SwitchInAfter` names
+someone beforehand instead, and then nobody is asked.
 
 **Learning a fifth move.** A creature that already knows four moves never loses one on its own.
 Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the

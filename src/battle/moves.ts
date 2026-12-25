@@ -108,8 +108,8 @@ export const moves = part({
   },
   /** Where a creature is while it can't be reached ("air", "ground"...): by its own two-turn move, or by that of whoever is holding it. */
   hiddenIn(c: BattleCreature): string | undefined {
-    const by = c.locked?.kind === "charge" ? c : c.carriedBy;
-    return by?.locked?.kind === "charge" ? by.locked.invulnerable : undefined;
+    const by = c.carriedBy ?? c;
+    return by.locked?.kind === "charge" ? by.locked.invulnerable : undefined;
   },
   /** The target is out of reach (flying, underground...) and this move can't follow it there. */
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
@@ -219,9 +219,16 @@ export const moves = part({
     // The order is the games': recharge, sleep and freeze, loafing, flinch, Disable, then what stops moves by flag, Taunt, Imprison, confusion,
     // infatuation, paralysis. Torment only limits what can be chosen.
     if (c.carriedBy || c.commanding) { if (c.carriedBy) c.moveActions--; return false; }
-    if (c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); c.truantLoaf = false; this.msg(`${c.name} must recharge!`); return false; }
+    if (c.volatiles.has("recharge")) {
+      // being asked to join a dance doesn't spare it its own lost turn
+      if (!this.dancing || !this.stillToMove(c)) c.volatiles.delete("recharge");
+      c.truantLoaf = false;
+      this.msg(`${c.name} must recharge!`);
+      return false;
+    }
     if (c.status === "slp") {
-      if (c.sleepTurns > 0) { c.sleepTurns--; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
+      const step = c.hooks.earlyBird ? 2 : 1;
+      if (c.sleepTurns >= step) { c.sleepTurns -= step; this.msg(`${c.name} is fast asleep.`); if (!move.callsMove?.whileAsleep && !move.asleepOnly) return false; }
       else { c.status = null; this.msg(`${c.name} woke up!`); }
     }
     // a move that thaws its user does so as it is made, if nothing else gets in the way
@@ -306,11 +313,13 @@ export const moves = part({
     this.petrifyDrain(user);
     this.update();
     this.runSymbiosis();
-    const leaver = this.selfSwitch?.c;
-    if (leaver && (this.pendingDrags.includes(leaver) || this.pendingEjects.some((p) => p.by === leaver || p.holder === leaver))) this.selfSwitch = null;
-    this.runDrags();
-    this.finishSelfSwitch(user, a);
-    this.runEjects();
+    // whoever the move takes out leaves first: the user, or a foe that sent the move back (Parting Shot)
+    const out = this.selfSwitch;
+    this.selfSwitch = null;
+    if (out && !this.pendingDrags.includes(out.c) && !this.pendingEjects.some((p) => p.by === out.c || p.holder === out.c)) {
+      this.pendingEjects.unshift({ holder: out.c, how: "move", pass: out.passBoosts, fleesWild: out.fleesWild, to: out.c === user ? a.switchTo : undefined });
+    }
+    if (!this.turnQueue) this.runExits();
   },
   /** The move thaws a frozen user (Scald); one that burns up a type only if the user has that type. */
   thawsUser(c: BattleCreature, move: MoveDef): boolean {
@@ -358,7 +367,6 @@ export const moves = part({
       e.c.moveActions++;
       this.pursued = c;
       try { this.useMove(e.c, { ...e.a, target: { side: c.side, slot } }); } finally { this.pursued = null; }
-      this.runEjects();
     }
   },
   /** c still has a move coming this turn. */
@@ -541,10 +549,13 @@ export const moves = part({
     }
     this.countUse(user, move, continuing && lockBefore?.kind === "charge");
     if (continuing && user.locked?.kind === "charge") {
-      const empty = !!move.carriesTarget && !this.allActive().some((c) => c.carriedBy === user && !c.fainted);
+      const passenger = move.carriesTarget ? this.allActive().find((c) => c.carriedBy === user && !c.fainted) : undefined;
       user.locked = null;
       this.freeCarried(user, false);
-      if (empty) { this.msg(`${user.name} used ${move.name}!`); this.fail(); return; } // what it carried is gone
+      if (move.carriesTarget) {
+        if (!passenger) { this.msg(`${user.name} used ${move.name}!`); this.fail(); return; } // what it carried is gone
+        a = { ...a, target: { side: passenger.side, slot: this.sides[passenger.side].active.indexOf(passenger) } };
+      }
     }
     if (move.storesDamage) {
       const sd = move.storesDamage;

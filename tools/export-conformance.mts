@@ -34,7 +34,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     foeTrainer: sc.trainer ? data.getTrainer(sc.trainer) : undefined,
     foeBosses: sc.foeBosses?.map((id) => (id ? data.getBoss(id) : null)),
     startTerrain: sc.startTerrain, startWeather: sc.startWeather,
-    teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll,
+    teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll, asksWhoComesIn: sc.asksWhoComesIn,
   };
   const b = new Battle(data, p0, p1, opts);
   b.start();
@@ -45,7 +45,8 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     if (scripted && a0.length) a0 = [scripted.action, ...a0.slice(1)];
     const a1 = chooseActions(b, 1, sc.tier1);
     b.runTurn(a0, a1);
-    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
+    // whoever is asked takes the last one on the bench, so that the answer shows
+    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0).at(sc.asksWhoComesIn ? -1 : 0)!);
   }
   return {
     log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, captured: !!b.captured, turn: b.turn,
@@ -65,6 +66,7 @@ interface BattleCase {
   startWeather?: string;
   teraAllowed?: [boolean, boolean];
   aiTerastallizesAll?: boolean;
+  asksWhoComesIn?: boolean;
   tier0: number;
   tier1: number;
   script?: { turn: number; action: Action }[];
@@ -194,6 +196,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     if (maybe(0.3) && terrains.length) sc.startTerrain = pick(terrains);
     if (maybe(0.2) && weathers.length) sc.startWeather = pick(weathers);
     if (maybe(0.3)) sc.levelCap = int(10, 100);
+    if (maybe(0.5)) sc.asksWhoComesIn = true;
     // Terastallization: some battles let one or both sides do it, with random Tera types (Stellar included)
     if (maybe(0.3)) {
       sc.teraAllowed = [maybe(0.7), maybe(0.7)];

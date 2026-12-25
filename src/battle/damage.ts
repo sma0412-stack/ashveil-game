@@ -288,7 +288,7 @@ export const damage = part({
       const sv = c && !c.fainted ? this.defHooks(user, c).sideTypeDamageTaken : undefined;
       if (sv && sv.types.includes(type)) onDamage(sv.multiplier);
     }
-    if (!ctx.crit && !this.slipsPast(user, target)) {
+    if (!ctx.crit && !user.hooks.infiltrator) {
       for (const [id] of this.ownSide(target).conditions) {
         const red = this.data.sideConditions.get(id)?.damageReduction;
         // screens are weaker when they cover two targets; two screens for the same category do not stack
@@ -499,7 +499,7 @@ export const damage = part({
     const tHooks = this.defHooks(user, target), iae = user.hooks.ignoresAccEvaStages;
     const flat = !!iae && !iae.unlessTargetAbilities?.includes(target.ability);
     let eva = flat || user.hooks.unaware || move?.ignoresTargetBoosts ? 0 : target.boosts.eva;
-    if (eva > 0 && (this.hasVolatileWith(target, (d) => !!d.ignoresEvasion) || user.hooks.ignoresEvasion)) eva = 0;
+    if (user.hooks.ignoresEvasion || (eva > 0 && this.hasVolatileWith(target, (d) => !!d.ignoresEvasion))) eva = 0;
     const own = flat || tHooks.unaware ? 0 : user.boosts.acc;
     if (move?.category === "status" && tHooks.statusMoveAccuracy !== undefined && target !== user) accuracy = Math.min(accuracy, tHooks.statusMoveAccuracy);
     // the modifiers are chained onto the move's accuracy, then the stages count (the other way round for later hits, in plain fractions)

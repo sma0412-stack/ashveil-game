@@ -49,6 +49,20 @@ export interface BattleOptions {
   teraAllowed?: [boolean, boolean];
   /** The AI Terastallizes any creature it can, not only ones its trainer marked (test and conformance runs). */
   aiTerastallizesAll?: boolean;
+  /** The player says who comes in when one of theirs leaves in the middle of a turn (U-turn, Eject Button, Emergency Exit): the turn stops,
+   *  `pendingReplacements(0)` names the slot and `replace` carries the turn on. Without this the first creature able to fight comes in. */
+  asksWhoComesIn?: boolean;
+}
+/** A creature that leaves once the current action is over. */
+export interface Exit {
+  holder: BattleCreature; how: "move" | "ability" | "button" | "pack";
+  /** Whose hit set it off. */
+  by?: BattleCreature;
+  /** Baton Pass and Shed Tail: what the next creature takes over. */
+  pass?: boolean | "substitute";
+  fleesWild?: boolean;
+  /** Who was picked to come in (party index), when that was settled with the move. */
+  to?: number;
 }
 export interface DamageContext {
   moveType: string;

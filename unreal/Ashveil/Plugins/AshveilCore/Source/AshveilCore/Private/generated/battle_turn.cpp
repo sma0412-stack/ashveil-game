@@ -25,73 +25,98 @@ V Battle_runTurn(const V& self, const Args& a) {
   self.put(k_chosen, V::map(queue_.mapV([&](const V& q_, const V&) -> V { return V::arr({q_.get(k_c), q_.get(k_a)}); })));
   Battle_clearTurnFlags(self, {});
   self.put(k_turnQueue, queue_);
+  self.put(k_turnPos, V(0.0));
+  self.put(k_turnStep, V(0.0));
+  self.put(k_movesBegun, V(false));
   Battle_sortQueue(self, {V(0.0)});
-  bool moving_ = false;
-  { self.put(k_turnPos, V(0.0)); for (; ; self.inc(k_turnPos, 1.0)) {
-      if ((!moving_ && !(queue_.at(self.get(k_turnPos)).oget(k_order).n() < c_ORDER().get(k_move).n()))) {
-        moving_ = true;
+  Battle_goOn(self, {}); return V();
+}
+
+V Battle_goOn(const V& self, const Args& a) {
+  while ((self.get(k_turnQueue).b() && !self.get(k_ended).b())) {
+    const V queue_ = self.get(k_turnQueue);
+    if (self.get(k_turnStep).eqN(0.0)) {
+      if ((!self.get(k_movesBegun).b() && !(queue_.at(self.get(k_turnPos)).oget(k_order).n() < c_ORDER().get(k_move).n()))) {
+        self.put(k_movesBegun, V(true));
         Battle_beforeMoves(self, {queue_});
         Battle_sortQueue(self, {self.get(k_turnPos)});
       }
       const V q_ = queue_.at(self.get(k_turnPos));
       if ((!q_.b() || self.get(k_ended).b())) { break; }
-      const V a_ = q_.get(k_a); const V c_ = q_.get(k_c); const V side_ = q_.get(k_side);
-      if ((c_.get(k_fainted).b() || !side_.get(k_active).at(a_.get(k_slot)).eq(c_))) { continue; }
-      c_.put(k_movedThisTurn, V(true));
-      if ((!a_.get(k_kind).is(s_move) && c_.get(k_volatiles).has(s_recharge))) {
-        c_.get(k_volatiles).del(s_recharge);
-        Battle_msg(self, {js::cat({c_.get(k_name), " must recharge!"})});
+      if (!Battle_act(self, {q_}).b()) {
+        self.inc(k_turnPos, 1.0);
         continue;
       }
-      { static const js::Cases cases4{"switch", "item", "capture", "run", "move"};
-        const V on5 = a_.get(k_kind);
-        switch (cases4.of(on5)) {
-          case 0: {
-            if (!Battle_canSwitchOut(self, {c_}).b()) {
-              Battle_msg(self, {js::cat({c_.get(k_name), " can't be switched out!"})});
-              break;
-            }
-            Battle_pursue(self, {c_});
-            if ((c_.get(k_fainted).b() || self.get(k_ended).b())) { break; }
-            Battle_doSwitch(self, {side_, a_.get(k_slot), a_.get(k_partyIndex)});
-            break;
-          }
-          case 1: {
-            Battle_useItem(self, {side_, a_.get(k_itemId), a_.get(k_partyIndex)});
-            break;
-          }
-          case 2: {
-            Battle_tryCapture(self, {c_, a_.get(k_itemId)});
-            break;
-          }
-          case 3: {
-            Battle_tryRun(self, {c_});
-            break;
-          }
-          case 4: {
-            c_.inc(k_moveActions, 1.0);
-            Battle_useMove(self, {c_, Battle_tracking(self, {q_, a_})});
-            break;
-          }
-        } }
-      Battle_runEjects(self, {});
+      self.put(k_turnStep, V(1.0));
+    }
+    if (Battle_runExits(self, {}).b()) { return V(); }
+    if (self.get(k_turnStep).eqN(1.0)) {
       Battle_activationItems(self, {});
       Battle_settleBoosts(self, {});
-      Battle_runEjects(self, {});
-      Battle_seekTraces(self, {});
-      Battle_checkEnd(self, {});
-      Battle_update(self, {});
-      if (moving_) { Battle_sortQueue(self, {self.get(k_turnPos).add(V(1.0))}); }
-    } }
-  self.put(k_turnQueue, V::null());
-  self.put(k_turnPos, V(-1.0));
-  if (!self.get(k_ended).b()) {
-    Battle_endOfTurn(self, {});
-    Battle_activationItems(self, {});
+      self.put(k_turnStep, V(2.0));
+      if (Battle_runExits(self, {}).b()) { return V(); }
+    }
+    Battle_seekTraces(self, {});
+    Battle_checkEnd(self, {});
+    Battle_update(self, {});
+    self.inc(k_turnPos, 1.0);
+    self.put(k_turnStep, V(0.0));
+    if (self.get(k_movesBegun).b()) { Battle_sortQueue(self, {self.get(k_turnPos)}); }
   }
+  if (self.get(k_turnQueue).b()) {
+    self.put(k_turnQueue, V::null());
+    self.put(k_turnPos, V(-1.0));
+    if (!self.get(k_ended).b()) { Battle_endOfTurn(self, {}); }
+  }
+  if (Battle_runExits(self, {}).b()) { return V(); }
+  if (!self.get(k_ended).b()) { Battle_activationItems(self, {}); }
   Battle_checkEnd(self, {});
   Battle_fillGaps(self, {});
-  Battle_clearTurnFlags(self, {}); return V();
+  if (!self.get(k_awaiting).b()) { Battle_clearTurnFlags(self, {}); } return V();
+}
+
+V Battle_act(const V& self, const Args& a) {
+  const V& q_ = a[0];
+  const V a_ = q_.get(k_a); const V c_ = q_.get(k_c); const V side_ = q_.get(k_side);
+  if ((c_.get(k_fainted).b() || !side_.get(k_active).at(a_.get(k_slot)).eq(c_))) { return V(false); }
+  c_.put(k_movedThisTurn, V(true));
+  if ((!a_.get(k_kind).is(s_move) && c_.get(k_volatiles).has(s_recharge))) {
+    c_.get(k_volatiles).del(s_recharge);
+    Battle_msg(self, {js::cat({c_.get(k_name), " must recharge!"})});
+    return V(false);
+  }
+  { static const js::Cases cases1{"switch", "item", "capture", "run", "move"};
+    const V on2 = a_.get(k_kind);
+    switch (cases1.of(on2)) {
+      case 0: {
+        if (!Battle_canSwitchOut(self, {c_}).b()) {
+          Battle_msg(self, {js::cat({c_.get(k_name), " can't be switched out!"})});
+          break;
+        }
+        Battle_pursue(self, {c_});
+        if ((c_.get(k_fainted).b() || self.get(k_ended).b())) { break; }
+        Battle_doSwitch(self, {side_, a_.get(k_slot), a_.get(k_partyIndex)});
+        break;
+      }
+      case 1: {
+        Battle_useItem(self, {side_, a_.get(k_itemId), a_.get(k_partyIndex)});
+        break;
+      }
+      case 2: {
+        Battle_tryCapture(self, {c_, a_.get(k_itemId)});
+        break;
+      }
+      case 3: {
+        Battle_tryRun(self, {c_});
+        break;
+      }
+      case 4: {
+        c_.inc(k_moveActions, 1.0);
+        Battle_useMove(self, {c_, Battle_tracking(self, {q_, a_})});
+        break;
+      }
+    } }
+  return V(true); return V();
 }
 
 V Battle_turnEdge(const V& self, const Args& a) {
@@ -348,8 +373,7 @@ V Battle_endOfTurn(const V& self, const Args& a) {
   Battle_update(self, {});
   for (js::Iter it12(order_); it12.next();) { const V c_ = it12.value();
     Battle_exitIfHurt(self, {c_, hpAtStart_.mGet(c_)});
-  }
-  Battle_runEjects(self, {}); return V();
+  } return V();
 }
 
 V Battle_weatherTurnEnd(const V& self, const Args& a) {

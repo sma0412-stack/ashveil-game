@@ -137,4 +137,75 @@ describe("double battles: partners", () => {
     turn(b, [use(0, 0, at(1, 1)), use(0, 1)], idle);
     expect(b.sides.map((s) => s.hazards.size)).toEqual([0, 0]);
   });
+  it("Grudge answers a partner's hit too, Destiny Bond only a foe's", async () => {
+    const { one, doubles } = await lab({ volatiles: { spite: { faintDrainsPp: true }, bond: { faintTakesAttacker: true } } });
+    for (const [vol, side, hit] of [["spite", 0, true], ["spite", 1, true], ["bond", 0, false], ["bond", 1, true]] as const) {
+      const b = doubles([one("2", ["quick"]), one("4", ["idle"])], [one("2", ["quick"]), one("4", ["idle"])]);
+      const victim = active(b, 0, 1), by = active(b, side, 0);
+      victim.hp = 1;
+      victim.volatiles.set(vol, 1);
+      turn(b, side === 0 ? [use(0, 0, at(0, 1)), use(0, 1)] : [], side === 1 ? [use(0, 0, at(0, 1)), use(0, 1)] : []);
+      expect([vol, side, victim.fainted, vol === "spite" ? by.ref.moves[0].pp === 0 : by.fainted]).toEqual([vol, side, true, hit]);
+    }
+  });
+  it("an ability that copies its partner's stat changes copies the lack of them too", async () => {
+    const { one, doubles } = await lab({ abilities: { twin: { onSwitchIn: { copyAllyBoosts: true } } } });
+    const b = doubles([one("1", ["idle"], { ability: "twin" }), one("1", ["idle"])], [one("4", ["idle"]), one("4", ["idle"])]);
+    const [me, pal] = [active(b, 0, 0), active(b, 0, 1)];
+    const copied = () => { const n = b.log.length; b.runSwitchInAbility(me); return b.log.length > n; };
+    me.boosts.atk = 2;
+    expect([copied(), me.boosts.atk]).toEqual([true, 0]);
+    expect(copied()).toBe(false); // nothing left to copy
+    pal.boosts.def = -1;
+    expect([copied(), me.boosts.def]).toEqual([true, -1]);
+  });
+  it("Infiltrator goes past its own side's screens when it hits its partner", async () => {
+    const { one, doubles } = await lab({ sides: { ward: { blocksStatDrops: true, damageReduction: { category: "any", multiplier: 0.5 } } }, abilities: { sneaky: { infiltrator: true } }, moves: { sap: { category: "status", onHitEffects: [{ type: "stat", target: "target", stats: { atk: -1 } }] } } });
+    const run = (ability: string) => {
+      const b = doubles([one("1", ["hit", "sap"], { ability }), one("4", ["idle"])], [one("4", ["idle"]), one("4", ["idle"])]);
+      b.sides[0].conditions.set("ward", 9);
+      const pal = active(b, 0, 1);
+      for (const m of [0, 1]) turn(b, [use(m, 0, at(0, 1)), use(0, 1)], idle);
+      return [pal.maxHp - pal.hp, pal.boosts.atk];
+    };
+    const [held, past] = [run("none"), run("sneaky")];
+    expect(past[0]).toBeGreaterThan(held[0] * 1.4);
+    expect([held[1], past[1]]).toEqual([0, 0]); // what else guards the side still does
+  });
+  it("a partner's guard keeps a hazard from poisoning those it covers", async () => {
+    const { data, one, doubles } = await lab({ abilities: { veil: { allyGuard: { types: ["Grass"] } } } });
+    data.hazards.set("fumes", { id: "fumes", name: "fumes", maxLayers: 2, groundedOnly: true, kind: "status", statusByLayer: ["psn", "tox"] } as never);
+    const comesIn = (species: string, ability: string) => {
+      const b = doubles([one("4", ["idle"]), one("1", ["idle"], { ability }), one(species, ["idle"])], [one("4", ["idle"]), one("4", ["idle"])]);
+      b.sides[0].hazards.set("fumes", 1);
+      turn(b, [{ kind: "switch", slot: 0, partyIndex: 2 }, use(0, 1)], idle);
+      return active(b, 0, 0).status;
+    };
+    expect([comesIn("3", "none"), comesIn("3", "veil"), comesIn("2", "veil")]).toEqual(["psn", null, "psn"]);
+  });
+});
+describe("double battles: a creature's own turn", () => {
+  it("one that is dragged out loses its move, also if it is dragged back in", async () => {
+    const { one, doubles } = await lab({ moves: { gust: { category: "status", onHitEffects: [{ type: "forceSwitch" }] } } });
+    const b = doubles([one("1", ["idle"]), one("4", ["hit"]), one("3", ["idle"])], [one("1", ["gust"]), one("2", ["gust"])]);
+    const slow = active(b, 0, 1);
+    const lines = turn(b, [use(0), use(0, 1, at(1, 0))], [use(0, 0, at(0, 1)), use(0, 1, at(0, 1))]);
+    expect(active(b, 0, 1).ref).toBe(slow.ref);
+    expect(lines.filter((l) => l.includes("was dragged out")).length).toBe(2);
+    expect(lines.some((l) => l.includes("used hit"))).toBe(false);
+  });
+  it("joining in a dance doesn't spare a creature the turn it has to rest", async () => {
+    const { one, doubles } = await lab({
+      abilities: { joiner: { copiesDanceMoves: true } },
+      moves: { waltz: { category: "status", target: "self", flags: ["dance"], onHitEffects: [{ type: "stat", target: "self", stats: { atk: 1 } }] }, blast: { power: 20, recharge: true } },
+    });
+    const b = doubles([one("4", ["blast", "hit"], { ability: "joiner" }), one("1", ["idle", "waltz"])], [one("4", ["idle"]), one("4", ["idle"])]);
+    const me = active(b, 0, 0);
+    turn(b, [use(0, 0, at(1, 0)), use(0, 1)], idle);
+    const resting = turn(b, [use(1, 0, at(1, 0)), use(1, 1)], idle);
+    expect(resting.filter((l) => l.includes("must recharge")).length).toBe(2);
+    expect([resting.some((l) => l.includes("used hit")), me.boosts.atk]).toEqual([false, 0]);
+    expect(turn(b, [use(1, 0, at(1, 0)), use(1, 1)], idle).some((l) => l.includes("used hit"))).toBe(true);
+    expect(me.boosts.atk).toBe(1);
+  });
 });

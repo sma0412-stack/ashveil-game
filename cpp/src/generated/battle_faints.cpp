@@ -203,20 +203,20 @@ V Battle_processFaints(const V& self, const Args& a) {
   const V downed_ = V::arr({});
   while (js::truthy(self.get(k_faintQueue).len())) {
     const V t1 = self.get(k_faintQueue).shift(); const V c_ = t1.get(k_c); const V by_ = t1.get(k_by);
-    const V foe_ = (((by_.b() && !by_.get(k_side).eq(c_.get(k_side))) && self.get(k_fieldTrigger).oget(k_user).eq(by_)) ? by_ : V());
-    const V takesDown_ = (!!foe_.b() ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintTakesAttacker).b()); })}) : V(false));
-    const V grudge_ = (!!foe_.b() ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintDrainsPp).b()); })}) : V(false));
+    const V killer_ = (((by_.b() && !by_.eq(c_)) && self.get(k_fieldTrigger).oget(k_user).eq(by_)) ? by_ : V());
+    const V takesDown_ = ((!!killer_.b() && !killer_.get(k_side).eq(c_.get(k_side))) ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintTakesAttacker).b()); })}) : V(false));
+    const V grudge_ = (!!killer_.b() ? Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_faintDrainsPp).b()); })}) : V(false));
     Battle_onFaint(self, {c_});
-    if ((takesDown_.b() && !foe_.get(k_fainted).b())) {
+    if ((takesDown_.b() && !killer_.get(k_fainted).b())) {
       Battle_msg(self, {js::cat({c_.get(k_name), " took its attacker down with it!"})});
-      Battle_faintSelf(self, {foe_});
+      Battle_faintSelf(self, {killer_});
     }
     const V ft_ = self.get(k_fieldTrigger);
-    if (((grudge_.b() && ft_.oget(k_user).eq(foe_)) && !foe_.get(k_fainted).b())) {
-      const V slot_ = foe_.get(k_ref).get(k_moves).find([&](const V& x_, const V&) -> bool { return x_.get(k_id).eq(ft_.get(k_move).get(k_id)); });
+    if (((grudge_.b() && ft_.oget(k_user).eq(killer_)) && !killer_.get(k_fainted).b())) {
+      const V slot_ = killer_.get(k_ref).get(k_moves).find([&](const V& x_, const V&) -> bool { return x_.get(k_id).eq(ft_.get(k_move).get(k_id)); });
       if ((slot_.b() && (slot_.get(k_pp).n() > 0.0))) {
         slot_.put(k_pp, V(0.0));
-        Battle_msg(self, {js::cat({foe_.get(k_name), "'s ", ft_.get(k_move).get(k_name), " lost all its PP due to the grudge!"})});
+        Battle_msg(self, {js::cat({killer_.get(k_name), "'s ", ft_.get(k_move).get(k_name), " lost all its PP due to the grudge!"})});
       }
     }
     downed_.push({V::rec().p(k_c, c_).p(k_by, by_)});

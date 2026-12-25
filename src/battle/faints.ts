@@ -172,15 +172,15 @@ export const faints = part({
     while (this.faintQueue.length) {
       const { c, by } = this.faintQueue.shift()!;
       // only a move being used right now is answered, not one from turns ago that lands (Future Sight)
-      const foe = by && by.side !== c.side && this.fieldTrigger?.user === by ? by : undefined;
-      const takesDown = !!foe && this.hasVolatileWith(c, (d) => !!d.faintTakesAttacker);
-      const grudge = !!foe && this.hasVolatileWith(c, (d) => !!d.faintDrainsPp);
+      const killer = by && by !== c && this.fieldTrigger?.user === by ? by : undefined;
+      const takesDown = !!killer && killer.side !== c.side && this.hasVolatileWith(c, (d) => !!d.faintTakesAttacker);
+      const grudge = !!killer && this.hasVolatileWith(c, (d) => !!d.faintDrainsPp);
       this.onFaint(c);
-      if (takesDown && !foe!.fainted) { this.msg(`${c.name} took its attacker down with it!`); this.faintSelf(foe!); }
+      if (takesDown && !killer!.fainted) { this.msg(`${c.name} took its attacker down with it!`); this.faintSelf(killer!); }
       const ft = this.fieldTrigger;
-      if (grudge && ft?.user === foe && !foe!.fainted) {
-        const slot = foe!.ref.moves.find((x) => x.id === ft!.move.id);
-        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${foe!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
+      if (grudge && ft?.user === killer && !killer!.fainted) {
+        const slot = killer!.ref.moves.find((x) => x.id === ft!.move.id);
+        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${killer!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
       }
       downed.push({ c, by });
     }

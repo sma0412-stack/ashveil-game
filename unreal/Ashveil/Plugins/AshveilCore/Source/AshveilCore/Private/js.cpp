@@ -268,6 +268,7 @@ double V::len() const {
 }
 double V::push(const Args& a) const { std::vector<V>& l = list(); for (size_t i = 0; i < a.n; ++i) l.push_back(a.p[i]); return static_cast<double>(l.size()); }
 V V::pop() const { std::vector<V>& l = list(); if (l.empty()) return V(); V r = std::move(l.back()); l.pop_back(); return r; }
+double V::unshift(const Args& a) const { std::vector<V>& l = list(); l.insert(l.begin(), a.p, a.p + a.n); return static_cast<double>(l.size()); }
 V V::shift() const { std::vector<V>& l = list(); if (l.empty()) return V(); V r = std::move(l.front()); l.erase(l.begin()); return r; }
 V V::slice(double from, double to) const {
   double n = len();

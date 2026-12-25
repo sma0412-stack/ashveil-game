@@ -95,11 +95,43 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
   if (tier >= 2 && best.score <= 0 && b.canSwitchOut(c)) {
     // nothing useful to do: switch to a bench creature if any
     const bench = b.benchFor(c.side).filter((i) => !reserved.has(i));
-    if (bench.length) { reserved.add(bench[0]); return { kind: "switch", slot, partyIndex: bench[0] }; }
+    if (bench.length) {
+      const to = pickReplacement(b, c.side, bench, tier);
+      reserved.add(to);
+      return { kind: "switch", slot, partyIndex: to };
+    }
   }
   const mv = b.data.getMove(c.ref.moves[best.moveIndex].id);
   const z = tier >= 2 && b.canZ(c, mv) && best.score < best.target.hp * 2;
   return { kind: "move", slot, moveIndex: best.moveIndex, target: ref(best.target), mega: tier >= 1 && mega, z, tera };
+}
+
+/**
+ * Whom a side sends in, out of these party indexes. The last of its party, the ace, waits until nobody else is left. Below tier 2 the
+ * rest come in party order, from tier 2 on whoever is best placed against the foes that are out.
+ */
+export function pickReplacement(b: Battle, side: SideId, bench: number[], tier: number): number {
+  const party = b.sides[side].party;
+  const others = bench.filter((i) => i !== party.length - 1);
+  const options = others.length ? others : bench;
+  // a foe that is just being sent out at the same time isn't known yet
+  const foes = b.sides[side === 0 ? 1 : 0].active.filter((f): f is BattleCreature => !!f && !f.fainted && !b.arriving.includes(f));
+  if (tier < 2 || !foes.length) return options[0];
+  let best = options[0], top = -Infinity;
+  for (const i of options) {
+    const score = foes.reduce((n, f) => n + matchUp(b, party[i], f), 0);
+    if (score > top) { top = score; best = i; }
+  }
+  return best;
+}
+
+/** How well c would stand against f: the share of f's HP its best move takes, less how hard f's own types hit it. */
+function matchUp(b: Battle, c: BattleCreature, f: BattleCreature): number {
+  let hit = 0, worst = 0;
+  c.ref.moves.forEach((m, i) => { if (m.pp > 0) hit = Math.max(hit, Math.min(1, expected(b, c, f, i) / f.hp)); });
+  for (const t of f.types) worst = Math.max(worst, b.effectiveness(t, c, f));
+  const first = hit >= 1 && b.speed(c) > b.speed(f) ? 0.25 : 0;
+  return hit + first - (worst / 4) * Math.min(2, c.maxHp / c.hp);
 }
 
 /** Moves that go for foes, and moves that go for the user, its ally or both. */

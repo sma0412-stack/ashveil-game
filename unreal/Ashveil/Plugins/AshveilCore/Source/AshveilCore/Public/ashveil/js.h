@@ -165,6 +165,7 @@ class V {
   double push(const Args& a) const;
   V pop() const;
   V shift() const;
+  double unshift(const Args& a) const;
   V slice(double from = 0, double to = INFINITY) const;
   V splice(const Args& a) const;
   V reverse() const;

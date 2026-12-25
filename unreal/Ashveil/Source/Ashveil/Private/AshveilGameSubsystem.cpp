@@ -479,6 +479,7 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 	O.rng = Rng.get();
 	O.levelCap = State->levelCap(*Data);
 	O.expShare = Data->progression.value("expShare", true);
+	O.asksWhoComesIn = true;
 	O.wild = Impl->bWild;
 	O.startTerrain = MapTerrain(*Data, ToF(State->d.position.map));
 	if (Impl->Trainer)
@@ -537,6 +538,7 @@ UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& Bos
 	O.wild = true;
 	O.levelCap = State->levelCap(*Data);
 	O.expShare = Data->progression.value("expShare", true);
+	O.asksWhoComesIn = true;
 	O.foeBosses = {&Def};
 	O.startTerrain = MapTerrain(*Data, MapId);
 	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);

@@ -1,6 +1,6 @@
 # Playing the prototype on a Mac
 
-`Ashveil-mac-arm64.zip` holds `Ashveil.app`, the browser prototype wrapped as a desktop app for Apple Silicon Macs (M1, M2, M3, M4). It covers the opening: the Underlevels, Hearthfall, the Wellspring outer terminal, Verdant Hollow and its Keeper. The art is still placeholder shapes except for the creatures that have sprites in `assets/sprites/`. It uses about 300 MB of disk and a few hundred MB of memory, which is fine on an 8 GB machine.
+`Ashveil-mac-arm64.zip` holds `Ashveil.app`, the browser prototype wrapped as a desktop app for Apple Silicon Macs (M1, M2, M3, M4). It covers the opening: the Underlevels, Hearthfall, the Wellspring outer terminal, Verdant Hollow and its Keeper. The art is still placeholder shapes except for the creatures that have sprites in `assets/sprites/`. It uses about 370 MB of disk and a few hundred MB of memory, which is fine on an 8 GB machine.
 
 ## Opening it the first time
 

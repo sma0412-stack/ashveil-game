@@ -37,16 +37,19 @@ public:
 	/** Side 0 = player, 1 = foe. Fainted or empty slots come back with HP 0 and bActive false. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<FAshveilCreatureView> GetActive(int32 Side) const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<FAshveilCreatureView> GetParty(int32 Side) const;
-	/** Player slots that need a replacement after a faint. */
+	/** Player slots that need someone: after a faint, or in the middle of a turn when a creature leaves (U-turn, Eject Button, Emergency Exit).
+	 *  Look after CommitTurn, after ReplaceFainted and as the battle starts, and ask again until this is empty: the turn waits for the answer. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<int32> GetPendingReplacements() const;
 	/** Party indexes that can be switched in. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<int32> GetBench() const;
+	/** Answers GetPendingReplacements for one slot. A turn that was waiting goes on from there, so read GetNewLog afterwards. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ReplaceFainted(int32 Slot, int32 PartyIndex);
 
 	/** TargetSide/TargetSlot only matter in doubles for single-target moves; -1 = default target.
-	 *  SwitchInAfter: for a move that switches the user out (MoveSwitchesUser), the party index to bring in; -1 = first healthy. */
+	 *  SwitchInAfter: for a move that switches the user out (MoveSwitchesUser), the party index to bring in without asking; -1 = ask after the hit
+	 *  through GetPendingReplacements, as the games do. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide = -1, int32 TargetSlot = -1, bool bMegaEvolve = false, bool bZMove = false, int32 SwitchInAfter = -1);
-	/** True when this move switches the user out afterwards (U-turn style): ask the player who comes in, then pass it to ChooseMove. */
+	/** True when this move switches the user out afterwards (U-turn style). */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool MoveSwitchesUser(int32 Slot, int32 MoveIndex) const;
 	/** True when the creature in this slot gets no command this turn (recharging after Hyper Beam, or locked
 	 *  into a two-turn move or a rampage): skip its menu and call ChooseMove(Slot, 0); the core does the rest. */

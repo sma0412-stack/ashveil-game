@@ -3,7 +3,7 @@ import { frac } from "../core/forms";
 import { randInt } from "../core/rng";
 import type { AbilityHooks, BoostKey, Id, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
-import { addStats, part } from "./util";
+import { addStats, BOOST_KEYS, part } from "./util";
 
 export const abilities = part({
   /** A primal weather ends once nothing on the field (besides leaving) sets it. */
@@ -249,7 +249,7 @@ export const abilities = part({
     if (si.copyAllyBoosts) {
       const pal = this.allyOf(c);
       if (pal && !pal.fainted) this.copyBoostVolatiles(pal, c);
-      if (pal && !pal.fainted && Object.values(pal.boosts).some((v) => v !== 0)) {
+      if (pal && !pal.fainted && BOOST_KEYS.some((k) => pal.boosts[k] !== c.boosts[k])) {
         c.boosts = { ...pal.boosts };
         this.msg(`[${this.abilityName(c)}] ${c.name} copied ${pal.name}'s stat changes!`);
       }

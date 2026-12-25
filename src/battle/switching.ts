@@ -2,7 +2,8 @@
 import { randInt } from "../core/rng";
 import type { Id, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
-import type { Action, Side, SideId } from "./types";
+import type { Exit, Side, SideId } from "./types";
+import { pickReplacement } from "./ai";
 import { part } from "./util";
 
 export const switching = part({
@@ -17,21 +18,40 @@ export const switching = part({
       this.doSwitch(side, side.active.indexOf(c), to);
     }
   },
-  /** Carries out the waiting switches: whoever is dragged out first, then the others in the order they were triggered. */
-  runEjects() {
+  /**
+   * Carries out the waiting switches: whoever is dragged out first, then the others in order. True if the player still has to say who
+   * comes in (`awaiting`): then the caller stops, and `replace` goes on from there.
+   */
+  runExits(): boolean {
     this.runDrags();
     while (this.pendingEjects.length) {
-      const { holder: h, how } = this.pendingEjects.shift()!;
+      const x = this.pendingEjects.shift()!, h = x.holder;
       if (this.ended || h.fainted || !h.isActive || !this.foeSide(h).party.some((p) => !p.fainted)) continue;
-      if (how === "ability" && this.opts.wild && h.side === 1) { this.msg(`[${this.abilityName(h)}] ${h.name} fled!`); this.fled = true; this.finish(); return; }
-      if (!this.benchFor(h.side).length) continue;
-      this.pursue(h);
+      if (this.opts.wild && h.side === 1 && (x.how === "ability" || x.fleesWild)) {
+        this.msg(x.how === "ability" ? `[${this.abilityName(h)}] ${h.name} fled!` : `${h.name} fled!`);
+        this.fled = true;
+        this.finish();
+        return false;
+      }
       const bench = this.benchFor(h.side);
-      if (!bench.length || this.ended || h.fainted || !h.isActive) continue;
-      if (how === "ability") this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
-      const side = this.sides[h.side];
-      this.doSwitch(side, side.active.indexOf(h), bench[0]);
+      if (!bench.length) continue;
+      if (x.how === "ability") this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
+      const picked = x.to !== undefined && bench.includes(x.to);
+      if (!picked && h.side === 0 && this.opts.asksWhoComesIn) { this.awaiting = x; return true; }
+      this.leave(x, picked ? x.to! : this.nextIn(h.side, bench));
     }
+    return false;
+  },
+  /** Who comes in when nobody is asked: the opponent's own choice, the player's first in line. */
+  nextIn(side: SideId, bench: number[]): number {
+    return side === 1 ? pickReplacement(this, side, bench, this.sides[1].trainer?.aiTier ?? 0) : bench[0];
+  },
+  /** An exit carried out: the creature at `to` takes the leaver's place, unless Pursuit takes the leaver down on its way. */
+  leave(x: Exit, to: number): void {
+    const h = x.holder, side = this.sides[h.side], slot = side.active.indexOf(h);
+    if (!x.pass) this.pursue(h);
+    if (this.ended || h.fainted || side.active[slot] !== h) return;
+    this.doSwitch(side, slot, to, x.pass ?? false);
   },
   onEntry(c: BattleCreature) { this.arrive([c]); },
   /** Creatures that come out at the same moment: each one's hazards and ability in order of speed, then what waits for all of them. */
@@ -107,7 +127,7 @@ export const switching = part({
       const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
       const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
-      if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
+      if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusWarded(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
       let hzBoosts = def.boosts;
       for (const p of this.fieldParts()) hzBoosts = p.mods.hazardBoosts?.[hz] ?? hzBoosts;
       if (hzBoosts) this.boost(c, hzBoosts, setter);
@@ -154,7 +174,13 @@ export const switching = part({
       src: [...out.volatileSource].filter(([v]) => passes(v)),
       crit: [...out.critTyped].filter(passes), trick: pass === "substitute" ? null : out.statTrick,
     } : null;
-    if (out) { const outName = out.name; this.releaseHeld(out); out.resetOnSwitchOut(); this.msg(`${outName} was withdrawn.`); }
+    if (out) {
+      const outName = out.name;
+      this.cancelMove(out); // also if it is dragged back in this turn
+      this.releaseHeld(out);
+      out.resetOnSwitchOut();
+      this.msg(`${outName} was withdrawn.`);
+    }
     side.active[slot] = incoming;
     this.disguise(incoming);
     this.msg(`${incoming.name} was sent out!`);
@@ -175,25 +201,6 @@ export const switching = part({
       o.volatiles.delete(v);
       o.volatileSource.delete(v);
     }
-  },
-  /** After mover's move: whoever it takes out leaves. That is mover, or a foe that sent the move back (Parting Shot). a: the action it was used in. */
-  finishSelfSwitch(mover: BattleCreature, a: Extract<Action, { kind: "move" }>) {
-    const p = this.selfSwitch;
-    this.selfSwitch = null;
-    if (!p || p.c.fainted || this.ended) return;
-    const user = p.c;
-    if (this.sides[1 - user.side].party.every((c) => c.fainted)) return; // the battle is already won
-    const side = this.sides[user.side], slot = side.active.indexOf(user);
-    if (slot < 0) return;
-    if (p.fleesWild && this.opts.wild && user.side === 1) { this.msg(`${user.name} fled!`); this.fled = true; this.finish(); return; }
-    if (!p.passBoosts && this.benchFor(user.side).length) {
-      this.pursue(user);
-      if (user.fainted || this.ended || side.active[slot] !== user) return;
-    }
-    const bench = this.benchFor(user.side);
-    if (!bench.length) return;
-    const to = a.switchTo !== undefined && user === mover && bench.includes(a.switchTo) ? a.switchTo : bench[0];
-    this.doSwitch(side, slot, to, p.passBoosts);
   },
   /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
   canTera(c: BattleCreature): boolean {
@@ -276,9 +283,10 @@ export const switching = part({
     // it takes the place of any other switch that was waiting
     this.pendingEjects = [{ holder: c, by, how: "ability" }];
   },
-  /** Active slots on `side` that hold a fainted creature while a healthy bench creature exists. */
+  /** Active slots on `side` that hold a fainted creature while a healthy bench creature exists. For the player also the slot a turn stopped for. */
   pendingReplacements(side: SideId): number[] {
     const s = this.sides[side];
+    if (this.awaiting && side === this.awaiting.holder.side) return [s.active.indexOf(this.awaiting.holder)];
     const bench = s.party.filter((c) => !c.fainted && !s.active.includes(c));
     const slots: number[] = [];
     s.active.forEach((c, i) => { if ((!c || c.fainted) && slots.length < bench.length) slots.push(i); });
@@ -292,6 +300,14 @@ export const switching = part({
     const s = this.sides[side];
     const c = s.party[partyIndex];
     if (!c || c.fainted || s.active.includes(c)) throw new Error("Invalid replacement");
+    const x = this.awaiting;
+    if (x) {
+      if (side !== x.holder.side || s.active[slot] !== x.holder) throw new Error("Invalid replacement");
+      this.awaiting = null;
+      this.leave(x, partyIndex);
+      this.goOn();
+      return;
+    }
     const old = s.active[slot];
     if (old) old.resetOnSwitchOut();
     s.active[slot] = c;
@@ -307,12 +323,12 @@ export const switching = part({
   fillGaps(): void {
     while (!this.ended && !this.pendingReplacements(0).length) {
       const gaps = this.pendingReplacements(1);
-      if (gaps.length) { this.replace(1, gaps[0], this.benchFor(1)[0]); return; }
+      if (gaps.length) { this.replace(1, gaps[0], this.nextIn(1, this.benchFor(1))); return; }
       if (!this.arriving.length) return;
       const list = this.arriving;
       this.arriving = [];
       this.arrive(list);
-      this.runEjects();
+      if (this.runExits()) return;
       this.checkEnd();
     }
   },

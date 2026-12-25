@@ -41,13 +41,32 @@ V f_chooseFor(const Args& a) {
   if ((((tier_.n() >= 2.0) && (best_.get(k_score).n() <= 0.0)) && Battle_canSwitchOut(b_, {c_}).b())) {
     const V bench_ = Battle_benchFor(b_, {c_.get(k_side)}).filter([&](const V& i_, const V&) -> bool { return !reserved_.has(i_); });
     if (js::truthy(bench_.len())) {
-      reserved_.add1(bench_.at(0.0));
-      return V::rec().p(k_kind, s_switch).p(k_slot, slot_).p(k_partyIndex, bench_.at(0.0));
+      const V to_ = f_pickReplacement({b_, c_.get(k_side), bench_, tier_});
+      reserved_.add1(to_);
+      return V::rec().p(k_kind, s_switch).p(k_slot, slot_).p(k_partyIndex, to_);
     }
   }
   const V mv_ = GameData_getMove(b_.get(k_data), {c_.get(k_ref).get(k_moves).at(best_.get(k_moveIndex)).get(k_id)});
   const V z_ = ((tier_.n() >= 2.0) ? Battle_canZ(b_, {c_, mv_}) : V(false)).andV([&] { return V((best_.get(k_score).n() < (best_.get(k_target).get(k_hp).n() * 2.0))); });
   return V::rec().p(k_kind, s_move).p(k_slot, slot_).p(k_moveIndex, best_.get(k_moveIndex)).p(k_target, ref_({best_.get(k_target)})).p(k_mega, V(((tier_.n() >= 1.0) && mega_))).p(k_z, z_).p(k_tera, tera_); return V();
+}
+
+V f_pickReplacement(const Args& a) {
+  const V& b_ = a[0]; const V& side_ = a[1]; const V& bench_ = a[2]; const V& tier_ = a[3];
+  const V party_ = b_.get(k_sides).at(side_).get(k_party);
+  const V others_ = bench_.filter([&](const V& i_, const V&) -> bool { return !i_.eqN((party_.len() - 1.0)); });
+  const V options_ = (js::truthy(others_.len()) ? others_ : bench_);
+  const V foes_ = b_.get(k_sides).at((side_.eqN(0.0) ? 1.0 : 0.0)).get(k_active).filter([&](const V& f_, const V&) -> bool { return ((!!f_.b() && !f_.get(k_fainted).b()) && !b_.get(k_arriving).includes(f_)); });
+  if (((tier_.n() < 2.0) || !js::truthy(foes_.len()))) { return options_.at(0.0); }
+  V best_ = options_.at(0.0); V top_ = V(-INFINITY);
+  for (js::Iter it1(options_); it1.next();) { const V i_ = it1.value();
+    const V score_ = foes_.reduce([&](const V& n_, const V& f_, const V&) -> V { return n_.add(f_matchUp({b_, party_.at(i_), f_})); }, V(0.0));
+    if ((score_.n() > top_.n())) {
+      top_ = score_;
+      best_ = i_;
+    }
+  }
+  return best_; return V();
 }
 
 V f_expected(const Args& a) {
@@ -183,6 +202,17 @@ V f_statusMoveScore(const Args& a) {
       } }
   }
   return score_; return V();
+}
+
+V f_matchUp(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& f_ = a[2];
+  double hit_ = 0.0; double worst_ = 0.0;
+  c_.get(k_ref).get(k_moves).forEach([&](const V& m_, const V& i_) -> void { if ((m_.get(k_pp).n() > 0.0)) { hit_ = js::maxOf({hit_, js::minOf({1.0, js::NN{f_expected({b_, c_, f_, i_}).n(), f_.get(k_hp).n()}.div()})}); } });
+  for (js::Iter it1(f_.get(k_types)); it1.next();) { const V t_ = it1.value();
+    worst_ = js::maxOf({worst_, Battle_effectiveness(b_, {t_, c_, f_}).n()});
+  }
+  const double first_ = (((hit_ >= 1.0) && js::NN{Battle_speed(b_, {c_}).n(), Battle_speed(b_, {f_}).n()}.gt()) ? 0.25 : 0.0);
+  return V(((hit_ + first_) - ((worst_ / 4.0) * js::minOf({2.0, (c_.get(k_maxHp).n() / c_.get(k_hp).n())})))); return V();
 }
 
 const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal_2, s_any, s_foe_2, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }

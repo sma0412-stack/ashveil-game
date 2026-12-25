@@ -323,6 +323,7 @@ class Fn {
     const owner = classes().find((c) => c.methods.has(name));
     if (owner) return X(`${need(owner, "method", name)}(${o}, ${this.args(a)})`, "v", 0);
     if (name === null) return X(`${o}.at(${this.val(plain(n.callee).property)})(${this.args(a)})`, "v", 0);
+    if ([Array, String, Map, Set, Number].some((t) => typeof t.prototype[name] === "function")) stop(n, `the runtime has no ${name}()`);
     return X(`${o}.get(${key(name)})(${this.args(a)})`, "v", 0);
   }
   global(obj, name, a, n) {
@@ -646,6 +647,7 @@ const BUILTIN = {
   reduce(o, a) { return X(`${o}.reduce(${this.callback(a[0], "v", ["acc", "x", "i"])}, ${this.val(a[1])})`, "v", 0); },
   sort(o, a) { return a.length ? X(`${o}.sort(${this.callback(a[0], "n", ["x", "y"])})`, "v", 0) : X(`${o}.sortText()`, "v", 0); },
   push(o, a) { return a.length === 1 && a[0].type === "SpreadElement" ? X(`${o}.spread(${this.val(a[0].argument)})`, "void", 0) : X(`${o}.push(${this.args(a)})`, "n", 0); },
+  unshift(o, a) { return X(`${o}.unshift(${this.args(a)})`, "n", 0); },
   splice(o, a) { return X(`${o}.splice(${this.args(a)})`, "v", 0); },
   pop: changes("pop", "v"), shift: changes("shift", "v"), reverse: changes("reverse", "v"),
   includes(o, a, p, n) {

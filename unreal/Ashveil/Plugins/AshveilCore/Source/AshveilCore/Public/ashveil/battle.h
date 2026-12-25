@@ -56,6 +56,9 @@ struct BattleOptions {
   std::array<bool, 2> teraAllowed{false, false};
   /** The AI Terastallizes any creature it can (test and conformance runs). */
   bool aiTerastallizesAll = false;
+  /** The player says who comes in when one of theirs leaves in the middle of a turn (U-turn, Eject Button): the turn stops,
+   *  pendingReplacements(0) names the slot, and replace() goes on with the turn. Otherwise the first one able to fight comes in. */
+  bool asksWhoComesIn = false;
 };
 
 /** A creature in battle, as it was after the last call. Changing it changes nothing in the battle. */

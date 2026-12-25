@@ -117,8 +117,8 @@ V Battle_freeCarried(const V& self, const Args& a) {
 
 V Battle_hiddenIn(const V& self, const Args& a) {
   const V& c_ = a[0];
-  const V by_ = (c_.get(k_locked).oget(k_kind).is(s_charge) ? c_ : c_.get(k_carriedBy));
-  return (by_.oget(k_locked).oget(k_kind).is(s_charge) ? by_.get(k_locked).get(k_invulnerable) : V()); return V();
+  const V by_ = c_.get(k_carriedBy).nn(c_);
+  return (by_.get(k_locked).oget(k_kind).is(s_charge) ? by_.get(k_locked).get(k_invulnerable) : V()); return V();
 }
 
 V Battle_invulnerableTo(const V& self, const Args& a) {
@@ -258,14 +258,15 @@ V Battle_canAct(const V& self, const Args& a) {
     return V(false);
   }
   if (c_.get(k_volatiles).has(s_recharge)) {
-    c_.get(k_volatiles).del(s_recharge);
+    if ((!self.get(k_dancing).b() || !Battle_stillToMove(self, {c_}).b())) { c_.get(k_volatiles).del(s_recharge); }
     c_.put(k_truantLoaf, V(false));
     Battle_msg(self, {js::cat({c_.get(k_name), " must recharge!"})});
     return V(false);
   }
   if (c_.get(k_status).is(s_slp)) {
-    if ((c_.get(k_sleepTurns).n() > 0.0)) {
-      c_.inc(k_sleepTurns, -1.0);
+    const double step_ = (c_.get(k_hooks).get(k_earlyBird).b() ? 2.0 : 1.0);
+    if ((c_.get(k_sleepTurns).n() >= step_)) {
+      c_.upd(k_sleepTurns, [&](const V& old1) { return V(old1.n() - step_); });
       Battle_msg(self, {js::cat({c_.get(k_name), " is fast asleep."})});
       if ((!move_.get(k_callsMove).oget(k_whileAsleep).b() && !move_.get(k_asleepOnly).b())) { return V(false); }
     } else {
@@ -294,9 +295,9 @@ V Battle_canAct(const V& self, const Args& a) {
   if (c_.get(k_volatiles).has(s_flinch)) {
     Battle_msg(self, {js::cat({c_.get(k_name), " flinched and couldn't move!"})});
     if (c_.get(k_hooks).get(k_onFlinch).b()) { Battle_boost(self, {c_, c_.get(k_hooks).get(k_onFlinch).get(k_stats)}); }
-    for (js::Iter it1(Battle_fieldParts(self, {})); it1.next();) { const V p_ = it1.value();
+    for (js::Iter it2(Battle_fieldParts(self, {})); it2.next();) { const V p_ = it2.value();
       const V fd_ = p_.get(k_mods).get(k_flinchDamage);
-      if ((((fd_.b() && !c_.get(k_fainted).b()) && !c_.get(k_hooks).get(k_magicGuard).b()) && !js::optB(fd_.get(k_exemptAbilities), [&](const V& o2) { return o2.includes(c_.get(k_ability)); }))) { Battle_applyDamage(self, {c_, V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() * fd_.get(k_percent).n()))})), V::rec().p(k_indirect, V(true))}); }
+      if ((((fd_.b() && !c_.get(k_fainted).b()) && !c_.get(k_hooks).get(k_magicGuard).b()) && !js::optB(fd_.get(k_exemptAbilities), [&](const V& o3) { return o3.includes(c_.get(k_ability)); }))) { Battle_applyDamage(self, {c_, V(js::maxOf({1.0, std::floor((c_.get(k_maxHp).n() * fd_.get(k_percent).n()))})), V::rec().p(k_indirect, V(true))}); }
     }
     return V(false);
   }
@@ -319,7 +320,7 @@ V Battle_canAct(const V& self, const Args& a) {
     Battle_msg(self, {js::cat({c_.get(k_name), " can't use its sealed ", move_.get(k_name), "!"})});
     return V(false);
   }
-  for (js::Iter it3(V::arr().spread(c_.get(k_volatiles))); it3.next();) { const V v_ = it3.at(0); const V n_ = it3.at(1);
+  for (js::Iter it4(V::arr().spread(c_.get(k_volatiles))); it4.next();) { const V v_ = it4.at(0); const V n_ = it4.at(1);
     const V def_ = self.get(k_data).get(k_volatiles).mGet(v_);
     if (!def_.oget(k_selfHit).b()) { continue; }
     if ((def_.get(k_countOnMove).b() && (n_.n() > 0.0))) {
@@ -404,11 +405,12 @@ V Battle_useMove(const V& self, const Args& a) {
   Battle_petrifyDrain(self, {user_});
   Battle_update(self, {});
   Battle_runSymbiosis(self, {});
-  const V leaver_ = self.get(k_selfSwitch).oget(k_c);
-  if ((leaver_.b() && (self.get(k_pendingDrags).includes(leaver_) || self.get(k_pendingEjects).some([&](const V& p_, const V&) -> bool { return (p_.get(k_by).eq(leaver_) || p_.get(k_holder).eq(leaver_)); })))) { self.put(k_selfSwitch, V::null()); }
-  Battle_runDrags(self, {});
-  Battle_finishSelfSwitch(self, {user_, a_});
-  Battle_runEjects(self, {}); return V();
+  const V out_ = self.get(k_selfSwitch);
+  self.put(k_selfSwitch, V::null());
+  if (((out_.b() && !self.get(k_pendingDrags).includes(out_.get(k_c))) && !self.get(k_pendingEjects).some([&](const V& p_, const V&) -> bool { return (p_.get(k_by).eq(out_.get(k_c)) || p_.get(k_holder).eq(out_.get(k_c))); }))) {
+    self.get(k_pendingEjects).unshift({V::rec().p(k_holder, out_.get(k_c)).p(k_how, s_move).p(k_pass, out_.get(k_passBoosts)).p(k_fleesWild, out_.get(k_fleesWild)).p(k_to, (out_.get(k_c).eq(user_) ? a_.get(k_switchTo) : V()))});
+  }
+  if (!self.get(k_turnQueue).b()) { Battle_runExits(self, {}); } return V();
 }
 
 V Battle_thawsUser(const V& self, const Args& a) {
@@ -468,7 +470,6 @@ V Battle_pursue(const V& self, const Args& a) {
         });
         Battle_useMove(self, {e_.get(k_c), V::rec().spread(e_.get(k_a)).p(k_target, V::rec().p(k_side, c_.get(k_side)).p(k_slot, V(slot_)))});
       }
-      Battle_runEjects(self, {});
     } } return V();
 }
 
@@ -682,13 +683,16 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   }
   Battle_countUse(self, {user_, move_, V((continuing_ && lockBefore_.oget(k_kind).is(s_charge)))});
   if ((continuing_ && user_.get(k_locked).oget(k_kind).is(s_charge))) {
-    const bool empty_ = (!!move_.get(k_carriesTarget).b() && !Battle_allActive(self, {}).some([&](const V& c_, const V&) -> bool { return (c_.get(k_carriedBy).eq(user_) && !c_.get(k_fainted).b()); }));
+    const V passenger_ = (move_.get(k_carriesTarget).b() ? Battle_allActive(self, {}).find([&](const V& c_, const V&) -> bool { return (c_.get(k_carriedBy).eq(user_) && !c_.get(k_fainted).b()); }) : V());
     user_.put(k_locked, V::null());
     Battle_freeCarried(self, {user_, V(false)});
-    if (empty_) {
-      Battle_msg(self, {js::cat({user_.get(k_name), " used ", move_.get(k_name), "!"})});
-      Battle_fail(self, {});
-      return V();
+    if (move_.get(k_carriesTarget).b()) {
+      if (!passenger_.b()) {
+        Battle_msg(self, {js::cat({user_.get(k_name), " used ", move_.get(k_name), "!"})});
+        Battle_fail(self, {});
+        return V();
+      }
+      a_ = V::rec().spread(a_).p(k_target, V::rec().p(k_side, passenger_.get(k_side)).p(k_slot, V(self.get(k_sides).at(passenger_.get(k_side)).get(k_active).indexOf(passenger_))));
     }
   }
   if (move_.get(k_storesDamage).b()) {

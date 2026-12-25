@@ -518,12 +518,12 @@ describe("held items", () => {
     const holder = active(b, 1);
     b.boost(holder, { def: -1 }, active(b, 0));
     b.settleBoosts();
-    b.runEjects();
+    b.runExits();
     expect(active(b, 1)).not.toBe(holder);
     const b2 = battle(data, [mon(data, "1", 50)], [mon(data, "3", 50, { item: "t-pack" })]);
     b2.boost(active(b2, 1), { def: -1 }, active(b2, 0));
     b2.settleBoosts();
-    b2.runEjects();
+    b2.runExits();
     expect(active(b2, 1).item).toBe("t-pack");
   });
 

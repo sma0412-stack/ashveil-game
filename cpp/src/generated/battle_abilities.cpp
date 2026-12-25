@@ -295,7 +295,7 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
   if (si_.get(k_copyAllyBoosts).b()) {
     const V pal_ = Battle_allyOf(self, {c_});
     if ((pal_.b() && !pal_.get(k_fainted).b())) { Battle_copyBoostVolatiles(self, {pal_, c_}); }
-    if (((pal_.b() && !pal_.get(k_fainted).b()) && js::objValues(pal_.get(k_boosts)).some([&](const V& v_, const V&) -> bool { return !v_.eqN(0.0); }))) {
+    if (((pal_.b() && !pal_.get(k_fainted).b()) && c_BOOST_KEYS().some([&](const V& k_, const V&) -> bool { return !pal_.get(k_boosts).at(k_).eq(c_.get(k_boosts).at(k_)); }))) {
       c_.put(k_boosts, V::rec().spread(pal_.get(k_boosts)));
       Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] ", c_.get(k_name), " copied ", pal_.get(k_name), "'s stat changes!"})});
     }

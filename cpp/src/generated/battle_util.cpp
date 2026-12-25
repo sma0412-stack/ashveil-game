@@ -13,6 +13,8 @@ V f_addStats(const Args& a) {
   return out_; return V();
 }
 
+const V& c_BOOST_KEYS() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_atk, s_def, s_spa, s_spd, s_spe, s_acc, s_eva}); }(); return v; }
+
 V f_modify(const Args& a) {
   const V& value_ = a[0]; const V& mult_ = a[1];
   const double m_ = js::round((mult_.n() * 4096.0));
@@ -47,8 +49,6 @@ V f_zeroBoosts(const Args& a) {
 }
 
 const V& c_NEGATIVE_VOLATILES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_infatuation, s_torment, s_trapped}); }(); return v; }
-
-const V& c_BOOST_KEYS() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_atk, s_def, s_spa, s_spd, s_spe, s_acc, s_eva}); }(); return v; }
 
 const V& c_FALLBACK_MOVE() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_id, s_fallback).p(k_name, s_Frantic_Swipe).p(k_type, s__3).p(k_category, s_physical).p(k_power, V(50.0)).p(k_accuracy, V::null()).p(k_pp, V(1.0)).p(k_priority, V(0.0)).p(k_target, s_randomFoe).p(k_critRate, V(0.0)).p(k_multiHit, V::null()).p(k_flags, V::arr({s_contact, s_protect})).p(k_onHitEffects, V::arr({V::rec().p(k_type, s_recoil).p(k_percentOfMaxHp, V(0.25)).p(k_direct, V(true))})); }(); return v; }
 }  // namespace gen

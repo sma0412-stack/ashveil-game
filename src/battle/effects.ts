@@ -770,7 +770,7 @@ export const effects = part({
         case "rest":
           if (once.has(key)) break; once.add(key);
           if (user.hp >= user.maxHp || (this.asleep(user) && !e.whileAsleep) || this.statusImmune(user, "slp", user)) { this.fail(); break; }
-          user.status = "slp"; user.sleepTurns = user.hooks.earlyBird ? 1 : 2; user.toxicCounter = 0;
+          user.status = "slp"; user.sleepTurns = 2; user.toxicCounter = 0;
           this.healMI(user, user.maxHp);
           this.msg(`${user.name} slept and became healthy!`);
           break;
@@ -958,7 +958,7 @@ export const effects = part({
     if (shield) { if (source) this.fail(shield); return; }
     if (this.statusImmune(t, s, source)) { if (source) this.fail(`It doesn't affect ${t.name}...`); return; }
     t.status = s;
-    if (s === "slp") { t.sleepTurns = randInt(this.rng, 1, 3); if (t.hooks.earlyBird) t.sleepTurns = Math.floor(t.sleepTurns / 2); }
+    if (s === "slp") t.sleepTurns = randInt(this.rng, 1, 3);
     if (s === "tox") t.toxicCounter = 0;
     const names: Record<MajorStatus, string> = { brn: "burned", par: "paralyzed", psn: "poisoned", tox: "badly poisoned", slp: "asleep", frz: "frozen", ptr: "petrified" };
     this.msg(`${t.name} is ${names[s]}!`);

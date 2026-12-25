@@ -24,6 +24,9 @@ V Battle_new(const Args& a) {
   self.put(k_turnQueue, V::null());
   self.put(k_moveTurnStreaks, V::map());
   self.put(k_turnPos, V(-1.0));
+  self.put(k_turnStep, V(0.0));
+  self.put(k_movesBegun, V(false));
+  self.put(k_awaiting, V::null());
   self.put(k_comboMoves, V::set());
   self.put(k_fieldCounters, V::map());
   self.put(k_weatherAge, V::null());
@@ -164,7 +167,7 @@ V Battle_start(const V& self, const Args& a) {
   }
   Battle_update(self, {});
   Battle_settleBoosts(self, {});
-  Battle_runEjects(self, {}); return V();
+  Battle_runExits(self, {}); return V();
 }
 
 V Battle_allActive(const V& self, const Args& a) {

@@ -79,6 +79,10 @@ The Battle class is split over files by topic (`src/battle/<topic>.ts`). Open on
 | `faints` | Losing HP, boss shields, fainting, exp, end of battle. |
 | `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
 
+A turn can stop in the middle: when one of the player's leaves (U-turn, Eject Button) and `opts.asksWhoComesIn` is set, `awaiting` holds the exit,
+`pendingReplacements(0)` names the slot and `replace` goes on with the turn (`goOn`). So nothing may be kept in local variables from one
+action to the next: it belongs in the battle's state. Whoever fills the gaps loops until none is left.
+
 In TS a topic file is `export const topic = part({ ...methods })`; `this` is the Battle. State with an
 initial value stays in the class in `battle.ts`. Give methods an explicit return type.
 

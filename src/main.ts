@@ -69,11 +69,11 @@ let rng: SeededRng;
 // ------------------------------------------------------------------ modes
 type DialogMode = { kind: "dialog"; gen: Generator<ScriptRequest, any, any>; req: ScriptRequest | null; cursor: number; t0: number };
 type MenuMode = { kind: "menu"; items: { label: string; run: () => void }[]; cursor: number; title: string; back?: () => void };
-type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace" | "pivot";
+type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace";
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
-  mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; pendingAction?: Action; replaceSlots: number[];
+  mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; replaceSlots: number[];
   levelsBefore: Map<string, number>;
   /** The full-screen party view while choosing who to switch in, or what to use an item on. */
   overlay?: Screen; overlayPhase?: BattlePhase;
@@ -615,19 +615,23 @@ function openBag() {
 // ------------------------------------------------------------------ battles
 /** The player can Terastallize while a key item that allows it (the Tera Orb) is in the bag. */
 const playerCanTera = () => Object.keys(state.d.bag).some((id) => state.d.bag[id] > 0 && data.items.get(id)?.enablesTera);
+/** What all the player's battles have in common. */
+const battleOptions = (foeTeras = false) => ({
+  rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain,
+  teraAllowed: [playerCanTera(), foeTeras] as [boolean, boolean], asksWhoComesIn: true,
+});
 function startWildBattle(wild: Creature) {
-  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", rng, wild: true, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, teraAllowed: [playerCanTera(), false] }), true, undefined, () => {});
+  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", wild: true, ...battleOptions() }), true, undefined, () => {});
 }
 function startWildBoss(def: BossDef, onEnd: (won: boolean) => void) {
   if (!def.mon) { say(`Boss ${def.id} has no creature defined.`); return; }
   const foe = creatureFromTrainerMon(data, def.mon, rng);
-  const b = new Battle(data, state.d.party, [foe], { format: "singles", rng, wild: true, foeBosses: [def], levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, teraAllowed: [playerCanTera(), false] });
+  const b = new Battle(data, state.d.party, [foe], { format: "singles", wild: true, foeBosses: [def], ...battleOptions() });
   beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
 }
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
   const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
-  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, rng, foeTrainer: t, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain,
-    teraAllowed: [playerCanTera(), t.party.some((p) => p.terastallize)] }), false, t, onEnd);
+  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, foeTrainer: t, ...battleOptions(t.party.some((p) => p.terastallize)) }), false, t, onEnd);
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
@@ -710,26 +714,12 @@ function finishBattle(m: BattleMode) {
 }
 
 function skipsCommand(c: BattleCreature): boolean { return c.volatiles.has("recharge") || !!c.locked; }
-/** Party slots already promised to a queued switch or a switching move this turn. */
-function reservedSwitches(m: BattleMode): Set<number> {
-  const r = new Set<number>();
-  for (const a of m.actions) { if (a.kind === "switch") r.add(a.partyIndex); else if (a.kind === "move" && a.switchTo !== undefined) r.add(a.switchTo); }
-  return r;
+/** Who can come in: the bench, less anyone the partner's switch, chosen just before, is already bringing in. */
+function switchable(m: BattleMode): number[] {
+  return m.b.benchFor(0).filter((i) => m.phase !== "party" || !m.actions.some((a) => a.kind === "switch" && a.partyIndex === i));
 }
-function firstSwitchable(m: BattleMode): number {
-  const s = m.b.sides[0], r = reservedSwitches(m);
-  const i = s.party.findIndex((c, idx) => !c.fainted && !s.active.includes(c) && !r.has(idx));
-  return Math.max(0, i);
-}
-/** Queues a move; a move that switches the user out first asks who comes in (the games ask after the hit). */
-function queueMove(m: BattleMode, act: Extract<Action, { kind: "move" }>) {
-  const c = cur(m), mv = data.getMove(c.ref.moves[act.moveIndex].id);
-  const s = m.b.sides[0], r = reservedSwitches(m);
-  const canPivot = s.party.some((p, i) => !p.fainted && !s.active.includes(p) && !r.has(i));
-  if (canPivot && mv.onHitEffects.some((e) => e.type === "selfSwitch")) { m.pendingAction = act; m.phase = "pivot"; m.cursor = firstSwitchable(m); return; }
-  m.actions.push(act);
-  nextSlot(m);
-}
+const firstSwitchable = (m: BattleMode) => switchable(m)[0] ?? 0;
+function queueMove(m: BattleMode, act: Extract<Action, { kind: "move" }>) { m.actions.push(act); nextSlot(m); }
 function cur(m: BattleMode): BattleCreature { return m.b.sides[0].active[m.slot]!; }
 /**
  * Cursor memory, as in the mainline games: each creature's menus open on what it did last
@@ -751,7 +741,7 @@ const moveCursorFor = (c: BattleCreature) => Math.max(0, c.ref.moves.findIndex((
  * While choosing who to send in (or what to use an item on) the party screen takes over. It only
  * picks the index; the checks and the queued action stay in battleInput, which it calls with A.
  */
-const OVERLAY_PHASES: BattlePhase[] = ["party", "replace", "pivot", "bagTarget"];
+const OVERLAY_PHASES: BattlePhase[] = ["party", "replace", "bagTarget"];
 function battleOverlay(m: BattleMode): Screen | undefined {
   if (!OVERLAY_PHASES.includes(m.phase)) { m.overlay = undefined; return undefined; }
   if (m.overlay && m.overlayPhase === m.phase) return m.overlay;
@@ -761,7 +751,7 @@ function battleOverlay(m: BattleMode): Screen | undefined {
     status: bc.status, item: bc.item, gender: bc.ref.gender, fainted: bc.fainted, active: side.active.includes(bc),
   }));
   const pickAt = (i: number) => { m.cursor = i; battleInput(m, "z"); };
-  const prompt = phase === "replace" ? "Choose a creature to send out." : phase === "pivot" ? "Who comes in after the move?" : phase === "bagTarget" ? `Use ${data.items.get(m.pendingItem ?? "")?.name ?? "it"} on which creature?` : "Choose a creature.";
+  const prompt = phase === "replace" ? "Choose a creature to send out." : phase === "bagTarget" ? `Use ${data.items.get(m.pendingItem ?? "")?.name ?? "it"} on which creature?` : "Choose a creature.";
   const ps: PartyScreen = new PartyScreen({
     data, sprites, trainer: trainerCard(), entries, prompt, say, summaryReorder: false,
     options: phase === "bagTarget" ? undefined : (i) => [
@@ -882,16 +872,13 @@ function battleInput(m: BattleMode, k: string) {
       nextSlot(m);
       break;
     }
-    case "party": case "replace": case "pivot": {
+    case "party": case "replace": {
       const party = b.sides[0].party;
       m.cursor = moveCursor(k, party.length, m.cursor);
       if (isBack(k) && m.phase === "party") { m.phase = "command"; m.cursor = 2; return; }
-      if (isBack(k) && m.phase === "pivot") { m.phase = "moves"; m.cursor = m.pendingAction?.kind === "move" ? m.pendingAction.moveIndex : 0; return; }
       if (!isOk(k)) return;
-      const pick = party[m.cursor];
-      if (pick.fainted || pick.isActive || b.sides[0].active.includes(pick) || reservedSwitches(m).has(m.cursor)) { say("Can't choose that one."); return; }
-      if (m.phase === "pivot" && m.pendingAction?.kind === "move") { m.actions.push({ ...m.pendingAction, switchTo: m.cursor }); m.pendingAction = undefined; nextSlot(m); }
-      else if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
+      if (!switchable(m).includes(m.cursor)) { say("Can't choose that one."); return; }
+      if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
       else {
         b.replace(0, m.replaceSlots.shift()!, m.cursor);
         if (!m.replaceSlots.length) pumpLog(m); else m.cursor = firstSwitchable(m);

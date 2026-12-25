@@ -9,7 +9,8 @@ import { ORDER, part } from "./util";
 export const turn = part({
   /**
    * Runs one full turn. `actions[side]` lists one action per active slot.
-   * Fainted foes are replaced automatically by the AI side; check `pendingReplacements()` for side 0.
+   * Fainted foes are replaced automatically by the AI side; check `pendingReplacements()` for side 0. With `opts.asksWhoComesIn`
+   * the turn can also stop in the middle for the same question.
    */
   runTurn(actions0: Action[], actions1: Action[]) {
     if (this.ended) return;
@@ -28,47 +29,71 @@ export const turn = part({
     this.chosen = new Map(queue.map((q) => [q.c, q.a]));
     this.clearTurnFlags();
     this.turnQueue = queue;
+    this.turnPos = 0;
+    this.turnStep = 0;
+    this.movesBegun = false;
     this.sortQueue(0);
-    let moving = false; // switches and items are done
-    for (this.turnPos = 0; ; this.turnPos++) {
-      if (!moving && !(queue[this.turnPos]?.order < ORDER.move)) {
-        moving = true;
-        this.beforeMoves(queue);
-        this.sortQueue(this.turnPos);
+    this.goOn();
+  },
+  /** Carries the turn on from where it stands, until it is over or the player has to say who comes in. */
+  goOn(): void {
+    while (this.turnQueue && !this.ended) {
+      const queue = this.turnQueue;
+      if (this.turnStep === 0) {
+        if (!this.movesBegun && !(queue[this.turnPos]?.order < ORDER.move)) {
+          this.movesBegun = true;
+          this.beforeMoves(queue);
+          this.sortQueue(this.turnPos);
+        }
+        const q = queue[this.turnPos];
+        if (!q || this.ended) break;
+        if (!this.act(q)) { this.turnPos++; continue; }
+        this.turnStep = 1;
       }
-      const q = queue[this.turnPos];
-      if (!q || this.ended) break;
-      const { a, c, side } = q;
-      if (c.fainted || side.active[a.slot] !== c) continue;
-      c.movedThisTurn = true;
-      if (a.kind !== "move" && c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); continue; }
-      switch (a.kind) {
-        case "switch":
-          if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
-          this.pursue(c);
-          if (c.fainted || this.ended) break;
-          this.doSwitch(side, a.slot, a.partyIndex); break;
-        case "item": this.useItem(side, a.itemId, a.partyIndex); break;
-        case "capture": this.tryCapture(c, a.itemId); break;
-        case "run": this.tryRun(c); break;
-        case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;
+      if (this.runExits()) return;
+      if (this.turnStep === 1) {
+        this.activationItems();
+        this.settleBoosts();
+        this.turnStep = 2;
+        if (this.runExits()) return;
       }
-      this.runEjects();
-      this.activationItems();
-      this.settleBoosts();
-      this.runEjects();
       this.seekTraces();
       this.checkEnd();
       this.update();
+      this.turnPos++;
+      this.turnStep = 0;
       // whoever is fastest now goes next, whatever the order was when the turn began
-      if (moving) this.sortQueue(this.turnPos + 1);
+      if (this.movesBegun) this.sortQueue(this.turnPos);
     }
-    this.turnQueue = null;
-    this.turnPos = -1;
-    if (!this.ended) { this.endOfTurn(); this.activationItems(); }
+    if (this.turnQueue) {
+      this.turnQueue = null;
+      this.turnPos = -1;
+      if (!this.ended) this.endOfTurn();
+    }
+    if (this.runExits()) return;
+    if (!this.ended) this.activationItems();
     this.checkEnd();
     this.fillGaps();
-    this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
+    if (!this.awaiting) this.clearTurnFlags(); // so the AI's power estimates between turns don't see last turn's order
+  },
+  /** Carries out one entry of the turn's order. False if its creature isn't there to do it, or has to rest. */
+  act(q: TurnEntry): boolean {
+    const { a, c, side } = q;
+    if (c.fainted || side.active[a.slot] !== c) return false;
+    c.movedThisTurn = true;
+    if (a.kind !== "move" && c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
+    switch (a.kind) {
+      case "switch":
+        if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
+        this.pursue(c);
+        if (c.fainted || this.ended) break;
+        this.doSwitch(side, a.slot, a.partyIndex); break;
+      case "item": this.useItem(side, a.itemId, a.partyIndex); break;
+      case "capture": this.tryCapture(c, a.itemId); break;
+      case "run": this.tryRun(c); break;
+      case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;
+    }
+    return true;
   },
   /** The nudge inside a priority bracket, decided as the turn begins: last (Stall, Lagging Tail) or first (Quick Claw, Quick Draw, Custap Berry). */
   turnEdge(c: BattleCreature, a: Extract<Action, { kind: "move" }>): number {
@@ -283,7 +308,6 @@ export const turn = part({
     this.syncWeatherTypes();
     this.update();
     for (const c of order) this.exitIfHurt(c, hpAtStart.get(c)!);
-    this.runEjects();
   },
   /** The weather counts down; while it lasts it hurts creatures and feeds weather abilities (Rain Dish, Solar Power). */
   weatherTurnEnd(order: BattleCreature[]) {

@@ -99,6 +99,7 @@ int main(int argc, char** argv) {
     if (auto w = get(bc, "startWeather")) o.startWeather = w->get<std::string>();
     if (auto ta = get(bc, "teraAllowed")) o.teraAllowed = {truthy(&(*ta)[0]), truthy(&(*ta)[1])};
     o.aiTerastallizesAll = truthy(get(bc, "aiTerastallizesAll"));
+    o.asksWhoComesIn = truthy(get(bc, "asksWhoComesIn"));
 
     std::string error;
     Battle b(d, r0, r1, o);
@@ -112,7 +113,10 @@ int main(int argc, char** argv) {
             if (s["turn"].get<int>() == b.turn + 1 && !a0.empty()) { a0[0] = actionFromJson(s["action"]); break; }
         auto a1 = chooseActions(b, 1, tier1);
         b.runTurn(a0, a1);
-        for (auto gaps = b.pendingReplacements(0); !gaps.empty() && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0)[0]);
+        for (auto gaps = b.pendingReplacements(0); !gaps.empty() && !b.ended; gaps = b.pendingReplacements(0)) {
+          const auto bench = b.benchFor(0);
+          b.replace(0, gaps[0], o.asksWhoComesIn ? bench.back() : bench.front());
+        }
       }
     } catch (const std::exception& e) {
       error = std::string("exception: ") + e.what();
@@ -120,9 +124,9 @@ int main(int argc, char** argv) {
 
     const json& ex = bc["expect"];
     const json& log = ex["log"];
+    // CONF_DUMP=<battle number> prints that battle's whole C++ log, for tracking down a mismatch
+    if (const char* dump = std::getenv("CONF_DUMP")) if (std::atoi(dump) == index) for (size_t i = 0; i < b.log.size(); ++i) std::cout << i << ": " << b.log[i] << "\n";
     if (error.empty()) {
-      // CONF_DUMP=<battle number> prints that battle's whole C++ log, for tracking down a mismatch
-      if (const char* dump = std::getenv("CONF_DUMP")) if (std::atoi(dump) == index) for (size_t i = 0; i < b.log.size(); ++i) std::cout << i << ": " << b.log[i] << "\n";
       size_t n = std::max(log.size(), b.log.size());
       for (size_t i = 0; i < n; ++i) {
         std::string want = i < log.size() ? log[i].get<std::string>() : "<end>";

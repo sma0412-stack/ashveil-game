@@ -340,7 +340,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
     const V sv_ = ((c_.b() && !c_.get(k_fainted).b()) ? Battle_defHooks(self, {user_, c_}).get(k_sideTypeDamageTaken) : V());
     if ((sv_.b() && sv_.get(k_types).includes(type_))) { onDamage_({sv_.get(k_multiplier)}); }
   }
-  if ((!ctx_.get(k_crit).b() && !Battle_slipsPast(self, {user_, target_}).b())) {
+  if ((!ctx_.get(k_crit).b() && !user_.get(k_hooks).get(k_infiltrator).b())) {
     for (js::Iter it18(Battle_ownSide(self, {target_}).get(k_conditions)); it18.next();) { const V id_ = it18.at(0);
       const V red_ = self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_damageReduction);
       if ((red_.b() && (red_.get(k_category).eq(move_.get(k_category)) || red_.get(k_category).is(s_any)))) {
@@ -584,7 +584,7 @@ V Battle_accuracyCheck(const V& self, const Args& a) {
   const V tHooks_ = Battle_defHooks(self, {user_, target_}); const V iae_ = user_.get(k_hooks).get(k_ignoresAccEvaStages);
   const bool flat_ = (!!iae_.b() && !js::optB(iae_.get(k_unlessTargetAbilities), [&](const V& o1) { return o1.includes(target_.get(k_ability)); }));
   V eva_ = (((flat_ || user_.get(k_hooks).get(k_unaware).b()) || move_.oget(k_ignoresTargetBoosts).b()) ? V(0.0) : target_.get(k_boosts).get(k_eva));
-  if (((eva_.n() > 0.0) && (Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_ignoresEvasion).b()); })}).b() || user_.get(k_hooks).get(k_ignoresEvasion).b()))) { eva_ = V(0.0); }
+  if ((user_.get(k_hooks).get(k_ignoresEvasion).b() || ((eva_.n() > 0.0) && Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_ignoresEvasion).b()); })}).b()))) { eva_ = V(0.0); }
   const V own_ = ((flat_ || tHooks_.get(k_unaware).b()) ? V(0.0) : user_.get(k_boosts).get(k_acc));
   if (((move_.oget(k_category).is(s_status) && !tHooks_.get(k_statusMoveAccuracy).isUndef()) && !target_.eq(user_))) { accuracy_ = V(js::minOf({accuracy_.n(), tHooks_.get(k_statusMoveAccuracy).n()})); }
   V chain_ = c_ONE();

@@ -102,8 +102,9 @@ describe("ability hooks, second batch", () => {
   it("Early Bird-style: sleep is halved", async () => {
     const data = await setup({ lark: { earlyBird: true } });
     const b = battle(data, [mon(data, "3", 50, { moves: ["doze"] })], [mon(data, "1", 50, { ability: "lark" })]);
-    b.useMove(active(b, 0), move()); // the test RNG rolls 0.999: 3 turns, halved to 1
-    expect(active(b, 1).sleepTurns).toBe(1);
+    b.useMove(active(b, 0), move()); // the test RNG rolls 0.999: it stays asleep for 3 attempts, each of which counts twice
+    const lark = active(b, 1);
+    expect([lark.sleepTurns, b.canAct(lark, data.getMove("doze")), b.canAct(lark, data.getMove("doze"))]).toEqual([3, false, true]);
   });
   it("Stench and Poison Touch-style hit effects", async () => {
     const data = await setup({ reek: { flinchChance: 100 }, venom: { onHitDealt: { status: "psn", chance: 100, contactOnly: true } } });

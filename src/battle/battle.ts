@@ -13,7 +13,7 @@ import { items } from "./items";
 import { moves } from "./moves";
 import { switching } from "./switching";
 import { turn } from "./turn";
-import type { Action, BattleOptions, FieldPart, FieldTrigger, Format, Side, SideId, TurnEntry } from "./types";
+import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Side, SideId, TurnEntry } from "./types";
 import { FALLBACK_MOVE, tr } from "./util";
 
 export { BattleCreature } from "./creature";
@@ -40,6 +40,12 @@ export class Battle {
   /** Moves with fieldStreakPower: the last turn each was used and its current multiplier (Echoed Voice). */
   moveTurnStreaks = new Map<Id, { turn: number; n: number }>();
   turnPos = -1;
+  /** How far the entry at turnPos has got: 0 = still to act, 1 = has acted, 2 = the exits after it are through as well. */
+  turnStep = 0;
+  /** This turn's switches and items are done, only moves are left. */
+  movesBegun = false;
+  /** The player has to say who comes in for this one before the turn goes on (opts.asksWhoComesIn). */
+  awaiting: Exit | null = null;
   /** Moves from field combos used so far this battle. */
   comboMoves = new Set<Id>();
   /** Progress of multi-use field transitions (FieldCounter), cleared when the field changes. */
@@ -74,10 +80,10 @@ export class Battle {
   fled = false;
   /** This turn's chosen actions, for moves that depend on what the target is about to do. */
   chosen = new Map<BattleCreature, Action>();
-  /** Set by a selfSwitch effect; carried out once the move has finished. */
   /** While a move's effects run: the current one did nothing; an earlier one did something. */
   effectMissed = false;
   effectWorked = false;
+  /** Set by a selfSwitch effect; carried out once the move has finished. */
   selfSwitch: { c: BattleCreature; passBoosts: boolean | "substitute"; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
@@ -133,7 +139,7 @@ export class Battle {
     try { this.arrive(entrants); } finally { this.openingEntries = false; }
     this.update();
     this.settleBoosts();
-    this.runEjects();
+    this.runExits();
   }
   openingEntries = false;
   /** Sent out, but its own entry hasn't begun: it waits for the others that come in at the same time. */
@@ -172,7 +178,7 @@ export class Battle {
   /** Creatures that will be dragged out once the current action is over (Roar, Dragon Tail, Red Card). */
   pendingDrags: BattleCreature[] = [];
   /** Creatures that will leave by themselves then (Eject Button and Pack, Emergency Exit); `by` loses its own switch (U-turn). */
-  pendingEjects: { holder: BattleCreature; by?: BattleCreature; how: "ability" | "button" | "pack" }[] = [];
+  pendingEjects: Exit[] = [];
 
   /** Set once start() has sent the leads out (field roles wait for it). */
   started = false;

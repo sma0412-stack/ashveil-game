@@ -1,7 +1,7 @@
 import { loadGameDataFromDir } from "../src/core/nodeReader";
 import type { AbilityHooks, ItemDef, MoveDef, SideConditionDef, VolatileDef } from "../src/core/types";
 import type { Battle } from "../src/battle/battle";
-import type { Action, SlotRef } from "../src/battle/types";
+import type { Action, BattleOptions, SlotRef } from "../src/battle/types";
 import { battle, FIXTURE_DIR, mon } from "./helpers";
 
 /** Invented pieces for one test: they are added to a fresh copy of the fixture data. A move only needs what differs from a plain one. */
@@ -28,7 +28,10 @@ export async function lab(parts: LabParts = {}) {
   for (const [id, v] of Object.entries(parts.sides ?? {})) data.sideConditions.set(id, { id, name: id, ...v } as never);
   /** A creature: species, moves, then anything else createCreature takes. No ability unless given. */
   const one = (species: string, moves: string[], o: Parameters<typeof mon>[3] = {}) => mon(data, species, 50, { ability: "none", moves, ...o });
-  return { data, one, singles: (a: Mon[], b: Mon[]) => battle(data, a, b), doubles: (a: Mon[], b: Mon[]) => battle(data, a, b, { format: "doubles" }) };
+  return {
+    data, one, singles: (a: Mon[], b: Mon[], o: Partial<BattleOptions> = {}) => battle(data, a, b, o),
+    doubles: (a: Mon[], b: Mon[], o: Partial<BattleOptions> = {}) => battle(data, a, b, { format: "doubles", ...o }),
+  };
 }
 type Mon = ReturnType<typeof mon>;
 

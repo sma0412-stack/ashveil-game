@@ -1113,7 +1113,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
           user_.put(k_status, s_slp);
-          user_.put(k_sleepTurns, (user_.get(k_hooks).get(k_earlyBird).b() ? V(1.0) : V(2.0)));
+          user_.put(k_sleepTurns, V(2.0));
           user_.put(k_toxicCounter, V(0.0));
           Battle_healMI(self, {user_, user_.get(k_maxHp)});
           Battle_msg(self, {js::cat({user_.get(k_name), " slept and became healthy!"})});
@@ -1407,10 +1407,7 @@ V Battle_inflictStatus(const V& self, const Args& a) {
     return V();
   }
   t_.put(k_status, s_);
-  if (s_.is(s_slp)) {
-    t_.put(k_sleepTurns, f_randInt({self.get(k_rng), V(1.0), V(3.0)}));
-    if (t_.get(k_hooks).get(k_earlyBird).b()) { t_.put(k_sleepTurns, V(std::floor((t_.get(k_sleepTurns).n() / 2.0)))); }
-  }
+  if (s_.is(s_slp)) { t_.put(k_sleepTurns, f_randInt({self.get(k_rng), V(1.0), V(3.0)})); }
   if (s_.is(s_tox)) { t_.put(k_toxicCounter, V(0.0)); }
   const V names_ = V::rec().p(k_brn, s_burned).p(k_par, s_paralyzed).p(k_psn, s_poisoned).p(k_tox, s_badly_poisoned).p(k_slp, s_asleep).p(k_frz, s_frozen).p(k_ptr, s_petrified);
   Battle_msg(self, {js::cat({t_.get(k_name), " is ", names_.at(s_), "!"})});

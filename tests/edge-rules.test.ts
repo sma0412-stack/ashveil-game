@@ -26,6 +26,24 @@ describe("moves that meet something", () => {
     expect(lines.some((l) => l.includes("failed"))).toBe(true);
     expect(active(b, 1).hp).toBe(active(b, 1).maxHp);
   });
+  const lift = { power: 60, flags: ["protect"], charge: { message: "{name} lifts {target}!", invulnerable: "air" }, carriesTarget: { freeMessage: "{name} was freed!" } };
+  it("a move that takes its target along comes down with whoever it took, not on whoever stands where it was aimed", async () => {
+    const { one, doubles } = await lab({ moves: { lift } });
+    const b = doubles([one("4", ["lift"]), one("1", ["quick"])], [one("1", ["idle"]), { ...one("1", ["idle"]), hp: 1 }, one("2", ["idle"])]);
+    // its target falls before it can act, so it takes the other one; the gap is filled before it comes down
+    const lines = turn(b, [use(0, 0, at(1, 1)), use(0, 1, at(1, 1))], [use(0), use(0, 1)]);
+    const [taken, fresh] = [active(b, 1, 0), active(b, 1, 1)];
+    expect([order(lines, "lifts")[0] > 0, taken.carriedBy === active(b, 0, 0), fresh.ref === b.sides[1].party[2].ref]).toEqual([true, true, true]);
+    turn(b, [use(0), use(0, 1, at(1, 1))], [use(0), use(0, 1)]);
+    expect([taken.carriedBy, taken.hp < taken.maxHp]).toEqual([null, true]);
+  });
+  it("whoever is held up in the air is out of reach, also one that was preparing a move itself", async () => {
+    const { one, doubles } = await lab({ moves: { lift, wind: { power: 80, charge: { message: "{name} winds up!" } }, late: { power: 20, priority: -1, flags: ["protect"] } } });
+    const b = doubles([one("4", ["lift"]), one("4", ["late"])], [one("1", ["wind"]), one("1", ["idle"])]);
+    const foe = active(b, 1, 0);
+    turn(b, [use(0, 0, at(1, 0)), use(0, 1, at(1, 0))], [use(0, 0, at(0, 0)), use(0, 1)]);
+    expect([foe.locked?.kind, foe.carriedBy === active(b, 0, 0), foe.hp]).toEqual(["charge", true, foe.maxHp]);
+  });
   it("a move Encore forces keeps the chosen one's place in the turn", async () => {
     const { one, doubles } = await lab({
       moves: { late: { power: 20, priority: -3 }, again: { category: "status", target: "normal", onHitEffects: [{ type: "volatile", volatile: "encored" }] } },
