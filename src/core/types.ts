@@ -1411,6 +1411,8 @@ export interface FieldModifiers {
   mutedOverlayTypes?: Record<Id, string[]>;
   /** Switching happens in speed order among the moves (priority 0) instead of before them. */
   switchInMoveOrder?: boolean;
+  /** Made over another field, it remembers that one as its sub-layer (filters `below`, transitions `toBelow`). */
+  remembersBelow?: boolean;
   /** Creatures passing the filter absorb moves of moveType like Water Absorb: no damage, heal healPercent of max HP. */
   typeAbsorb?: (CreatureFilter & { moveType: string; healPercent: number; message?: string })[];
   /** Nothing can force a foe out here (Dragon Tail, Roar, Red Card); a status move that tries says message ({name}: its target). */
@@ -1538,6 +1540,8 @@ export type StageEvent = "crit" | "spread" | "miss" | "accuracyEvasion";
 export interface FieldChange {
   /** Left out: the field stays and only the message and rule happen (a cave collapsing). */
   to?: Id | null;
+  /** If the field's sub-layer is one of these, the change goes back to it instead of `to` (ice melting into the water below). */
+  toBelow?: Id[];
   turns?: number;
   keepTurns?: boolean;
   message?: string;
@@ -1586,6 +1590,9 @@ export interface FieldFilter extends MoveFilter {
   noWeather?: boolean;
   /** Weathers that don't count for noWeather (Strong Winds on a starlit field). */
   noWeatherExcept?: Id[];
+  /** Only when the field's sub-layer (the field it was made over, see remembersBelow) is / isn't one of these. */
+  below?: Id[];
+  notBelow?: Id[];
 }
 /** Picks out creatures for a field rule. Every field given must match. */
 export interface CreatureFilter {

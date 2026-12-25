@@ -1162,7 +1162,7 @@ included, so it can land on the same type again.
 
 Icy: Bulldoze, Earthquake, Fissure and Magnitude add a layer of Spikes to both sides, "The quake broke up the ice into
 spiky pieces!" (field `movePatches` with a `setHazard` effect using `bothSides`). The wiki skips this when a water field
-lies underneath, but the engine has no sub-layers, so here it always happens. The Z-move Tectonic Rage isn't in the data.
+lies underneath; see the sub-layer note further down. The Z-move Tectonic Rage isn't in the data.
 
 Magnetic Flux and Gear Up were wrong before: they raised only the user, whatever its ability. As in the main games
 they now raise the user and its ally, but only those with Plus or Minus, and fail if neither has one (stat effect
@@ -1233,6 +1233,12 @@ its other boosted moves keep theirs. That replaces my earlier note that the 1.3x
 Colosseum: switching happens in speed order alongside priority-0 moves instead of before all moves (field
 `switchInMoveOrder`), so a faster foe hits the creature that was about to leave. I treat a switch as priority 0, so
 priority moves still go first and Trick Room reverses switches too; the wiki only says "in attacking order".
+
+Field sub-layers: a field marked `remembersBelow` (Icy) remembers the field it was made over. Transitions can go back
+to it (`toBelow`) and filters can test it (`below`, `notBelow`). On Icy over Water or Murkwater Surface, fire moves melt
+it back into that water field, quakes break through to it ("The quake broke up the ice and revealed the water
+beneath!") and lay no Spikes; over Cave, the hot-water moves return it to Cave. Icy started directly (no field before
+it) has no sub-layer and uses the wiki's default destinations. I checked these paths by hand with the real data.
 
 I have not checked whether Heal Block stops a pending Wish here.
 

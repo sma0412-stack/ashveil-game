@@ -2357,3 +2357,26 @@ describe("switchInMoveOrder", () => {
     expect(run(true)).toBe(true);
   });
 });
+
+describe("field sub-layers (remembersBelow, toBelow, below)", () => {
+  it("a field made over another goes back to it and filters on it", async () => {
+    const data = await load();
+    data.moves.set("t-freeze", { id: "t-freeze", name: "t-freeze", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.moves.set("t-melt", { id: "t-melt", name: "t-melt", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "self", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-lake", { id: "t-lake", name: "Lake", defaultTurns: 0, typeMultipliers: {}, transitions: [{ moveIds: ["t-freeze"], to: "t-ice" }] } as never);
+    data.terrains.set("t-rock", { id: "t-rock", name: "Rock", defaultTurns: 0, typeMultipliers: {}, transitions: [{ moveIds: ["t-freeze"], to: "t-ice" }] } as never);
+    data.terrains.set("t-ice", { id: "t-ice", name: "Ice", defaultTurns: 0, typeMultipliers: {}, remembersBelow: true,
+      transitions: [{ moveIds: ["t-melt"], to: "t-rock", toBelow: ["t-lake"] }],
+      powerMods: [{ types: ["Normal"], below: ["t-lake"], multiplier: 1.5 }] } as never);
+    const run = (start: string) => {
+      const b = battle(data, [mon(data, "1", 50, { moves: ["t-freeze", "t-melt"] })], [mon(data, "2", 50, {})]);
+      b.setTerrain(start, 0, undefined, true, true);
+      b.useMove(active(b, 0), mv(0));
+      const mid = { id: b.terrain?.id, below: b.terrain?.below, boosted: b.fieldFilterOk({ below: ["t-lake"] }, undefined, undefined, data.moves.get("t-melt")!, "Normal") };
+      b.useMove(active(b, 0), mv(1));
+      return { ...mid, end: b.terrain?.id };
+    };
+    expect(run("t-lake")).toEqual({ id: "t-ice", below: "t-lake", boosted: true, end: "t-lake" });
+    expect(run("t-rock")).toEqual({ id: "t-ice", below: "t-rock", boosted: false, end: "t-rock" });
+  });
+});

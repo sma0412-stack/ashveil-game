@@ -4301,6 +4301,10 @@
               "bothSides": true,
               "message": "The quake broke up the ice into spiky pieces!"
             }
+          ],
+          "notBelow": [
+            "water-surface-field",
+            "murkwater-surface-field"
           ]
         }
       ],
@@ -4399,7 +4403,11 @@
           ],
           "keepTurns": true,
           "to": "cave-field",
-          "message": "The ice melted away!"
+          "message": "The ice melted away!",
+          "toBelow": [
+            "water-surface-field",
+            "murkwater-surface-field"
+          ]
         },
         {
           "moveIds": [
@@ -4412,7 +4420,10 @@
           "needs": 2,
           "countMessage": "Parts of the ice melted!",
           "to": "water-surface-field",
-          "message": "The hot water melted the ice!"
+          "message": "The hot water melted the ice!",
+          "toBelow": [
+            "cave-field"
+          ]
         },
         {
           "moveIds": [
@@ -4423,19 +4434,41 @@
           "add": 2,
           "needs": 2,
           "to": "water-surface-field",
-          "message": "The hot water melted the ice!"
+          "message": "The hot water melted the ice!",
+          "toBelow": [
+            "cave-field"
+          ]
+        },
+        {
+          "moveIds": [
+            "bulldoze",
+            "dive",
+            "earthquake",
+            "fissure",
+            "magnitude"
+          ],
+          "below": [
+            "water-surface-field",
+            "murkwater-surface-field"
+          ],
+          "toBelow": [
+            "water-surface-field",
+            "murkwater-surface-field"
+          ],
+          "to": "water-surface-field",
+          "keepTurns": true,
+          "message": "The quake broke up the ice and revealed the water beneath!"
         }
       ],
       "notes": [
-        "Not done: melting back to the Water Surface or Murkwater Surface underneath instead of the fields named here,",
-        "breaking through to a water layer underneath (the engine has no field sub-layers, so quakes always lay Spikes",
-        "here). The Spikes damage uses the usual message, not \"hurt by the icy spikes\". Speed boosts show the stat message,",
-        "not the wiki's."
+        "Not done: nothing beyond the messages below. The Spikes damage uses the usual message, not \"hurt by the icy",
+        "spikes\". Speed boosts show the stat message, not the wiki's."
       ],
       "waivesWeatherFor": [
         "aurora-veil"
       ],
-      "burnDamageMultiplier": 0.5
+      "burnDamageMultiplier": 0.5,
+      "remembersBelow": true
     },
     {
       "id": "rocky-field",

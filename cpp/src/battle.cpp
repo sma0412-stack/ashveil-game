@@ -211,9 +211,9 @@ Battle::Terrain Battle::newTerrainState(const Id& id, int turns) const {
   if (phases && phases->is_array() && !phases->empty()) {
     const int n = static_cast<int>(phases->size());
     const int i = std::max(0, std::min(n - 1, static_cast<int>(num(get(def, "startStage"), 0))));
-    return Terrain{id, turns, i, optInt(get((*phases)[i], "turns"))};
+    return Terrain{id, turns, i, optInt(get((*phases)[i], "turns")), {}};
   }
-  return Terrain{id, turns, std::nullopt, std::nullopt};
+  return Terrain{id, turns, std::nullopt, std::nullopt, {}};
 }
 
 void Battle::start() {
@@ -1631,7 +1631,9 @@ bool Battle::setTerrain(const Id& id, std::optional<int> turns, const BattleCrea
     return true;
   }
   if (!replace && terrain && terrain->turns <= 0 && t > 0 && terrain->id != id) fieldLayers.push_back(*terrain);
+  const std::optional<Terrain> prev = terrain;
   terrain = newTerrainState(id, t);
+  if (truthy(get(def, "remembersBelow")) && prev) terrain->below = prev->id == id ? prev->below : prev->id;
   fieldChanged();
   if (overlay && (jsonHas(get(def, "blocksOverlays"), overlay->id) || truthy(get(def, "overlayable")))) overlay.reset();
   if (const json* fz = get(def, "freezesOnArrival")) for (auto& f : *fz) {
@@ -1695,7 +1697,7 @@ int Battle::suppressedParts() const {
 std::string Battle::partsKey() const {
   const int s = suppressedParts();
   return (terrain ? terrain->id : std::string("undefined")) + "|" + (terrain && terrain->phase ? std::to_string(*terrain->phase) : std::string("undefined")) + "|" +
-         (overlay ? overlay->id : std::string("undefined")) + (s ? "|s" + std::to_string(s) : std::string());
+         (overlay ? overlay->id : std::string("undefined")) + (s ? "|s" + std::to_string(s) : std::string()) + (terrain && !terrain->below.empty() ? "|b" + terrain->below : std::string());
 }
 
 Battle::FieldMods Battle::fieldMods() const {
@@ -1751,6 +1753,8 @@ bool Battle::fieldFilterOk(const json& f, const BattleCreature* user, const Batt
   if (pr == "negative" && !(move.priority < 0)) return false;
   if (const json* w = get(f, "weather")) if (!(activeWeather() && jsonHas(w, activeWeather()->id))) return false;
   if (truthy(get(f, "noWeather")) && activeWeather() && !jsonHas(get(f, "noWeatherExcept"), activeWeather()->id)) return false;
+  if (const json* b = get(f, "below")) if (!(terrain && !terrain->below.empty() && jsonHas(b, terrain->below))) return false;
+  if (const json* nb = get(f, "notBelow")) if (terrain && !terrain->below.empty() && jsonHas(nb, terrain->below)) return false;
   if (const json* u = get(f, "user")) if (!(user && creatureOk(*user, u))) return false;
   if (const json* t = get(f, "target")) if (!(target && creatureOk(*target, t))) return false;
   return true;
@@ -2170,7 +2174,11 @@ void Battle::runTransition(const json& tr, bool fromOverlay, const json* fromFie
   } else if (to->is_null()) {
     if (fromOverlay) { msg("The " + str(get(fromField, "name")) + " disappeared."); overlay.reset(); }
     else if (terrain) endField();
-  } else if (to && to->is_string()) setTerrain(to->get<std::string>(), truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), user, true, true);
+  } else if (to && to->is_string()) {
+    std::string dest = to->get<std::string>();
+    if (terrain && !terrain->below.empty() && jsonHas(get(tr, "toBelow"), terrain->below)) dest = terrain->below;
+    setTerrain(dest, truthy(get(tr, "keepTurns")) && terrain ? std::optional<int>(terrain->turns) : optInt(get(tr, "turns")), user, true, true);
+  }
   if (const json* rule = get(tr, "rule")) {
     auto order = allActive();
     std::stable_sort(order.begin(), order.end(), [&](BattleCreature* a, BattleCreature* b) { return speed(*b) - speed(*a) < 0; });

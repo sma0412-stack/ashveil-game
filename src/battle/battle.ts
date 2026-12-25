@@ -366,11 +366,11 @@ export class Battle {
   /** Delayed attacks waiting to land on a position (Future Sight). */
   futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number }[] = [];
   /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
-  terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number } | null = null;
+  terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number; below?: Id } | null = null;
   /** A field laid over the active one (terrain moves on top of another field); its `overlay` effects apply. */
   overlay: { id: Id; turns: number } | null = null;
   /** Permanent fields covered by a timed one; the last comes back when the timed one ends. */
-  fieldLayers: { id: Id; turns: number; phase?: number; phaseLeft?: number }[] = [];
+  fieldLayers: { id: Id; turns: number; phase?: number; phaseLeft?: number; below?: Id }[] = [];
   /** The move being used, for the field changes that follow it (`used`: it went through). */
   private fieldTrigger: FieldTrigger | null = null;
   /** This turn's action order while runTurn works through it, and the index being run (After You, Quash, Instruct change it). */
@@ -2029,7 +2029,9 @@ export class Battle {
       return true;
     }
     if (!replace && this.terrain && this.terrain.turns <= 0 && t > 0 && this.terrain.id !== id) this.fieldLayers.push(this.terrain);
+    const prev = this.terrain;
     this.terrain = this.newTerrainState(id, t);
+    if (def.remembersBelow && prev) this.terrain.below = prev.id === id ? prev.below : prev.id;
     this.fieldChanged();
     if (this.overlay && (def.blocksOverlays?.includes(this.overlay.id) || def.overlayable)) this.overlay = null;
     for (const fid of def.freezesOnArrival ?? []) {
@@ -2075,7 +2077,7 @@ export class Battle {
     return (off(this.terrain?.id) ? 1 : 0) | (off(this.overlay?.id) ? 2 : 0);
   }
   /** Identifies the field state, for caches. */
-  partsKey() { const s = this.suppressedParts(); return `${this.terrain?.id}|${this.terrain?.phase}|${this.overlay?.id}${s ? `|s${s}` : ""}`; }
+  partsKey() { const s = this.suppressedParts(); return `${this.terrain?.id}|${this.terrain?.phase}|${this.overlay?.id}${s ? `|s${s}` : ""}${this.terrain?.below ? `|b${this.terrain.below}` : ""}`; }
   private partsCache: { t: Battle["terrain"]; ph: number | undefined; o: Battle["overlay"]; sup: number; parts: FieldPart[] } | null = null;
   private fieldHooksCache = new Map<string, AbilityHooks>();
   private fieldHeldCache = new Map<string, NonNullable<ItemDef["held"]>>();
@@ -2147,6 +2149,8 @@ export class Battle {
     if (f.priority === "negative" && !(move.priority < 0)) return false;
     if (f.weather && !(this.activeWeather && f.weather.includes(this.activeWeather.id))) return false;
     if (f.noWeather && this.activeWeather && !f.noWeatherExcept?.includes(this.activeWeather.id)) return false;
+    if (f.below && !(this.terrain?.below && f.below.includes(this.terrain.below))) return false;
+    if (f.notBelow && this.terrain?.below && f.notBelow.includes(this.terrain.below)) return false;
     if (f.user && !(user && this.creatureOk(user, f.user))) return false;
     if (f.target && !(target && this.creatureOk(target, f.target))) return false;
     return true;
@@ -2239,7 +2243,11 @@ export class Battle {
     } else if (tr.to === null) {
       if (from.isOverlay) { this.msg(`The ${from.field.name} disappeared.`); this.overlay = null; this.fieldMoveCache.clear(); }
       else if (this.terrain) this.endField();
-    } else this.setTerrain(tr.to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
+    } else {
+      const below = this.terrain?.below;
+      const to = below && tr.toBelow?.includes(below) ? below : tr.to;
+      this.setTerrain(to, tr.keepTurns && this.terrain ? this.terrain.turns : tr.turns, user, true, true);
+    }
     if (tr.rule) {
       const order = this.allActive().sort((a, b) => this.speed(b) - this.speed(a));
       for (const r of Array.isArray(tr.rule) ? tr.rule : [tr.rule]) this.applyFieldRule(r, from.field.name, order);
