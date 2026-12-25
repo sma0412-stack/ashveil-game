@@ -1476,6 +1476,8 @@ export interface FieldModifiers {
   vanishingHazards?: { hazards: Id[]; message?: string };
   /** Hazards that their absorbedByTypes can't soak up here (Toxic Spikes on a corrosive field). */
   unabsorbedHazards?: Id[];
+  /** Damaging moves don't touch the user's allies; {name} = the ally (blessed field). */
+  alliesAvoid?: { message: string };
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).

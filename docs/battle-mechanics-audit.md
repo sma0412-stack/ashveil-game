@@ -1176,6 +1176,9 @@ says "all of the target's stats"; I took that to mean the five main stats, not a
 Sky: Flying Press's Flying half ignores resistances (a resisting type counts as neutral; weaknesses still count and
 immunity still comes from the Fighting half), through move `extraTypeNoResist`. The Fighting half resists as usual.
 
+Blessed: damaging moves pass over the user's own ally (field `alliesAvoid`). The wiki gives no message, so
+"{name} avoided the attack!" is mine. Status moves aimed at an ally still work.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

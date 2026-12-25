@@ -3280,6 +3280,8 @@ void Battle::useMoveBody(BattleCreature& user, const Action& a, const MoveDef& m
   }
   auto hitTarget = [&](BattleCreature& target, double powerScale, bool isSplash) {
     if (invulnerableTo(user, target, move)) { msg(user.name() + "'s attack missed " + target.name() + "!"); return; }
+    if (&target != &user && target.side == user.side)
+      if (const json* av = firstFieldMod("alliesAvoid")) { msg(replaceAll(str(get(av, "message")), "{name}", target.name())); return; }
     pierceScale = 0;
     if (bossImmune(target, move) || protectedFrom(user, target, move) || priorityBlocked(user, target, move, type) || abilityImmune(target, move, type, &user) || flagImmune(target, move)) return;
     if (pierceScale != 0) { powerScale *= pierceScale; pierceScale = 0; }

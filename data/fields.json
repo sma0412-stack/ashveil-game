@@ -6661,6 +6661,9 @@
               "spe": 1
             }
           }
+        },
+        "flying-press": {
+          "extraTypeNoResist": true
         }
       },
       "transitions": [
@@ -6678,8 +6681,8 @@
         }
       ],
       "notes": [
-        "Not done: Lunar Idol and Solar Idol (not in the data) and Flying Press ignoring resistances. The Big Pecks and",
-        "Levitate boosts show the stat message, not the wiki's."
+        "Not done: Lunar Idol and Solar Idol (not in the data). The Big Pecks and Levitate boosts show the stat message, not",
+        "the wiki's."
       ]
     },
     {
@@ -10360,11 +10363,12 @@
           "message": "Evil spirits gathered!"
         }
       ],
-      "notes": [
-        "Not done: creatures avoiding their allies' damaging moves."
-      ],
+      "notes": [],
       "volatileTurns": {
         "curse": 1
+      },
+      "alliesAvoid": {
+        "message": "{name} avoided the attack!"
       }
     },
     {

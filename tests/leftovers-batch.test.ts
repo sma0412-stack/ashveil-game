@@ -2150,3 +2150,18 @@ describe("extraTypeNoResist", () => {
     expect(b.effectiveness("Normal", t, active(b, 0), { ...press, extraTypeNoResist: true } as never)).toBeCloseTo(2);
   });
 });
+
+describe("field alliesAvoid", () => {
+  it("a spread move skips the user's ally but still hits the foes", async () => {
+    const data = await load();
+    data.moves.set("t-quake", { id: "t-quake", name: "t-quake", type: "Normal", category: "physical", power: 60, accuracy: null, pp: 10, priority: 0, target: "allAdjacent", critRate: 0, multiHit: null, flags: [], onHitEffects: [] } as never);
+    data.terrains.set("t-holy", { id: "t-holy", name: "Holy", defaultTurns: 0, typeMultipliers: {}, alliesAvoid: { message: "{name} avoided it!" } } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-quake"] }), mon(data, "3", 50, {})], [mon(data, "2", 50, {}), mon(data, "4", 50, {})], doubles);
+    b.setTerrain("t-holy", 0, undefined, true, true);
+    const pal = active(b, 0, 1);
+    b.useMove(active(b, 0, 0), mv(0));
+    expect(pal.hp).toBe(pal.maxHp);
+    expect(b.log).toContain(`${pal.name} avoided it!`);
+    expect(active(b, 1, 0).hp).toBeLessThan(active(b, 1, 0).maxHp);
+  });
+});

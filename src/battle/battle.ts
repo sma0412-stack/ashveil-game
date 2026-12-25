@@ -3288,6 +3288,10 @@ export class Battle {
     const restMove = perHitMove ? { ...move, onHitEffects: move.onHitEffects.filter((e) => (e as { chance?: number }).chance === undefined) } : move;
     const hitTarget = (target: BattleCreature, powerScale: number, isSplash: boolean) => {
       if (this.invulnerableTo(user, target, move)) { this.msg(`${user.name}'s attack missed ${target.name}!`); return; }
+      if (target !== user && target.side === user.side) {
+        const av = this.fieldParts().find((p) => p.mods.alliesAvoid)?.mods.alliesAvoid;
+        if (av) { this.msg(av.message.replaceAll("{name}", target.name)); return; }
+      }
       this.pierceScale = 0;
       if (this.bossImmune(target, move) || this.protectedFrom(user, target, move) || this.priorityBlocked(user, target, move, type) || this.abilityImmune(target, move, type, user) || this.flagImmune(target, move)) return;
       if (this.pierceScale) { powerScale *= this.pierceScale; this.pierceScale = 0; }

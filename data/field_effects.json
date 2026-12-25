@@ -10116,11 +10116,12 @@
           "message": "The holy light was consumed!"
         }
       ],
-      "notes": [
-        "Not done: creatures avoiding their allies' damaging moves."
-      ],
+      "notes": [],
       "volatileTurns": {
         "curse": 1
+      },
+      "alliesAvoid": {
+        "message": "{name} avoided the attack!"
       }
     },
     {
