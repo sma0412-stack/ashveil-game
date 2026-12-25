@@ -5834,6 +5834,12 @@
             "flame-body": 2,
             "magma-armor": 2,
             "water-absorb": 2
+          },
+          "invulnerableMultipliers": {
+            "water": {
+              "multiplier": 4,
+              "message": "{name} suffocated underneath the toxic water!"
+            }
           }
         },
         {

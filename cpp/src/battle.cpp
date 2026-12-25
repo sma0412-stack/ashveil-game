@@ -2211,8 +2211,11 @@ void Battle::applyFieldRule(const json& rule, const std::string& fieldName, cons
       double pct = num(get(rule, "damagePercent"), 0) * (!ts.empty() ? effectiveness(ts, *c) : 1) * num(get(get(rule, "abilityMultipliers"), c->ability), 1);
       if (const json* vm = get(rule, "volatileMultipliers"))
         for (auto it = vm->begin(); it != vm->end(); ++it) if (c->volatiles.has(it.key())) pct *= it.value().get<double>();
+      const json* ivm = c->locked && c->locked->kind == "charge" && !c->locked->invulnerable.empty() ? get(get(rule, "invulnerableMultipliers"), c->locked->invulnerable) : nullptr;
+      if (ivm) pct *= num(get(ivm, "multiplier"), 1);
       if (pct > 0) {
-        if (each) say(); else if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
+        if (ivm && get(ivm, "message")) msg(replaceAll(str(get(ivm, "message")), "{name}", c->name()));
+        else if (each) say(); else if (!truthy(message)) msg(c->name() + " is hurt by the " + fieldName + "!");
         double amt = std::max(1.0, jsFloor(c->maxHp() * pct));
         if (amt >= c->hp()) if (const json* sv = get(rule, "survivors")) {
           bool ok = false;

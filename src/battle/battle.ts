@@ -2458,8 +2458,11 @@ export class Battle {
       if (rule.damagePercent && !exempt) {
         let pct = rule.damagePercent * (rule.typeScaled ? this.effectiveness(rule.typeScaled, c) : 1) * (rule.abilityMultipliers?.[c.ability] ?? 1);
         for (const [v, m] of Object.entries(rule.volatileMultipliers ?? {})) if (c.volatiles.has(v)) pct *= m;
+        const ivm = c.locked?.kind === "charge" && c.locked.invulnerable ? rule.invulnerableMultipliers?.[c.locked.invulnerable] : undefined;
+        if (ivm) pct *= ivm.multiplier;
         if (pct > 0) {
-          if (each) say(); else if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
+          if (ivm?.message) this.msg(ivm.message.replaceAll("{name}", c.name));
+          else if (each) say(); else if (!rule.message) this.msg(`${c.name} is hurt by the ${fieldName}!`);
           let amt = Math.max(1, Math.floor(c.maxHp * pct));
           if (amt >= c.hp && rule.survivors?.some((f) => this.creatureOk(c, f))) { amt = c.hp - 1; if (amt <= 0) continue; }
           this.applyDamage(c, amt, { indirect: true });

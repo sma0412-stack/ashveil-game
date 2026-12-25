@@ -2038,3 +2038,22 @@ describe("stance toOffensiveStats / toDefensiveStats", () => {
     expect([u.boosts.atk, u.boosts.def]).toEqual([0, 0]);
   });
 });
+
+describe("field rule invulnerableMultipliers", () => {
+  it("a creature hidden in the listed state takes the multiplied damage with its own message", async () => {
+    const data = await load();
+    data.moves.set("t-dive", { id: "t-dive", name: "t-dive", type: "Normal", category: "physical", power: 80, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: ["protect"], onHitEffects: [],
+      charge: { message: "{name} dove!", invulnerable: "water" } } as never);
+    data.terrains.set("t-murk", { id: "t-murk", name: "Murk", defaultTurns: 0, typeMultipliers: {},
+      endOfTurn: [{ groundedOnly: true, damagePercent: 0.0625, message: "{name} was hurt!", invulnerableMultipliers: { water: { multiplier: 4, message: "{name} choked!" } } }] } as never);
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-dive"] })], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-murk", 0, undefined, true, true);
+    const u = active(b, 0), t = active(b, 1);
+    b.useMove(u, mv(0));
+    const before = u.hp;
+    b.endOfTurn();
+    expect(before - u.hp).toBe(Math.floor(u.maxHp * 0.25));
+    expect(b.log).toContain(`${u.name} choked!`);
+    expect(t.maxHp - t.hp).toBe(Math.floor(t.maxHp * 0.0625));
+  });
+});

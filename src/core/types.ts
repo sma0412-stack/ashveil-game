@@ -1257,6 +1257,8 @@ export interface FieldRule {
   typeScaled?: string;
   /** Damage multipliers for creatures with these abilities (Infernal Field: Ice Body takes double). */
   abilityMultipliers?: Record<Id, number>;
+  /** Damage multipliers for creatures hidden in these invulnerable states (charge.invulnerable tags), with their own message (diving under toxic water). */
+  invulnerableMultipliers?: Record<string, { multiplier: number; message?: string }>;
   /** Damage multipliers for creatures under these volatiles (Tar Shot doubles a volcanic field's burn). */
   volatileMultipliers?: Record<Id, number>;
   /** Only while one of these weathers is active. */

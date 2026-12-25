@@ -1153,6 +1153,9 @@ Fairy Tale and Chess Board: Stance Change gives +1 Defense on entry, and each ch
 Defense to Attack (+1 Attack, -1 Defense), with the reverse on going back to Shield Forme (stance `toOffensiveStats`,
 `toDefensiveStats`). That's my reading of "swaps between Attack and Defense": it moves one stage, not the whole boost.
 
+Murkwater Surface: a creature underwater from Dive's charge turn takes 4x the toxic water's damage and the line
+"{name} suffocated underneath the toxic water!" (field rule `invulnerableMultipliers`).
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing
