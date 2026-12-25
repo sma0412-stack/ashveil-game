@@ -2110,3 +2110,28 @@ describe("stat effect ownSide", () => {
     expect([active(b, 0, 0).boosts.def, active(b, 0, 1).boosts.def]).toEqual([1, 2]);
   });
 });
+
+describe("unabsorbedHazards and removeItem statsOnRemoval", () => {
+  it("a type that normally soaks up the hazard takes it instead", async () => {
+    const data = await load();
+    const tp = data.species.get("3")!.types[0];
+    data.hazards.set("t-barbs", { id: "t-barbs", name: "Barbs", maxLayers: 2, groundedOnly: false, kind: "layered", statusByLayer: ["psn", "tox"], absorbedByTypes: [tp] } as never);
+    data.terrains.set("t-acid", { id: "t-acid", name: "Acid", defaultTurns: 0, typeMultipliers: {}, unabsorbedHazards: ["t-barbs"] } as never);
+    const b = battle(data, [mon(data, "1", 50, {}), mon(data, "3", 50, {})], [mon(data, "2", 50, {})]);
+    b.setTerrain("t-acid", 0, undefined, true, true);
+    b.sides[0].hazards.set("t-barbs", 1);
+    b.doSwitch(b.sides[0], 0, 1);
+    expect(b.sides[0].hazards.get("t-barbs")).toBe(1);
+    expect(b.log.some((l) => l.includes("absorbed"))).toBe(false);
+  });
+  it("lowers the target's stats when its item is destroyed", async () => {
+    const data = await load();
+    data.moves.set("t-gas", { id: "t-gas", name: "t-gas", type: "Normal", category: "status", power: 0, accuracy: null, pp: 10, priority: 0, target: "normal", critRate: 0, multiHit: null, flags: [], onHitEffects: [{ type: "removeItem", statsOnRemoval: { atk: -1, spe: -1 } }] } as never);
+    const item = [...data.items.keys()][0];
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-gas"] })], [mon(data, "2", 50, { item })]);
+    const t = active(b, 1);
+    b.useMove(active(b, 0), mv(0));
+    expect(t.item).toBeNull();
+    expect([t.boosts.atk, t.boosts.spe]).toEqual([-1, -1]);
+  });
+});

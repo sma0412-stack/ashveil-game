@@ -2944,7 +2944,7 @@
         }
       ],
       "notes": [
-        "Not done: Toxic Spikes not absorbed by Poison types and the Zangoose Crest. Corrosion keeps its own effect too."
+        "Not done: the Zangoose Crest (crests aren't in the data). Corrosion keeps its own effect too."
       ],
       "volatileResiduals": {
         "ingrain": {
@@ -2956,7 +2956,10 @@
             "Steel"
           ]
         }
-      }
+      },
+      "unabsorbedHazards": [
+        "toxic-spikes"
+      ]
     },
     {
       "id": "corrosive-mist-field",
@@ -3185,6 +3188,20 @@
               }
             }
           ]
+        },
+        "corrosive-gas": {
+          "onHitEffects": [
+            {
+              "type": "removeItem",
+              "statsOnRemoval": {
+                "atk": -1,
+                "def": -1,
+                "spa": -1,
+                "spd": -1,
+                "spe": -1
+              }
+            }
+          ]
         }
       },
       "transitions": [
@@ -3275,8 +3292,8 @@
         }
       ],
       "notes": [
-        "Not done: Corrosive Gas lowering stats and the Zangoose Crest. Dry Skin's rain healing is off here (the wiki gives",
-        "it a poison effect instead)."
+        "Not done: the Zangoose Crest (crests aren't in the data). Dry Skin's rain healing is off here (the wiki gives it a",
+        "poison effect instead)."
       ],
       "volatileResiduals": {
         "aqua-ring": {
@@ -6100,9 +6117,7 @@
           "message": "The toxic water froze over!"
         }
       ],
-      "notes": [
-        "Not done: Dive taking 4x field damage."
-      ]
+      "notes": []
     },
     {
       "id": "sky-field",

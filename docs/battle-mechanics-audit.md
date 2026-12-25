@@ -1169,6 +1169,10 @@ they now raise the user and its ally, but only those with Plus or Minus, and fai
 `ownSide` with `onlyAbilities`). On Electric Terrain, Magnetic Flux raises both creatures on the side: +2 Defense and
 Special Defense with Plus or Minus, +1 without (`abilityMultiplier`).
 
+Corrosive: grounded Poison types no longer soak up Toxic Spikes; the layers stay (field `unabsorbedHazards`). Corrosive
+Mist: Corrosive Gas lowers all five battle stats by 1 when it destroys an item (removeItem `statsOnRemoval`). The wiki
+says "all of the target's stats"; I took that to mean the five main stats, not accuracy and evasion.
+
 I have not checked whether Heal Block stops a pending Wish here.
 
 ## Still missing

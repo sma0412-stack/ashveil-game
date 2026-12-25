@@ -171,7 +171,8 @@ export type MoveEffect =
   /** User and target trade held items (Trick). */
   | { type: "swapItems" }
   /** The targets' held items are destroyed (Corrosive Gas). */
-  | { type: "removeItem" }
+  /** statsOnRemoval: the target's stat changes when its item is destroyed (Corrosive Gas in a corrosive mist). */
+  | { type: "removeItem"; statsOnRemoval?: Partial<Record<BoostKey, number>> }
   /** The user gets back the last item it used up (Recycle). */
   | { type: "restoreItem" }
   /** bothSides: a layer on each side, with `message` in place of the usual line (quakes breaking ice into spikes). */
@@ -1471,6 +1472,8 @@ export interface FieldModifiers {
   flinchImmuneIfRaised?: BoostKey;
   /** These hazards, already down, vanish when a creature switches in on their side (a water surface). */
   vanishingHazards?: { hazards: Id[]; message?: string };
+  /** Hazards that their absorbedByTypes can't soak up here (Toxic Spikes on a corrosive field). */
+  unabsorbedHazards?: Id[];
   /** A missed single-target, non-contact special move may hit anyway (percent chance); the listed moves then get a multiplier. */
   missReflect?: { chance: number; message: string; boost?: { moveIds: Id[]; multiplier: number; message?: string } };
   /** Hazards that do nothing on entry here: at the end of the turn they act once on their side, then go (a wasteland).

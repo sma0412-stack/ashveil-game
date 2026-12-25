@@ -1251,7 +1251,9 @@ void Battle::onEntry(BattleCreature& c) {
       if (const json* ab = get(def, "absorbedByTypes")) {
         bool absorbs = false;
         for (auto& t : *ab) if (c.hasType(t.get<std::string>())) absorbs = true;
-        if (absorbs && isGrounded(c)) {
+        bool keep = false;
+        for (const auto& p : fieldParts()) if (jsonHas(get(p.mods, "unabsorbedHazards"), hz)) keep = true;
+        if (absorbs && isGrounded(c) && !keep) {
           side.hazards.erase(hz);
           msg(c.name() + " absorbed the " + str(get(def, "name")) + "!");
           continue;
@@ -4545,6 +4547,7 @@ void Battle::applyEffects(BattleCreature& user, const MoveDef& move, const std::
         if (t->fainted() || !t->item || !itemRemovable(*t) || truthy(get(t->hooks(), "stickyHold"))) continue;
         msg(user.name() + " corroded " + t->name() + "'s " + itemName(t->item) + "!");
         t->item.reset();
+        if (const json* so = get(e, "statsOnRemoval")) boost(*t, *so, &user);
       }
     } else if (type == "restoreItem") {
       if (done()) continue;

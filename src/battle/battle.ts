@@ -1702,7 +1702,7 @@ export class Battle {
       if (vh) { side.hazards.delete(hz); if (vh.message) this.msg(vh.message); continue; }
       if (!def || (def.groundedOnly && !this.isGrounded(c) && !hto?.hitsAirborne)) continue;
       if (this.swallowedHazard(hz)) continue;
-      if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c)) {
+      if (def.absorbedByTypes?.some((t) => c.types.includes(t)) && this.isGrounded(c) && !this.fieldParts().some((p) => p.mods.unabsorbedHazards?.includes(hz))) {
         side.hazards.delete(hz);
         this.msg(`${c.name} absorbed the ${def.name}!`);
         continue;
@@ -4594,6 +4594,7 @@ export class Battle {
             if (t.fainted || !t.item || !this.itemRemovable(t) || t.hooks.stickyHold) continue;
             this.msg(`${user.name} corroded ${t.name}'s ${this.data.getItem(t.item).name}!`);
             t.item = null;
+            if (e.statsOnRemoval) this.boost(t, e.statsOnRemoval, user);
           }
           break;
         case "restoreItem":
