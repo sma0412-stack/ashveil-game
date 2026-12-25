@@ -182,6 +182,13 @@ void UAshveilBattleSession::ChooseRun(int32 Slot)
 	Impl->Chosen[static_cast<size_t>(Slot)] = Action::run(Slot);
 }
 
+void UAshveilBattleSession::ChooseCall(int32 Slot)
+{
+	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
+	EnsureSlots(*Impl);
+	Impl->Chosen[static_cast<size_t>(Slot)] = Action::call(Slot);
+}
+
 bool UAshveilBattleSession::AllActionsChosen() const
 {
 	if (!Impl || !Impl->Battle) return false;

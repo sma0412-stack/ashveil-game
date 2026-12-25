@@ -23,6 +23,7 @@ V f_gainEvs(const Args& a) {
   const V& data_ = a[0]; const V& c_ = a[1]; const V& yields_ = a[2];
   const V eg_ = (c_.get(k_item).b() ? data_.get(k_items).mGet(c_.get(k_item)).oget(k_held).oget(k_evGain) : V());
   const V gained_ = V::rec();
+  if (c_.get(k_shadow).b()) { return gained_; }
   for (js::Iter it1(c_STAT_KEYS()); it1.next();) { const V k_ = it1.value();
     const double n_ = (yields_.at(k_).nn(V(0.0)).add((eg_.oget(k_stat).eq(k_) ? eg_.get(k_bonus).nn(V(0.0)) : V(0.0))).n() * js::nnN(eg_.oget(k_multiplier), 1.0));
     if ((n_ <= 0.0)) { continue; }
@@ -40,7 +41,7 @@ V f_gainExp(const Args& a) {
   const V& data_ = a[0]; const V& c_ = a[1]; const V& amount_ = a[2]; const V& levelCap_ = a[3];
   const V learned_ = V::arr({});
   const V offered_ = V::arr({});
-  if ((c_.get(k_level).n() >= levelCap_.n())) { return V::rec().p(k_levelsGained, V(0.0)).p(k_learned, learned_).p(k_offered, offered_); }
+  if (((c_.get(k_level).n() >= levelCap_.n()) || c_.get(k_shadow).b())) { return V::rec().p(k_levelsGained, V(0.0)).p(k_learned, learned_).p(k_offered, offered_); }
   const V before_ = c_.get(k_level);
   const V capExp_ = f_expForLevel({levelCap_});
   c_.put(k_exp, V(js::minOf({c_.get(k_exp).add(amount_).n(), capExp_.n()})));
@@ -73,7 +74,7 @@ V f_calcStats(const Args& a) {
     if (k_.is(s_hp)) {
       out_.put(k_hp, (base_.eqN(1.0) ? V(1.0) : V(core_).add(c_.get(k_level)).add(V(10.0))));
     } else {
-      const double mod_ = ((nat_.get(k_plus).eq(k_) && !nat_.get(k_minus).eq(k_)) ? 1.1 : ((nat_.get(k_minus).eq(k_) && !nat_.get(k_plus).eq(k_)) ? 0.9 : 1.0));
+      const double mod_ = (c_.get(k_shadow).b() ? 1.0 : ((nat_.get(k_plus).eq(k_) && !nat_.get(k_minus).eq(k_)) ? 1.1 : ((nat_.get(k_minus).eq(k_) && !nat_.get(k_plus).eq(k_)) ? 0.9 : 1.0)));
       out_.putAt(k_, V(std::floor(((core_ + 5.0) * mod_))));
     }
   }

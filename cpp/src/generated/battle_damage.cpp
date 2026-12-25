@@ -113,6 +113,11 @@ V Battle_shellHolds(const V& self, const Args& a) {
 V Battle_typeEffectiveness(const V& self, const Args& a) {
   const V& moveType_ = a[0]; const V& target_ = a[1]; const V& user_ = a[2]; const V& move_ = a[3];
   if (moveType_.is(s_Stellar)) { return (target_.get(k_terastallized).b() ? V(2.0) : V(1.0)); }
+  const V dark_ = self.get(k_data).get(k_typechart).get(k_shadow);
+  if ((dark_.b() && moveType_.eq(dark_.get(k_type)))) {
+    const V ts_ = target_.get(k_types); const double holds_ = ts_.filter([&](const V& t_, const V&) -> bool { return dark_.get(k_resistedBy).includes(t_); }).len();
+    return ((ts_.includes(dark_.get(k_type)) || ((holds_ > 0.0) && (holds_ == ts_.len()))) ? dark_.get(k_resisted) : (js::truthy(holds_) ? V(1.0) : dark_.get(k_times)));
+  }
   if (((((Battle_heldOf(self, {target_}).oget(k_airborneUntilHit).b() || Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_airborne).b()); })}).b()) && !Battle_isGrounded(self, {target_}).b()) && !move_.oget(k_hitsAirborne).b()) && self.get(k_data).get(k_typechart).get(k_airborneTypes).some([&](const V& a_, const V&) -> bool { return Battle_typeCell(self, {moveType_, a_}).eqN(0.0); }))) { return V(0.0); }
   if (((move_.oget(k_hitsAirborne).b() && !Battle_isGrounded(self, {target_}).b()) && target_.get(k_types).some([&](const V& t_, const V&) -> bool { return (self.get(k_data).get(k_typechart).get(k_airborneTypes).includes(t_) && Battle_typeCell(self, {moveType_, t_}).eqN(0.0)); }))) { return V(1.0); }
   if (((Battle_heldOf(self, {target_}).oget(k_grounds).b() && !Battle_forcedGrounded(self, {target_, V(false)}).b()) && target_.get(k_types).some([&](const V& t_, const V&) -> bool { return (self.get(k_data).get(k_typechart).get(k_airborneTypes).includes(t_) && Battle_typeCell(self, {moveType_, t_}).eqN(0.0)); }))) { return V(1.0); }
@@ -649,6 +654,7 @@ V Battle_rollCrit(const V& self, const Args& a) {
   for (js::Iter it1(user_.oget(k_volatiles).nnV([&] { return V::arr({}); })); it1.next();) { const V v_ = it1.at(0);
     const V vd_ = self.get(k_data).get(k_volatiles).mGet(v_); const V it_ = vd_.oget(k_critStageIfTypes);
     stage_ = stage_.add(((it_.b() && user_.get(k_critTyped).has(v_)) ? it_.get(k_stage) : vd_.oget(k_critStage).nn(V(0.0))));
+    if ((vd_.oget(k_hyper).b() && type_.eq(self.get(k_data).get(k_typechart).get(k_shadow).oget(k_type)))) { stage_ = stage_.add(vd_.get(k_hyper).get(k_critStage)); }
   }
   if (user_.b()) {
     for (js::Iter it2(Battle_ownSide(self, {user_}).get(k_active)); it2.next();) { const V a_ = it2.value();

@@ -31,7 +31,7 @@ export const turn = part({
       }
       this.chosen.set(c, a);
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
-      const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : ORDER.leave;
+      const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : a.kind === "call" ? ORDER.call : ORDER.leave;
       queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
     }
     this.clearTurnFlags();
@@ -99,6 +99,7 @@ export const turn = part({
       case "item": this.useItem(side, a.itemId, a.partyIndex); break;
       case "capture": this.tryCapture(c, a.itemId); break;
       case "run": this.tryRun(c); break;
+      case "call": this.callOut(c); break;
       case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;
     }
     return true;
@@ -294,9 +295,11 @@ export const turn = part({
     for (const c of order) {
       one(c, 5, 0, () => this.sideTurnEnd(c));
       one(c, 5.3, 0, () => this.recoverTurnEnd(c));
+      one(c, 8.5, 0, () => this.hyperCosts(c));
       one(c, 9, 0, () => this.poisonTurnEnd(c));
       one(c, 10, 0, () => this.burnTurnEnd(c));
       one(c, 25, 0, () => { if (c.typeRestore) { c.typeOverride = c.typeRestore.types; c.addedType = c.typeRestore.added; c.typeRestore = null; } });
+      one(c, 28, 0, () => this.hyperPasses(c));
       one(c, 28, 1, () => this.lockTurnEnd(c));
       one(c, 28, 2, () => this.abilityTurnEnd(c));
       one(c, 28, 3, () => this.orbTurnEnd(c));

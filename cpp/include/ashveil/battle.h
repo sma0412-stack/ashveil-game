@@ -20,7 +20,7 @@ namespace ashveil {
 struct SlotRef { int side = 0; int slot = 0; };
 
 struct Action {
-  enum Kind { Move, Switch, Item, Capture, Run } kind = Move;
+  enum Kind { Move, Switch, Item, Capture, Run, Call } kind = Move;
   int slot = 0;
   int moveIndex = 0;
   std::optional<SlotRef> target;
@@ -38,6 +38,8 @@ struct Action {
   static Action useItem(int slot, Id itemId, int partyIndex) { Action a; a.kind = Item; a.slot = slot; a.itemId = std::move(itemId); a.partyIndex = partyIndex; return a; }
   static Action capture(int slot, Id itemId) { Action a; a.kind = Capture; a.slot = slot; a.itemId = std::move(itemId); return a; }
   static Action run(int slot) { Action a; a.kind = Run; a.slot = slot; return a; }
+  /** Calling out to the creature in the slot: ends Hyper Mode, wakes a sleeper, or else sharpens its aim. In trainer battles it stands in for running. */
+  static Action call(int slot) { Action a; a.kind = Call; a.slot = slot; return a; }
 };
 
 struct BattleOptions {

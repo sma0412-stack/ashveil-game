@@ -223,6 +223,8 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
       }
       case "volatile": score += volatileScore(b, c, on, e.volatile); break;
       case "rest": if (c.hp < c.maxHp * 0.4 && c.status !== "slp" && !b.statusImmune(c, "slp", c)) score += 65; break;
+      case "clearConditions": if (e.conditions.some((id) => b.foeSide(c).conditions.has(id))) score += 45; break;
+      case "cutHp": if (t.hp / t.maxHp > c.hp / c.maxHp + 0.25) score += 50; break; // it costs both the same share
       case "clearAllBoosts": {
         const up = (x: BattleCreature) => Object.values(x.boosts).reduce((n, v) => n + Math.max(0, v), 0);
         const down = (x: BattleCreature) => Object.values(x.boosts).reduce((n, v) => n + Math.max(0, -v), 0);

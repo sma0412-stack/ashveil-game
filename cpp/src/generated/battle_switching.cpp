@@ -75,6 +75,7 @@ V Battle_arrive(const V& self, const Args& a) {
   for (js::Iter it1(order_); it1.next();) { const V c_ = it1.value();
     c_.put(k_isActive, V(true));
     c_.put(k_moveActions, V(0.0));
+    Battle_stillStirred(self, {c_});
   }
   self.put(k_arriving, V::arr().spread(order_));
   const V hp_ = V::arr({});

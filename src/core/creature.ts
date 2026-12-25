@@ -20,6 +20,7 @@ export function evYieldOf(data: GameData, speciesId: Id): Partial<Stats> {
 export function gainEvs(data: GameData, c: Creature, yields: Partial<Stats>): Partial<Stats> {
   const eg = c.item ? data.items.get(c.item)?.held?.evGain : undefined;
   const gained: Partial<Stats> = {};
+  if (c.shadow) return gained;
   for (const k of STAT_KEYS) {
     const n = ((yields[k] ?? 0) + (eg?.stat === k ? eg.bonus ?? 0 : 0)) * (eg?.multiplier ?? 1);
     if (n <= 0) continue;
@@ -52,6 +53,13 @@ export interface Creature {
   /** Turns left asleep; kept on the creature so sleep carries between battles. */
   sleepTurns?: number;
   shiny?: boolean;
+  /**
+   * A Shadow creature (TypeChartFile.shadow): it is of the Shadow type alone and its nature does nothing. Until it is purified it gains no exp or
+   * effort values, learns nothing, can't evolve and can't be copied by Transform.
+   */
+  shadow?: boolean;
+  /** Its Hyper Mode has outlasted the battle it began in (VolatileDef.hyper). */
+  hyper?: boolean;
   /** Per-move type overrides (move id -> type). */
   moveTypes?: Record<Id, string>;
   /** The type it becomes when it Terastallizes ("Stellar" allowed). Missing: its species' first type. */
@@ -83,7 +91,7 @@ export function calcStats(data: GameData, c: Creature, speciesId: Id = c.species
     if (k === "hp") {
       out.hp = base === 1 ? 1 : core + c.level + 10;
     } else {
-      const mod = nat.plus === k && nat.minus !== k ? 1.1 : nat.minus === k && nat.plus !== k ? 0.9 : 1;
+      const mod = c.shadow ? 1 : nat.plus === k && nat.minus !== k ? 1.1 : nat.minus === k && nat.plus !== k ? 0.9 : 1;
       out[k] = Math.floor((core + 5) * mod);
     }
   }
@@ -91,6 +99,8 @@ export function calcStats(data: GameData, c: Creature, speciesId: Id = c.species
 }
 
 export const maxHp = (data: GameData, c: Creature) => calcStats(data, c).hp;
+/** Its types outside battle. */
+export const typesOf = (data: GameData, c: Creature): string[] => (c.shadow && data.typechart.shadow ? [data.typechart.shadow.type] : data.getSpecies(c.speciesId).types);
 
 export function rollGender(ratio: number | null, rng: Rng, lock?: Gender | null): Gender {
   if (lock) return lock;
@@ -147,6 +157,7 @@ export function creatureFromTrainerMon(data: GameData, t: TrainerMon, rng: Rng):
   });
   if (t.moveTypes) c.moveTypes = { ...t.moveTypes };
   if (t.shiny) c.shiny = true;
+  if (t.shadow) c.shadow = true;
   if (t.teraType) c.teraType = t.teraType;
   return c;
 }
@@ -159,6 +170,7 @@ export function healCreature(data: GameData, c: Creature) {
   c.hp = maxHp(data, c);
   c.status = null;
   c.sleepTurns = 0;
+  if (c.hyper) c.hyper = false;
   c.moves.forEach((m) => (m.pp = m.maxPp));
 }
 
@@ -169,7 +181,7 @@ export function healCreature(data: GameData, c: Creature) {
 export function gainExp(data: GameData, c: Creature, amount: number, levelCap: number): { levelsGained: number; learned: Id[]; offered: Id[] } {
   const learned: Id[] = [];
   const offered: Id[] = [];
-  if (c.level >= levelCap) return { levelsGained: 0, learned, offered };
+  if (c.level >= levelCap || c.shadow) return { levelsGained: 0, learned, offered };
   const before = c.level;
   const capExp = expForLevel(levelCap);
   c.exp = Math.min(c.exp + amount, capExp);
@@ -193,7 +205,7 @@ export function gainExp(data: GameData, c: Creature, amount: number, levelCap: n
 /** Teaches an offered move in place of the move at `forget` (the player's choice). */
 export function replaceMove(data: GameData, c: Creature, forget: number, moveId: Id) {
   const mv = data.getMove(moveId);
-  if (forget < 0 || forget >= c.moves.length || c.moves.some((m) => m.id === moveId)) return false;
+  if (c.shadow || forget < 0 || forget >= c.moves.length || c.moves.some((m) => m.id === moveId)) return false;
   c.moves[forget] = { id: mv.id, pp: mv.pp, maxPp: mv.pp };
   return true;
 }

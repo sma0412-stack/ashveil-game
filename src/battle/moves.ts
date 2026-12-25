@@ -209,8 +209,14 @@ export const moves = part({
     return (all ? this.foeSide(user).active : targets).filter((t): t is BattleCreature => !!t && t.side !== user.side && !t.fainted && !!t.hooks.pressure);
   },
   /** The extra PP a move costs when it is aimed at creatures with Pressure. */
-  pressPp(user: BattleCreature, move: MoveDef, slot: { pp: number }, targets: BattleCreature[]): void {
-    for (const t of this.pressuring(user, move, targets)) slot.pp = Math.max(0, slot.pp - (typeof t.hooks.pressure === "number" ? t.hooks.pressure - 1 : 1));
+  pressPp(user: BattleCreature, move: MoveDef, slot: { id: Id; pp: number }, targets: BattleCreature[]): void {
+    for (const t of this.pressuring(user, move, targets)) this.takePp(slot, typeof t.hooks.pressure === "number" ? t.hooks.pressure - 1 : 1);
+  },
+  /** Takes up to n PP from a move slot and says how many went. A move that never runs out keeps its own. */
+  takePp(slot: { id: Id; pp: number }, n: number): number {
+    const took = this.data.moves.get(slot.id)?.unlimited ? 0 : Math.min(n, slot.pp);
+    slot.pp -= took;
+    return took;
   },
   /** Protean: only for the user's own move, once it is really being made (or charged). */
   proteanShift(user: BattleCreature, move: MoveDef, type: string): void {
@@ -247,6 +253,8 @@ export const moves = part({
       if (chance(this.rng, 0.2)) { c.status = null; this.msg(`${c.name} thawed out!`); }
       else { this.msg(`${c.name} is frozen solid!`); return false; }
     }
+    if (!this.obeys(c, move)) return false;
+    if (this.ownWill !== null) move = this.data.getMove(c.ref.moves[this.ownWill].id);
     if (c.hooks.truant) {
       c.truantLoaf = !c.truantLoaf;
       if (!c.truantLoaf) { this.msg(`${c.name} is loafing around!`); return false; }
@@ -328,6 +336,7 @@ export const moves = part({
     this.petrifyDrain(user);
     this.update();
     this.runSymbiosis();
+    if (done) this.stirUp(user, done.type);
     // whoever the move takes out leaves first: the user, or a foe that sent the move back (Parting Shot)
     const out = this.selfSwitch;
     this.selfSwitch = null;
@@ -500,12 +509,24 @@ export const moves = part({
     const resting = !!user.carriedBy || !!user.commanding || user.volatiles.has("recharge");
     const picked = ext ? move : this.chosenMove(user, a);
     // a snatched move just happens; what could keep its new user from moving was settled when it used Snatch
-    if (!this.snatching && !this.extraMove && !this.canAct(user, picked)) {
-      this.moveAborted = !resting;
-      if (ext) return;
-      if (user.locked?.kind !== "rampage") user.locked = null; else this.stopRampage(user);
-      this.freeCarried(user, true);
-      return;
+    const settled = this.snatching || this.extraMove || this.headstrong;
+    this.headstrong = false;
+    if (!settled) {
+      const able = this.canAct(user, picked), will = this.ownWill;
+      this.ownWill = null;
+      if (!able) {
+        this.moveAborted = !resting;
+        if (ext) return;
+        if (user.locked?.kind !== "rampage") user.locked = null; else this.stopRampage(user);
+        this.freeCarried(user, true);
+        return;
+      }
+      // it does what it wants, at whoever happens to be there
+      if (will !== null) {
+        this.headstrong = true;
+        this.useMoveInner(user, { kind: "move", slot: a.slot, moveIndex: will });
+        return;
+      }
     }
     if (user.status === "frz" && (!user.hooks.unhinderedByStatus || this.thawsUser(user, move))) { user.status = null; this.msg(`${user.name} thawed out!`); }
     if (user.status === "slp" && move.wakesUser) { user.status = null; user.sleepTurns = 0; this.msg(`${user.name} woke up!`); }
@@ -518,7 +539,7 @@ export const moves = part({
     // the second turn of a two-turn move and the later turns of a rampage use no PP
     if (move.id !== this.fallbackMove.id && slot && !continuing) {
       if (slot.pp <= 0) { this.msg(`${user.name} has no PP left for ${move.name}!`); this.moveAborted = true; return; }
-      slot.pp--;
+      this.takePp(slot, 1);
     }
     if (!ext) { user.lastMoveId = z ? picked.id : slot?.id ?? move.id; user.lastWasZ = z; user.lastAim = a.target; }
     user.movesUsed.add(slot?.id ?? move.id);
@@ -583,8 +604,9 @@ export const moves = part({
       }
       this.takeGulpCatch(user, move);
       this.msg(ch.message.replaceAll("{name}", user.name).replaceAll("{target}", carried?.name ?? ""));
-      if (ch.selfDamagePercent && !user.hooks.magicGuard) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * ch.selfDamagePercent)), { indirect: true });
-      if (ch.targetDamagePercent && carried && !carried.fainted && !carried.hooks.magicGuard) this.applyDamage(carried, Math.max(1, Math.floor(carried.maxHp * ch.targetDamagePercent)), { indirect: true });
+      const spared = (c: BattleCreature) => !!c.hooks.magicGuard || !!ch.exemptTypes?.some((t) => c.types.includes(t));
+      if (ch.selfDamagePercent && !spared(user)) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * ch.selfDamagePercent)), { indirect: true });
+      if (ch.targetDamagePercent && carried && !carried.fainted && !spared(carried)) this.applyDamage(carried, Math.max(1, Math.floor(carried.maxHp * ch.targetDamagePercent)), { indirect: true });
       if (user.fainted) { if (carried) this.freeCarried(user, false); return; }
       if (ch.selfStats) this.boost(user, ch.selfStats);
       const inWeather = !!ch.skip || this.swift(user, move) || !!ch.skipInWeather?.includes(this.weatherAt(user, user) ?? "");
@@ -1044,6 +1066,7 @@ export const moves = part({
     if (!bounced) this.moveReached = true;
     if (this.fieldTrigger) this.fieldTrigger.used = true; // one that got nowhere does nothing to the field either
     this.applyEffects(user, move, targets, new Set(), 0);
+    if (move.recharge && !this.failSaid && !user.fainted) user.volatiles.set("recharge", 2);
     if (move.userFaints === "ifHit" && !bounced) this.faintSelf(user);
     if (!this.failSaid && (!aimed || targets.length)) this.afterMoveItem(user, move);
   },

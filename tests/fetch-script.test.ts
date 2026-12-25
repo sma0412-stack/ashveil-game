@@ -67,6 +67,11 @@ describe("tools/fetch_1025_species.py (offline fixture API)", () => {
     cpSync(FIXTURE_DIR, dataDir, { recursive: true });
     for (const f of ["ashveil_species.json", "ashveil_moves.json", "ashveil_abilities.json"]) cpSync(join(FIXTURE_DIR, "..", "ashveil", f), join(dataDir, f));
 
+    const before = JSON.parse(readFileSync(join(dataDir, "typechart.json"), "utf8"));
+    Object.assign(before, { shadow: { type: "Gloom", times: 2, resisted: 0.5, resistedBy: [] }, statusImmunities: { brn: ["Fire"] } });
+    before.chart.Normal.Gloom = 2;
+    writeFileSync(join(dataDir, "typechart.json"), JSON.stringify(before));
+
     const out = execFileSync("python3", [
       "tools/fetch_1025_species.py", "--base-url", pathToFileURL(apiDir).href, "--data", dataDir,
       "--limit", "3", "--no-cache", "--no-backup", "--workers", "2",
@@ -97,7 +102,10 @@ describe("tools/fetch_1025_species.py (offline fixture API)", () => {
     const tc = read("typechart.json");
     expect(tc.types).toContain("Normal");
     expect(tc.types).not.toContain("Stellar");
-    expect(tc.chart.Normal).toEqual({ Rock: 0.5, Ghost: 0 });
+    // the official part is written anew; what the project added to the file stays
+    expect(tc.chart.Normal).toEqual({ Rock: 0.5, Ghost: 0, Stone: 0.5, Gloom: 2 });
+    expect(tc.shadow.type).toBe("Gloom");
+    expect(tc.statusImmunities).toEqual({ brn: ["Fire"] });
     const natures = read("natures.json");
     expect(natures.find((n: any) => n.id === "hardy")).toMatchObject({ plus: null, minus: null });
     expect(natures.find((n: any) => n.id === "testy")).toMatchObject({ plus: "spe", minus: "spa" });

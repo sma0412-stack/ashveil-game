@@ -318,7 +318,7 @@ export function mergeAshveil(input: Bundle, ash: AshveilInput): { bundle: Bundle
     const it: ItemDef = { id, name: titleCase(id), category, stub: true };
     b.items.push(it); items.set(id, it); stub("item", id);
   };
-  const types = new Set(b.typechart.types);
+  const types = new Set([...b.typechart.types, ...(b.typechart.shadow ? [b.typechart.shadow.type] : [])]);
   const needType = (t: string | undefined) => {
     if (!t || types.has(t)) return;
     types.add(t); b.typechart.types.push(t); stub("type", t);

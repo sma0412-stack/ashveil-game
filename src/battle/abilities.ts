@@ -459,7 +459,7 @@ export const abilities = part({
   },
   /** c becomes a copy of t (Transform, Imposter); false when it can't. */
   transformInto(c: BattleCreature, t: BattleCreature, prefix = ""): boolean {
-    if (c === t || c.transformed || t.transformed || t.substituteHp > 0 || t.fainted || c.illusionOf || t.illusionOf) return false;
+    if (c === t || c.transformed || t.transformed || t.ref.shadow || t.substituteHp > 0 || t.fainted || c.illusionOf || t.illusionOf) return false;
     if (c.terastallized === "Stellar" || (t.species.tera && (c.terastallized || t.terastallized))) return false;
     const hp = c.stats.hp, before = c.ability;
     c.preTransformForm = c.formId;

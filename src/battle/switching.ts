@@ -62,7 +62,7 @@ export const switching = part({
   /** Creatures that come out at the same moment: each one's hazards and ability in order of speed, then what waits for all of them. */
   arrive(list: BattleCreature[]): void {
     const order = [...list].sort((a, b) => this.speed(b) - this.speed(a));
-    for (const c of order) { c.isActive = true; c.moveActions = 0; }
+    for (const c of order) { c.isActive = true; c.moveActions = 0; this.stillStirred(c); }
     this.arriving = [...order];
     const hp: number[] = [];
     for (const c of order) {

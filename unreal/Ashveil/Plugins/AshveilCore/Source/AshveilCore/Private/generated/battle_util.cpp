@@ -42,7 +42,7 @@ const V& c_STAT_LABEL() { static const V v = [] { js::UseHeap keep(js::permanent
 
 const V& c_VOLATILE_ALIASES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_attract, s_infatuation); }(); return v; }
 
-const V& c_ORDER() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_next, V(3.0)).p(k_leave, V(103.0)).p(k_item, V(104.0)).p(k_mode, V(110.0)).p(k_mega, V(111.0)).p(k_tera, V(112.0)).p(k_ready, V(113.0)).p(k_move, V(200.0)).p(k_last, V(201.0)); }(); return v; }
+const V& c_ORDER() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::rec().p(k_next, V(3.0)).p(k_call, V(102.0)).p(k_leave, V(103.0)).p(k_item, V(104.0)).p(k_mode, V(110.0)).p(k_mega, V(111.0)).p(k_tera, V(112.0)).p(k_ready, V(113.0)).p(k_move, V(200.0)).p(k_last, V(201.0)); }(); return v; }
 
 V f_zeroBoosts(const Args& a) {
   return js::fromEntries(c_BOOST_KEYS().mapV([&](const V& k_, const V&) -> V { return V::arr({k_, V(0.0)}); }));

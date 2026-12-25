@@ -264,9 +264,11 @@ export const effects = part({
       const chanceMult = secondary ? (flinchNoAbility ? 1 : user.hooks.secondaryChanceMultiplier ?? 1) * this.fieldParts().reduce((m, p) => m * (p.mods.secondaryChanceMultiplier ?? 1), 1) * sideMult * (move.widened ? 0.5 : 1) : 1;
       const roll = (p?: number) => p === undefined || chance(this.rng, Math.min(100, p * chanceMult) / 100);
       const shielded = (t: BattleCreature) => secondary && t !== user && (!!this.defHooks(user, t).blockSecondaries || !!this.heldOf(t)?.blockSecondaries);
-      const ut = e as { userTypes?: string[]; notUserTypes?: string[] };
+      const ut = e as { userTypes?: string[]; notUserTypes?: string[]; targetTypes?: string[] };
       if (ut.userTypes && !ut.userTypes.some((x) => user.types.includes(x))) continue;
       if (ut.notUserTypes?.some((x) => user.types.includes(x))) continue;
+      const tt = ut.targetTypes;
+      if (tt && !targets.some((x) => x !== user && x.types.some((y) => tt.includes(y)))) continue;
       this.effectMissed = false;
       switch (e.type) {
         case "stat":
@@ -387,9 +389,8 @@ export const effects = part({
           const t = targets[0];
           if (t && shielded(t)) break;
           const slot = t && !t.fainted && t.lastMoveId && !t.lastWasZ ? t.ref.moves.find((m) => m.id === t.lastMoveId) : undefined;
-          if (!slot || slot.pp <= 0) { this.fail(); break; }
-          const n = Math.min(e.amount, slot.pp);
-          slot.pp -= n;
+          const n = slot ? this.takePp(slot, e.amount) : 0;
+          if (!slot || !n) { this.fail(); break; }
           this.msg(`It reduced the PP of ${t!.name}'s ${this.data.getMove(slot.id).name} by ${n}!`);
           break;
         }
@@ -587,6 +588,21 @@ export const effects = part({
             this.msg(`${c.name}'s substitute faded!`);
           }
           if (e.message) this.msg(e.message.replaceAll("{name}", user.name));
+          break;
+        }
+        case "clearConditions": {
+          if (once.has(key)) break; once.add(key);
+          let any = false;
+          for (const side of this.sides) if (e.sides === "both" || side.id !== user.side) for (const id of e.conditions) any = side.conditions.delete(id) || any;
+          if (!any) this.fail(); else if (e.message) this.msg(e.message);
+          break;
+        }
+        case "cutHp": {
+          if (once.has(key)) break; once.add(key);
+          const hit = targets.filter((x) => !x.fainted && x.hp > 1);
+          if (!hit.length) { this.fail(); break; }
+          for (const x of hit) this.applyDamage(x, x.hp * e.percent);
+          if (e.message) this.msg(e.message);
           break;
         }
         case "turnOrder": {

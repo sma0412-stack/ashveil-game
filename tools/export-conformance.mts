@@ -17,7 +17,7 @@ import { loadGameDataFromDir } from "../src/core/nodeReader";
 import type { GameData } from "../src/core/data";
 import { Battle, type Action, type BattleOptions } from "../src/battle/battle";
 import { chooseActions } from "../src/battle/ai";
-import { createCreature, creatureFromTrainerMon, defaultMoves, type Creature } from "../src/core/creature";
+import { calcStats, createCreature, creatureFromTrainerMon, defaultMoves, type Creature } from "../src/core/creature";
 import { SeededRng, type Rng } from "../src/core/rng";
 import type { BossDef } from "../src/core/types";
 
@@ -292,6 +292,19 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
     if (evolvers.length && maybe(0.2)) {
       const { species, item, know } = pick(evolvers), lv = int(20, 100), side = maybe(0.6) || sc.trainer || sc.foeBosses ? 0 : 1;
       (side ? p1 : p0)[0] = createCreature(data, { speciesId: species, level: lv, rng: mk, item, moves: [...new Set([...know, pick([...data.legalMoves(species)]), ...defaultMoves(data, species, lv)])].slice(0, 4) });
+    }
+    // Shadow creatures with moves of their type, some still in Hyper Mode from an earlier battle, and calls out to them
+    const dark = data.typechart.shadow;
+    if (dark && maybe(0.12)) {
+      const own = [...data.moves.values()].filter((m) => m.type === dark.type && m.unlimited).map((m) => m.id);
+      const some = [...p0, ...p1].filter(() => maybe(0.5));
+      for (const c of some.length ? some : [p0[0]]) {
+        c.shadow = true;
+        if (maybe(0.2)) c.hyper = true;
+        for (const id of [pick(own), pick(own)]) if (!c.moves.some((m) => m.id === id)) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id, pp: 1, maxPp: 1 });
+        c.hp = Math.min(c.hp, calcStats(data, c).hp);
+      }
+      if (maybe(0.6)) (sc.script ??= []).push(...[int(1, 3), int(4, 6)].filter((t) => !sc.script!.some((x) => x.turn === t)).map((turn) => ({ turn, action: { kind: "call" as const, slot: 0 } })));
     }
     // a crystal is nothing without a creature and a move that go with it
     if (crystals.length && maybe(0.2)) {

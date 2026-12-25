@@ -259,7 +259,12 @@ export class GameData {
   validate(): string[] {
     const errs: string[] = [];
     const chk = (cond: boolean, msg: string) => { if (!cond) errs.push(msg); };
-    const types = new Set(this.typechart.types);
+    const types = new Set(this.typechart.types), dark = this.typechart.shadow;
+    if (dark) {
+      types.add(dark.type);
+      dark.resistedBy.forEach((t) => chk(types.has(t), `typechart: shadow.resistedBy names unknown type ${t}`));
+      if (dark.mode) chk(!!this.volatiles.get(dark.mode)?.hyper, `typechart: shadow.mode ${dark.mode} is no volatile with hyper rules`);
+    }
     for (const f of this.terrains.values()) {
       const w = `field ${f.id}`;
       const typeList = (ts: string[] | undefined, what: string) => ts?.forEach((t) => chk(types.has(t), `${w}: unknown type ${t} in ${what}`));
@@ -428,6 +433,7 @@ export class GameData {
         if (e.type === "setTerrain") for (const id of [e.terrain, ...(e.oneOf ?? [])]) chk(this.terrains.has(id), `move ${m.id}: unknown terrain ${id}`);
         if (e.type === "setPseudo") chk(this.pseudo.has(e.pseudo), `move ${m.id}: unknown pseudo ${e.pseudo}`);
         if (e.type === "setSideCondition") chk(this.sideConditions.has(e.condition), `move ${m.id}: unknown side condition ${e.condition}`);
+        if (e.type === "clearConditions") for (const id of e.conditions) chk(this.sideConditions.has(id), `move ${m.id}: unknown side condition ${id}`);
       }
       for (const e of m.zEffects ?? []) {
         for (const v of [...(e.volatile ? [e.volatile] : []), ...(e.unlessHas ?? [])]) chk(builtIn.includes(v) || this.volatiles.has(v), `move ${m.id}: zEffects names unknown volatile ${v}`);

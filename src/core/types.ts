@@ -126,7 +126,7 @@ export interface MultiHitDef {
  */
 export type MoveEffect =
   /** `hpCost`: the user first pays this fraction of its max HP and the move fails if it can't or no stat would change (Belly Drum); `message` replaces the boost lines. */
-  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[];
+  | { type: "stat"; target: "self" | "target"; stats: Partial<Record<BoostKey, number>>; chance?: number; hpCost?: number; message?: string; userTypes?: string[]; notUserTypes?: string[]; targetTypes?: string[]; doubledInWeather?: Id[]; ifTargetStatus?: MajorStatus[];
       /** A substitute keeps it out even if the rest of the move goes through (Defog's evasion drop). */
       notThroughSubstitute?: boolean;
       /** Every active creature of these types instead of the targets (grounded: only those on the ground; includeUser: the
@@ -165,7 +165,8 @@ export type MoveEffect =
   | { type: "delayedHeal"; turns: number; percent: number; chance?: number }
   /** statusOneOf: one of these is picked at random each time the effect lands (Tri Attack). */
   | { type: "status"; status: MajorStatus; /** Picks one at random; "confusion" confuses instead. */ statusOneOf?: (MajorStatus | "confusion")[]; chance?: number; randomStatus?: RandomStatusRules }
-  /** `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
+  /** `targetTypes` (also on `stat`): the effect only runs on a target of one of these types.
+   *  `toFoe`: lands on the first foe in place of the move's targets (Ghost Curse); `hpCost`: the user pays this fraction of max HP once it lands.
    *  `userTypes` / `notUserTypes` (also on `stat`): the effect only runs for a user with / without one of these types. */
   /** substituteCost / substituteHp: for a substitute volatile, the share of max HP paid and the share the substitute gets (Shed Tail). */
   /** turns: how long it lasts in place of its own duration, a number or [min, max] to roll. */
@@ -174,7 +175,7 @@ export type MoveEffect =
   /** The user gets lighter by so many kg (Autotomize). */
   | { type: "loseWeight"; kg: number; message: string }
   /** unlessHas: not to one that already has one of these (No Retreat, for a user that can't leave anyway). */
-  | { type: "volatile"; volatile: string; both?: boolean; unlessFailed?: boolean; unlessHas?: string[]; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[] }
+  | { type: "volatile"; volatile: string; both?: boolean; unlessFailed?: boolean; unlessHas?: string[]; turns?: number | [number, number]; substituteCost?: number; substituteHp?: number; chance?: number; condition?: EffectCondition; toFoe?: boolean; toAllies?: boolean; toSelf?: boolean; hpCost?: number; userTypes?: string[]; notUserTypes?: string[]; targetTypes?: string[] }
   /** Cures the user's major status (`statuses`: only these). Fails with a message unless `quiet` (Refresh, Take Heart). */
   /** withAllies: the user's allies are cured too. target "target": every target is cured instead, and it never fails (Lunar Blessing). */
   | { type: "cureStatus"; target?: "self" | "target"; statuses?: MajorStatus[]; quiet?: boolean; withAllies?: boolean }
@@ -265,7 +266,12 @@ export type MoveEffect =
   | { type: "prizeMultiplier"; multiplier: number; message?: string }
   /** Recoil from damage dealt, or (Struggle-style) from the user's max HP. */
   /** direct: nothing prevents it, and it happens even if only a substitute was hit (the move used when nothing else can be). */
-  | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number; direct?: boolean }
+  /** percentOfHp: of what the user has left. */
+  | { type: "recoil"; percentOfDamage?: number; percentOfMaxHp?: number; percentOfHp?: number; direct?: boolean }
+  /** Everyone the move reaches loses this share of the HP they have left; whoever is at 1 HP is spared, and it fails if all are (Shadow Half). */
+  | { type: "cutHp"; percent: number; message?: string }
+  /** These side conditions end, on both sides or only the foes'; it fails if none is up (Shadow Shed). */
+  | { type: "clearConditions"; conditions: Id[]; sides: "both" | "foes"; message?: string }
   | { type: "drain"; percentOfDamage: number }
   /** The user becomes the active field's natural type (`fallback` with no field). */
   | { type: "fieldType"; fallback?: string }
@@ -304,6 +310,8 @@ export interface MoveDef {
   /** null = never misses */
   accuracy: number | null;
   pp: number;
+  /** It never runs out: using it costs no PP and nothing takes any from it (Shadow moves). */
+  unlimited?: boolean;
   priority: number;
   target: MoveTarget;
   /** Crit stage: 0 = 1/24, 1 = 1/8, 2 = 1/2, 3+ = always */
@@ -585,7 +593,9 @@ export interface MoveDef {
   /** skip: the charge always happens and the move lands the same turn (a field's Electro Shot). */
   charge?: { message: string; invulnerable?: string; skipInWeather?: Id[]; skip?: boolean; selfStats?: Partial<Record<BoostKey, number>>;
     /** The charge turn costs the user (and a carried target) this share of max HP (a dimensional field). */
-    selfDamagePercent?: number; targetDamagePercent?: number };
+    selfDamagePercent?: number; targetDamagePercent?: number;
+    /** Creatures of these types are spared that cost. */
+    exemptTypes?: string[] };
   /**
    * The charge turn takes the target along (Sky Drop): it shares the user's invulnerable state and can't act or switch
    * until the move lands or the user is stopped. Fails on allies, substitutes, targets of weightLimit kg or more and
@@ -2264,6 +2274,13 @@ export interface VolatileDef {
   /** Added crit stages while it lasts. */
   critStage?: number;
   /**
+   * The Hyper Mode of a Shadow creature (TypeChartFile.shadow.mode), brought on by its Shadow moves with this `chance`. While it lasts its Shadow
+   * moves get `critStage` more, a turn in which it was told to use a move costs it 1/`costsOneIn` of its max HP, and the player's creature follows an
+   * order to do anything but a Shadow move only `obeys` of the time. `passes`: the chance at the end of each turn that it is over. It stays with the
+   * creature from battle to battle until then, until it leaves the field, is called or is healed.
+   */
+  hyper?: { chance: number; critStage: number; costsOneIn: number; costMessage: string; obeys: number; passes: number; passMessage: string; stayMessage: string; callMessage: string };
+  /**
    * Shields the holder this turn from moves with the "protect" flag. Using it twice in a row works 1/3 of
    * the time, then 1/9... damagingOnly lets status moves through. contact punishes an attacker that touched it.
    */
@@ -2356,6 +2373,12 @@ export interface VolatileDef {
 // ---------- typechart.json ----------
 export interface TypeChartFile {
   types: string[];
+  /**
+   * The type of Shadow creatures, which stands outside the list above: nothing random picks it. Its moves do `times` to anyone, however many
+   * types they have, `resisted` to its own kind and to creatures of `resistedBy` types only, and plain damage to those that are partly one.
+   * What other types do to it is in the chart as usual. mode: the volatile (VolatileDef.hyper) its moves can put their user in.
+   */
+  shadow?: { type: string; times: number; resisted: number; resistedBy: string[]; mode?: string };
   /** attacking type -> defending type -> multiplier (missing = 1) */
   chart: Record<string, Record<string, number>>;
   /** Types considered airborne (not grounded) unless gravity is active. */
@@ -2392,6 +2415,8 @@ export interface TrainerMon {
   /** Per-move type for this creature (move id -> type), e.g. a move whose type varies by user. */
   moveTypes?: Record<Id, string>;
   shiny?: boolean;
+  /** A Shadow creature: of the Shadow type alone, whatever its species. */
+  shadow?: boolean;
   /** Its Tera type (default: its species' first type). */
   teraType?: string;
   /** The trainer Terastallizes this creature the first time it attacks (the trainer side must be allowed to). */

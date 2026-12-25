@@ -539,7 +539,7 @@ V Battle_copyBoostVolatiles(const V& self, const Args& a) {
 
 V Battle_transformInto(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& t_ = a[1]; const V prefix_ = a[2].isUndef() ? s_ : a[2];
-  if (((((((c_.eq(t_) || c_.get(k_transformed).b()) || t_.get(k_transformed).b()) || (t_.get(k_substituteHp).n() > 0.0)) || t_.get(k_fainted).b()) || c_.get(k_illusionOf).b()) || t_.get(k_illusionOf).b())) { return V(false); }
+  if ((((((((c_.eq(t_) || c_.get(k_transformed).b()) || t_.get(k_transformed).b()) || t_.get(k_ref).get(k_shadow).b()) || (t_.get(k_substituteHp).n() > 0.0)) || t_.get(k_fainted).b()) || c_.get(k_illusionOf).b()) || t_.get(k_illusionOf).b())) { return V(false); }
   if ((c_.get(k_terastallized).is(s_Stellar) || (t_.get(k_species).get(k_tera).b() && (c_.get(k_terastallized).b() || t_.get(k_terastallized).b())))) { return V(false); }
   const V hp_ = c_.get(k_stats).get(k_hp); const V before_ = c_.get(k_ability);
   c_.put(k_preTransformForm, c_.get(k_formId));

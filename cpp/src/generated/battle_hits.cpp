@@ -409,7 +409,7 @@ V Battle_recoilFrom(const V& self, const Args& a) {
     if ((e_.get(k_direct).b() ? sub_.b() : (((dealt_.n() <= 0.0) || user_.get(k_hooks).get(k_magicGuard).b()) || user_.get(k_hooks).get(k_noRecoil).b()))) { continue; }
     const V before_ = user_.get(k_hp);
     Battle_msg(self, {js::cat({user_.get(k_name), " was damaged by recoil!"})});
-    Battle_applyDamage(self, {user_, V(js::maxOf({1.0, js::round((e_.get(k_percentOfMaxHp).b() ? (user_.get(k_maxHp).n() * e_.get(k_percentOfMaxHp).n()) : (dealt_.n() * js::nnN(e_.get(k_percentOfDamage), 0.0))))})), V::rec().p(k_indirect, V(!e_.get(k_direct).b()))});
+    Battle_applyDamage(self, {user_, V(js::maxOf({1.0, js::round((e_.get(k_percentOfMaxHp).b() ? (user_.get(k_maxHp).n() * e_.get(k_percentOfMaxHp).n()) : (e_.get(k_percentOfHp).b() ? (user_.get(k_hp).n() * e_.get(k_percentOfHp).n()) : (dealt_.n() * js::nnN(e_.get(k_percentOfDamage), 0.0)))))})), V::rec().p(k_indirect, V(!e_.get(k_direct).b()))});
     if (!sub_.b()) { Battle_exitIfHurt(self, {user_, before_}); }
   } return V();
 }

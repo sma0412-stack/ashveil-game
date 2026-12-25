@@ -29,6 +29,8 @@ struct Creature {
   std::optional<std::string> status;  // brn par psn tox slp frz
   std::optional<int> sleepTurns;      // turns left asleep; kept so sleep carries between battles
   std::optional<bool> shiny;
+  std::optional<bool> shadow;         // a Shadow creature: the Shadow type alone, no nature, no exp, no evolution
+  std::optional<bool> hyper;          // its Hyper Mode has outlasted the battle it began in
   std::optional<OrderedMap<std::string>> moveTypes;  // move id -> type override
   std::optional<std::string> teraType;  // the type it becomes when it Terastallizes; missing = species' first type
   std::optional<int> friendship;      // 0-255; read through friendshipOf()

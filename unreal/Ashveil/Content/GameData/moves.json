@@ -19606,7 +19606,8 @@
         "sun": "Fire",
         "sandstorm": "Rock",
         "snow": "Ice",
-        "hail": "Ice"
+        "hail": "Ice",
+        "shadow-sky": "???"
       },
       "powerMultiplier": 2
     },
@@ -24728,7 +24729,7 @@
   {
     "id": "chthonic-malady",
     "name": "Chthonic Malady",
-    "type": "???",
+    "type": "Shadow",
     "category": "status",
     "power": 0,
     "accuracy": null,
@@ -26085,13 +26086,32 @@
         "type": "volatile",
         "volatile": "trapped",
         "chance": 100
+      },
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "spe": -1
+        },
+        "chance": 100,
+        "targetTypes": [
+          "Shadow"
+        ]
+      },
+      {
+        "type": "volatile",
+        "volatile": "quicksilver",
+        "chance": 100,
+        "targetTypes": [
+          "Shadow"
+        ]
       }
     ],
     "flags": [
       "mirror",
       "protect"
     ],
-    "description": "A spear of quicksilver that pins the target down: it can't leave any more."
+    "description": "A spear of quicksilver that pins the target down: it can't leave any more. It also slows Shadow creatures and hurts them every turn."
   },
   {
     "id": "radiant-claw",
@@ -26519,5 +26539,494 @@
         "as": "base"
       }
     ]
+  },
+  {
+    "id": "shadow-rush",
+    "name": "Shadow Rush",
+    "type": "Shadow",
+    "category": "physical",
+    "power": 55,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "The user throws itself at the target, wrapped in a shadowy aura."
+  },
+  {
+    "id": "shadow-blitz",
+    "name": "Shadow Blitz",
+    "type": "Shadow",
+    "category": "physical",
+    "power": 40,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A plain tackle carried by a shadowy aura."
+  },
+  {
+    "id": "shadow-break",
+    "name": "Shadow Break",
+    "type": "Shadow",
+    "category": "physical",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "contact",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "The user rams the target with the full weight of its shadowy aura."
+  },
+  {
+    "id": "shadow-blast",
+    "name": "Shadow Blast",
+    "type": "Shadow",
+    "category": "physical",
+    "power": 80,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 1,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A blade of dark air strikes the target. Critical hits land more easily."
+  },
+  {
+    "id": "shadow-end",
+    "name": "Shadow End",
+    "type": "Shadow",
+    "category": "physical",
+    "power": 120,
+    "accuracy": 60,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "recoil",
+        "percentOfHp": 0.5,
+        "direct": true
+      }
+    ],
+    "flags": [
+      "contact",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A reckless ram that also costs the user half of the HP it has left."
+  },
+  {
+    "id": "shadow-wave",
+    "name": "Shadow Wave",
+    "type": "Shadow",
+    "category": "special",
+    "power": 50,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "Waves of shadowy aura roll over the opposing side."
+  },
+  {
+    "id": "shadow-rave",
+    "name": "Shadow Rave",
+    "type": "Shadow",
+    "category": "special",
+    "power": 70,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "Spikes of shadowy aura burst from the ground under the opposing side."
+  },
+  {
+    "id": "shadow-storm",
+    "name": "Shadow Storm",
+    "type": "Shadow",
+    "category": "special",
+    "power": 95,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [],
+    "flags": [
+      "failmimic",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A shadowy aura whips up a vicious tornado around the opposing side."
+  },
+  {
+    "id": "shadow-bolt",
+    "name": "Shadow Bolt",
+    "type": "Shadow",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "par",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "Dark lightning strikes the target. It may leave it paralyzed."
+  },
+  {
+    "id": "shadow-chill",
+    "name": "Shadow Chill",
+    "type": "Shadow",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "frz",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A dark cold envelops the target. It may freeze."
+  },
+  {
+    "id": "shadow-fire",
+    "name": "Shadow Fire",
+    "type": "Shadow",
+    "category": "special",
+    "power": 75,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "normal",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "status",
+        "status": "brn",
+        "chance": 10
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A dark fireball strikes the target. It may leave it with a burn."
+  },
+  {
+    "id": "shadow-down",
+    "name": "Shadow Down",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "def": -2
+        }
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A shadowy aura harshly lowers the Defense of the opposing side."
+  },
+  {
+    "id": "shadow-mist",
+    "name": "Shadow Mist",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "stat",
+        "target": "target",
+        "stats": {
+          "eva": -2
+        }
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A shadowy aura harshly lowers the evasiveness of the opposing side."
+  },
+  {
+    "id": "shadow-hold",
+    "name": "Shadow Hold",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": 100,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "trapped"
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect"
+    ],
+    "unlimited": true,
+    "description": "A shadowy aura holds the opposing side fast: nobody there can leave."
+  },
+  {
+    "id": "shadow-panic",
+    "name": "Shadow Panic",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": 90,
+    "pp": 1,
+    "priority": 0,
+    "target": "allAdjacentFoes",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "volatile",
+        "volatile": "confusion"
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "failmimic",
+      "mirror",
+      "noassist",
+      "nosketch",
+      "protect",
+      "sound"
+    ],
+    "unlimited": true,
+    "description": "A shadowy cry confuses the opposing side."
+  },
+  {
+    "id": "shadow-half",
+    "name": "Shadow Half",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "all",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "cutHp",
+        "percent": 0.5,
+        "message": "Everyone's HP was halved!"
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "failmimic",
+      "noassist",
+      "nosketch"
+    ],
+    "unlimited": true,
+    "recharge": true,
+    "description": "Everyone on the field loses half of the HP they have left. The user has to rest on the next turn."
+  },
+  {
+    "id": "shadow-shed",
+    "name": "Shadow Shed",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "clearConditions",
+        "conditions": [
+          "reflect",
+          "light-screen",
+          "aurora-veil",
+          "arenite-wall",
+          "safeguard"
+        ],
+        "sides": "both",
+        "message": "It broke all barriers!"
+      }
+    ],
+    "flags": [
+      "bypasssub",
+      "failmimic",
+      "noassist",
+      "nosketch"
+    ],
+    "unlimited": true,
+    "description": "A shadowy aura tears down Reflect, Light Screen, Aurora Veil, Arenite Wall and Safeguard on both sides."
+  },
+  {
+    "id": "shadow-sky",
+    "name": "Shadow Sky",
+    "type": "Shadow",
+    "category": "status",
+    "power": 0,
+    "accuracy": null,
+    "pp": 1,
+    "priority": 0,
+    "target": "field",
+    "critRate": 0,
+    "multiHit": null,
+    "onHitEffects": [
+      {
+        "type": "setWeather",
+        "weather": "shadow-sky"
+      }
+    ],
+    "flags": [
+      "failmimic",
+      "noassist",
+      "nosketch"
+    ],
+    "unlimited": true,
+    "description": "Darkness covers the field for 5 turns. It hurts everyone but Shadow creatures and strengthens Shadow moves."
   }
 ]

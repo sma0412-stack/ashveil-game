@@ -325,7 +325,7 @@ export const hits = part({
       if (e.direct ? sub : dealt <= 0 || user.hooks.magicGuard || user.hooks.noRecoil) continue;
       const before = user.hp;
       this.msg(`${user.name} was damaged by recoil!`);
-      this.applyDamage(user, Math.max(1, Math.round(e.percentOfMaxHp ? user.maxHp * e.percentOfMaxHp : dealt * (e.percentOfDamage ?? 0))), { indirect: !e.direct });
+      this.applyDamage(user, Math.max(1, Math.round(e.percentOfMaxHp ? user.maxHp * e.percentOfMaxHp : e.percentOfHp ? user.hp * e.percentOfHp : dealt * (e.percentOfDamage ?? 0))), { indirect: !e.direct });
       if (!sub) this.exitIfHurt(user, before);
     }
   },

@@ -177,6 +177,7 @@ GameState deserializeSave(const std::string& text) {
 
 // ======================================================================= evolution
 const json* findEvolution(const GameData& d, const Creature& c, const EvoTrigger& t) {
+  if (c.shadow.value_or(false)) return nullptr;
   if (t.kind == EvoTrigger::LevelUp && c.item) {
     const json* held = get(d.items.find(*c.item), "blocksEvolution");
     if (held && ((held->is_boolean() && held->get<bool>()) || (held->is_array() && std::any_of(held->begin(), held->end(), [&](const json& x) { return idOf(x) == c.speciesId; })))) return nullptr;

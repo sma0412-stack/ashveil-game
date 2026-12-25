@@ -346,8 +346,10 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
     const V ut_ = e_;
     if ((ut_.get(k_userTypes).b() && !ut_.get(k_userTypes).some([&](const V& x_, const V&) -> bool { return user_.get(k_types).includes(x_); }))) { continue; }
     if (js::optB(ut_.get(k_notUserTypes), [&](const V& o3) { return o3.some([&](const V& x_, const V&) -> bool { return user_.get(k_types).includes(x_); }); })) { continue; }
+    const V tt_ = ut_.get(k_targetTypes);
+    if ((tt_.b() && !targets_.some([&](const V& x_, const V&) -> bool { return (!x_.eq(user_) && x_.get(k_types).some([&](const V& y_, const V&) -> bool { return tt_.includes(y_); })); }))) { continue; }
     self.put(k_effectMissed, V(false));
-    { static const js::Cases cases4{"stat", "status", "volatile", "cureStatus", "transferStatus", "reducePp", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "healingWish", "revive", "clearHazards", "turnOrder", "repeatMove", "loseWeight", "stockpile", "releaseStockpile", "eatBerries", "swapPositions", "transform", "copyMove", "swapSides", "swapItems", "removeItem", "restoreItem", "delayedHeal", "setHazard", "setWeather", "setTerrain", "setPseudo", "setSideCondition", "rest", "clearAllBoosts", "cureTarget", "healByTargetStat", "randomType", "fieldType", "fieldTypeGuard", "nothing", "giveItem", "turnRetype", "prizeMultiplier", "selfSwitch", "forceSwitch", "heal"};
+    { static const js::Cases cases4{"stat", "status", "volatile", "cureStatus", "transferStatus", "reducePp", "setAbility", "setTypes", "cureTeam", "randomStat", "swapBoosts", "copyBoosts", "invertBoosts", "splitStats", "swapStats", "splitHp", "healingWish", "revive", "clearHazards", "clearConditions", "cutHp", "turnOrder", "repeatMove", "loseWeight", "stockpile", "releaseStockpile", "eatBerries", "swapPositions", "transform", "copyMove", "swapSides", "swapItems", "removeItem", "restoreItem", "delayedHeal", "setHazard", "setWeather", "setTerrain", "setPseudo", "setSideCondition", "rest", "clearAllBoosts", "cureTarget", "healByTargetStat", "randomType", "fieldType", "fieldTypeGuard", "nothing", "giveItem", "turnRetype", "prizeMultiplier", "selfSwitch", "forceSwitch", "heal"};
       const V on5 = e_.get(k_type);
       switch (cases4.of(on5)) {
         case 0: {
@@ -516,12 +518,11 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V t_ = targets_.at(0.0);
             if ((t_.b() && shielded_({t_}))) { break; }
             const V slot_ = ((((t_.b() && !t_.get(k_fainted).b()) && t_.get(k_lastMoveId).b()) && !t_.get(k_lastWasZ).b()) ? t_.get(k_ref).get(k_moves).find([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(t_.get(k_lastMoveId)); }) : V());
-            if ((!slot_.b() || (slot_.get(k_pp).n() <= 0.0))) {
+            const V n_ = (slot_.b() ? Battle_takePp(self, {slot_, e_.get(k_amount)}) : V(0.0));
+            if ((!slot_.b() || !n_.b())) {
               Battle_fail(self, {});
               break;
             }
-            const double n_ = js::minOf({e_.get(k_amount).n(), slot_.get(k_pp).n()});
-            slot_.upd(k_pp, [&](const V& old26) { return V(old26.n() - n_); });
             Battle_msg(self, {js::cat({"It reduced the PP of ", t_.get(k_name), "'s ", GameData_getMove(self.get(k_data), {slot_.get(k_id)}).get(k_name), " by ", n_, "!"})});
             break;
           }
@@ -563,11 +564,11 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_fail(self, {});
                 break;
               }
-              for (js::Iter it27(team_); it27.next();) { const V c_ = it27.value();
+              for (js::Iter it26(team_); it26.next();) { const V c_ = it26.value();
                 Battle_changeAbility(self, {c_, t_.get(k_ability)});
                 Battle_msg(self, {js::cat({c_.get(k_name), " copied ", t_.get(k_name), "'s ", nm_({t_.get(k_ability)}), "!"})});
               }
-              for (js::Iter it28(team_); it28.next();) { const V c_ = it28.value();
+              for (js::Iter it27(team_); it27.next();) { const V c_ = it27.value();
                 Battle_runSwitchInAbility(self, {c_});
               }
             } else if (mode_.is(s_copyTarget)) {
@@ -629,7 +630,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
         case 8: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
-          for (js::Iter it29(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it29.next();) { const V o_ = it29.value();
+          for (js::Iter it28(self.get(k_sides).at(user_.get(k_side)).get(k_active)); it28.next();) { const V o_ = it28.value();
             const V ab_ = ((((o_.b() && !o_.eq(user_)) && !o_.get(k_fainted).b()) && move_.get(k_category).is(s_status)) ? Battle_soakFor(self, {user_, o_, move_.get(k_type), V(false)}) : V());
             if ((o_.b() && ab_.oget(k_by).oget(k_stats).b())) { Battle_boost(self, {o_, ab_.get(k_by).get(k_stats)}); }
           }
@@ -668,10 +669,10 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it30(e_.get(k_stats).nnV([&] { return js::objKeys(t_.get(k_boosts)); })); it30.next();) { const V k_ = it30.value();
-              const V t31 = V::arr({t_.get(k_boosts).at(k_), user_.get(k_boosts).at(k_)}); user_.get(k_boosts).putAt(k_, t31.at(0.0)); t_.get(k_boosts).putAt(k_, t31.at(1.0));
+            for (js::Iter it29(e_.get(k_stats).nnV([&] { return js::objKeys(t_.get(k_boosts)); })); it29.next();) { const V k_ = it29.value();
+              const V t30 = V::arr({t_.get(k_boosts).at(k_), user_.get(k_boosts).at(k_)}); user_.get(k_boosts).putAt(k_, t30.at(0.0)); t_.get(k_boosts).putAt(k_, t30.at(1.0));
             }
-            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o32) { return o32.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " switched stat changes with its target!"}); })});
+            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o31) { return o31.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " switched stat changes with its target!"}); })});
             break;
           }
         }
@@ -681,7 +682,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it33(js::objKeys(t_.get(k_boosts))); it33.next();) { const V k_ = it33.value();
+            for (js::Iter it32(js::objKeys(t_.get(k_boosts))); it32.next();) { const V k_ = it32.value();
               user_.get(k_boosts).putAt(k_, t_.get(k_boosts).at(k_));
             }
             Battle_copyBoostVolatiles(self, {t_, user_});
@@ -700,7 +701,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               Battle_fail(self, {});
               break;
             }
-            for (js::Iter it34(keys_); it34.next();) { const V k_ = it34.value();
+            for (js::Iter it33(keys_); it33.next();) { const V k_ = it33.value();
               t_.get(k_boosts).putAt(k_, V(-t_.get(k_boosts).at(k_).n()).orV([&] { return V(0.0); }));
             }
             Battle_msg(self, {js::cat({t_.get(k_name), "'s stat changes were all reversed!"})});
@@ -713,14 +714,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             once_.add1(key_);
             const V t_ = targets_.at(0.0);
             if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-            for (js::Iter it35(e_.get(k_stats)); it35.next();) { const V k_ = it35.value();
+            for (js::Iter it34(e_.get(k_stats)); it34.next();) { const V k_ = it34.value();
               const double avg_ = std::floor((user_.get(k_stats).at(k_).add(t_.get(k_stats).at(k_)).n() / 2.0));
               user_.get(k_stats).putAt(k_, V(avg_));
               t_.get(k_stats).putAt(k_, V(avg_));
             }
             user_.put(k_rawStatsChanged, V(true));
             t_.put(k_rawStatsChanged, V(true));
-            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o36) { return o36.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " shared its power with the target!"}); })});
+            Battle_msg(self, {js::opt(e_.get(k_message), [&](const V& o35) { return o35.replaceAll(s_name, user_.get(k_name)); }).nnV([&] { return js::cat({user_.get(k_name), " shared its power with the target!"}); })});
             break;
           }
         }
@@ -733,8 +734,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             } else {
               const V t_ = targets_.at(0.0);
               if ((!t_.b() || t_.get(k_fainted).b())) { break; }
-              for (js::Iter it37(e_.get(k_stats).nnV([&] { return V::arr({}); })); it37.next();) { const V k_ = it37.value();
-                const V t38 = V::arr({t_.get(k_stats).at(k_), user_.get(k_stats).at(k_)}); user_.get(k_stats).putAt(k_, t38.at(0.0)); t_.get(k_stats).putAt(k_, t38.at(1.0));
+              for (js::Iter it36(e_.get(k_stats).nnV([&] { return V::arr({}); })); it36.next();) { const V k_ = it36.value();
+                const V t37 = V::arr({t_.get(k_stats).at(k_), user_.get(k_stats).at(k_)}); user_.get(k_stats).putAt(k_, t37.at(0.0)); t_.get(k_stats).putAt(k_, t37.at(1.0));
               }
               user_.put(k_rawStatsChanged, V(true));
               t_.put(k_rawStatsChanged, V(true));
@@ -800,20 +801,20 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V sides_ = V::arr({V::arr({Battle_ownSide(self, {user_}), user_.get(k_name)})});
             self.put(k_effectMissed, V(true));
             if ((e_.get(k_sides).is(s_both) && !at_.oget(k_side).eq(user_.get(k_side)))) { sides_.push({V::arr({Battle_foeSide(self, {user_}), at_.oget(k_name).nn(s_the_foe)})}); }
-            for (js::Iter it39(sides_); it39.next();) { const V side_ = it39.at(0); const V who_ = it39.at(1);
-              for (js::Iter it40(V::arr().spread(side_.get(k_hazards))); it40.next();) { const V id_ = it40.at(0);
+            for (js::Iter it38(sides_); it38.next();) { const V side_ = it38.at(0); const V who_ = it38.at(1);
+              for (js::Iter it39(V::arr().spread(side_.get(k_hazards))); it39.next();) { const V id_ = it39.at(0);
                 side_.get(k_hazards).del(id_);
                 self.put(k_effectMissed, V(false));
                 Battle_msg(self, {js::cat({"The ", self.get(k_data).get(k_hazards).mGet(id_).oget(k_name).nn(id_), " around ", who_, "'s team disappeared!"})});
               }
             }
-            if (at_.b()) { for (js::Iter it41(e_.get(k_conditions).nnV([&] { return V::arr({}); })); it41.next();) { const V id_ = it41.value();
+            if (at_.b()) { for (js::Iter it40(e_.get(k_conditions).nnV([&] { return V::arr({}); })); it40.next();) { const V id_ = it40.value();
                 if (self.get(k_sides).at(at_.get(k_side)).get(k_conditions).del(id_)) {
                   self.put(k_effectMissed, V(false));
                   Battle_msg(self, {js::cat({at_.get(k_name), "'s team's ", self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_name).nn(id_), " wore off!"})});
                 }
               } }
-            for (js::Iter it42(e_.get(k_volatiles).nnV([&] { return V::arr({}); })); it42.next();) { const V v_ = it42.value();
+            for (js::Iter it41(e_.get(k_volatiles).nnV([&] { return V::arr({}); })); it41.next();) { const V v_ = it41.value();
               if (user_.get(k_volatiles).has(v_)) {
                 user_.get(k_volatiles).del(v_);
                 user_.get(k_volatileSource).del(v_);
@@ -821,8 +822,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 Battle_msg(self, {js::cat({user_.get(k_name), " was freed from ", self.get(k_data).get(k_volatiles).mGet(v_).oget(k_name).nn(v_), "!"})});
               }
             }
-            if (e_.get(k_removesSubstitutes).b()) { for (js::Iter it43(Battle_allActive(self, {})); it43.next();) { const V c_ = it43.value();
-                for (js::Iter it44(V::arr().spread(c_.get(k_volatiles))); it44.next();) { const V v_ = it44.at(0);
+            if (e_.get(k_removesSubstitutes).b()) { for (js::Iter it42(Battle_allActive(self, {})); it42.next();) { const V c_ = it42.value();
+                for (js::Iter it43(V::arr().spread(c_.get(k_volatiles))); it43.next();) { const V v_ = it43.at(0);
                   if (!self.get(k_data).get(k_volatiles).mGet(v_).oget(k_substitute).b()) { continue; }
                   c_.get(k_volatiles).del(v_);
                   c_.get(k_volatileSource).del(v_);
@@ -839,6 +840,36 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
+            bool any_ = false;
+            for (js::Iter it44(self.get(k_sides)); it44.next();) { const V side_ = it44.value();
+              if ((e_.get(k_sides).is(s_both) || !side_.get(k_id).eq(user_.get(k_side)))) { for (js::Iter it45(e_.get(k_conditions)); it45.next();) { const V id_ = it45.value();
+                  any_ = (side_.get(k_conditions).del(id_) || any_);
+                } }
+            }
+            if (!any_) { Battle_fail(self, {}); } else if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
+            break;
+          }
+        }
+        case 20: {
+          {
+            if (once_.has(key_)) { break; }
+            once_.add1(key_);
+            const V hit_ = targets_.filter([&](const V& x_, const V&) -> bool { return (!x_.get(k_fainted).b() && (x_.get(k_hp).n() > 1.0)); });
+            if (!js::truthy(hit_.len())) {
+              Battle_fail(self, {});
+              break;
+            }
+            for (js::Iter it46(hit_); it46.next();) { const V x_ = it46.value();
+              Battle_applyDamage(self, {x_, V((x_.get(k_hp).n() * e_.get(k_percent).n()))});
+            }
+            if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
+            break;
+          }
+        }
+        case 21: {
+          {
+            if (once_.has(key_)) { break; }
+            once_.add1(key_);
             const V t_ = (e_.get(k_partner).b() ? Battle_ownSide(self, {user_}).get(k_active).find([&](const V& x_, const V&) -> bool { return ((!!x_.b() && !x_.eq(user_)) && !x_.get(k_fainted).b()); }) : targets_.at(0.0)); const V q_ = self.get(k_turnQueue);
             const double at_ = ((t_.b() && q_.b()) ? q_.findIndex([&](const V& x_, const V& i2_) -> bool { return ((i2_.n() > self.get(k_turnPos).n()) && x_.get(k_c).eq(t_)); }) : -1.0);
             if (((!t_.b() || !q_.b()) || (at_ < 0.0))) {
@@ -846,7 +877,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             if (e_.get(k_position).is(s_next)) { Battle_actNext(self, {q_.at(at_)}); } else {
-              const V t45 = q_.splice({V(at_), V(1.0)}); const V entry_ = t45.at(0.0);
+              const V t47 = q_.splice({V(at_), V(1.0)}); const V entry_ = t47.at(0.0);
               entry_.put(k_order, c_ORDER().get(k_last));
               q_.push({entry_});
             }
@@ -854,7 +885,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 20: {
+        case 22: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -872,18 +903,18 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 21: {
+        case 23: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if ((!self.get(k_effectWorked).b() || (user_.get(k_weightLost).add(V(1.0)).n() >= js::round((js::nnN(user_.get(k_species).get(k_weightKg), 0.0) * 10.0))))) {
             self.put(k_effectMissed, V(true));
             break;
           }
-          user_.upd(k_weightLost, [&](const V& old46) { return old46.add(V((e_.get(k_kg).n() * 10.0))); });
+          user_.upd(k_weightLost, [&](const V& old48) { return old48.add(V((e_.get(k_kg).n() * 10.0))); });
           Battle_msg(self, {e_.get(k_message).replaceAll(s_name, user_.get(k_name))});
           break;
         }
-        case 22: {
+        case 24: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -891,13 +922,13 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             Battle_msg(self, {js::cat({user_.get(k_name), " stockpiled ", user_.get(k_stockpile), "!"})});
             const V before_ = V::rec().spread(user_.get(k_boosts));
             Battle_boost(self, {user_, e_.get(k_stats)});
-            for (js::Iter it47(js::objKeys(e_.get(k_stats))); it47.next();) { const V k_ = it47.value();
+            for (js::Iter it49(js::objKeys(e_.get(k_stats))); it49.next();) { const V k_ = it49.value();
               user_.get(k_stockpileGains).putAt(k_, V((user_.get(k_stockpileGains).at(k_).nn(V(0.0)).add(user_.get(k_boosts).at(k_)).n() - before_.at(k_).n())));
             }
             break;
           }
         }
-        case 23: {
+        case 25: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -921,7 +952,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 24: {
+        case 26: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -931,7 +962,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             if (e_.get(k_message).b()) { Battle_msg(self, {e_.get(k_message)}); }
-            for (js::Iter it48(eaters_); it48.next();) { const V c_ = it48.value();
+            for (js::Iter it50(eaters_); it50.next();) { const V c_ = it50.value();
               const V id_ = c_.get(k_item);
               Battle_msg(self, {js::cat({c_.get(k_name), " ate its ", GameData_getItem(self.get(k_data), {id_}).get(k_name), "!"})});
               Battle_consumeItem(self, {c_});
@@ -940,7 +971,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 25: {
+        case 27: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -960,8 +991,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             const V ally_ = side_.get(k_active).at(j_);
-            const V t49 = V::arr({ally_, user_}); side_.get(k_active).putAt(V(i2_), t49.at(0.0)); side_.get(k_active).putAt(V(j_), t49.at(1.0));
-            for (js::Iter it50(self.get(k_turnQueue).nnV([&] { return V::arr({}); })); it50.next();) { const V q_ = it50.value();
+            const V t51 = V::arr({ally_, user_}); side_.get(k_active).putAt(V(i2_), t51.at(0.0)); side_.get(k_active).putAt(V(j_), t51.at(1.0));
+            for (js::Iter it52(self.get(k_turnQueue).nnV([&] { return V::arr({}); })); it52.next();) { const V q_ = it52.value();
               if (q_.get(k_c).eq(user_)) { q_.put(k_a, V::rec().spread(q_.get(k_a)).p(k_slot, V(j_))); } else if (q_.get(k_c).eq(ally_)) { q_.put(k_a, V::rec().spread(q_.get(k_a)).p(k_slot, V(i2_))); }
             }
             Battle_msg(self, {js::cat({user_.get(k_name), " and ", ally_.get(k_name), " switched places!"})});
@@ -974,7 +1005,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 26: {
+        case 28: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -983,7 +1014,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 27: {
+        case 29: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1000,23 +1031,23 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 28: {
+        case 30: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V t51 = self.get(k_sides); const V a_ = t51.at(0.0); const V b_ = t51.at(1.0); const V going_ = V::arr({a_, b_}).mapV([&](const V& s_, const V&) -> V { return V::arr().spread(s_.get(k_conditions)).filter([&](const V& p53, const V&) -> bool { const V id_ = p53.at(0.0); return !self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_guards).b(); }); });
+            const V t53 = self.get(k_sides); const V a_ = t53.at(0.0); const V b_ = t53.at(1.0); const V going_ = V::arr({a_, b_}).mapV([&](const V& s_, const V&) -> V { return V::arr().spread(s_.get(k_conditions)).filter([&](const V& p55, const V&) -> bool { const V id_ = p55.at(0.0); return !self.get(k_data).get(k_sideConditions).mGet(id_).oget(k_guards).b(); }); });
             if (((!a_.get(k_hazards).get(k_size).b() && !b_.get(k_hazards).get(k_size).b()) && !going_.some([&](const V& l_, const V&) -> bool { return js::truthy(l_.len()); }))) {
               Battle_fail(self, {});
               break;
             }
-            const V t54 = V::arr({b_.get(k_hazards), a_.get(k_hazards)}); a_.put(k_hazards, t54.at(0.0)); b_.put(k_hazards, t54.at(1.0));
-            for (js::Iter it55(V::arr({a_, b_}), js::Iter::Entries); it55.next();) { const V i2_ = it55.at(0); const V s_ = it55.at(1);
-              for (js::Iter it56(going_.at(i2_)); it56.next();) { const V id_ = it56.at(0);
+            const V t56 = V::arr({b_.get(k_hazards), a_.get(k_hazards)}); a_.put(k_hazards, t56.at(0.0)); b_.put(k_hazards, t56.at(1.0));
+            for (js::Iter it57(V::arr({a_, b_}), js::Iter::Entries); it57.next();) { const V i2_ = it57.at(0); const V s_ = it57.at(1);
+              for (js::Iter it58(going_.at(i2_)); it58.next();) { const V id_ = it58.at(0);
                 s_.get(k_conditions).del(id_);
               }
             }
-            for (js::Iter it57(V::arr({b_, a_}), js::Iter::Entries); it57.next();) { const V i2_ = it57.at(0); const V s_ = it57.at(1);
-              for (js::Iter it58(going_.at(i2_)); it58.next();) { const V id_ = it58.at(0); const V n_ = it58.at(1);
+            for (js::Iter it59(V::arr({b_, a_}), js::Iter::Entries); it59.next();) { const V i2_ = it59.at(0); const V s_ = it59.at(1);
+              for (js::Iter it60(going_.at(i2_)); it60.next();) { const V id_ = it60.at(0); const V n_ = it60.at(1);
                 s_.get(k_conditions).mSet(id_, n_);
               }
             }
@@ -1024,7 +1055,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 29: {
+        case 31: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1034,8 +1065,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               Battle_fail(self, {});
               break;
             }
-            const V t59 = V::arr({t_.get(k_item), user_.get(k_item)}); user_.put(k_item, t59.at(0.0)); t_.put(k_item, t59.at(1.0));
-            for (js::Iter it60(V::arr({user_, t_})); it60.next();) { const V c_ = it60.value();
+            const V t61 = V::arr({t_.get(k_item), user_.get(k_item)}); user_.put(k_item, t61.at(0.0)); t_.put(k_item, t61.at(1.0));
+            for (js::Iter it62(V::arr({user_, t_})); it62.next();) { const V c_ = it62.value();
               if (!c_.get(k_hooks).get(k_locksMove).b()) { c_.put(k_lockedMove, V::null()); }
             }
             Battle_msg(self, {js::cat({user_.get(k_name), " switched items with its target!"})});
@@ -1044,14 +1075,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 30: {
+        case 32: {
           each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if ((((t_.get(k_fainted).b() || !t_.get(k_item).b()) || !Battle_itemRemovable(self, {t_}).b()) || Battle_defHooks(self, {user_, t_}).get(k_stickyHold).b())) { return V(false); }
               Battle_msg(self, {js::cat({user_.get(k_name), " corroded ", t_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), "!"})});
               t_.put(k_item, V::null());
               if (e_.get(k_statsOnRemoval).b()) { Battle_boost(self, {t_, e_.get(k_statsOnRemoval), user_}); } return V(); })});
           break;
         }
-        case 31: {
+        case 33: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if ((user_.get(k_item).b() || !user_.get(k_lastConsumed).b())) {
@@ -1063,7 +1094,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           Battle_msg(self, {js::cat({user_.get(k_name), " found one ", GameData_getItem(self.get(k_data), {user_.get(k_item)}).get(k_name), "!"})});
           break;
         }
-        case 32: {
+        case 34: {
           each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; const double slot_ = self.get(k_sides).at(t_.get(k_side)).get(k_active).indexOf(t_);
               if (((t_.get(k_fainted).b() || (slot_ < 0.0)) || !roll_({e_.get(k_chance)}).b())) { return V(false); }
               if (self.get(k_wishes).some([&](const V& w_, const V&) -> bool { return (w_.get(k_side).eq(t_.get(k_side)) && w_.get(k_slot).eqN(slot_)); })) {
@@ -1073,14 +1104,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               self.get(k_wishes).push({V::rec().p(k_side, t_.get(k_side)).p(k_slot, V(slot_)).p(k_from, user_.get(k_name)).p(k_amount, V(std::floor((user_.get(k_maxHp).n() * e_.get(k_percent).n())))).p(k_turns, e_.get(k_turns))}); return V(); })});
           break;
         }
-        case 33: {
+        case 35: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
             if (e_.get(k_bothSides).b()) {
               const V def2_ = self.get(k_data).get(k_hazards).mGet(e_.get(k_hazard));
               bool added_ = false;
-              for (js::Iter it61(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it61.next();) { const V sd_ = it61.value();
+              for (js::Iter it63(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it63.next();) { const V sd_ = it63.value();
                 const V cur2_ = sd_.get(k_hazards).mGet(e_.get(k_hazard)).nn(V(0.0));
                 if ((cur2_.n() < def2_.get(k_maxLayers).n())) {
                   sd_.get(k_hazards).mSet(e_.get(k_hazard), V(js::minOf({def2_.get(k_maxLayers).n(), cur2_.add(e_.get(k_layers).nn(V(1.0))).n()})));
@@ -1104,29 +1135,29 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 34: {
+        case 36: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if (self.get(k_weather).oget(k_id).eq(e_.get(k_weather))) { Battle_fail(self, {}); } else { Battle_setWeather(self, {e_.get(k_weather), e_.get(k_turns), user_}); }
           break;
         }
-        case 35: {
+        case 37: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V open_ = js::opt(e_.get(k_oneOf), [&](const V& o63) { return o63.filter([&](const V& x_, const V&) -> bool { return !Battle_fieldIs(self, {V::arr({x_})}).b(); }); }); const V id_ = (open_.oget(k_length).b() ? open_.at(f_randInt({self.get(k_rng), V(0.0), V((open_.len() - 1.0))})) : e_.get(k_terrain));
+            const V open_ = js::opt(e_.get(k_oneOf), [&](const V& o65) { return o65.filter([&](const V& x_, const V&) -> bool { return !Battle_fieldIs(self, {V::arr({x_})}).b(); }); }); const V id_ = (open_.oget(k_length).b() ? open_.at(f_randInt({self.get(k_rng), V(0.0), V((open_.len() - 1.0))})) : e_.get(k_terrain));
             if (!Battle_fieldIs(self, {V::arr({id_})}).b()) { Battle_setTerrain(self, {id_, e_.get(k_turns), user_, V(false), (e_.get(k_whole).b() ? s_layer : V(false))}); } else if (move_.get(k_category).is(s_status)) { Battle_fail(self, {}); }
             break;
           }
         }
-        case 36: {
+        case 38: {
           if (!once_.has(key_)) {
             once_.add1(key_);
             Battle_setPseudo(self, {e_.get(k_pseudo), e_.get(k_turns), V(true), V(true), user_});
           }
           break;
         }
-        case 37: {
+        case 39: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1145,14 +1176,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             side_.get(k_conditions).mSet(e_.get(k_condition), Battle_turnsFor(self, {e_.get(k_condition), e_.get(k_turns), user_, def_.get(k_defaultTurns)}));
             Battle_msg(self, {def_.get(k_startMessage).nn(s_cond_blew_in_behind_name_s_team).replaceAll(s_name, user_.get(k_name)).replaceAll(s_cond, def_.get(k_name))});
             if ((js::nnN(def_.get(k_speedMultiplier), 1.0) > 1.0)) {
-              for (js::Iter it64(side_.get(k_active)); it64.next();) { const V c_ = it64.value();
+              for (js::Iter it66(side_.get(k_active)); it66.next();) { const V c_ = it66.value();
                 if ((c_.b() && !c_.get(k_fainted).b())) { Battle_catchTailwind(self, {c_}); }
               }
             }
             break;
           }
         }
-        case 38: {
+        case 40: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if ((((user_.get(k_hp).n() >= user_.get(k_maxHp).n()) || (Battle_asleep(self, {user_}).b() && !e_.get(k_whileAsleep).b())) || Battle_statusImmune(self, {user_, s_slp, user_}).b())) {
@@ -1166,11 +1197,11 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           Battle_msg(self, {js::cat({user_.get(k_name), " slept and became healthy!"})});
           break;
         }
-        case 39: {
+        case 41: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if (e_.get(k_targetOnly).b()) {
-            for (js::Iter it65(targets_); it65.next();) { const V t_ = it65.value();
+            for (js::Iter it67(targets_); it67.next();) { const V t_ = it67.value();
               if ((!t_.get(k_fainted).b() && !t_.eq(user_))) {
                 t_.put(k_boosts, f_zeroBoosts({}));
                 Battle_msg(self, {js::cat({t_.get(k_name), "'s stat changes were removed!"})});
@@ -1178,13 +1209,13 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             }
             break;
           }
-          for (js::Iter it66(Battle_allActive(self, {})); it66.next();) { const V c_ = it66.value();
+          for (js::Iter it68(Battle_allActive(self, {})); it68.next();) { const V c_ = it68.value();
             c_.put(k_boosts, f_zeroBoosts({}));
           }
           Battle_msg(self, {s_All_stat_changes_were_eliminated});
           break;
         }
-        case 40: {
+        case 42: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1204,7 +1235,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 41: {
+        case 43: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1228,13 +1259,13 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 42: {
+        case 44: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           Battle_setRandomType(self, {user_, V(false)});
           break;
         }
-        case 43: {
+        case 45: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1248,7 +1279,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 44: {
+        case 46: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1262,7 +1293,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 45: {
+        case 47: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1275,7 +1306,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 46: {
+        case 48: {
           {
             each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if ((((!user_.get(k_item).b() || t_.get(k_item).b()) || t_.get(k_fainted).b()) || !Battle_itemRemovable(self, {user_, t_}).b())) {
                   Battle_fail(self, {});
@@ -1287,7 +1318,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 47: {
+        case 49: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1296,7 +1327,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 48: {
+        case 50: {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
@@ -1305,7 +1336,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             break;
           }
         }
-        case 49: {
+        case 51: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if (((e_.get(k_passSubstitute).b() && self.get(k_failSaid).b()) || (e_.get(k_ifStatsMoved).b() && !statsMoved_))) {
@@ -1319,12 +1350,12 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           self.put(k_selfSwitch, V::rec().p(k_c, user_).p(k_passBoosts, (e_.get(k_passSubstitute).b() ? s_substitute : V(!!e_.get(k_passBoosts).b()))).p(k_fleesWild, V(!!e_.get(k_fleesWild).b())));
           break;
         }
-        case 50: {
+        case 52: {
           each_({targets_, V::fn([=](const Args& a) -> V { const V& t_ = a[0]; if ((((t_.get(k_fainted).b() || t_.eq(user_)) || user_.get(k_fainted).b()) || self.get(k_ended).b())) { return V(false); }
               const bool quiet_ = !move_.get(k_category).is(s_status);
               const V bfs_ = Battle_fieldParts(self, {}).find([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksForcedSwitches).b(); }).oget(k_mods).oget(k_blocksForcedSwitches);
               if ((bfs_.b() && !Battle_standsFirm(self, {t_, user_}).b())) {
-                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o67) { return o67.replaceAll(s_name, t_.get(k_name)); })}); }
+                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o69) { return o69.replaceAll(s_name, t_.get(k_name)); })}); }
                 return V(false);
               }
               if (((bfs_.b() || Battle_standsFirm(self, {t_, user_}).b()) || !(self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchFor(self, {t_.get(k_side)}).len())))) {
@@ -1334,14 +1365,14 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               if (!self.get(k_pendingDrags).includes(t_)) { self.get(k_pendingDrags).push({t_}); } return V(); })});
           break;
         }
-        case 51: {
+        case 53: {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           {
             const V w_ = Battle_weatherAt(self, {user_, user_});
             V pct_ = (((w_.b() && e_.get(k_weather).b()) && e_.get(k_weather).hasKey(w_)) ? e_.get(k_weather).at(w_) : ((w_.b() && !e_.get(k_otherWeather).isUndef()) ? e_.get(k_otherWeather) : e_.get(k_percent)));
             V rounding_ = e_.get(k_rounding);
-            for (js::Iter it68(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it68.next();) { const V id_ = it68.at(0); const V tp_ = it68.at(1);
+            for (js::Iter it70(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it70.next();) { const V id_ = it70.at(0); const V tp_ = it70.at(1);
               if (Battle_terrainAt(self, {V::arr({id_}), user_}).b()) {
                 pct_ = tp_;
                 rounding_ = s_halfDown;

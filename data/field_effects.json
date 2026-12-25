@@ -13303,6 +13303,13 @@
         },
         {
           "types": [
+            "Shadow"
+          ],
+          "multiplier": 1.5,
+          "message": "The shadow is strengthened..."
+        },
+        {
+          "types": [
             "Ghost"
           ],
           "multiplier": 1.5,
@@ -13564,28 +13571,40 @@
           "charge": {
             "message": "{name} sprang up!",
             "invulnerable": "air",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "dig": {
           "charge": {
             "message": "{name} burrowed its way under the ground!",
             "invulnerable": "ground",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "dive": {
           "charge": {
             "message": "{name} hid underwater!",
             "invulnerable": "water",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "fly": {
           "charge": {
             "message": "{name} flew up high!",
             "invulnerable": "air",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "sky-drop": {
@@ -13593,7 +13612,10 @@
             "message": "{name} took {target} into the sky!",
             "invulnerable": "air",
             "selfDamagePercent": 0.25,
-            "targetDamagePercent": 0.25
+            "targetDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "rage": {
@@ -13654,7 +13676,7 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves. Switch-in boosts show the stat messages."
+        "Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {

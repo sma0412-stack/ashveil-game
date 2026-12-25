@@ -22,7 +22,7 @@ Stats calcStats(const GameData& d, const Creature& c, const Id& speciesId) {
     if (k == HP) {
       out[HP] = base == 1 ? 1 : core + c.level + 10;
     } else {
-      double mod = (nat.plus == k && nat.minus != k) ? 1.1 : (nat.minus == k && nat.plus != k) ? 0.9 : 1.0;
+      double mod = c.shadow.value_or(false) ? 1.0 : (nat.plus == k && nat.minus != k) ? 1.1 : (nat.minus == k && nat.plus != k) ? 0.9 : 1.0;
       out[k] = static_cast<int>(jsFloor((core + 5) * mod));
     }
   }
@@ -96,6 +96,7 @@ Creature creatureFromTrainerMon(const GameData& d, const json& t, Rng& rng) {
     c.moveTypes = m;
   }
   if (truthy(get(t, "shiny"))) c.shiny = true;
+  if (truthy(get(t, "shadow"))) c.shadow = true;
   if (auto tt = get(t, "teraType")) if (tt->is_string() && !tt->get<std::string>().empty()) c.teraType = tt->get<std::string>();
   return c;
 }
@@ -108,6 +109,7 @@ void healCreature(const GameData& d, Creature& c) {
   c.hp = maxHp(d, c);
   c.status.reset();
   c.sleepTurns = 0;
+  if (c.hyper.value_or(false)) c.hyper = false;
   for (auto& m : c.moves) m.pp = m.maxPp;
 }
 
@@ -125,6 +127,7 @@ Stats gainEvs(const GameData& d, Creature& c, const Stats& yields) {
   const int bonusStat = eg ? statIndex(str(get(eg, "stat"))) : -1;
   const double bonus = eg ? num(get(eg, "bonus"), 0) : 0, mult = eg ? num(get(eg, "multiplier"), 1) : 1;
   Stats gained;
+  if (c.shadow.value_or(false)) return gained;
   for (int k = 0; k < 6; ++k) {
     const double n = (yields[k] + (bonusStat == k ? bonus : 0)) * mult;
     if (n <= 0) continue;
@@ -138,7 +141,7 @@ Stats gainEvs(const GameData& d, Creature& c, const Stats& yields) {
 
 ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap) {
   ExpResult r;
-  if (c.level >= levelCap) return r;
+  if (c.level >= levelCap || c.shadow.value_or(false)) return r;
   int before = c.level;
   long long capExp = expForLevel(levelCap);
   c.exp = std::min(c.exp + amount, capExp);
@@ -163,7 +166,7 @@ ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap
 
 bool replaceMove(const GameData& d, Creature& c, int forget, const Id& moveId) {
   const MoveDef& mv = d.getMove(moveId);
-  if (forget < 0 || forget >= static_cast<int>(c.moves.size())) return false;
+  if (c.shadow.value_or(false) || forget < 0 || forget >= static_cast<int>(c.moves.size())) return false;
   for (const auto& m : c.moves) if (m.id == moveId) return false;
   c.moves[forget] = {mv.id, mv.pp, mv.pp};
   return true;
@@ -191,6 +194,8 @@ json creatureToJson(const Creature& c) {
   if (c.friendship) j["friendship"] = *c.friendship;
   if (c.moveTypes) { json o = json::object(); for (auto& [k, v] : *c.moveTypes) o[k] = v; j["moveTypes"] = o; }
   if (c.shiny) j["shiny"] = *c.shiny;
+  if (c.shadow) j["shadow"] = *c.shadow;
+  if (c.hyper) j["hyper"] = *c.hyper;
   if (c.teraType) j["teraType"] = *c.teraType;
   if (c.sleepTurns) j["sleepTurns"] = *c.sleepTurns;
   if (c.ot) j["ot"] = {{"name", c.ot->name}, {"id", c.ot->id}};
@@ -218,6 +223,8 @@ Creature creatureFromJson(const json& j) {
   if (auto s = get(j, "status")) c.status = s->get<std::string>();
   if (auto s = get(j, "sleepTurns")) c.sleepTurns = s->get<int>();
   if (auto s = get(j, "shiny")) c.shiny = s->get<bool>();
+  if (auto s = get(j, "shadow")) c.shadow = s->get<bool>();
+  if (auto s = get(j, "hyper")) c.hyper = s->get<bool>();
   if (auto tt = get(j, "teraType")) if (tt->is_string()) c.teraType = tt->get<std::string>();
   if (auto f = get(j, "friendship")) c.friendship = f->get<int>();
   if (auto mt = get(j, "moveTypes")) { OrderedMap<std::string> m; for (auto& [k, v] : mt->items()) m.set(k, v.get<std::string>()); c.moveTypes = m; }

@@ -5,7 +5,7 @@ import type { Id } from "../core/types";
 import type { Battle, BattleCreature } from "../battle/battle";
 import type { SpriteCache, Box } from "../render/sprites";
 import {
-  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeColor, ease, clamp01, darkPanel, wrap,
+  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeColor, ease, clamp01, darkPanel, wrap, ppText, SHADOW_GLOW,
 } from "./gfx";
 
 /**
@@ -21,6 +21,8 @@ import {
 export interface SlotView {
   uid: string; name: string; formId: string; gender?: string; level: number; hp: number; maxHp: number;
   status: string | null; fainted: boolean; shields: number; shieldMax: number; expFrac: number; boss: boolean;
+  /** A Shadow creature, and whether it is in Hyper Mode. */
+  shadow?: boolean; hyper?: boolean;
 }
 export interface Snap { slots: (SlotView | null)[][]; weather: string | null; terrain: string | null; balls: ("ok" | "st" | "fnt")[][] }
 export interface Line {
@@ -49,6 +51,7 @@ export function takeSnap(b: Battle): Snap {
         uid: c.ref.uid, name: cleanName(c), formId: c.formId, gender: c.ref.gender, level: lv, hp: c.hp, maxHp: c.maxHp,
         status: c.status, fainted: c.fainted, shields: c.shields, shieldMax: c.shieldMax,
         expFrac: next > base ? (c.ref.exp - base) / (next - base) : 0, boss: !!c.boss,
+        shadow: c.ref.shadow, hyper: !!b.hyperOf(c),
       };
     })),
     weather: b.weather?.id ?? null,
@@ -333,7 +336,7 @@ export class BattleScene {
     c.beginPath(); c.ellipse(p.cx + dx, p.ground - 2, p.size * 0.34 * scale, 6 * scale, 0, 0, Math.PI * 2); c.fill();
     if (v.status && !v.fainted) { tint ??= STATUS_COLOR[v.status]; tintAmount = Math.max(tintAmount, v.status === "frz" ? 0.35 : 0.0); }
     return this.sprites.drawStanding(c, v.formId, side === 1 ? "front" : "back", p.cx + dx, p.ground + dy, p.size,
-      { gender: v.gender, alpha, scale: scale * breathe, tint, tintAmount, clipY });
+      { gender: v.gender, alpha, scale: scale * breathe, tint, tintAmount, clipY, glow: v.shadow ? SHADOW_GLOW : undefined });
   }
 
   private center(side: number, slot: number, counts: number[]) {
@@ -518,6 +521,7 @@ export class BattleScene {
     }
     let bx = x + 10;
     if (v.status) bx += statusBadge(v.status, bx, y + 21);
+    if (v.hyper) bx += statusBadge("hyper", bx, y + 21);
     outlined("HP", bx + 2, y + 30, PAL.accent, 9);
     const hpShown = this.hp.get(v.uid) ?? v.hp;
     hpBar(bx + 20, y + 23, x + w - 12 - (bx + 20), hpShown / Math.max(1, v.maxHp));
@@ -636,6 +640,8 @@ export const COMMANDS = [
   { label: "FIGHT", color: "#e0533d" }, { label: "BAG", color: "#e8a33a" },
   { label: "PARTY", color: "#47b05a" }, { label: "RUN", color: "#4f86d9" },
 ];
+/** Nobody runs from another trainer: there the last command calls out to one's own creature. */
+export const CALL = { label: "CALL", color: "#8a5ad0" };
 
 /** The message box with the typed-out line and a bobbing "more" arrow once the line is complete. */
 export function drawMessage(textShown: string, complete: boolean, x = 0, w = W) {
@@ -650,13 +656,13 @@ export function drawMessage(textShown: string, complete: boolean, x = 0, w = W) 
 }
 
 const CMD = COMMANDS;
-export function drawCommand(prompt: string, cursor: number, runEnabled: boolean, pick?: Pick) {
+export function drawCommand(prompt: string, cursor: number, last: "run" | "noRun" | "call", pick?: Pick) {
   drawMessage(prompt, false, 0, 250);
   const c = g();
   darkPanel(246, BOX_Y, W - 250, H - BOX_Y - 4);
-  CMD.forEach((b, i) => {
+  CMD.map((b, i) => (i === 3 && last === "call" ? CALL : b)).forEach((b, i) => {
     const bx = 256 + (i % 2) * 108, by = BOX_Y + 10 + Math.floor(i / 2) * 31, bw = 100, bh = 26;
-    const sel = i === cursor, dim = i === 3 && !runEnabled;
+    const sel = i === cursor, dim = i === 3 && last === "noRun";
     pickWith(pick, bx, by, bw, bh, i);
     fillRound(bx, by + 2, bw, bh, 6, "rgba(0,0,0,0.35)");
     fillRound(bx, by, bw, bh, 6, vgrad(by, by + bh, [[0, shade(b.color, sel ? 0.25 : 0)], [1, shade(b.color, sel ? -0.05 : -0.3)]]));
@@ -666,7 +672,7 @@ export function drawCommand(prompt: string, cursor: number, runEnabled: boolean,
   });
 }
 
-export function drawMoves(moves: { name: string; type: string; pp: number; maxPp: number; category: string; power: number; accuracy: number | null; disabled: boolean }[],
+export function drawMoves(moves: { name: string; type: string; pp: number; maxPp: number; unlimited?: boolean; category: string; power: number; accuracy: number | null; disabled: boolean }[],
   cursor: number, hint: string, pick?: Pick) {
   const c = g();
   darkPanel(4, BOX_Y, 330, H - BOX_Y - 4);
@@ -679,7 +685,7 @@ export function drawMoves(moves: { name: string; type: string; pp: number; maxPp
     if (m.disabled || m.pp === 0) fillRound(bx, by, bw, bh, 6, "rgba(30,30,40,0.55)");
     if (sel) { roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 7); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); }
     outlined(m.name, bx + 8, by + 17, "#fff", 12);
-    outlined(`${m.pp}/${m.maxPp}`, bx + bw - 7, by + 17, m.pp === 0 ? "#ff8a8a" : m.pp <= m.maxPp / 4 ? "#ffd27a" : "#e8eef8", 10, "right");
+    outlined(ppText(m), bx + bw - 7, by + 17, m.pp === 0 ? "#ff8a8a" : m.pp <= m.maxPp / 4 ? "#ffd27a" : "#e8eef8", 10, "right");
   });
   // details of the highlighted move
   darkPanel(330, BOX_Y, W - 334, H - BOX_Y - 4);
@@ -688,7 +694,7 @@ export function drawMoves(moves: { name: string; type: string; pp: number; maxPp
     fillRound(342, BOX_Y + 12, 56, 14, 4, typeColor(m.type)); outlined(m.type.toUpperCase(), 370, BOX_Y + 23, "#fff", 9, "center");
     const cat = m.category === "physical" ? ["PHYS", "#e8603a"] : m.category === "special" ? ["SPEC", "#5a7ae8"] : ["STAT", "#a0a0b0"];
     fillRound(404, BOX_Y + 12, 56, 14, 4, cat[1]); outlined(cat[0], 432, BOX_Y + 23, "#fff", 9, "center");
-    outlined(`PP  ${m.pp}/${m.maxPp}`, 342, BOX_Y + 43, PAL.text, 11);
+    outlined(`PP  ${ppText(m)}`, 342, BOX_Y + 43, PAL.text, 11);
     outlined(`POW ${m.power || "—"}   ACC ${m.accuracy ?? "—"}`, 342, BOX_Y + 60, PAL.textDim, 10);
   }
   if (hint) outlined(hint, 342, H - 10, PAL.accent, 9);

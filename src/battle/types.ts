@@ -12,7 +12,9 @@ export type Action =
   | { kind: "switch"; slot: number; partyIndex: number }
   | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
   | { kind: "capture"; slot: number; itemId: Id }
-  | { kind: "run"; slot: number };
+  | { kind: "run"; slot: number }
+  /** The trainer calls out to the creature instead of having it do something. */
+  | { kind: "call"; slot: number };
 /** One entry of a turn's action order. */
 /** order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket (Quick Claw, Stall). */
 /** at: who stood where a move was aimed as the turn began. */

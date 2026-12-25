@@ -27,7 +27,7 @@ nlohmann::json withoutUid(const json& c) {
 Action actionFromJson(const json& j) {
   Action a;
   std::string k = str(get(j, "kind"));
-  a.kind = k == "switch" ? Action::Switch : k == "item" ? Action::Item : k == "capture" ? Action::Capture : k == "run" ? Action::Run : Action::Move;
+  a.kind = k == "switch" ? Action::Switch : k == "item" ? Action::Item : k == "capture" ? Action::Capture : k == "run" ? Action::Run : k == "call" ? Action::Call : Action::Move;
   a.slot = static_cast<int>(num(get(j, "slot"), 0));
   a.moveIndex = static_cast<int>(num(get(j, "moveIndex"), 0));
   a.partyIndex = static_cast<int>(num(get(j, "partyIndex"), 0));

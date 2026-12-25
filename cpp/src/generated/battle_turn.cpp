@@ -25,7 +25,7 @@ V Battle_runTurn(const V& self, const Args& a) {
       }
       self.get(k_chosen).mSet(c_, a_);
       const bool amongMoves_ = (a_.get(k_kind).is(s_move) || (a_.get(k_kind).is(s_switch) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_switchInMoveOrder).b(); })));
-      const V order_ = (amongMoves_ ? c_ORDER().get(k_move) : ((a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)) ? c_ORDER().get(k_item) : c_ORDER().get(k_leave)));
+      const V order_ = (amongMoves_ ? c_ORDER().get(k_move) : ((a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)) ? c_ORDER().get(k_item) : (a_.get(k_kind).is(s_call) ? c_ORDER().get(k_call) : c_ORDER().get(k_leave))));
       queue_.push({V::rec().p(k_a, a_).p(k_c, c_).p(k_side, side_).p(k_order, order_).p(k_edge, (a_.get(k_kind).is(s_move) ? Battle_turnEdge(self, {c_, a_}) : V(0.0))).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, self.get(k_rng).get(k_next)({})).p(k_at, ((a_.get(k_kind).is(s_move) && a_.get(k_target).b()) ? self.get(k_sides).at(a_.get(k_target).get(k_side)).get(k_active).at(a_.get(k_target).get(k_slot)) : V::null()))});
     }
   }
@@ -92,7 +92,7 @@ V Battle_act(const V& self, const Args& a) {
     Battle_msg(self, {js::cat({c_.get(k_name), " must recharge!"})});
     return V(false);
   }
-  { static const js::Cases cases1{"switch", "item", "capture", "run", "move"};
+  { static const js::Cases cases1{"switch", "item", "capture", "run", "call", "move"};
     const V on2 = a_.get(k_kind);
     switch (cases1.of(on2)) {
       case 0: {
@@ -118,6 +118,10 @@ V Battle_act(const V& self, const Args& a) {
         break;
       }
       case 4: {
+        Battle_callOut(self, {c_});
+        break;
+      }
+      case 5: {
         c_.inc(k_moveActions, 1.0);
         Battle_useMove(self, {c_, Battle_tracking(self, {q_, a_})});
         break;
@@ -335,6 +339,7 @@ V Battle_turnSteps(const V& self, const Args& a) {
   for (js::Iter it3(order_); it3.next();) { const V c_ = it3.value();
     one_({c_, V(5.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_sideTurnEnd(self, {c_}); })});
     one_({c_, V(5.3), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_recoverTurnEnd(self, {c_}); })});
+    one_({c_, V(8.5), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_hyperCosts(self, {c_}); })});
     one_({c_, V(9.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_poisonTurnEnd(self, {c_}); })});
     one_({c_, V(10.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_burnTurnEnd(self, {c_}); })});
     one_({c_, V(25.0), V(0.0), V::fn([=](const Args& a) -> V {  if (c_.get(k_typeRestore).b()) {
@@ -342,6 +347,7 @@ V Battle_turnSteps(const V& self, const Args& a) {
           c_.put(k_addedType, c_.get(k_typeRestore).get(k_added));
           c_.put(k_typeRestore, V::null());
         } return V(); })});
+    one_({c_, V(28.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_hyperPasses(self, {c_}); })});
     one_({c_, V(28.0), V(1.0), V::fn([=](const Args& a) -> V {  return Battle_lockTurnEnd(self, {c_}); })});
     one_({c_, V(28.0), V(2.0), V::fn([=](const Args& a) -> V {  return Battle_abilityTurnEnd(self, {c_}); })});
     one_({c_, V(28.0), V(3.0), V::fn([=](const Args& a) -> V {  return Battle_orbTurnEnd(self, {c_}); })});

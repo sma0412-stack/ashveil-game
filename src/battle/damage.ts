@@ -82,6 +82,11 @@ export const damage = part({
   typeEffectiveness(moveType: string, target: BattleCreature, user?: BattleCreature, move?: MoveDef): number {
     // a Stellar Tera Blast is super effective on anything Terastallized and neutral on everything else
     if (moveType === "Stellar") return target.terastallized ? 2 : 1;
+    const dark = this.data.typechart.shadow;
+    if (dark && moveType === dark.type) {
+      const ts = target.types, holds = ts.filter((t) => dark.resistedBy.includes(t)).length;
+      return ts.includes(dark.type) || (holds > 0 && holds === ts.length) ? dark.resisted : holds ? 1 : dark.times;
+    }
     // an item or volatile that makes the holder airborne gives the same immunity airborne types have
     if ((this.heldOf(target)?.airborneUntilHit || this.hasVolatileWith(target, (d) => !!d.airborne)) && !this.isGrounded(target) && !move?.hitsAirborne
         && this.data.typechart.airborneTypes.some((a) => this.typeCell(moveType, a) === 0)) return 0;
@@ -541,6 +546,7 @@ export const damage = part({
     for (const [v] of user?.volatiles ?? []) {
       const vd = this.data.volatiles.get(v), it = vd?.critStageIfTypes;
       stage += it && user!.critTyped.has(v) ? it.stage : vd?.critStage ?? 0;
+      if (vd?.hyper && type === this.data.typechart.shadow?.type) stage += vd.hyper.critStage;
     }
     if (user) for (const a of this.ownSide(user).active) if (a && !a.fainted) stage += a.hooks.sideCritStage ?? 0;
     if (target && user) {

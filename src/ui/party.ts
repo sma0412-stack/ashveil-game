@@ -1,9 +1,9 @@
 import type { GameData } from "../core/data";
-import { calcStats, displayName, expForLevel, STAT_KEYS, type Creature } from "../core/creature";
+import { calcStats, displayName, expForLevel, STAT_KEYS, typesOf, type Creature } from "../core/creature";
 import type { SpriteCache } from "../render/sprites";
 import type { Id, StatKey } from "../core/types";
 import {
-  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel,
+  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel, ppText, SHADOW_GLOW,
 } from "./gfx";
 import { shade } from "./battleScene";
 import { hit, pickHit } from "./pointer";
@@ -241,7 +241,7 @@ export class SummaryScreen implements Screen {
     const e = this.entries()[this.index];
     if (!e) { this.onClose(); return; }
     const cr = e.creature, sp = d.getSpecies(e.formId) ?? d.getSpecies(cr.speciesId);
-    const types = sp.types;
+    const types = cr.shadow ? typesOf(d, cr) : sp.types;
     const col = typeColor(types[0] ?? "Normal");
     // left column: the creature on a pedestal
     c.fillStyle = vgrad(0, H, [[0, shade(col, -0.35)], [1, shade(col, -0.65)]]); c.fillRect(0, 0, W, H);
@@ -254,7 +254,7 @@ export class SummaryScreen implements Screen {
     if (cr.nickname) outlined(sp.name, 60, 44, PAL.textDim, 11);
     c.fillStyle = "rgba(255,255,255,0.15)"; c.beginPath(); c.ellipse(88, 214, 62, 12, 0, 0, Math.PI * 2); c.fill();
     const bob = Math.sin(performance.now() / 300) * 1.5;
-    this.sprites.drawStanding(c, e.formId, "front", 88, 214 + bob, 118, { gender: e.gender, alpha: e.fainted ? 0.6 : 1 });
+    this.sprites.drawStanding(c, e.formId, "front", 88, 214 + bob, 118, { gender: e.gender, alpha: e.fainted ? 0.6 : 1, glow: cr.shadow ? SHADOW_GLOW : undefined });
     // clicking the creature shows the next one, the arrows beside the name step either way
     hit(20, 90, 136, 130, () => this.key("ArrowDown"));
     outlined("▲", 162, 24, PAL.accent, 12, "center"); outlined("▼", 162, 44, PAL.accent, 12, "center");
@@ -298,13 +298,13 @@ export class SummaryScreen implements Screen {
     line("ID No.", String(cr.ot?.id ?? this.trainer.id).padStart(5, "0"));
     const base = expForLevel(cr.level), next = expForLevel(cr.level + 1);
     line("Exp. Points", String(cr.exp));
-    line("To next Lv", cr.level >= 100 ? "—" : String(Math.max(0, next - cr.exp)));
+    line("To next Lv", cr.level >= 100 || cr.shadow ? "—" : String(Math.max(0, next - cr.exp)));
     expBar(x + 92, y - 14, 160, next > base ? (cr.exp - base) / (next - base) : 1);
     y += 4;
     const plus = nat?.plus ? STAT_LABEL[nat.plus] : null, minus = nat?.minus ? STAT_LABEL[nat.minus] : null;
     // a minted creature keeps its own nature's name; the mint's stat changes are what count
     const own = d.natures.get(cr.nature)?.name ?? cr.nature;
-    line("Nature", `${own}${cr.mintNature ? ` (${nat?.name ?? cr.mintNature} Mint)` : ""}${plus && minus && plus !== minus ? `  +${plus} −${minus}` : ""}`);
+    if (cr.shadow) line("Nature", "Hidden by the shadow"); else line("Nature", `${own}${cr.mintNature ? ` (${nat?.name ?? cr.mintNature} Mint)` : ""}${plus && minus && plus !== minus ? `  +${plus} −${minus}` : ""}`);
     const ab = d.abilities.get(cr.ability);
     line("Ability", ab?.name ?? cr.ability);
     if (ab?.description) { wrap(ab.description, 170, 10).slice(0, 2).forEach((l) => { text(l, x + 92, y - 4, "#5a6478", 10); y += 13; }); y += 4; }
@@ -318,7 +318,7 @@ export class SummaryScreen implements Screen {
     const d = this.data, cr = e.creature;
     const stats = calcStats(d, cr, e.formId);
     const base = (d.getSpecies(e.formId) ?? d.getSpecies(cr.speciesId)).baseStats;
-    const nat = d.natures.get(cr.mintNature ?? cr.nature);
+    const nat = cr.shadow ? undefined : d.natures.get(cr.mintNature ?? cr.nature);
     const c = g();
     text("Stat", x, 58, "#5a6478", 10, "left", "bold");
     text("Value", x + 104, 58, "#5a6478", 10, "right", "bold");
@@ -359,7 +359,7 @@ export class SummaryScreen implements Screen {
       if (sel) cursorArrow(x - 2, y + 15);
       typeBadge(cr.moveTypes?.[m.id] ?? mv?.type ?? "Normal", x + 8, y + 9, 50);
       text(mv?.name ?? m.id, x + 66, y + 20, PAL.ink, 13, "left", "bold");
-      text(`PP ${m.pp}/${m.maxPp}`, x + pw - 38, y + 20, m.pp === 0 ? "#c8382a" : PAL.ink, 12, "right");
+      text(`PP ${ppText({ ...m, unlimited: mv?.unlimited })}`, x + pw - 38, y + 20, m.pp === 0 ? "#c8382a" : PAL.ink, 12, "right");
     });
     const mi = this.moveCursor ?? -1, sm = cr.moves[mi];
     if (sm) {

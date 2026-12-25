@@ -139,9 +139,10 @@ export class SpriteCache {
   /**
    * Draws a sprite standing on (cx, groundY): the visible pixels are scaled to fit `size` and their
    * bottom edge rests on the ground line. Returns the drawn rectangle (for effects and hit flashes).
+   * glow: a pulsing light of this colour around its outline.
    */
   drawStanding(ctx: CanvasRenderingContext2D, id: Id, view: "front" | "back", cx: number, groundY: number, size: number,
-    o: { gender?: string; alpha?: number; scale?: number; tint?: string; tintAmount?: number; flip?: boolean; clipY?: number; still?: boolean } = {}): Box {
+    o: { gender?: string; alpha?: number; scale?: number; tint?: string; tintAmount?: number; flip?: boolean; clipY?: number; still?: boolean; glow?: string } = {}): Box {
     const e = this.get(id, view, o.gender);
     const scale = o.scale ?? 1;
     if (!e) return { x: cx - size / 2, y: groundY - size, w: size, h: size };
@@ -174,8 +175,14 @@ export class SpriteCache {
     ctx.imageSmoothingEnabled = false;
     if (o.clipY !== undefined) { ctx.beginPath(); ctx.rect(dx - 50, dy - 50, dw + 100, o.clipY - (dy - 50)); ctx.clip(); }
     const src = o.tint && o.tintAmount ? tinted(img, `${e.key}#${frame}`, e.w, e.h, o.tint, o.tintAmount) : img;
-    if (o.flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, dw, dh); }
-    else ctx.drawImage(src, box.x, box.y, box.w, box.h, dx, dy, dw, dh);
+    if (o.flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); }
+    const x = o.flip ? 0 : dx, y = o.flip ? 0 : dy;
+    if (o.glow) {
+      ctx.shadowColor = o.glow; ctx.shadowBlur = 16 + 7 * Math.sin(now / 420);
+      for (let i = 0; i < 2; i++) ctx.drawImage(src, box.x, box.y, box.w, box.h, x, y, dw, dh);
+      ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+    }
+    ctx.drawImage(src, box.x, box.y, box.w, box.h, x, y, dw, dh);
     ctx.restore();
     return { x: dx, y: dy, w: dw, h: dh };
   }

@@ -213,7 +213,12 @@ export class BattleCreature {
   set sleepTurns(v: number) { this.ref.sleepTurns = v; }
   /** Its types before Terastallizing (still count for STAB afterwards). */
   /** Its types without Terastallization and without an added one. */
-  get ownTypes() { return this.typeOverride ?? this.data.getSpecies(this.formId).types; }
+  get ownTypes() { return this.typeOverride ?? this.nativeTypes; }
+  /** The types it has by nature: its form's, or the Shadow type alone. */
+  get nativeTypes(): string[] {
+    const dark = this.ref.shadow ? this.data.typechart.shadow : undefined;
+    return dark ? [dark.type] : this.data.getSpecies(this.formId).types;
+  }
   get baseTypes() { return this.withAdded(this.ownTypes); }
   private withAdded(t: string[]) { return this.addedType && !t.includes(this.addedType) ? [...t, this.addedType] : t; }
   /** Replaces its types (null: back to its species' own). An added type goes with the old ones. */
@@ -377,6 +382,7 @@ export class BattleCreature {
   }
   /** Called when leaving the field: volatile state resets; stance-like forms revert, ones for the whole battle do not. */
   resetOnSwitchOut() {
+    if (this.ref.hyper) this.ref.hyper = false;
     const hf = this.hooks.heroForm;
     if (hf && !this.heroic && !this.fainted && !this.transformed) {
       const h = this.resolveForm(hf.form);

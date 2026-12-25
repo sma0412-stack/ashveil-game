@@ -35,6 +35,7 @@ export const TYPE_COLORS: Record<string, string> = {
   Normal: "#a8a878", Fire: "#f08030", Water: "#6890f0", Electric: "#f8d030", Grass: "#78c850", Ice: "#98d8d8",
   Fighting: "#c03028", Poison: "#a040a0", Ground: "#e0c068", Flying: "#a890f0", Psychic: "#f85888", Bug: "#a8b820",
   Rock: "#b8a038", Ghost: "#705898", Dragon: "#7038f8", Dark: "#705848", Steel: "#b8b8d0", Fairy: "#ee99ac",
+  Shadow: "#4d3a6e",
 };
 export function typeColor(t: string) {
   if (TYPE_COLORS[t]) return TYPE_COLORS[t];
@@ -45,7 +46,7 @@ export function typeColor(t: string) {
 export const STATUS_STYLE: Record<string, { label: string; color: string }> = {
   psn: { label: "PSN", color: "#a040a0" }, tox: { label: "TOX", color: "#6a1f8a" }, brn: { label: "BRN", color: "#e8682a" },
   par: { label: "PAR", color: "#d8b020" }, slp: { label: "SLP", color: "#8a8a9a" }, frz: { label: "FRZ", color: "#58b8d8" }, ptr: { label: "PTR", color: "#8c8478" },
-  fnt: { label: "FNT", color: "#c83030" },
+  fnt: { label: "FNT", color: "#c83030" }, hyper: { label: "HYP", color: "#6a35b8" },
 };
 
 export function text(s: string, x: number, y: number, color: string = PAL.ink, size = 12, align: CanvasTextAlign = "left", weight = "normal", font = FONT) {
@@ -107,6 +108,10 @@ export function statusBadge(status: string, x: number, y: number) {
   text(st.label, x + 13, y + 9, "#fff", 8, "center", "bold");
   return 28;
 }
+/** The dark light around a Shadow creature. */
+export const SHADOW_GLOW = "#8a3ff0";
+/** "12/20", or a dash for moves that never run out. */
+export const ppText = (m: { pp: number; maxPp: number; unlimited?: boolean }) => (m.unlimited ? "--" : `${m.pp}/${m.maxPp}`);
 export function typeBadge(type: string, x: number, y: number, w = 46) {
   fillRound(x, y, w, 13, 4, typeColor(type));
   roundRect(x + 0.5, y + 0.5, w - 1, 12, 4); c.strokeStyle = "rgba(0,0,0,0.25)"; c.lineWidth = 1; c.stroke();

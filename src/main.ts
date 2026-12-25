@@ -10,7 +10,7 @@ import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
 import { deserializeSave, localStorageBackend, serializeSave } from "./overworld/save";
 import { SpriteCache } from "./render/sprites";
-import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL, typeColor as typeColorFn } from "./ui/gfx";
+import { setContext, SCALE, text, panel, darkPanel, wrap as gfxWrap, cursorArrow, outlined, fillRound, textWidth, ease, PAL, ppText, typeColor as typeColorFn } from "./ui/gfx";
 import { World3D } from "./render3d/world3d";
 import { drawDepths } from "./render/depths";
 import { OverworldRenderer, themeOf, hasDepths, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
@@ -23,7 +23,7 @@ import type { BossDef, Id, TrainerDef } from "./core/types";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
 import { HINGE, bottomBackdrop, button, navPad, minimap } from "./ui/touchScreen";
-import { COMMANDS } from "./ui/battleScene";
+import { CALL, COMMANDS } from "./ui/battleScene";
 
 const W = 480, H = 320, T = 32;
 const canvas = document.getElementById("game") as HTMLCanvasElement;
@@ -813,7 +813,7 @@ function battleInput(m: BattleMode, k: string) {
         if (!b.canSwitchOut(cur(m))) { say(`${cur(m).name} can't be switched out!`); return; }
         m.phase = "party"; m.cursor = firstSwitchable(m);
       }
-      else if (!m.wild) say("There's no running from a trainer battle!");
+      else if (!m.wild) { m.actions.push({ kind: "call", slot: m.slot }); nextSlot(m); }
       else if (b.isBossBattle) say("You can't run from this fight!");
       else if (!b.canSwitchOut(cur(m)) && !cur(m).hooks.alwaysEscape && !b.heldOf(cur(m))?.alwaysEscape) say("Can't escape!");
       else { m.actions.push({ kind: "run", slot: m.slot }); nextSlot(m); }
@@ -1060,7 +1060,7 @@ function drawBattle(m: BattleMode) {
   if (dual && m.phase !== "log") { drawMessage(battlePrompt(m), false); return; } // the choices are on the touch screen
   switch (m.phase) {
     case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
-    case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, m.wild && !b.isBossBattle, pick); break;
+    case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, !m.wild ? "call" : b.isBossBattle ? "noRun" : "run", pick); break;
     case "moves": drawMoves(moveRows(m), m.cursor, moveFlags(m), pick); break;
     case "target": drawBottomList("Use it on which?", targetOptions(m).map((o) => o.label), m.cursor, undefined, pick); break;
     case "bag": {
@@ -1082,7 +1082,7 @@ function moveRows(m: BattleMode) {
   return c.ref.moves.map((mv, i) => {
     const d = moveAt(m, i);
     if (m.z) return { name: d.name, type: d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canZ(c, i), description: d.description };
-    return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok, description: d.description };
+    return { name: d.name, type: c.ref.moveTypes?.[mv.id] ?? d.type, pp: mv.pp, maxPp: mv.maxPp, unlimited: d.unlimited, category: d.category, power: d.power, accuracy: d.accuracy, disabled: !b.canUseMove(c, i).ok, description: d.description };
   });
 }
 /** The crystal it holds can do something for one of its moves, and nobody on this side has used one or is about to. */
@@ -1307,10 +1307,10 @@ function drawBottomBattle(m: BattleMode) {
       button(60, 90, W - 120, 140, { label: "▼", sub: "Continue", color: "#5a4a9a", onClick: () => battleKey(m, "z"), size: 30 });
       break;
     case "command": {
-      const runOk = m.wild && !m.b.isBossBattle;
+      const last = m.wild ? COMMANDS[3] : CALL;
       button(20, 16, W - 40, 168, { label: COMMANDS[0].label, color: COMMANDS[0].color, sel: m.cursor === 0, onHover: sel(0), onClick: go(0), size: 26 });
       [1, 2, 3].forEach((i, k) => button(20 + k * 150, 200, 140, 104, {
-        label: COMMANDS[i].label, color: COMMANDS[i].color, sel: m.cursor === i, dim: i === 3 && !runOk, onHover: sel(i), onClick: go(i), size: 18,
+        label: (i === 3 ? last : COMMANDS[i]).label, color: (i === 3 ? last : COMMANDS[i]).color, sel: m.cursor === i, dim: i === 3 && m.wild && m.b.isBossBattle, onHover: sel(i), onClick: go(i), size: 18,
       }));
       if (m.actions.length) back(W - 92, 8, 84, 28);
       break;
@@ -1318,7 +1318,7 @@ function drawBottomBattle(m: BattleMode) {
     case "moves": {
       const rows = moveRows(m);
       rows.forEach((mv, i) => button(16 + (i % 2) * 228, 14 + Math.floor(i / 2) * 104, 220, 96, {
-        label: mv.name, sub: `${mv.type} · PP ${mv.pp}/${mv.maxPp}`, color: typeColorOf(mv.type), sel: m.cursor === i, dim: mv.disabled || mv.pp === 0,
+        label: mv.name, sub: `${mv.type} · PP ${ppText(mv)}`, color: typeColorOf(mv.type), sel: m.cursor === i, dim: mv.disabled || mv.pp === 0,
         onHover: sel(i), onClick: go(i), size: 16,
       }));
       back(16, 230, 140, 76);

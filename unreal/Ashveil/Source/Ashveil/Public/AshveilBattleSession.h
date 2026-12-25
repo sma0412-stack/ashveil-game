@@ -4,7 +4,7 @@
 //   1. Show GetNewLog() lines one at a time.
 //   2. If IsOver -> FinishBattle.
 //   3. If GetPendingReplacements is not empty -> player picks a bench creature -> ReplaceFainted.
-//   4. Otherwise for each of the player's active slots: ChooseMove / ChooseSwitch / ChooseItem / ChooseCatch / ChooseRun.
+//   4. Otherwise for each of the player's active slots: ChooseMove / ChooseSwitch / ChooseItem / ChooseCatch / ChooseRun / ChooseCall.
 //   5. CommitTurn (the AI picks the foe's actions), then back to 1.
 #pragma once
 
@@ -66,6 +66,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex);
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCatch(int32 Slot, const FString& BallItemId);
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseRun(int32 Slot);
+	/** Call out to the creature in the slot: ends Hyper Mode, wakes a sleeper, or else sharpens its aim. Offer it in place of Run in trainer battles. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCall(int32 Slot);
 	/** True when every living player slot has an action. */
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool AllActionsChosen() const;
 	/** Runs the turn; the foe's actions come from the AI at the trainer's aiTier. */

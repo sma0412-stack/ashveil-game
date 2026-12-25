@@ -4,7 +4,7 @@ import type { Rng } from "../core/rng";
 import type { Gender, Id, StatKey } from "../core/types";
 import type { GameState } from "../overworld/gameState";
 import type { Overworld } from "../overworld/overworld";
-import { g, W, H, PAL, text, outlined, fillRound, darkPanel, cursorArrow, textWidth } from "./gfx";
+import { g, W, H, PAL, text, outlined, fillRound, darkPanel, cursorArrow, textWidth, ppText } from "./gfx";
 import { hit, pickHit } from "./pointer";
 import type { Screen } from "./party";
 
@@ -267,6 +267,11 @@ function editCreature(h: DebugHost, c: Creature, onBack: () => void) {
     { label: "Held item", value: () => (c.item ? data.items.get(c.item)?.name ?? c.item : "none"), run: () => h.show(new PickerScreen("Held item", [{ label: "(none)", sub: "", value: "" }, ...[...data.items.values()].sort((a, b) => a.name.localeCompare(b.name)).map((it) => ({ label: it.name, sub: it.category, value: it.id }))], (id) => { c.item = id || null; back(self)(); }, back(self))) },
     { label: "Gender", value: () => c.gender, run: () => { const order = ["M", "F", "N"] as Gender[]; c.gender = order[(order.indexOf(c.gender) + 1) % 3]; } },
     { label: "Shiny", value: () => (c.shiny ? "yes" : "no"), run: () => { c.shiny = !c.shiny; } },
+    ...(data.typechart.shadow ? [{ label: `${data.typechart.shadow.type} creature`, value: () => (c.shadow ? (c.hyper ? "yes, in Hyper Mode" : "yes") : "no"), run: () => {
+      // no, yes, yes and stirred up already
+      if (c.shadow && c.hyper) { c.shadow = undefined; c.hyper = undefined; } else if (c.shadow) c.hyper = true; else c.shadow = true;
+      fix();
+    } }] : []),
     { label: "Friendship", value: () => String(c.friendship ?? 70), run: () => h.show(new NumberScreen("Friendship", c.friendship ?? 70, 0, 255, (n) => { c.friendship = n; back(self)(); }, back(self))) },
     { label: "Heal", run: () => { healCreature(data, c); h.say("Healed."); } },
     { label: "Faint (HP to 0)", run: () => { c.hp = 0; } },
@@ -286,7 +291,7 @@ function movesMenu(h: DebugHost, c: Creature, onBack: () => void) {
   const allMoves = [...data.moves.values()].filter((m) => !m.isZ).sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ label: m.name, sub: `${m.type} ${m.category}${m.power ? " " + m.power : ""}`, value: m.id }));
   const self: MenuScreen = new MenuScreen("Moves", () => [0, 1, 2, 3].map((i) => ({
     label: () => `Slot ${i + 1}: ${c.moves[i] ? data.moves.get(c.moves[i].id)?.name ?? c.moves[i].id : "—"}`,
-    value: () => (c.moves[i] ? `PP ${c.moves[i].pp}/${c.moves[i].maxPp}` : ""),
+    value: () => (c.moves[i] ? `PP ${ppText({ ...c.moves[i], unlimited: data.moves.get(c.moves[i].id)?.unlimited })}` : ""),
     run: () => h.show(new PickerScreen(`Slot ${i + 1}`, [{ label: "(empty)", sub: "", value: "" }, ...allMoves], (id) => {
       if (!id) { if (c.moves.length > 1 && c.moves[i]) c.moves.splice(i, 1); else if (c.moves[i]) h.say("Keep at least one move."); }
       else if (c.moves.some((m, j) => m.id === id && j !== i)) h.say("It already knows that move.");

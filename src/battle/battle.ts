@@ -11,6 +11,7 @@ import { fields } from "./fields";
 import { hits } from "./hits";
 import { items } from "./items";
 import { moves } from "./moves";
+import { shadow } from "./shadow";
 import { switching } from "./switching";
 import { turn } from "./turn";
 import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Side, SideId, TurnEntry } from "./types";
@@ -22,7 +23,7 @@ export { modify } from "./util";
 export type { Action, BattleOptions, DamageContext, Format, Side, SideId, SlotRef } from "./types";
 
 export interface Battle extends BattleParts {}
-type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn & typeof zmoves;
+type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn & typeof zmoves & typeof shadow;
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
@@ -89,6 +90,9 @@ export class Battle {
   selfSwitch: { c: BattleCreature; passBoosts: boolean | "substitute"; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
+  /** The move (index) a creature has decided on itself in place of the one it was told to use, and that it is now making it. */
+  ownWill: number | null = null;
+  headstrong = false;
   rng: Rng;
   format: Format;
   levelCap: number;
@@ -293,4 +297,4 @@ export class Battle {
   wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
 }
 
-Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves);
+Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves, shadow);

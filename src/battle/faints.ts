@@ -187,7 +187,7 @@ export const faints = part({
       const ft = this.fieldTrigger;
       if (grudge && ft?.user === killer && !killer!.fainted) {
         const slot = killer!.ref.moves.find((x) => x.id === ft!.move.id);
-        if (slot && slot.pp > 0) { slot.pp = 0; this.msg(`${killer!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
+        if (slot && this.takePp(slot, slot.pp) > 0) { this.msg(`${killer!.name}'s ${ft!.move.name} lost all its PP due to the grudge!`); }
       }
       downed.push({ c, by });
     }
@@ -237,6 +237,7 @@ export const faints = part({
     if (c.commandedBy) { c.commandedBy.commanding = null; c.commandedBy = null; }
     if (c.commanding) { c.commanding.commandedBy = null; c.commanding = null; }
     c.terastallized = null;
+    if (c.ref.hyper) c.ref.hyper = false;
     this.sides[c.side].lastFaintTurn = this.turn;
     c.status = null;
     c.boosts = zeroBoosts(); // an attack of its that is still to land goes without them (Future Sight)

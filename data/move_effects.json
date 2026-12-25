@@ -3183,7 +3183,8 @@
         "sun": "Fire",
         "sandstorm": "Rock",
         "snow": "Ice",
-        "hail": "Ice"
+        "hail": "Ice",
+        "shadow-sky": "???"
       },
       "powerMultiplier": 2
     }

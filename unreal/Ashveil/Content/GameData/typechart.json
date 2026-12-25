@@ -19,6 +19,15 @@
     "Dark",
     "Fairy"
   ],
+  "shadow": {
+    "type": "Shadow",
+    "times": 2,
+    "resisted": 0.5,
+    "resistedBy": [
+      "Fairy"
+    ],
+    "mode": "hyper-mode"
+  },
   "chart": {
     "Normal": {
       "Rock": 0.5,
@@ -174,7 +183,8 @@
       "Dark": 2,
       "Poison": 0.5,
       "Steel": 0.5,
-      "Fire": 0.5
+      "Fire": 0.5,
+      "Shadow": 2
     }
   },
   "airborneTypes": [

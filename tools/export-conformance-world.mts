@@ -139,6 +139,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     if (evo?.knows) c.moves[0] = { ...c.moves[0], id: evo.knows };
     if (stoppers.length && maybe(0.3)) c.item = pick(stoppers);
     if (maybe(0.4)) c.hp = Math.max(1, c.hp - int(0, c.hp));
+    if (maybe(0.05)) c.shadow = true;
     const before = stripUids(c);
     const trigger: EvoTrigger = evo?.item ? { kind: "item", item: evo.item } : evo || maybe(0.6) || !evoItems.length
       ? { kind: "levelUp", switches: Object.fromEntries(switchNames(data).filter(() => maybe(0.3)).map((k) => [k, true])) }

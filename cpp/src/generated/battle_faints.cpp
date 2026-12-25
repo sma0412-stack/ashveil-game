@@ -221,8 +221,7 @@ V Battle_processFaints(const V& self, const Args& a) {
     const V ft_ = self.get(k_fieldTrigger);
     if (((grudge_.b() && ft_.oget(k_user).eq(killer_)) && !killer_.get(k_fainted).b())) {
       const V slot_ = killer_.get(k_ref).get(k_moves).find([&](const V& x_, const V&) -> bool { return x_.get(k_id).eq(ft_.get(k_move).get(k_id)); });
-      if ((slot_.b() && (slot_.get(k_pp).n() > 0.0))) {
-        slot_.put(k_pp, V(0.0));
+      if ((slot_.b() && (Battle_takePp(self, {slot_, slot_.get(k_pp)}).n() > 0.0))) {
         Battle_msg(self, {js::cat({killer_.get(k_name), "'s ", ft_.get(k_move).get(k_name), " lost all its PP due to the grudge!"})});
       }
     }
@@ -297,6 +296,7 @@ V Battle_onFaint(const V& self, const Args& a) {
     c_.put(k_commanding, V::null());
   }
   c_.put(k_terastallized, V::null());
+  if (c_.get(k_ref).get(k_hyper).b()) { c_.get(k_ref).put(k_hyper, V(false)); }
   self.get(k_sides).at(c_.get(k_side)).put(k_lastFaintTurn, self.get(k_turn));
   c_.put(k_status, V::null());
   c_.put(k_boosts, f_zeroBoosts({}));

@@ -479,11 +479,18 @@ def main(argv=None):
     if types_raw:
         tc = build_typechart(types_raw)
         old = load(paths["typechart"], {"types": [], "chart": {}, "airborneTypes": []})
+        types_official = set(tc["types"])
         for t in old.get("types", []):  # keep custom types so custom content still validates
             if t not in tc["types"]:
                 tc["types"].append(t)
                 tc["chart"].setdefault(t, old.get("chart", {}).get(t, {}))
         tc["airborneTypes"] = sorted(set(tc["airborneTypes"]) | set(old.get("airborneTypes", [])))
+        for attacker, row in old.get("chart", {}).items():  # and what the official types do to them
+            for d, mult in row.items():
+                if d not in types_official:
+                    tc["chart"].setdefault(attacker, {})[d] = mult
+        for key, value in old.items():  # immunities to statuses and flags, the Shadow type
+            tc.setdefault(key, value)
         write_json(paths["typechart"], tc)
 
     from collections import Counter

@@ -117,7 +117,7 @@ V f_statusMoveScore(const Args& a) {
   const double foesLeft_ = foeSide_.get(k_party).filter([&](const V& x_, const V&) -> bool { return !x_.get(k_fainted).b(); }).len();
   V score_ = V(0.0);
   for (js::Iter it1(mv_.get(k_onHitEffects)); it1.next();) { const V e_ = it1.value();
-    { static const js::Cases cases2{"setPseudo", "setSideCondition", "setWeather", "setTerrain", "setHazard", "stat", "volatile", "rest", "clearAllBoosts", "forceSwitch", "selfSwitch", "status", "heal"};
+    { static const js::Cases cases2{"setPseudo", "setSideCondition", "setWeather", "setTerrain", "setHazard", "stat", "volatile", "rest", "clearConditions", "cutHp", "clearAllBoosts", "forceSwitch", "selfSwitch", "status", "heal"};
       const V on3 = e_.get(k_type);
       switch (cases2.of(on3)) {
         case 0: {
@@ -169,6 +169,14 @@ V f_statusMoveScore(const Args& a) {
           break;
         }
         case 8: {
+          if (e_.get(k_conditions).some([&](const V& id_, const V&) -> bool { return Battle_foeSide(b_, {c_}).get(k_conditions).has(id_); })) { score_ = score_.add(V(45.0)); }
+          break;
+        }
+        case 9: {
+          if (((t_.get(k_hp).n() / t_.get(k_maxHp).n()) > ((c_.get(k_hp).n() / c_.get(k_maxHp).n()) + 0.25))) { score_ = score_.add(V(50.0)); }
+          break;
+        }
+        case 10: {
           {
             const auto up_ = [=](const Args& a) -> V { const V& x_ = a[0]; return js::objValues(x_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0)); };
             const auto down_ = [&](const Args& a) -> V { const V& x_ = a[0]; return js::objValues(x_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, -v_.n()}))); }, V(0.0)); };
@@ -176,14 +184,14 @@ V f_statusMoveScore(const Args& a) {
             break;
           }
         }
-        case 9: {
+        case 11: {
           {
             const V boosted_ = js::objValues(t_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0));
             score_ = score_.add(V((((boosted_.n() >= 2.0) && (foesLeft_ > 1.0)) ? 40.0 : 5.0)));
             break;
           }
         }
-        case 10: {
+        case 12: {
           {
             if (!js::truthy(Battle_benchFor(b_, {c_.get(k_side)}).len())) { break; }
             const V up_ = js::objValues(c_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0));
@@ -191,11 +199,11 @@ V f_statusMoveScore(const Args& a) {
             break;
           }
         }
-        case 11: {
+        case 13: {
           if ((!t_.get(k_status).b() && !Battle_statusImmune(b_, {t_, e_.get(k_status), c_}).b())) { score_ = score_.add(V(55.0)); }
           break;
         }
-        case 12: {
+        case 14: {
           {
             const V h_ = (e_.get(k_target).is(s_target) ? on_ : c_);
             if (h_.get(k_side).eq(c_.get(k_side))) { score_ = score_.add(V(((h_.get(k_hp).n() < (h_.get(k_maxHp).n() / 2.0)) ? 70.0 : ((h_.get(k_hp).n() < h_.get(k_maxHp).n()) ? 15.0 : 0.0)))); }

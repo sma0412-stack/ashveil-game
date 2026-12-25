@@ -34,7 +34,7 @@ namespace {
 V value(const std::optional<Id>& s) { return s ? V::lit(*s) : V(); }
 int whole(const V& v) { return v.none() ? 0 : static_cast<int>(v.n()); }
 V slotValue(const SlotRef& t) { return V::rec().p(js::key("side"), V(t.side)).p(js::key("slot"), V(t.slot)); }
-const char* const KINDS[] = {"move", "switch", "item", "capture", "run"};
+const char* const KINDS[] = {"move", "switch", "item", "capture", "run", "call"};
 
 V actionValue(const Action& a) {
   V o = V::rec().p(js::key("kind"), V::lit(KINDS[a.kind])).p(js::key("slot"), V(a.slot));
@@ -49,7 +49,7 @@ V actionValue(const Action& a) {
 Action actionFrom(const V& v) {
   Action a;
   const std::string kind = v.get(js::key("kind")).s();
-  for (int i = 0; i < 5; ++i) if (kind == KINDS[i]) a.kind = static_cast<Action::Kind>(i);
+  for (int i = 0; i < 6; ++i) if (kind == KINDS[i]) a.kind = static_cast<Action::Kind>(i);
   a.slot = whole(v.get(js::key("slot")));
   a.moveIndex = whole(v.get(js::key("moveIndex")));
   a.partyIndex = whole(v.get(js::key("partyIndex")));

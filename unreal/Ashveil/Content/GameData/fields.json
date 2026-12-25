@@ -129,8 +129,13 @@
       "id": "shadow-sky",
       "name": "Shadowy aura",
       "defaultTurns": 5,
-      "typeMultipliers": {},
+      "typeMultipliers": {
+        "Shadow": 1.5
+      },
       "endOfTurnDamagePercent": 0.0625,
+      "immuneTypes": [
+        "Shadow"
+      ],
       "sparesInvulnerable": [
         "ground",
         "water"
@@ -13749,6 +13754,13 @@
         },
         {
           "types": [
+            "Shadow"
+          ],
+          "multiplier": 1.5,
+          "message": "The shadow is strengthened..."
+        },
+        {
+          "types": [
             "Ghost"
           ],
           "multiplier": 1.5,
@@ -14010,28 +14022,40 @@
           "charge": {
             "message": "{name} sprang up!",
             "invulnerable": "air",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "dig": {
           "charge": {
             "message": "{name} burrowed its way under the ground!",
             "invulnerable": "ground",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "dive": {
           "charge": {
             "message": "{name} hid underwater!",
             "invulnerable": "water",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "fly": {
           "charge": {
             "message": "{name} flew up high!",
             "invulnerable": "air",
-            "selfDamagePercent": 0.25
+            "selfDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "sky-drop": {
@@ -14039,7 +14063,10 @@
             "message": "{name} took {target} into the sky!",
             "invulnerable": "air",
             "selfDamagePercent": 0.25,
-            "targetDamagePercent": 0.25
+            "targetDamagePercent": 0.25,
+            "exemptTypes": [
+              "Shadow"
+            ]
           }
         },
         "rage": {
@@ -14100,7 +14127,7 @@
         }
       ],
       "notes": [
-        "Not done: Shadow-type moves. Switch-in boosts show the stat messages."
+        "Switch-in boosts show the stat messages."
       ],
       "volatileResiduals": {
         "heal-block": {
@@ -20140,6 +20167,34 @@
         "attacksOnly": true
       },
       "ofAbility": true
+    },
+    {
+      "id": "hyper-mode",
+      "name": "Hyper Mode",
+      "startMessage": "{name}'s emotions rose to a fever pitch! It entered Hyper Mode!",
+      "endMessage": "",
+      "hyper": {
+        "chance": 0.25,
+        "critStage": 1,
+        "costsOneIn": 24,
+        "costMessage": "The Hyper Mode attack hurts {name}!",
+        "obeys": 0.2,
+        "passes": 0.1,
+        "passMessage": "{name} came to its senses!",
+        "stayMessage": "{name} is in Hyper Mode!",
+        "callMessage": "{name} came to its senses from the call!"
+      }
+    },
+    {
+      "id": "quicksilver",
+      "name": "Quicksilver",
+      "startMessage": "The quicksilver sears {name}'s dark aura!",
+      "endMessage": "",
+      "residual": {
+        "damagePercent": 0.125,
+        "message": "{name} is hurt by the quicksilver!"
+      },
+      "turnEnd": 13
     }
   ],
   "fieldCombos": [
