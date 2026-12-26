@@ -18,6 +18,15 @@ ScriptRunner::ScriptRunner(const json& commands, GameState& state, const GameDat
 
 ScriptRunner::Status ScriptRunner::start() { return run(); }
 
+/** A line about something the script just did. */
+ScriptRunner::Status ScriptRunner::tell(const json& command, std::string text) {
+  request_ = ScriptRequest{};
+  request_.kind = ScriptRequest::Say;
+  request_.text = std::move(text);
+  pending_ = &command;
+  return status_ = Status::Waiting;
+}
+
 ScriptRunner::Status ScriptRunner::resume(int input) {
   if (status_ != Status::Waiting || !pending_) return status_;
   const json& c = *pending_;
@@ -61,8 +70,12 @@ ScriptRunner::Status ScriptRunner::run() {
     else if (cmd == "addRep") state_.addRep(str(get(c, "faction")), static_cast<long long>(num(get(c, "value"), 0)));
     else if (cmd == "unlockFastTravel") state_.unlockFastTravel(str(get(c, "node")));
     else if (cmd == "setChapter") state_.setChapter(data_, static_cast<int>(num(get(c, "chapter"), 0)));
-    else if (cmd == "giveItem") state_.addItem(idOf(c.at("item")), static_cast<long long>(num(get(c, "qty"), 1)));
-    else if (cmd == "giveCreature") {
+    else if (cmd == "giveItem") {
+      const Id item = idOf(c.at("item"));
+      const long long qty = static_cast<long long>(num(get(c, "qty"), 1));
+      state_.addItem(item, qty);
+      return tell(c, "Got " + str(get(data_.getItem(item), "name")) + (qty > 1 ? " x" + std::to_string(qty) : "") + "!");
+    } else if (cmd == "giveCreature") {
       SeededRng rng(static_cast<uint32_t>(state_.d.rngSeed + static_cast<long long>(state_.d.party.size() + state_.d.box.size())));
       CreateOptions o;
       o.speciesId = idOf(c.at("speciesId"));
@@ -70,7 +83,11 @@ ScriptRunner::Status ScriptRunner::run() {
       if (auto it = get(c, "item")) o.item = idOf(*it);
       if (auto n = get(c, "nickname")) o.nickname = n->get<std::string>();
       if (auto m = get(c, "moves")) o.moves = strList(m);
-      state_.addCreature(createCreature(data_, o, rng));
+      const bool boxed = state_.d.party.size() >= 6;
+      Creature made = createCreature(data_, o, rng);
+      const std::string name = displayName(data_, made);
+      state_.addCreature(std::move(made));
+      return tell(c, name + (boxed ? " was sent to the box." : " joined your team!"));
     } else if (cmd == "heal") {
       for (auto& p : state_.d.party) healCreature(data_, p);
       state_.d.respawn = Respawn{state_.d.position.map, state_.d.position.x, state_.d.position.y};
@@ -83,6 +100,12 @@ ScriptRunner::Status ScriptRunner::run() {
       request_.kind = ScriptRequest::Service;
       request_.service = str(get(c, "service"));
       request_.inherited = truthy(get(c, "inherited"));
+      pending_ = &c;
+      return status_ = Status::Waiting;
+    } else if (cmd == "effect") {
+      request_ = ScriptRequest{};
+      request_.kind = ScriptRequest::Effect;
+      request_.effect = str(get(c, "effect"));
       pending_ = &c;
       return status_ = Status::Waiting;
     } else if (cmd == "sheet") {

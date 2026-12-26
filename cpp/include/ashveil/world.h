@@ -18,7 +18,7 @@ namespace ashveil {
 // ======================================================================= scripts
 /** What a script needs from the game's UI. The runner pauses on each of these. */
 struct ScriptRequest {
-  enum Kind { Say, Choice, Battle, BossBattle, Warp, Shop, Service, Sheet } kind = Say;
+  enum Kind { Say, Choice, Battle, BossBattle, Warp, Shop, Service, Sheet, Effect } kind = Say;
   std::string text;
   std::optional<std::string> speaker;
   std::vector<std::string> options;  // Choice
@@ -28,6 +28,7 @@ struct ScriptRequest {
   Id bossId;                          // BossBattle
   Id map;                             // Warp
   double x = 0, y = 0;                // Warp (tile coordinates in the data)
+  std::string effect;                 // Effect: "shake", "flash", "dark" (until "light"); resume with 0 when it has been shown
   Id shopId;                          // Shop (progression.json shops); resume with 0 when it closes
   std::string service;                // Service: remember, catchUp or train (training.h); resume with 0 when the player is done
   bool inherited = false;             // Service remember: moves that the line hands down too
@@ -52,6 +53,7 @@ class ScriptRunner {
  private:
   struct Frame { const json* cmds; size_t pc; };
   Status run();
+  Status tell(const json& command, std::string text);
   GameState& state_;
   const GameData& data_;
   std::vector<Frame> stack_;

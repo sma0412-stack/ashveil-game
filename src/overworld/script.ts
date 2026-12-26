@@ -1,6 +1,6 @@
 import type { GameData } from "../core/data";
 import type { Id, ScriptCmd } from "../core/types";
-import { createCreature, healCreature } from "../core/creature";
+import { createCreature, displayName, healCreature } from "../core/creature";
 import { SeededRng } from "../core/rng";
 import type { GameState } from "./gameState";
 
@@ -14,7 +14,8 @@ export type ScriptRequest =
   | { kind: "warp"; map: Id; x: number; y: number }
   | { kind: "shop"; shopId: Id }
   | { kind: "service"; service: "remember" | "catchUp" | "train"; inherited: boolean }
-  | { kind: "sheet"; trainerId: Id };
+  | { kind: "sheet"; trainerId: Id }
+  | { kind: "effect"; effect: "shake" | "flash" | "dark" | "light" };
 
 /**
  * Runs NPC event scripts as a generator so the UI (or a test) can drive it step by step:
@@ -39,10 +40,17 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "addRep": state.addRep(c.faction, c.value); break;
       case "unlockFastTravel": state.unlockFastTravel(c.node); break;
       case "setChapter": state.setChapter(data, c.chapter); break;
-      case "giveItem": state.addItem(c.item, c.qty ?? 1); break;
+      case "giveItem": {
+        const qty = c.qty ?? 1, name = data.getItem(c.item).name;
+        state.addItem(c.item, qty);
+        yield { kind: "say", text: qty > 1 ? `Got ${name} x${qty}!` : `Got ${name}!` };
+        break;
+      }
       case "giveCreature": {
         const rng = new SeededRng(state.d.rngSeed + state.d.party.length + state.d.box.length);
-        state.addCreature(createCreature(data, { speciesId: String(c.speciesId), level: c.level, rng, item: c.item ?? null, nickname: c.nickname, moves: c.moves }));
+        const made = createCreature(data, { speciesId: String(c.speciesId), level: c.level, rng, item: c.item ?? null, nickname: c.nickname, moves: c.moves }), boxed = state.d.party.length >= 6;
+        state.addCreature(made);
+        yield { kind: "say", text: `${displayName(data, made)} ${boxed ? "was sent to the box." : "joined your team!"}` };
         break;
       }
       case "heal": {
@@ -55,6 +63,7 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
       case "shop": yield { kind: "shop", shopId: c.shop }; break;
       case "service": yield { kind: "service", service: c.service, inherited: !!c.inherited }; break;
+      case "effect": yield { kind: "effect", effect: c.effect }; break;
       case "sheet": yield { kind: "sheet", trainerId: c.trainer }; break;
       case "partner": state.d.partner = c.trainer ?? undefined; break;
       case "battle": {

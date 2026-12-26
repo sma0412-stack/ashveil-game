@@ -76,6 +76,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     cmds.push({ cmd: "partner", trainer: null });
     if (maybe(0.5)) cmds.push({ cmd: "service", service: pick(["remember", "catchUp", "train"] as const), ...(maybe(0.5) ? { inherited: maybe(0.7) } : {}) });
     if (maybe(0.5)) cmds.push({ cmd: "sheet", trainer: pick(who) });
+    if (maybe(0.5)) cmds.push({ cmd: "effect", effect: pick(["shake", "flash", "dark", "light"] as const) });
     scripts.push({ where: `made/script/${i}`, cmds, made: true });
   }
   for (const sc of scripts) {

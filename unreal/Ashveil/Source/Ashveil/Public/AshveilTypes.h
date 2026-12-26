@@ -63,7 +63,9 @@ enum class EAshveilRequestKind : uint8
 	/** Somewhere to prepare: see Service. Show the screen, then ResumeScript(0). */
 	Service,
 	/** A trainer's team to look at (TrainerId, GetTrainerSheet), then ResumeScript(0). */
-	Sheet
+	Sheet,
+	/** Something for the eye (Effect): "shake" the camera, a "flash", "dark" until "light". ResumeScript(0) when it has been shown. */
+	Effect
 };
 
 /** What a running story script wants the game to do next. Answer it with ResumeScript. */
@@ -105,6 +107,7 @@ struct FAshveilScriptRequest
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString ShopId;
 	/** Service: "remember" (GetRememberableMoves, LearnMove), "catchUp" (CatchUp) or "train" (Train). */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Service;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Effect;
 	/** Remembering: the moves its line hands down count too. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bInherited = false;
 	/** Tile coordinates from the data (1 tile = AshveilTileSize Unreal units). */

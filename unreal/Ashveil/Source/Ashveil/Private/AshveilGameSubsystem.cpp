@@ -520,6 +520,7 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	case ScriptRequest::Shop: R.Kind = EAshveilRequestKind::Shop; break;
 	case ScriptRequest::Service: R.Kind = EAshveilRequestKind::Service; break;
 	case ScriptRequest::Sheet: R.Kind = EAshveilRequestKind::Sheet; break;
+	case ScriptRequest::Effect: R.Kind = EAshveilRequestKind::Effect; break;
 	}
 	R.Text = ToF(Q.text);
 	R.Speaker = Q.speaker ? ToF(*Q.speaker) : FString();
@@ -532,6 +533,7 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	R.ShopId = ToF(Q.shopId);
 	R.Service = ToF(Q.service);
 	R.bInherited = Q.inherited;
+	R.Effect = ToF(Q.effect);
 	R.Tile = FVector2D(Q.x, Q.y);
 	return R;
 }

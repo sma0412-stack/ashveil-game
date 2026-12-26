@@ -2745,7 +2745,9 @@ export type ScriptCmd =
    *  below the strongest. train: effort values set as the player likes. */
   | { cmd: "service"; service: "remember" | "catchUp" | "train"; inherited?: boolean }
   /** Shows a trainer's team: species, abilities, items and moves. */
-  | { cmd: "sheet"; trainer: Id };
+  | { cmd: "sheet"; trainer: Id }
+  /** Something for the eye: the ground shakes, a flash, the light going out and coming back. */
+  | { cmd: "effect"; effect: "shake" | "flash" | "dark" | "light" };
 
 export type Condition =
   | { switch: string; is?: boolean }

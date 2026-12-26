@@ -341,6 +341,8 @@ function update(now: number) {
   frameDt = dt;
   pollGamepad();
   if (mode.kind === "overworld" && moveOffers.length) { openMoveOffer(); return; }
+  stage.dark += Math.sign(stage.darkTo - stage.dark) * Math.min(Math.abs(stage.darkTo - stage.dark), dt / 0.7);
+  if (mode.kind === "dialog" && mode.req?.kind === "effect" && performance.now() / 1000 >= stage.until) startScript(mode.gen);
   // an expert thinks while the player does, a little every frame
   if (mode.kind === "battle" && mode.thoughts?.length) { const until = performance.now() + 5; for (const t of mode.thoughts) while (performance.now() < until && !think(t)); }
   if (mode.kind !== "overworld" || dt <= 0) { if (ow) ow.vel = { x: 0, y: 0 }; return; }
@@ -357,9 +359,17 @@ function update(now: number) {
 }
 
 // ------------------------------------------------------------------ scripts / dialog
+/** Script effects on the overworld picture: a shaking floor and a flash fade by themselves, darkness stays until the light comes back. */
+const stage = { shakeUntil: 0, flashAt: -9, dark: 0, darkTo: 0, until: 0 };
+const EFFECT_TIME = { shake: 1, flash: 0.5, dark: 0.9, light: 0.9 };
+function showEffect(effect: keyof typeof EFFECT_TIME) {
+  const now = performance.now() / 1000;
+  stage.until = now + EFFECT_TIME[effect];
+  if (effect === "shake") stage.shakeUntil = now + 1.8; else if (effect === "flash") stage.flashAt = now; else stage.darkTo = effect === "dark" ? 1 : 0;
+}
 function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
   const r = gen.next(input);
-  if (r.done) { mode = { kind: "overworld" }; return; }
+  if (r.done) { mode = { kind: "overworld" }; stage.darkTo = 0; return; }
   const req = r.value;
   if (req.kind === "battle") {
     startTrainerBattle(data.getTrainer(req.trainerId), (won) => startScript(gen, won), req.secondId ? data.getTrainer(req.secondId) : undefined, req.partnerId);
@@ -372,10 +382,12 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
   if (req.kind === "service") { openService(fieldHost, req.service, req.inherited, () => startScript(gen)); return; }
   if (req.kind === "sheet") { const t = data.getTrainer(req.trainerId); fieldHost.show(new SheetScreen(fieldHost, t, teamOf(t.party), () => startScript(gen))); return; }
+  if (req.kind === "effect") showEffect(req.effect);
   if (req.kind === "shop") { mode = { kind: "screen", screen: new ShopScreen(data, state, req.shopId, () => startScript(gen)) }; return; }
   mode = { kind: "dialog", gen, req, cursor: 0, t0: performance.now() / 1000 };
 }
 function dialogKey(m: DialogMode, k: string) {
+  if (m.req?.kind === "effect") return; // it goes on by itself (update)
   if (m.req?.kind === "choice") {
     m.cursor = moveCursor(k, m.req.options.length, m.cursor);
     if (isOk(k)) startScript(m.gen, m.cursor);
@@ -1109,8 +1121,12 @@ function drawOverworld() {
     owRender.useView(camX, camY);
   } else owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
   owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt, !!w3);
-  ctx.drawImage(worldCanvas, 0, 0, W, H);
-  owRender.tiltShift(ctx, worldCanvas, W, H);
+  const quake = stage.shakeUntil > now ? Math.min(1, stage.shakeUntil - now) * 5 : 0, qx = Math.sin(now * 71) * quake, qy = Math.sin(now * 53 + 1) * quake * 0.7;
+  if (quake) { ctx.fillStyle = "#05040a"; ctx.fillRect(0, 0, W, H); }
+  ctx.drawImage(worldCanvas, qx, qy, W, H);
+  if (!quake) owRender.tiltShift(ctx, worldCanvas, W, H);
+  if (stage.dark > 0) { ctx.fillStyle = `rgba(4,3,9,${0.94 * stage.dark})`; ctx.fillRect(0, 0, W, H); }
+  if (now - stage.flashAt < 0.5) { ctx.fillStyle = `rgba(255,250,235,${0.9 * (1 - (now - stage.flashAt) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
 
   // HUD: the area's name slides in on arrival; a quiet controls hint in the corner
   if (banner) {
@@ -1203,6 +1219,7 @@ function battlePrompt(m: BattleMode): string {
 function drawDialog(m: DialogMode) {
   drawOverworld();
   const req = m.req!;
+  if (req.kind === "effect") return;
   const y0 = H - 84;
   darkPanel(6, y0, W - 12, 78);
   if (req.kind === "say") {

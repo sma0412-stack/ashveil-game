@@ -34,6 +34,7 @@ json requestToJson(const ScriptRequest& r) {
     case ScriptRequest::Warp: j = {{"kind", "warp"}, {"map", r.map}, {"x", r.x}, {"y", r.y}}; break;
     case ScriptRequest::Shop: j = {{"kind", "shop"}, {"shopId", r.shopId}}; break;
     case ScriptRequest::Service: j = {{"kind", "service"}, {"service", r.service}, {"inherited", r.inherited}}; break;
+    case ScriptRequest::Effect: j = {{"kind", "effect"}, {"effect", r.effect}}; break;
     case ScriptRequest::Sheet: j = {{"kind", "sheet"}, {"trainerId", r.trainerId}}; break;
   }
   return j;

@@ -1,0 +1,5 @@
+[
+  { "id": "corwin-ch1", "trainer": "corwin-ch1", "level": 5, "size": 1, "adds": { "oneOf": ["607-ashveil", "293-ashveil", "287-ashveil"] } },
+  { "id": "nessa-ch2", "trainer": "nessa-ch2", "level": 11, "size": 4, "adds": { "maps": ["underlevels"] } },
+  { "id": "verdant-keeper", "trainer": "verdant-keeper", "level": 16, "map": "verdant-confluence", "adds": { "maps": ["wellspring-outer", "verdant-hollow"], "species": ["755"] } }
+]

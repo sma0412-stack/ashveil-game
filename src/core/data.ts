@@ -263,6 +263,7 @@ export class GameData {
         }
         case "shop": chk(!!this.progression.shops?.[c.shop], `${where}: unknown shop ${c.shop}`); break;
         case "service": chk(["remember", "catchUp", "train"].includes(c.service), `${where}: unknown service ${c.service}`); break;
+        case "effect": chk(["shake", "flash", "dark", "light"].includes(c.effect), `${where}: unknown effect ${c.effect}`); break;
         case "sheet": chk(this.trainers.has(String(c.trainer)), `${where}: unknown trainer ${c.trainer}`); break;
         case "setChapter": chk(this.progression.chapters.some((ch) => ch.id === c.chapter), `${where}: unknown chapter ${c.chapter}`); break;
         case "addRep": if (factions) chk(factions.some((f) => f.id === c.faction), `${where}: unknown faction ${c.faction}`); break;
