@@ -257,6 +257,13 @@ bool UAshveilBattleSession::AllActionsChosen() const
 	return true;
 }
 
+void UAshveilBattleSession::ThinkAhead(float Milliseconds)
+{
+	if (!Impl || !Impl->Battle || Impl->Battle->ended || !Impl->Battle->pendingReplacements(0).empty() || Impl->Battle->offer) return;
+	if (!Impl->Thoughts) Impl->Thoughts = std::make_unique<Thoughts>(*Impl->Battle, 1, Impl->AiTier);
+	Impl->Thoughts->work(Milliseconds);
+}
+
 void UAshveilBattleSession::CommitTurn()
 {
 	if (!Impl || !Impl->Battle || Impl->Battle->ended) return;
@@ -270,7 +277,8 @@ void UAshveilBattleSession::CommitTurn()
 	}
 	// whoever fights beside the player acts by itself
 	for (const Action& A : chooseActions(*Impl->Battle, 0, 0, 1)) Mine.push_back(A);
-	std::vector<Action> Theirs = chooseActions(*Impl->Battle, 1, Impl->AiTier);
+	std::vector<Action> Theirs = chooseActions(*Impl->Battle, 1, Impl->AiTier, -1, Impl->Thoughts.get());
+	Impl->Thoughts.reset();
 	Impl->Battle->runTurn(Mine, Theirs);
 	Impl->Chosen.assign(Impl->Battle->sides[0].active.size(), std::nullopt);
 	PutBackUnused();

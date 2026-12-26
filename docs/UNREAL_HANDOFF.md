@@ -120,7 +120,8 @@ handle `bWhitedOut` (teleport to `RespawnMap`/`RespawnTile`), `Evolutions` and `
 `GetPendingReplacements()` isn't empty, let the player pick from `GetBench()`, call
 `ReplaceFainted` and go back to the start of the loop. Otherwise for each player slot pick `ChooseMove` /
 `ChooseSwitch` / `ChooseItem` / `ChooseCatch` / `ChooseRun` / `ChooseCall`, then `CommitTurn()`. The foe's AI runs inside
-`CommitTurn`. `ChooseCall` (calling out to one's own creature) takes the place of `ChooseRun` in trainer battles: it ends a
+`CommitTurn`. An expert opponent (aiTier 3) needs up to about a second for that, so call `ThinkAhead()` every frame while the player is choosing: it
+works a few milliseconds at a time and `CommitTurn` uses what it found. `ChooseCall` (calling out to one's own creature) takes the place of `ChooseRun` in trainer battles: it ends a
 Shadow creature's Hyper Mode, wakes a sleeper, or else raises accuracy by one stage.
 
 **Who comes in.** `GetPendingReplacements()` isn't only for creatures that fainted. When one of the player's leaves

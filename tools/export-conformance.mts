@@ -23,6 +23,8 @@ import { SeededRng, type Rng } from "../src/core/rng";
 import type { BossDef } from "../src/core/types";
 
 const COUNT = Number(process.argv[2] ?? 150);
+/** How many of them have an expert opponent (aiTier 3): each of those takes about as long as a hundred others. */
+const EXPERTS = Number(process.env.CONF_EXPERTS ?? 4);
 const MAX_TURNS = 60;
 const DATASETS = { data: "data", fixtures: "tests/fixtures/data" } as const;
 
@@ -409,6 +411,8 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       const ms = g?.moves.filter((m) => data.moves.has(m)) ?? [];
       if (ms.length && !c.moves.some((x) => ms.includes(x.id))) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id: pick(ms), pp: 10, maxPp: 10 });
     }
+    const every = Math.max(1, Math.floor(COUNT / Math.max(1, EXPERTS))), nth = i / every;
+    if (EXPERTS && Number.isInteger(nth) && nth < EXPERTS) { sc.tier1 = 3; if (nth % 4 === 3) sc.tier0 = 3; }
     const start0 = p0.map(strip), start1 = p1.map(strip);
     const helpers = sc.helpers?.map((l) => l && l.map(strip));
     const result = runBattle(data, p0, p1, sc);

@@ -5,6 +5,7 @@ import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon
 import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SlotRef } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
+import { ponderAll, think, type Thinking } from "./battle/expert";
 import { GameState } from "./overworld/gameState";
 import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
 import { runScript, type ScriptRequest } from "./overworld/script";
@@ -90,6 +91,9 @@ type BattleMode = {
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
   mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; pocket: number; replaceSlots: number[];
   levelsBefore: Map<string, number>;
+  /** How well the other side plays (TrainerDef.aiTier), and what its experts have worked out this turn while the player chooses. */
+  tier: number;
+  thoughts?: Thinking[];
   /** The full-screen party view while choosing who to switch in, or what to use an item on. */
   overlay?: Screen; overlayPhase?: BattlePhase;
   /** The forget-a-move screen, open over the battle while a level-up offer is decided. */
@@ -333,6 +337,8 @@ function update(now: number) {
   frameDt = dt;
   pollGamepad();
   if (mode.kind === "overworld" && moveOffers.length) { openMoveOffer(); return; }
+  // an expert thinks while the player does, a little every frame
+  if (mode.kind === "battle" && mode.thoughts?.length) { const until = performance.now() + 5; for (const t of mode.thoughts) while (performance.now() < until && !think(t)); }
   if (mode.kind !== "overworld" || dt <= 0) { if (ow) ow.vel = { x: 0, y: 0 }; return; }
   let ix = 0, iy = 0;
   for (const [key, [dx, dy]] of Object.entries(AXIS)) if (held.has(key)) { ix += dx; iy += dy; }
@@ -675,7 +681,7 @@ function startWildBoss(def: BossDef, onEnd: (won: boolean) => void, partnerId?: 
   const foe = creatureFromTrainerMon(data, def.mon, rng), { party, partner } = ourSide(partnerId);
   const helpers = def.helpers ? [teamOf(def.helpers.mons)] : undefined;
   const b = new Battle(data, party, [foe], { format: partner ? "doubles" : "singles", wild: true, foeBosses: [def], helpers, partner, ...battleOptions() });
-  beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
+  beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)), def.aiTier);
 }
 /** second: a trainer who fights beside t; partnerId: one who fights beside the player. Either makes it a double battle. */
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void, second?: TrainerDef, partnerId?: Id) {
@@ -685,7 +691,7 @@ function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void, second
     format: partner || second ? "doubles" : t.format, foeTrainer: t, partner, foePartner, offersShift: shiftStyle, ...battleOptions(t.party.some((p) => p.terastallize)),
   }), false, t, onEnd);
 }
-function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
+function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string, tier = trainer?.aiTier ?? 1) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
   const scene = new BattleScene(data, sprites, b, ow?.map.battleBackdrop ?? "field", { wild: !trainer, boss: !!intro });
   // the creatures' own entry lines say "A wild X appeared!" / "Go! X!"; trainers and bosses get an opening line
@@ -694,7 +700,7 @@ function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, 
   else if (intro) b.msg(intro);
   b.start();
   mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, tera: false, pocket: 0, replaceSlots: [],
-    levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])) };
+    levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])), tier };
   pumpLog(mode);
 }
 
@@ -733,11 +739,14 @@ function nextSlot(m: BattleMode) {
     break;
   }
   if (m.slot >= act.length) {
-    m.b.runTurn([...m.actions, ...chooseActions(m.b, 0, 0, 1)], chooseActions(m.b, 1, m.trainer?.aiTier ?? 1));
+    const begun = m.thoughts;
+    m.thoughts = undefined;
+    m.b.runTurn([...m.actions, ...chooseActions(m.b, 0, 0, 1)], chooseActions(m.b, 1, m.tier, undefined, begun));
     pumpLog(m);
     return;
   }
   m.phase = "command"; m.cursor = memOf(act[m.slot]!).cmd; m.mega = false; m.z = false; m.tera = false;
+  m.thoughts ??= ponderAll(m.b, 1, m.tier);
 }
 function finishBattle(m: BattleMode) {
   const b = m.b;

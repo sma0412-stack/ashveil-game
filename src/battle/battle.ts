@@ -12,6 +12,7 @@ import { fields } from "./fields";
 import { hits } from "./hits";
 import { items } from "./items";
 import { moves } from "./moves";
+import type { Book } from "./outlook";
 import { shadow } from "./shadow";
 import { switching } from "./switching";
 import { turn } from "./turn";
@@ -234,6 +235,8 @@ export class Battle {
   partsCache: { t: Battle["terrain"]; ph: number | undefined; o: Battle["overlay"]; sup: number; parts: FieldPart[] } | null = null;
   fieldHooksCache = new Map<string, AbilityHooks>();
   fieldHeldCache = new Map<string, NonNullable<ItemDef["held"]>>();
+  /** What the expert opponent has worked out about who does what to whom; its copies of the battle share it. */
+  book: Book | null = null;
   /** The field power roll for the move being used (randomPower); cleared when the move is done. */
   powerRoll: { user: BattleCreature; moveId: Id; multiplier: number } | null = null;
   /** A gem used up by the move being used; cleared when the move is done. */

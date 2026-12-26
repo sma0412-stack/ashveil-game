@@ -1,26 +1,34 @@
 import type { Action, Battle, BattleCreature, SideId, SlotRef } from "./battle";
 import { chance } from "../core/rng";
 import type { Id, ItemDef, MoveDef } from "../core/types";
+import { expertActions, type Thinking } from "./expert";
+import { standIn } from "./outlook";
 
 /**
  * Trainer AI. Tier 0: random legal move. Tier 1: highest expected damage.
  * Tier 2: tier 1 plus KO awareness, priority when slower, field/setup moves on turn 1,
  * mega/Z usage, and switching out of hopeless matchups. Tiers 1+ skip moves the target is immune
  * to; tier 2 also skips status moves that would fail (status already there, hazard at max layers,
- * weather already up, stats already maxed). A trainer of any tier who has items uses them (itemFor).
+ * weather already up, stats already maxed). Tier 3 looks ahead instead (expert.ts). A trainer of any tier who has items uses them (itemFor).
  * tier is that of the side's first trainer; the second one of a tag battle goes by its own. only: just this trainer's creatures.
+ * begun: what the side's experts have thought up to now (ponderAll).
  */
-export function chooseActions(b: Battle, side: SideId, tier: number, only?: number): Action[] {
+export function chooseActions(b: Battle, side: SideId, tier: number, only?: number, begun?: Thinking[]): Action[] {
   const actions: Action[] = [];
   const s = b.sides[side], bags = s.teams.map((t) => [...t.items]);
-  const reservedSwitch = new Set<number>();
+  const reservedSwitch = new Set<number>(), planned: { slot: number; team: number; item: Action | null }[] = [];
   s.active.forEach((c, slot) => {
     if (!c || c.fainted || (only !== undefined && c.team !== only)) return;
     const bag = bags[c.team], level = c.team ? s.teams[c.team].trainer!.aiTier : tier;
-    const a = (bag.length ? itemFor(b, c, slot, bag) : null) ?? chooseFor(b, c, slot, level, reservedSwitch);
-    if (a.kind === "item") bag.splice(bag.indexOf(a.itemId), 1);
-    actions.push(a);
+    const item = bag.length ? itemFor(b, c, slot, bag) : null;
+    if (item?.kind === "item") bag.splice(bag.indexOf(item.itemId), 1);
+    if (level >= 3) planned.push({ slot, team: c.team, item });
+    else actions.push(item ?? chooseFor(b, c, slot, level, reservedSwitch));
   });
+  for (const team of new Set(planned.map((p) => p.team))) {
+    const plan = planned.every((p) => p.team !== team || p.item) ? [] : expertActions(b, side, s.teams.length > 1 ? team : undefined, begun);
+    for (const p of planned) if (p.team === team) actions.push(p.item ?? plan.find((a) => a.slot === p.slot) ?? chooseFor(b, s.active[p.slot]!, p.slot, 2, reservedSwitch));
+  }
   return actions;
 }
 
@@ -71,7 +79,7 @@ function itemFor(b: Battle, c: BattleCreature, slot: number, bag: Id[]): Action 
   return null;
 }
 
-function expected(b: Battle, user: BattleCreature, target: BattleCreature, move: MoveDef) {
+export function expected(b: Battle, user: BattleCreature, target: BattleCreature, move: MoveDef) {
   const mv = b.reflectedType(user, target, b.asUsedBy(user, move));
   if (mv.category === "status") return 0;
   if (mv.firstTurnOnly && user.moveActions > 0) return 0;
@@ -114,7 +122,7 @@ function expected(b: Battle, user: BattleCreature, target: BattleCreature, move:
   return v;
 }
 
-function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, reserved: Set<number>): Action {
+export function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, reserved: Set<number>): Action {
   const valid = b.validMoves(c);
   const foes = b.foeSide(c).active.filter((x): x is BattleCreature => !!x && !x.fainted);
   if (valid.length === 0 || foes.length === 0) return { kind: "move", slot, moveIndex: 0 };
@@ -198,6 +206,7 @@ export function pickReplacement(b: Battle, side: SideId, bench: number[], tier: 
   // a foe that is just being sent out at the same time isn't known yet
   const foes = b.sides[side === 0 ? 1 : 0].active.filter((f): f is BattleCreature => !!f && !f.fainted && !b.arriving.includes(f));
   if (tier < 2 || !foes.length) return options[0];
+  if (tier >= 3) return standIn(b, side, options);
   let best = options[0], top = -Infinity;
   for (const i of options) {
     const score = foes.reduce((n, f) => n + matchUp(b, party[i], f), 0);
@@ -207,7 +216,7 @@ export function pickReplacement(b: Battle, side: SideId, bench: number[], tier: 
 }
 
 /** How well c would stand against f: the share of f's HP its best move takes, less how hard f's own types hit it. */
-function matchUp(b: Battle, c: BattleCreature, f: BattleCreature): number {
+export function matchUp(b: Battle, c: BattleCreature, f: BattleCreature): number {
   let hit = 0, worst = 0;
   c.ref.moves.forEach((m) => { if (m.pp > 0) hit = Math.max(hit, Math.min(1, expected(b, c, f, b.data.getMove(m.id)) / f.hp)); });
   for (const t of f.types) worst = Math.max(worst, b.effectiveness(t, c, f));
@@ -237,7 +246,7 @@ function volatileScore(b: Battle, c: BattleCreature, h: BattleCreature, v: strin
 }
 
 /** How useful a status move is right now; 0 when it would fail or do nothing. t: the foe being considered. */
-function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCreature): number {
+export function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCreature): number {
   if (AT_FOES.includes(mv.target) && !b.wouldAffect(c, t, mv, b.resolveMoveType(c, mv).type)) return 0;
   // whom the move's effects on its target land on
   const on = mv.target === "ally" ? b.allyOf(c) : AT_OWN.includes(mv.target) ? c : t;

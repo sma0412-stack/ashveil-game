@@ -4,15 +4,21 @@
 namespace ashveil {
 namespace gen {
 V f_chooseActions(const Args& a) {
-  const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2]; const V& only_ = a[3];
+  const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2]; const V& only_ = a[3]; const V& begun_ = a[4];
   const V actions_ = V::arr({});
   const V s_ = b_.get(k_sides).at(side_); const V bags_ = s_.get(k_teams).mapV([&](const V& t_, const V&) -> V { return V::arr().spread(t_.get(k_items)); });
-  const V reservedSwitch_ = V::set();
+  const V reservedSwitch_ = V::set(); const V planned_ = V::arr({});
   s_.get(k_active).forEach([&](const V& c_, const V& slot_) -> void { if (((!c_.b() || c_.get(k_fainted).b()) || (!only_.isUndef() && !c_.get(k_team).eq(only_)))) { return; }
     const V bag_ = bags_.at(c_.get(k_team)); const V level_ = (c_.get(k_team).b() ? s_.get(k_teams).at(c_.get(k_team)).get(k_trainer).get(k_aiTier) : tier_);
-    const V a_ = (js::truthy(bag_.len()) ? f_itemFor({b_, c_, slot_, bag_}) : V::null()).nnV([&] { return f_chooseFor({b_, c_, slot_, level_, reservedSwitch_}); });
-    if (a_.get(k_kind).is(s_item)) { bag_.splice({V(bag_.indexOf(a_.get(k_itemId))), V(1.0)}); }
-    actions_.push({a_}); });
+    const V item_ = (js::truthy(bag_.len()) ? f_itemFor({b_, c_, slot_, bag_}) : V::null());
+    if (item_.oget(k_kind).is(s_item)) { bag_.splice({V(bag_.indexOf(item_.get(k_itemId))), V(1.0)}); }
+    if ((level_.n() >= 3.0)) { planned_.push({V::rec().p(k_slot, slot_).p(k_team, c_.get(k_team)).p(k_item, item_)}); } else { actions_.push({item_.nnV([&] { return f_chooseFor({b_, c_, slot_, level_, reservedSwitch_}); })}); } });
+  for (js::Iter it1(V::set(planned_.mapV([&](const V& p_, const V&) -> V { return p_.get(k_team); }))); it1.next();) { const V team_ = it1.value();
+    const V plan_ = (planned_.every([&](const V& p_, const V&) -> bool { return (!p_.get(k_team).eq(team_) || p_.get(k_item).b()); }) ? V::arr({}) : f_expertActions({b_, side_, ((s_.get(k_teams).len() > 1.0) ? team_ : V()), begun_}));
+    for (js::Iter it2(planned_); it2.next();) { const V p_ = it2.value();
+      if (p_.get(k_team).eq(team_)) { actions_.push({p_.get(k_item).nnV([&] { return plan_.find([&](const V& a_, const V&) -> bool { return a_.get(k_slot).eq(p_.get(k_slot)); }); }).nnV([&] { return f_chooseFor({b_, s_.get(k_active).at(p_.get(k_slot)), p_.get(k_slot), V(2.0), reservedSwitch_}); })}); }
+    }
+  }
   return actions_; return V();
 }
 
@@ -103,6 +109,7 @@ V f_pickReplacement(const Args& a) {
   const V options_ = (js::truthy(others_.len()) ? others_ : bench_);
   const V foes_ = b_.get(k_sides).at((side_.eqN(0.0) ? 1.0 : 0.0)).get(k_active).filter([&](const V& f_, const V&) -> bool { return ((!!f_.b() && !f_.get(k_fainted).b()) && !b_.get(k_arriving).includes(f_)); });
   if (((tier_.n() < 2.0) || !js::truthy(foes_.len()))) { return options_.at(0.0); }
+  if ((tier_.n() >= 3.0)) { return f_standIn({b_, side_, options_}); }
   V best_ = options_.at(0.0); V top_ = V(-INFINITY);
   for (js::Iter it1(options_); it1.next();) { const V i_ = it1.value();
     const V score_ = foes_.reduce([&](const V& n_, const V& f_, const V&) -> V { return n_.add(f_matchUp({b_, party_.at(i_), f_})); }, V(0.0));

@@ -14,10 +14,13 @@
 namespace ashveil {
 namespace js {
 
+class V;
+
 // ---------------------------------------------------------------- memory
 /** Anything that isn't a plain value; freed when nothing refers to it any more. */
 struct Obj {
   uint32_t refs = 0;
+  uint32_t mark = 0;  // Heap::settle's
   Obj() = default;
   virtual ~Obj() = default;
   Obj(const Obj&) = delete;
@@ -29,6 +32,8 @@ struct Node : Obj, Link {
   Node();
   ~Node() override;
   virtual void wipe() = 0;
+  /** Calls f with every value it holds (a function can't show what it has kept). */
+  virtual void each(void (*f)(const V&, void*), void* with) const = 0;
 };
 /** Owns every Node made while it was the current heap (UseHeap) and frees them together. */
 class Heap {
@@ -36,6 +41,8 @@ class Heap {
   Heap() = default;
   ~Heap() { clear(); }
   void clear();
+  /** Frees everything but what something outside refers to by now: that moves to `to`, with all it leads to. */
+  void settle(Heap& to);
   Heap(const Heap&) = delete;
   Heap& operator=(const Heap&) = delete;
  private:
@@ -54,9 +61,16 @@ class UseHeap {
 };
 /** For what lasts as long as the program: module constants. */
 Heap& permanentHeap();
+/** The heap new objects go to at the moment. */
+Heap& currentHeap();
 
 /** A string. Interned ones (property names, literals, ids from the data) exist once each, so comparing them is comparing pointers. */
-struct Str final : Obj { std::string s; size_t hash = 0; bool interned = false, index = false; };
+struct Str final : Obj {
+  std::string s;
+  size_t hash = 0;
+  bool interned = false, index = false;
+  mutable uint32_t place = 0;  // where the last object that had a property of this name keeps it: the next one often does too
+};
 struct Key { const Str* s; };
 Key key(const char* name);
 
@@ -212,9 +226,13 @@ class V {
   Rec& rec_() const;
   /** Which object this is; null for plain values. */
   const Obj* id() const { return t_ >= String ? u_.o : nullptr; }
+  Node* node() const { return t_ >= Array ? static_cast<Node*>(u_.o) : nullptr; }
 
  private:
   static void release(Obj* o);
+  /** get() of something that isn't a record. */
+  V part(const Key& k) const;
+  [[noreturn]] void notList() const;
   bool sameText(const V& o) const;
   double toNum() const;
   /** Every element the array has now, as long as it is still there when its turn comes; f returns false to stop. */
@@ -249,14 +267,20 @@ struct Args {
   const V& operator[](size_t i) const;
 };
 
-struct Arr final : Node { std::vector<V> v; void wipe() override { v.clear(); } };
+struct Arr final : Node {
+  std::vector<V> v;
+  void wipe() override { v.clear(); }
+  void each(void (*f)(const V&, void*), void* with) const override { for (auto& x : v) f(x, with); }
+};
 struct Rec final : Node {
   std::vector<std::pair<const Str*, V>> p;
   std::vector<uint16_t> ix;  // for more than a few properties: where each is, by its name
-  V* find(const Str* k);
+  V* find(const Str* k) { return k->place < p.size() && p[k->place].first == k ? &p[k->place].second : search(k); }
+  V* search(const Str* k);
   void put(const Str* k, V v);
   void reindex();
   void wipe() override { p.clear(); ix.clear(); }
+  void each(void (*f)(const V&, void*), void* with) const override { for (auto& x : p) f(x.second, with); }
 };
 /** A Map or a Set: the entries in the order they were added. A deleted one leaves a gap until nothing is going through the table. */
 struct Table final : Node {
@@ -271,9 +295,20 @@ struct Table final : Node {
   void clear();
   void tidy();
   void wipe() override { e.clear(); ix.clear(); live = 0; }
+  void each(void (*f)(const V&, void*), void* with) const override { for (auto& x : e) { f(x.k, with); f(x.v, with); } }
 };
 inline Rec& V::rec_() const { return *static_cast<Rec*>(static_cast<Node*>(u_.o)); }
-struct Fn final : Node { std::function<V(const Args&)> f; void wipe() override { f = nullptr; } };
+inline V V::get(const Key& k) const {
+  if (t_ != Record) return part(k);
+  const V* x = rec_().find(k.s);
+  return !x ? V() : x->t_ == Accessor ? x->u_.acc->get(*this) : *x;
+}
+inline std::vector<V>& V::list() const { if (t_ != Array) notList(); return static_cast<Arr*>(static_cast<Node*>(u_.o))->v; }
+struct Fn final : Node {
+  std::function<V(const Args&)> f;
+  void wipe() override { f = nullptr; }
+  void each(void (*)(const V&, void*), void*) const override {}
+};
 
 /** for...of. An array is read as it is at each step; a map goes on to entries added meanwhile and passes over deleted ones. */
 class Iter {
@@ -353,6 +388,17 @@ double minOf(const V& l);
 inline double round(double v) { double f = std::floor(v); return v - f >= 0.5 ? f + 1 : f; }
 inline int32_t i32(double d) { return std::isfinite(d) ? static_cast<int32_t>(static_cast<uint32_t>(static_cast<int64_t>(std::fmod(std::trunc(d), 4294967296.0)))) : 0; }
 [[noreturn]] void fail(const V& message);
+
+/** src/core/copy.ts: a copy of x and of everything it leads to, each thing once; what hangs on a property named in `shared` stays the same thing. */
+V copyTree(const V& x, const V& shared);
+/** Runs f and frees what it made. */
+template <class F> double scratch(F f) {
+  Heap own;
+  double r;
+  { UseHeap use(own); r = f(); }
+  own.settle(currentHeap());
+  return r;
+}
 
 V objKeys(const V& o);
 V objValues(const V& o);

@@ -195,7 +195,8 @@ class Battle {
   void msg(const std::string& line);
 
  private:
-  friend std::vector<Action> chooseActions(Battle& b, int side, int tier, int only);
+  friend class Thoughts;
+  friend std::vector<Action> chooseActions(Battle& b, int side, int tier, int only, class Thoughts* begun);
   struct State;
   void readParties();
   void writeState();

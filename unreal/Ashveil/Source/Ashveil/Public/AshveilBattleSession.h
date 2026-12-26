@@ -87,6 +87,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCall(int32 Slot);
 	/** True when every living player slot has an action. */
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool AllActionsChosen() const;
+	/** For an expert opponent (aiTier 3), who needs up to about a second for a turn: call it every frame while the player is choosing, so that
+	 *  CommitTurn doesn't have to do all of it at once. Does nothing for other opponents. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ThinkAhead(float Milliseconds = 4.f);
 	/** Runs the turn; the foe's actions come from the AI at the trainer's aiTier. Items leave the bag here, and whatever turns out not to be
 	 *  used up (someone else ended the battle first) is put back. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void CommitTurn();

@@ -42,6 +42,7 @@ export const fields = part({
   fieldHooks(id: Id, role?: FieldRole | null, c?: BattleCreature): AbilityHooks | undefined {
     const parts = this.fieldParts();
     const extra = role?.hooks;
+    if (!extra && !parts.length) return undefined;
     let ih: AbilityHooks | undefined, ihKey = "";
     if (c?.item) for (let j = 0; j < parts.length; j++) {
       const p = parts[j];

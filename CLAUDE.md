@@ -79,6 +79,11 @@ The Battle class is split over files by topic (`src/battle/<topic>.ts`). Open on
 | `faints` | Losing HP, boss shields, fainting, exp, end of battle. |
 | `zmoves`, `shadow`, `bag` | Z-Moves; Shadow creatures and calling; items and orbs used in battle (what an item does is in `src/core/bag.ts`). |
 | `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
+| `expert`, `outlook` | The expert opponent (aiTier 3): tries its options on copies of the battle (`fork`, `src/core/copy.ts`) and judges how each will end. |
+
+The expert plays real turns on a copy, so a new rule needs nothing there. A new field of the battle that points at game data, or at something
+only ever replaced as a whole, goes into `SHARED` in `expert.ts`; a cache that must not follow the copy is cleared in `fork`. It knows the other side's whole
+team but never what was chosen for the turn. It takes 0.1 to 1 second a turn, so the app lets it think while the player chooses (`ponderAll`, `think`).
 
 A turn can stop in the middle: when one of the player's leaves (U-turn, Eject Button) and `opts.asksWhoComesIn` is set, `awaiting` holds the exit,
 `pendingReplacements(0)` names the slot and `replace` goes on with the turn (`goOn`). So nothing may be kept in local variables from one

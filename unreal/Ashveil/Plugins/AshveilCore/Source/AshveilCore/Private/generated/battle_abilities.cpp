@@ -61,15 +61,14 @@ V Battle_reactionsOf(const V& self, const Args& a) {
 
 V Battle_gasProof(const V& self, const Args& a) {
   const V& c_ = a[0];
-  return V((!!self.get(k_data).get(k_abilities).mGet(c_.get(k_ability)).oget(k_hooks).oget(k_cantBeReplaced).b() || !!(c_.get(k_item).b() && Battle_fieldHeld(self, {c_.get(k_item)}).oget(k_abilityShield).b()))); return V();
+  return V((!!c_.get(k_ownHooks).get(k_cantBeReplaced).b() || !!(c_.get(k_item).b() && Battle_fieldHeld(self, {c_.get(k_item)}).oget(k_abilityShield).b()))); return V();
 }
 
 V Battle_abilityNeutralized(const V& self, const Args& a) {
   const V& c_ = a[0];
-  if (Battle_gasProof(self, {c_}).b()) { return V(false); }
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V s_ = it1.value();
     for (js::Iter it2(s_.get(k_active)); it2.next();) { const V o_ = it2.value();
-      if ((((o_.b() && !o_.eq(c_)) && (!o_.get(k_fainted).b() || o_.get(k_falling).b())) && Battle_gasses(self, {o_}).b())) { return V(true); }
+      if ((((o_.b() && !o_.eq(c_)) && (!o_.get(k_fainted).b() || o_.get(k_falling).b())) && Battle_gasses(self, {o_}).b())) { return V(!Battle_gasProof(self, {c_}).b()); }
     }
   }
   return V(false); return V();
@@ -77,8 +76,8 @@ V Battle_abilityNeutralized(const V& self, const Args& a) {
 
 V Battle_gasses(const V& self, const Args& a) {
   const V& c_ = a[0];
-  const V h_ = self.get(k_data).get(k_abilities).mGet(c_.get(k_ability)).oget(k_hooks);
-  return V((((!!h_.oget(k_neutralizesAbilities).b() && !c_.eq(self.get(k_gasGone))) && !(c_.get(k_transformed).b() && h_.get(k_inertWhenTransformed).b())) && !Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_suppressesAbility).b()); })}).b())); return V();
+  const V h_ = c_.get(k_ownHooks);
+  return V((((!!h_.get(k_neutralizesAbilities).b() && !c_.eq(self.get(k_gasGone))) && !(c_.get(k_transformed).b() && h_.get(k_inertWhenTransformed).b())) && !Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_suppressesAbility).b()); })}).b())); return V();
 }
 
 V Battle_gasOf(const V& self, const Args& a) {

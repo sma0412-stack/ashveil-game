@@ -2609,6 +2609,8 @@ export interface BossDef {
   immunities?: { moves?: Id[] };
   /** The creature for a wild boss battle. Trainer bosses use their party slot instead. */
   mon?: TrainerMon;
+  /** Wild bosses only: how well it plays, as for trainers. Default 1. */
+  aiTier?: number;
   onEntry?: BossEffect;
   /**
    * Keyed by the shield count at the moment it breaks, so with 3 shields "3" breaks first and
@@ -2626,7 +2628,8 @@ export interface TrainerDef {
   name: string;
   class?: string;
   format: "singles" | "doubles";
-  aiTier: number; // 0 random, 1 greedy damage, 2 smart
+  /** 0 random, 1 greedy damage, 2 smart, 3 expert (src/battle/expert.ts) */
+  aiTier: number;
   party: TrainerMon[];
   bossShields?: BossShieldDef | null;
   reward?: number;

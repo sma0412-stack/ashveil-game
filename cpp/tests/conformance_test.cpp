@@ -133,7 +133,12 @@ int main(int argc, char** argv) {
         if (auto script = get(bc, "script"))
           for (auto& s : *script)
             if (s["turn"].get<int>() == b.turn + 1 && !a0.empty() && a0[0].slot == 0) { a0[0] = actionFromJson(s["action"]); break; }
-        auto a1 = chooseActions(b, 1, tier1);
+        std::vector<Action> a1;
+        if (tier1 >= 3 && !get(bc, "trainer") && !get(bc, "foePartner") && !get(bc, "foeItems")) { // the same, a little at a time
+          Thoughts t(b, 1, tier1);
+          for (int k = 0; k < 40 && !t.work(0.1); ++k) {}
+          a1 = chooseActions(b, 1, tier1, -1, &t);
+        } else a1 = chooseActions(b, 1, tier1);
         // what a screen asks before it offers a button has to agree with what the AI does
         for (int side = 0; side < 2; ++side) for (const Action& a : side ? a1 : a0) {
           if (a.kind != Action::Move || !(a.mega || a.z || a.tera)) continue;

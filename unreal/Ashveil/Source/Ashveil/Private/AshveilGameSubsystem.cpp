@@ -613,6 +613,7 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 	if (Impl->Boss)
 	{
 		O.foeBosses = {Impl->Boss};
+		Impl->AiTier = static_cast<int>(num(get(*Impl->Boss, "aiTier"), 1));
 		if (const json* Help = get(*Impl->Boss, "helpers"))
 		{
 			O.helpers.emplace_back();

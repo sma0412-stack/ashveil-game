@@ -282,14 +282,22 @@ export class BattleCreature {
   entryFormAnnounced = false;
   /** Its types were set by weatherTypes (Forecast). */
   weatherTyped = false;
+  /** What its ability does by itself, whatever is going on around it. Looked up once for each ability it has: this is asked all the time. */
+  get ownHooks(): AbilityHooks {
+    if (this.hooksOf !== this.ability) { this.hooksOf = this.ability; this.hooksThen = this.data.abilities.get(this.ability)?.hooks ?? NO_HOOKS; }
+    return this.hooksThen;
+  }
+  private hooksOf: Id | null = null;
+  private hooksThen: AbilityHooks = NO_HOOKS;
   /** What its ability does right now: nothing while something holds it back. */
   get abilityHooks(): AbilityHooks {
     if (this.away) return NO_HOOKS;
+    const own = this.ownHooks;
     // an ability that can't be suppressed shrugs off a suppression handed on by Baton Pass
-    if (!this.data.abilities.get(this.ability)?.hooks?.cantBeReplaced) for (const [v] of this.volatiles) if (this.data.volatiles.get(v)?.suppressesAbility) return NO_HOOKS;
+    if (this.volatiles.size && !own.cantBeReplaced) for (const v of this.volatiles.keys()) if (this.data.volatiles.get(v)?.suppressesAbility) return NO_HOOKS;
     if (this.gassed?.(this)) return NO_HOOKS;
-    if (this.transformed && this.data.abilities.get(this.ability)?.hooks?.inertWhenTransformed) return NO_HOOKS;
-    const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? NO_HOOKS;
+    if (this.transformed && own.inertWhenTransformed) return NO_HOOKS;
+    const h = this.hooksOverlay?.(this.ability, this) ?? own;
     return h.onlyFor && !this.isOf(h.onlyFor) ? NO_HOOKS : h;
   }
   /** Whether it has this ability and nothing holds it back. */
@@ -317,7 +325,7 @@ export class BattleCreature {
   }
   get secondHooks(): AbilityHooks { const id = this.secondAbility; return (id && this.data.abilities.get(id)?.hooks) || NO_HOOKS; }
   /** The Crest at work for it. */
-  get crest(): CrestDef | undefined { return this.away ? undefined : this.crestFor(this.formId); }
+  get crest(): CrestDef | undefined { return this.away || (!this.item && !this.bagCrests.length) ? undefined : this.crestFor(this.formId); }
   /** The Crest that counts for it in this form: the one it holds, or one that works from the bag. */
   private crestFor(formId: Id): CrestDef | undefined {
     const held = this.item ? this.data.items.get(this.item)?.crest?.find((k) => k.species.includes(formId)) : undefined;

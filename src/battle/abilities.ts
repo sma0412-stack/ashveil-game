@@ -56,18 +56,17 @@ export const abilities = part({
   },
   /** Neutralizing Gas can't get at its ability. */
   gasProof(c: BattleCreature): boolean {
-    return !!this.data.abilities.get(c.ability)?.hooks?.cantBeReplaced || !!(c.item && this.fieldHeld(c.item)?.abilityShield);
+    return !!c.ownHooks.cantBeReplaced || !!(c.item && this.fieldHeld(c.item)?.abilityShield);
   },
   /** Another creature on the field has a neutralizesAbilities ability, and c's ability can be suppressed. */
   abilityNeutralized(c: BattleCreature): boolean {
-    if (this.gasProof(c)) return false;
-    for (const s of this.sides) for (const o of s.active) if (o && o !== c && (!o.fainted || o.falling) && this.gasses(o)) return true;
+    for (const s of this.sides) for (const o of s.active) if (o && o !== c && (!o.fainted || o.falling) && this.gasses(o)) return !this.gasProof(c);
     return false;
   },
   /** c's neutralizesAbilities ability is working (nothing but a suppressing volatile or a transformation stops it). */
   gasses(c: BattleCreature): boolean {
-    const h = this.data.abilities.get(c.ability)?.hooks;
-    return !!h?.neutralizesAbilities && c !== this.gasGone && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
+    const h = c.ownHooks;
+    return !!h.neutralizesAbilities && c !== this.gasGone && !(c.transformed && h.inertWhenTransformed) && !this.hasVolatileWith(c, (d) => !!d.suppressesAbility);
   },
   /** The name of c's ability while it holds back everyone else's (Neutralizing Gas), else null. */
   gasOf(c: BattleCreature): string | null { return this.gasses(c) ? this.abilityName(c) : null; },

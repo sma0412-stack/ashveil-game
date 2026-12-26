@@ -54,6 +54,7 @@ V Battle_fieldHooks(const V& self, const Args& a) {
   const V& id_ = a[0]; const V& role_ = a[1]; const V& c_ = a[2];
   const V parts_ = Battle_fieldParts(self, {});
   const V extra_ = role_.oget(k_hooks);
+  if ((!extra_.b() && !js::truthy(parts_.len()))) { return V(); }
   V ih_; V ihKey_ = s_;
   if (c_.oget(k_item).b()) { { double j_ = 0.0; for (; (j_ < parts_.len()); j_++) {
         const V p_ = parts_.at(j_);

@@ -94,6 +94,31 @@ void Heap::clear() {
     o->prev = o->next = o;
   }
 }
+void Heap::settle(Heap& to) {
+  constexpr uint32_t KEPT = 0xffffffffu;
+  // one reference of our own, so that nothing goes while we look; mark: that one and those from in here
+  for (Link* l = all_.next; l != &all_; l = l->next) { Node* o = static_cast<Node*>(l); ++o->refs; o->mark = 1; }
+  for (Link* l = all_.next; l != &all_; l = l->next) static_cast<Node*>(l)->each([](const V& x, void*) { if (Node* o = x.node()) if (o->mark) ++o->mark; }, nullptr);
+  // a function can't show what it holds on to; without anybody outside who might call it, it lets go
+  for (Link* l = all_.next; l != &all_; l = l->next) if (Fn* f = dynamic_cast<Fn*>(static_cast<Node*>(l))) if (f->refs == f->mark) f->wipe();
+  std::vector<Node*> kept;
+  for (Link* l = all_.next; l != &all_; l = l->next) { Node* o = static_cast<Node*>(l); if (o->refs > o->mark) kept.push_back(o); }
+  for (Node* o : kept) o->mark = KEPT;
+  for (size_t i = 0; i < kept.size(); ++i) kept[i]->each([](const V& x, void* list) {
+    Node* o = x.node();
+    if (o && o->mark && o->mark != KEPT) { o->mark = KEPT; static_cast<std::vector<Node*>*>(list)->push_back(o); }
+  }, &kept);
+  for (Node* o : kept) {
+    o->prev->next = o->next; o->next->prev = o->prev;
+    o->prev = to.all_.prev; o->next = &to.all_;
+    o->prev->next = o; o->next->prev = o;
+    o->mark = 0;
+  }
+  for (Link* l = all_.next; l != &all_; l = l->next) { Node* o = static_cast<Node*>(l); o->mark = 0; o->wipe(); }
+  while (all_.next != &all_) { Node* o = static_cast<Node*>(all_.next); if (--o->refs == 0) delete o; else throw std::logic_error("settle: something was missed"); }
+  for (Node* o : kept) if (--o->refs == 0) delete o;
+}
+Heap& currentHeap() { return g_heap ? *g_heap : permanentHeap(); }
 UseHeap::UseHeap(Heap& h) : before_(g_heap) { g_heap = &h; }
 UseHeap::~UseHeap() { g_heap = before_; }
 
@@ -165,12 +190,15 @@ bool V::eq(const V& o) const {
 V V::add(const V& o) const { return t_ < String && o.t_ < String ? V(n() + o.n()) : V::str(s() + o.s()); }
 
 // ---------------------------------------------------------------- properties
-V* Rec::find(const Str* k) {
-  if (ix.empty()) { for (auto& e : p) if (e.first == k) return &e.second; return nullptr; }
+V* Rec::search(const Str* k) {
+  if (ix.empty()) {
+    for (size_t i = 0; i < p.size(); ++i) if (p[i].first == k) { k->place = static_cast<uint32_t>(i); return &p[i].second; }
+    return nullptr;
+  }
   for (size_t m = ix.size() - 1, i = mix(k) & m;; i = (i + 1) & m) {
     if (!ix[i]) return nullptr;
     auto& e = p[ix[i] - 1u];
-    if (e.first == k) return &e.second;
+    if (e.first == k) { k->place = ix[i] - 1u; return &e.second; }
   }
 }
 void Rec::reindex() {
@@ -191,12 +219,7 @@ void Rec::put(const Str* k, V v) {
 namespace {
 const Key K_LENGTH = key("length"), K_SIZE = key("size");
 }
-V V::get(const Key& k) const {
-  if (t_ == Record) {
-    const V* x = rec_().find(k.s);
-    if (!x) return V();
-    return x->t_ == Accessor ? x->u_.acc->get(*this) : *x;
-  }
+V V::part(const Key& k) const {
   if (none()) throw std::runtime_error("Cannot read properties of " + s() + " (reading '" + k.s->s + "')");
   if (k.s == K_LENGTH.s && (t_ == Array || t_ == String)) return V(len());
   if (k.s == K_SIZE.s && (t_ == MapT || t_ == SetT)) return V(table().live);
@@ -257,10 +280,7 @@ const V& V::spread(const V& x) const {
 }
 
 // ---------------------------------------------------------------- arrays and strings
-std::vector<V>& V::list() const {
-  if (t_ != Array) throw std::runtime_error("not an array: " + s());
-  return static_cast<Arr*>(static_cast<Node*>(u_.o))->v;
-}
+void V::notList() const { throw std::runtime_error("not an array: " + s()); }
 double V::len() const {
   if (t_ == Array) return static_cast<double>(list().size());
   if (t_ == String) return static_cast<double>(text().size());
@@ -478,6 +498,48 @@ double maxOf(std::initializer_list<double> l) { return pick(l.begin(), l.size(),
 double minOf(std::initializer_list<double> l) { return pick(l.begin(), l.size(), false); }
 double maxOf(const V& l) { return pickOf(l, true); }
 double minOf(const V& l) { return pickOf(l, false); }
+
+namespace {
+/** Copies one tree (copyTree). */
+struct Copier {
+  std::vector<const Str*> shared;
+  std::unordered_map<const Obj*, V> seen;
+
+  V operator()(const V& x) {
+    if (x.type() < V::Array || x.isFn()) return x;
+    auto done = seen.find(x.id());
+    if (done != seen.end()) return done->second;
+    if (x.isArr()) {
+      const V out = V::arr();
+      seen.emplace(x.id(), out);
+      std::vector<V>& to = out.list();
+      to = x.list();
+      for (V& v : to) if (v.type() >= V::Array) v = (*this)(v);
+      return out;
+    }
+    if (x.isRec()) {
+      const V out = V::rec();
+      seen.emplace(x.id(), out);
+      Rec& to = out.rec_();
+      to.p = x.rec_().p;
+      to.ix = x.rec_().ix;
+      for (auto& e : to.p) if (e.second.type() >= V::Array && std::find(shared.begin(), shared.end(), e.first) == shared.end()) e.second = (*this)(e.second);
+      return out;
+    }
+    const V out = x.isMap() ? V::map() : V::set();
+    seen.emplace(x.id(), out);
+    Table& to = out.table();
+    for (const Table::E& e : x.table().e) if (e.live) to.put((*this)(e.k), (*this)(e.v));
+    return out;
+  }
+};
+}  // namespace
+V copyTree(const V& x, const V& shared) {
+  Copier c;
+  for (const Table::E& e : shared.table().e) if (e.live) c.shared.push_back(intern(e.k.text()));
+  c.seen.reserve(1024);
+  return c(x);
+}
 
 V objKeys(const V& o) { V out = V::arr(); for (auto& e : listed(o)) out.a(V(V::String, const_cast<Str*>(e.first))); return out; }
 V objValues(const V& o) { V out = V::arr(); for (auto& e : listed(o)) out.a(e.second); return out; }

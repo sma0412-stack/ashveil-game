@@ -19,6 +19,8 @@ struct FAshveilBattleImpl
 	const ashveil::json* Partner = nullptr;
 	const ashveil::json* Boss = nullptr;
 	int AiTier = 1;
+	/** What an expert opponent has worked out for the coming turn. */
+	std::unique_ptr<ashveil::Thoughts> Thoughts;
 	bool bWild = false;
 	/** The game being played, whose bag the items come from. */
 	std::shared_ptr<ashveil::GameState> State;

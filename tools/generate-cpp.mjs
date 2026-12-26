@@ -21,7 +21,7 @@ import { parseAst } from "vite";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "cpp", "src", "generated");
 /** What the rest of the C++ core calls, besides the methods of Battle and BattleCreature. */
-const ROOTS = [["src/battle/ai.ts", "chooseActions"], ["src/core/bag.ts", "treat"]];
+const ROOTS = [["src/battle/ai.ts", "chooseActions"], ["src/battle/expert.ts", "ponderAll"], ["src/battle/expert.ts", "think"], ["src/core/bag.ts", "treat"]];
 /** The classes that are translated; a method of anything else (the random source) is a function kept in a property. */
 const CLASSES = ["Battle", "BattleCreature", "GameData"];
 
@@ -293,6 +293,7 @@ class Fn {
       if (c.name === "Boolean") return X(this.bool(a[0]), "b", 1);
       const d = declOf(c.name);
       if (d?.kind !== "function") stop(n, `unknown function ${c.name}`);
+      if (relative(root, d.module.file) === "src/core/copy.ts") return NATIVE[d.name].call(this, a);
       return X(`${need(d)}(${this.args(a)})`, "v", 0);
     }
     if (c.type !== "MemberExpression") return X(`${this.val(c)}(${this.args(a)})`, "v", 0);
@@ -318,7 +319,7 @@ class Fn {
   }
   method(o, p, name, a, n) {
     const regex = a[0] && plain(a[0]).regex;
-    const b = name === "replace" && !regex && plain(a[0] ?? {}).type !== "Literal" ? null : BUILTIN[name];
+    const b = name === "replace" && !regex && typeof plain(a[0] ?? {}).value !== "string" ? null : BUILTIN[name];
     const owner = classes().find((c) => c.methods.has(name));
     // nothing here knows the type of what stands before the dot, so a method that shares its name with one of a list or a map would be lost
     if (b && owner && name !== "replace") stop(n, `${owner.name}.${name}() can't be told from the built-in ${name}(): give it another name`);
@@ -634,6 +635,12 @@ const written = (n) => names(n, writtenCache, (x, out) => {
   if (t?.type === "ArrayPattern") for (const e of t.elements) if (e?.type === "Identifier") out.add(e.name);
 });
 const used = (n) => names(n, usedCache, (x, out) => { if (x.type === "Identifier") out.add(x.name); });
+
+/** The functions of src/core/copy.ts: the runtime has its own. */
+const NATIVE = {
+  copyTree(a) { return X(`js::copyTree(${this.val(a[0])}, ${this.val(a[1])})`, "v", 0); },
+  scratch(a) { return X(`js::scratch([&]() -> double { return ${this.num(a[0].body)}; })`, "n", 0); },
+};
 
 // methods of arrays, strings, maps and sets: (object, arguments, how pure the object is, node)
 const reads = (self, p, a) => Math.min(p, 1, ...a.map((x) => (self.isFn(x) ? 0 : self.ex(x).p)));

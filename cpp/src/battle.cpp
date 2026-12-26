@@ -1,5 +1,6 @@
 #include "ashveil/battle.h"
 
+#include <chrono>
 #include <stdexcept>
 
 #include "ashveil/ai.h"
@@ -311,12 +312,32 @@ std::optional<std::vector<std::string>> treat(const GameData& d, const Id& itemI
   return out;
 }
 
-std::vector<Action> chooseActions(Battle& b, int side, int tier, int only) {
+struct Thoughts::State { js::Heap heap; V list; };
+Thoughts::Thoughts(Battle& b, int side, int tier) : b_(b), s_(std::make_unique<State>()) {
+  js::UseHeap use(s_->heap);
+  b.readParties();
+  s_->list = gen::f_ponderAll({b.s_->battle, V(side), V(tier)});
+}
+Thoughts::~Thoughts() { s_->list = V(); s_->heap.settle(b_.s_->heap); }
+bool Thoughts::work(double milliseconds) {
+  js::UseHeap use(s_->heap);
+  const auto start = std::chrono::steady_clock::now();
+  for (const V& t : s_->list.list())
+    while (!gen::f_think({t}).b())
+      if (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() >= milliseconds) return false;
+  return true;
+}
+
+std::vector<Action> chooseActions(Battle& b, int side, int tier, int only, Thoughts* begun) {
   js::UseHeap use(b.s_->heap);
   b.readParties();
   std::vector<Action> out;
-  const V chosen = gen::f_chooseActions({b.s_->battle, V(side), V(tier), only < 0 ? V() : V(only)});
-  for (const V& a : chosen.list()) out.push_back(actionFrom(a));
+  // an expert makes a good many copies of the battle: none of them is needed afterwards
+  js::scratch([&] {
+    const V chosen = gen::f_chooseActions({b.s_->battle, V(side), V(tier), only < 0 ? V() : V(only), begun ? begun->s_->list : V()});
+    for (const V& a : chosen.list()) out.push_back(actionFrom(a));
+    return 0.0;
+  });
   return out;
 }
 

@@ -27,6 +27,7 @@ function indexById<T extends { id: Id | number }>(list: T[], file: string): Map<
   return m;
 }
 
+const isTier = (n: number) => Number.isInteger(n) && n >= 0 && n <= 3;
 function need<T>(m: Map<Id, T>, id: Id | number, what: string): T {
   const v = m.get(String(id));
   if (!v) throw new Error(`Unknown ${what} id "${id}"`);
@@ -160,6 +161,7 @@ export class GameData {
   /** Cross-reference check: every id mentioned anywhere must exist. Returns a list of problems. */
   private validateBoss(b: BossDef, where: string, speciesId: Id | undefined, chk: (c: boolean, m: string) => void) {
     chk(Number.isInteger(b.shields) && b.shields >= 0, `${where}: shields must be a whole number >= 0`);
+    chk(isTier(b.aiTier ?? 1), `${where}: aiTier must be 0 to 3`);
     (b.immunities?.moves ?? []).forEach((m) => chk(this.moves.has(m), `${where}: unknown immune move ${m}`));
     const effects: [string, BossEffect][] = Object.entries(b.onBreak ?? {}).map(([k, e]) => [`${where} onBreak[${k}]`, e]);
     if (b.onEntry) effects.push([`${where} onEntry`, b.onEntry]);
@@ -511,6 +513,7 @@ export class GameData {
     }
     for (const t of this.trainers.values()) {
       chk(t.format !== "doubles" || t.party.length >= 2, `trainer ${t.id}: doubles needs 2+ creatures`);
+      chk(isTier(t.aiTier), `trainer ${t.id}: aiTier must be 0 to 3`);
       for (const id of t.items ?? []) { const it = this.items.get(id); chk(!!it && !!(it.heal || it.inBattle), `trainer ${t.id}: item ${id} ${it ? "is of no use in battle" : "is unknown"}`); }
       t.party.forEach((p, i) => {
         const where = `trainer ${t.id} slot ${i}`;

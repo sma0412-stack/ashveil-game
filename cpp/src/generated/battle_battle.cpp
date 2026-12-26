@@ -84,6 +84,7 @@ V Battle_new(const Args& a) {
   self.put(k_partsCache, V::null());
   self.put(k_fieldHooksCache, V::map());
   self.put(k_fieldHeldCache, V::map());
+  self.put(k_book, V::null());
   self.put(k_powerRoll, V::null());
   self.put(k_gemBoost, V::null());
   self.put(k_volatileBoosts, V::null());
