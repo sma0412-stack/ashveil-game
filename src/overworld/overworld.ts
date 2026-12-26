@@ -61,7 +61,7 @@ export class Overworld {
   private ranIn = new Set<string>();
 
   /** Testing switches from the debug menu; not saved. */
-  debug = { noclip: false, noEncounters: false };
+  debug: { noclip: boolean; noEncounters: boolean; /** The field all battles start on, whatever the map says; "" = none. */ battleField?: string } = { noclip: false, noEncounters: false };
 
   /** Current velocity in tiles per second (eases toward the input, not saved). */
   vel = { x: 0, y: 0 };

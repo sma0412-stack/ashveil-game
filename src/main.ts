@@ -59,9 +59,19 @@ function fitCanvas() {
   canvas.style.width = `${Math.floor(W * k)}px`; canvas.style.height = `${Math.floor(totalH() * k)}px`;
   canvas.style.maxWidth = "none"; canvas.style.maxHeight = "none";
 }
-function setLayout(d: boolean) { dual = d; localStorage.setItem("ashveil.layout", d ? "dual" : "single"); applyLayout(); }
+/** In the desktop app the window takes the shape of the layout, unless it fills the screen. A browser tab keeps its own. */
+function fitWindow() {
+  const wide = outerWidth - innerWidth, high = outerHeight - innerHeight, room = 0.88;
+  if (location.protocol !== "app:" || document.fullscreenElement || outerWidth >= screen.availWidth) return;
+  const k = Math.min((screen.availWidth * room - wide) / W, (screen.availHeight * room - high) / totalH());
+  const w = Math.round(W * k) + wide, h = Math.round(totalH() * k) + high;
+  window.resizeTo(w, h);
+  window.moveTo(Math.round((screen.availWidth - w) / 2), Math.round((screen.availHeight - h) / 2));
+}
+function setLayout(d: boolean) { dual = d; localStorage.setItem("ashveil.layout", d ? "dual" : "single"); applyLayout(); fitWindow(); }
 window.addEventListener("resize", fitCanvas);
 applyLayout();
+if (dual) fitWindow(); // the app opens in the shape of one screen
 const store = localStorageBackend();
 
 let data: GameData;
@@ -431,7 +441,7 @@ function openDebugMenu() {
     show: (s) => { mode = s ? { kind: "screen", screen: s } : { kind: "overworld" }; },
     startWild: (c) => startWildBattle(c),
     startBoss: (def) => startWildBoss(def, () => {}, state.d.partner),
-    startTrainer: (id, second) => startTrainerBattle(data.getTrainer(id), () => {}, second ? data.getTrainer(second) : undefined, state.d.partner),
+    startTrainer: (t, second) => startTrainerBattle(typeof t === "string" ? data.getTrainer(t) : t, () => {}, second ? data.getTrainer(second) : undefined, state.d.partner),
   });
 }
 const maxHpOf = (c: Creature) => calcStats(data, c).hp;
@@ -633,7 +643,7 @@ const putBack = (id: Id) => { if (!data.getItem(id).reusable) state.addItem(id);
 const battleOptions = (foeTeras = false) => {
   const { tera, crests, snags, criticalCapture, caught } = state.battleRules(data);
   return {
-    rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, places: ow.map.places,
+    rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.debug.battleField ?? ow.map.battleTerrain, places: ow.map.places,
     teraAllowed: [tera, foeTeras] as [boolean, boolean], asksWhoComesIn: true, crests: [crests, []] as [Id[], Id[]], snags, criticalCapture, caught,
   };
 };

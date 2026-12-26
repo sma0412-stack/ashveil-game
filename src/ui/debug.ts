@@ -1,7 +1,8 @@
 import type { GameData } from "../core/data";
-import { calcStats, createCreature, displayName, expForLevel, healCreature, STAT_KEYS, type Creature } from "../core/creature";
+import { calcStats, createCreature, creatureFromTrainerMon, displayName, expForLevel, healCreature, STAT_KEYS, type Creature } from "../core/creature";
+import { randomTeam } from "../core/randomTeam";
 import type { Rng } from "../core/rng";
-import type { BossDef, Gender, Id, StatKey } from "../core/types";
+import type { BossDef, Gender, Id, StatKey, TrainerDef } from "../core/types";
 import type { GameState } from "../overworld/gameState";
 import type { Overworld } from "../overworld/overworld";
 import { g, W, H, PAL, text, outlined, fillRound, darkPanel, cursorArrow, textWidth, ppText } from "./gfx";
@@ -21,7 +22,7 @@ export interface DebugHost {
   startWild: (c: Creature) => void;
   startBoss: (def: BossDef) => void;
   /** second: another trainer beside the first. */
-  startTrainer: (id: Id, second?: Id) => void;
+  startTrainer: (t: Id | TrainerDef, second?: Id) => void;
 }
 
 const isOk = (k: string) => k === "Enter" || k === "z" || k === " ";
@@ -203,6 +204,18 @@ export function openDebug(h: DebugHost) {
       for (const m of data.world.maps) if (m.fastTravelNode) state.unlockFastTravel(m.fastTravelNode.id);
       h.say("All fast travel points unlocked.");
     } },
+    { label: "Field for all battles", value: () => (h.ow.debug.battleField === undefined ? "the map's own" : data.terrains.get(h.ow.debug.battleField)?.name ?? "none"), run: () => h.show(new PickerScreen<string | undefined>("Battles start on which field?",
+      [{ label: "(the map's own)", sub: "", value: undefined }, { label: "(none)", sub: "", value: "" }, ...[...data.terrains.values()].map((t) => ({ label: t.name, sub: "", value: t.id })).sort((a, b) => a.label.localeCompare(b.label))],
+      (id) => { h.ow.debug.battleField = id; back(root)(); }, back(root))) },
+    { label: "Replace the party with a random team", run: () => h.show(new NumberScreen("Random team: level", 50, 5, 100, (lv) => {
+      state.d.party.splice(0, state.d.party.length, ...randomTeam(data, h.rng, lv).map((m) => creatureFromTrainerMon(data, m, h.rng)));
+      back(root)();
+      h.say(`Your party: ${state.d.party.map((c) => displayName(data, c)).join(", ")}.`);
+    }, back(root))) },
+    { label: "Fight a random team", run: () => h.show(new NumberScreen("Random opponent: level", Math.max(5, ...state.d.party.map((c) => c.level)), 5, 100, (lv) => {
+      h.show(null);
+      h.startTrainer({ id: "debug", name: "Tester", format: "singles", aiTier: 2, party: randomTeam(data, h.rng, lv) });
+    }, back(root))) },
     { label: "Start a wild battle", run: () => pickSpecies(h, "Wild battle: which species?", back(root), (id) =>
       h.show(new NumberScreen("Wild battle: level", 10, 1, 100, (lv) => { h.show(null); h.startWild(createCreature(data, { speciesId: id, level: lv, rng: h.rng })); }, back(root)))) },
     { label: "Who travels along", value: () => (state.d.partner ? data.trainers.get(state.d.partner)?.name ?? state.d.partner : "nobody"), run: () => h.show(new PickerScreen("Who fights at your side from now on?",

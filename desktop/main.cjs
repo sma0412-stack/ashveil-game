@@ -11,12 +11,12 @@ protocol.registerSchemesAsPrivileged([
 const gameDir = app.isPackaged ? path.join(__dirname, "game") : path.join(__dirname, "..", "dist");
 
 function createWindow() {
-  // sized for the two-screen layout (480 x 650 logical, two screens and a hinge), as tall as the
-  // display allows; the game fits itself to any size, and F2 switches to one screen
+  // the shape of one screen (480 x 320 logical) and as large as the display allows; the game fits itself
+  // to any size, and asks for another shape itself when the player turns on the second screen (F2)
   const area = screen.getPrimaryDisplay().workAreaSize;
-  const height = Math.max(500, Math.min(1300, Math.floor(area.height * 0.94)));
+  const k = Math.min((area.width * 0.88) / 480, (area.height * 0.88 - 30) / 320);
   const win = new BrowserWindow({
-    width: Math.round((height * 480) / 650), height, minWidth: 360, minHeight: 360,
+    width: Math.round(480 * k), height: Math.round(320 * k), useContentSize: true, minWidth: 360, minHeight: 270,
     backgroundColor: "#111111", title: "Ashveil",
     webPreferences: { contextIsolation: true, sandbox: true },
   });

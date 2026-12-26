@@ -15,6 +15,8 @@ Windows 10 and 11. It is not signed, so Windows warns about it the first time.
    (click rows, right-click to go back, hold on the field to walk) and a two-screen layout (scene
    on top, touch panel below; F2 also switches). Both are off by default.
 
+The test menu for trying out battles is on F9 (or Menu > Debug); `MAC_APP.md` says what it can do.
+
 Saves are kept in the app's own storage, separate from any browser.
 
 ## Building it

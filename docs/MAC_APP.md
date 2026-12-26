@@ -35,7 +35,13 @@ switches, both remembered: "Screens" (or F2) adds a second screen below like the
 handhelds, with the area map, your party, big battle buttons and a d-pad; "Mouse & touch" turns on
 clicking, tapping and walking with the pointer (described above). Both are off by default.
 
+The window opens in the shape of one screen and takes the shape of two when the second one is turned on.
+
 Saves are kept by the app itself (one slot, from the menu). They survive closing the app and updating it.
+
+For trying out battles there is a test menu: F9 on the field, or Menu > Debug. It can swap the party for a random team, start a fight
+against a random team, any trainer, two trainers at once or a boss that calls for help, choose the battle field all fights start on, and
+hand out any item.
 
 ## Windows
 
