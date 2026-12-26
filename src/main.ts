@@ -16,12 +16,13 @@ import { drawDepths } from "./render/depths";
 import { OverworldRenderer, themeOf, hasDepths, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
+import { EvolutionScreen } from "./ui/evolution";
 import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, trainerLabel, type Line } from "./ui/battleScene";
 import type { BossDef, Id, ItemDef, TrainerDef, TrainerMon } from "./core/types";
 import { NO_EFFECT, treat } from "./core/bag";
-import { tryEvolve, type EvoTrigger } from "./core/evolution";
+import { findEvolution, type EvoTrigger } from "./core/evolution";
 import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
 import { HINGE, bottomBackdrop, button, navPad, minimap } from "./ui/touchScreen";
 import { CALL, COMMANDS } from "./ui/battleScene";
@@ -100,8 +101,9 @@ let mode: Mode = { kind: "title", cursor: 0 };
 let toast: { text: string; until: number } | null = null;
 const toastQueue: string[] = [];
 const say = (text: string) => { toastQueue.push(text); };
+const quiet = () => mode.kind === "screen" && !!mode.screen.quiet;
 function tickToast(now: number) {
-  if (toast && now < toast.until) return;
+  if ((toast && now < toast.until) || quiet()) return;
   toast = null;
   const next = toastQueue.shift();
   if (next) toast = { text: next, until: now + 1600 + 25 * next.length };
@@ -573,15 +575,24 @@ function openMoveOffer() {
   }) };
 }
 
-function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
-  const before = displayName(data, c);
-  const r = tryEvolve(data, c, trigger);
-  if (!r) return false;
-  state.noteCaught(r.to);
-  r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
-  const learned = r.learned.map((id) => data.getMove(id).name);
-  say(`${before} evolved into ${data.getSpecies(r.to).name}!${learned.length ? " Learned " + learned.join(", ") + "." : ""}`);
-  return true;
+/** Shows everyone in the list who evolves now, one after the other, each followed by the moves it would have to forget another for. */
+function playEvolutions(list: Creature[], trigger: EvoTrigger, done: (evolved: number) => void, evolved = 0): void {
+  const i = list.findIndex((c) => findEvolution(data, c, trigger));
+  if (i < 0) return done(evolved);
+  const c = list[i], evo = findEvolution(data, c, trigger)!, rest = list.slice(i + 1);
+  mode = { kind: "screen", screen: new EvolutionScreen(data, sprites, c, evo, trigger.kind === "levelUp", (offered) => {
+    if (!offered) return playEvolutions(rest, trigger, done, evolved);
+    state.noteCaught(c.speciesId);
+    askMoves(c, offered, () => playEvolutions(rest, trigger, done, evolved + 1));
+  }) };
+}
+/** Asks about each of these moves a creature could learn, then goes on. */
+function askMoves(c: Creature, moves: Id[], done: () => void): void {
+  const move = moves[0];
+  if (!move) return done();
+  const next = () => askMoves(c, moves.slice(1), done);
+  if (c.moves.some((m) => m.id === move)) return next();
+  mode = { kind: "screen", screen: new MoveLearnScreen(data, sprites, c, move, (r) => { const lines = learnLines(data, c, move, r); say(lines[lines.length - 1]); next(); }) };
 }
 
 function openBag() {
@@ -614,8 +625,8 @@ function useOutside(it: ItemDef, c: Creature, move?: number) {
     if (r.levelsGained <= 0) { say(NO_EFFECT); return; }
     state.removeItem(id);
     say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
-    r.offered.forEach((m) => moveOffers.push({ creature: c, move: m }));
-    announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
+    askMoves(c, r.offered, () => playEvolutions([c], { kind: "levelUp", switches: state.d.switches }, () => (mode = { kind: "overworld" })));
+    if (mode.kind === "screen") return;
   } else if (it.mint) {
     if ((c.mintNature ?? c.nature) === it.mint.nature) { say(NO_EFFECT); return; }
     // smelling the mint: its own nature stays, the stats grow as the mint's nature
@@ -623,8 +634,9 @@ function useOutside(it: ItemDef, c: Creature, move?: number) {
     state.removeItem(id);
     say(`${displayName(data, c)}'s stats may grow differently now that it has smelled the ${it.name}!`);
   } else if (it.category === "evolution") {
-    if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
-    else say("It had no effect.");
+    const back = mode;
+    playEvolutions([c], { kind: "item", item: id }, (n) => { if (n) { state.removeItem(id); mode = { kind: "overworld" }; } else { say("It had no effect."); mode = back; } });
+    return;
   } else {
     const lines = treat(data, id, c, displayName(data, c), move);
     if (!lines) { say(NO_EFFECT); return; }
@@ -755,12 +767,9 @@ function finishBattle(m: BattleMode) {
   }
   moveOffers.push(...b.moveOffers);
   mode = { kind: "overworld" };
-  // level-up evolutions (level, level_gender, happiness, flag) for anyone who levelled this battle
-  for (const c of state.d.party) {
-    if (c.hp <= 0 || c.level <= (m.levelsBefore.get(c.uid) ?? c.level)) continue;
-    announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
-  }
-  m.onEnd(won && b.winner !== 1);
+  // anyone who levelled this battle may evolve now (level, level_gender, happiness, flag), before the story goes on
+  const grown = state.d.party.filter((c) => c.hp > 0 && c.level > (m.levelsBefore.get(c.uid) ?? c.level));
+  playEvolutions(grown, { kind: "levelUp", switches: state.d.switches }, () => { mode = { kind: "overworld" }; m.onEnd(won && b.winner !== 1); });
 }
 
 /** Who can come in: the bench, less anyone the partner's switch, chosen just before, is already bringing in. */
@@ -1317,7 +1326,7 @@ function drawFrame(now: number) {
     case "screen": if (mode.screen.overField) drawOverworld(); mode.screen.draw(); break;
   }
   tickToast(now);
-  if (toast) {
+  if (toast && !quiet()) {
     const lines = gfxWrap(toast.text, W - 60, 12);
     // with a menu open the notice goes to the bottom so it never covers the choices
     const top = mode.kind === "menu" || mode.kind === "screen" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 56;

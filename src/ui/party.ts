@@ -13,6 +13,8 @@ export interface Screen {
   key(k: string): void; draw(): void;
   /** Draw the field behind this screen (it is see-through). */
   overField?: boolean;
+  /** Short notices wait until this screen has closed. */
+  quiet?: boolean;
 }
 
 const isOk = (k: string) => k === "z" || k === "Enter" || k === " ";
