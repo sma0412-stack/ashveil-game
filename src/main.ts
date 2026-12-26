@@ -143,7 +143,7 @@ function newGame() {
   state.d.money = ng?.money ?? 0;
   ensureTrainerCard();
   ow = new Overworld(data, state, rng);
-  mode = { kind: "overworld" };
+  startScript(runScript(ng?.script ?? [], state, data));
 }
 
 async function continueGame() {

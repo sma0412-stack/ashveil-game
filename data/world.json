@@ -7,7 +7,29 @@
     "items": {
       "potion": 2
     },
-    "money": 300
+    "money": 300,
+    "script": [
+      {
+        "cmd": "say",
+        "text": "Mount Kadrath. Nobody alive has seen it from the outside."
+      },
+      {
+        "cmd": "say",
+        "text": "Its people live in the hollows, one layer above the next, warmed by something very old that sleeps at the bottom. Up top there are gardens. Down here are the Underlevels, where the lamps burn all day because there is no day."
+      },
+      {
+        "cmd": "effect",
+        "effect": "shake"
+      },
+      {
+        "cmd": "say",
+        "text": "The lamps swing on their chains. Dust comes down like flour. It is the third tremor this week."
+      },
+      {
+        "cmd": "say",
+        "text": "When it stops, you put on your boots and go outside."
+      }
+    ]
   },
   "maps": [
     {
@@ -200,11 +222,120 @@
       ],
       "npcs": [
         {
+          "id": "heirloom",
+          "name": "Something glinting",
+          "look": "sparkle",
+          "x": 28,
+          "y": 10,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Wedged between two broken floor slabs: a small brass lantern clasp. This must be Odile's."
+            },
+            {
+              "cmd": "setSwitch",
+              "key": "sq-heirloom-found",
+              "value": true
+            }
+          ],
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "sq-heirloom-started"
+              },
+              {
+                "switch": "sq-heirloom-found",
+                "is": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "tunnel-kid",
+          "name": "Tunnel kid",
+          "x": 16,
+          "y": 12,
+          "script": [
+            {
+              "cmd": "say",
+              "text": "The burrowers in the tunnels dig the same routes the old builders used. That's what my gran says."
+            },
+            {
+              "cmd": "say",
+              "text": "She says the carved waystones only answer to their line. Catch one and they'll pull you through!"
+            }
+          ],
+          "outfit": {
+            "style": "child",
+            "top": "#c8803a",
+            "hairStyle": 3
+          }
+        },
+        {
+          "id": "trader",
+          "name": "Tamsin, wandering trader",
+          "look": "trader",
+          "x": 27,
+          "y": 8,
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-trader",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-trader",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tamsin",
+                  "text": "Back again, Pilgrim? Have a look."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "wandering-trader"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Tamsin",
+              "text": "Safe roads. I'll be somewhere along them."
+            }
+          ],
+          "outfit": {
+            "style": "apron",
+            "top": "#7a4a2a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          }
+        },
+        {
           "id": "nest-box",
           "name": "Nest box",
-          "look": "box",
           "x": 11,
           "y": 6,
+          "look": "box",
+          "visibleIf": {
+            "switch": "has-starter",
+            "is": false
+          },
           "script": [
             {
               "cmd": "say",
@@ -272,19 +403,29 @@
             },
             {
               "cmd": "say",
-              "text": "It hops out of the box and sticks close to your heels."
+              "text": "It hops out of the box and sticks close to your heels. The other two watch it go, and then curl up in the warm spot it left."
+            },
+            {
+              "cmd": "say",
+              "text": "Under the straw lie three capture orbs in a knotted cloth. Whoever hid them never came back for them."
+            },
+            {
+              "cmd": "giveItem",
+              "item": "capture-orb",
+              "qty": 3
             }
-          ],
-          "visibleIf": {
-            "switch": "has-starter",
-            "is": false
-          }
+          ]
         },
         {
           "id": "corwin",
           "name": "Corwin Dahl",
           "x": 16,
           "y": 8,
+          "outfit": {
+            "style": "villager",
+            "top": "#4a6a8a",
+            "accent": "#d8c8a0"
+          },
           "script": [
             {
               "cmd": "if",
@@ -295,8 +436,13 @@
               "then": [
                 {
                   "cmd": "say",
-                  "text": "Still no partner? The nest box behind your place. Go on, they already like you.",
-                  "speaker": "Corwin Dahl"
+                  "speaker": "Corwin Dahl",
+                  "text": "You felt that one too? Dad didn't even look up from his soup. That's how normal it's getting."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Corwin Dahl",
+                  "text": "Nobody walks the tunnels alone now. The nest box behind your place, go on. They already like you better than they like me."
                 }
               ],
               "else": [
@@ -309,8 +455,13 @@
                   "then": [
                     {
                       "cmd": "say",
-                      "text": "Finally picked one! Come on, a quick spar. Mine's been itching for it.",
-                      "speaker": "Corwin Dahl"
+                      "speaker": "Corwin Dahl",
+                      "text": "Look at that. It isn't even biting you."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Corwin Dahl",
+                      "text": "Quick spar? If the tunnels are as bad as people say, I want to know now which of us can't take a hit."
                     },
                     {
                       "cmd": "battle",
@@ -319,13 +470,18 @@
                     },
                     {
                       "cmd": "say",
-                      "text": "Fine, fine, you win. Did you feel that tremor earlier? Something's spooking the tunnel creatures.",
-                      "speaker": "Corwin Dahl"
+                      "speaker": "Corwin Dahl",
+                      "text": "All right. It's you, then. I'll pretend I'm not annoyed."
                     },
                     {
                       "cmd": "say",
-                      "text": "One came out of the east tunnel looking... wrong. Twisted. Watch yourself in there.",
-                      "speaker": "Corwin Dahl"
+                      "speaker": "Corwin Dahl",
+                      "text": "The Concord pays double for tunnel work now, did you hear? Double, for holes that keep falling in. Pia's school money is right there on the wall, on a poster."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Corwin Dahl",
+                      "text": "Something came out of the east tunnel last night. It looked like one of ours, only... like somebody had drawn it from memory. Catch yourself a friend or two before you go near it."
                     }
                   ],
                   "else": [
@@ -338,15 +494,20 @@
                       "then": [
                         {
                           "cmd": "say",
-                          "text": "The thing in the east tunnel is still out there. Nobody wants to go near it.",
-                          "speaker": "Corwin Dahl"
+                          "speaker": "Corwin Dahl",
+                          "text": "It's still in the east tunnel. The neighbours have started leaving their lamps on."
                         }
                       ],
                       "else": [
                         {
                           "cmd": "say",
-                          "text": "A Pilgrim. You. Huh. Don't forget the rest of us down here when you're up top.",
-                          "speaker": "Corwin Dahl"
+                          "speaker": "Corwin Dahl",
+                          "text": "A Pilgrim. You. Huh."
+                        },
+                        {
+                          "cmd": "say",
+                          "speaker": "Corwin Dahl",
+                          "text": "Don't forget the rest of us when you're up where the air's clean."
                         }
                       ]
                     }
@@ -354,18 +515,19 @@
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "villager",
-            "top": "#4a6a8a",
-            "accent": "#d8c8a0"
-          }
+          ]
         },
         {
           "id": "odile",
           "name": "Neighbour Odile",
           "x": 23,
           "y": 7,
+          "outfit": {
+            "style": "apron",
+            "top": "#8a5a7a",
+            "accent": "#e8e0d0",
+            "hairStyle": 2
+          },
           "script": [
             {
               "cmd": "if",
@@ -375,8 +537,8 @@
               "then": [
                 {
                   "cmd": "say",
-                  "text": "I keep it on the shelf now, where the floor's solid. Thank you again.",
-                  "speaker": "Odile"
+                  "speaker": "Odile",
+                  "text": "I keep it on the shelf now, where the floor's solid. Thank you again."
                 }
               ],
               "else": [
@@ -388,17 +550,27 @@
                   "then": [
                     {
                       "cmd": "say",
-                      "text": "My mother's lantern clasp! You found it in all that rubble?",
-                      "speaker": "Odile"
+                      "speaker": "Odile",
+                      "text": "My mother's lantern clasp! You went into that hole for it?"
                     },
                     {
                       "cmd": "say",
-                      "text": "Please, take these. It's not much, but it's what I have.",
-                      "speaker": "Odile"
+                      "speaker": "Odile",
+                      "text": "She wore it every day of the great dark, before the Concord strung the lamps. I'd have hated for the mountain to keep it."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Odile",
+                      "text": "Take these. It's not much, but it's what I have."
                     },
                     {
                       "cmd": "giveItem",
                       "item": "super-potion",
+                      "qty": 2
+                    },
+                    {
+                      "cmd": "giveItem",
+                      "item": "oran-berry",
                       "qty": 2
                     },
                     {
@@ -410,13 +582,13 @@
                   "else": [
                     {
                       "cmd": "say",
-                      "text": "The floor of my back room fell in during the last tremor. My mother's lantern clasp went down with it.",
-                      "speaker": "Odile"
+                      "speaker": "Odile",
+                      "text": "The floor of my back room fell in during the last tremor. I was in the kitchen. I'm always in the kitchen, thank goodness."
                     },
                     {
                       "cmd": "say",
-                      "text": "If you see something glinting by the collapse, would you bring it to me?",
-                      "speaker": "Odile"
+                      "speaker": "Odile",
+                      "text": "My mother's lantern clasp went down with it. If you see something glinting by the collapse, would you bring it to me?"
                     },
                     {
                       "cmd": "setSwitch",
@@ -427,89 +599,15 @@
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "apron",
-            "top": "#8a5a7a",
-            "accent": "#e8e0d0",
-            "hairStyle": 2
-          }
-        },
-        {
-          "id": "heirloom",
-          "name": "Something glinting",
-          "look": "sparkle",
-          "x": 28,
-          "y": 10,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Wedged between two broken floor slabs: a small brass lantern clasp. This must be Odile's."
-            },
-            {
-              "cmd": "setSwitch",
-              "key": "sq-heirloom-found",
-              "value": true
-            }
-          ],
-          "visibleIf": {
-            "all": [
-              {
-                "switch": "sq-heirloom-started"
-              },
-              {
-                "switch": "sq-heirloom-found",
-                "is": false
-              }
-            ]
-          }
-        },
-        {
-          "id": "tunnel-kid",
-          "name": "Tunnel kid",
-          "x": 16,
-          "y": 12,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "The burrowers in the tunnels dig the same routes the old builders used. That's what my gran says."
-            },
-            {
-              "cmd": "say",
-              "text": "She says the carved waystones only answer to their line. Catch one and they'll pull you through!"
-            }
-          ],
-          "outfit": {
-            "style": "child",
-            "top": "#c8803a",
-            "hairStyle": 3
-          }
+          ]
         },
         {
           "id": "distorted",
           "name": "Distorted creature",
-          "look": "creature",
           "x": 34,
           "y": 19,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "A gaunt creature crouches in the dark. Its outline flickers, as if the air around it is the wrong shape."
-            },
-            {
-              "cmd": "bossBattle",
-              "boss": "distorted-tunnel-creature",
-              "winSwitch": "ch1-distorted-faced"
-            },
-            {
-              "cmd": "say",
-              "text": "The creature shudders, the flicker fades, and it bolts deeper into the tunnels."
-            },
-            {
-              "cmd": "say",
-              "text": "Footsteps behind you. Someone has been watching."
-            }
-          ],
+          "look": "creature",
+          "spriteId": "302",
           "visibleIf": {
             "all": [
               {
@@ -520,13 +618,53 @@
                 "is": false
               }
             ]
-          }
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "A gaunt creature crouches in the dark with its back to you. Its outline flickers, as if the air around it were the wrong shape."
+            },
+            {
+              "cmd": "say",
+              "text": "It turns its head. Its eyes are cut like glass, and there is nothing behind them."
+            },
+            {
+              "cmd": "bossBattle",
+              "boss": "distorted-tunnel-creature",
+              "winSwitch": "ch1-distorted-faced"
+            },
+            {
+              "cmd": "say",
+              "text": "The flicker goes out of it all at once. It looks at its own hands as though they were new, and bolts deeper into the tunnels."
+            },
+            {
+              "cmd": "say",
+              "text": "Footsteps behind you. Someone has been watching."
+            }
+          ]
         },
         {
           "id": "iolanthe",
           "name": "Old Keeper Iolanthe",
           "x": 32,
           "y": 18,
+          "outfit": {
+            "style": "elder",
+            "top": "#5a4a7a",
+            "accent": "#c8a050",
+            "hair": "#e8e4dc"
+          },
+          "visibleIf": {
+            "all": [
+              {
+                "switch": "ch1-distorted-faced"
+              },
+              {
+                "switch": "ch1-named-pilgrim",
+                "is": false
+              }
+            ]
+          },
           "script": [
             {
               "cmd": "if",
@@ -537,23 +675,28 @@
               "then": [
                 {
                   "cmd": "say",
-                  "text": "You walked toward that thing when everyone else walked away. I saw it.",
-                  "speaker": "Old Keeper Iolanthe"
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "You walked toward that thing when everyone else walked away. I saw it."
                 },
                 {
                   "cmd": "say",
-                  "text": "What you faced has a name up above, though few say it aloud. The mountain is losing its balance.",
-                  "speaker": "Old Keeper Iolanthe"
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "Don't be frightened of it. Be sorry for it. It was a perfectly ordinary creature a month ago."
                 },
                 {
                   "cmd": "say",
-                  "text": "The Confluences need someone who belongs to neither the Concord nor the Choir to go and see for themselves.",
-                  "speaker": "Old Keeper Iolanthe"
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "What you faced has a name up above, though few will say it aloud. The mountain is losing its balance."
                 },
                 {
                   "cmd": "say",
-                  "text": "I am naming you a Pilgrim. I'm sorry it comes with so little choice.",
-                  "speaker": "Old Keeper Iolanthe"
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "Twelve Confluences keep it steady, and they need someone who belongs to neither the Concord nor the Choir to go and see for themselves."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "I am naming you a Pilgrim. I'm sorry it comes with so little choice. It never does."
                 },
                 {
                   "cmd": "setSwitch",
@@ -576,8 +719,17 @@
                 },
                 {
                   "cmd": "say",
-                  "text": "Take the lift up to Hearthfall. Both factions will want to meet the new Pilgrim.",
-                  "speaker": "Old Keeper Iolanthe"
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "And this, from an old road I used to walk. A creature that carries it stops hurrying to become something else. It stands firmer for that."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "eviolite"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Old Keeper Iolanthe",
+                  "text": "Take the lift up to Hearthfall. Both factions will want to meet the new Pilgrim. Listen to both. Then listen to what they don't say."
                 },
                 {
                   "cmd": "say",
@@ -585,79 +737,289 @@
                 }
               ]
             }
-          ],
-          "visibleIf": {
-            "all": [
-              {
-                "switch": "ch1-distorted-faced"
-              },
-              {
-                "switch": "ch1-named-pilgrim",
-                "is": false
-              }
-            ]
-          },
-          "outfit": {
-            "style": "elder",
-            "top": "#5a4a7a",
-            "accent": "#c8a050",
-            "hair": "#e8e4dc"
-          }
+          ]
         },
         {
-          "id": "trader",
-          "name": "Tamsin, wandering trader",
-          "look": "trader",
-          "x": 27,
-          "y": 8,
+          "id": "ul-pell",
+          "name": "Scavenger Pell",
+          "x": 7,
+          "y": 18,
+          "outfit": {
+            "style": "hood",
+            "top": "#6a5a4a",
+            "accent": "#a89060"
+          },
           "script": [
             {
               "cmd": "if",
               "cond": {
-                "switch": "met-trader",
-                "is": false
+                "switch": "beat-ul-pell"
               },
               "then": [
                 {
                   "cmd": "say",
-                  "speaker": "Tamsin",
-                  "text": "Tamsin Vell, wandering trader. I walk the lift-roads with whatever the mountain lets me carry."
-                },
-                {
-                  "cmd": "say",
-                  "speaker": "Tamsin",
-                  "text": "Every Confluence that settles opens another road for me, so the more marks you earn, the more I'll have on my back."
-                },
-                {
-                  "cmd": "setSwitch",
-                  "key": "met-trader",
-                  "value": true
+                  "speaker": "Pell",
+                  "text": "They say the lifts drop less these days. Fewer lifts, that's why."
                 }
               ],
               "else": [
                 {
                   "cmd": "say",
-                  "speaker": "Tamsin",
-                  "text": "Back again, Pilgrim? Have a look."
+                  "speaker": "Pell",
+                  "text": "Finders keepers is the law down here. Everything that falls off a lift is mine. You're standing on some of it."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "ul-pell",
+                  "winSwitch": "beat-ul-pell"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Pell",
+                  "text": "Fine! Keep the orbs, too."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "capture-orb",
+                  "qty": 2
                 }
               ]
-            },
-            {
-              "cmd": "shop",
-              "shop": "wandering-trader"
-            },
-            {
-              "cmd": "say",
-              "speaker": "Tamsin",
-              "text": "Safe roads. I'll be somewhere along them."
             }
-          ],
+          ]
+        },
+        {
+          "id": "ul-marta",
+          "name": "Old Digger Marta",
+          "x": 25,
+          "y": 17,
+          "outfit": {
+            "style": "miner",
+            "top": "#6a4a3a",
+            "accent": "#d8a040",
+            "hair": "#c8c4bc"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-ul-marta"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Marta",
+                  "text": "It's saying more than it used to, the rock."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Marta",
+                  "text": "Forty years I dug for the Concord. You know what the first lesson is? Listen to the rock. You know what the last one is? Nobody asks what it said."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "ul-marta",
+                  "winSwitch": "beat-ul-marta"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Marta",
+                  "text": "Ha! You've got ears. Take this. My old foreman would have a fit."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "tablet-mud-shot"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ul-jory",
+          "name": "Lampwright Jory",
+          "x": 38,
+          "y": 10,
           "outfit": {
             "style": "apron",
-            "top": "#7a4a2a",
-            "accent": "#d8c8a0",
-            "hairStyle": 3
-          }
+            "top": "#4a4a5a",
+            "accent": "#ffd070"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-ul-jory"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Jory",
+                  "text": "If it goes out while you're in there, walk toward the smell of oil."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Jory",
+                  "text": "Don't touch the lamp. It's the last one before the dark, and I've walked back here to relight it six times since breakfast."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "ul-jory",
+                  "winSwitch": "beat-ul-jory"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Jory",
+                  "text": "Seven times, now. Go on, take a berry. You look worse than my lamp."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "oran-berry",
+                  "qty": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-4-21",
+          "name": "Something on the ground",
+          "x": 4,
+          "y": 21,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-4-21",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-4-21",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "potion",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-38-15",
+          "name": "Something on the ground",
+          "x": 38,
+          "y": 15,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-38-15",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-38-15",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "oran-berry",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-8-21",
+          "name": "Something on the ground",
+          "x": 8,
+          "y": 21,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-8-21",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-8-21",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "capture-orb",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-39-20",
+          "name": "Something on the ground",
+          "x": 39,
+          "y": 20,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-39-20",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-39-20",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "hard-stone",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-38-5",
+          "name": "Something on the ground",
+          "x": 38,
+          "y": 5,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-38-5",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-38-5",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "tablet-struggle-bug",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-underlevels-19-3",
+          "name": "Something on the ground",
+          "x": 19,
+          "y": 3,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-underlevels-19-3",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-underlevels-19-3",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "potion",
+              "qty": 1
+            }
+          ]
         }
       ],
       "encounters": {
@@ -665,27 +1027,45 @@
         "table": [
           {
             "speciesId": "50",
-            "minLevel": 3,
-            "maxLevel": 5,
-            "weight": 30
+            "minLevel": 4,
+            "maxLevel": 6,
+            "weight": 22
           },
           {
             "speciesId": "19",
-            "minLevel": 3,
-            "maxLevel": 5,
-            "weight": 35
-          },
-          {
-            "speciesId": "74",
             "minLevel": 4,
             "maxLevel": 6,
             "weight": 20
           },
           {
+            "speciesId": "41",
+            "minLevel": 4,
+            "maxLevel": 7,
+            "weight": 16
+          },
+          {
+            "speciesId": "74",
+            "minLevel": 4,
+            "maxLevel": 7,
+            "weight": 14
+          },
+          {
             "speciesId": "529",
             "minLevel": 4,
-            "maxLevel": 6,
-            "weight": 15
+            "maxLevel": 7,
+            "weight": 12
+          },
+          {
+            "speciesId": "524",
+            "minLevel": 5,
+            "maxLevel": 7,
+            "weight": 9
+          },
+          {
+            "speciesId": "527",
+            "minLevel": 5,
+            "maxLevel": 7,
+            "weight": 7
           }
         ]
       }
@@ -751,6 +1131,13 @@
           "name": "Hearthkeeper Maren",
           "x": 7,
           "y": 2,
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          },
           "script": [
             {
               "cmd": "if",
@@ -765,6 +1152,11 @@
                   "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
                 },
                 {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Maren",
+                  "text": "The water remembers, too. If one of yours has forgotten something it used to know, bring it to me and we'll listen."
+                },
+                {
                   "cmd": "setSwitch",
                   "key": "met-hearthspring",
                   "value": true
@@ -773,7 +1165,7 @@
             },
             {
               "cmd": "choice",
-              "text": "Shall I let your creatures rest in the spring?",
+              "text": "What do your creatures need?",
               "options": [
                 {
                   "label": "Rest",
@@ -794,7 +1186,55 @@
                   ]
                 },
                 {
-                  "label": "Not now",
+                  "label": "Remember a move",
+                  "then": [
+                    {
+                      "cmd": "if",
+                      "cond": {
+                        "switch": "mark-verdant-hollow"
+                      },
+                      "then": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Maren",
+                          "text": "You carry a mark. Then the water will show you older things as well, what their mothers' mothers knew."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember",
+                          "inherited": true
+                        }
+                      ],
+                      "else": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Maren",
+                          "text": "Sit by the edge. Let it look at its own reflection for a while."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Let one catch up",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Maren",
+                      "text": "Some of them fall behind. That's no shame. The deep pool gives them the strength of the ones they walk with."
+                    },
+                    {
+                      "cmd": "service",
+                      "service": "catchUp"
+                    }
+                  ]
+                },
+                {
+                  "label": "Nothing now",
                   "then": [
                     {
                       "cmd": "say",
@@ -805,14 +1245,7 @@
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "robe",
-            "top": "#a8483a",
-            "accent": "#f0d8a0",
-            "hair": "#e8e4dc",
-            "hairStyle": 2
-          }
+          ]
         }
       ]
     },
@@ -1148,63 +1581,6 @@
           }
         },
         {
-          "id": "nessa",
-          "name": "Nessa Thorne",
-          "x": 21,
-          "y": 14,
-          "script": [
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "ch2-met-nessa",
-                "is": false
-              },
-              "then": [
-                {
-                  "cmd": "say",
-                  "text": "So the Pilgrim title went to someone from the Underlevels. My mother kept a Confluence for thirty years.",
-                  "speaker": "Nessa Thorne"
-                },
-                {
-                  "cmd": "say",
-                  "text": "Show me you can actually battle, and maybe I'll stop thinking it's a joke.",
-                  "speaker": "Nessa Thorne"
-                },
-                {
-                  "cmd": "battle",
-                  "trainer": "nessa-ch2",
-                  "winSwitch": "ch2-met-nessa"
-                },
-                {
-                  "cmd": "say",
-                  "text": "...Fine. You're not hopeless. The Wellspring terminal is east. Don't embarrass the title.",
-                  "speaker": "Nessa Thorne"
-                },
-                {
-                  "cmd": "say",
-                  "text": "(Hearthfall's east road is open.)"
-                }
-              ],
-              "else": [
-                {
-                  "cmd": "say",
-                  "text": "Still here? The terminal is east.",
-                  "speaker": "Nessa Thorne"
-                }
-              ]
-            }
-          ],
-          "visibleIf": {
-            "switch": "ch2-met-factions"
-          },
-          "outfit": {
-            "style": "villager",
-            "top": "#2a7a7a",
-            "accent": "#f0c040",
-            "hairStyle": 2
-          }
-        },
-        {
           "id": "quartermaster",
           "name": "Pilgrim quartermaster",
           "x": 32,
@@ -1256,202 +1632,6 @@
             "style": "apron",
             "top": "#6a5a3a",
             "accent": "#c8b890"
-          }
-        },
-        {
-          "id": "messenger",
-          "name": "Hearthfall messenger",
-          "x": 16,
-          "y": 18,
-          "script": [
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "sq-messenger-done"
-              },
-              "then": [
-                {
-                  "cmd": "say",
-                  "text": "Routes are straight now. I owe you one.",
-                  "speaker": "Messenger"
-                }
-              ],
-              "else": [
-                {
-                  "cmd": "if",
-                  "cond": {
-                    "all": [
-                      {
-                        "switch": "sq-msg-depot"
-                      },
-                      {
-                        "switch": "sq-msg-stall"
-                      }
-                    ]
-                  },
-                  "then": [
-                    {
-                      "cmd": "say",
-                      "text": "So the depot wants its crates first and the stall wants its letters first, and they're both on my one round.",
-                      "speaker": "Messenger"
-                    },
-                    {
-                      "cmd": "choice",
-                      "text": "What do you suggest?",
-                      "options": [
-                        {
-                          "label": "Depot first, it feeds the lifts",
-                          "then": [
-                            {
-                              "cmd": "addRep",
-                              "faction": "concord",
-                              "value": 3
-                            },
-                            {
-                              "cmd": "say",
-                              "text": "Depot first it is. The stall won't love it.",
-                              "speaker": "Messenger"
-                            }
-                          ]
-                        },
-                        {
-                          "label": "Stall first, the letters are urgent",
-                          "then": [
-                            {
-                              "cmd": "addRep",
-                              "faction": "choir",
-                              "value": 3
-                            },
-                            {
-                              "cmd": "say",
-                              "text": "Stall first, then. The depot clerk will grumble.",
-                              "speaker": "Messenger"
-                            }
-                          ]
-                        },
-                        {
-                          "label": "Split the round in two",
-                          "then": [
-                            {
-                              "cmd": "say",
-                              "text": "Two trips. More walking, but nobody waits too long. Fair.",
-                              "speaker": "Messenger"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "cmd": "giveItem",
-                      "item": "super-potion"
-                    },
-                    {
-                      "cmd": "setSwitch",
-                      "key": "sq-messenger-done",
-                      "value": true
-                    }
-                  ],
-                  "else": [
-                    {
-                      "cmd": "say",
-                      "text": "The Concord depot and the Choir stall both say their delivery comes first. I can't do both at once!",
-                      "speaker": "Messenger"
-                    },
-                    {
-                      "cmd": "say",
-                      "text": "Could you ask each of them what they actually need?",
-                      "speaker": "Messenger"
-                    },
-                    {
-                      "cmd": "setSwitch",
-                      "key": "sq-messenger-started",
-                      "value": true
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "outfit": {
-            "style": "hood",
-            "top": "#8a6a3a",
-            "accent": "#5a7a4a"
-          }
-        },
-        {
-          "id": "depot-clerk",
-          "name": "Concord depot clerk",
-          "x": 13,
-          "y": 18,
-          "script": [
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "sq-messenger-started"
-              },
-              "then": [
-                {
-                  "cmd": "say",
-                  "text": "The crates are lift parts. If they're late, a whole lift section stays shut.",
-                  "speaker": "Depot clerk"
-                },
-                {
-                  "cmd": "setSwitch",
-                  "key": "sq-msg-depot",
-                  "value": true
-                }
-              ],
-              "else": [
-                {
-                  "cmd": "say",
-                  "text": "Depot business only, sorry.",
-                  "speaker": "Depot clerk"
-                }
-              ]
-            }
-          ],
-          "outfit": {
-            "style": "villager",
-            "top": "#3a4a6a",
-            "accent": "#c8a050"
-          }
-        },
-        {
-          "id": "stall-keeper",
-          "name": "Choir stall keeper",
-          "x": 29,
-          "y": 18,
-          "script": [
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "sq-messenger-started"
-              },
-              "then": [
-                {
-                  "cmd": "say",
-                  "text": "Those letters are families asking about people hurt in the tremors. They shouldn't wait.",
-                  "speaker": "Stall keeper"
-                },
-                {
-                  "cmd": "setSwitch",
-                  "key": "sq-msg-stall",
-                  "value": true
-                }
-              ],
-              "else": [
-                {
-                  "cmd": "say",
-                  "text": "Seeds, mostly. And news, if you want it.",
-                  "speaker": "Stall keeper"
-                }
-              ]
-            }
-          ],
-          "outfit": {
-            "style": "apron",
-            "top": "#6a3a8a",
-            "accent": "#e8d8f0"
           }
         },
         {
@@ -1508,6 +1688,663 @@
             "accent": "#d8c8a0",
             "hairStyle": 3
           }
+        },
+        {
+          "id": "stone-carver",
+          "name": "Stonecarver Idris",
+          "x": 12,
+          "y": 12,
+          "outfit": {
+            "style": "miner",
+            "top": "#7a6a5a",
+            "accent": "#c8b890",
+            "hair": "#5a4a3a"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-carver",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Idris",
+                  "text": "The first Pilgrims cut what their creatures knew into stone, so it wouldn't be lost with them. I copy the copies."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Idris",
+                  "text": "A creature reads a tablet once and has it for good. The stone stays yours. Read it to as many as you like."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Idris",
+                  "text": "Every Confluence that trusts you opens another wall for me to copy from, so come back when you've earned a mark."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-carver",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Idris",
+                  "text": "Mind the dust."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "stone-carver"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Idris",
+              "text": "Two hands, please. They're heavier than they look."
+            }
+          ]
+        },
+        {
+          "id": "outfitter",
+          "name": "Outfitter Wenna",
+          "x": 29,
+          "y": 12,
+          "outfit": {
+            "style": "apron",
+            "top": "#4a6a5a",
+            "accent": "#e8d8b0",
+            "hairStyle": 1
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "met-outfitter",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Wenna",
+                  "text": "Something to hold, something to chew on when it goes wrong. You'd be surprised how many Pilgrims walk out of here with nothing but orbs."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Wenna",
+                  "text": "Whatever your creatures use up in a fight, they find again afterwards. Don't ask me how. I've stopped asking."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "met-outfitter",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Wenna",
+                  "text": "Back in one piece. Good."
+                }
+              ]
+            },
+            {
+              "cmd": "shop",
+              "shop": "outfitter"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Wenna",
+              "text": "Give it to the one who needs it, not the one you like best."
+            }
+          ]
+        },
+        {
+          "id": "hf-cass",
+          "name": "Lamplighter Cass",
+          "x": 6,
+          "y": 13,
+          "outfit": {
+            "style": "guard",
+            "top": "#3a4a6a",
+            "accent": "#ffd070"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-hf-cass"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Cass",
+                  "text": "Lamp forty-one flickers when the drills start. They've told me not to write that down."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Cass",
+                  "text": "Four hundred lamps in this district, and I know every one by name. The Concord keeps them burning. I'll fight anyone who says otherwise. Do you say otherwise?"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "hf-cass",
+                  "winSwitch": "beat-hf-cass"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Cass",
+                  "text": "Well. You didn't actually say it. Here, for good manners."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "charcoal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hf-fen",
+          "name": "Novice Fen",
+          "x": 37,
+          "y": 6,
+          "outfit": {
+            "style": "robe",
+            "top": "#6a3a8a",
+            "accent": "#e8d8f0",
+            "hairStyle": 1
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-hf-fen"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Fen",
+                  "text": "Sister Wren says anger is only grief with its boots on."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Fen",
+                  "text": "The Choir teaches that you should feel the mountain breathe before you raise your voice. I've felt it! It's angry! Do you want to fight?"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "hf-fen",
+                  "winSwitch": "beat-hf-fen"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Fen",
+                  "text": "...I may have skipped the breathing part."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "miracle-seed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hf-tove",
+          "name": "Old Fighter Tove",
+          "x": 24,
+          "y": 4,
+          "outfit": {
+            "style": "elder",
+            "top": "#7a3a3a",
+            "accent": "#c8a878",
+            "hair": "#b8b4ac"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-hf-tove"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tove",
+                  "text": "Two that work together beat two that hit hard. I've bet money on it."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Tove",
+                  "text": "You there, Pilgrim. Ever fought with two at once? The mountain won't always send its trouble one at a time."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tove",
+                  "text": "It's not twice the work. It's one creature making room for the other. Let me show you."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "hf-tove",
+                  "winSwitch": "beat-hf-tove"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Tove",
+                  "text": "See? You were watching both of mine. Good. Now watch both of yours."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "tablet-helping-hand"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hf-child",
+          "name": "Child by the pool",
+          "x": 17,
+          "y": 14,
+          "outfit": {
+            "style": "child",
+            "top": "#c8803a",
+            "accent": "#d8c8a0",
+            "hairStyle": 3
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "\"The water's warm because the mountain is. My teacher says it's warmer than when she was small.\""
+            },
+            {
+              "cmd": "say",
+              "text": "\"She didn't sound happy about it.\""
+            }
+          ]
+        },
+        {
+          "id": "hf-old-man",
+          "name": "Old man on the steps",
+          "x": 26,
+          "y": 13,
+          "outfit": {
+            "style": "elder",
+            "top": "#6a6a5a",
+            "accent": "#d8c8a0",
+            "hair": "#d8d4cc"
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Old man",
+              "text": "Everybody asks who hits hardest. I ask who moves first, and who's still standing when the first one's tired."
+            },
+            {
+              "cmd": "say",
+              "speaker": "Old man",
+              "text": "Slow the fast ones. Wear out the big ones. And read the sheet before a formal match, for pity's sake. They show it to you for a reason."
+            }
+          ]
+        },
+        {
+          "id": "nessa",
+          "name": "Nessa Thorne",
+          "x": 21,
+          "y": 14,
+          "outfit": {
+            "style": "villager",
+            "top": "#2a7a7a",
+            "accent": "#f0c040",
+            "hairStyle": 2
+          },
+          "visibleIf": {
+            "switch": "ch2-met-factions"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "ch2-met-nessa",
+                "is": false
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "So the Pilgrim title went to someone from the Underlevels. My mother has kept a Confluence for thirty years, and nobody asked her who she'd send."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "Do it properly, then. Formal rules: we show each other our teams, no bags, no swapping when somebody drops."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "Show me you can actually battle, and maybe I'll stop thinking it's a joke."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "nessa-ch2",
+                  "winSwitch": "ch2-met-nessa"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "...Fine. You're not hopeless."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "You leave yourself open, though. Every single time. Here, before I have to watch it again."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "tablet-protect"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "The Wellspring terminal is east. Don't embarrass the title."
+                },
+                {
+                  "cmd": "say",
+                  "text": "(Hearthfall's east road is open.)"
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Nessa Thorne",
+                  "text": "Still here? The terminal is east."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "messenger",
+          "name": "Hearthfall messenger",
+          "x": 16,
+          "y": 18,
+          "outfit": {
+            "style": "hood",
+            "top": "#8a6a3a",
+            "accent": "#5a7a4a"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-done"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Messenger",
+                  "text": "Routes are straight now. I owe you one."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "if",
+                  "cond": {
+                    "all": [
+                      {
+                        "switch": "sq-msg-depot"
+                      },
+                      {
+                        "switch": "sq-msg-stall"
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Messenger",
+                      "text": "So the depot wants its crates first and the stall wants its letters first, and they're both on my one round."
+                    },
+                    {
+                      "cmd": "choice",
+                      "text": "What do you suggest?",
+                      "options": [
+                        {
+                          "label": "Depot first, it feeds the lifts",
+                          "then": [
+                            {
+                              "cmd": "addRep",
+                              "faction": "concord",
+                              "value": 3
+                            },
+                            {
+                              "cmd": "say",
+                              "speaker": "Messenger",
+                              "text": "Depot first it is. The stall won't love it."
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Stall first, the letters are urgent",
+                          "then": [
+                            {
+                              "cmd": "addRep",
+                              "faction": "choir",
+                              "value": 3
+                            },
+                            {
+                              "cmd": "say",
+                              "speaker": "Messenger",
+                              "text": "Stall first, then. The depot clerk will grumble."
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Split the round in two",
+                          "then": [
+                            {
+                              "cmd": "say",
+                              "speaker": "Messenger",
+                              "text": "Two trips. More walking, but nobody waits too long. Fair."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Messenger",
+                      "text": "Take my spare scarf. It's seen every street in this town and it hasn't let me down yet."
+                    },
+                    {
+                      "cmd": "giveItem",
+                      "item": "silk-scarf"
+                    },
+                    {
+                      "cmd": "giveItem",
+                      "item": "super-potion"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-messenger-done",
+                      "value": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Messenger",
+                      "text": "The Concord depot and the Choir stall both say their delivery comes first. I can't do both at once!"
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Messenger",
+                      "text": "Could you ask each of them what they actually need?"
+                    },
+                    {
+                      "cmd": "setSwitch",
+                      "key": "sq-messenger-started",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "depot-clerk",
+          "name": "Concord depot clerk",
+          "x": 13,
+          "y": 18,
+          "outfit": {
+            "style": "villager",
+            "top": "#3a4a6a",
+            "accent": "#c8a050"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-started"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Depot clerk",
+                  "text": "The crates are lift parts. If they're late, a whole lift section stays shut, and there are people at the bottom of it."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "sq-msg-depot",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Depot clerk",
+                  "text": "Depot business only, sorry."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stall-keeper",
+          "name": "Choir stall keeper",
+          "x": 29,
+          "y": 18,
+          "outfit": {
+            "style": "apron",
+            "top": "#6a3a8a",
+            "accent": "#e8d8f0"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "sq-messenger-started"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Stall keeper",
+                  "text": "Those letters are families asking after people hurt in the tremors. They shouldn't wait on a crate."
+                },
+                {
+                  "cmd": "setSwitch",
+                  "key": "sq-msg-stall",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Stall keeper",
+                  "text": "Seeds, mostly. And news, if you want it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "found-hearthfall-39-14",
+          "name": "Something on the ground",
+          "x": 39,
+          "y": 14,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-hearthfall-39-14",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-hearthfall-39-14",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "oran-berry",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-hearthfall-4-20",
+          "name": "Something on the ground",
+          "x": 4,
+          "y": 20,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-hearthfall-4-20",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-hearthfall-4-20",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "capture-orb",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-hearthfall-29-3",
+          "name": "Something on the ground",
+          "x": 29,
+          "y": 3,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-hearthfall-29-3",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-hearthfall-29-3",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "super-potion",
+              "qty": 1
+            }
+          ]
         }
       ]
     },
@@ -1572,6 +2409,13 @@
           "name": "Hearthkeeper Ottilie",
           "x": 7,
           "y": 2,
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          },
           "script": [
             {
               "cmd": "if",
@@ -1586,6 +2430,11 @@
                   "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
                 },
                 {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Ottilie",
+                  "text": "The water remembers, too. If one of yours has forgotten something it used to know, bring it to me and we'll listen."
+                },
+                {
                   "cmd": "setSwitch",
                   "key": "met-hearthspring",
                   "value": true
@@ -1594,7 +2443,7 @@
             },
             {
               "cmd": "choice",
-              "text": "Shall I let your creatures rest in the spring?",
+              "text": "What do your creatures need?",
               "options": [
                 {
                   "label": "Rest",
@@ -1615,7 +2464,55 @@
                   ]
                 },
                 {
-                  "label": "Not now",
+                  "label": "Remember a move",
+                  "then": [
+                    {
+                      "cmd": "if",
+                      "cond": {
+                        "switch": "mark-verdant-hollow"
+                      },
+                      "then": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Ottilie",
+                          "text": "You carry a mark. Then the water will show you older things as well, what their mothers' mothers knew."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember",
+                          "inherited": true
+                        }
+                      ],
+                      "else": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Ottilie",
+                          "text": "Sit by the edge. Let it look at its own reflection for a while."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Let one catch up",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Ottilie",
+                      "text": "Some of them fall behind. That's no shame. The deep pool gives them the strength of the ones they walk with."
+                    },
+                    {
+                      "cmd": "service",
+                      "service": "catchUp"
+                    }
+                  ]
+                },
+                {
+                  "label": "Nothing now",
                   "then": [
                     {
                       "cmd": "say",
@@ -1626,14 +2523,7 @@
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "robe",
-            "top": "#a8483a",
-            "accent": "#f0d8a0",
-            "hair": "#e8e4dc",
-            "hairStyle": 2
-          }
+          ]
         }
       ]
     },
@@ -1719,65 +2609,6 @@
       ],
       "triggers": [
         {
-          "id": "checkpoint",
-          "x": 21,
-          "y": 10,
-          "w": 4,
-          "on": "enter",
-          "requires": {
-            "switch": "beat-drillers",
-            "is": false
-          },
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Two Concord drillers block the corridor. \"Terminal's restricted. Pilgrim papers don't stop a creature battle, though.\""
-            },
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "beat-driller-1",
-                "is": false
-              },
-              "then": [
-                {
-                  "cmd": "battle",
-                  "trainer": "concord-driller-1",
-                  "winSwitch": "beat-driller-1"
-                }
-              ]
-            },
-            {
-              "cmd": "if",
-              "cond": {
-                "switch": "beat-driller-2",
-                "is": false
-              },
-              "then": [
-                {
-                  "cmd": "say",
-                  "text": "\"My turn. Let's see you do that twice.\"",
-                  "speaker": "Driller"
-                },
-                {
-                  "cmd": "battle",
-                  "trainer": "concord-driller-2",
-                  "winSwitch": "beat-driller-2"
-                }
-              ]
-            },
-            {
-              "cmd": "setSwitch",
-              "key": "beat-drillers",
-              "value": true
-            },
-            {
-              "cmd": "say",
-              "text": "\"Go on through. Don't touch anything.\""
-            }
-          ]
-        },
-        {
           "id": "terminal",
           "x": 18,
           "y": 5,
@@ -1825,112 +2656,380 @@
               "text": "A tunnel heavy with the smell of moss. You should check in at the terminal first."
             }
           ]
+        },
+        {
+          "id": "checkpoint",
+          "x": 21,
+          "y": 10,
+          "w": 4,
+          "on": "enter",
+          "requires": {
+            "switch": "beat-drillers",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "text": "Two Concord drillers step across the corridor, shoulder to shoulder."
+            },
+            {
+              "cmd": "say",
+              "speaker": "Hask",
+              "text": "Terminal's restricted. And before you wave papers at me, I can't read that without my glasses."
+            },
+            {
+              "cmd": "say",
+              "speaker": "Venn",
+              "text": "Pilgrim papers don't stop a creature battle, though. We go in together. It's how we work, one digs and one holds the roof."
+            },
+            {
+              "cmd": "battle",
+              "trainer": "concord-driller-1",
+              "second": "concord-driller-2",
+              "winSwitch": "beat-drillers"
+            },
+            {
+              "cmd": "say",
+              "speaker": "Hask",
+              "text": "Let them through, Venn."
+            },
+            {
+              "cmd": "say",
+              "speaker": "Venn",
+              "text": "...Pilgrim? If you get as far down as the new shaft, don't stand near the walls. They sweat."
+            }
+          ]
         }
       ],
       "npcs": [
         {
           "id": "driller-1",
-          "name": "Concord driller",
+          "name": "Driller Hask",
           "x": 22,
           "y": 11,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Keep moving, Pilgrim.",
-              "speaker": "Driller"
-            }
-          ],
-          "visibleIf": {
-            "switch": "beat-drillers",
-            "is": false
-          },
           "outfit": {
             "style": "miner",
             "top": "#5a5a6a",
             "bottom": "#3a4a6a",
             "hair": "#3a2a1a"
-          }
-        },
-        {
-          "id": "driller-2",
-          "name": "Concord driller",
-          "x": 23,
-          "y": 12,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Nothing to see.",
-              "speaker": "Driller"
-            }
-          ],
+          },
           "visibleIf": {
             "switch": "beat-drillers",
             "is": false
           },
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Hask",
+              "text": "Keep moving, Pilgrim."
+            }
+          ]
+        },
+        {
+          "id": "driller-2",
+          "name": "Driller Venn",
+          "x": 23,
+          "y": 12,
           "outfit": {
-            "style": "miner",
-            "top": "#6a5a4a",
-            "bottom": "#3a4a6a",
-            "hair": "#7a4a2a"
-          }
+            "style": "guard",
+            "top": "#3a4a6a",
+            "accent": "#c83a3a"
+          },
+          "visibleIf": {
+            "switch": "beat-drillers",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Venn",
+              "text": "Nothing to see."
+            }
+          ]
         },
         {
           "id": "terminal-clerk",
           "name": "Terminal clerk",
           "x": 19,
           "y": 8,
-          "script": [
-            {
-              "cmd": "say",
-              "text": "Pilgrim clearance. Fine. The lower terminals are sealed, by the way. Concord orders.",
-              "speaker": "Terminal clerk"
-            }
-          ],
           "outfit": {
             "style": "guard",
             "top": "#3a4a6a",
             "accent": "#c83a3a"
-          }
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "chapter": ">=",
+                "value": 4
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Terminal clerk",
+                  "text": "The Luminae lift is running again, for now. West side of the hall. Bring a coat you don't mind getting wet."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Terminal clerk",
+                  "text": "Pilgrim clearance. Fine. The lower terminals are sealed, by the way. Concord orders."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Terminal clerk",
+                  "text": "Verdant Hollow is the only road I can open today. Northeast tunnel. You'll smell it before you see it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wo-imre",
+          "name": "Surveyor Imre",
+          "x": 31,
+          "y": 14,
+          "outfit": {
+            "style": "villager",
+            "top": "#3a4a6a",
+            "accent": "#e8e0d0",
+            "hairStyle": 0
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-wo-imre"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Imre",
+                  "text": "Twelve, now."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Imre",
+                  "text": "Careful! That's a tremor gauge, not a footstool. It should read four. It has read eleven since Tuesday."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Imre",
+                  "text": "My superiors say the gauge is broken. Shall we find out what else is?"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "wo-imre",
+                  "winSwitch": "beat-wo-imre"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Imre",
+                  "text": "Not me, apparently. Keep this, it was throwing off the needle."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "magnet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wo-dunn",
+          "name": "Cable Rigger Dunn",
+          "x": 9,
+          "y": 9,
+          "outfit": {
+            "style": "miner",
+            "top": "#6a4a3a",
+            "accent": "#c8a050",
+            "hair": "#7a4a2a"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-wo-dunn"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Dunn",
+                  "text": "The old cables go down past where the maps stop. Nobody hung those. Nobody living."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Dunn",
+                  "text": "Every cable in this hall, I've hung from it. You want to talk about balance? Let's talk about balance."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "wo-dunn",
+                  "winSwitch": "beat-wo-dunn"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Dunn",
+                  "text": "Whew. That's my break over. Here, I only wear it for show."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "black-belt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "found-wellspring-outer-41-4",
+          "name": "Something on the ground",
+          "x": 41,
+          "y": 4,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-wellspring-outer-41-4",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-wellspring-outer-41-4",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "soft-sand",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-wellspring-outer-6-12",
+          "name": "Something on the ground",
+          "x": 6,
+          "y": 12,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-wellspring-outer-6-12",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-wellspring-outer-6-12",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "super-potion",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-wellspring-outer-37-16",
+          "name": "Something on the ground",
+          "x": 37,
+          "y": 16,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-wellspring-outer-37-16",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-wellspring-outer-37-16",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "keen-orb",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-wellspring-outer-21-3",
+          "name": "Something on the ground",
+          "x": 21,
+          "y": 3,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-wellspring-outer-21-3",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-wellspring-outer-21-3",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "tablet-metal-claw",
+              "qty": 1
+            }
+          ]
         }
       ],
       "encounters": {
         "rate": 0.12,
         "table": [
           {
-            "speciesId": "50",
-            "minLevel": 7,
-            "maxLevel": 9,
-            "weight": 25
-          },
-          {
-            "speciesId": "19",
-            "minLevel": 7,
-            "maxLevel": 9,
-            "weight": 15
-          },
-          {
             "speciesId": "74",
-            "minLevel": 7,
-            "maxLevel": 10,
-            "weight": 20
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 16
           },
           {
             "speciesId": "529",
-            "minLevel": 8,
-            "maxLevel": 10,
-            "weight": 20
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 14
           },
           {
             "speciesId": "66",
-            "minLevel": 8,
-            "maxLevel": 10,
-            "weight": 10
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 15
           },
           {
             "speciesId": "27",
-            "minLevel": 8,
-            "maxLevel": 10,
-            "weight": 10
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 15
+          },
+          {
+            "speciesId": "81",
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 14
+          },
+          {
+            "speciesId": "304",
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 14
+          },
+          {
+            "speciesId": "41",
+            "minLevel": 9,
+            "maxLevel": 11,
+            "weight": 7
+          },
+          {
+            "speciesId": "218",
+            "minLevel": 10,
+            "maxLevel": 12,
+            "weight": 5
           }
         ]
       }
@@ -2417,6 +3516,314 @@
               }
             ]
           }
+        },
+        {
+          "id": "vh-ilse",
+          "name": "Moss Gatherer Ilse",
+          "x": 12,
+          "y": 9,
+          "outfit": {
+            "style": "apron",
+            "top": "#5a6a3a",
+            "accent": "#c8d8a0",
+            "hairStyle": 2
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-vh-ilse"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Ilse",
+                  "text": "The big stalk fell over last night. It took eighty years to grow and it fell over like a tired man."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Ilse",
+                  "text": "Mind the caps, they bruise. My creatures and I have picked this grove for eleven years, and we've never had a season like this one. Nothing roots."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "vh-ilse",
+                  "winSwitch": "beat-vh-ilse"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Ilse",
+                  "text": "Gently done. Here, brew this or bury it, it works either way."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "big-root"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vh-gaunt",
+          "name": "Lost Surveyor Gaunt",
+          "x": 40,
+          "y": 18,
+          "outfit": {
+            "style": "miner",
+            "top": "#4a5a7a",
+            "accent": "#c8a050"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-vh-gaunt"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Gaunt",
+                  "text": "I counted sixty kinds of moss. Sixty. The form has one line."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Gaunt",
+                  "text": "Concord survey. We're drilling four hundred lengths below this floor, and the report says there is nothing up here but moss."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Gaunt",
+                  "text": "I wanted to see the nothing for myself. I've been walking in it for two days. Don't sneak up on me!"
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "vh-gaunt",
+                  "winSwitch": "beat-vh-gaunt"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Gaunt",
+                  "text": "I'm going to have to write a very different report."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "focus-sash"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vh-perrin",
+          "name": "Acolyte Perrin",
+          "x": 6,
+          "y": 13,
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#8aba5a"
+          },
+          "script": [
+            {
+              "cmd": "if",
+              "cond": {
+                "switch": "beat-vh-perrin"
+              },
+              "then": [
+                {
+                  "cmd": "say",
+                  "speaker": "Perrin",
+                  "text": "The Keeper's garden stands together too. Remember that upstairs."
+                }
+              ],
+              "else": [
+                {
+                  "cmd": "say",
+                  "speaker": "Perrin",
+                  "text": "Two hives, two queens, one flower. They've learnt to share it. Watch how they stand together."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "vh-perrin",
+                  "winSwitch": "beat-vh-perrin"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Perrin",
+                  "text": "You broke them apart on purpose, didn't you? Clever. Rude, but clever."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "mental-herb"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-5-3",
+          "name": "Something on the ground",
+          "x": 5,
+          "y": 3,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-5-3",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-5-3",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "silver-powder",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-43-23",
+          "name": "Something on the ground",
+          "x": 43,
+          "y": 23,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-43-23",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-43-23",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "poison-barb",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-40-4",
+          "name": "Something on the ground",
+          "x": 40,
+          "y": 4,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-40-4",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-40-4",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "sharp-beak",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-16-24",
+          "name": "Something on the ground",
+          "x": 16,
+          "y": 24,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-16-24",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-16-24",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "sitrus-berry",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-42-6",
+          "name": "Something on the ground",
+          "x": 42,
+          "y": 6,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-42-6",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-42-6",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "super-potion",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-3-14",
+          "name": "Something on the ground",
+          "x": 3,
+          "y": 14,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-3-14",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-3-14",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "tablet-acid-spray",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "found-verdant-hollow-36-12",
+          "name": "Something on the ground",
+          "x": 36,
+          "y": 12,
+          "look": "sparkle",
+          "visibleIf": {
+            "switch": "found-verdant-hollow-36-12",
+            "is": false
+          },
+          "script": [
+            {
+              "cmd": "setSwitch",
+              "key": "found-verdant-hollow-36-12",
+              "value": true
+            },
+            {
+              "cmd": "giveItem",
+              "item": "keen-orb",
+              "qty": 2
+            }
+          ]
         }
       ],
       "encounters": {
@@ -2424,39 +3831,63 @@
         "table": [
           {
             "speciesId": "46",
-            "minLevel": 11,
-            "maxLevel": 13,
-            "weight": 25
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 12
           },
           {
             "speciesId": "43",
-            "minLevel": 11,
-            "maxLevel": 13,
-            "weight": 20
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 12
           },
           {
             "speciesId": "285",
-            "minLevel": 11,
-            "maxLevel": 14,
-            "weight": 15
-          },
-          {
-            "speciesId": "590",
             "minLevel": 12,
             "maxLevel": 14,
-            "weight": 15
+            "weight": 12
           },
           {
             "speciesId": "540",
-            "minLevel": 11,
-            "maxLevel": 13,
-            "weight": 15
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 12
+          },
+          {
+            "speciesId": "590",
+            "minLevel": 13,
+            "maxLevel": 15,
+            "weight": 11
           },
           {
             "speciesId": "755",
+            "minLevel": 13,
+            "maxLevel": 15,
+            "weight": 9
+          },
+          {
+            "speciesId": "742",
             "minLevel": 12,
             "maxLevel": 14,
             "weight": 10
+          },
+          {
+            "speciesId": "415",
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 8
+          },
+          {
+            "speciesId": "406",
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 8
+          },
+          {
+            "speciesId": "273",
+            "minLevel": 12,
+            "maxLevel": 14,
+            "weight": 6
           }
         ]
       }
@@ -2519,9 +3950,16 @@
       "npcs": [
         {
           "id": "spring-keeper",
-          "name": "Hearthkeeper Bram",
+          "name": "Hearthkeeper Joss",
           "x": 7,
           "y": 2,
+          "outfit": {
+            "style": "robe",
+            "top": "#a8483a",
+            "accent": "#f0d8a0",
+            "hair": "#e8e4dc",
+            "hairStyle": 2
+          },
           "script": [
             {
               "cmd": "if",
@@ -2532,8 +3970,13 @@
               "then": [
                 {
                   "cmd": "say",
-                  "speaker": "Hearthkeeper Bram",
+                  "speaker": "Hearthkeeper Joss",
                   "text": "Welcome to a Hearthspring. The mountain's heat rises through these pools, and the ember braziers never go out. Tired creatures come back from the water whole."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Hearthkeeper Joss",
+                  "text": "The water remembers, too. If one of yours has forgotten something it used to know, bring it to me and we'll listen."
                 },
                 {
                   "cmd": "setSwitch",
@@ -2544,14 +3987,14 @@
             },
             {
               "cmd": "choice",
-              "text": "Shall I let your creatures rest in the spring?",
+              "text": "What do your creatures need?",
               "options": [
                 {
                   "label": "Rest",
                   "then": [
                     {
                       "cmd": "say",
-                      "speaker": "Hearthkeeper Bram",
+                      "speaker": "Hearthkeeper Joss",
                       "text": "Into the warm water with them, then."
                     },
                     {
@@ -2559,31 +4002,72 @@
                     },
                     {
                       "cmd": "say",
-                      "speaker": "Hearthkeeper Bram",
+                      "speaker": "Hearthkeeper Joss",
                       "text": "There. Rested and whole. If you fall out there, it's here the mountain will carry you back to."
                     }
                   ]
                 },
                 {
-                  "label": "Not now",
+                  "label": "Remember a move",
+                  "then": [
+                    {
+                      "cmd": "if",
+                      "cond": {
+                        "switch": "mark-verdant-hollow"
+                      },
+                      "then": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Joss",
+                          "text": "You carry a mark. Then the water will show you older things as well, what their mothers' mothers knew."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember",
+                          "inherited": true
+                        }
+                      ],
+                      "else": [
+                        {
+                          "cmd": "say",
+                          "speaker": "Hearthkeeper Joss",
+                          "text": "Sit by the edge. Let it look at its own reflection for a while."
+                        },
+                        {
+                          "cmd": "service",
+                          "service": "remember"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Let one catch up",
                   "then": [
                     {
                       "cmd": "say",
-                      "speaker": "Hearthkeeper Bram",
+                      "speaker": "Hearthkeeper Joss",
+                      "text": "Some of them fall behind. That's no shame. The deep pool gives them the strength of the ones they walk with."
+                    },
+                    {
+                      "cmd": "service",
+                      "service": "catchUp"
+                    }
+                  ]
+                },
+                {
+                  "label": "Nothing now",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Hearthkeeper Joss",
                       "text": "The water will keep. Walk warm."
                     }
                   ]
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "robe",
-            "top": "#a8483a",
-            "accent": "#f0d8a0",
-            "hair": "#e8e4dc",
-            "hairStyle": 2
-          }
+          ]
         }
       ]
     },
@@ -2682,88 +4166,158 @@
       ],
       "npcs": [
         {
+          "id": "register",
+          "name": "Acolyte at the register",
+          "x": 14,
+          "y": 14,
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#c8d8a0"
+          },
+          "script": [
+            {
+              "cmd": "say",
+              "speaker": "Acolyte",
+              "text": "The Keeper hides nothing. Everything that grows here is written down: what it is, what it carries, what it does when it's cornered."
+            },
+            {
+              "cmd": "choice",
+              "text": "Read the Keeper's register?",
+              "options": [
+                {
+                  "label": "Yes",
+                  "then": [
+                    {
+                      "cmd": "sheet",
+                      "trainer": "verdant-keeper"
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Acolyte",
+                      "text": "Formal rules in this hall. No bags, no second thoughts when one of them falls. Come prepared."
+                    }
+                  ]
+                },
+                {
+                  "label": "No",
+                  "then": [
+                    {
+                      "cmd": "say",
+                      "speaker": "Acolyte",
+                      "text": "Bold. Or busy."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "acolyte-1",
-          "name": "Gardener acolyte",
+          "name": "Acolyte Lisle",
           "x": 12,
           "y": 11,
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#4a7a3a"
+          },
           "script": [
             {
               "cmd": "if",
               "cond": {
-                "switch": "beat-acolyte-1",
-                "is": false
+                "switch": "beat-acolyte-1"
               },
               "then": [
                 {
                   "cmd": "say",
-                  "text": "The Keeper tends; we prune. Let's see how you grow.",
-                  "speaker": "Acolyte"
-                },
-                {
-                  "cmd": "battle",
-                  "trainer": "verdant-acolyte-1",
-                  "winSwitch": "beat-acolyte-1"
+                  "speaker": "Lisle",
+                  "text": "Go slowly with him. He isn't slow, he only looks it."
                 }
               ],
               "else": [
                 {
                   "cmd": "say",
-                  "text": "Patient and strong. The Keeper will like you.",
-                  "speaker": "Acolyte"
+                  "speaker": "Lisle",
+                  "text": "The Keeper tends, and we prune. Let's see how you grow."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "acolyte-1",
+                  "winSwitch": "beat-acolyte-1"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Lisle",
+                  "text": "Patient and strong. The Keeper will like you."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "tablet-magical-leaf"
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "hood",
-            "top": "#3a6a3a",
-            "accent": "#4a7a3a"
-          }
+          ]
         },
         {
           "id": "acolyte-2",
-          "name": "Gardener acolyte",
+          "name": "Acolyte Bram",
           "x": 21,
           "y": 11,
+          "outfit": {
+            "style": "hood",
+            "top": "#3a6a3a",
+            "accent": "#4a7a3a"
+          },
           "script": [
             {
               "cmd": "if",
               "cond": {
-                "switch": "beat-acolyte-2",
-                "is": false
+                "switch": "beat-acolyte-2"
               },
               "then": [
                 {
                   "cmd": "say",
-                  "text": "Every tremor tears more roots. I fight so I don't have to think about it.",
-                  "speaker": "Acolyte"
-                },
-                {
-                  "cmd": "battle",
-                  "trainer": "verdant-acolyte-2",
-                  "winSwitch": "beat-acolyte-2"
+                  "speaker": "Bram",
+                  "text": "I replanted the east bed this morning. Third time."
                 }
               ],
               "else": [
                 {
                   "cmd": "say",
-                  "text": "Go on. The Keeper's waiting.",
-                  "speaker": "Acolyte"
+                  "speaker": "Bram",
+                  "text": "Every tremor tears more roots. I fight so I don't have to think about it."
+                },
+                {
+                  "cmd": "battle",
+                  "trainer": "acolyte-2",
+                  "winSwitch": "beat-acolyte-2"
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Bram",
+                  "text": "It didn't work. It never works. Go on, he's waiting."
+                },
+                {
+                  "cmd": "giveItem",
+                  "item": "tablet-pounce"
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "hood",
-            "top": "#3a6a3a",
-            "accent": "#4a7a3a"
-          }
+          ]
         },
         {
           "id": "keeper",
-          "name": "Keeper of Verdant Hollow",
+          "name": "Keeper Hollis Fern",
           "x": 16,
           "y": 6,
+          "outfit": {
+            "style": "robe",
+            "top": "#2a6a3a",
+            "accent": "#e0c060",
+            "hairStyle": 1
+          },
           "script": [
             {
               "cmd": "if",
@@ -2773,8 +4327,13 @@
               "then": [
                 {
                   "cmd": "say",
-                  "text": "Carry the mark carefully, Pilgrim. And tell them above what the tremors are doing to us.",
-                  "speaker": "Keeper of Verdant Hollow"
+                  "speaker": "Keeper Hollis Fern",
+                  "text": "Carry the mark carefully, Pilgrim. And tell them above what the tremors are doing to us."
+                },
+                {
+                  "cmd": "say",
+                  "speaker": "Keeper Hollis Fern",
+                  "text": "The next Confluence is Luminae Grotto. Ask its Keeper about the tide. Ask twice, if the first answer is short."
                 }
               ],
               "else": [
@@ -2793,13 +4352,18 @@
                   "then": [
                     {
                       "cmd": "say",
-                      "text": "You came through the blooms without forcing them. Most visitors don't.",
-                      "speaker": "Keeper of Verdant Hollow"
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "You came through the blooms without forcing them. Most visitors don't. Most visitors think a door is a kind of argument."
                     },
                     {
                       "cmd": "say",
-                      "text": "Every tremor from below shakes roots loose that took a century to grow. Remember that while we battle.",
-                      "speaker": "Keeper of Verdant Hollow"
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "This one here lost half its roots on Tuesday. It will battle anyway. It wants to know whether it still can. So do I."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "Win or lose, I'll be watering at six. Shall we?"
                     },
                     {
                       "cmd": "battle",
@@ -2808,8 +4372,13 @@
                     },
                     {
                       "cmd": "say",
-                      "text": "Then the mark is yours. Not as a trophy. As a promise to look closely.",
-                      "speaker": "Keeper of Verdant Hollow"
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "There. Did you see? It leaned, and it held."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "Then the mark is yours. Not as a trophy. As a promise to look closely."
                     },
                     {
                       "cmd": "setSwitch",
@@ -2817,35 +4386,51 @@
                       "value": true
                     },
                     {
-                      "cmd": "setChapter",
-                      "chapter": 4
-                    },
-                    {
                       "cmd": "say",
                       "text": "You earned the Verdant Hollow mark!"
                     },
                     {
+                      "cmd": "giveItem",
+                      "item": "tablet-u-turn"
+                    },
+                    {
                       "cmd": "say",
-                      "text": "Chapter 4: Currents Beneath. (This is the end of the current build.)"
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "Stepping back isn't giving ground, if you know who is stepping forward. That's all that tablet says."
+                    },
+                    {
+                      "cmd": "setChapter",
+                      "chapter": 4
+                    },
+                    {
+                      "cmd": "effect",
+                      "effect": "shake"
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "The hall shudders. Somewhere behind the moss, something that has stood for eighty years comes down."
+                    },
+                    {
+                      "cmd": "say",
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "...That's the fifth today. They come up from the southwest, always, from under the Grotto. Go and see, Pilgrim. Please."
+                    },
+                    {
+                      "cmd": "say",
+                      "text": "Chapter 4: Currents Beneath"
                     }
                   ],
                   "else": [
                     {
                       "cmd": "say",
-                      "text": "My acolytes will test you first. Patience in battle, too.",
-                      "speaker": "Keeper of Verdant Hollow"
+                      "speaker": "Keeper Hollis Fern",
+                      "text": "My acolytes will want to meet you first. There's no hurry. There's never as much hurry as people think."
                     }
                   ]
                 }
               ]
             }
-          ],
-          "outfit": {
-            "style": "robe",
-            "top": "#2a6a3a",
-            "accent": "#e0c060",
-            "hairStyle": 1
-          }
+          ]
         }
       ]
     }

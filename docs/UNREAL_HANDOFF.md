@@ -161,6 +161,11 @@ afterwards in `Messages` (who joined, what Pickup found, money).
 **The bag outside battle.** `UseItem(ItemId, PartyIndex, MoveIndex)` covers medicine, mints and items that give levels or make a creature
 evolve, and those that change an ability. `bUsed` is false, and the item still there, when it would have done nothing.
 
+**Maps that change.** A tile in a map's `legend` may have an `alt`: `{ "if": <condition>, "solid": false, "look": ... }`. While the condition holds the
+tile is that instead (water that has run off, a bridge that has swung over). Check the conditions after every script (`EvaluateCondition`-style through
+`GameState::checkCondition`) and swap the meshes and collision. `newGame.script` in `world.json` is the scene that opens a new game: run it after `NewGame`.
+A trigger with `once` also fires for a player who arrives inside it.
+
 **Getting ready between battles.** A script can stop at a request of kind `Service`: `remember` (list `GetRememberableMoves(PartyIndex,
 bInherited)`, then `LearnMove`), `catchUp` (`GetCatchUpLevel()`, then `CatchUp(PartyIndex)`) or `train` (`Train(PartyIndex, Stat, Points)`,
 which returns what the stat has afterwards). Tablets (pocket `tablet` in `GetBag()`) teach the same way: `WhyTabletFails(ItemId, PartyIndex)`

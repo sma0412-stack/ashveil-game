@@ -593,7 +593,7 @@ bool UAshveilGameSubsystem::UpdateTriggers(const FString& MapId, const TArray<FS
 void UAshveilGameSubsystem::ArriveInMap(const FString& MapId, const TArray<FString>& InsideTriggerIds)
 {
 	if (!Data || !State || !Data->maps.has(ToStd(MapId))) return;
-	if (Triggers) Triggers->arrive(ToStdList(InsideTriggerIds));
+	if (Triggers) Triggers->arrive(Data->getMap(ToStd(MapId)), ToStdList(InsideTriggerIds));
 	if (Meter) Meter->reset();
 	initPuzzles(*State, Data->getMap(ToStd(MapId)));
 }

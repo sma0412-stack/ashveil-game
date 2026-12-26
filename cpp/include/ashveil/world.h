@@ -58,6 +58,7 @@ class ScriptRunner {
   const GameData& data_;
   std::vector<Frame> stack_;
   const json* pending_ = nullptr;
+  std::vector<const json*> open_; // the options on offer in the choice being asked
   ScriptRequest request_;
   Status status_ = Status::Waiting;
 };
@@ -115,7 +116,7 @@ class TriggerTracker {
   /** Returns the trigger that fires, or nullptr. `insideIds` are the zones the player overlaps now. */
   const json* update(GameState& s, const json& map, const std::vector<std::string>& insideIds, bool running);
   /** After a warp: zones you arrive inside don't count as entered. */
-  void arrive(const std::vector<std::string>& insideIds);
+  void arrive(const json& map, const std::vector<std::string>& insideIds);
  private:
   std::set<std::string> inside_, ranIn_;
 };

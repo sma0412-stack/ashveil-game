@@ -1,5 +1,9 @@
 [
   { "id": "corwin-ch1", "trainer": "corwin-ch1", "level": 5, "size": 1, "adds": { "oneOf": ["607-ashveil", "293-ashveil", "287-ashveil"] } },
-  { "id": "nessa-ch2", "trainer": "nessa-ch2", "level": 11, "size": 4, "adds": { "maps": ["underlevels"] } },
-  { "id": "verdant-keeper", "trainer": "verdant-keeper", "level": 16, "map": "verdant-confluence", "adds": { "maps": ["wellspring-outer", "verdant-hollow"], "species": ["755"] } }
+  { "id": "distorted", "boss": "distorted-tunnel-creature", "level": 9, "size": 4, "adds": { "maps": ["underlevels"] } },
+  { "id": "tove", "trainer": "hf-tove", "level": 11, "size": 4, "adds": { "held": { "oran-berry": 6, "eviolite": 1, "pecha-berry": 2, "cheri-berry": 3, "persim-berry": 2, "hard-stone": 1 }, "tablets": ["mud-shot", "struggle-bug"] } },
+  { "id": "nessa-ch2", "trainer": "nessa-ch2", "level": 12, "size": 6, "adds": { "held": { "charcoal": 1, "miracle-seed": 1, "silk-scarf": 1 }, "tablets": ["helping-hand", "acid-spray", "rock-tomb", "swift", "facade"] } },
+  { "id": "drillers", "trainer": "concord-driller-1", "second": "concord-driller-2", "level": 12, "adds": { "tablets": ["protect"] } },
+  { "id": "acolyte-2", "trainer": "acolyte-2", "level": 15, "map": "verdant-confluence", "adds": { "maps": ["wellspring-outer", "verdant-hollow"], "species": ["755"], "held": { "magnet": 1, "black-belt": 1, "soft-sand": 1, "silver-powder": 1, "poison-barb": 1, "sharp-beak": 1, "sitrus-berry": 2, "big-root": 1, "focus-sash": 1, "mental-herb": 1 }, "tablets": ["metal-claw", "flame-charge", "bullet-seed", "charge-beam", "chilling-water", "trailblaze", "thief", "disarming-voice", "icy-wind", "endure"] } },
+  { "id": "verdant-keeper", "trainer": "verdant-keeper", "level": 16, "map": "verdant-confluence", "adds": { "tablets": ["magical-leaf", "pounce"] } }
 ]

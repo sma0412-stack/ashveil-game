@@ -96,7 +96,7 @@
           }
         },
         {
-          "text": "Defeat both of the Keeper's acolytes.",
+          "text": "Defeat both of the Keeper's acolytes. (The register in the hall shows the Keeper's team.)",
           "doneIf": {
             "all": [
               {
@@ -109,7 +109,7 @@
           }
         },
         {
-          "text": "Challenge the Keeper of Verdant Hollow for the mark.",
+          "text": "Challenge Keeper Hollis Fern for the mark. Formal rules: no bag, both teams shown.",
           "doneIf": {
             "switch": "mark-verdant-hollow"
           }

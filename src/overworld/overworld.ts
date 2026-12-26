@@ -5,6 +5,7 @@ import { rootSpecies } from "../core/forms";
 import { wildAbility } from "../core/training";
 import { type Rng, randInt } from "../core/rng";
 import type { Facing, GameState } from "./gameState";
+import { mapNow } from "./mapState";
 
 /**
  * Free-movement overworld. Maps are still drawn and collided as tiles, but the player moves
@@ -116,7 +117,7 @@ export class Overworld {
     }
   }
 
-  get map(): MapDef { return this.data.getMap(this.state.d.position.map); }
+  get map(): MapDef { return mapNow(this.data.getMap(this.state.d.position.map), this.state); }
 
   initPuzzles(map: MapDef) {
     for (const [k, p] of Object.entries(map.puzzles ?? {})) if (this.state.getPuzzle(k) === undefined) this.state.setPuzzle(k, p.initial);
@@ -319,8 +320,8 @@ export class Overworld {
     this.grassDistance = 0;
     this.resetTrail();
     this.initPuzzles(this.map);
-    // arriving inside a zone doesn't count as entering it
-    this.insideTriggers = new Set(this.triggersAt(tx, ty).map((t) => t.id));
+    // arriving inside a zone doesn't count as entering it, except for scenes that only happen once
+    this.insideTriggers = new Set(this.triggersAt(tx, ty).filter((t) => !t.once).map((t) => t.id));
     this.ranIn.clear();
   }
 

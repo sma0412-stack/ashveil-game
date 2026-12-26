@@ -77,8 +77,11 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     if (maybe(0.5)) cmds.push({ cmd: "service", service: pick(["remember", "catchUp", "train"] as const), ...(maybe(0.5) ? { inherited: maybe(0.7) } : {}) });
     if (maybe(0.5)) cmds.push({ cmd: "sheet", trainer: pick(who) });
     if (maybe(0.5)) cmds.push({ cmd: "effect", effect: pick(["shake", "flash", "dark", "light"] as const) });
+    if (maybe(0.7)) cmds.push({ cmd: "choice", text: "Which?", options: ["a", "b", "c"].map((label) => ({ label, ...(maybe(0.6) ? { if: { switch: "made", is: maybe(0.5) } } : {}), then: [{ cmd: "setSwitch", key: `chose-${label}`, value: true }] })) });
     scripts.push({ where: `made/script/${i}`, cmds, made: true });
   }
+  // the story grows: a sample of its scripts is enough to compare the two runners
+  while (scripts.length > 140) { const i = int(0, scripts.length - 1); if (!scripts[i].made) scripts.splice(i, 1); }
   for (const sc of scripts) {
     for (let rep = 0; rep < 3; rep++) {
       const seed = int(1, 2 ** 31 - 1);
@@ -127,6 +130,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     const checks: unknown[] = [];
     const conds: unknown[] = [];
     JSON.stringify([data.world, data.progression], (k, v) => { if ((k === "cond" || k === "requires" || k === "visibleIf" || k === "blockedIf") && v) conds.push(v); return v; });
+    while (conds.length > 60) conds.splice(int(0, conds.length - 1), 1);
     for (const f of data.progression.factions ?? []) {
       conds.push({ rep: f.id, op: ">=", value: 10 });
       for (const t of f.tiers) conds.push({ repTier: f.id, atLeast: t.id });

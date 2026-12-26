@@ -29,8 +29,9 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
     switch (c.cmd) {
       case "say": yield { kind: "say", text: c.text, speaker: c.speaker }; break;
       case "choice": {
-        const idx: number = yield { kind: "choice", text: c.text, options: c.options.map((o) => o.label) };
-        const opt = c.options[idx];
+        const open = c.options.filter((o) => !o.if || state.check(o.if));
+        const idx: number = yield { kind: "choice", text: c.text, options: open.map((o) => o.label) };
+        const opt = open[idx];
         if (opt) { const r = yield* runScript(opt.then, state, data); if (r === "aborted") return r; }
         break;
       }

@@ -14,7 +14,9 @@ const tileAt = (m: MapDef, x: number, y: number) => {
   const ch = m.tiles[y]?.[x];
   return ch === undefined ? undefined : m.legend[ch];
 };
-const walkable = (m: MapDef, x: number, y: number) => { const t = tileAt(m, x, y); return !!t && !t.solid; };
+/** Free as the map stands at the start; `openable`: free at some point (drained water, a bridge that swings over). */
+const walkable = (m: MapDef, x: number, y: number) => { const t = tileAt(m, x, y); return !!t && !t.solid && !t.alt?.solid; };
+const openable = (m: MapDef, x: number, y: number) => { const t = tileAt(m, x, y); return !!t && (!t.solid || t.alt?.solid === false); };
 const zoneTiles = (z: { x: number; y: number; w?: number; h?: number }) => {
   const out: [number, number][] = [];
   for (let y = z.y; y < z.y + (z.h ?? 1); y++) for (let x = z.x; x < z.x + (z.w ?? 1); x++) out.push([x, y]);
@@ -24,7 +26,7 @@ const zoneTiles = (z: { x: number; y: number; w?: number; h?: number }) => {
 function walkScripts(cmds: ScriptCmd[], fn: (c: ScriptCmd) => void) {
   for (const c of cmds) {
     fn(c);
-    if (c.cmd === "choice") c.options.forEach((o) => walkScripts(o.then, fn));
+    if (c.cmd === "choice") c.options.forEach((o) => { fn({ cmd: "if", cond: o.if ?? { all: [] }, then: [] }); walkScripts(o.then, fn); });
     if (c.cmd === "if") { walkScripts(c.then, fn); walkScripts(c.else ?? [], fn); }
   }
 }
@@ -35,7 +37,7 @@ function walkCond(c: Condition | undefined, fn: (c: Condition) => void) {
   if ("any" in c) c.any.forEach((x) => walkCond(x, fn));
 }
 const allScripts = () => {
-  const out: { where: string; script: ScriptCmd[] }[] = [];
+  const out: { where: string; script: ScriptCmd[] }[] = [{ where: "newGame", script: data.world.newGame?.script ?? [] }];
   for (const m of maps.values()) {
     for (const n of m.npcs) out.push({ where: `${m.id}/npc:${n.id}`, script: n.script });
     for (const t of m.triggers ?? []) out.push({ where: `${m.id}/trigger:${t.id}`, script: t.script });
@@ -56,7 +58,7 @@ describe("map geometry", () => {
       const warpTiles = new Set(m.warps.flatMap((wp) => zoneTiles(wp).map(([x, y]) => `${x},${y}`)));
       for (let y = 0; y < m.tiles.length; y++) for (let x = 0; x < w; x++) {
         const edge = x === 0 || y === 0 || x === w - 1 || y === m.tiles.length - 1;
-        if (edge && walkable(m, x, y) && !warpTiles.has(`${x},${y}`)) problems.push(`open edge tile at ${x},${y}`);
+        if (edge && openable(m, x, y) && !warpTiles.has(`${x},${y}`)) problems.push(`open edge tile at ${x},${y}`);
       }
       expect(problems).toEqual([]);
     });
@@ -67,6 +69,7 @@ describe("map geometry", () => {
     const bad: string[] = [];
     for (const m of maps.values()) for (const [ch, t] of Object.entries(m.legend)) {
       if ((ch === "~" || t.look === "water") && !t.solid) bad.push(`${m.id} '${ch}'`);
+      if (t.alt?.look === "water" && !(t.alt.solid ?? t.solid)) bad.push(`${m.id} '${ch}' (its other state)`);
     }
     expect(bad).toEqual([]);
   });
@@ -113,7 +116,7 @@ describe("warps, NPCs and triggers", () => {
     const bad: string[] = [];
     for (const m of maps.values()) for (const n of m.npcs) {
       if (!tileAt(m, n.x, n.y)) { bad.push(`${m.id}/${n.id}: off the map`); continue; }
-      const sides = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dx, dy]) => walkable(m, n.x + dx, n.y + dy));
+      const sides = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dx, dy]) => openable(m, n.x + dx, n.y + dy));
       if (!sides.length) bad.push(`${m.id}/${n.id}: no walkable tile next to it`);
     }
     expect(bad).toEqual([]);
@@ -122,7 +125,7 @@ describe("warps, NPCs and triggers", () => {
   it("triggers cover walkable tiles", () => {
     const bad: string[] = [];
     for (const m of maps.values()) for (const t of m.triggers ?? []) {
-      if (!zoneTiles(t).some(([x, y]) => walkable(m, x, y))) bad.push(`${m.id}/${t.id}: covers no walkable tile`);
+      if (!zoneTiles(t).some(([x, y]) => openable(m, x, y))) bad.push(`${m.id}/${t.id}: covers no walkable tile`);
     }
     expect(bad).toEqual([]);
   });
@@ -140,7 +143,7 @@ describe("warps, NPCs and triggers", () => {
       while (q.length) {
         const [x, y] = q.pop()!;
         const k = `${x},${y}`;
-        if (seen.has(k) || !walkable(m, x, y) || npcTile.has(k)) continue;
+        if (seen.has(k) || !openable(m, x, y) || npcTile.has(k)) continue;
         seen.add(k);
         q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
       }
@@ -182,6 +185,7 @@ describe("script references", () => {
       for (const t of m.triggers ?? []) { if (t.once) set.add(`trigger:${m.id}:${t.id}`); walkCond(t.requires, addCond(`${m.id}/trigger:${t.id}`)); }
       for (const n of m.npcs) walkCond(n.visibleIf, addCond(`${m.id}/npc:${n.id}`));
       for (const wp of m.warps) walkCond(wp.requires, addCond(`${m.id}/warp->${wp.toMap}`));
+      for (const [ch, t] of Object.entries(m.legend)) walkCond(t.alt?.if, addCond(`${m.id}/tile '${ch}'`));
     }
     // only chapters the built maps can finish (setChapter N means chapters below N are playable)
     let built = 0;

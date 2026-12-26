@@ -25,7 +25,7 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 | `unreal/Ashveil/Plugins/AshveilCore/` | COPY of `cpp/` made by `tools/sync-unreal.mjs`. Never edit the copy. |
 | `unreal/Ashveil/Content/GameData/` | COPY of the runtime JSON from `data/`. Never edit the copy. |
 | `unreal/Ashveil/Source/Ashveil/` | Unreal-side wrappers: `UAshveilGameSubsystem`, `UAshveilBattleSession`, `AAshveilCharacter`. |
-| `tools/` | Converters, importers, conformance exporters, the Unreal sync script. `tools/playthrough-bot.mts` plays the opening with the real engine and reports where it gets stuck (`npx tsx tools/playthrough-bot.mts --quiet`). |
+| `tools/` | Converters, importers, conformance exporters, the Unreal sync script. `tools/story-walker.mts` walks the whole story by itself and lists what nobody could reach (`npx tsx tools/story-walker.mts --log`; a test runs it too). `tools/fight-lab.mjs` measures how hard a fight is for what the player can own by then (`node tools/fight-lab.mjs <fight id> --team`, fights in `tools/fight-lab.json`). |
 | `desktop/` | Electron wrapper that packages `dist/` as a Mac app (`npm run build`, then `node desktop/build-mac.mjs`). See `docs/MAC_APP.md`. |
 | `docs/battle-mechanics-audit.md` | What the battle engine covers, what is missing and how sure we are of each rule. `battle-mechanics-history.md` is the old log: search it, don't read it. |
 | `ASHVEIL_DESIGN.md` | The region/story design document. |
@@ -85,6 +85,9 @@ Outside battle, `src/core/training.ts` holds what creatures can do to get ready:
 catch up in level, train effort values, change their ability. Its screens are `src/ui/prepare.ts` (scripts open them with `service` and `sheet`)
 and `src/ui/bag.ts`. A trainer with `formal` allows no bag and no Shift, and both teams are shown before the battle.
 
+Story data that changes with the state: `visibleIf` on people, `requires` on warps and triggers, `if` on an option of a choice, `alt` on a tile
+(another look, solid or not, while a condition holds: tides, bridges; `mapNow` in `src/overworld/mapState.ts`), `newGame.script` for the opening.
+
 The expert plays real turns on a copy, so a new rule needs nothing there. A new field of the battle that points at game data, or at something
 only ever replaced as a whole, goes into `SHARED` in `expert.ts`; a cache that must not follow the copy is cleared in `fork`. It knows the other side's whole
 team but never what was chosen for the turn. It takes 0.1 to 1 second a turn, so the app lets it think while the player chooses (`ponderAll`, `think`).
@@ -141,7 +144,7 @@ Unreal to see goes there (`writeState`).
   faints the player may try to run once.
 - Items that would do nothing are refused and not used up. Balls are hidden in trainer battles.
 - The box never leaves the party without a creature able to fight; boxed creatures are healed.
-- Whiteout halves money (Gen 1 to 3 style) and returns you to the last rest point.
+- A lost battle costs a tenth of the money (`progression.json` `lossFee`; without it half) and returns you to the last rest point.
 
 ## Working style for this repo
 

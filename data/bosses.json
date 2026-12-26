@@ -2,13 +2,21 @@
   "bosses": [
     {
       "id": "distorted-tunnel-creature",
-      "name": "Distorted Rattata",
+      "name": "Distorted Sableye",
       "shields": 1,
       "capturable": false,
-      "entryText": "A distorted Rattata lurches out of the dark! Its outline won't hold still.",
+      "aiTier": 2,
+      "entryText": "A distorted Sableye lurches out of the dark! Its outline won't hold still.",
       "mon": {
-        "speciesId": "19",
-        "level": 4
+        "speciesId": "302",
+        "level": 9,
+        "moves": [
+          "shadow-sneak",
+          "scratch",
+          "leer",
+          "confuse-ray"
+        ],
+        "item": "oran-berry"
       },
       "onEntry": {
         "message": "{name}'s glare is wrong somehow. It looks right through you."

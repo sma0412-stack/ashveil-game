@@ -2,146 +2,199 @@
   {
     "id": "corwin-ch1",
     "name": "Corwin Dahl",
+    "class": "Rival",
     "format": "singles",
-    "aiTier": 1,
-    "reward": 120,
+    "aiTier": 2,
+    "reward": 150,
+    "formal": true,
     "party": [
       {
         "speciesId": "19",
-        "level": 3
+        "level": 4,
+        "moves": [
+          "tackle",
+          "tail-whip",
+          "quick-attack"
+        ]
       },
       {
         "speciesId": "506",
-        "level": 3
+        "level": 5,
+        "item": "oran-berry",
+        "moves": [
+          "tackle",
+          "leer",
+          "work-up"
+        ]
       }
     ]
   },
   {
     "id": "nessa-ch2",
     "name": "Nessa Thorne",
+    "class": "Rival",
     "format": "singles",
-    "aiTier": 1,
-    "reward": 400,
+    "aiTier": 3,
+    "reward": 600,
+    "formal": true,
     "party": [
       {
-        "speciesId": "270",
-        "level": 10
+        "speciesId": "187",
+        "level": 12,
+        "ability": "chlorophyll",
+        "item": "oran-berry",
+        "moves": [
+          "stun-spore",
+          "bullet-seed",
+          "fairy-wind",
+          "encore"
+        ]
       },
       {
-        "speciesId": "187",
-        "level": 10
+        "speciesId": "270",
+        "level": 12,
+        "ability": "rain-dish",
+        "item": "oran-berry",
+        "moves": [
+          "chilling-water",
+          "mega-drain",
+          "icy-wind",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "434",
+        "level": 12,
+        "ability": "aftermath",
+        "item": "pecha-berry",
+        "moves": [
+          "acid-spray",
+          "snarl",
+          "smokescreen",
+          "scratch"
+        ]
+      },
+      {
+        "speciesId": "88-alola",
+        "level": 12,
+        "ability": "poison-touch",
+        "item": "silk-scarf",
+        "moves": [
+          "poison-gas",
+          "bite",
+          "disable",
+          "pound"
+        ]
       },
       {
         "speciesId": "43",
-        "level": 11
+        "level": 12,
+        "ability": "chlorophyll",
+        "item": "eviolite",
+        "moves": [
+          "mega-drain",
+          "acid",
+          "leech-seed",
+          "protect"
+        ]
       }
     ]
   },
   {
     "id": "concord-driller-1",
-    "name": "Driller Hask",
+    "name": "Hask",
     "class": "Concord Driller",
-    "format": "singles",
-    "aiTier": 1,
-    "reward": 250,
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 400,
     "party": [
       {
         "speciesId": "74",
-        "level": 9
+        "level": 12,
+        "ability": "sturdy",
+        "item": "hard-stone",
+        "moves": [
+          "rock-tomb",
+          "bulldoze",
+          "rollout",
+          "protect"
+        ]
       },
       {
         "speciesId": "529",
-        "level": 9
+        "level": 12,
+        "ability": "sand-rush",
+        "item": "oran-berry",
+        "moves": [
+          "rock-tomb",
+          "mud-slap",
+          "rapid-spin",
+          "protect"
+        ]
       }
     ]
   },
   {
     "id": "concord-driller-2",
-    "name": "Driller Venn",
+    "name": "Venn",
     "class": "Concord Driller",
-    "format": "singles",
-    "aiTier": 1,
-    "reward": 280,
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 400,
     "party": [
-      {
-        "speciesId": "66",
-        "level": 10
-      },
       {
         "speciesId": "27",
-        "level": 10
-      }
-    ]
-  },
-  {
-    "id": "verdant-acolyte-1",
-    "name": "Acolyte Lisle",
-    "class": "Gardener Acolyte",
-    "format": "singles",
-    "aiTier": 1,
-    "reward": 360,
-    "party": [
-      {
-        "speciesId": "285",
-        "level": 12
+        "level": 12,
+        "item": "oran-berry",
+        "moves": [
+          "metal-claw",
+          "rock-tomb",
+          "thief",
+          "protect"
+        ]
       },
       {
-        "speciesId": "46",
-        "level": 13
-      }
-    ]
-  },
-  {
-    "id": "verdant-acolyte-2",
-    "name": "Acolyte Bram",
-    "class": "Gardener Acolyte",
-    "format": "singles",
-    "aiTier": 1,
-    "reward": 380,
-    "party": [
-      {
-        "speciesId": "540",
-        "level": 13
-      },
-      {
-        "speciesId": "43",
-        "level": 13
+        "speciesId": "66",
+        "level": 12,
+        "ability": "no-guard",
+        "item": "oran-berry",
+        "moves": [
+          "low-sweep",
+          "rock-tomb",
+          "helping-hand",
+          "protect"
+        ]
       }
     ]
   },
   {
     "id": "verdant-keeper",
-    "name": "Keeper of Verdant Hollow",
+    "name": "Hollis Fern",
+    "class": "Confluence Keeper",
     "format": "singles",
-    "aiTier": 2,
+    "aiTier": 3,
+    "reward": 2000,
+    "formal": true,
     "party": [
       {
         "speciesId": "751",
-        "level": 12,
+        "level": 15,
         "ability": "water-bubble",
         "item": "leftovers",
-        "nature": "hardy",
-        "evs": {},
-        "ivs": {
-          "atk": 0
-        },
+        "nature": "modest",
         "moves": [
           "sticky-web",
           "bubble-beam",
           "ice-beam",
-          "silver-wind"
+          "bug-bite"
         ]
       },
       {
         "speciesId": "948",
-        "level": 12,
+        "level": 15,
         "ability": "mycelium-might",
         "item": "big-root",
-        "nature": "hardy",
-        "evs": {},
-        "ivs": {
-          "atk": 0
-        },
+        "nature": "modest",
         "moves": [
           "earth-power",
           "giga-drain",
@@ -151,12 +204,10 @@
       },
       {
         "speciesId": "347",
-        "level": 14,
+        "level": 16,
         "ability": "battle-armor",
         "item": "heavy-duty-boots",
-        "nature": "hardy",
-        "evs": {},
-        "ivs": {},
+        "nature": "adamant",
         "moves": [
           "rock-slide",
           "x-scissor",
@@ -166,23 +217,31 @@
       },
       {
         "speciesId": "331",
-        "level": 14,
+        "level": 16,
         "ability": "water-absorb",
-        "item": "adrenaline-orb",
-        "nature": "hardy",
-        "evs": {},
-        "ivs": {},
+        "item": "eviolite",
+        "nature": "adamant",
         "moves": [
           "sucker-punch",
           "poison-jab",
           "power-up-punch",
           "trailblaze"
         ]
+      },
+      {
+        "speciesId": "542",
+        "level": 16,
+        "ability": "swarm",
+        "item": "sitrus-berry",
+        "nature": "jolly",
+        "moves": [
+          "razor-leaf",
+          "bug-bite",
+          "shadow-claw",
+          "protect"
+        ]
       }
-    ],
-    "class": "Confluence Keeper",
-    "reward": 1200,
-    "trainerClass": "Confluence Keeper"
+    ]
   },
   {
     "id": "warden-marshal-ferrow-castellane",
@@ -1198,5 +1257,372 @@
       }
     ],
     "reward": 5000
+  },
+  {
+    "id": "ul-pell",
+    "name": "Pell",
+    "class": "Scavenger",
+    "format": "singles",
+    "aiTier": 1,
+    "reward": 160,
+    "party": [
+      {
+        "speciesId": "50",
+        "level": 6
+      },
+      {
+        "speciesId": "41",
+        "level": 7
+      }
+    ]
+  },
+  {
+    "id": "ul-marta",
+    "name": "Marta",
+    "class": "Old Digger",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 220,
+    "party": [
+      {
+        "speciesId": "74",
+        "level": 7
+      },
+      {
+        "speciesId": "529",
+        "level": 8
+      }
+    ]
+  },
+  {
+    "id": "ul-jory",
+    "name": "Jory",
+    "class": "Lampwright",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 200,
+    "party": [
+      {
+        "speciesId": "100",
+        "level": 7
+      },
+      {
+        "speciesId": "218",
+        "level": 8
+      }
+    ]
+  },
+  {
+    "id": "hf-cass",
+    "name": "Cass",
+    "class": "Lamplighter",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 320,
+    "party": [
+      {
+        "speciesId": "81",
+        "level": 10
+      },
+      {
+        "speciesId": "100",
+        "level": 10
+      },
+      {
+        "speciesId": "218",
+        "level": 11
+      }
+    ]
+  },
+  {
+    "id": "hf-fen",
+    "name": "Fen",
+    "class": "Choir Novice",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 320,
+    "party": [
+      {
+        "speciesId": "406",
+        "level": 10
+      },
+      {
+        "speciesId": "415",
+        "level": 10
+      },
+      {
+        "speciesId": "742",
+        "level": 11
+      }
+    ]
+  },
+  {
+    "id": "hf-tove",
+    "name": "Tove",
+    "class": "Old Fighter",
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 360,
+    "party": [
+      {
+        "speciesId": "56",
+        "level": 11,
+        "moves": [
+          "low-kick",
+          "fury-swipes",
+          "covet",
+          "encore"
+        ]
+      },
+      {
+        "speciesId": "66",
+        "level": 11,
+        "moves": [
+          "low-kick",
+          "rock-tomb",
+          "focus-energy",
+          "helping-hand"
+        ]
+      },
+      {
+        "speciesId": "296",
+        "level": 11,
+        "ability": "thick-fat",
+        "item": "oran-berry",
+        "moves": [
+          "arm-thrust",
+          "fake-out",
+          "rock-tomb",
+          "bullet-punch"
+        ]
+      },
+      {
+        "speciesId": "236",
+        "level": 12,
+        "item": "oran-berry",
+        "moves": [
+          "fake-out",
+          "mach-punch",
+          "helping-hand",
+          "tackle"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wo-imre",
+    "name": "Imre",
+    "class": "Surveyor",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 380,
+    "party": [
+      {
+        "speciesId": "81",
+        "level": 12
+      },
+      {
+        "speciesId": "304",
+        "level": 12
+      },
+      {
+        "speciesId": "41",
+        "level": 12
+      }
+    ]
+  },
+  {
+    "id": "wo-dunn",
+    "name": "Dunn",
+    "class": "Cable Rigger",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 380,
+    "party": [
+      {
+        "speciesId": "66",
+        "level": 12
+      },
+      {
+        "speciesId": "27",
+        "level": 12
+      },
+      {
+        "speciesId": "532",
+        "level": 12
+      }
+    ]
+  },
+  {
+    "id": "vh-ilse",
+    "name": "Ilse",
+    "class": "Moss Gatherer",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 420,
+    "party": [
+      {
+        "speciesId": "46",
+        "level": 13
+      },
+      {
+        "speciesId": "590",
+        "level": 14
+      },
+      {
+        "speciesId": "755",
+        "level": 14
+      }
+    ]
+  },
+  {
+    "id": "vh-gaunt",
+    "name": "Gaunt",
+    "class": "Surveyor",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 450,
+    "party": [
+      {
+        "speciesId": "74",
+        "level": 14
+      },
+      {
+        "speciesId": "304",
+        "level": 14
+      },
+      {
+        "speciesId": "81",
+        "level": 14
+      }
+    ]
+  },
+  {
+    "id": "vh-perrin",
+    "name": "Perrin",
+    "class": "Hollow Acolyte",
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 450,
+    "party": [
+      {
+        "speciesId": "415",
+        "level": 14,
+        "item": "oran-berry"
+      },
+      {
+        "speciesId": "415",
+        "level": 14,
+        "item": "sharp-beak"
+      },
+      {
+        "speciesId": "742",
+        "level": 14,
+        "item": "oran-berry",
+        "moves": [
+          "fairy-wind",
+          "pounce",
+          "stun-spore",
+          "helping-hand"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acolyte-1",
+    "name": "Lisle",
+    "class": "Gardener Acolyte",
+    "format": "singles",
+    "aiTier": 2,
+    "reward": 520,
+    "party": [
+      {
+        "speciesId": "285",
+        "level": 15,
+        "ability": "effect-spore",
+        "item": "oran-berry",
+        "moves": [
+          "headbutt",
+          "mega-drain",
+          "stun-spore",
+          "leech-seed"
+        ]
+      },
+      {
+        "speciesId": "46",
+        "level": 15,
+        "item": "silver-powder",
+        "moves": [
+          "bug-bite",
+          "absorb",
+          "stun-spore",
+          "scratch"
+        ]
+      },
+      {
+        "speciesId": "313",
+        "level": 15,
+        "item": "oran-berry"
+      },
+      {
+        "speciesId": "541",
+        "level": 15,
+        "item": "sitrus-berry",
+        "moves": [
+          "razor-leaf",
+          "bug-bite",
+          "protect",
+          "string-shot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acolyte-2",
+    "name": "Bram",
+    "class": "Gardener Acolyte",
+    "format": "doubles",
+    "aiTier": 2,
+    "reward": 520,
+    "party": [
+      {
+        "speciesId": "590",
+        "level": 15,
+        "item": "oran-berry",
+        "moves": [
+          "mega-drain",
+          "stun-spore",
+          "astonish",
+          "protect"
+        ]
+      },
+      {
+        "speciesId": "127",
+        "level": 15,
+        "item": "sitrus-berry"
+      },
+      {
+        "speciesId": "406",
+        "level": 15,
+        "item": "miracle-seed",
+        "moves": [
+          "razor-leaf",
+          "stun-spore",
+          "synthesis",
+          "bullet-seed"
+        ]
+      },
+      {
+        "speciesId": "742",
+        "level": 15,
+        "item": "oran-berry",
+        "moves": [
+          "fairy-wind",
+          "pounce",
+          "stun-spore",
+          "helping-hand"
+        ]
+      }
+    ]
   }
 ]

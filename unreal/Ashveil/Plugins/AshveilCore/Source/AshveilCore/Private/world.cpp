@@ -33,9 +33,8 @@ ScriptRunner::Status ScriptRunner::resume(int input) {
   pending_ = nullptr;
   std::string cmd = str(get(c, "cmd"));
   if (cmd == "choice") {
-    const json& opts = c["options"];
-    if (input >= 0 && input < static_cast<int>(opts.size())) {
-      if (const json* then = get(opts[input], "then")) stack_.push_back({then, 0});
+    if (input >= 0 && input < static_cast<int>(open_.size())) {
+      if (const json* then = get(*open_[input], "then")) stack_.push_back({then, 0});
     }
   } else if (cmd == "battle" || cmd == "bossBattle") {
     if (!input) { status_ = Status::Aborted; stack_.clear(); return status_; }
@@ -61,7 +60,13 @@ ScriptRunner::Status ScriptRunner::run() {
       request_ = ScriptRequest{};
       request_.kind = ScriptRequest::Choice;
       request_.text = str(get(c, "text"));
-      for (auto& o : c["options"]) request_.options.push_back(str(get(o, "label")));
+      open_.clear();
+      for (auto& o : c["options"]) {
+        const json* when = get(o, "if");
+        if (when && !state_.checkCondition(*when)) continue;
+        open_.push_back(&o);
+        request_.options.push_back(str(get(o, "label")));
+      }
       pending_ = &c;
       return status_ = Status::Waiting;
     } else if (cmd == "setSwitch") state_.setSwitch(str(get(c, "key")), c["value"].get<bool>());
@@ -368,8 +373,11 @@ const json* TriggerTracker::update(GameState& s, const json& map, const std::vec
   return fired;
 }
 
-void TriggerTracker::arrive(const std::vector<std::string>& insideIds) {
+void TriggerTracker::arrive(const json& map, const std::vector<std::string>& insideIds) {
   inside_ = std::set<std::string>(insideIds.begin(), insideIds.end());
+  // a scene that only happens once also starts for somebody who arrives in the middle of it
+  if (auto trigs = get(map, "triggers"))
+    for (auto& t : *trigs) if (truthy(get(t, "once"))) inside_.erase(str(get(t, "id")));
   ranIn_.clear();
 }
 

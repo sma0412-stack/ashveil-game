@@ -2716,7 +2716,8 @@ export interface ProgressionFile {
 // ---------- world.json ----------
 export type ScriptCmd =
   | { cmd: "say"; text: string; speaker?: string }
-  | { cmd: "choice"; text: string; options: { label: string; then: ScriptCmd[] }[] }
+  /** An option with `if` is only offered while the condition holds. */
+  | { cmd: "choice"; text: string; options: { label: string; if?: Condition; then: ScriptCmd[] }[] }
   | { cmd: "setSwitch"; key: string; value: boolean }
   | { cmd: "setVar"; key: string; value: number }
   | { cmd: "addVar"; key: string; value: number }
@@ -2842,6 +2843,8 @@ export interface TileDef {
   counter?: boolean;
   /** The tile is a way out (a warp stands on it). */
   exit?: "door" | "stairs" | "ladder" | "lift" | "path";
+  /** What the tile is while a condition holds (a passage the water has left, a bridge that has swung over). What it doesn't name stays the same. */
+  alt?: { if: Condition } & Partial<Omit<TileDef, "alt">>;
 }
 export interface MapDef {
   id: Id;
@@ -2870,8 +2873,8 @@ export interface WorldFile {
   startMap: Id;
   startX: number;
   startY: number;
-  /** Starting party, bag and money for a new game. */
-  newGame?: { party: { speciesId: Id; level: number; item?: Id }[]; items?: Record<Id, number>; money?: number };
+  /** Starting party, bag and money for a new game, and the scene that opens it. */
+  newGame?: { party: { speciesId: Id; level: number; item?: Id }[]; items?: Record<Id, number>; money?: number; script?: ScriptCmd[] };
   maps: MapDef[];
 }
 

@@ -540,6 +540,7 @@ export class GameData {
       }
       this.validateBoss(b, where, b.mon?.speciesId, chk);
     }
+    this.validateScript(this.world.newGame?.script ?? [], "newGame", chk);
     for (const map of this.maps.values()) {
       const w = map.tiles[0]?.length ?? 0;
       map.tiles.forEach((row, y) => chk(row.length === w, `map ${map.id}: row ${y} width ${row.length} != ${w}`));

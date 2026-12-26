@@ -23,7 +23,7 @@ describe("Chapters 1-3 story flow", async () => {
     let r = gen.next();
     while (!r.done) {
       const req = r.value;
-      if (req.kind === "battle") { battles.push(req.trainerId); r = gen.next(true); }
+      if (req.kind === "battle") { battles.push(req.trainerId, ...(req.secondId ? [req.secondId] : [])); r = gen.next(true); }
       else if (req.kind === "bossBattle") { battles.push(`boss:${req.bossId}`); r = gen.next(true); }
       else if (req.kind === "choice") r = gen.next(answers.shift() ?? 0);
       else if (req.kind === "warp") { ow.warpTo(req.map, req.x, req.y); r = gen.next(); }

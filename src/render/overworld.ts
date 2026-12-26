@@ -1097,7 +1097,7 @@ interface Mote { x: number; y: number; vx: number; vy: number; life: number; max
 
 export class OverworldRenderer {
   /** Painted maps for the 2D view, oldest first; only the last two are kept, they are large. */
-  private arts = new Map<string, MapArt>();
+  private arts = new Map<MapDef, MapArt>();
   private motes: Mote[] = [];
   private small: HTMLCanvasElement | null = null;
   private lighting = new Lighting();
@@ -1106,10 +1106,10 @@ export class OverworldRenderer {
   constructor(private sprites: SpriteCache) {}
 
   art(m: MapDef): MapArt {
-    let a = this.arts.get(m.id);
+    let a = this.arts.get(m);
     if (!a) {
       a = buildArt(m);
-      this.arts.set(m.id, a);
+      this.arts.set(m, a);
       for (const [id, old] of this.arts) if (this.arts.size > 2) { old.ground.width = old.ground.height = 0; this.arts.delete(id); }
     }
     return a;

@@ -8117,9 +8117,9 @@
     "evolutions": [
       {
         "to": "979",
-        "method": "flag",
-        "flag": "evo-annihilape",
-        "note": "unmodelled conditions: trigger=use-move"
+        "method": "level",
+        "level": 35,
+        "knows": "rage-fist"
       }
     ],
     "altForms": [],
@@ -8687,9 +8687,8 @@
       },
       {
         "to": "186",
-        "method": "flag",
-        "flag": "evo-politoed",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -11224,9 +11223,8 @@
       },
       {
         "to": "199",
-        "method": "flag",
-        "flag": "evo-slowking",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [
@@ -16936,9 +16934,8 @@
     "evolutions": [
       {
         "to": "230",
-        "method": "flag",
-        "flag": "evo-kingdra",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -19113,9 +19110,8 @@
       },
       {
         "to": "700",
-        "method": "flag",
-        "flag": "evo-sylveon",
-        "note": "unmodelled conditions: trigger=level-up, known_move_type, min_affection"
+        "method": "happiness",
+        "happiness": 160
       }
     ],
     "altForms": [
@@ -30048,9 +30044,9 @@
     "evolutions": [
       {
         "to": "982-three-segment",
-        "method": "flag",
+        "method": "level",
         "knows": "hyper-drill",
-        "flag": "evo-dudunsparce-three-segment"
+        "level": 34
       },
       {
         "to": "982",
@@ -34309,9 +34305,8 @@
     "evolutions": [
       {
         "to": "899",
-        "method": "flag",
-        "flag": "evo-wyrdeer",
-        "note": "unmodelled conditions: trigger=agile-style-move"
+        "method": "level",
+        "level": 31
       }
     ],
     "altForms": [],
@@ -42177,9 +42172,8 @@
       },
       {
         "to": "292",
-        "method": "flag",
-        "flag": "evo-shedinja",
-        "note": "unmodelled conditions: trigger=shed"
+        "method": "item",
+        "item": "dusk-stone"
       }
     ],
     "altForms": [],
@@ -50970,9 +50964,8 @@
     "evolutions": [
       {
         "to": "350",
-        "method": "flag",
-        "flag": "evo-milotic",
-        "note": "unmodelled conditions: trigger=level-up, min_beauty"
+        "method": "happiness",
+        "happiness": 160
       }
     ],
     "altForms": [
@@ -53346,15 +53339,13 @@
     "evolutions": [
       {
         "to": "367",
-        "method": "flag",
-        "flag": "evo-huntail",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       },
       {
         "to": "368",
-        "method": "flag",
-        "flag": "evo-gorebyss",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "water-stone"
       }
     ],
     "altForms": [],
@@ -66317,9 +66308,8 @@
     "evolutions": [
       {
         "to": "226",
-        "method": "flag",
-        "flag": "evo-mantine",
-        "note": "unmodelled conditions: trigger=level-up, party_species"
+        "method": "item",
+        "item": "water-stone"
       }
     ],
     "altForms": [],
@@ -71075,9 +71065,8 @@
     "evolutions": [
       {
         "to": "490",
-        "method": "flag",
-        "flag": "evo-manaphy",
-        "note": "unmodelled conditions: trigger=None"
+        "method": "item",
+        "item": "water-stone"
       }
     ],
     "altForms": [],
@@ -84978,9 +84967,8 @@
     "evolutions": [
       {
         "to": "589",
-        "method": "flag",
-        "flag": "evo-escavalier",
-        "note": "unmodelled conditions: trigger=trade, trade_species"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -88790,9 +88778,8 @@
     "evolutions": [
       {
         "to": "617",
-        "method": "flag",
-        "flag": "evo-accelgor",
-        "note": "unmodelled conditions: trigger=trade, trade_species"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -90108,9 +90095,8 @@
     "evolutions": [
       {
         "to": "983",
-        "method": "flag",
-        "flag": "evo-kingambit",
-        "note": "unmodelled conditions: trigger=three-defeated-bisharp"
+        "method": "level",
+        "level": 64
       }
     ],
     "altForms": [],
@@ -98096,9 +98082,8 @@
     "evolutions": [
       {
         "to": "683",
-        "method": "flag",
-        "flag": "evo-aromatisse",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -98373,9 +98358,8 @@
     "evolutions": [
       {
         "to": "685",
-        "method": "flag",
-        "flag": "evo-slurpuff",
-        "note": "unmodelled conditions: trigger=trade, held_item"
+        "method": "item",
+        "item": "linking-cord"
       }
     ],
     "altForms": [],
@@ -106893,9 +106877,8 @@
     "evolutions": [
       {
         "to": "745-midnight",
-        "method": "flag",
-        "note": "unmodelled conditions: time_of_day",
-        "flag": "evo-lycanroc-midnight"
+        "method": "level",
+        "level": 25
       },
       {
         "to": "745",
@@ -115603,9 +115586,8 @@
     "evolutions": [
       {
         "to": "809",
-        "method": "flag",
-        "flag": "evo-melmetal",
-        "note": "unmodelled conditions: trigger=meltan-candies"
+        "method": "item",
+        "item": "metal-alloy"
       }
     ],
     "altForms": [],
@@ -123458,9 +123440,8 @@
     "evolutions": [
       {
         "to": "869",
-        "method": "flag",
-        "flag": "evo-alcremie",
-        "note": "unmodelled conditions: trigger=spin, held_item, time_of_day"
+        "method": "item",
+        "item": "sweet-apple"
       }
     ],
     "altForms": [],
@@ -130733,9 +130714,8 @@
     "evolutions": [
       {
         "to": "923",
-        "method": "flag",
-        "flag": "evo-pawmot",
-        "note": "unmodelled conditions: trigger=level-up"
+        "method": "level",
+        "level": 30
       }
     ],
     "altForms": [],
@@ -131052,9 +131032,8 @@
       },
       {
         "to": "925",
-        "method": "flag",
-        "flag": "evo-maushold",
-        "note": "unmodelled conditions: trigger=in-battle-level-up"
+        "method": "level",
+        "level": 25
       }
     ],
     "altForms": [],
@@ -134005,9 +133984,8 @@
     "evolutions": [
       {
         "to": "947",
-        "method": "flag",
-        "flag": "evo-brambleghast",
-        "note": "unmodelled conditions: trigger=level-up"
+        "method": "level",
+        "level": 30
       }
     ],
     "altForms": [],
@@ -134954,9 +134932,8 @@
     "evolutions": [
       {
         "to": "954",
-        "method": "flag",
-        "flag": "evo-rabsca",
-        "note": "unmodelled conditions: trigger=level-up"
+        "method": "level",
+        "level": 30
       }
     ],
     "altForms": [],
@@ -141342,9 +141319,8 @@
     "evolutions": [
       {
         "to": "1000",
-        "method": "flag",
-        "flag": "evo-gholdengo",
-        "note": "unmodelled conditions: trigger=gimmighoul-coins"
+        "method": "item",
+        "item": "moon-stone"
       }
     ],
     "altForms": [
@@ -147178,7 +147154,72 @@
     "altForms": [],
     "baseDexId": 607,
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "sunny-day",
+        "rain-dance",
+        "swift",
+        "confuse-ray",
+        "will-o-wisp",
+        "hex",
+        "shadow-ball",
+        "energy-ball",
+        "psybeam",
+        "psychic",
+        "psyshock",
+        "expanding-force",
+        "psychic-terrain",
+        "stored-power",
+        "acid-spray",
+        "venoshock",
+        "sludge-bomb",
+        "sludge-wave",
+        "gunk-shot",
+        "poison-jab",
+        "toxic",
+        "toxic-spikes",
+        "trick-room",
+        "trick",
+        "skill-swap",
+        "light-screen",
+        "reflect",
+        "safeguard",
+        "calm-mind",
+        "nasty-plot",
+        "taunt",
+        "torment",
+        "imprison",
+        "spite",
+        "pain-split",
+        "night-shade",
+        "dark-pulse",
+        "mystical-fire",
+        "incinerate",
+        "heat-wave",
+        "corrosive-gas",
+        "helping-hand",
+        "magic-coat",
+        "ally-switch",
+        "gravity",
+        "hyper-beam"
+      ],
+      "egg": [
+        "acid-armor",
+        "haze",
+        "memento",
+        "power-split",
+        "extrasensory"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "608-ashveil",
@@ -147264,7 +147305,72 @@
     "altForms": [],
     "baseDexId": 608,
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "sunny-day",
+        "rain-dance",
+        "swift",
+        "confuse-ray",
+        "will-o-wisp",
+        "hex",
+        "shadow-ball",
+        "energy-ball",
+        "psybeam",
+        "psychic",
+        "psyshock",
+        "expanding-force",
+        "psychic-terrain",
+        "stored-power",
+        "acid-spray",
+        "venoshock",
+        "sludge-bomb",
+        "sludge-wave",
+        "gunk-shot",
+        "poison-jab",
+        "toxic",
+        "toxic-spikes",
+        "trick-room",
+        "trick",
+        "skill-swap",
+        "light-screen",
+        "reflect",
+        "safeguard",
+        "calm-mind",
+        "nasty-plot",
+        "taunt",
+        "torment",
+        "imprison",
+        "spite",
+        "pain-split",
+        "night-shade",
+        "dark-pulse",
+        "mystical-fire",
+        "incinerate",
+        "heat-wave",
+        "corrosive-gas",
+        "helping-hand",
+        "magic-coat",
+        "ally-switch",
+        "gravity",
+        "hyper-beam"
+      ],
+      "egg": [
+        "acid-armor",
+        "haze",
+        "memento",
+        "power-split",
+        "extrasensory"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "609-ashveil",
@@ -147360,7 +147466,72 @@
     "altForms": [],
     "baseDexId": 609,
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "sunny-day",
+        "rain-dance",
+        "swift",
+        "confuse-ray",
+        "will-o-wisp",
+        "hex",
+        "shadow-ball",
+        "energy-ball",
+        "psybeam",
+        "psychic",
+        "psyshock",
+        "expanding-force",
+        "psychic-terrain",
+        "stored-power",
+        "acid-spray",
+        "venoshock",
+        "sludge-bomb",
+        "sludge-wave",
+        "gunk-shot",
+        "poison-jab",
+        "toxic",
+        "toxic-spikes",
+        "trick-room",
+        "trick",
+        "skill-swap",
+        "light-screen",
+        "reflect",
+        "safeguard",
+        "calm-mind",
+        "nasty-plot",
+        "taunt",
+        "torment",
+        "imprison",
+        "spite",
+        "pain-split",
+        "night-shade",
+        "dark-pulse",
+        "mystical-fire",
+        "incinerate",
+        "heat-wave",
+        "corrosive-gas",
+        "helping-hand",
+        "magic-coat",
+        "ally-switch",
+        "gravity",
+        "hyper-beam"
+      ],
+      "egg": [
+        "acid-armor",
+        "haze",
+        "memento",
+        "power-split",
+        "extrasensory"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "293-ashveil",
@@ -147438,7 +147609,85 @@
     "altForms": [],
     "baseDexId": 293,
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "hyper-voice",
+        "uproar",
+        "echoed-voice",
+        "disarming-voice",
+        "alluring-voice",
+        "play-rough",
+        "dazzling-gleam",
+        "draining-kiss",
+        "misty-terrain",
+        "misty-explosion",
+        "charm",
+        "fake-tears",
+        "snarl",
+        "dark-pulse",
+        "lash-out",
+        "throat-chop",
+        "knock-off",
+        "foul-play",
+        "thief",
+        "taunt",
+        "torment",
+        "fire-punch",
+        "ice-punch",
+        "thunder-punch",
+        "fire-fang",
+        "ice-fang",
+        "thunder-fang",
+        "low-kick",
+        "brick-break",
+        "rock-tomb",
+        "rock-slide",
+        "rock-smash",
+        "zen-headbutt",
+        "shadow-claw",
+        "shadow-ball",
+        "icy-wind",
+        "water-pulse",
+        "flamethrower",
+        "ice-beam",
+        "sunny-day",
+        "rain-dance",
+        "scary-face",
+        "screech",
+        "metronome",
+        "giga-impact",
+        "hyper-beam",
+        "swift",
+        "helping-hand",
+        "retaliate",
+        "stomping-tantrum",
+        "bulldoze",
+        "work-up",
+        "fling",
+        "temper-flare",
+        "psychic-noise",
+        "encore"
+      ],
+      "egg": [
+        "endeavor",
+        "hammer-arm",
+        "circle-throw",
+        "fake-out",
+        "whirlwind"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "294-ashveil",
@@ -147528,7 +147777,85 @@
     "altForms": [],
     "baseDexId": 294,
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "hyper-voice",
+        "uproar",
+        "echoed-voice",
+        "disarming-voice",
+        "alluring-voice",
+        "play-rough",
+        "dazzling-gleam",
+        "draining-kiss",
+        "misty-terrain",
+        "misty-explosion",
+        "charm",
+        "fake-tears",
+        "snarl",
+        "dark-pulse",
+        "lash-out",
+        "throat-chop",
+        "knock-off",
+        "foul-play",
+        "thief",
+        "taunt",
+        "torment",
+        "fire-punch",
+        "ice-punch",
+        "thunder-punch",
+        "fire-fang",
+        "ice-fang",
+        "thunder-fang",
+        "low-kick",
+        "brick-break",
+        "rock-tomb",
+        "rock-slide",
+        "rock-smash",
+        "zen-headbutt",
+        "shadow-claw",
+        "shadow-ball",
+        "icy-wind",
+        "water-pulse",
+        "flamethrower",
+        "ice-beam",
+        "sunny-day",
+        "rain-dance",
+        "scary-face",
+        "screech",
+        "metronome",
+        "giga-impact",
+        "hyper-beam",
+        "swift",
+        "helping-hand",
+        "retaliate",
+        "stomping-tantrum",
+        "bulldoze",
+        "work-up",
+        "fling",
+        "temper-flare",
+        "psychic-noise",
+        "encore"
+      ],
+      "egg": [
+        "endeavor",
+        "hammer-arm",
+        "circle-throw",
+        "fake-out",
+        "whirlwind"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "295-ashveil",
@@ -147628,7 +147955,85 @@
     "altForms": [],
     "baseDexId": 295,
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "hyper-voice",
+        "uproar",
+        "echoed-voice",
+        "disarming-voice",
+        "alluring-voice",
+        "play-rough",
+        "dazzling-gleam",
+        "draining-kiss",
+        "misty-terrain",
+        "misty-explosion",
+        "charm",
+        "fake-tears",
+        "snarl",
+        "dark-pulse",
+        "lash-out",
+        "throat-chop",
+        "knock-off",
+        "foul-play",
+        "thief",
+        "taunt",
+        "torment",
+        "fire-punch",
+        "ice-punch",
+        "thunder-punch",
+        "fire-fang",
+        "ice-fang",
+        "thunder-fang",
+        "low-kick",
+        "brick-break",
+        "rock-tomb",
+        "rock-slide",
+        "rock-smash",
+        "zen-headbutt",
+        "shadow-claw",
+        "shadow-ball",
+        "icy-wind",
+        "water-pulse",
+        "flamethrower",
+        "ice-beam",
+        "sunny-day",
+        "rain-dance",
+        "scary-face",
+        "screech",
+        "metronome",
+        "giga-impact",
+        "hyper-beam",
+        "swift",
+        "helping-hand",
+        "retaliate",
+        "stomping-tantrum",
+        "bulldoze",
+        "work-up",
+        "fling",
+        "temper-flare",
+        "psychic-noise",
+        "encore"
+      ],
+      "egg": [
+        "endeavor",
+        "hammer-arm",
+        "circle-throw",
+        "fake-out",
+        "whirlwind"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "287-ashveil",
@@ -147706,7 +148111,82 @@
     "altForms": [],
     "baseDexId": 287,
     "catchRate": 45,
-    "baseExp": 62
+    "baseExp": 62,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "bulk-up",
+        "brick-break",
+        "drain-punch",
+        "low-kick",
+        "low-sweep",
+        "focus-punch",
+        "focus-blast",
+        "close-combat",
+        "superpower",
+        "rock-smash",
+        "power-up-punch",
+        "coaching",
+        "retaliate",
+        "bulldoze",
+        "dig",
+        "earthquake",
+        "earth-power",
+        "high-horsepower",
+        "stomping-tantrum",
+        "mud-slap",
+        "mud-shot",
+        "sandstorm",
+        "stealth-rock",
+        "rock-tomb",
+        "rock-slide",
+        "stone-edge",
+        "rock-polish",
+        "ice-punch",
+        "fire-punch",
+        "thunder-punch",
+        "gunk-shot",
+        "poison-jab",
+        "shadow-claw",
+        "aerial-ace",
+        "knock-off",
+        "throat-chop",
+        "thief",
+        "fling",
+        "payback",
+        "taunt",
+        "swords-dance",
+        "work-up",
+        "helping-hand",
+        "giga-impact",
+        "hyper-beam",
+        "scary-face",
+        "metronome",
+        "trailblaze",
+        "sunny-day",
+        "rain-dance",
+        "encore",
+        "heavy-slam",
+        "curse"
+      ],
+      "egg": [
+        "counter",
+        "crush-claw",
+        "night-slash",
+        "after-you",
+        "wide-guard"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "288-ashveil",
@@ -147796,7 +148276,82 @@
     "altForms": [],
     "baseDexId": 288,
     "catchRate": 45,
-    "baseExp": 142
+    "baseExp": 142,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "bulk-up",
+        "brick-break",
+        "drain-punch",
+        "low-kick",
+        "low-sweep",
+        "focus-punch",
+        "focus-blast",
+        "close-combat",
+        "superpower",
+        "rock-smash",
+        "power-up-punch",
+        "coaching",
+        "retaliate",
+        "bulldoze",
+        "dig",
+        "earthquake",
+        "earth-power",
+        "high-horsepower",
+        "stomping-tantrum",
+        "mud-slap",
+        "mud-shot",
+        "sandstorm",
+        "stealth-rock",
+        "rock-tomb",
+        "rock-slide",
+        "stone-edge",
+        "rock-polish",
+        "ice-punch",
+        "fire-punch",
+        "thunder-punch",
+        "gunk-shot",
+        "poison-jab",
+        "shadow-claw",
+        "aerial-ace",
+        "knock-off",
+        "throat-chop",
+        "thief",
+        "fling",
+        "payback",
+        "taunt",
+        "swords-dance",
+        "work-up",
+        "helping-hand",
+        "giga-impact",
+        "hyper-beam",
+        "scary-face",
+        "metronome",
+        "trailblaze",
+        "sunny-day",
+        "rain-dance",
+        "encore",
+        "heavy-slam",
+        "curse"
+      ],
+      "egg": [
+        "counter",
+        "crush-claw",
+        "night-slash",
+        "after-you",
+        "wide-guard"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "289-ashveil",
@@ -147896,7 +148451,82 @@
     "altForms": [],
     "baseDexId": 289,
     "catchRate": 45,
-    "baseExp": 236
+    "baseExp": 236,
+    "teachable": {
+      "machine": [
+        "protect",
+        "endure",
+        "substitute",
+        "facade",
+        "rest",
+        "sleep-talk",
+        "round",
+        "body-slam",
+        "double-edge",
+        "take-down",
+        "bulk-up",
+        "brick-break",
+        "drain-punch",
+        "low-kick",
+        "low-sweep",
+        "focus-punch",
+        "focus-blast",
+        "close-combat",
+        "superpower",
+        "rock-smash",
+        "power-up-punch",
+        "coaching",
+        "retaliate",
+        "bulldoze",
+        "dig",
+        "earthquake",
+        "earth-power",
+        "high-horsepower",
+        "stomping-tantrum",
+        "mud-slap",
+        "mud-shot",
+        "sandstorm",
+        "stealth-rock",
+        "rock-tomb",
+        "rock-slide",
+        "stone-edge",
+        "rock-polish",
+        "ice-punch",
+        "fire-punch",
+        "thunder-punch",
+        "gunk-shot",
+        "poison-jab",
+        "shadow-claw",
+        "aerial-ace",
+        "knock-off",
+        "throat-chop",
+        "thief",
+        "fling",
+        "payback",
+        "taunt",
+        "swords-dance",
+        "work-up",
+        "helping-hand",
+        "giga-impact",
+        "hyper-beam",
+        "scary-face",
+        "metronome",
+        "trailblaze",
+        "sunny-day",
+        "rain-dance",
+        "encore",
+        "heavy-slam",
+        "curse"
+      ],
+      "egg": [
+        "counter",
+        "crush-claw",
+        "night-slash",
+        "after-you",
+        "wide-guard"
+      ],
+      "tutor": []
+    }
   },
   {
     "id": "38-alola",
@@ -156386,9 +157016,8 @@
     "evolutions": [
       {
         "to": "865",
-        "method": "flag",
-        "flag": "evo-sirfetchd",
-        "note": "unmodelled conditions: trigger=three-critical-hits"
+        "method": "level",
+        "level": 35
       }
     ],
     "altForms": [],
@@ -158109,9 +158738,8 @@
     "evolutions": [
       {
         "to": "867",
-        "method": "flag",
-        "flag": "evo-runerigus",
-        "note": "unmodelled conditions: trigger=take-damage, location, damage_taken"
+        "method": "level",
+        "level": 38
       }
     ],
     "altForms": [],
@@ -161384,9 +162012,8 @@
       },
       {
         "to": "902",
-        "method": "flag",
-        "flag": "evo-basculegion",
-        "note": "unmodelled conditions: trigger=recoil-damage, damage_taken"
+        "method": "level",
+        "level": 38
       }
     ],
     "altForms": [],
@@ -167423,9 +168050,8 @@
     "evolutions": [
       {
         "to": "350-aevian",
-        "method": "flag",
-        "flag": "evo-milotic",
-        "note": "unmodelled conditions: trigger=level-up, min_beauty"
+        "method": "happiness",
+        "happiness": 160
       }
     ],
     "altForms": [],
