@@ -960,7 +960,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V eaters_ = (e_.get(k_ownOnly).b() ? V::arr({user_}) : Battle_allActive(self, {})).filter([&](const V& c_, const V&) -> bool { return (((!c_.get(k_fainted).b() && !!c_.get(k_item).b()) && !!Battle_heldOf(self, {c_}).oget(k_berry).b()) && Battle_canEatBerry(self, {c_}).b()); });
+            const V eaters_ = (e_.get(k_ownOnly).b() ? V::arr({user_}) : Battle_allActive(self, {})).filter([&](const V& c_, const V&) -> bool { return (((!c_.get(k_fainted).b() && !!c_.get(k_item).b()) && !!Battle_fieldHeld(self, {c_.get(k_item)}).oget(k_berry).b()) && (c_.eq(user_) || !Battle_hiddenIn(self, {c_}).b())); });
             if (!js::truthy(eaters_.len())) {
               Battle_fail(self, {});
               break;
@@ -1070,9 +1070,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               break;
             }
             const V t61 = V::arr({t_.get(k_item), user_.get(k_item)}); user_.put(k_item, t61.at(0.0)); t_.put(k_item, t61.at(1.0));
-            for (js::Iter it62(V::arr({user_, t_})); it62.next();) { const V c_ = it62.value();
-              if (!c_.get(k_hooks).get(k_locksMove).b()) { c_.put(k_lockedMove, V::null()); }
-            }
+            user_.put(k_lockedMove, t_.set(k_lockedMove, V::null()));
             Battle_msg(self, {js::cat({user_.get(k_name), " switched items with its target!"})});
             if (user_.get(k_item).b()) { Battle_msg(self, {js::cat({user_.get(k_name), " obtained ", GameData_getItem(self.get(k_data), {user_.get(k_item)}).get(k_name), "."})}); }
             if (t_.get(k_item).b()) { Battle_msg(self, {js::cat({t_.get(k_name), " obtained ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), "."})}); }
@@ -1115,7 +1113,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             if (e_.get(k_bothSides).b()) {
               const V def2_ = self.get(k_data).get(k_hazards).mGet(e_.get(k_hazard));
               bool added_ = false;
-              for (js::Iter it63(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it63.next();) { const V sd_ = it63.value();
+              for (js::Iter it62(V::arr({Battle_foeSide(self, {user_}), Battle_ownSide(self, {user_})})); it62.next();) { const V sd_ = it62.value();
                 const V cur2_ = sd_.get(k_hazards).mGet(e_.get(k_hazard)).nn(V(0.0));
                 if ((cur2_.n() < def2_.get(k_maxLayers).n())) {
                   sd_.get(k_hazards).mSet(e_.get(k_hazard), V(js::minOf({def2_.get(k_maxLayers).n(), cur2_.add(e_.get(k_layers).nn(V(1.0))).n()})));
@@ -1149,7 +1147,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V open_ = js::opt(e_.get(k_oneOf), [&](const V& o65) { return o65.filter([&](const V& x_, const V&) -> bool { return !Battle_fieldIs(self, {V::arr({x_})}).b(); }); }); const V id_ = (open_.oget(k_length).b() ? open_.at(f_randInt({self.get(k_rng), V(0.0), V((open_.len() - 1.0))})) : e_.get(k_terrain));
+            const V open_ = js::opt(e_.get(k_oneOf), [&](const V& o64) { return o64.filter([&](const V& x_, const V&) -> bool { return !Battle_fieldIs(self, {V::arr({x_})}).b(); }); }); const V id_ = (open_.oget(k_length).b() ? open_.at(f_randInt({self.get(k_rng), V(0.0), V((open_.len() - 1.0))})) : e_.get(k_terrain));
             if (!Battle_fieldIs(self, {V::arr({id_})}).b()) { Battle_setTerrain(self, {id_, e_.get(k_turns), user_, V(false), (e_.get(k_whole).b() ? s_layer : V(false))}); } else if (move_.get(k_category).is(s_status)) { Battle_fail(self, {}); }
             break;
           }
@@ -1199,7 +1197,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           if (once_.has(key_)) { break; }
           once_.add1(key_);
           if (e_.get(k_targetOnly).b()) {
-            for (js::Iter it66(targets_); it66.next();) { const V t_ = it66.value();
+            for (js::Iter it65(targets_); it65.next();) { const V t_ = it65.value();
               if ((!t_.get(k_fainted).b() && !t_.eq(user_))) {
                 t_.put(k_boosts, f_zeroBoosts({}));
                 Battle_msg(self, {js::cat({t_.get(k_name), "'s stat changes were removed!"})});
@@ -1207,7 +1205,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             }
             break;
           }
-          for (js::Iter it67(Battle_allActive(self, {})); it67.next();) { const V c_ = it67.value();
+          for (js::Iter it66(Battle_allActive(self, {})); it66.next();) { const V c_ = it66.value();
             c_.put(k_boosts, f_zeroBoosts({}));
           }
           Battle_msg(self, {s_All_stat_changes_were_eliminated});
@@ -1353,7 +1351,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               const bool quiet_ = !move_.get(k_category).is(s_status);
               const V bfs_ = Battle_fieldParts(self, {}).find([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksForcedSwitches).b(); }).oget(k_mods).oget(k_blocksForcedSwitches);
               if ((bfs_.b() && !Battle_standsFirm(self, {t_, user_}).b())) {
-                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o68) { return o68.replaceAll(s_name, t_.get(k_name)); })}); }
+                if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o67) { return o67.replaceAll(s_name, t_.get(k_name)); })}); }
                 return V(false);
               }
               if (((bfs_.b() || Battle_standsFirm(self, {t_, user_}).b()) || !(self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchOf(self, {t_}).len())))) {
@@ -1371,7 +1369,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             const V w_ = Battle_weatherAt(self, {user_, user_});
             V pct_ = (((w_.b() && e_.get(k_weather).b()) && e_.get(k_weather).hasKey(w_)) ? e_.get(k_weather).at(w_) : ((w_.b() && !e_.get(k_otherWeather).isUndef()) ? e_.get(k_otherWeather) : e_.get(k_percent)));
             V rounding_ = e_.get(k_rounding);
-            for (js::Iter it69(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it69.next();) { const V id_ = it69.at(0); const V tp_ = it69.at(1);
+            for (js::Iter it68(e_.get(k_terrain).nnV([&] { return V::rec(); }), js::Iter::Props); it68.next();) { const V id_ = it68.at(0); const V tp_ = it68.at(1);
               if (Battle_terrainAt(self, {V::arr({id_}), user_}).b()) {
                 pct_ = tp_;
                 rounding_ = s_halfDown;

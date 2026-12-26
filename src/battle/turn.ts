@@ -207,6 +207,8 @@ export const turn = part({
     this.primalCheck();
     for (const c of this.bySpeed()) {
       if (c.fainted) continue;
+      // a Choice lock goes with the item, also if that comes back later
+      if (c.lockedMove && !(c.item && this.data.items.get(c.item)?.held?.lockMove)) c.lockedMove = null;
       this.syncBestStat(c);
       if (c.decoyBreaking) {
         c.decoyBreaking = false;
@@ -276,8 +278,6 @@ export const turn = part({
     for (const s of this.sides) for (const c of s.party) {
       if (c.guardTurn !== this.turn) c.protectStreak = 0;
       if (c.swapTurn !== this.turn) c.swapStreak = 0;
-      // the lock went with the item, also if that comes back later
-      if (c.lockedMove && !c.hooks.locksMove && !(c.item && this.data.items.get(c.item)?.held?.lockMove)) c.lockedMove = null;
     }
     this.syncWeatherTypes();
     this.update();

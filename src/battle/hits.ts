@@ -629,7 +629,10 @@ export const hits = part({
       if (u.ko && move.koStats) this.boost(user, move.koStats);
       const orders = user.commandedBy ? move.commandedStatsBy?.[user.commandedBy.formId] ?? move.commandedStats : undefined;
       if (orders) this.boost(user, orders);
-      if (user.hooks.stealsOnHit && !user.fainted && !move.flingsItem && !this.gemBoost && u.struck[0]) this.stealItem(user, u.struck[0].t);
+      if (user.hooks.stealsOnHit && !user.item && !move.flingsItem && !this.gemBoost) { // from the fastest creature it hit that has something to take
+        const pace = (c: BattleCreature): number => c.fainted ? c.stats.spe : this.turnSpeed(c); // nothing helps or slows one that is down
+        for (const t of u.struck.map((s) => s.t).sort((x, y) => pace(y) - pace(x))) this.stealItem(user, t);
+      }
       const held = this.heldOf(user);
       if (held?.recoilPercent && !this.pendingDrags.includes(user)) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * held.recoilPercent)), { indirect: true });
       this.afterMoveItem(user, move);

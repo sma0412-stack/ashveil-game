@@ -665,7 +665,8 @@ export const effects = part({
         }
         case "eatBerries": {
           if (once.has(key)) break; once.add(key);
-          const eaters = (e.ownOnly ? [user] : this.allActive()).filter((c) => !c.fainted && !!c.item && !!this.heldOf(c)?.berry && this.canEatBerry(c));
+          // whatever else keeps a berry from being eaten or items from working doesn't count here
+          const eaters = (e.ownOnly ? [user] : this.allActive()).filter((c) => !c.fainted && !!c.item && !!this.fieldHeld(c.item)?.berry && (c === user || !this.hiddenIn(c)));
           if (!eaters.length) { this.fail(); break; }
           if (e.message) this.msg(e.message);
           for (const c of eaters) {
@@ -735,7 +736,7 @@ export const effects = part({
           const goes = (c: BattleCreature, to: BattleCreature) => !c.item || this.itemRemovable(c, to);
           if (!t || t.fainted || (!user.item && !t.item) || !goes(user, t) || !goes(t, user) || (t.item && this.defHooks(user, t).stickyHold)) { this.fail(); break; }
           [user.item, t.item] = [t.item, user.item];
-          for (const c of [user, t]) if (!c.hooks.locksMove) c.lockedMove = null; // a new item starts without a lock
+          user.lockedMove = t.lockedMove = null; // a new item starts without a lock
           this.msg(`${user.name} switched items with its target!`);
           if (user.item) this.msg(`${user.name} obtained ${this.data.getItem(user.item).name}.`);
           if (t.item) this.msg(`${t.name} obtained ${this.data.getItem(t.item).name}.`);

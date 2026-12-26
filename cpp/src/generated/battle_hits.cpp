@@ -767,7 +767,12 @@ V Battle_afterLanding(const V& self, const Args& a) {
     if ((u_.get(k_ko).b() && move_.get(k_koStats).b())) { Battle_boost(self, {user_, move_.get(k_koStats)}); }
     const V orders_ = (user_.get(k_commandedBy).b() ? js::opt(move_.get(k_commandedStatsBy), [&](const V& o2) { return o2.at(user_.get(k_commandedBy).get(k_formId)); }).nnV([&] { return move_.get(k_commandedStats); }) : V());
     if (orders_.b()) { Battle_boost(self, {user_, orders_}); }
-    if (((((user_.get(k_hooks).get(k_stealsOnHit).b() && !user_.get(k_fainted).b()) && !move_.get(k_flingsItem).b()) && !self.get(k_gemBoost).b()) && u_.get(k_struck).at(0.0).b())) { Battle_stealItem(self, {user_, u_.get(k_struck).at(0.0).get(k_t)}); }
+    if ((((user_.get(k_hooks).get(k_stealsOnHit).b() && !user_.get(k_item).b()) && !move_.get(k_flingsItem).b()) && !self.get(k_gemBoost).b())) {
+      const auto pace_ = [&](const Args& a) -> V { const V& c_ = a[0]; return (c_.get(k_fainted).b() ? c_.get(k_stats).get(k_spe) : Battle_turnSpeed(self, {c_})); };
+      for (js::Iter it3(u_.get(k_struck).mapV([&](const V& s_, const V&) -> V { return s_.get(k_t); }).sort([&](const V& x_, const V& y_) -> double { return js::NN{pace_({y_}).n(), pace_({x_}).n()}.sub(); })); it3.next();) { const V t_ = it3.value();
+        Battle_stealItem(self, {user_, t_});
+      }
+    }
     const V held_ = Battle_heldOf(self, {user_});
     if ((held_.oget(k_recoilPercent).b() && !self.get(k_pendingDrags).includes(user_))) { Battle_applyDamage(self, {user_, V(js::maxOf({1.0, std::floor((user_.get(k_maxHp).n() * held_.get(k_recoilPercent).n()))})), V::rec().p(k_indirect, V(true))}); }
     Battle_afterMoveItem(self, {user_, move_});
@@ -784,7 +789,7 @@ V Battle_afterLanding(const V& self, const Args& a) {
   }
   if ((((move_.get(k_recharge).b() && !user_.get(k_fainted).b()) && !Battle_swift(self, {user_, move_}).b()) && !(u_.get(k_ko).b() && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_noRechargeOnKo).b(); })))) { user_.get(k_volatiles).mSet(s_recharge, V(2.0)); }
   if (((move_.get(k_curesTargetStatus).b() && Battle_hasSecondary(self, {move_}).b()) && !Battle_sheered(self, {user_, move_}).b())) {
-    for (js::Iter it3(u_.get(k_struck)); it3.next();) { const V t4 = it3.value(); const V t_ = t4.get(k_t);
+    for (js::Iter it4(u_.get(k_struck)); it4.next();) { const V t5 = it4.value(); const V t_ = t5.get(k_t);
       if (((u_.get(k_struck).len() > 1.0) || !(Battle_defHooks(self, {user_, t_}).get(k_blockSecondaries).b() || Battle_heldOf(self, {t_}).oget(k_blockSecondaries).b()))) { Battle_cureHit(self, {move_, t_}); }
     }
   } return V();

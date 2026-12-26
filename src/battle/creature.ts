@@ -86,6 +86,8 @@ export class BattleCreature {
   lastUsedId: Id | null = null;
   /** Move a lockMove item has locked this creature into (cleared on switch-out). */
   lockedMove: Id | null = null;
+  /** The one move an ability of the Choice kind (locksMove) allows. A lock of its own: it goes with the ability, the other with the item. */
+  abilityLock: Id | null = null;
   /** A locksUser move this creature is stuck using. */
   moveLock: Id | null = null;
   toxicCounter = 0;
@@ -359,7 +361,7 @@ export class BattleCreature {
   get noChoice(): boolean { return !!this.locked || this.volatiles.has("recharge"); }
   /** Gives it another ability for now; what the old one had used up starts over, and what it had given is lost. */
   takeAbility(id: Id) {
-    if (this.hooks.locksMove) this.lockedMove = null;
+    this.abilityLock = null;
     this.loseAbilityVolatiles();
     this.ability = id;
     this.proteanUsed = false;
@@ -453,7 +455,7 @@ export class BattleCreature {
     this.lastMoveId = this.lastUsedId = null;
     this.lastWasZ = false;
     this.lastAim = undefined;
-    this.lockedMove = null;
+    this.lockedMove = this.abilityLock = null;
     this.moveLock = null;
     this.isActive = false;
     if (this.fainted) {

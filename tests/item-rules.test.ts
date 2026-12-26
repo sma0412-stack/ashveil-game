@@ -4,6 +4,22 @@ import { at, lab, order, turn, use } from "./lab";
 
 // Fixture species: 1 Fire (Speed 65), 2 Water (60), 3 Grass (45), 4 Stone/Earth (30), 5 Normal/Air (60).
 describe("when items are used", () => {
+  it("a lock on one move that starts to work again in the middle of a turn stops any other move, at no cost in PP", async () => {
+    const { data, one, singles } = await lab({ moves: { hush: { category: "status", target: "field", priority: 1, onHitEffects: [{ type: "setPseudo", pseudo: "hushed" }] } }, items: { band: { lockMove: true } } });
+    data.pseudo.set("hushed", { id: "hushed", name: "Hush", defaultTurns: 5, suppressesItems: true } as never);
+    const b = singles([one("1", ["hit", "touch"], { item: "band" })], [one("4", ["hush", "idle"])]);
+    const me = active(b, 0), foe = active(b, 1), pp = () => me.ref.moves.map((m) => m.pp).join(" ");
+    turn(b, [use(0)], [use(1)]); // locked into the first move
+    turn(b, [use(0)], [use(0)]);
+    turn(b, [use(1)], [use(1)]); // the item does nothing now, so another move works
+    expect(pp()).toBe("8 9");
+    const hp = foe.hp;
+    expect(turn(b, [use(1)], [use(0)])).toEqual(expect.arrayContaining(["Hush ended.", "Emberkit used touch!", "But it failed!"]));
+    expect([pp(), foe.hp, me.failedTurn === b.turn - 1 || me.failedTurn === b.turn]).toEqual(["8 9", hp, true]);
+    expect(b.validMoves(me)).toEqual([0]);
+    turn(b, [use(0)], [use(1)]);
+    expect([pp(), foe.hp < hp]).toEqual(["7 9", true]);
+  });
   it("Heal Block keeps healing berries and the like from being eaten", async () => {
     const { one, singles } = await lab({
       volatiles: { blocked: { blocksHealing: true } },

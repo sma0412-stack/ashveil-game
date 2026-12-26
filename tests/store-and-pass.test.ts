@@ -40,6 +40,30 @@ describe("storing damage", () => {
     expect(foe.hp).toBeLessThan(foeHp);
     expect(me.locked).toBeNull();
   });
+  it("goes to another foe if the one that hurt it is down and nobody has taken its place", async () => {
+    const { data } = await setup();
+    const b = battle(data, [mon(data, "1", 50, { moves: ["t-brood"] }), mon(data, "2", 50, { moves: ["7"] })], [mon(data, "3", 50, { moves: ["7"] }), mon(data, "4", 50, { moves: ["7"] })], { format: "doubles" }, new ScriptedRng([], 0.5));
+    const me = active(b, 0), [by, other] = [active(b, 1, 0), active(b, 1, 1)];
+    b.useMove(me, mv(0));
+    b.useMove(by, { kind: "move", slot: 0, moveIndex: 0, target: { side: 0, slot: 0 } });
+    by.hp = 0;
+    b.useMove(me, mv(0));
+    b.useMove(me, mv(0));
+    expect(other.hp).toBeLessThan(other.maxHp);
+  });
+  it("what it gives back is its own move to whoever goes down holding a grudge, or taking the attacker along", async () => {
+    for (const [vol, pp, down] of [["spite", 0, false], ["bond", 9, true]] as const) {
+      const { data, b, me, foe } = await setup();
+      data.volatiles.set("spite", { id: "spite", name: "Spite", faintDrainsPp: true } as never);
+      data.volatiles.set("bond", { id: "bond", name: "Bond", faintTakesAttacker: true } as never);
+      b.runTurn([mv(0)], [mv(0)]);
+      b.runTurn([mv(0)], [mv(0)]);
+      foe.hp = 1;
+      foe.volatiles.set(vol, 1);
+      b.useMove(me, mv(0));
+      expect([vol, foe.fainted, me.ref.moves[0].pp, me.fainted]).toEqual([vol, true, pp, down]);
+    }
+  });
 });
 
 describe("passing a substitute", () => {

@@ -87,11 +87,16 @@ V Battle_canUseMove(const V& self, const Args& a) {
   const V bans_ = (mv_.get(k_category).is(s_status) ? Battle_heldOf(self, {c_}).oget(k_blocksStatusMoves) : V());
   if ((bans_.b() && (bans_.eqB(true) || !bans_.get(k_except).includes(mv_.get(k_id))))) { return V::rec().p(k_ok, V(false)).p(k_reason, s_its_item_prevents_status_moves); }
   if (((c_.get(k_moveLock).b() && !c_.get(k_moveLock).eq(mv_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return (m_.get(k_id).eq(c_.get(k_moveLock)) && (m_.get(k_pp).n() > 0.0)); }))) { return V::rec().p(k_ok, V(false)).p(k_reason, s_locked_into_its_move); }
-  if (((c_.get(k_lockedMove).b() && !c_.get(k_lockedMove).eq(mv_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(c_.get(k_lockedMove)); }))) {
-    if (Battle_heldOf(self, {c_}).oget(k_lockMove).b()) { return V::rec().p(k_ok, V(false)).p(k_reason, s_locked_in_by_its_item); }
-    if (c_.get(k_hooks).get(k_locksMove).b()) { return V::rec().p(k_ok, V(false)).p(k_reason, js::cat({"locked in by ", Battle_abilityName(self, {c_})})); }
-  }
+  const V lock_ = Battle_choiceLock(self, {c_, mv_});
+  if (lock_.b()) { return V::rec().p(k_ok, V(false)).p(k_reason, js::cat({"locked in by ", (lock_.is(s_item) ? s_its_item : Battle_abilityName(self, {c_}))})); }
   return V::rec().p(k_ok, V(true)); return V();
+}
+
+V Battle_choiceLock(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& move_ = a[1];
+  const auto other_ = [&](const Args& a) -> bool { const V& id_ = a[0]; return ((!!id_.b() && !id_.eq(move_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(id_); })); };
+  if ((other_({c_.get(k_lockedMove)}) && Battle_heldOf(self, {c_}).oget(k_lockMove).b())) { return s_item; }
+  return ((other_({c_.get(k_abilityLock)}) && c_.get(k_hooks).get(k_locksMove).b()) ? s_ability_2 : V::null()); return V();
 }
 
 V Battle_lockedAction(const V& self, const Args& a) {
@@ -176,7 +181,7 @@ V Battle_aimFor(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& chosen_ = a[2];
   const V t_ = ((chosen_.b() && !move_.get(k_target).is(s_randomFoe)) ? self.get(k_sides).at(chosen_.get(k_side)).get(k_active).at(chosen_.get(k_slot)).nn(V()) : V()); const bool own_ = t_.oget(k_side).eq(user_.get(k_side));
   if (move_.get(k_target).is(s_selfOrAlly)) { return ((own_ && !t_.get(k_fainted).b()) ? t_ : user_); }
-  if ((own_ && !move_.get(k_target).is(s_foe_3))) { return ((!move_.get(k_delayed).b() && (t_.eq(user_) || t_.get(k_fainted).b())) ? V() : t_); }
+  if (((own_ && !move_.get(k_target).is(s_foe_3)) && !(move_.get(k_splitsHits).b() && t_.get(k_fainted).b()))) { return ((!move_.get(k_delayed).b() && (t_.eq(user_) || t_.get(k_fainted).b())) ? V() : t_); }
   if (((t_.b() && !own_) && !t_.get(k_fainted).b())) { return t_; }
   return Battle_randomFoe(self, {user_}).nnV([&] { return (move_.get(k_delayed).b() ? Battle_foeSide(self, {user_}).get(k_active).at(((chosen_.b() && !own_) ? chosen_.get(k_slot) : V(0.0))).nn(V()) : V()); }); return V();
 }
@@ -419,7 +424,7 @@ V Battle_useMove(const V& self, const Args& a) {
   const V ft_ = self.get(k_fieldTrigger);
   self.put(k_fieldTrigger, V::null());
   if (ft_.oget(k_used).b()) { Battle_afterMoveField(self, {ft_}); }
-  if (worked_.b()) { Battle_dance(self, {user_}); }
+  if ((worked_.b() && !self.get(k_snatching).b())) { Battle_dance(self, {user_}); }
   Battle_flushStageEvents(self, {});
   Battle_petrifyDrain(self, {user_});
   Battle_update(self, {});
@@ -614,6 +619,16 @@ V Battle_calledMove(const V& self, const Args& a) {
   return ((list_.len() == 1.0) ? list_.at(0.0) : list_.at(f_randInt({self.get(k_rng), V(0.0), V((list_.len() - 1.0))}))); return V();
 }
 
+V Battle_heldBack(const V& self, const Args& a) {
+  const V& c_ = a[0]; const V& move_ = a[1]; const V& copied_ = a[2];
+  const auto other_ = [&](const Args& a) -> bool { const V& id_ = a[0]; return ((!!id_.b() && !id_.eq(move_.get(k_id))) && c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(id_); })); };
+  if (move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) { return V(false); }
+  if ((!Battle_choiceLock(self, {c_, move_}).b() && !(copied_.b() && (other_({c_.get(k_encoreMove)}) || ((!!c_.get(k_locked).b() && !c_.get(k_locked).get(k_kind).is(s_charge)) && other_({c_.get(k_locked).get(k_moveId)})))))) { return V(false); }
+  Battle_msg(self, {js::cat({c_.get(k_name), " used ", move_.get(k_name), "!"})});
+  Battle_fail(self, {});
+  return V(true); return V();
+}
+
 V Battle_useMoveInner(const V& self, const Args& a) {
   const V& user_ = a[0]; V a_ = a[1];
   self.put(k_selfSwitch, V::null());
@@ -638,7 +653,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   if (!settled_.b()) {
     const V able_ = Battle_canAct(self, {user_, picked_}); const V will_ = self.get(k_ownWill);
     self.put(k_ownWill, V::null());
-    if (!able_.b()) {
+    if ((!able_.b() || ((!z_ && will_.isNull()) && Battle_heldBack(self, {user_, move_, V(!!ext_.b())}).b()))) {
       self.put(k_moveAborted, V(!resting_));
       if (ext_.b()) { return V(); }
       if (!user_.get(k_locked).oget(k_kind).is(s_rampage)) { user_.put(k_locked, V::null()); } else { Battle_stopRampage(self, {user_}); }
@@ -682,7 +697,10 @@ V Battle_useMoveInner(const V& self, const Args& a) {
     user_.put(k_lastAim, a_.get(k_target));
   }
   user_.get(k_movesUsed).add1(slot_.oget(k_id).nnV([&] { return move_.get(k_id); }));
-  if (((((((Battle_heldOf(self, {user_}).oget(k_lockMove).b() || user_.get(k_hooks).get(k_locksMove).b()) && !z_) && !user_.get(k_lockedMove).b()) && !self.get(k_snatching).b()) && !self.get(k_extraMove).b()) && !move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id)))) { user_.put(k_lockedMove, slot_.oget(k_id).nnV([&] { return move_.get(k_id); })); }
+  if (((((!z_ && !self.get(k_snatching).b()) && !self.get(k_extraMove).b()) && !move_.get(k_id).eq(Battle_get_fallbackMove(self).get(k_id))) && (!ext_.b() || user_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(move_.get(k_id)); })))) {
+    if (Battle_heldOf(self, {user_}).oget(k_lockMove).b()) { user_.nnUpd(k_lockedMove, [&] { return slot_.oget(k_id).nnV([&] { return move_.get(k_id); }); }); }
+    if (user_.get(k_hooks).get(k_locksMove).b()) { user_.nnUpd(k_abilityLock, [&] { return slot_.oget(k_id).nnV([&] { return move_.get(k_id); }); }); }
+  }
   if (z_) { Battle_unleash(self, {user_}); }
   bool bonus_ = z_;
   if (!move_.get(k_callsMove).b()) { Battle_takeStance(self, {user_, move_}); }
@@ -820,12 +838,13 @@ V Battle_useMoveInner(const V& self, const Args& a) {
     const V st_ = user_.get(k_stored);
     user_.put(k_stored, V::null());
     Battle_msg(self, {js::cat({user_.get(k_name), " unleashed its energy!"})});
-    const V t_ = (st_.get(k_from).oget(k_isActive).b() ? st_.get(k_from) : Battle_randomFoe(self, {user_}));
+    const V t_ = ((st_.get(k_from).oget(k_isActive).b() && !st_.get(k_from).get(k_fainted).b()) ? st_.get(k_from) : Battle_randomFoe(self, {user_}));
     if ((((!st_.get(k_damage).b() || !st_.get(k_from).b()) || !t_.b()) || t_.get(k_fainted).b())) {
       Battle_fail(self, {});
       return V();
     }
     const V blow_ = V::rec().spread(move_).p(k_target, s_normal).p(k_accuracy, V::null()).p(k_onHitEffects, V::arr({})).p(k_storesDamage, V()).p(k_fixedDamage, V::rec().p(k_kind, s_amount).p(k_value, V((st_.get(k_damage).n() * sd_.get(k_multiplier).n()))));
+    self.put(k_fieldTrigger, V::rec().p(k_user, user_).p(k_move, blow_).p(k_type, blow_.get(k_type)).p(k_transition, V::null()));
     const V u2_ = Battle_moveUse(self, {user_, blow_, blow_.get(k_type)});
     Battle_strike(self, {u2_, V::arr({t_})});
     self.put(k_moveLanded, u2_.get(k_landed));
@@ -1059,7 +1078,7 @@ V Battle_wontWork(const V& self, const Args& a) {
   if ((move_.get(k_fixedDamage).oget(k_kind).is(s_counter) && !Battle_counterRecord(self, {user_, move_}).b())) { return no_; }
   const V others_ = user_.get(k_ref).get(k_moves).filter([&](const V& x_, const V&) -> bool { return !x_.get(k_id).eq(move_.get(k_id)); });
   if ((move_.get(k_needsOtherMovesUsed).b() && (!js::truthy(others_.len()) || others_.some([&](const V& x_, const V&) -> bool { return !user_.get(k_movesUsed).has(x_.get(k_id)); })))) { return no_; }
-  if (((((move_.get(k_needsBerryEaten).b() && !user_.get(k_ateBerry).b()) && !js::optB(user_.get(k_hooks).get(k_usableWithoutBerry), [&](const V& o2) { return o2.includes(move_.get(k_id)); })) || (move_.get(k_needsStockpile).b() && !user_.get(k_stockpile).b())) || (move_.get(k_needsBerry).b() && !(Battle_heldOf(self, {user_}).oget(k_berry).b() && Battle_canEatBerry(self, {user_}).b())))) { return no_; }
+  if (((((move_.get(k_needsBerryEaten).b() && !user_.get(k_ateBerry).b()) && !js::optB(user_.get(k_hooks).get(k_usableWithoutBerry), [&](const V& o2) { return o2.includes(move_.get(k_id)); })) || (move_.get(k_needsStockpile).b() && !user_.get(k_stockpile).b())) || (move_.get(k_needsBerry).b() && !(user_.get(k_item).b() && Battle_fieldHeld(self, {user_.get(k_item)}).oget(k_berry).b())))) { return no_; }
   if ((move_.get(k_usesUpType).b() && !user_.get(k_types).includes(type_))) { return no_; }
   if ((move_.get(k_needsTargetItem).b() && !targets_.at(0.0).oget(k_item).b())) { return no_; }
   if (((!move_.get(k_healsAllies).isUndef() && targets_.at(0.0).oget(k_side).eq(user_.get(k_side))) && (!move_.get(k_healsAllies).b() || Battle_healBlocked(self, {user_}).b()))) { return no_; }

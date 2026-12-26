@@ -83,11 +83,15 @@ export const moves = part({
     if (bans && (bans === true || !bans.except.includes(mv.id))) return { ok: false, reason: "its item prevents status moves" };
     if (c.moveLock && c.moveLock !== mv.id && c.ref.moves.some((m) => m.id === c.moveLock && m.pp > 0)) return { ok: false, reason: "locked into its move" };
     // once the locked move is out of PP only Struggle is left
-    if (c.lockedMove && c.lockedMove !== mv.id && c.ref.moves.some((m) => m.id === c.lockedMove)) {
-      if (this.heldOf(c)?.lockMove) return { ok: false, reason: "locked in by its item" };
-      if (c.hooks.locksMove) return { ok: false, reason: `locked in by ${this.abilityName(c)}` };
-    }
+    const lock = this.choiceLock(c, mv);
+    if (lock) return { ok: false, reason: `locked in by ${lock === "item" ? "its item" : this.abilityName(c)}` };
     return { ok: true };
+  },
+  /** What holds a creature to another move than this one: its Choice item or an ability like it. */
+  choiceLock(c: BattleCreature, move: MoveDef): "item" | "ability" | null {
+    const other = (id: Id | null): boolean => !!id && id !== move.id && c.ref.moves.some((m) => m.id === id);
+    if (other(c.lockedMove) && this.heldOf(c)?.lockMove) return "item";
+    return other(c.abilityLock) && c.hooks.locksMove ? "ability" : null;
   },
   /**
    * The action a creature really takes this turn, settled as the turn begins: one locked into a two-turn move or a rampage repeats that
@@ -168,7 +172,7 @@ export const moves = part({
     const t = chosen && move.target !== "randomFoe" ? this.sides[chosen.side].active[chosen.slot] ?? undefined : undefined, own = t?.side === user.side;
     if (move.target === "selfOrAlly") return own && !t!.fainted ? t : user;
     // a delayed attack only needs the position, whoever stands there when it lands
-    if (own && move.target !== "foe") return !move.delayed && (t === user || t!.fainted) ? undefined : t;
+    if (own && move.target !== "foe" && !(move.splitsHits && t!.fainted)) return !move.delayed && (t === user || t!.fainted) ? undefined : t;
     if (t && !own && !t.fainted) return t;
     return this.randomFoe(user) ?? (move.delayed ? this.foeSide(user).active[chosen && !own ? chosen.slot : 0] ?? undefined : undefined);
   },
@@ -332,7 +336,7 @@ export const moves = part({
     const ft = this.fieldTrigger as FieldTrigger | null;
     this.fieldTrigger = null;
     if (ft?.used) this.afterMoveField(ft);
-    if (worked) this.dance(user);
+    if (worked && !this.snatching) this.dance(user); // a snatched dance is not copied
     this.flushStageEvents();
     this.petrifyDrain(user);
     this.update();
@@ -489,6 +493,18 @@ export const moves = part({
     if (!list.length) return null;
     return list.length === 1 ? list[0] : list[randInt(this.rng, 0, list.length - 1)];
   },
+  /**
+   * Held to another move by its Choice item (or an ability like it), a creature gets nowhere with this one, at no cost: it was picked while the item
+   * did nothing, or it is a copied dance (Dancer), which Encore and a rampage stop too.
+   */
+  heldBack(c: BattleCreature, move: MoveDef, copied: boolean): boolean {
+    const other = (id: Id | null): boolean => !!id && id !== move.id && c.ref.moves.some((m) => m.id === id);
+    if (move.id === this.fallbackMove.id) return false;
+    if (!this.choiceLock(c, move) && !(copied && (other(c.encoreMove) || (!!c.locked && c.locked.kind !== "charge" && other(c.locked.moveId))))) return false;
+    this.msg(`${c.name} used ${move.name}!`);
+    this.fail();
+    return true;
+  },
   useMoveInner(user: BattleCreature, a: Extract<Action, { kind: "move" }>) {
     this.selfSwitch = null;
     this.syncWeatherTypes();
@@ -516,7 +532,7 @@ export const moves = part({
     if (!settled) {
       const able = this.canAct(user, picked), will = this.ownWill;
       this.ownWill = null;
-      if (!able) {
+      if (!able || (!z && will === null && this.heldBack(user, move, !!ext))) {
         this.moveAborted = !resting;
         if (ext) return;
         if (user.locked?.kind !== "rampage") user.locked = null; else this.stopRampage(user);
@@ -545,8 +561,11 @@ export const moves = part({
     }
     if (!ext) { user.lastMoveId = z ? picked.id : slot?.id ?? move.id; user.lastWasZ = z; user.lastAim = a.target; }
     user.movesUsed.add(slot?.id ?? move.id);
-    // from here on a Choice item holds it to this move, whatever comes of it
-    if ((this.heldOf(user)?.lockMove || user.hooks.locksMove) && !z && !user.lockedMove && !this.snatching && !this.extraMove && move.id !== this.fallbackMove.id) user.lockedMove = slot?.id ?? move.id;
+    // from here on a Choice item holds it to this move, whatever comes of it (to a copied dance only if it knows that move itself)
+    if (!z && !this.snatching && !this.extraMove && move.id !== this.fallbackMove.id && (!ext || user.ref.moves.some((m) => m.id === move.id))) {
+      if (this.heldOf(user)?.lockMove) user.lockedMove ??= slot?.id ?? move.id;
+      if (user.hooks.locksMove) user.abilityLock ??= slot?.id ?? move.id;
+    }
     if (z) this.unleash(user);
     let bonus = z; // the crystal's part of a status move is still to come
     if (!move.callsMove) this.takeStance(user, move);
@@ -652,9 +671,10 @@ export const moves = part({
       user.stored = null;
       this.msg(`${user.name} unleashed its energy!`);
       // what it took goes back, multiplied, to whoever hurt it last (or another foe, if that one has left), as a plain hit that can't miss
-      const t = st.from?.isActive ? st.from : this.randomFoe(user);
+      const t = st.from?.isActive && !st.from.fainted ? st.from : this.randomFoe(user);
       if (!st.damage || !st.from || !t || t.fainted) { this.fail(); return; }
       const blow: MoveDef = { ...move, target: "normal", accuracy: null, onHitEffects: [], storesDamage: undefined, fixedDamage: { kind: "amount", value: st.damage * sd.multiplier } };
+      this.fieldTrigger = { user, move: blow, type: blow.type, transition: null }; // for whoever goes down and answers it (Destiny Bond, Grudge)
       const u = this.moveUse(user, blow, blow.type);
       this.strike(u, [t]);
       this.moveLanded = u.landed;
@@ -843,7 +863,7 @@ export const moves = part({
     if (move.fixedDamage?.kind === "counter" && !this.counterRecord(user, move)) return no;
     const others = user.ref.moves.filter((x) => x.id !== move.id);
     if (move.needsOtherMovesUsed && (!others.length || others.some((x) => !user.movesUsed.has(x.id)))) return no;
-    if ((move.needsBerryEaten && !user.ateBerry && !user.hooks.usableWithoutBerry?.includes(move.id)) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(this.heldOf(user)?.berry && this.canEatBerry(user)))) return no;
+    if ((move.needsBerryEaten && !user.ateBerry && !user.hooks.usableWithoutBerry?.includes(move.id)) || (move.needsStockpile && !user.stockpile) || (move.needsBerry && !(user.item && this.fieldHeld(user.item)?.berry))) return no;
     if (move.usesUpType && !user.types.includes(type)) return no;
     if (move.needsTargetItem && !targets[0]?.item) return no;
     if (move.healsAllies !== undefined && targets[0]?.side === user.side && (!move.healsAllies || this.healBlocked(user))) return no;

@@ -232,6 +232,7 @@ V Battle_update(const V& self, const Args& a) {
   Battle_primalCheck(self, {});
   for (js::Iter it1(Battle_bySpeed(self, {})); it1.next();) { const V c_ = it1.value();
     if (c_.get(k_fainted).b()) { continue; }
+    if ((c_.get(k_lockedMove).b() && !(c_.get(k_item).b() && self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_held).oget(k_lockMove).b()))) { c_.put(k_lockedMove, V::null()); }
     Battle_syncBestStat(self, {c_});
     if (c_.get(k_decoyBreaking).b()) {
       c_.put(k_decoyBreaking, V(false));
@@ -317,7 +318,6 @@ V Battle_endOfTurn(const V& self, const Args& a) {
     for (js::Iter it2(s_.get(k_party)); it2.next();) { const V c_ = it2.value();
       if (!c_.get(k_guardTurn).eq(self.get(k_turn))) { c_.put(k_protectStreak, V(0.0)); }
       if (!c_.get(k_swapTurn).eq(self.get(k_turn))) { c_.put(k_swapStreak, V(0.0)); }
-      if (((c_.get(k_lockedMove).b() && !c_.get(k_hooks).get(k_locksMove).b()) && !(c_.get(k_item).b() && self.get(k_data).get(k_items).mGet(c_.get(k_item)).oget(k_held).oget(k_lockMove).b()))) { c_.put(k_lockedMove, V::null()); }
     }
   }
   Battle_syncWeatherTypes(self, {});

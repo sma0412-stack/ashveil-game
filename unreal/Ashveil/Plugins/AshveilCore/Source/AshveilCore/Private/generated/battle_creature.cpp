@@ -85,6 +85,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_lastWasZ, V(false));
   self.put(k_lastUsedId, V::null());
   self.put(k_lockedMove, V::null());
+  self.put(k_abilityLock, V::null());
   self.put(k_moveLock, V::null());
   self.put(k_toxicCounter, V(0.0));
   self.put(k_isActive, V(false));
@@ -262,7 +263,7 @@ V BattleCreature_resolveForm(const V& self, const Args& a) {
 
 V BattleCreature_takeAbility(const V& self, const Args& a) {
   const V& id_ = a[0];
-  if (BattleCreature_get_hooks(self).get(k_locksMove).b()) { self.put(k_lockedMove, V::null()); }
+  self.put(k_abilityLock, V::null());
   BattleCreature_loseAbilityVolatiles(self, {});
   self.put(k_ability, id_);
   self.put(k_proteanUsed, V(false)); return V();
@@ -388,7 +389,7 @@ V BattleCreature_resetOnSwitchOut(const V& self, const Args& a) {
   self.put(k_lastMoveId, self.set(k_lastUsedId, V::null()));
   self.put(k_lastWasZ, V(false));
   self.put(k_lastAim, V());
-  self.put(k_lockedMove, V::null());
+  self.put(k_lockedMove, self.set(k_abilityLock, V::null()));
   self.put(k_moveLock, V::null());
   self.put(k_isActive, V(false));
   if (BattleCreature_get_fainted(self).b()) {

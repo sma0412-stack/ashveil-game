@@ -66,6 +66,13 @@ describe("double battles: who a move reaches", () => {
     turn(b, [use(0, 0, at(1, 0)), use(0, 1)], idle);
     expect(active(b, 1, 0).maxHp - active(b, 1, 0).hp).toBe(2 * each[0]);
     expect(active(b, 1, 1).hp).toBe(active(b, 1, 1).maxHp);
+    // aimed at an ally that has gone down, it turns to the foes; an ordinary move finds nobody
+    for (const [mv, hit] of [["darts", "10 11"], ["hit", ""]]) {
+      b = doubles([one("1", [mv]), one("1", ["idle"])], [one("4", ["idle"]), one("4", ["idle"])]);
+      active(b, 0, 1).hp = 0;
+      b.useMove(active(b, 0), use(0, 0, at(0, 1)));
+      expect(hurt(b).replace("01", "").trim()).toBe(hit);
+    }
   });
   it("targets: allies together, oneself or an ally, a foe nobody chooses", async () => {
     const boost = (target: string) => ({ category: "status", target, onHitEffects: [{ type: "stat", target: "target", stats: { atk: 1 } }] }) as never;
@@ -136,6 +143,16 @@ describe("double battles: partners", () => {
     b.sides[0].hazards.set("shards", 1);
     turn(b, [use(0, 0, at(1, 1)), use(0, 1)], idle);
     expect(b.sides.map((s) => s.hazards.size)).toEqual([0, 0]);
+  });
+  it("a thief that hits several takes from the fastest one with something to take, also if it went down", async () => {
+    const { one, doubles } = await lab({ moves: { sweep: { power: 30, target: "allAdjacentFoes", flags: ["protect"] } }, abilities: { thief: { stealsOnHit: true } }, items: { charm: {}, stone: {} } });
+    for (const [slow, fast, taken] of [["charm", "stone", "stone"], ["charm", undefined, "charm"], [undefined, undefined, null]] as const) {
+      const b = doubles([one("1", ["sweep"], { ability: "thief" }), one("4", ["idle"])], [one("4", ["idle"], { item: slow }), one("2", ["idle"], { item: fast })]);
+      active(b, 1, 1).hp = 1;
+      turn(b, idle, idle);
+      expect([active(b, 0).item, active(b, 0).hp]).toEqual([taken, active(b, 0).maxHp]);
+      expect(b.sides[1].party.map((c) => c.item)).toEqual([fast ? slow : null, null]);
+    }
   });
   it("Grudge answers a partner's hit too, Destiny Bond only a foe's", async () => {
     const { one, doubles } = await lab({ volatiles: { spite: { faintDrainsPp: true }, bond: { faintTakesAttacker: true } } });
