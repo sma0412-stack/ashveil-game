@@ -549,7 +549,7 @@ export class GameData {
       if (map.battleTerrain) chk(this.terrains.has(map.battleTerrain), `map ${map.id}: unknown battleTerrain ${map.battleTerrain}`);
       places(map.places, `map ${map.id}`);
       if (map.fastTravelNode) chk(!!map.tiles[map.fastTravelNode.y]?.[map.fastTravelNode.x], `map ${map.id}: fast travel node off-map`);
-      map.npcs.forEach((n) => chk(!map.legend[map.tiles[n.y]?.[n.x]]?.solid, `map ${map.id}: npc ${n.id} placed on a solid/missing tile`));
+      map.npcs.forEach((n) => chk(!!map.legend[map.tiles[n.y]?.[n.x]] && (n.look === "none" || !map.legend[map.tiles[n.y][n.x]].solid), `map ${map.id}: npc ${n.id} placed on a solid/missing tile`));
       map.encounters?.table.forEach((e) => {
         chk(this.species.has(String(e.speciesId)), `map ${map.id}: unknown encounter ${e.speciesId}`);
         chk(e.minLevel <= e.maxLevel, `map ${map.id}: encounter ${e.speciesId} minLevel > maxLevel`);

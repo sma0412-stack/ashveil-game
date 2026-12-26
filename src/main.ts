@@ -1067,7 +1067,7 @@ function drawOverworld() {
         if (look === "trader" && facing !== 3) drawTraderPack(c, cx, fy, facing, now);
         drawPerson(c, cx, fy, facing, 0, false, outfitFor(n.id, n.outfit));
         if (look === "trader" && facing === 3) drawTraderPack(c, cx, fy, facing, now);
-      } else drawObjectNpc(c, look, cx, fy, map.legend["v"]?.color ?? "#5a4a7a", now, sprites, n.spriteId);
+      } else if (look !== "none") drawObjectNpc(c, look, cx, fy, map.legend["v"]?.color ?? "#5a4a7a", now, sprites, n.spriteId);
       if (talk === n) drawTalkMark(c, cx, fy - (look === "person" ? 40 : 30), now);
     } });
   }
@@ -1120,7 +1120,7 @@ function drawOverworld() {
     drawExitArrows(w3, now);
     owRender.useView(camX, camY);
   } else owRender.drawWorld(wctx, map, camX, camY, W, H, now, figures);
-  owRender.drawAtmosphere(wctx, themeOf(map), W, H, px, py - 12, now, frameDt, !!w3);
+  owRender.drawAtmosphere(wctx, map, W, H, px, py - 12, now, frameDt, !!w3);
   const quake = stage.shakeUntil > now ? Math.min(1, stage.shakeUntil - now) * 5 : 0, qx = Math.sin(now * 71) * quake, qy = Math.sin(now * 53 + 1) * quake * 0.7;
   if (quake) { ctx.fillStyle = "#05040a"; ctx.fillRect(0, 0, W, H); }
   ctx.drawImage(worldCanvas, qx, qy, W, H);

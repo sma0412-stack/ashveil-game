@@ -2795,7 +2795,8 @@ export interface NpcDef {
    */
   /** Look of a person or trader: any of skin, hair, top, bottom, accent (hex colours), style, hairStyle. Unset parts come from a hash of the id. */
   outfit?: OutfitSpec;
-  look?: "person" | "trader" | "creature" | "box" | "sparkle" | "vines" | "flower";
+  /** "none": a piece of scenery that can be used (a wheel, a sign, a console). It may stand on a solid tile. */
+  look?: "person" | "trader" | "creature" | "box" | "sparkle" | "vines" | "flower" | "none";
   /** NPC hidden unless condition passes. */
   visibleIf?: Condition;
   script: ScriptCmd[];
@@ -2833,12 +2834,41 @@ export interface EncounterEntry {
   maxLevel: number;
   weight: number;
 }
-/** One tile type of a map's legend. `look` and `exit` only change how it is drawn. */
+/** Scenery drawn from a recipe (src/render/props.ts). The first row lies flat on the ground. */
+export type PropLook =
+  | "planks" | "ice" | "grate" | "rail" | "rug" | "steps" | "stars" | "lava" | "flowers"
+  | "pipe" | "pump" | "boiler" | "gear" | "beacon" | "boat" | "wreck" | "crate" | "barrel" | "cart" | "fence" | "sign" | "pillar" | "statue"
+  | "automaton" | "banner" | "crystal" | "coral" | "mushroom" | "anvil" | "furnace" | "grave" | "marker" | "torii" | "lantern" | "shrine"
+  | "deadtree" | "root" | "icicle" | "tent" | "telescope" | "orrery" | "console" | "barricade" | "rubble" | "bench" | "table" | "shelf" | "bed"
+  | "throne" | "stand" | "window" | "heart" | "fall";
+/** How an area looks and feels beyond its theme (`battleBackdrop`). What is left out comes from the theme. Only drawing reads this. */
+export interface MapMood {
+  /** Light: strength and colour of the sun, colour of the soft light from above and below and its strength, brightness of the whole picture. */
+  sun?: number; sunColor?: string; sky?: string; ground?: string; hemi?: number; exposure?: number;
+  fog?: string; fogNear?: number; fogFar?: number;
+  /** The player carries a lantern; how bright people and creatures are drawn. */
+  lantern?: boolean; figureTint?: number;
+  /** What the walls are made of, their colour, and what grows on top (null: nothing). */
+  walls?: "rock" | "leaf" | "ice" | "panel" | "brick" | "root"; rock?: string; moss?: string | null;
+  /** Crystals at the foot of the walls: their colour and how often they grow (0 to 1). */
+  crystal?: string; crystals?: number;
+  /** What drifts through the air, and how much of it (1 is normal). */
+  drift?: "leaves" | "steam" | "sparks" | "fireflies" | "dust" | "embers" | "snow" | "ash" | "spores" | "petals" | "bubbles" | "wisps" | "rain" | "stars" | "none"; driftAmount?: number;
+  /** Beams of light from above (0: none). */
+  shafts?: number;
+  /** Colours laid over the picture at the top and at the bottom. */
+  tint?: [string, string];
+  /** Colour of what shines and of cloth: gauges, banners, crystals. */
+  accent?: string;
+}
+/** One tile type of a map's legend. `look`, `glow` and `exit` only change how it is drawn. */
 export interface TileDef {
   solid?: boolean;
   grass?: boolean;
   color?: string;
-  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss" | "sanctuary" | "counter" | "spring" | "brazier" | "lamp" | "planter" | "ledge";
+  look?: "wall" | "house" | "water" | "tree" | "pit" | "stone" | "vine" | "moss" | "sanctuary" | "counter" | "spring" | "brazier" | "lamp" | "planter" | "ledge" | PropLook;
+  /** Colour of what shines on it (a beacon, a gauge). An empty text: it is dark. Missing: the area's accent colour. */
+  glow?: string;
   /** A counter: the player can talk to an NPC standing on the far side of it (a shop or healer desk). */
   counter?: boolean;
   /** The tile is a way out (a warp stands on it). */
@@ -2867,6 +2897,7 @@ export interface MapDef {
   /** Look of the battle backdrop on this map: field, forest, cave, town, industrial or shrine (src/ui/battleScene.ts).
    * Also the overworld theme; "sanctuary" is the Hearthspring interior (src/render/overworld.ts). */
   battleBackdrop?: string;
+  mood?: MapMood;
   puzzles?: Record<string, { initial: string }>;
 }
 export interface WorldFile {

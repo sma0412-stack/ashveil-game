@@ -1,9 +1,10 @@
 import { drawDepths } from "./depths";
 import { treeSprite, boulder, leafClump, leafRampFor, flowerSpeckles, dappleTexture, seeded } from "./foliage";
-import type { MapDef, NpcDef, TileDef } from "../core/types";
+import type { MapDef, MapMood, NpcDef, TileDef } from "../core/types";
 import type { SpriteCache } from "./sprites";
 import { makeField, maskOf, applyMask, ringOf } from "./organic";
-import { Lighting, mapLights, mapShafts, CRYSTAL_HUES, type Light } from "./lighting";
+import { drawProp2D, FLOOR_LOOKS, inWater, isProp, propsOf } from "./props";
+import { Lighting, drawShafts, mapLights, mapShafts, CRYSTAL_HUES, type Light } from "./lighting";
 
 /**
  * Overworld art for the 2D prototype, in a three-quarter view: the ground of each map is drawn
@@ -128,6 +129,19 @@ function buildArt(m: MapDef, flat = false): MapArt {
         break;
       }
       default:
+        if (isProp(t?.look)) {
+          if (inWater(m, x, y)) {
+            water.push([x, y]);
+            if (natural) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); pools.push([x, y]); } else drawWaterBase(c, m, theme, { ...t, color: Object.values(m.legend).find((l) => l.look === "water")?.color }, x, y, px, py);
+            break;
+          }
+          if (FLOOR_LOOKS.has(t.look) && t.look !== "flowers") { paintFloorLook(c, m, theme, t, x, y, px, py, plainNear(x, y)); if (t.look === "lava") water.push([x, y]); break; }
+          const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1]].map(([dx, dy]) => tileAt(m, x + dx, y + dy)).find((n) => n && !n.exit && (!n.look || (FLOOR_LOOKS.has(n.look) && n.look !== "lava")));
+          if (near?.grass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); grass.set(`${x},${y}`, near.color ?? floorColor); }
+          else if (near?.look && near.look !== "flowers") paintFloorLook(c, m, theme, near, x, y, px, py, plainNear(x, y));
+          else drawFloor(c, theme, near?.look ? plainNear(x, y) : near?.color ?? plainNear(x, y), x, y, px, py);
+          break;
+        }
         if (t?.grass && softGrass) { drawFloor(c, theme, plainNear(x, y), x, y, px, py); grass.set(`${x},${y}`, t.color ?? floorColor); }
         else if (t?.grass) drawTallGrass(c, theme, t.color ?? floorColor, x, y, px, py);
         else drawFloor(c, theme, t?.color ?? floorColor, x, y, px, py);
@@ -165,6 +179,61 @@ function buildArt(m: MapDef, flat = false): MapArt {
   return { id: m.id, hasDepths: voids.length > 0, ground: cv, things: [...buildThings(m, theme), ...decor.things], water, exits, lights: [...mapLights(m, theme), ...decor.lights], shafts: mapShafts(m, theme) };
 }
 
+/** Floors that are more than bare ground: boards, ice, gratings, rails, carpet, steps, inlaid stars, molten rock. */
+function paintFloorLook(c: CanvasRenderingContext2D, m: MapDef, theme: Theme, t: TileDef, x: number, y: number, px: number, py: number, plain: string) {
+  const same = (dx: number, dy: number) => tileAt(m, x + dx, y + dy)?.look === t.look, accent = m.mood?.accent ?? "#7fe0d0";
+  switch (t.look) {
+    case "planks": {
+      const col = t.color ?? "#7a5636", along = same(-1, 0) || same(1, 0);
+      c.fillStyle = shade(col, -0.55); c.fillRect(px, py, T, T);
+      for (let i = 0; i < 4; i++) {
+        c.fillStyle = shade(col, (rnd(x, y, i) - 0.5) * 0.3); if (along) c.fillRect(px + i * 8 + 0.6, py, 6.8, T); else c.fillRect(px, py + i * 8 + 0.6, T, 6.8);
+        c.fillStyle = "rgba(0,0,0,0.18)"; const a = 4 + rnd(x, y, i + 9) * 20; if (along) c.fillRect(px + i * 8 + 3, py + a, 0.8, 7); else c.fillRect(px + a, py + i * 8 + 3, 7, 0.8);
+      }
+      return;
+    }
+    case "ice": {
+      const col = t.color ?? "#a8d8ec";
+      c.fillStyle = col; c.fillRect(px, py, T, T);
+      ellipse(c, px + rnd(x, y, 1) * T, py + rnd(x, y, 2) * T, 14, 7, "rgba(255,255,255,0.16)"); ellipse(c, px + rnd(x, y, 3) * T, py + rnd(x, y, 4) * T, 10, 6, "rgba(30,90,140,0.10)");
+      c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 0.7;
+      if (rnd(x, y, 5) < 0.5) { let a = px + rnd(x, y, 6) * T, b = py + rnd(x, y, 7) * T; c.beginPath(); c.moveTo(a, b); for (let i = 0; i < 3; i++) { a = Math.max(px, Math.min(px + T, a + (rnd(x, y, 10 + i) - 0.5) * 22)); b = Math.max(py, Math.min(py + T, b + (rnd(x, y, 14 + i) - 0.5) * 18)); c.lineTo(a, b); } c.stroke(); }
+      c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(px + rnd(x, y, 20) * 26, py + rnd(x, y, 21) * 28, 5, 1);
+      return;
+    }
+    case "grate": {
+      const col = t.color ?? "#6a727a"; c.fillStyle = shade(col, -0.65); c.fillRect(px, py, T, T);
+      c.fillStyle = col; for (let i = 0; i < 5; i++) { c.fillRect(px + i * 6.4 + 1.6, py, 2, T); } c.fillStyle = shade(col, 0.2); for (let i = 0; i < 3; i++) c.fillRect(px, py + i * 11 + 3, T, 2.2);
+      return;
+    }
+    case "rug": {
+      const col = t.color ?? accent; c.fillStyle = col; c.fillRect(px, py, T, T);
+      c.fillStyle = "rgba(0,0,0,0.08)"; for (let i = 0; i < 8; i++) c.fillRect(px, py + i * 4, T, 1);
+      c.fillStyle = "#e0c070"; if (!same(-1, 0)) c.fillRect(px + 2.5, py, 1.6, T); if (!same(1, 0)) c.fillRect(px + T - 4, py, 1.6, T); if (!same(0, -1)) c.fillRect(px, py + 2.5, T, 1.6); if (!same(0, 1)) c.fillRect(px, py + T - 4, T, 1.6);
+      if ((x + y) % 2 === 0) { c.fillStyle = "rgba(240,216,144,0.55)"; c.beginPath(); c.moveTo(px + 16, py + 10); c.lineTo(px + 21, py + 16); c.lineTo(px + 16, py + 22); c.lineTo(px + 11, py + 16); c.closePath(); c.fill(); }
+      return;
+    }
+    case "steps": {
+      const col = t.color ?? plain, across = !(same(-1, 0) || same(1, 0)) && (same(0, -1) || same(0, 1)) && !!tileAt(m, x - 1, y)?.solid === !!tileAt(m, x + 1, y)?.solid;
+      void across; for (let i = 0; i < 4; i++) { const v = -0.22 + i * 0.11; c.fillStyle = shade(col, v); c.fillRect(px, py + i * 8, T, 8); c.fillStyle = "rgba(255,255,255,0.22)"; c.fillRect(px, py + i * 8, T, 1.2); c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(px, py + i * 8 + 6.6, T, 1.4); }
+      return;
+    }
+    case "stars": {
+      const col = t.color ?? plain; c.fillStyle = col; c.fillRect(px, py, T, T); c.fillStyle = "rgba(255,255,255,0.05)"; if ((x + y) % 2) c.fillRect(px, py, T, T);
+      for (let i = 0; i < 3; i++) { const a = px + 3 + rnd(x, y, i) * 26, b = py + 3 + rnd(x, y, i + 5) * 26, r = 0.7 + rnd(x, y, i + 9) * 1.5; ellipse(c, a, b, r * 3, r * 3, "rgba(200,220,255,0.12)"); c.fillStyle = i ? "#e8f0ff" : "#ffe6a0"; c.fillRect(a - r, b - 0.35, r * 2, 0.7); c.fillRect(a - 0.35, b - r, 0.7, r * 2); }
+      if (rnd(x, y, 30) < 0.3 && same(1, 0)) { c.strokeStyle = "rgba(220,230,255,0.35)"; c.lineWidth = 0.6; c.beginPath(); c.moveTo(px + 6, py + 8 + rnd(x, y, 31) * 14); c.lineTo(px + T, py + 6 + rnd(x, y, 32) * 18); c.stroke(); }
+      return;
+    }
+    case "rail": drawFloor(c, theme, plain, x, y, px, py); ellipse(c, px + 16, py + 16, 17, 13, "rgba(30,24,20,0.20)"); return;
+    case "lava": {
+      c.fillStyle = t.color ?? "#e0501c"; c.fillRect(px, py, T, T);
+      for (let i = 0; i < 4; i++) ellipse(c, px + rnd(x, y, i) * T, py + rnd(x, y, i + 4) * T, 5 + rnd(x, y, i + 8) * 8, 3 + rnd(x, y, i + 12) * 5, i % 2 ? "rgba(255,210,90,0.55)" : "rgba(70,16,8,0.45)");
+      return;
+    }
+    default: drawFloor(c, theme, plain, x, y, px, py);
+  }
+}
+
 /**
  * Glowing growths at the foot of natural walls: crystal clusters in the caves, luminous fungi in the
  * forests and shrines. Placed by a seeded hash on wall tiles that face open ground, so each map
@@ -172,10 +241,10 @@ function buildArt(m: MapDef, flat = false): MapArt {
  */
 function buildDecor(m: MapDef, theme: Theme): { things: Thing[]; lights: Light[] } {
   const things: Thing[] = [], lights: Light[] = [];
-  if (theme !== "cave" && theme !== "forest" && theme !== "shrine") return { things, lights };
+  if (theme !== "cave" && theme !== "forest" && theme !== "shrine" && !m.mood?.crystals) return { things, lights };
   const w = m.tiles[0].length, h = m.tiles.length, seed = strHash(m.id);
-  const hue = CRYSTAL_HUES[seed % CRYSTAL_HUES.length];
-  const chance = theme === "cave" ? 0.16 : 0.13;
+  const hue = m.mood?.crystal ? rgb(m.mood.crystal) : CRYSTAL_HUES[seed % CRYSTAL_HUES.length];
+  const chance = m.mood?.crystals ?? (theme === "cave" ? 0.16 : 0.13);
   for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) {
     if (!isWall(tileAt(m, x, y))) continue;
     const below = tileAt(m, x, y + 1);
@@ -745,11 +814,21 @@ function buildThings(m: MapDef, theme: Theme): Thing[] {
     } else if (t.look === "stone") {
       const isNode = m.fastTravelNode?.x === x && m.fastTravelNode?.y === y;
       things.push({ y: y + 0.85, draw: (c, ox, oy, tm) => drawStone(c, t.color ?? "#8a8a8a", x * T - ox + T / 2, y * T - oy + T - 4, isNode, x, y, tm) });
+    } else if (t.look === "fall") {
+      things.push({ y: y + 0.99, draw: (c, ox, oy, tm) => drawFall(c, t.color ?? "#a8dcee", x * T - ox, y * T - oy, x, y, tm) });
     } else if (t.look === "vine") {
       things.push({ y: y + 0.8, draw: (c, ox, oy, tm) => drawVines(c, t.color ?? "#2f5a2a", x * T - ox, y * T - oy, x, y, tm) });
     }
   }
+  for (const p of propsOf(m)) if (!FLOOR_LOOKS.has(p.look) || p.look === "flowers") things.push({ y: p.look === "flowers" ? p.y : p.y + p.h - 0.1, draw: (c, ox, oy) => drawProp2D(c, p.prop, p.x * T - ox, p.y * T - oy) });
   return things;
+}
+
+/** Water falling out of the rock above. */
+function drawFall(c: CanvasRenderingContext2D, col: string, px: number, py: number, x: number, y: number, tm: number) {
+  c.fillStyle = shade(col, -0.25); c.fillRect(px, py - T * 2, T, T * 3);
+  for (let i = 0; i < 9; i++) { const u = (tm * 0.9 + rnd(x, y, i)) % 1; c.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * rnd(x, y, i + 20)})`; c.fillRect(px + rnd(x, y, i + 10) * (T - 2), py - T * 2 + u * T * 3, 1.6, 14); }
+  for (let i = 0; i < 4; i++) ellipse(c, px + 4 + i * 8, py + T - 2 + Math.sin(tm * 5 + i) * 1.5, 6, 3, "rgba(255,255,255,0.5)");
 }
 
 function drawBuilding(c: CanvasRenderingContext2D, theme: Theme, base: string, x: number, y: number, w: number, h: number, hs: number, tm: number) {
@@ -1094,11 +1173,38 @@ export function hasDepths(m: MapDef): boolean {
 /** The painted ground of a map without walls, cast shadows or ledge cuts: the 3D view builds those itself. */
 export function groundFor3D(m: MapDef): HTMLCanvasElement { return buildArt(m, true).ground; }
 interface Mote { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number }
+type Drift = NonNullable<MapMood["drift"]>;
+/** What drifts through a theme's air when the map's mood doesn't say. */
+const DRIFT: Record<Theme, Drift> = { cave: "dust", town: "none", industrial: "steam", forest: "leaves", shrine: "fireflies", field: "fireflies", sanctuary: "sparks" };
+interface Speck { n: number; life: number; vx: number; vy: number; wild: number; sway: number; near: number; draw: (c: CanvasRenderingContext2D, p: Mote, a: number, t: number) => void }
+const glowDot = (c: CanvasRenderingContext2D, p: Mote, r: number, halo: string, core: string) => { ellipse(c, p.x, p.y, r * 3, r * 3, halo); ellipse(c, p.x, p.y, r, r, core); };
+const flake = (c: CanvasRenderingContext2D, p: Mote, w: number, h: number, turn: number, col: string) => { c.fillStyle = col; c.save(); c.translate(p.x, p.y); c.rotate(turn); c.fillRect(-w / 2, -h / 2, w, h); c.restore(); };
+const SPECKS: Record<Drift, Speck> = {
+  none: { n: 0, life: 5, vx: 0, vy: 0, wild: 0, sway: 0, near: 1, draw: () => {} },
+  dust: { n: 16, life: 7, vx: 0, vy: -3, wild: 8, sway: 4, near: 1, draw: (c, p, a) => ellipse(c, p.x, p.y, p.size * 0.7, p.size * 0.7, `rgba(255,230,190,${0.5 * a})`) },
+  leaves: { n: 16, life: 7, vx: 0, vy: 14, wild: 8, sway: 8, near: 1.05, draw: (c, p, a, t) => flake(c, p, 4, 2, t * 2 + p.max, `rgba(214,170,70,${0.8 * a})`) },
+  steam: { n: 10, life: 6, vx: 2, vy: -16, wild: 8, sway: 4, near: 1, draw: (c, p, a) => ellipse(c, p.x, p.y, 3 + p.size * 3, 2 + p.size * 2, `rgba(220,225,235,${0.16 * a})`) },
+  sparks: { n: 16, life: 6, vx: 0, vy: -5, wild: 8, sway: 4, near: 1, draw: (c, p, a) => glowDot(c, p, p.size * 0.7, `rgba(255,140,60,${0.2 * a})`, `rgba(255,220,150,${0.95 * a})`) },
+  fireflies: { n: 16, life: 7, vx: 0, vy: -3, wild: 10, sway: 6, near: 1, draw: (c, p, a) => glowDot(c, p, p.size * 0.9, `rgba(190,255,170,${0.18 * a})`, `rgba(235,255,210,${0.9 * a})`) },
+  embers: { n: 34, life: 4, vx: 6, vy: -34, wild: 18, sway: 12, near: 1.1, draw: (c, p, a) => glowDot(c, p, p.size * 0.8, `rgba(255,110,30,${0.25 * a})`, `rgba(255,${Math.round(150 + 80 * a)},90,${a})`) },
+  snow: { n: 70, life: 9, vx: -8, vy: 26, wild: 8, sway: 10, near: 1.15, draw: (c, p, a) => ellipse(c, p.x, p.y, 0.6 + p.size * 0.9, 0.6 + p.size * 0.9, `rgba(245,250,255,${0.85 * Math.min(1, a * 3)})`) },
+  ash: { n: 46, life: 9, vx: 5, vy: 15, wild: 8, sway: 9, near: 1.1, draw: (c, p, a, t) => flake(c, p, 1 + p.size * 1.6, 1 + p.size, t + p.max * 3, `rgba(${p.size > 1.1 ? "70,64,64" : "196,186,180"},${0.7 * Math.min(1, a * 2)})`) },
+  spores: { n: 30, life: 8, vx: 3, vy: -5, wild: 9, sway: 8, near: 1, draw: (c, p, a) => glowDot(c, p, p.size * 0.9, `rgba(190,120,255,${0.16 * a})`, `rgba(${p.size > 1 ? "210,255,140" : "226,190,255"},${0.8 * a})`) },
+  petals: { n: 30, life: 9, vx: 12, vy: 16, wild: 10, sway: 14, near: 1.1, draw: (c, p, a, t) => flake(c, p, 3.4, 2, t * 1.7 + p.max * 2, `rgba(${p.size > 1 ? "255,190,214" : "255,224,232"},${0.85 * Math.min(1, a * 2)})`) },
+  bubbles: { n: 22, life: 6, vx: 0, vy: -18, wild: 5, sway: 7, near: 1, draw: (c, p, a) => { const r = 1 + p.size * 1.6; c.strokeStyle = `rgba(190,244,255,${0.6 * a})`; c.lineWidth = 0.7; c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.stroke(); c.fillStyle = `rgba(255,255,255,${0.7 * a})`; c.fillRect(p.x - r * 0.5, p.y - r * 0.5, 1, 1); } },
+  wisps: { n: 9, life: 9, vx: 2, vy: -4, wild: 14, sway: 16, near: 1, draw: (c, p, a, t) => { const r = 2 + p.size * 1.6 + Math.sin(t * 5 + p.max) * 0.5; ellipse(c, p.x, p.y, r * 4, r * 4, `rgba(120,150,255,${0.10 * a})`); ellipse(c, p.x, p.y, r * 1.8, r * 2.2, `rgba(150,190,255,${0.3 * a})`); ellipse(c, p.x, p.y + 0.6, r * 0.8, r, `rgba(240,248,255,${0.85 * a})`); } },
+  rain: { n: 80, life: 3, vx: -26, vy: 300, wild: 6, sway: 0, near: 1.2, draw: (c, p) => { c.strokeStyle = "rgba(190,214,235,0.34)"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + 1.4, p.y - 9 - p.size * 5); c.stroke(); } },
+  stars: { n: 40, life: 6, vx: 0, vy: 0, wild: 0, sway: 1, near: 0.6, draw: (c, p, a, t) => { const r = p.size * (1 + 0.4 * Math.sin(t * 3 + p.max * 9)); c.fillStyle = `rgba(${p.size > 1.1 ? "255,236,190" : "206,222,255"},${0.9 * a})`; c.fillRect(p.x - r * 1.6, p.y - 0.4, r * 3.2, 0.8); c.fillRect(p.x - 0.4, p.y - r * 1.6, 0.8, r * 3.2); } },
+};
+const shafts = new WeakMap<MapDef, ReturnType<typeof mapShafts>>();
+const shaftsOf = (m: MapDef) => { let s = shafts.get(m); if (!s) { s = mapShafts(m, themeOf(m)); shafts.set(m, s); } return s; };
 
 export class OverworldRenderer {
   /** Painted maps for the 2D view, oldest first; only the last two are kept, they are large. */
   private arts = new Map<MapDef, MapArt>();
   private motes: Mote[] = [];
+  private driftKind: Drift | null = null;
+  private lastCam: { x: number; y: number } | null = null;
   private small: HTMLCanvasElement | null = null;
   private lighting = new Lighting();
   /** The map and camera of the last drawWorld, for the lighting pass that follows it. */
@@ -1210,7 +1316,9 @@ export class OverworldRenderer {
    * cool haze in industrial areas, drifting light and leaves in forests, fireflies at shrines.
    * (px, py) is the player on screen.
    */
-  drawAtmosphere(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, px: number, py: number, t: number, dt: number, lit = false) {
+  drawAtmosphere(c: CanvasRenderingContext2D, m: MapDef, vw: number, vh: number, px: number, py: number, t: number, dt: number, lit = false) {
+    const theme = themeOf(m), mood = m.mood;
+    if (lit && this.view && (mood?.shafts ?? 1) > 0) drawShafts(c, theme, shaftsOf(m), this.view.camX, this.view.camY, vw, vh, t, mood?.shafts ?? 1);
     if (this.view?.a && !lit) this.lighting.draw(c, theme, this.view.a.lights, this.view.a.shafts, this.view.camX, this.view.camY, vw, vh, px, py, t);
     if (theme === "town") {
       const g = c.createLinearGradient(0, 0, vw, vh);
@@ -1239,30 +1347,34 @@ export class OverworldRenderer {
       g.addColorStop(0, "rgba(20,40,20,0)"); g.addColorStop(1, "rgba(10,30,20,0.18)");
       c.fillStyle = g; c.fillRect(0, 0, vw, vh);
     }
-    this.particles(c, theme, vw, vh, t, dt);
+    if (mood?.tint) { const g = c.createLinearGradient(0, 0, 0, vh); g.addColorStop(0, mood.tint[0]); g.addColorStop(1, mood.tint[1]); c.fillStyle = g; c.fillRect(0, 0, vw, vh); }
+    this.particles(c, mood?.drift ?? DRIFT[theme], mood?.driftAmount ?? 1, vw, vh, t, dt);
     // a soft vignette everywhere
     const v = c.createRadialGradient(vw / 2, vh / 2, vh * 0.45, vw / 2, vh / 2, vw * 0.62);
     v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.32)");
     c.fillStyle = v; c.fillRect(0, 0, vw, vh);
   }
 
-  private particles(c: CanvasRenderingContext2D, theme: Theme, vw: number, vh: number, t: number, dt: number) {
-    const want = theme === "town" ? 0 : theme === "industrial" ? 10 : 16;
+  /** What drifts through the air. The specks belong to the place, so they slide past as the camera moves. */
+  private particles(c: CanvasRenderingContext2D, kind: Drift, amount: number, vw: number, vh: number, t: number, dt: number) {
+    const k = SPECKS[kind], want = Math.round(k.n * amount), cam = this.view;
     dt = Math.min(dt, 0.1);
+    if (kind !== this.driftKind) { this.motes = []; this.driftKind = kind; }
+    const dx = cam && this.lastCam ? cam.camX - this.lastCam.x : 0, dy = cam && this.lastCam ? cam.camY - this.lastCam.y : 0;
+    this.lastCam = cam ? { x: cam.camX, y: cam.camY } : null;
+    const jump = Math.abs(dx) + Math.abs(dy) > 200;
     while (this.motes.length < want) {
-      const max = 4 + Math.random() * 5;
-      this.motes.push({ x: Math.random() * vw, y: Math.random() * vh, vx: (Math.random() - 0.5) * 8, vy: theme === "forest" ? 10 + Math.random() * 8 : theme === "industrial" ? -12 - Math.random() * 8 : -3 - Math.random() * 4, life: Math.random() * max, max, size: 0.8 + Math.random() * 1.4 });
+      const max = k.life * (0.6 + Math.random() * 0.8);
+      this.motes.push({ x: Math.random() * vw, y: Math.random() * vh, vx: k.vx + (Math.random() - 0.5) * k.wild, vy: k.vy * (0.6 + Math.random() * 0.8), life: Math.random() * max, max, size: 0.5 + Math.random() });
     }
     if (this.motes.length > want) this.motes.length = want;
+    const wrap = (v: number, n: number) => ((((v + 12) % (n + 24)) + n + 24) % (n + 24)) - 12;
     for (const p of this.motes) {
-      p.life += dt; p.x += (p.vx + Math.sin(t + p.max) * 4) * dt; p.y += p.vy * dt;
-      if (p.life > p.max || p.y < -10 || p.y > vh + 10) { p.life = 0; p.x = Math.random() * vw; p.y = theme === "forest" ? -5 : theme === "industrial" ? vh + 5 : Math.random() * vh; }
-      const a = Math.sin((p.life / p.max) * Math.PI);
-      if (theme === "forest") { c.fillStyle = `rgba(214,170,70,${0.8 * a})`; c.save(); c.translate(p.x, p.y); c.rotate(t * 2 + p.max); c.fillRect(-2, -1, 4, 2); c.restore(); }
-      else if (theme === "industrial") ellipse(c, p.x, p.y, 3 + p.size * 3, 2 + p.size * 2, `rgba(220,225,235,${0.16 * a})`);
-      else if (theme === "sanctuary") { ellipse(c, p.x, p.y, p.size * 2.2, p.size * 2.2, `rgba(255,140,60,${0.2 * a})`); ellipse(c, p.x, p.y, p.size * 0.6, p.size * 0.6, `rgba(255,220,150,${0.95 * a})`); }
-      else if (theme === "shrine" || theme === "field") { ellipse(c, p.x, p.y, p.size * 3, p.size * 3, `rgba(190,255,170,${0.18 * a})`); ellipse(c, p.x, p.y, p.size * 0.8, p.size * 0.8, `rgba(235,255,210,${0.9 * a})`); }
-      else ellipse(c, p.x, p.y, p.size * 0.7, p.size * 0.7, `rgba(255,230,190,${0.5 * a})`);
+      p.life += dt; p.x += (p.vx + Math.sin(t * 0.9 + p.max * 5) * k.sway) * dt; p.y += p.vy * dt;
+      if (!jump) { p.x -= dx * k.near; p.y -= dy * k.near; }
+      if (p.life > p.max) { p.life = 0; p.x = Math.random() * vw; p.y = Math.random() * vh; }
+      p.x = wrap(p.x, vw); p.y = wrap(p.y, vh);
+      k.draw(c, p, Math.sin((p.life / p.max) * Math.PI), t);
     }
   }
 

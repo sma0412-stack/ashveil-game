@@ -8,6 +8,7 @@
  * resolution (light is soft, so that costs nothing visible).
  */
 import type { MapDef, TileDef } from "../core/types";
+import { propsOf } from "./props";
 
 const T = 32;
 export type LightTheme = "cave" | "town" | "industrial" | "forest" | "shrine" | "field" | "sanctuary";
@@ -64,6 +65,10 @@ export function mapLights(m: MapDef, theme: LightTheme): Light[] {
     else if ((t.look === "water" || t.look === "spring") && (theme === "cave" || theme === "sanctuary" || theme === "forest") && (x + y * 3) % 4 === 0)
       out.push({ x: cx, y: cy, r: 60, rgb: t.look === "spring" ? [110, 230, 210] : [90, 170, 220], glow: 0.1, kind: "pulse", seed: s });
   }
+  for (const p of propsOf(m)) for (const l of p.prop.lights) {
+    const n = parseInt(l.c.slice(1), 16);
+    out.push({ x: (p.x + l.x) * T, y: (p.y + l.z - l.y * 0.8) * T, r: l.range * 20, rgb: [(n >> 16) & 255, (n >> 8) & 255, n & 255], glow: Math.min(0.45, 0.12 + l.power * 0.05), kind: l.flicker > 0.15 ? "fire" : "steady", seed: p.x * 31 + p.y });
+  }
   const f = m.fastTravelNode;
   if (f) out.push({ x: (f.x + 0.5) * T, y: (f.y + 0.2) * T, r: 90, rgb: [130, 220, 255], glow: 0.3, kind: "pulse", seed: 7 });
   return out;
@@ -77,7 +82,7 @@ function strength(l: Light, t: number): number {
 }
 
 /** Light shafts: a few per map, fixed in the world, falling from above at a slant. */
-interface Shaft { x: number; width: number; len: number; seed: number }
+export interface Shaft { x: number; width: number; len: number; seed: number }
 export function mapShafts(m: MapDef, theme: LightTheme): Shaft[] {
   if (theme !== "cave" && theme !== "forest" && theme !== "shrine") return [];
   const w = m.tiles[0].length * T, n = Math.max(2, Math.round(w / 260));
@@ -85,6 +90,35 @@ export function mapShafts(m: MapDef, theme: LightTheme): Shaft[] {
   let s = 0; for (const ch of m.id) s = (s * 31 + ch.charCodeAt(0)) % 9973;
   for (let i = 0; i < n; i++) out.push({ x: ((i + 0.3 + h01(i, s, 1) * 0.5) / n) * w, width: 26 + h01(i, s, 2) * 30, len: 220 + h01(i, s, 3) * 180, seed: i + s });
   return out;
+}
+
+/** Beams of pale light falling from cracks far above, with dust turning in them. */
+export function drawShafts(c: CanvasRenderingContext2D, theme: LightTheme, shafts: Shaft[], camX: number, camY: number, vw: number, vh: number, t: number, power: number) {
+  if (!shafts.length) return;
+  c.save(); c.globalCompositeOperation = "lighter";
+  const col = theme === "cave" ? "200,215,255" : theme === "shrine" ? "200,255,225" : "255,245,200";
+  for (const s of shafts) {
+    const sx = s.x - camX, breathe = 0.75 + 0.25 * Math.sin(t * 0.4 + s.seed);
+    if (sx < -s.len || sx > vw + s.len) continue;
+    const top = -camY * 0.15 - 20, slant = s.len * 0.35;
+    const g = c.createLinearGradient(sx, top, sx + slant, top + s.len);
+    g.addColorStop(0, `rgba(${col},${0.16 * breathe * power})`); g.addColorStop(0.7, `rgba(${col},${0.06 * breathe * power})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = g; c.globalAlpha = 0.3;
+    for (const k of [1.25, 0.95, 0.65, 0.35]) { // soft edges
+      c.beginPath();
+      c.moveTo(sx - (s.width / 2) * k, top); c.lineTo(sx + (s.width / 2) * k, top);
+      c.lineTo(sx + slant + s.width * 0.9 * k, top + s.len); c.lineTo(sx + slant - s.width * 0.9 * k, top + s.len);
+      c.closePath(); c.fill();
+    }
+    c.globalAlpha = 1;
+    // dust turning slowly in the beam
+    for (let k = 0; k < 7; k++) {
+      const u = (t * 0.05 + h01(k, s.seed, 4)) % 1, yy = top + u * s.len * 0.9;
+      const xx = sx + slant * u + (h01(k, s.seed, 5) - 0.5) * s.width * (0.6 + u) + Math.sin(t + k) * 3;
+      c.fillStyle = `rgba(${col},${0.5 * Math.sin(u * Math.PI)})`; c.fillRect(xx, yy, 1.2, 1.2);
+    }
+  }
+  c.restore();
 }
 
 export class Lighting {
@@ -95,29 +129,7 @@ export class Lighting {
     const amb = AMBIENT[theme];
     const inView = lights.filter((l) => l.x + l.r > camX && l.x - l.r < camX + vw && l.y + l.r > camY && l.y - l.r < camY + vh);
     // shafts first, so the darkness still shades their far ends
-    if (shafts.length) {
-      c.save(); c.globalCompositeOperation = "lighter";
-      const col = theme === "cave" ? "200,215,255" : theme === "shrine" ? "200,255,225" : "255,245,200";
-      for (const s of shafts) {
-        const sx = s.x - camX, breathe = 0.75 + 0.25 * Math.sin(t * 0.4 + s.seed);
-        if (sx < -s.len || sx > vw + s.len) continue;
-        const top = -camY * 0.15 - 20, slant = s.len * 0.35;
-        const g = c.createLinearGradient(sx, top, sx + slant, top + s.len);
-        g.addColorStop(0, `rgba(${col},${0.16 * breathe})`); g.addColorStop(0.7, `rgba(${col},${0.06 * breathe})`); g.addColorStop(1, `rgba(${col},0)`);
-        c.fillStyle = g;
-        c.beginPath();
-        c.moveTo(sx - s.width / 2, top); c.lineTo(sx + s.width / 2, top);
-        c.lineTo(sx + slant + s.width * 0.9, top + s.len); c.lineTo(sx + slant - s.width * 0.9, top + s.len);
-        c.closePath(); c.fill();
-        // dust turning slowly in the beam
-        for (let k = 0; k < 7; k++) {
-          const u = (t * 0.05 + h01(k, s.seed, 4)) % 1, yy = top + u * s.len * 0.9;
-          const xx = sx + slant * u + (h01(k, s.seed, 5) - 0.5) * s.width * (0.6 + u) + Math.sin(t + k) * 3;
-          c.fillStyle = `rgba(${col},${0.5 * Math.sin(u * Math.PI)})`; c.fillRect(xx, yy, 1.2, 1.2);
-        }
-      }
-      c.restore();
-    }
+    drawShafts(c, theme, shafts, camX, camY, vw, vh, t, 1);
     if (amb.dark !== "rgba(0,0,0,0)") {
       const W2 = Math.ceil(vw / 2), H2 = Math.ceil(vh / 2);
       if (!this.cv || this.cv.width !== W2 || this.cv.height !== H2) { this.cv = document.createElement("canvas"); this.cv.width = W2; this.cv.height = H2; }

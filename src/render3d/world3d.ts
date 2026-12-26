@@ -11,6 +11,7 @@ import type { MapDef, TileDef } from "../core/types";
 import { themeOf, groundFor3D, type Theme, type FigureDraw } from "../render/overworld";
 import { seeded } from "../render/foliage";
 import { CRYSTAL_HUES } from "../render/lighting";
+import { FLOOR_LOOKS, inWater, isProp, propsOf, tone, type Finish, type Part, type Shape } from "../render/props";
 
 const T = 32;
 /** Camera: vertical field of view, pitch below the horizon, and how many tiles fill the width. */
@@ -164,8 +165,58 @@ function addWind(mat: THREE.Material, uTime: { value: number }, strength: number
   };
 }
 
+/** The plain solids that scenery is put together from, one tile in size, centred. */
+const SOLIDS: Record<Shape, () => THREE.BufferGeometry> = {
+  box: () => new THREE.BoxGeometry(1, 1, 1),
+  post: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
+  taper: () => new THREE.CylinderGeometry(0.32, 0.5, 1, 8),
+  cone: () => new THREE.ConeGeometry(0.5, 1, 8),
+  ball: () => new THREE.SphereGeometry(0.5, 10, 8),
+  dome: () => new THREE.SphereGeometry(0.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 2, 1).translate(0, -0.5, 0),
+  gem: () => new THREE.OctahedronGeometry(0.5, 0),
+  ring: () => new THREE.TorusGeometry(0.43, 0.07, 6, 18),
+  roof: () => new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.5, -0.5), new THREE.Vector2(0.5, -0.5), new THREE.Vector2(0, 0.5)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateY(Math.PI / 2),
+};
+const FINISH: Record<Finish, () => THREE.Material> = {
+  matte: () => new THREE.MeshStandardMaterial({ roughness: 0.88, flatShading: true }),
+  metal: () => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.45 }),
+  gloss: () => new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.05, flatShading: true }),
+  glow: () => new THREE.MeshBasicMaterial({ toneMapped: false }),
+};
+
+let lavaTex: THREE.Texture | null = null;
+/** Molten rock: bright cracks between darker, cooling plates. */
+function lavaTexture(): THREE.Texture {
+  if (lavaTex) return lavaTex;
+  const N = 128, [cv, c] = canvas(N, N), r = seeded(17);
+  // plates round scattered points: the nearer a spot is to two of them at once, the hotter
+  const pts = Array.from({ length: 22 }, () => [r() * N, r() * N, r()]), img = c.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let a = 1e9, b = 1e9, v = 0;
+    for (const [px, py, k] of pts) { const dx = Math.min(Math.abs(x - px), N - Math.abs(x - px)), dy = Math.min(Math.abs(y - py), N - Math.abs(y - py)), d = Math.hypot(dx, dy * 1.25); if (d < a) { b = a; a = d; v = k; } else if (d < b) b = d; }
+    const heat = Math.max(0, 1 - (b - a) / (5 + v * 5)), i = (y * N + x) * 4, warm = 0.25 + v * 0.3 + Math.max(0, 1 - (b - a) / 20) * 0.35;
+    img.data[i] = Math.min(255, 90 + 150 * warm + 190 * heat); img.data[i + 1] = Math.min(235, 16 + 46 * warm + 190 * heat * heat); img.data[i + 2] = Math.min(150, 8 + 12 * warm + 110 * heat * heat * heat); img.data[i + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  lavaTex = tex(cv); lavaTex.wrapS = lavaTex.wrapT = THREE.RepeatWrapping;
+  return lavaTex;
+}
+let fallTex: THREE.Texture | null = null;
+/** Streaks of falling water. */
+function fallTexture(): THREE.Texture {
+  if (fallTex) return fallTex;
+  const [cv, c] = canvas(64, 128), r = seeded(23);
+  c.fillStyle = "rgba(150,210,230,0.55)"; c.fillRect(0, 0, 64, 128);
+  for (let i = 0; i < 60; i++) { const x = r() * 64, y = r() * 128, l = 20 + r() * 50; c.fillStyle = `rgba(255,255,255,${0.12 + r() * 0.4})`; for (const o of [0, -128]) c.fillRect(x, y + o, 1 + r() * 2, l); }
+  fallTex = tex(cv); fallTex.wrapS = fallTex.wrapT = THREE.RepeatWrapping;
+  return fallTex;
+}
+
 class MapScene {
   scene = new THREE.Scene();
+  /** Textures that move by themselves (lava, waterfalls): tiles a second, sideways and down. */
+  flows: { t: THREE.Texture; u: number; v: number }[] = [];
+  private parts: { x: number; z: number; p: Part }[] = [];
   emitters: Emitter[] = [];
   disposables: { dispose(): void }[] = [];
   water: THREE.Mesh | null = null;
@@ -174,7 +225,7 @@ class MapScene {
 
   constructor(readonly m: MapDef, private uTime: { value: number }) {
     this.w = m.tiles[0].length; this.h = m.tiles.length;
-    this.theme = themeOf(m); this.mood = MOODS[this.theme];
+    this.theme = themeOf(m); this.mood = { ...MOODS[this.theme], ...m.mood };
     this.build();
   }
 
@@ -200,9 +251,11 @@ class MapScene {
     this.buildGround();
 
     // the map's wall colour is the dark top of the old 2D walls; stone in the light is much paler
-    const wallCol = hex(m.legend["#"]?.color ?? Object.values(m.legend).find((t) => t.look === "wall")?.color ?? "#6a6a6a")
+    const wallCol = m.mood?.rock ? hex(m.mood.rock) : hex(m.legend["#"]?.color ?? Object.values(m.legend).find((t) => t.look === "wall")?.color ?? "#6a6a6a")
       .lerp(new THREE.Color(theme === "cave" ? "#8a8090" : "#a39d92"), 0.62);
-    const leafy = theme === "forest" || theme === "shrine" || theme === "field";
+    const walls = m.mood?.walls ?? (theme === "forest" || theme === "shrine" || theme === "field" ? "leaf" : "rock"), leafy = walls === "leaf";
+    const wallHex = `#${wallCol.getHexString()}`, accent = m.mood?.accent ?? "#7fe0d0";
+    const part = (s: Shape, x: number, z: number, y: number, pw: number, ph: number, pd: number, c: string, o: Partial<Part> = {}) => this.parts.push({ x: 0, z: 0, p: { s, x, z, y, w: pw, h: ph, d: pd, c, m: "matte", rx: 0, ry: 0, rz: 0, ...o } });
     const leaves: { p: THREE.Vector3; n: THREE.Vector3; col: THREE.Color; s: number }[] = [];
     const cores: { p: THREE.Vector3; r: number; col: THREE.Color }[] = [];
     const rocks: { p: THREE.Vector3; s: THREE.Vector3; ry: number; col: THREE.Color }[] = [];
@@ -230,7 +283,27 @@ class MapScene {
       const t = tileAt(m, x, y);
       if (t?.look !== "wall") continue;
       const d = D(x, y), tall = 0.7 + Math.min(d, 3) * 0.45 + rand() * 0.25;
-      if (leafy) {
+      if (walls === "ice") {
+        // blades of ice leaning out of a frozen heap
+        for (let k = 0, n = d <= 1 ? 3 : 2; k < n; k++) part("gem", x + 0.2 + rand() * 0.6, y + 0.3 + rand() * 0.5, -0.5, 0.55 + rand() * 0.4, tall * (1.3 + rand() * 0.9), 0.55 + rand() * 0.4, tone(wallHex, rand() * 0.4 - 0.12), { m: "gloss", ry: rand() * 3, rz: (rand() - 0.5) * 0.5, rx: (rand() - 0.5) * 0.4 });
+        rocks.push({ p: new THREE.Vector3(x + 0.5, tall * 0.3, y + 0.5), s: new THREE.Vector3(1.2, tall * 0.9, 1.15), ry: rand() * 6, col: wallCol.clone().multiplyScalar(0.8 + rand() * 0.16) });
+      } else if (walls === "panel") {
+        // plated walls: panels of slightly different height, seams, and a lit strip now and then
+        const hgt = 0.95 + Math.min(d, 3) * 0.42, c0 = tone(wallHex, (rand() - 0.5) * 0.14);
+        part("box", x + 0.5, y + 0.5, 0, 1, hgt, 1, c0, { m: "metal" });
+        part("box", x + 0.5, y + 0.5, hgt, 0.94, 0.05, 0.94, tone(wallHex, 0.12), { m: "metal" });
+        if (d <= 1) { part("box", x + 0.03, y + 1.0, 0.05, 0.05, hgt - 0.1, 0.05, tone(wallHex, -0.4)); part("box", x + 0.5, y + 1.0, 0.16, 0.9, 0.06, 0.04, tone(wallHex, -0.35)); if (rand() < 0.22) part("box", x + 0.5, y + 1.01, hgt * 0.62, 0.62, 0.07, 0.03, accent, { m: "glow" }); }
+      } else if (walls === "brick") {
+        // laid stone: two blocks a tile, some sunk, some gone
+        const hgt = 0.8 + Math.min(d, 3) * 0.45;
+        for (let k = 0; k < 2; k++) { const lost = d === 1 && rand() < 0.18 ? 0.35 : 0; part("box", x + 0.25 + k * 0.5, y + 0.5, 0, 0.49, hgt - lost - rand() * 0.08, 1, tone(wallHex, (rand() - 0.5) * 0.2)); }
+        for (let r = 0.3; r < hgt - 0.1; r += 0.3) part("box", x + 0.5, y + 0.995, r, 1, 0.025, 0.02, tone(wallHex, -0.45));
+        if (d <= 1 && rand() < 0.12) part("gem", x + 0.4 + rand() * 0.4, y + 1.1, -0.05, 0.34, 0.3, 0.3, tone(wallHex, 0.05), { ry: rand() * 3 });
+      } else if (walls === "root") {
+        // thick roots wound over earth
+        rocks.push({ p: new THREE.Vector3(x + 0.5, tall * 0.35, y + 0.5), s: new THREE.Vector3(1.15, tall * 0.8, 1.1), ry: rand() * 6, col: wallCol.clone().multiplyScalar(0.55 + rand() * 0.12) });
+        for (let k = 0, n = d <= 1 ? 3 : 1; k < n; k++) part("taper", x + 0.2 + rand() * 0.6, y + 0.3 + rand() * 0.6, -0.4, 0.34 + rand() * 0.34, 1.4 + tall * (0.5 + rand() * 0.5), 0.34 + rand() * 0.34, tone(wallHex, rand() * 0.36 - 0.2), { rz: (rand() - 0.5) * 1.9, rx: (rand() - 0.5) * 0.9 });
+      } else if (leafy) {
         // a rocky foot under a dense mass of foliage
         if (d <= 1 && rand() < 0.55) rocks.push({ p: new THREE.Vector3(x + 0.3 + rand() * 0.4, 0.12, y + 0.5 + rand() * 0.4), s: new THREE.Vector3(0.55 + rand() * 0.3, 0.5 + rand() * 0.3, 0.5 + rand() * 0.3), ry: rand() * 6, col: wallCol.clone().multiplyScalar(0.9) });
         const base = hex(t.color ?? "#3f6a2a").lerp(new THREE.Color("#3f7a2c"), 0.35).multiplyScalar(0.9 + rand() * 0.2);
@@ -293,8 +366,13 @@ class MapScene {
         case "counter": { const box = new THREE.Mesh(new THREE.BoxGeometry(1, 0.55, 0.7), this.keep(new THREE.MeshStandardMaterial({ color: hex(t.color ?? "#6b4a33"), roughness: 0.8 }))); box.position.set(x + 0.5, 0.275, y + 0.5); box.castShadow = box.receiveShadow = true; this.scene.add(box); break; }
       }
     }
+    // scenery made from recipes
+    for (const pl of propsOf(m)) {
+      for (const p of pl.prop.parts) this.parts.push({ x: pl.x, z: pl.y, p });
+      for (const l of pl.prop.lights) this.emitters.push({ x: pl.x + l.x, y: l.y, z: pl.y + l.z, color: new THREE.Color(l.c), power: l.power, range: l.range, flicker: l.flicker });
+    }
     // boulders sitting in the shallows round natural pools
-    if (theme !== "town" && theme !== "industrial") for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (theme !== "town" && theme !== "industrial" && walls !== "panel" && walls !== "brick") for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const t = tileAt(m, x, y);
       if (t?.look !== "water") continue;
       const bank = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = tileAt(m, x + dx, y + dy); return n && n.look !== "water"; });
@@ -304,6 +382,8 @@ class MapScene {
     this.glowGrowths(rand);
 
     this.buildRocks(rocks, seed);
+    this.buildParts();
+    this.buildFlows();
     this.buildLeaves(leaves);
     this.buildCores(cores);
     this.buildGrass(rand);
@@ -324,7 +404,7 @@ class MapScene {
     const rand = seeded(strHash(m.id) + 9);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const t = tileAt(m, x, y);
-      const tallish = t?.look === "wall" || t?.look === "house" || t?.look === "sanctuary" || t?.look === "tree";
+      const tallish = (isProp(t?.look) && !FLOOR_LOOKS.has(t!.look!)) || t?.look === "wall" || t?.look === "house" || t?.look === "sanctuary" || t?.look === "tree";
       if (!tallish) continue;
       const g = c.createRadialGradient((x + 0.5) * T, (y + 0.55) * T, 4, (x + 0.5) * T, (y + 0.55) * T, T * 1.05);
       g.addColorStop(0, "rgba(10,14,6,0.32)"); g.addColorStop(1, "rgba(10,14,6,0)");
@@ -377,7 +457,8 @@ class MapScene {
 
   private buildRocks(rocks: { p: THREE.Vector3; s: THREE.Vector3; ry: number; col: THREE.Color }[], seed: number) {
     if (!rocks.length) return;
-    const moss = this.theme === "cave" ? null : this.theme === "industrial" ? new THREE.Color("#7c8a5c") : new THREE.Color("#6c9a3c");
+    const own = this.m.mood?.moss;
+    const moss = own !== undefined ? (own === null ? null : hex(own)) : this.theme === "cave" ? null : this.theme === "industrial" ? new THREE.Color("#7c8a5c") : new THREE.Color("#6c9a3c");
     const variants = 4, per: typeof rocks[] = Array.from({ length: variants }, () => []);
     rocks.forEach((r, i) => per[i % variants].push(r));
     const mat = this.keep(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92 }));
@@ -386,6 +467,47 @@ class MapScene {
       const geo = this.keep(rockGeometry(seed + v * 31, moss, new THREE.Color(1, 1, 1)));
       this.instances(geo, mat, list, (o, r) => { o.position.copy(r.p); o.rotation.set(0, r.ry, 0); o.scale.copy(r.s); return r.col; }, { cast: true, receive: true });
     });
+  }
+
+  /** Scenery: every solid of one kind and finish is drawn together. */
+  private buildParts() {
+    const groups = new Map<string, { p: THREE.Vector3; x: Part }[]>();
+    for (const { x, z, p } of this.parts) {
+      const k = `${p.s} ${p.m}`; if (!groups.has(k)) groups.set(k, []);
+      groups.get(k)!.push({ p: new THREE.Vector3(x + p.x, p.y + p.h / 2, z + p.z), x: p });
+    }
+    const mats = new Map<string, THREE.Material>(), col = new THREE.Color();
+    for (const [k, list] of groups) {
+      const [s, m] = k.split(" ") as [Shape, Finish];
+      if (!mats.has(m)) mats.set(m, this.keep(FINISH[m]()));
+      this.instances(this.keep(SOLIDS[s]()), mats.get(m)!, list, (o, it) => { o.position.copy(it.p); o.rotation.set(it.x.rx, it.x.ry, it.x.rz); o.scale.set(it.x.w, it.x.h, it.x.d); return col.set(it.x.c); }, { cast: m !== "glow", receive: m !== "glow" });
+    }
+    this.parts = [];
+  }
+
+  /** Lava and waterfalls: sheets whose picture moves. */
+  private buildFlows() {
+    const { m, w, h } = this, lava: THREE.BufferGeometry[] = [], falls: THREE.BufferGeometry[] = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const t = tileAt(m, x, y);
+      if (t?.look === "lava") {
+        const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(x + 0.5, 0.03, y + 0.5), uv = g.getAttribute("uv") as THREE.BufferAttribute, p = g.getAttribute("position") as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
+        lava.push(g);
+        if ((x * 3 + y * 5) % 7 === 0) this.emitters.push({ x: x + 0.5, y: 0.5, z: y + 0.5, color: new THREE.Color("#ff7a30"), power: 3.4, range: 4.5, flicker: 0.15 });
+      } else if (t?.look === "fall") {
+        const g = new THREE.PlaneGeometry(1, 3.4).translate(x + 0.5, 1.6, y + 0.98), uv = g.getAttribute("uv") as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, x * 0.5 + uv.getX(i) * 0.5, uv.getY(i) * 1.7);
+        falls.push(g);
+      }
+    }
+    const sheet = (gs: THREE.BufferGeometry[], map: THREE.Texture, mat: THREE.Material, u: number, v: number) => {
+      if (!gs.length) return;
+      const geo = this.keep(mergeGeometries(gs)); gs.forEach((g) => g.dispose());
+      this.scene.add(new THREE.Mesh(geo, this.keep(mat))); this.flows.push({ t: map, u, v });
+    };
+    sheet(lava, lavaTexture(), new THREE.MeshBasicMaterial({ map: lavaTexture() }), 0.012, 0.02);
+    sheet(falls, fallTexture(), new THREE.MeshLambertMaterial({ map: fallTexture(), transparent: true, opacity: 0.85, emissive: new THREE.Color("#28505c"), side: THREE.DoubleSide, depthWrite: false }), 0, 0.8);
   }
 
   private buildCores(cores: { p: THREE.Vector3; r: number; col: THREE.Color }[]) {
@@ -444,8 +566,9 @@ class MapScene {
     let col = "#3a8a9a";
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const t = tileAt(m, x, y);
-      if (t?.look !== "water" && t?.look !== "spring") continue;
-      col = t.color ?? col;
+      const wet = t?.look === "water" || t?.look === "spring";
+      if (!wet && !inWater(m, x, y)) continue;
+      if (wet) col = t!.color ?? col;
       quads.push(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(x + 0.5, 0.03, y + 0.5));
     }
     if (!quads.length) return;
@@ -607,21 +730,22 @@ class MapScene {
 
   private glowGrowths(rand: () => number) {
     const { m, w, h, theme } = this;
-    if (theme !== "cave" && theme !== "forest" && theme !== "shrine") return;
-    const hue: RGB = CRYSTAL_HUES[strHash(m.id) % CRYSTAL_HUES.length];
+    const often = m.mood?.crystals ?? (theme === "cave" ? 0.16 : theme === "forest" || theme === "shrine" ? 0.1 : 0);
+    if (!often) return;
+    const hue: RGB = CRYSTAL_HUES[strHash(m.id) % CRYSTAL_HUES.length], own = m.mood?.crystal, tall = theme === "cave" || !!own;
     const shards: { p: THREE.Vector3; s: THREE.Vector3; r: THREE.Euler; c: THREE.Color }[] = [];
     for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) {
       if (tileAt(m, x, y)?.look !== "wall") continue;
       const below = tileAt(m, x, y + 1);
-      if (!walkable(below) || rand() > (theme === "cave" ? 0.16 : 0.1)) continue;
-      const col = theme === "cave" ? new THREE.Color(hue[0] / 255, hue[1] / 255, hue[2] / 255) : new THREE.Color(theme === "shrine" ? "#96ffd2" : "#a0f0c0");
+      if (!walkable(below) || rand() > often) continue;
+      const col = own ? hex(own) : theme === "cave" ? new THREE.Color(hue[0] / 255, hue[1] / 255, hue[2] / 255) : new THREE.Color(theme === "shrine" ? "#96ffd2" : "#a0f0c0");
       const cx = x + 0.3 + rand() * 0.4, cz = y + 1.02;
-      const n = theme === "cave" ? 3 + Math.floor(rand() * 3) : 4;
+      const n = tall ? 3 + Math.floor(rand() * 3) : 4;
       for (let k = 0; k < n; k++) {
-        const big = theme === "cave" ? 0.35 + rand() * 0.45 : 0.12 + rand() * 0.1;
+        const big = tall ? 0.35 + rand() * 0.45 : 0.12 + rand() * 0.1;
         shards.push({ p: new THREE.Vector3(cx + (rand() - 0.5) * 0.4, 0, cz + (rand() - 0.5) * 0.2), s: new THREE.Vector3(0.09 + rand() * 0.06, big, 0.09 + rand() * 0.06), r: new THREE.Euler((rand() - 0.2) * 0.6, rand() * 3, (rand() - 0.5) * 0.9), c: col });
       }
-      this.emitters.push({ x: cx, y: 0.4, z: cz + 0.2, color: col, power: theme === "cave" ? 2.2 : 1.2, range: theme === "cave" ? 4 : 2.5, flicker: 0.15 });
+      this.emitters.push({ x: cx, y: 0.4, z: cz + 0.2, color: col, power: tall ? 2.2 : 1.2, range: tall ? 4 : 2.5, flicker: 0.15 });
     }
     if (!shards.length) return;
     const geo = this.keep(new THREE.OctahedronGeometry(1, 0).scale(1, 1, 1).translate(0, 0.9, 0));
@@ -784,6 +908,7 @@ export class World3D {
       l.position.set(e.x, e.y, e.z); l.color.copy(e.color); l.distance = e.range;
       l.intensity = e.power * (1 + e.flicker * Math.sin(t * 9 + e.x * 3) * Math.sin(t * 5.3 + e.z));
     });
+    for (const f of s.flows) f.t.offset.set((t * f.u) % 1, (t * f.v) % 1);
     if (s.water) { const n = (s.water.material as THREE.MeshStandardMaterial).normalMap!; n.offset.set(t * 0.03, t * 0.017); n.repeat.set(0.6, 0.6); }
     // only the figures in or near the view, which is wider at the back
     const shown = figures.filter((f) => f.wx !== undefined && f.wy !== undefined && Math.abs(f.wx / T - tx) < 10.5 && f.wy / T - tz > -9 && f.wy / T - tz < 7.5);
