@@ -55,6 +55,7 @@ V Battle_new(const Args& a) {
   self.put(k_effectWorked, V(false));
   self.put(k_selfSwitch, V::null());
   self.put(k_runAttempts, V(0.0));
+  self.put(k_triedToRun, V(false));
   self.put(k_ownWill, V::null());
   self.put(k_headstrong, V(false));
   self.put(k_rng, V());

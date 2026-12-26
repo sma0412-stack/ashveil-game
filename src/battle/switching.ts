@@ -172,6 +172,11 @@ export const switching = part({
       if (role.stats) this.boost(c, role.stats);
       if (c.fainted) return hpOnEntry;
     }
+    const wild = c.side === 1 && this.opts.wild ? this.heldOf(c)?.wildEntry : undefined;
+    if (wild) {
+      this.boostMessages = { c, lines: Object.fromEntries(Object.keys(wild.stats).map((k, i) => [k, i ? "" : wild.message])) };
+      try { this.boost(c, wild.stats, undefined, false, true); } finally { this.boostMessages = null; }
+    }
     this.checkThreshold(c, "entry"); // two-way HP forms settle on entry
     const melt = c.hooks.decoy?.meltsOnEntry;
     if (melt && !c.decoyUsed && !c.fainted) {
@@ -385,6 +390,7 @@ export const switching = part({
     const old = s.active[slot];
     if (old) old.resetOnSwitchOut();
     s.active[slot] = c;
+    this.triedToRun = false;
     this.disguise(c);
     this.msg(`${c.name} was sent out!`);
     this.arriving.push(c);

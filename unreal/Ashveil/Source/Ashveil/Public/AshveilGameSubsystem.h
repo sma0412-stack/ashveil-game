@@ -133,8 +133,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|World") TArray<FAshveilFastTravelTarget> GetFastTravelTargets() const;
 
 	// ------------------------------------------------------------------ battles
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") UAshveilBattleSession* StartTrainerBattle(const FString& TrainerId, const FString& MapId);
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") UAshveilBattleSession* StartBossBattle(const FString& BossId, const FString& MapId);
+	/** Battle style, for the settings menu. True ("Shift"): in a single battle the player may switch before a trainer's next creature comes in. */
+	UPROPERTY(BlueprintReadWrite, Category = "Ashveil|Battle") bool bOffersShift = true;
+	/** SecondTrainerId: another trainer beside the first. PartnerId: one who fights beside the player. Either makes it a double battle in which each
+	 *  trainer has one place. For a battle a script asks for, pass on what the request says. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") UAshveilBattleSession* StartTrainerBattle(const FString& TrainerId, const FString& MapId, const FString& SecondTrainerId = TEXT(""), const FString& PartnerId = TEXT(""));
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") UAshveilBattleSession* StartBossBattle(const FString& BossId, const FString& MapId, const FString& PartnerId = TEXT(""));
+	/** The trainer who travels with the player just now (script command "partner"), or empty. They join in by themselves. */
+	UFUNCTION(BlueprintPure, Category = "Ashveil|World") FString GetPartner() const;
 	/** Wild battle against a given species and level (debugging, set-piece encounters). */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") UAshveilBattleSession* StartWildBattle(const FString& SpeciesId, int32 Level, const FString& MapId);
 	/** Applies a finished battle's results to the saved state (money, capture, evolutions, white-out). */

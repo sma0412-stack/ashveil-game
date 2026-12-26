@@ -37,18 +37,18 @@ V Battle_asZ(const V& self, const Args& a) {
 
 V Battle_canZ(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& i_ = a[1];
-  return V(((((!Battle_ownSide(self, {c_}).get(k_zUsed).b() && !c_.get(k_noChoice).b()) && !!Battle_crystalOf(self, {c_}).b()) && (Battle_validMoves(self, {c_}).len() > 0.0)) && !!Battle_zForm(self, {c_, i_}).b())); return V();
+  return V(((((!Battle_teamOf(self, {c_}).get(k_zUsed).b() && !c_.get(k_noChoice).b()) && !!Battle_crystalOf(self, {c_}).b()) && (Battle_validMoves(self, {c_}).len() > 0.0)) && !!Battle_zForm(self, {c_, i_}).b())); return V();
 }
 
 V Battle_zMoveOf(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& a_ = a[1];
-  return ((a_.get(k_z).b() && !Battle_ownSide(self, {c_}).get(k_zUsed).b()) ? Battle_zForm(self, {c_, a_.get(k_moveIndex)}) : V::null()); return V();
+  return ((a_.get(k_z).b() && !Battle_teamOf(self, {c_}).get(k_zUsed).b()) ? Battle_zForm(self, {c_, a_.get(k_moveIndex)}) : V::null()); return V();
 }
 
 V Battle_unleash(const V& self, const Args& a) {
   const V& c_ = a[0];
   Battle_breakIllusion(self, {c_});
-  Battle_ownSide(self, {c_}).put(k_zUsed, V(true));
+  Battle_teamOf(self, {c_}).put(k_zUsed, V(true));
   Battle_msg(self, {js::cat({c_.get(k_name), " unleashed its full power with the ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), "!"})}); return V();
 }
 

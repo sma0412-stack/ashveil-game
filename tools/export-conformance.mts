@@ -37,18 +37,27 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     startTerrain: sc.startTerrain, startWeather: sc.startWeather,
     teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll, asksWhoComesIn: sc.asksWhoComesIn, crests: sc.crests,
     foeItems: sc.foeItems, caught: sc.caught, places: sc.places, snags: sc.snags, criticalCapture: sc.criticalCapture,
+    partner: sc.partner && { trainer: data.getTrainer(sc.partner.trainer), from: sc.partner.from }, foePartner: sc.foePartner && { trainer: data.getTrainer(sc.foePartner.trainer), from: sc.foePartner.from },
+    helpers: sc.helpers, offersShift: sc.offersShift,
   };
+  if (sc.bossDefs) opts.foeBosses = sc.bossDefs;
   const b = new Battle(data, p0, p1, opts);
   b.start();
-  let n = 0;
+  let n = 0, offers = 0, runs = 0;
   while (!b.ended && n++ < MAX_TURNS) {
     let a0 = chooseActions(b, 0, sc.tier0);
     const scripted = sc.script?.find((s) => s.turn === b.turn + 1);
-    if (scripted && a0.length) a0 = [scripted.action, ...a0.slice(1)];
+    if (scripted && a0[0]?.slot === 0) a0 = [scripted.action, ...a0.slice(1)];
     const a1 = chooseActions(b, 1, sc.tier1);
     b.runTurn(a0, a1);
-    // whoever is asked takes the last one on the bench, so that the answer shows
-    for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0).at(sc.asksWhoComesIn ? -1 : 0)!);
+    // whoever is asked takes the last one on the bench, so that the answer shows; two of three times it switches when it may (offersShift)
+    while (!b.ended) {
+      const gaps = b.pendingReplacements(0), bench = b.benchFor(0);
+      if (gaps.length && b.canRunInstead(gaps[0]) && ++runs % 4 === 0) b.runInstead(gaps[0]);
+      else if (gaps.length) b.replace(0, gaps[0], bench.at(sc.asksWhoComesIn ? -1 : 0)!);
+      else if (b.offer) b.shift(++offers % 3 ? bench.at(-1)! : null);
+      else break;
+    }
   }
   return {
     log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, caught: b.caught.map((c) => p1.indexOf(c)), unused: b.unused, turn: b.turn,
@@ -65,6 +74,12 @@ interface BattleCase {
   levelCap?: number;
   trainer?: string;
   foeBosses?: (string | null)[];
+  /** Bosses that aren't in the data, and who comes to their aid. */
+  bossDefs?: (BossDef | null)[];
+  helpers?: (Creature[] | null)[];
+  partner?: { trainer: string; from: number };
+  foePartner?: { trainer: string; from: number };
+  offersShift?: boolean;
   startTerrain?: string;
   startWeather?: string;
   teraAllowed?: [boolean, boolean];
@@ -157,6 +172,7 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   const items = [...data.items.values()];
   const crystals = items.filter((i) => i.zCrystal);
   const heldPool = items.filter((i) => (i.held || i.megaStone) && !i.zCrystal).map((i) => i.id);
+  const forTheWild = items.filter((i) => i.held?.wildEntry).map((i) => i.id);
   rareItemPool = items.filter((i) => RARE_ITEM_KEYS.some((k) => i.held && k in i.held)).map((i) => i.id);
   berryPool = items.filter((i) => i.held?.berry && (i.held.pinchHeal || i.held.pinchStats || i.held.curesStatus)).map((i) => i.id);
   const captureItems = items.filter((i) => i.capture).map((i) => i.id);
@@ -216,6 +232,29 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       p1 = Array.from({ length: sc.wild ? (format === "doubles" ? 2 : 1) : int(1, 4) }, () => randomMon(data, usable, abilityPool, heldPool, mk));
     }
     const p0 = Array.from({ length: int(1, 4) }, () => randomMon(data, usable, abilityPool, heldPool, mk));
+    // a second trainer on one side or both, with the creatures of one in the data
+    const teamOf = (id: string) => data.getTrainer(id).party.map((m) => creatureFromTrainerMon(data, m, mk));
+    if (!sc.foeBosses && trainers.length && maybe(0.15)) {
+      const beside = maybe(0.75), against = !sc.wild && (!beside || maybe(0.5));
+      if (beside || against) sc.format = "doubles";
+      if (beside) { sc.partner = { trainer: pick(trainers), from: p0.length }; p0.push(...teamOf(sc.partner.trainer)); }
+      if (against) { sc.foePartner = { trainer: pick(trainers), from: p1.length }; p1.push(...teamOf(sc.foePartner.trainer)); }
+      if (sc.wild && sc.format === "doubles" && p1.length < 2 && maybe(0.7)) p1.push(randomMon(data, usable, abilityPool, heldPool, mk));
+    }
+    // a boss that calls for help
+    if (!sc.partner && !sc.foePartner && maybe(0.12)) {
+      const known = sc.foeBosses?.[0] ? data.getBoss(sc.foeBosses[0]!) : null, shields = known?.shields ?? int(0, 3);
+      const from = pick([undefined, "start", "turnEnd", "number"] as const);
+      sc.bossDefs = [{
+        ...(known ?? { id: "caller", name: maybe(0.5) ? "Caller" : undefined, capturable: maybe(0.5) }), shields,
+        helpers: { mons: [], from: from === "number" ? int(0, Math.max(0, shields - 1)) : from, every: maybe(0.6) ? int(1, 4) : undefined, limit: maybe(0.4) ? int(0, 3) : undefined },
+      } as BossDef];
+      sc.helpers = [Array.from({ length: int(1, 3) }, () => randomMon(data, usable, abilityPool, heldPool, mk))];
+      if (sc.format === "doubles" && sc.wild && maybe(0.6)) p1.length = 1;
+    }
+    if (!sc.wild && sc.format === "singles" && maybe(0.4)) sc.offersShift = true;
+    // wild creatures with something that makes them stronger as they come in: rare in the data
+    if (sc.wild && forTheWild.length && maybe(0.12)) p1[0].item = pick(forTheWild);
     if (maybe(0.3) && terrains.length) sc.startTerrain = pick(terrains);
     if (maybe(0.2) && weathers.length) sc.startWeather = pick(weathers);
     if (maybe(0.3)) sc.levelCap = int(10, 100);
@@ -371,8 +410,9 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       if (ms.length && !c.moves.some((x) => ms.includes(x.id))) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id: pick(ms), pp: 10, maxPp: 10 });
     }
     const start0 = p0.map(strip), start1 = p1.map(strip);
+    const helpers = sc.helpers?.map((l) => l && l.map(strip));
     const result = runBattle(data, p0, p1, sc);
-    out.battles.push({ ...sc, p0: start0, p1: start1, expect: result });
+    out.battles.push({ ...sc, helpers, p0: start0, p1: start1, expect: result });
   }
 }
 const dir = join(process.cwd(), "cpp", "tests", "conformance");

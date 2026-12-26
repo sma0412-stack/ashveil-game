@@ -156,7 +156,7 @@ V Battle_immuneToFlag(const V& self, const Args& a) {
 
 V Battle_redirect(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& moveType_ = a[2]; const V& target_ = a[3];
-  if (((!self.get(k_format).is(s_doubles) || move_.get(k_flags).includes(s_snipe)) || user_.get(k_hooks).get(k_ignoresRedirection).b())) { return target_; }
+  if (((!Battle_get_multi(self).b() || move_.get(k_flags).includes(s_snipe)) || user_.get(k_hooks).get(k_ignoresRedirection).b())) { return target_; }
   const V others_ = Battle_bySpeed(self, {}).filter([&](const V& c_, const V&) -> bool { return (!c_.eq(user_) && !c_.get(k_carriedBy).b()); });
   const auto draws_ = [&](const Args& a) -> V { const V& first_ = a[0]; return others_.find([&](const V& c_, const V&) -> bool { return (!c_.get(k_side).eq(user_.get(k_side)) && Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(((!!d_.get(k_drawsMoves).b() && first_.eqB(!!d_.get(k_drawsMoves).get(k_first).b())) && !(d_.get(k_drawsMoves).get(k_unlessImmuneTo).b() && Battle_immuneToFlag(self, {user_, d_.get(k_drawsMoves).get(k_unlessImmuneTo)}).b()))); })}).b()); }); };
   const V to_ = draws_({V(true)}).nnV([&] { return draws_({V(false)}); }).nnV([&] { return (move_.get(k_flags).includes(s_pledgecombo) ? V() : others_.find([&](const V& c_, const V&) -> bool { const V r_ = Battle_defHooks(self, {user_, c_}).get(k_onRedirect);
@@ -989,7 +989,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
     if (((!pb_.b() || (pb_.get(k_types).b() && !pb_.get(k_types).includes(type_))) || ((def_.oget(k_ofAbility).b() && !user_.get(k_hooks).get(k_onTryHit).b()) && !user_.get(k_hooks).get(k_onSwitchIn).b()))) { continue; }
     self.nnUpd(k_volatileBoosts, [&] { return V::rec().p(k_user, user_).p(k_moveId, move_.get(k_id)).p(k_power, V::arr({})).p(k_stat, V::arr({})); }).at(pb_.get(k_as).nn(s_power)).push({pb_.get(k_multiplier)});
   }
-  const bool spread_ = ((self.get(k_format).is(s_doubles) && (targets_.len() > 1.0)) && !move_.get(k_splitsHits).b());
+  const bool spread_ = ((targets_.len() > 1.0) && !move_.get(k_splitsHits).b());
   if (spread_) { Battle_queueStageEvent(self, {s_spread}); }
   self.put(k_protectStopped, V(false));
   self.put(k_rolledSubType, V::null());
@@ -1002,7 +1002,7 @@ V Battle_useMoveInner(const V& self, const Args& a) {
   Battle_strike(self, {u_, targets_});
   if (!u_.get(k_paid).b()) { Battle_payHp(self, {user_, move_}); }
   const V splash_ = user_.get(k_hooks).get(k_onModifyDamage).oget(k_doublesSplash);
-  if (((splash_.b() && self.get(k_format).is(s_doubles)) && (move_.get(k_target).is(s_normal) || move_.get(k_target).is(s_any)))) {
+  if (((splash_.b() && Battle_get_multi(self).b()) && (move_.get(k_target).is(s_normal) || move_.get(k_target).is(s_any)))) {
     const V partner_ = Battle_ownSide(self, {targets_.at(0.0)}).get(k_active).find([&](const V& x_, const V&) -> bool { return (((x_.b() && !x_.eq(targets_.at(0.0))) && !x_.get(k_fainted).b()) && !x_.eq(user_)); });
     if (partner_.b()) {
       Battle_msg(self, {js::cat({"The blast splashed onto ", partner_.get(k_name), "!"})});
@@ -1058,8 +1058,8 @@ V Battle_wontWork(const V& self, const Args& a) {
   if ((move_.get(k_asleepOnly).b() && !Battle_asleep(self, {user_}).b())) { return no_; }
   if (((move_.get(k_needsTerrain).b() && !self.get(k_terrain).b()) && !self.get(k_overlay).b())) { return no_; }
   if ((move_.get(k_usableBy).b() && !BattleCreature_isOf(user_, {move_.get(k_usableBy)}).b())) { return no_; }
-  if (((move_.get(k_needsDoubles).b() && !self.get(k_format).is(s_doubles)) && move_.get(k_target).is(s_self))) { return no_; }
-  if ((move_.get(k_needsBench).b() && !js::truthy(Battle_benchFor(self, {user_.get(k_side)}).len()))) { return no_; }
+  if (((move_.get(k_needsDoubles).b() && (Battle_ownSide(self, {user_}).get(k_active).len() < 2.0)) && move_.get(k_target).is(s_self))) { return no_; }
+  if ((move_.get(k_needsBench).b() && !js::truthy(Battle_benchOf(self, {user_}).len()))) { return no_; }
   if (((move_.get(k_flingsItem).b() && !(Battle_usableItem(self, {user_}).oget(k_fling).b() && Battle_itemRemovable(self, {user_}).b())) || (move_.get(k_naturalGift).b() && !Battle_usableItem(self, {user_}).oget(k_naturalGift).b()))) { return no_; }
   if ((!move_.get(k_needsHpOver).isUndef() && (user_.get(k_hp).n() <= (user_.get(k_maxHp).n() * move_.get(k_needsHpOver).n())))) { return no_; }
   for (js::Iter it3(move_.get(k_onHitEffects).nnV([&] { return V::arr({}); })); it3.next();) { const V e_ = it3.value();
@@ -1302,7 +1302,7 @@ V Battle_applyStatusMove(const V& self, const Args& a) {
     const double n_ = targets_.len();
     keep_({V::fn([=](const Args& a) -> V { const V& t_ = a[0]; return (t_.eq(user_) ? V(true) : Battle_accuracyCheck(self, {user_, t_, move_.get(k_accuracy), move_})).orV([&] { return miss_({t_}); }); })});
     if ((targets_.len() < n_)) { Battle_missItem(self, {user_}); }
-    if (((move_.get(k_needsDoubles).b() && !self.get(k_format).is(s_doubles)) || ((move_.get(k_needsTargetToMove).b() && targets_.at(0.0).oget(k_activeTurns).b()) && !Battle_willMove(self, {targets_.at(0.0)}).b()))) {
+    if (((move_.get(k_needsDoubles).b() && !Battle_get_multi(self).b()) || ((move_.get(k_needsTargetToMove).b() && targets_.at(0.0).oget(k_activeTurns).b()) && !Battle_willMove(self, {targets_.at(0.0)}).b()))) {
       Battle_fail(self, {});
       return V();
     }

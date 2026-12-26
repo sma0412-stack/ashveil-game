@@ -313,7 +313,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
     }
   }
   const V pfa_ = user_.get(k_hooks).get(k_powerPerFaintedAlly);
-  if (pfa_.b()) { onPower_({V((1.0 + js::NN{pfa_.get(k_step).n(), js::minOf({pfa_.get(k_max).n(), (pfa_.get(k_now).b() ? self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); }).len() : user_.get(k_fallen).n())})}.mul()))}); }
+  if (pfa_.b()) { onPower_({V((1.0 + js::NN{pfa_.get(k_step).n(), js::minOf({pfa_.get(k_max).n(), (pfa_.get(k_now).b() ? Battle_comrades(self, {user_}).filter([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); }).len() : user_.get(k_fallen).n())})}.mul()))}); }
   const bool ownAuras_ = parts_.some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_aurasOwnSide).b(); });
   if (present_.some([&](const V& o_, const V&) -> bool { return (o_.get(k_hooks).get(k_aura).eq(type_) && (!ownAuras_ || o_.get(k_side).eq(user_.get(k_side)))); })) { onPower_({(present_.some([&](const V& o_, const V&) -> bool { return Battle_defHooks(self, {user_, o_}).get(k_auraBreak).b(); }) ? V((3072.0 / 4096.0)) : V((5448.0 / 4096.0)))}); }
   if (held_.oget(k_typeBoost).oget(k_type).eq(type_)) { onPower_({held_.get(k_typeBoost).get(k_multiplier)}); }
@@ -411,7 +411,7 @@ V Battle_computeDamage(const V& self, const Args& a) {
         continue;
       }
       if (((!screened_ && red_.b()) && (red_.get(k_category).eq(move_.get(k_category)) || red_.get(k_category).is(s_any)))) {
-        onDamage_({((self.get(k_format).is(s_doubles) && red_.get(k_multiplier).eqN(0.5)) ? V((2732.0 / 4096.0)) : red_.get(k_multiplier))});
+        onDamage_({(((Battle_ownSide(self, {target_}).get(k_active).len() > 1.0) && red_.get(k_multiplier).eqN(0.5)) ? V((2732.0 / 4096.0)) : red_.get(k_multiplier))});
         screened_ = true;
       }
     }
@@ -794,7 +794,7 @@ V Battle_powerOf(const V& self, const Args& a) {
     if ((lt_.get(k_doubledByVolatile).b() && user_.get(k_volatiles).has(lt_.get(k_doubledByVolatile)))) { p_ = V(p_.n() * 2.0); }
   }
   if ((move_.get(k_randomPower).b() && !self.get(k_rolledPower).oget(k_power).isUndef())) { p_ = self.get(k_rolledPower).get(k_power); }
-  if (move_.get(k_powerPerFaintedAlly).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedAlly).n(), js::minOf({js::nnN(move_.get(k_maxFaintedAllies), 100.0), Battle_ownSide(self, {user_}).get(k_party).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()})}.mul())); }
+  if (move_.get(k_powerPerFaintedAlly).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedAlly).n(), js::minOf({js::nnN(move_.get(k_maxFaintedAllies), 100.0), Battle_comrades(self, {user_}).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()})}.mul())); }
   if (move_.get(k_powerPerFaintedFoe).b()) { p_ = p_.add(V(js::NN{move_.get(k_powerPerFaintedFoe).n(), Battle_foeSide(self, {user_}).get(k_party).filter([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); }).len()}.mul())); }
   if (move_.get(k_powerPerTimesHit).b()) { p_ = V(js::minOf({move_.get(k_powerPerTimesHit).get(k_max).n(), p_.add(V((move_.get(k_powerPerTimesHit).get(k_step).n() * user_.get(k_timesHit).n()))).n()})); }
   const V cp_ = move_.get(k_consecutivePower);

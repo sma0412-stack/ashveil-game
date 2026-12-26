@@ -8,8 +8,9 @@ import type { GameState } from "./gameState";
 export type ScriptRequest =
   | { kind: "say"; text: string; speaker?: string }
   | { kind: "choice"; text: string; options: string[] }
-  | { kind: "battle"; trainerId: Id }
-  | { kind: "bossBattle"; bossId: Id }
+  /** secondId: a trainer who fights beside the first; partnerId: one who fights beside the player. Either makes it a double battle. */
+  | { kind: "battle"; trainerId: Id; secondId?: Id; partnerId?: Id }
+  | { kind: "bossBattle"; bossId: Id; partnerId?: Id }
   | { kind: "warp"; map: Id; x: number; y: number }
   | { kind: "shop"; shopId: Id };
 
@@ -51,14 +52,17 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "puzzle": state.setPuzzle(c.key, c.state); break;
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
       case "shop": yield { kind: "shop", shopId: c.shop }; break;
+      case "partner": state.d.partner = c.trainer ?? undefined; break;
       case "battle": {
-        const won: boolean = yield { kind: "battle", trainerId: c.trainer };
+        // whoever travels along joins in, unless there is just one creature to fight
+        const along = c.second || data.getTrainer(c.trainer).party.length > 1 ? state.d.partner : undefined;
+        const won: boolean = yield { kind: "battle", trainerId: c.trainer, secondId: c.second, partnerId: c.partner === null ? undefined : c.partner ?? along };
         if (!won) return "aborted";
         if (c.winSwitch) state.setSwitch(c.winSwitch, true);
         break;
       }
       case "bossBattle": {
-        const won: boolean = yield { kind: "bossBattle", bossId: String(c.boss) };
+        const won: boolean = yield { kind: "bossBattle", bossId: String(c.boss), partnerId: c.partner ?? undefined };
         if (!won) return "aborted";
         if (c.winSwitch) state.setSwitch(c.winSwitch, true);
         break;

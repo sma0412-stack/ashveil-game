@@ -50,6 +50,7 @@ function randomState(data: GameData, seed: number, usable: string[]): GameState 
   for (const id of [...data.items.keys()].slice(0, 6)) if (maybe(0.3)) s.addItem(id, int(1, 3));
   for (const it of data.items.values()) if (it.category === "key" && maybe(0.4)) s.addItem(it.id, 1);
   s.d.money = int(0, 5000);
+  if (data.trainers.size && maybe(0.25)) s.d.partner = pick([...data.trainers.keys()]);
   return s;
 }
 
@@ -59,10 +60,20 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
 
   // ---- scripts: every NPC and trigger script, run from several random states
-  const scripts: { where: string; cmds: ScriptCmd[] }[] = [];
+  const scripts: { where: string; cmds: ScriptCmd[]; made?: boolean }[] = [];
   for (const m of data.maps.values()) {
     for (const n of m.npcs) scripts.push({ where: `${m.id}/npc/${n.id}`, cmds: n.script });
     for (const t of m.triggers ?? []) scripts.push({ where: `${m.id}/trigger/${t.id}`, cmds: t.script });
+  }
+  // battles with a second trainer on either side, and somebody who travels along: few scripts in the data have those
+  const who = [...data.trainers.keys()], bosses = [...data.bosses.keys()];
+  if (who.length) for (let i = 0; i < 12; i++) {
+    const cmds: ScriptCmd[] = [];
+    if (maybe(0.5)) cmds.push({ cmd: "partner", trainer: maybe(0.8) ? pick(who) : null });
+    cmds.push({ cmd: "battle", trainer: pick(who), ...(maybe(0.5) ? { second: pick(who) } : {}), ...(maybe(0.4) ? { partner: maybe(0.6) ? pick(who) : null } : {}), ...(maybe(0.5) ? { winSwitch: "made" } : {}) });
+    if (bosses.length) cmds.push({ cmd: "bossBattle", boss: pick(bosses), ...(maybe(0.5) ? { partner: maybe(0.7) ? pick(who) : null } : {}) });
+    cmds.push({ cmd: "partner", trainer: null });
+    scripts.push({ where: `made/script/${i}`, cmds, made: true });
   }
   for (const sc of scripts) {
     for (let rep = 0; rep < 3; rep++) {
@@ -80,7 +91,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
         input = req.kind === "choice" ? int(0, req.options.length) : req.kind === "battle" || req.kind === "bossBattle" ? maybe(0.7) : null;
         trace.push({ request: req, input });
       }
-      out.scripts.push({ dataset: ds, where: sc.where, start, trace, end: stripUids(state.d) });
+      out.scripts.push({ dataset: ds, where: sc.where, ...(sc.made ? { cmds: sc.cmds } : {}), start, trace, end: stripUids(state.d) });
     }
   }
 
@@ -174,8 +185,8 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
       state.d.position = { map: m.id, x: 1.5, y: 1.5, facing: "down" };
       const ow = new Overworld(data, state, new SeededRng(seed));
       const party = stripUids(state.d.party);
-      const rolls = Array.from({ length: 6 }, () => { const w = ow.rollEncounter(); return w ? stripUids(w) : null; });
-      out.encounters.push({ dataset: ds, map: m.id, seed, party, rolls });
+      const sure = maybe(0.3), rolls = Array.from({ length: 6 }, () => { const w = sure ? ow.pickWild() : ow.rollEncounter(); return w ? stripUids(w) : null; });
+      out.encounters.push({ dataset: ds, map: m.id, seed, party, sure, rolls });
     }
   }
 

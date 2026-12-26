@@ -3,7 +3,7 @@ import { calcStats, displayName, expForLevel, STAT_KEYS, typesOf, type Creature 
 import type { SpriteCache } from "../render/sprites";
 import type { Id, StatKey } from "../core/types";
 import {
-  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel, ppText, textWidth, SHADOW_GLOW,
+  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel, ppText, textWidth, SHADOW_GLOW, auraGlow,
 } from "./gfx";
 import { shade } from "./battleScene";
 import { hit, pickHit } from "./pointer";
@@ -44,6 +44,8 @@ export interface PartyScreenOpts {
   onPick?: (index: number) => void;
   /** Back / Cancel. Omit it when a choice is required (replacing a fainted creature). */
   onCancel?: () => void;
+  /** What its button says instead of "CANCEL". */
+  cancelLabel?: string;
   /** Reorders the party (field only): called with the two indices to swap. */
   onSwap?: (a: number, b: number) => void;
   say: (s: string) => void;
@@ -150,7 +152,7 @@ export class PartyScreen implements Screen {
       if (!this.sub) pickHit(376, 252, 96, 44, entries.length, (j) => (this.cursor = j), () => this.key("z"));
       fillRound(376, 252, 96, 44, 9, vgrad(252, 296, [[0, sel ? "#ff8a7a" : "#d8584a"], [1, sel ? "#d8584a" : "#9c3328"]]));
       if (sel) { roundRect(374.5, 250.5, 99, 47, 10); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke(); }
-      outlined("CANCEL", 424, 279, "#fff", 13, "center");
+      outlined(this.o.cancelLabel ?? "CANCEL", 424, 279, "#fff", 13, "center");
     }
     if (this.sub) {
       const items = this.sub.items, h = 16 + items.length * 20;
@@ -255,7 +257,7 @@ export class SummaryScreen implements Screen {
     if (cr.nickname) outlined(sp.name, 60, 44, PAL.textDim, 11);
     c.fillStyle = "rgba(255,255,255,0.15)"; c.beginPath(); c.ellipse(88, 214, 62, 12, 0, 0, Math.PI * 2); c.fill();
     const bob = Math.sin(performance.now() / 300) * 1.5;
-    this.sprites.drawStanding(c, e.formId, "front", 88, 214 + bob, 118, { gender: e.gender, alpha: e.fainted ? 0.6 : 1, glow: cr.shadow ? SHADOW_GLOW : undefined });
+    this.sprites.drawStanding(c, e.formId, "front", 88, 214 + bob, 118, { gender: e.gender, alpha: e.fainted ? 0.6 : 1, glow: cr.shadow ? SHADOW_GLOW : cr.item && d.items.get(cr.item)?.aura ? auraGlow() : undefined });
     // clicking the creature shows the next one, the arrows beside the name step either way
     hit(20, 90, 136, 130, () => this.key("ArrowDown"));
     outlined("▲", 162, 24, PAL.accent, 12, "center"); outlined("▼", 162, 44, PAL.accent, 12, "center");

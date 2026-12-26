@@ -31,6 +31,8 @@ export interface GameStateData {
   /** The player's name and 5-digit trainer ID (summary screen). Optional so older saves load. */
   playerName?: string;
   trainerId?: number;
+  /** The trainer who travels with the player just now (script command "partner"). */
+  partner?: Id;
 }
 
 export class GameState {

@@ -28,8 +28,8 @@ json requestToJson(const ScriptRequest& r) {
   switch (r.kind) {
     case ScriptRequest::Say: j = {{"kind", "say"}, {"text", r.text}}; if (r.speaker) j["speaker"] = *r.speaker; break;
     case ScriptRequest::Choice: j = {{"kind", "choice"}, {"text", r.text}, {"options", r.options}}; break;
-    case ScriptRequest::Battle: j = {{"kind", "battle"}, {"trainerId", r.trainerId}}; break;
-    case ScriptRequest::BossBattle: j = {{"kind", "bossBattle"}, {"bossId", r.bossId}}; break;
+    case ScriptRequest::Battle: j = {{"kind", "battle"}, {"trainerId", r.trainerId}}; if (r.secondId) j["secondId"] = *r.secondId; if (r.partnerId) j["partnerId"] = *r.partnerId; break;
+    case ScriptRequest::BossBattle: j = {{"kind", "bossBattle"}, {"bossId", r.bossId}}; if (r.partnerId) j["partnerId"] = *r.partnerId; break;
     case ScriptRequest::Warp: j = {{"kind", "warp"}, {"map", r.map}, {"x", r.x}, {"y", r.y}}; break;
     case ScriptRequest::Shop: j = {{"kind", "shop"}, {"shopId", r.shopId}}; break;
   }
@@ -81,8 +81,8 @@ int main(int argc, char** argv) {
     std::string mapId = where.substr(0, where.find('/'));
     std::string rest = where.substr(where.find('/') + 1);
     std::string kind = rest.substr(0, rest.find('/')), id = rest.substr(rest.find('/') + 1);
-    const json* cmds = nullptr;
-    for (auto& e : d.getMap(mapId)[kind == "npc" ? "npcs" : "triggers"]) if (str(get(e, "id")) == id) cmds = &e["script"];
+    const json* cmds = get(sc, "cmds");  // a script that isn't in the data comes with its commands
+    if (!cmds) for (auto& e : d.getMap(mapId)[kind == "npc" ? "npcs" : "triggers"]) if (str(get(e, "id")) == id) cmds = &e["script"];
     if (!cmds) { fail("script not found: " + where, nullptr, nullptr); continue; }
 
     GameState s = GameState::fromJson(sc["start"]);
@@ -185,7 +185,7 @@ int main(int argc, char** argv) {
     SeededRng rng(static_cast<uint32_t>(c["seed"].get<long long>()));
     bool good = true;
     for (const auto& want : c["rolls"]) {
-      auto w = rollEncounter(d, s, c["map"].get<std::string>(), rng);
+      auto w = truthy(get(c, "sure")) ? pickWild(d, c["map"].get<std::string>(), rng) : rollEncounter(d, s, c["map"].get<std::string>(), rng);
       nlohmann::json got = w ? clean(creatureToJson(*w)) : nlohmann::json(nullptr);
       if (got != clean(want)) { fail("encounter on " + c["map"].get<std::string>(), got, clean(want)); good = false; break; }
     }

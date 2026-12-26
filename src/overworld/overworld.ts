@@ -327,12 +327,20 @@ export class Overworld {
     const enc = this.map.encounters!;
     if (this.debug.noEncounters) return null;
     if (!this.state.d.party.some((c) => c.hp > 0)) return null; // nobody to fight with
-    if (this.rng.next() >= enc.rate) return null;
+    return this.rng.next() < enc.rate ? this.pickWild() : null;
+  }
+  /** One of the wild creatures that live here: the one met, or a second one beside it when somebody travels with the player. */
+  pickWild(): Creature | null {
+    const enc = this.map.encounters, rare = this.data.progression.wildItem;
+    if (!enc) return null;
     const total = enc.table.reduce((s, e) => s + e.weight, 0);
     let r = this.rng.next() * total;
     for (const e of enc.table) {
       r -= e.weight;
-      if (r < 0) return createCreature(this.data, { speciesId: String(e.speciesId), level: randInt(this.rng, e.minLevel, e.maxLevel), rng: this.rng });
+      if (r >= 0) continue;
+      const wild = createCreature(this.data, { speciesId: String(e.speciesId), level: randInt(this.rng, e.minLevel, e.maxLevel), rng: this.rng });
+      if (rare && this.rng.next() < rare.chance) wild.item = rare.item;
+      return wild;
     }
     return null;
   }

@@ -96,6 +96,8 @@ export class Battle {
   selfSwitch: { c: BattleCreature; passBoosts: boolean | "substitute"; fleesWild: boolean } | null = null;
   /** Escape attempts so far this battle (each failure makes the next more likely). */
   runAttempts = 0;
+  /** The player has just tried to run instead of sending somebody out (runInstead): once for each that goes down. */
+  triedToRun = false;
   /** The move (index) a creature has decided on itself in place of the one it was told to use, and that it is now making it. */
   ownWill: number | null = null;
   headstrong = false;

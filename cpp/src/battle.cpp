@@ -80,6 +80,7 @@ struct Battle::State {
   std::shared_ptr<RulesData> rules;
   V battle;
   std::vector<V> refs[2];  // the party creatures as the engine keeps them
+  std::vector<std::unique_ptr<Creature>> made;  // creatures that came up during the battle (a boss's helpers)
   V creature(int side, int index) const { return battle.get(js::key("sides")).at(double(side)).get(js::key("party")).at(double(index)); }
 };
 
@@ -105,6 +106,14 @@ Battle::Battle(const GameData& d, std::vector<Creature*> party0, std::vector<Cre
   if (opts.levelCap) v.put(js::key("levelCap"), V(*opts.levelCap));
   if (opts.foeTrainer) v.put(js::key("foeTrainer"), toValue(*opts.foeTrainer));
   if (!opts.foeBosses.empty()) { V l = V::arr(); for (const json* b : opts.foeBosses) l.a(b ? toValue(*b) : V::null()); v.put(js::key("foeBosses"), l); }
+  for (auto [key, p] : {std::pair{js::key("partner"), &opts.partner}, std::pair{js::key("foePartner"), &opts.foePartner}})
+    if (p->trainer) v.put(key, V::rec().p(js::key("trainer"), toValue(*p->trainer)).p(js::key("from"), V(p->from)));
+  if (!opts.helpers.empty()) {
+    V all = V::arr();
+    for (const auto& l : opts.helpers) { V some = V::arr(); for (const Creature& c : l) some.a(js::parseJson(creatureToJson(c).dump())); all.a(some); }
+    v.put(js::key("helpers"), all);
+  }
+  v.put(js::key("offersShift"), V(opts.offersShift));
   v.put(js::key("startTerrain"), value(opts.startTerrain));
   v.put(js::key("startWeather"), value(opts.startWeather));
   v.put(js::key("teraAllowed"), V::arr({V(opts.teraAllowed[0]), V(opts.teraAllowed[1])}));
@@ -150,7 +159,21 @@ void Battle::writeState() {
   const std::vector<V>& lines = written.list();
   for (size_t i = log.size(); i < lines.size(); ++i) log.push_back(lines[i].s());
 
+  const V next = b.get(js::key("offer"));
+  offer.reset();
+  if (!next.none()) offer = Offer{whole(next.get(js::key("slot"))), whole(next.get(js::key("to"))), next.get(js::key("name")).s()};
+
   for (int side = 0; side < 2; ++side) {
+    const V everyone = b.get(js::key("sides")).at(double(side)).get(js::key("party"));
+    for (size_t i = sides[side].party.size(); i < everyone.list().size(); ++i) {  // someone new: a boss's helper
+      s_->refs[side].push_back(everyone.list()[i].get(js::key("ref")));
+      s_->made.push_back(std::make_unique<Creature>(creatureFromJson(json::parse(js::toJsonText(s_->refs[side].back())))));
+      auto c = std::make_unique<BattleCreature>();
+      c->ref = s_->made.back().get();
+      c->side = side;
+      c->partyIndex = static_cast<int>(i);
+      sides[side].party.push_back(std::move(c));
+    }
     for (auto& c : sides[side].party) {
       const V x = s_->creature(side, c->partyIndex);
       std::string now = js::toJsonText(s_->refs[side][static_cast<size_t>(c->partyIndex)]);
@@ -160,6 +183,8 @@ void Battle::writeState() {
         if (c->ref->uid.empty()) c->ref->uid = uid;
         c->synced_ = creatureToJson(*c->ref).dump();
       }
+      c->team = whole(x.get(js::key("team")));
+      c->helper = x.get(js::key("helper")).b();
       c->isActive = x.get(js::key("isActive")).b();
       c->formId = x.get(js::key("formId")).s();
       c->ability = x.get(js::key("ability")).s();
@@ -211,7 +236,20 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
   writeState();
 }
 std::vector<int> Battle::pendingReplacements(int side) { js::UseHeap use(s_->heap); return wholes(gen::Battle_pendingReplacements(s_->battle, {V(side)})); }
-std::vector<int> Battle::benchFor(int side) { js::UseHeap use(s_->heap); return wholes(gen::Battle_benchFor(s_->battle, {V(side)})); }
+std::vector<int> Battle::benchFor(int side, int team) { js::UseHeap use(s_->heap); return wholes(gen::Battle_benchFor(s_->battle, {V(side), V(team)})); }
+void Battle::shift(int partyIndex) {
+  js::UseHeap use(s_->heap);
+  readParties();
+  gen::Battle_shift(s_->battle, {partyIndex < 0 ? V::null() : V(partyIndex)});
+  writeState();
+}
+bool Battle::canRunInstead(int slot) { js::UseHeap use(s_->heap); return gen::Battle_canRunInstead(s_->battle, {V(slot)}).b(); }
+void Battle::runInstead(int slot) {
+  js::UseHeap use(s_->heap);
+  readParties();
+  gen::Battle_runInstead(s_->battle, {V(slot)});
+  writeState();
+}
 void Battle::replace(int side, int slot, int partyIndex) {
   js::UseHeap use(s_->heap);
   readParties();
@@ -273,11 +311,11 @@ std::optional<std::vector<std::string>> treat(const GameData& d, const Id& itemI
   return out;
 }
 
-std::vector<Action> chooseActions(Battle& b, int side, int tier) {
+std::vector<Action> chooseActions(Battle& b, int side, int tier, int only) {
   js::UseHeap use(b.s_->heap);
   b.readParties();
   std::vector<Action> out;
-  const V chosen = gen::f_chooseActions({b.s_->battle, V(side), V(tier)});
+  const V chosen = gen::f_chooseActions({b.s_->battle, V(side), V(tier), only < 0 ? V() : V(only)});
   for (const V& a : chosen.list()) out.push_back(actionFrom(a));
   return out;
 }

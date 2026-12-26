@@ -106,20 +106,22 @@ V Battle_changeAbility(const V& self, const Args& a) {
   Battle_endGas(self, {c_, gas_}); return V();
 }
 
+V Battle_looksLike(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  if (!c_.get(k_hooks).get(k_illusion).b()) { return V::null(); }
+  const V party_ = Battle_comrades(self, {c_}).filter([&](const V& o_, const V&) -> bool { return (o_.eq(c_) || !o_.get(k_helper).b()); }); const double at_ = party_.indexOf(c_);
+  { double i_ = (party_.len() - 1.0); for (; (i_ > at_); i_--) { if (party_.at(i_).get(k_able).b()) { return ((c_.get(k_terastallized).b() && party_.at(i_).get(k_species).get(k_tera).b()) ? V::null() : party_.at(i_).get(k_ref)); } } }
+  return V::null(); return V();
+}
+
 V Battle_disguise(const V& self, const Args& a) {
   const V& c_ = a[0];
   c_.put(k_illusionOf, V::null());
-  if (!c_.get(k_hooks).get(k_illusion).b()) { return V(); }
+  c_.put(k_illusionOf, Battle_looksLike(self, {c_}));
   const V copies_ = c_.get(k_crest).oget(k_copiesDisguise);
-  const V party_ = self.get(k_sides).at(c_.get(k_side)).get(k_party); const double at_ = party_.indexOf(c_);
-  { double i_ = (party_.len() - 1.0); for (; (i_ > at_); i_--) { if (party_.at(i_).get(k_able).b()) {
-        if ((!party_.at(i_).get(k_ref).eq(c_.get(k_ref)) && !(c_.get(k_terastallized).b() && party_.at(i_).get(k_species).get(k_tera).b()))) { c_.put(k_illusionOf, party_.at(i_).get(k_ref)); }
-        if ((copies_.b() && c_.get(k_illusionOf).b())) {
-          c_.put(k_lentTypes, GameData_getSpecies(self.get(k_data), {c_.get(k_illusionOf).get(k_speciesId)}).get(k_types));
-          if (!copies_.get(k_except).includes(c_.get(k_illusionOf).get(k_ability))) { c_.put(k_ability, c_.get(k_illusionOf).get(k_ability)); }
-        }
-        break;
-      } } } return V();
+  if ((!copies_.b() || !c_.get(k_illusionOf).b())) { return V(); }
+  c_.put(k_lentTypes, GameData_getSpecies(self.get(k_data), {c_.get(k_illusionOf).get(k_speciesId)}).get(k_types));
+  if (!copies_.get(k_except).includes(c_.get(k_illusionOf).get(k_ability))) { c_.put(k_ability, c_.get(k_illusionOf).get(k_ability)); } return V();
 }
 
 V Battle_breakIllusion(const V& self, const Args& a) {
@@ -229,7 +231,7 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
   if (c_.get(k_hooks).get(k_neutralizesAbilities).b()) { Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] A strange gas filled the area!"})}); }
   if ((c_.get(k_hooks).get(k_suppressesWeather).b() && self.get(k_weather).b())) { Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] The effects of the weather disappeared."})}); }
   if (c_.get(k_hooks).get(k_fixedAltMode).b()) { Battle_holdAltMode(self, {c_}); }
-  if (c_.get(k_hooks).get(k_powerPerFaintedAlly).b()) { c_.put(k_fallen, V(Battle_ownSide(self, {c_}).get(k_party).filter([&](const V& p_, const V&) -> bool { return p_.get(k_fainted).b(); }).len())); }
+  if (c_.get(k_hooks).get(k_powerPerFaintedAlly).b()) { c_.put(k_fallen, V(Battle_comrades(self, {c_}).filter([&](const V& p_, const V&) -> bool { return p_.get(k_fainted).b(); }).len())); }
   c_.put(k_abilityFrom, V(js::maxOf({0.0, (c_.get(k_activeTurns).n() - 1.0)})));
   if (c_.get(k_hooks).get(k_truant).b()) { c_.put(k_truantLoaf, V(((c_.get(k_activeTurns).n() > 0.0) && !Battle_stillToMove(self, {c_}).b()))); }
   for (js::Iter it1((entering_.b() ? Battle_allActive(self, {}) : V::arr({c_}))); it1.next();) { const V g_ = it1.value();

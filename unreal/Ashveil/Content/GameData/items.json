@@ -10571,5 +10571,24 @@
     "category": "key",
     "criticalCapture": 2,
     "description": "Critical captures are twice as likely."
+  },
+  {
+    "id": "black-prism",
+    "name": "Black Prism",
+    "category": "held",
+    "aura": true,
+    "held": {
+      "wildEntry": {
+        "stats": {
+          "atk": 2,
+          "def": 2,
+          "spa": 2,
+          "spd": 2,
+          "spe": 2
+        },
+        "message": "A light in every colour surrounds {name}! All its stats rose sharply!"
+      }
+    },
+    "description": "A wild creature that holds it is far stronger. For any other holder it only gives off a light in every colour."
   }
 ]

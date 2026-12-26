@@ -10,10 +10,14 @@
 
 struct FAshveilBattleImpl
 {
-	/** Foe creatures are owned here; the player's are the saved party's own entries. */
-	std::vector<ashveil::Creature> Foes;
+	/** Foe creatures are owned here, like those of whoever fights beside the player; the player's are the saved party's own entries. */
+	std::vector<ashveil::Creature> Foes, Allies;
 	std::unique_ptr<ashveil::Battle> Battle;
 	const ashveil::json* Trainer = nullptr;
+	/** Another trainer beside the first, one beside the player, and the boss of a boss battle. */
+	const ashveil::json* Second = nullptr;
+	const ashveil::json* Partner = nullptr;
+	const ashveil::json* Boss = nullptr;
 	int AiTier = 1;
 	bool bWild = false;
 	/** The game being played, whose bag the items come from. */

@@ -38,6 +38,8 @@ struct FAshveilCreatureView
 	/** In battle only: stat stages etc. are not exposed yet. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bActive = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 BossShields = 0;
+	/** In battle: 0 for the creatures of the side's first trainer (the player's own on side 0), 1 for those of whoever fights beside them. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 Team = 0;
 };
 
 UENUM(BlueprintType)
@@ -90,6 +92,9 @@ struct FAshveilScriptRequest
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Speaker;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Options;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString TrainerId;
+	/** Battle: a trainer who fights beside the first. Battle and BossBattle: one who fights beside the player. Pass both on as they are, empty or not. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString SecondTrainerId;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString PartnerId;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString BossId;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Map;
 	/** Shop: the shop id in progression.json. Show the shop, then ResumeScript(0). */

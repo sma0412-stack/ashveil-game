@@ -2,10 +2,44 @@ import { describe, expect, it } from "vitest";
 import { GameState } from "../src/overworld/gameState";
 import { deserializeSave, serializeSave, SaveError } from "../src/overworld/save";
 import { runScript, type ScriptRequest } from "../src/overworld/script";
+import type { ScriptCmd } from "../src/core/types";
 import { FOLLOW_GAP, NPC_HALF, Overworld, PLAYER_HALF, RUN_SPEED, WALK_SPEED, octant } from "../src/overworld/overworld";
 import { ScriptedRng } from "../src/core/rng";
 import { expForLevel, gainExp } from "../src/core/creature";
 import { fixtureData, mon } from "./helpers";
+
+describe("somebody who fights beside the player", async () => {
+  const data = await fixtureData();
+  const [a, b] = [...data.trainers.keys()];
+  const first = (cmds: ScriptCmd[], s = GameState.fresh(data)) => runScript(cmds, s, data).next().value;
+
+  it("a battle can have a second trainer on either side", () => {
+    expect(first([{ cmd: "battle", trainer: a, second: b }])).toEqual({ kind: "battle", trainerId: a, secondId: b });
+    expect(first([{ cmd: "battle", trainer: a, partner: b }])).toEqual({ kind: "battle", trainerId: a, partnerId: b });
+    expect(first([{ cmd: "bossBattle", boss: "grove-titan", partner: b }])).toEqual({ kind: "bossBattle", bossId: "grove-titan", partnerId: b });
+  });
+  it("whoever travels along joins in unless there is only one creature to fight, or the script says no", () => {
+    const s = GameState.fresh(data), sizes = [...data.trainers.values()].map((t) => [t.id, t.party.length] as const);
+    const team = sizes.find(([, n]) => n > 1)![0], lone = sizes.find(([, n]) => n === 1)?.[0];
+    expect(first([{ cmd: "partner", trainer: b }, { cmd: "battle", trainer: team }], s)).toEqual({ kind: "battle", trainerId: team, partnerId: b });
+    expect(deserializeSave(serializeSave(s)).d.partner).toBe(b);
+    if (lone) {
+      expect(first([{ cmd: "battle", trainer: lone }], s)).toEqual({ kind: "battle", trainerId: lone });
+      expect(first([{ cmd: "battle", trainer: lone, second: lone }], s)).toEqual({ kind: "battle", trainerId: lone, secondId: lone, partnerId: b });
+    }
+    expect(first([{ cmd: "battle", trainer: team, partner: null }], s)).toEqual({ kind: "battle", trainerId: team });
+    expect(first([{ cmd: "bossBattle", boss: "grove-titan" }], s)).toEqual({ kind: "bossBattle", bossId: "grove-titan" });
+    expect(first([{ cmd: "partner", trainer: null }, { cmd: "battle", trainer: team }], s)).toEqual({ kind: "battle", trainerId: team });
+    expect(s.d.partner).toBeUndefined();
+  });
+  it("one wild creature in so many holds the rare item", async () => {
+    const own = await fixtureData(), s = GameState.fresh(own), map = [...own.maps.values()].find((m) => m.encounters)!;
+    s.addCreature(mon(own, "1", 7));
+    s.d.position = { map: map.id, x: 1.5, y: 1.5, facing: "down" };
+    own.progression.wildItem = { item: "leftover-crumbs", chance: 0.01 };
+    expect([new Overworld(own, s, new ScriptedRng([], 0)).pickWild()!.item, new Overworld(own, s, new ScriptedRng([], 0.5)).pickWild()!.item]).toEqual(["leftover-crumbs", null]);
+  });
+});
 
 describe("save / load integrity", async () => {
   const data = await fixtureData();

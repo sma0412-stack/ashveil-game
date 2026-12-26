@@ -1,11 +1,11 @@
 import { hit, pickWith, type Pick } from "./pointer";
 import type { GameData } from "../core/data";
 import { expForLevel, type Creature } from "../core/creature";
-import type { Id } from "../core/types";
+import type { Id, TrainerDef } from "../core/types";
 import type { Battle, BattleCreature } from "../battle/battle";
 import type { SpriteCache, Box } from "../render/sprites";
 import {
-  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeColor, ease, clamp01, darkPanel, wrap, ppText, SHADOW_GLOW,
+  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeColor, ease, clamp01, darkPanel, wrap, ppText, textWidth, SHADOW_GLOW, auraGlow,
 } from "./gfx";
 
 /**
@@ -19,17 +19,21 @@ import {
  */
 
 export interface SlotView {
-  uid: string; name: string; formId: string; gender?: string; level: number; hp: number; maxHp: number;
+  /** full: its name as the battle's lines have it ("Foe X"). owner: whose it is, where a side has two trainers; ally: a partner's. */
+  uid: string; name: string; full: string; owner?: string; ally: boolean; formId: string; gender?: string; level: number; hp: number; maxHp: number;
   status: string | null; fainted: boolean; shields: number; shieldMax: number; expFrac: number; boss: boolean;
   /** A Shadow creature, and whether it is in Hyper Mode. */
-  shadow?: boolean; hyper?: boolean;
+  shadow?: boolean; hyper?: boolean; aura?: boolean;
 }
-export interface Snap { slots: (SlotView | null)[][]; weather: string | null; terrain: string | null; balls: ("ok" | "st" | "fnt")[][] }
+/** balls: how each creature is doing, by side and trainer. */
+export interface Snap { slots: (SlotView | null)[][]; weather: string | null; terrain: string | null; balls: ("ok" | "st" | "fnt")[][][] }
 export interface Line {
   text: string; snap: Snap;
   /** A level-up move offer: the UI asks which move to forget when this line is dismissed. */
   offer?: { creature: Creature; move: Id };
   move?: { uid: string; side: number; type: string; category: string; power: number; selfTarget: boolean; contact: boolean };
+  /** The creature this line announces as it comes in. */
+  enters?: string;
   /** An orb flies on this line: at whom, how many times it shakes, and whether it stays shut. */
   ball?: { uid: string; itemId: Id; shakes: number; caught: boolean };
 }
@@ -46,7 +50,9 @@ interface Anim {
 /** An orb's way: it flies (until 0.5 s), draws the creature in (0.8), drops (1.05), shakes (0.55 s each time), and opens or stays shut. */
 const THROW = { fly: 0.5, draw: 0.8, drop: 1.05, shake: 0.55, end: 0.4 };
 
-const cleanName = (c: BattleCreature) => c.name.replace(/^Foe /, "");
+/** Its name without "Foe" or "Ally". */
+export const plainName = (c: BattleCreature) => (c.mine ? c.name : c.name.slice(c.name.indexOf(" ") + 1));
+export const trainerLabel = (t: TrainerDef) => `${t.class ? t.class + " " : ""}${t.name}`;
 
 export function takeSnap(b: Battle): Snap {
   return {
@@ -54,15 +60,16 @@ export function takeSnap(b: Battle): Snap {
       if (!c) return null;
       const lv = c.ref.level, base = expForLevel(lv), next = expForLevel(lv + 1);
       return {
-        uid: c.ref.uid, name: cleanName(c), formId: c.formId, gender: c.ref.gender, level: lv, hp: c.hp, maxHp: c.maxHp,
+        uid: c.ref.uid, name: plainName(c), full: c.name, ally: c.side === 0 && !c.mine, formId: c.formId,
+        owner: s.teams.length > 1 ? s.teams[c.team].trainer?.name : undefined, gender: c.ref.gender, level: lv, hp: c.hp, maxHp: c.maxHp,
         status: c.status, fainted: c.fainted, shields: c.shields, shieldMax: c.shieldMax,
         expFrac: next > base ? (c.ref.exp - base) / (next - base) : 0, boss: !!c.boss,
-        shadow: c.ref.shadow, hyper: !!b.hyperOf(c),
+        shadow: c.ref.shadow, hyper: !!b.hyperOf(c), aura: !!c.item && b.data.items.get(c.item)?.aura,
       };
     })),
     weather: b.weather?.id ?? null,
     terrain: b.terrain?.id ?? null,
-    balls: b.sides.map((s) => s.party.map((c) => (!c.able ? "fnt" : c.status ? "st" : "ok"))),
+    balls: b.sides.map((s) => s.teams.map((_, t) => s.party.filter((c) => c.team === t && !c.helper).map((c) => (!c.able ? "fnt" : c.status ? "st" : "ok")))),
   };
 }
 
@@ -97,21 +104,26 @@ export class BattleScene {
   private hpDelayUntil = 0;
   /** True until the first line that isn't a creature being announced. */
   private opening = true;
+  /** Whose entry has been announced: tells two of the same name apart. */
+  private announced = new Set<string>();
+  /** Where each creature and each side's ground is drawn just now: they move over when somebody joins them. */
+  private spots = new Map<string, number[]>();
+  private dt = 0;
   constructor(private data: GameData, private sprites: SpriteCache, private b: Battle, private backdrop: string,
-    private opts: { wild: boolean; boss?: boolean; trainerName?: string } = { wild: true }) {
+    private opts: { wild: boolean; boss?: boolean } = { wild: true }) {
     b.observer = (raw) => {
-      const line = this.retell(raw);
+      const comes = this.entrant(raw), line = comes ? this.entryText(comes) : /^--- Turn \d+ ---$/.test(raw) ? null : raw; // turn markers are for logs, not the player
+      if (comes) this.announced.add(comes.ref.uid);
       if (line === null) return;
       const u = b.usingMove;
       const target = u?.move.target ?? "normal";
-      // the opening is announced foe first ("A wild X appeared!", then "Go! Y!"), as in the games;
-      // the engine places the player's side first, so a foe's opening entry moves ahead of ours
-      const isEntry = /^(?:A wild .+ appeared!|.+ sent out .+!|Go! .+!)$/.test(line);
-      if (this.opening && !isEntry) this.opening = false;
-      const foeEntry = this.opening && !/^Go! /.test(line);
-      const at = foeEntry ? this.incoming.findIndex((l) => /^Go! /.test(l.text)) : -1;
+      // the opening is announced foe first ("A wild X appeared!"), then whoever stands beside the player, then "Go! Y!", as in the games;
+      // the engine goes by speed, so an entry moves ahead of those that come after it here
+      if (this.opening && !comes) this.opening = false;
+      const rank = (uid?: string) => { const c = b.sides.flatMap((s) => s.party).find((x) => x.ref.uid === uid); return !c || c.side === 1 ? 0 : c.mine ? 2 : 1; };
+      const at = this.opening ? this.incoming.findIndex((l) => l.enters && rank(l.enters) > rank(comes!.ref.uid)) : -1;
       this.incoming.splice(at >= 0 ? at : this.incoming.length, 0, {
-        text: line, snap: takeSnap(b),
+        text: line, snap: takeSnap(b), enters: comes?.ref.uid,
         offer: / wants to learn .+, but it already knows four moves\.$/.test(line) ? this.offerNow(b) : undefined,
         move: u ? {
           uid: u.user.ref.uid, side: u.user.side, type: u.type, category: u.move.category, power: u.move.power,
@@ -132,15 +144,18 @@ export class BattleScene {
     const o = b.moveOffers[b.moveOffers.length - 1], c = o && b.sides[0].party.find((x) => x.ref === o.creature);
     return c && (c.savedMoves || c.mimicked.length) ? undefined : o;
   }
-  /** Engine lines reworded the way the games announce creatures coming in. */
-  private retell(t: string): string | null {
-    if (/^--- Turn \d+ ---$/.test(t)) return null; // turn markers are for logs, not the player
-    let m = /^Foe (.+) (entered the battle|was sent out)[.!]$/.exec(t);
-    if (m && this.opts.boss) return null; // the boss's own entry text already announced it
-    if (m) return this.opts.wild ? `A wild ${m[1]} appeared!` : `${this.opts.trainerName ?? "The foe"} sent out ${m[1]}!`;
-    m = /^(.+) (entered the battle|was sent out)[.!]$/.exec(t);
-    if (m) return `Go! ${m[1]}!`;
-    return t;
+  /** The creature a line of the engine's announces, if it is one of those. */
+  private entrant(t: string): BattleCreature | undefined {
+    const name = /^(.+) (?:entered the battle|was sent out)[.!]$/.exec(t)?.[1];
+    const known = name ? this.b.sides.flatMap((s) => s.active).filter((c): c is BattleCreature => !!c && c.name === name) : [];
+    return known.find((c) => !this.announced.has(c.ref.uid)) ?? known[0];
+  }
+  /** What the games say as it comes in. */
+  private entryText(c: BattleCreature): string | null {
+    if (c.mine) return `Go! ${plainName(c)}!`;
+    const by = this.b.sides[c.side].teams[c.team].trainer;
+    if (c.side === 1 && this.opts.wild) return this.opts.boss ? null : `A wild ${plainName(c)} appeared!`; // a boss's own entry text has announced it
+    return `${by ? trainerLabel(by) : "The foe"} sent out ${plainName(c)}!`;
   }
 
   get now() { return performance.now() / 1000; }
@@ -168,12 +183,10 @@ export class BattleScene {
       if (!this.hp.has(v.uid) || !p || p.uid !== v.uid) this.hp.set(v.uid, v.hp);
       if (p && p.uid === v.uid && !p.fainted && v.fainted) this.anims.push({ kind: "faint", t0: now, dur: 0.55, side, slot });
     }));
-    // an entry line reveals the creature it names; any other line reveals whoever is already out
-    const entry = line && /^(?:A wild (.+) appeared!|.+ sent out (.+)!|Go! (.+)!)$/.exec(line.text);
-    const entryName = entry ? entry[1] ?? entry[2] ?? entry[3] : null;
+    // an entry line reveals the creature it is about; any other line reveals whoever is already out
     ident.slots.forEach((row, side) => row.forEach((v, slot) => {
       if (!v || v.fainted || this.revealed.has(v.uid)) return;
-      if (entryName !== null && v.name !== entryName) return;
+      if (line?.enters && v.uid !== line.enters) return;
       this.revealed.add(v.uid);
       if (line) this.anims.push({ kind: "sendOut", t0: now, dur: 0.45, side, slot });
     }));
@@ -189,7 +202,7 @@ export class BattleScene {
       let best: { side: number; slot: number; len: number } | null = null;
       ident.slots.forEach((row, side) => row.forEach((v, slot) => {
         if (!v) return;
-        for (const nm of [v.name, `Foe ${v.name}`]) if (t.startsWith(nm) && (!best || nm.length > best.len)) best = { side, slot, len: nm.length };
+        if (t.startsWith(v.full) && (!best || v.full.length > best.len)) best = { side, slot, len: v.full.length };
       }));
       return best as { side: number; slot: number } | null;
     };
@@ -247,7 +260,7 @@ export class BattleScene {
 
   // ------------------------------------------------------------------ drawing
   draw() {
-    const now = this.now, dt = Math.min(0.1, now - this.lastNow);
+    const now = this.now, dt = (this.dt = Math.min(0.1, now - this.lastNow));
     this.lastNow = now;
     this.anims = this.anims.filter((a) => now < a.t0 + a.dur + 0.05);
     // HP drains at a steady speed, a full bar in about 0.8 seconds
@@ -266,12 +279,12 @@ export class BattleScene {
     const counts = this.shown.slots.map((r) => r.length);
     // platforms
     for (const side of [1, 0]) {
-      const p = placement(side, 0, counts[side]).platform;
-      drawPlatform(p.x, p.y, p.rx, p.ry, this.backdrop, this.shown.terrain);
+      const p = placement(side, 0, counts[side]).platform, [x, rx] = this.glide(`ground${side}`, [p.x, p.rx]);
+      drawPlatform(x, p.y, rx, p.ry, this.backdrop, this.shown.terrain);
     }
     // creatures, far side first
     const boxes: (Box | null)[][] = [[], []];
-    for (const side of [1, 0]) this.shown.slots[side].forEach((v, slot) => { boxes[side][slot] = v && this.revealed.has(v.uid) ? this.drawCreature(v, side, slot, counts[side], now) : null; });
+    for (const side of [1, 0]) this.shown.slots[side].forEach((v, slot) => { boxes[side][slot] = v && this.revealed.has(v.uid) ? this.drawCreature(v, side, slot, counts, now) : null; });
     this.drawWeather(now);
     for (const a of this.anims) if (a.kind === "move" && now >= a.t0) this.drawMoveFx(a, now, counts);
     for (const a of this.anims) if ((a.kind === "stat" || a.kind === "heal") && now >= a.t0) this.drawAuraFx(a, now, counts);
@@ -314,8 +327,15 @@ export class BattleScene {
     }
   }
 
-  private drawCreature(v: SlotView, side: number, slot: number, count: number, now: number): Box {
-    const p = placement(side, slot, count);
+  /** Moves what is drawn at `was` toward `to`, a little more with every frame. */
+  private glide(key: string, to: number[]): number[] {
+    const was = this.spots.get(key), k = 1 - Math.exp(-this.dt * 7), at = was ? was.map((v, i) => v + (to[i] - v) * k) : to;
+    this.spots.set(key, at);
+    return at;
+  }
+  private drawCreature(v: SlotView, side: number, slot: number, counts: number[], now: number): Box {
+    const p = placement(side, slot, counts[side]);
+    [p.cx, p.size] = this.glide(v.uid, [p.cx, p.size]);
     let dx = 0, dy = 0, alpha = 1, scale = 1, tint: string | undefined, tintAmount = 0, clipY: number | undefined;
     const thrown = this.anims.find((a) => a.kind === "throw" && a.side === side && a.slot === slot);
     if (thrown) { // drawn into the orb, and out again if that opens
@@ -336,7 +356,7 @@ export class BattleScene {
       }
       if (a.kind === "faint" && a.side === side && a.slot === slot) { dy = ease.inOut(u) * p.size; alpha = 1 - u * 0.6; clipY = p.ground + 2; }
       if (a.kind === "move" && a.side === side && a.slot === slot && a.category === "physical" && u < 0.45) {
-        const to = placement(a.toSide!, a.toSlot!, count), k = Math.sin((u / 0.45) * Math.PI);
+        const to = placement(a.toSide!, a.toSlot!, counts[a.toSide!]), k = Math.sin((u / 0.45) * Math.PI);
         dx = (to.cx - p.cx) * 0.18 * k; dy = (to.ground - p.ground) * 0.12 * k;
       }
       if (a.kind === "move" && a.toSide === side && a.toSlot === slot && a.category !== "status" && !(a.side === side && a.slot === slot)) {
@@ -361,7 +381,7 @@ export class BattleScene {
     c.beginPath(); c.ellipse(p.cx + dx, p.ground - 2, p.size * 0.34 * scale, 6 * scale, 0, 0, Math.PI * 2); c.fill();
     if (v.status && !v.fainted) { tint ??= STATUS_COLOR[v.status]; tintAmount = Math.max(tintAmount, v.status === "frz" ? 0.35 : 0.0); }
     return this.sprites.drawStanding(c, v.formId, side === 1 ? "front" : "back", p.cx + dx, p.ground + dy, p.size,
-      { gender: v.gender, alpha, scale: scale * breathe, tint, tintAmount, clipY, glow: v.shadow ? SHADOW_GLOW : undefined });
+      { gender: v.gender, alpha, scale: scale * breathe, tint, tintAmount, clipY, glow: v.shadow ? SHADOW_GLOW : v.aura ? auraGlow() : undefined });
   }
 
   private center(side: number, slot: number, counts: number[]) {
@@ -554,8 +574,10 @@ export class BattleScene {
     const out = (v: SlotView | null): v is SlotView => !!v && !v.fainted && this.revealed.has(v.uid);
     foes.forEach((v, i) => { if (out(v)) this.drawInfoBox(v, 10, foes.length > 1 ? 8 + i * 46 : 18, false); });
     mine.forEach((v, i) => { if (out(v)) this.drawInfoBox(v, 270, mine.length > 1 ? 150 + i * 46 : 176, true, mine.length > 1); });
-    if (!this.opts.wild) drawBalls(s.balls[1], 18, foes.length > 1 ? 102 : 70, false);
-    drawBalls(s.balls[0], 462, mine.length > 1 ? 145 : 170, true);
+    // two trainers on a side: the second one's follow after a gap
+    const rows = (teams: string[][], x: number, y: number, right: boolean) => { let at = x; for (const t of teams) { drawBalls(t, at, y, right); at += (right ? -1 : 1) * (t.length * 12 + 12); } };
+    if (!this.opts.wild) rows(s.balls[1], 18, foes.length > 1 ? 102 : 70, false);
+    rows(s.balls[0], 462, mine.length > 1 ? 145 : 170, true);
   }
 
   private drawInfoBox(v: SlotView, x: number, y: number, mine: boolean, compact = false) {
@@ -564,7 +586,7 @@ export class BattleScene {
     // body with a slanted accent edge facing the field
     fillRound(x, y, w, h, 7, "rgba(12,16,26,0.85)");
     fillRound(x + 2, y + 2, w - 4, h - 4, 6, vgrad(y, y + h, [[0, "#3a4b66"], [1, "#222d40"]]));
-    c.fillStyle = mine ? "#4f86d9" : "#e0533d"; c.fillRect(mine ? x + 2 : x + w - 6, y + 6, 4, h - 12);
+    c.fillStyle = v.ally ? "#4fb98a" : mine ? "#4f86d9" : "#e0533d"; c.fillRect(mine ? x + 2 : x + w - 6, y + 6, 4, h - 12);
     const nameX = x + 10;
     outlined(v.name, nameX, y + 15, PAL.text, 12);
     const nw = Math.min(110, c.measureText(v.name).width);
@@ -587,6 +609,12 @@ export class BattleScene {
       expBar(x + 32, y + 49, w - 44, v.expFrac);
     } else if (mine) {
       outlined(`${Math.ceil(hpShown)}/${v.maxHp}`, x + w - 12, y + 39, PAL.textDim, 9, "right");
+    }
+    if (v.owner && (v.ally || !mine)) {
+      const room = w - (mine ? 66 : 24);
+      let who = v.owner;
+      while (textWidth(who, 9, "bold") > room) who = who.replace(/.…?$/, "") + "…";
+      outlined(who, x + 12, y + 39, PAL.textDim, 9);
     }
   }
 }

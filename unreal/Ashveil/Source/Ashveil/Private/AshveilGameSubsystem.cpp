@@ -444,6 +444,8 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	R.Speaker = Q.speaker ? ToF(*Q.speaker) : FString();
 	for (const std::string& O : Q.options) R.Options.Add(ToF(O));
 	R.TrainerId = ToF(Q.trainerId);
+	R.SecondTrainerId = Q.secondId ? ToF(*Q.secondId) : FString();
+	R.PartnerId = Q.partnerId ? ToF(*Q.partnerId) : FString();
 	R.BossId = ToF(Q.bossId);
 	R.Map = ToF(Q.map);
 	R.ShopId = ToF(Q.shopId);
@@ -570,6 +572,12 @@ TArray<FAshveilFastTravelTarget> UAshveilGameSubsystem::GetFastTravelTargets() c
 }
 
 // ---------------------------------------------------------------------- battles
+static std::string TrainerLabel(const json& Trainer)
+{
+	const std::string Class = str(get(Trainer, "class"));
+	return (Class.empty() ? "" : Class + " ") + str(get(Trainer, "name"));
+}
+
 UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshveilBattleImpl> Impl)
 {
 	if (!Data || !State) return nullptr;
@@ -578,11 +586,18 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 		UE_LOG(LogAshveil, Warning, TEXT("Battle not started: the party can't fight"));
 		return nullptr;
 	}
+	const auto TeamOf = [&](const json& Trainer, std::vector<Creature>& Into) { for (const json& Mon : Trainer.at("party")) Into.push_back(creatureFromTrainerMon(*Data, Mon, *Rng)); };
+	const ashveil::Id MapId = State->d.position.map;
+	// whoever travels along joins in against wild creatures, which come in twos then
+	if (Impl->bWild && !Impl->Boss && State->d.partner && Data->trainers.has(*State->d.partner))
+	{
+		Impl->Partner = &Data->getTrainer(*State->d.partner);
+		if (Data->maps.has(MapId)) if (std::optional<Creature> Other = pickWild(*Data, MapId, *Rng)) Impl->Foes.push_back(std::move(*Other));
+	}
 	std::vector<Creature*> Mine, Theirs;
 	State->d.party.reserve(6); // the battle points at these, also while something caught joins them
 	Impl->State = State;
 	for (Creature& C : State->d.party) Mine.push_back(&C);
-	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
 	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
 
 	BattleOptions O;
@@ -590,24 +605,55 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 	O.levelCap = State->levelCap(*Data);
 	O.expShare = Data->progression.value("expShare", true);
 	O.asksWhoComesIn = true;
+	O.offersShift = bOffersShift;
 	applyBag(*Data, *State, O);
 	O.wild = Impl->bWild;
-	O.startTerrain = MapTerrain(*Data, ToF(State->d.position.map));
-	O.places = MapPlaces(*Data, ToF(State->d.position.map));
+	O.startTerrain = MapTerrain(*Data, ToF(MapId));
+	O.places = MapPlaces(*Data, ToF(MapId));
+	if (Impl->Boss)
+	{
+		O.foeBosses = {Impl->Boss};
+		if (const json* Help = get(*Impl->Boss, "helpers"))
+		{
+			O.helpers.emplace_back();
+			for (const json& Mon : Help->at("mons")) O.helpers.back().push_back(creatureFromTrainerMon(*Data, Mon, *Rng));
+		}
+	}
 	if (Impl->Trainer)
 	{
 		O.foeTrainer = Impl->Trainer;
 		O.format = str(get(*Impl->Trainer, "format"), "singles");
 		Impl->AiTier = static_cast<int>(num(get(*Impl->Trainer, "aiTier"), 1));
 	}
+	// the second trainer of a side: their creatures stand behind the first one's
+	if (Impl->Second)
+	{
+		O.foePartner.trainer = Impl->Second;
+		O.foePartner.from = static_cast<int>(Impl->Foes.size());
+		TeamOf(*Impl->Second, Impl->Foes);
+	}
+	if (Impl->Partner)
+	{
+		O.partner.trainer = Impl->Partner;
+		O.partner.from = static_cast<int>(Mine.size());
+		TeamOf(*Impl->Partner, Impl->Allies);
+	}
+	if (Impl->Second || Impl->Partner) O.format = "doubles";
+	for (Creature& C : Impl->Allies) Mine.push_back(&C);
+	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
 	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);
 	Battle& B = *Impl->Battle;
-	if (Impl->Trainer)
+	if (Impl->Boss)
 	{
-		const std::string Class = str(get(*Impl->Trainer, "class"));
-		B.msg((Class.empty() ? "" : Class + " ") + str(get(*Impl->Trainer, "name")) + " wants to battle!");
+		std::string Intro = str(get(*Impl->Boss, "entryText"), "{name} appeared!");
+		const std::string Name = displayName(*Data, Impl->Foes[0]);
+		for (const char* Tok : {"{name}", "{1}"})
+			for (size_t P; (P = Intro.find(Tok)) != std::string::npos;) Intro.replace(P, std::strlen(Tok), Name);
+		B.msg(Intro);
 	}
-	else B.msg("A wild " + displayName(*Data, Impl->Foes[0]) + " appeared!");
+	else if (Impl->Trainer && Impl->Second) B.msg(TrainerLabel(*Impl->Trainer) + " and " + TrainerLabel(*Impl->Second) + " want to battle!");
+	else if (Impl->Trainer) B.msg(TrainerLabel(*Impl->Trainer) + " wants to battle!");
+	else for (const Creature& C : Impl->Foes) B.msg("A wild " + displayName(*Data, C) + " appeared!");
 	B.start();
 
 	UAshveilBattleSession* S = NewObject<UAshveilBattleSession>(this);
@@ -617,60 +663,34 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 	return S;
 }
 
-UAshveilBattleSession* UAshveilGameSubsystem::StartTrainerBattle(const FString& TrainerId, const FString& MapId)
+UAshveilBattleSession* UAshveilGameSubsystem::StartTrainerBattle(const FString& TrainerId, const FString& MapId, const FString& SecondTrainerId, const FString& PartnerId)
 {
-	if (!Data || !Data->trainers.has(ToStd(TrainerId))) return nullptr;
+	if (!Data || !State || !Data->trainers.has(ToStd(TrainerId))) return nullptr;
 	auto Impl = std::make_shared<FAshveilBattleImpl>();
 	Impl->Trainer = &Data->getTrainer(ToStd(TrainerId));
+	if (Data->trainers.has(ToStd(SecondTrainerId))) Impl->Second = &Data->getTrainer(ToStd(SecondTrainerId));
+	if (Data->trainers.has(ToStd(PartnerId))) Impl->Partner = &Data->getTrainer(ToStd(PartnerId));
 	for (const json& Mon : (*Impl->Trainer)["party"]) Impl->Foes.push_back(creatureFromTrainerMon(*Data, Mon, *Rng));
 	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
 	return BeginBattle(Impl);
 }
 
-UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& BossId, const FString& MapId)
+UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& BossId, const FString& MapId, const FString& PartnerId)
 {
-	if (!Data || !Data->bosses.has(ToStd(BossId))) return nullptr;
+	if (!Data || !State || !Data->bosses.has(ToStd(BossId))) return nullptr;
 	const json& Def = Data->getBoss(ToStd(BossId));
 	const json* Mon = get(Def, "mon");
 	if (!Mon) { UE_LOG(LogAshveil, Error, TEXT("Boss %s has no creature defined"), *BossId); return nullptr; }
-	if (!Data || !State) return nullptr;
-	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
-
 	auto Impl = std::make_shared<FAshveilBattleImpl>();
 	Impl->bWild = true;
+	Impl->Boss = &Def;
+	if (Data->trainers.has(ToStd(PartnerId))) Impl->Partner = &Data->getTrainer(ToStd(PartnerId));
 	Impl->Foes.push_back(creatureFromTrainerMon(*Data, *Mon, *Rng));
-	// Boss battles need the boss definition in the options, so they are built here rather than in BeginBattle.
-	std::vector<Creature*> Mine, Theirs;
-	State->d.party.reserve(6); // the battle points at these, also while something caught joins them
-	Impl->State = State;
-	for (Creature& C : State->d.party) Mine.push_back(&C);
-	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
-	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
-	if (!std::any_of(State->d.party.begin(), State->d.party.end(), [](const Creature& C) { return C.hp > 0; })) return nullptr;
-	BattleOptions O;
-	O.rng = Rng.get();
-	O.wild = true;
-	O.levelCap = State->levelCap(*Data);
-	O.expShare = Data->progression.value("expShare", true);
-	O.asksWhoComesIn = true;
-	applyBag(*Data, *State, O);
-	O.foeBosses = {&Def};
-	O.startTerrain = MapTerrain(*Data, MapId);
-	O.places = MapPlaces(*Data, MapId);
-	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);
-	std::string Intro = str(get(Def, "entryText"), "{name} appeared!");
-	const std::string Name = displayName(*Data, Impl->Foes[0]);
-	for (const char* Tok : {"{name}", "{1}"})
-		for (size_t P; (P = Intro.find(Tok)) != std::string::npos;) Intro.replace(P, std::strlen(Tok), Name);
-	Impl->Battle->msg(Intro);
-	Impl->Battle->start();
-
-	UAshveilBattleSession* S = NewObject<UAshveilBattleSession>(this);
-	S->Impl = Impl;
-	S->Owner = this;
-	ActiveBattle = S;
-	return S;
+	if (!MapId.IsEmpty()) State->d.position.map = ToStd(MapId);
+	return BeginBattle(Impl);
 }
+
+FString UAshveilGameSubsystem::GetPartner() const { return State && State->d.partner ? ToF(*State->d.partner) : FString(); }
 
 UAshveilBattleSession* UAshveilGameSubsystem::StartWildBattle(const FString& SpeciesId, int32 Level, const FString& MapId)
 {
@@ -727,7 +747,7 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 		Out.MoneyGained += static_cast<int32>(Sum);
 		Out.Messages.Add(ToF(Before + std::to_string(Sum) + After));
 	};
-	if (B.winner && *B.winner == 0 && I.Trainer) Pay(num(get(*I.Trainer, "reward"), 0), "Got ", " money.");
+	if (B.winner && *B.winner == 0 && I.Trainer) Pay(num(get(*I.Trainer, "reward"), 0) + (I.Second ? num(get(*I.Second, "reward"), 0) : 0), "Got ", " money.");
 	if (!bPlayerLost) Pay(B.moneyScattered, "Picked up ", " money!");
 	if (bPlayerLost)
 	{
@@ -747,6 +767,11 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 		State->d.position.map = ToStd(Out.RespawnMap);
 		State->d.position.x = Out.RespawnTile.X;
 		State->d.position.y = Out.RespawnTile.Y;
+	}
+	else if (I.Partner) // whoever fights beside the player looks after everyone when it is over
+	{
+		for (Creature& C : State->d.party) healCreature(*Data, C);
+		Out.Messages.Add(ToF(TrainerLabel(*I.Partner) + " patched up your team."));
 	}
 	// level-up evolutions for anyone who levelled during the battle and is still standing
 	for (Creature& C : State->d.party)

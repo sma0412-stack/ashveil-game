@@ -148,7 +148,7 @@ V Battle_settleBoosts(const V& self, const Args& a) {
       c_.get(k_waiting).put(k_dropped, V(false));
       continue;
     }
-    if (((((c_.get(k_commanding).b() || c_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(c_)) || !js::truthy(Battle_benchFor(self, {c_.get(k_side)}).len()))) { continue; }
+    if (((((c_.get(k_commanding).b() || c_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(c_)) || !js::truthy(Battle_benchOf(self, {c_}).len()))) { continue; }
     c_.get(k_waiting).put(k_dropped, V(false));
     Battle_msg(self, {js::cat({c_.get(k_name), " is switched out with the ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), "!"})});
     Battle_consumeItem(self, {c_});
@@ -774,7 +774,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
             const V side_ = self.get(k_sides).at(user_.get(k_side)); const double slot_ = side_.get(k_active).indexOf(user_);
-            if (((slot_ < 0.0) || !side_.get(k_party).some([&](const V& p_, const V&) -> bool { return (p_.get(k_able).b() && !p_.get(k_isActive).b()); }))) {
+            if (((slot_ < 0.0) || !js::truthy(Battle_benchOf(self, {user_}).len()))) {
               Battle_fail(self, {});
               break;
             }
@@ -787,7 +787,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
           {
             if (once_.has(key_)) { break; }
             once_.add1(key_);
-            const V p_ = self.get(k_sides).at(user_.get(k_side)).get(k_party).find([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); });
+            const V p_ = Battle_comrades(self, {user_}).find([&](const V& m_, const V&) -> bool { return m_.get(k_fainted).b(); });
             if (!p_.b()) {
               Battle_fail(self, {});
               break;
@@ -994,7 +994,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
               user_.inc(k_swapStreak, 1.0);
               user_.put(k_swapTurn, self.get(k_turn));
             }
-            if (((i2_ < 0.0) || (j_ < 0.0))) {
+            if ((((i2_ < 0.0) || (j_ < 0.0)) || (side_.get(k_teams).len() > 1.0))) {
               Battle_fail(self, {});
               break;
             }
@@ -1345,7 +1345,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
             self.put(k_effectMissed, V(true));
             break;
           }
-          if ((!js::truthy(Battle_benchFor(self, {user_.get(k_side)}).len()) && !((e_.get(k_fleesWild).b() && self.get(k_opts).get(k_wild).b()) && user_.get(k_side).eqN(1.0)))) {
+          if ((!js::truthy(Battle_benchOf(self, {user_}).len()) && !((e_.get(k_fleesWild).b() && self.get(k_opts).get(k_wild).b()) && user_.get(k_side).eqN(1.0)))) {
             if ((move_.get(k_category).is(s_status) && !self.get(k_effectWorked).b())) { Battle_fail(self, {}); } else { self.put(k_effectMissed, V(true)); }
             break;
           }
@@ -1360,7 +1360,7 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 if (!quiet_) { Battle_fail(self, {js::opt(bfs_.get(k_message), [&](const V& o68) { return o68.replaceAll(s_name, t_.get(k_name)); })}); }
                 return V(false);
               }
-              if (((bfs_.b() || Battle_standsFirm(self, {t_, user_}).b()) || !(self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchFor(self, {t_.get(k_side)}).len())))) {
+              if (((bfs_.b() || Battle_standsFirm(self, {t_, user_}).b()) || !(self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchOf(self, {t_}).len())))) {
                 if (!quiet_) { Battle_fail(self, {}); }
                 return V(false);
               }

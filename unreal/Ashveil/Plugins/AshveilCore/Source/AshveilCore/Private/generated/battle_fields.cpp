@@ -93,8 +93,8 @@ V Battle_roleOf(const V& self, const Args& a) {
   if (!self.get(k_started).b()) { return V::null(); }
   const V roles_ = Battle_fieldRoles(self, {});
   if (!roles_.b()) { return V::null(); }
-  if (!self.get(k_roleCache).oget(k_roles).eq(roles_)) { self.put(k_roleCache, V::rec().p(k_roles, roles_).p(k_bySide, self.get(k_sides).mapV([&](const V& sd_, const V&) -> V { return Battle_assignRoles(self, {sd_.get(k_party), roles_}); }))); }
-  return self.get(k_roleCache).get(k_bySide).at(c_.get(k_side)).mGet(c_).nn(V::null()); return V();
+  if (!self.get(k_roleCache).oget(k_roles).eq(roles_)) { self.put(k_roleCache, V::rec().p(k_roles, roles_).p(k_by, self.get(k_sides).mapV([&](const V& sd_, const V&) -> V { return sd_.get(k_teams).mapV([&](const V& __, const V& t_) -> V { return Battle_assignRoles(self, {sd_.get(k_party).filter([&](const V& o_, const V&) -> bool { return o_.get(k_team).eq(t_); }), roles_}); }); }))); }
+  return self.get(k_roleCache).get(k_by).at(c_.get(k_side)).at(c_.get(k_team)).mGet(c_).nn(V::null()); return V();
 }
 
 V Battle_assignRoles(const V& self, const Args& a) {
@@ -114,7 +114,7 @@ V Battle_assignRoles(const V& self, const Args& a) {
 
 V Battle_roleMatch(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& m_ = a[1]; const V& party_ = a[2];
-  if ((m_.get(k_lastSlot).b() && !c_.get(k_partyIndex).eqN((party_.len() - 1.0)))) { return V(false); }
+  if ((m_.get(k_lastSlot).b() && !c_.eq(party_.at((party_.len() - 1.0))))) { return V(false); }
   if ((m_.get(k_lead).b() && !c_.get(k_startedActive).b())) { return V(false); }
   if ((m_.get(k_abilities).b() && !m_.get(k_abilities).includes(c_.get(k_ability)))) { return V(false); }
   if ((m_.get(k_items).b() && !(c_.get(k_item).b() && m_.get(k_items).includes(c_.get(k_item))))) { return V(false); }

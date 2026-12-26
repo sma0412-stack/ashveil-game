@@ -9,6 +9,7 @@
 
 namespace ashveil {
 
-std::vector<Action> chooseActions(Battle& b, int side, int tier);
+/** tier: how well the side's first trainer plays; a second one goes by its own. only: just that trainer's creatures (0 or 1; -1: all). */
+std::vector<Action> chooseActions(Battle& b, int side, int tier, int only = -1);
 
 }  // namespace ashveil

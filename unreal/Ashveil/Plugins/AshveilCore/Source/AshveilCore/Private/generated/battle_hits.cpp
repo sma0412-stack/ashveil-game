@@ -58,7 +58,7 @@ V Battle_strike(const V& self, const Args& a) {
   const V mh_ = move_.get(k_multiHit); const V bonded_ = user_.get(k_hooks).get(k_parentalBond);
   const V pb_ = (bonded_.isObj() ? (Battle_moveMatches(self, {bonded_, move_, type_}).b() ? bonded_.get(k_part) : V()) : bonded_);
   u_.put(k_bond, pb_);
-  const V party_ = (move_.get(k_partyHits).b() ? self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& m_, const V&) -> bool { return (m_.eq(user_) || (m_.get(k_able).b() && !m_.get(k_status).b())); }) : V::null());
+  const V party_ = (move_.get(k_partyHits).b() ? Battle_comrades(self, {user_}).filter([&](const V& m_, const V&) -> bool { return (m_.eq(user_) || (m_.get(k_able).b() && !m_.get(k_status).b())); }) : V::null());
   const bool once_ = ((!!move_.get(k_isZ).b() || !!party_.b()) || (V::arr({s_noparentalbond, s_charge, s_futuremove}).some([&](const V& f_, const V&) -> bool { return move_.get(k_flags).includes(f_); }) && !(bonded_.isObj() && js::optB(bonded_.get(k_even), [&](const V& o10) { return o10.includes(move_.get(k_id)); }))));
   const V many_ = ((once_ || move_.get(k_fixedDamage).b()) ? V() : js::opt(user_.get(k_hooks).get(k_multiplyHits), [&](const V& o13) { return o13.find([&](const V& x_, const V&) -> bool { return ((!mh_.b() || !!x_.get(k_times).b()) && Battle_moveMatches(self, {x_, move_, type_}).b()); }); }));
   u_.put(k_many, many_);
@@ -90,7 +90,7 @@ V Battle_strike(const V& self, const Args& a) {
   if (move_.get(k_scattersMoney).b()) {
     for (js::Iter it14(list_); it14.next();) { const V s_ = it14.value();
       if (s_.get(k_landed).b()) {
-        if (user_.get(k_side).eqN(0.0)) { self.upd(k_moneyScattered, [&](const V& old15) { return old15.add(V((move_.get(k_scattersMoney).n() * user_.get(k_ref).get(k_level).n()))); }); }
+        if (user_.get(k_mine).b()) { self.upd(k_moneyScattered, [&](const V& old15) { return old15.add(V((move_.get(k_scattersMoney).n() * user_.get(k_ref).get(k_level).n()))); }); }
         Battle_msg(self, {s_Coins_were_scattered_everywhere});
       }
     }
@@ -702,7 +702,7 @@ V Battle_afterTargets(const V& self, const Args& a) {
   const V& u_ = a[0]; const V& struck_ = a[1];
   const V user_ = u_.get(k_user); const V move_ = u_.get(k_move); const V type_ = u_.get(k_type);
   for (js::Iter it1((move_.get(k_delayed).b() ? V::arr({}) : struck_)); it1.next();) { const V t2 = it1.value(); const V t_ = t2.get(k_t);
-    if ((((((((!Battle_heldOf(self, {t_}).oget(k_ejectOnHit).b() || t_.get(k_fainted).b()) || t_.eq(user_)) || t_.get(k_commanding).b()) || t_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(t_)) || !js::truthy(Battle_benchFor(self, {t_.get(k_side)}).len()))) { continue; }
+    if ((((((((!Battle_heldOf(self, {t_}).oget(k_ejectOnHit).b() || t_.get(k_fainted).b()) || t_.eq(user_)) || t_.get(k_commanding).b()) || t_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(t_)) || !js::truthy(Battle_benchOf(self, {t_}).len()))) { continue; }
     Battle_msg(self, {js::cat({t_.get(k_name), " is switched out with the ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), "!"})});
     Battle_consumeItem(self, {t_});
     self.get(k_pendingEjects).push({V::rec().p(k_holder, t_).p(k_by, user_).p(k_how, s_button)});
@@ -721,7 +721,7 @@ V Battle_afterTargets(const V& self, const Args& a) {
     if (((below_.b() && (t_.get(k_hp).n() <= (t_.get(k_maxHp).n() * below_.get(k_threshold).n()))) && (t_.get(k_hp).add(s_.get(k_total)).n() > (t_.get(k_maxHp).n() * below_.get(k_threshold).n())))) { Battle_boost(self, {t_, below_.get(k_stats)}); }
     if ((((t_.get(k_hooks).get(k_onContact).oget(k_stealItem).b() && move_.get(k_flags).includes(s_contact)) && !leaving_) && !t_.get(k_item).b())) { Battle_stealItem(self, {t_, user_}); }
     const V h_ = Battle_heldOf(self, {t_});
-    if ((((((((h_.oget(k_dragsAttacker).b() && !user_.get(k_fainted).b()) && user_.get(k_isActive).b()) && !t_.eq(user_)) && !self.get(k_pendingDrags).includes(user_)) && !self.get(k_pendingDrags).includes(t_)) && (self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchFor(self, {user_.get(k_side)}).len()))) && !Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksForcedSwitches).b(); }))) {
+    if ((((((((h_.oget(k_dragsAttacker).b() && !user_.get(k_fainted).b()) && user_.get(k_isActive).b()) && !t_.eq(user_)) && !self.get(k_pendingDrags).includes(user_)) && !self.get(k_pendingDrags).includes(t_)) && (self.get(k_opts).get(k_wild).b() || js::truthy(Battle_benchOf(self, {user_}).len()))) && !Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_blocksForcedSwitches).b(); }))) {
       Battle_msg(self, {js::cat({t_.get(k_name), " held up its ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " against ", user_.get(k_name), "!"})});
       Battle_consumeItem(self, {t_});
       if (!Battle_standsFirm(self, {user_}).b()) { self.get(k_pendingDrags).push({user_}); }
@@ -736,7 +736,7 @@ V Battle_afterTargets(const V& self, const Args& a) {
 
 V Battle_standsFirm(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& by_ = a[1];
-  return ((!!c_.get(k_boss).b() || !!Battle_defHooks(self, {by_, c_}).get(k_anchored).b()) ? V(true) : Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_anchored).b()); })})); return V();
+  return (!!c_.get(k_boss).b() ? V(true) : c_.get(k_helper)).orV([&] { return V(!!Battle_defHooks(self, {by_, c_}).get(k_anchored).b()); }).orV([&] { return Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_anchored).b()); })}); }); return V();
 }
 
 V Battle_afterLanding(const V& self, const Args& a) {

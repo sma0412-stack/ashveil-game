@@ -238,8 +238,12 @@ export class GameData {
     const factions = this.progression.factions;
     for (const c of cmds) {
       switch (c.cmd) {
-        case "battle": chk(this.trainers.has(String(c.trainer)), `${where}: unknown trainer ${c.trainer}`); break;
-        case "bossBattle": chk(this.bosses.has(String(c.boss)), `${where}: unknown boss ${c.boss}`); break;
+        case "battle": for (const t of [c.trainer, c.second, c.partner]) chk(t == null || this.trainers.has(String(t)), `${where}: unknown trainer ${t}`); break;
+        case "bossBattle":
+          chk(this.bosses.has(String(c.boss)), `${where}: unknown boss ${c.boss}`);
+          chk(c.partner == null || this.trainers.has(String(c.partner)), `${where}: unknown trainer ${c.partner}`);
+          break;
+        case "partner": chk(c.trainer === null || this.trainers.has(String(c.trainer)), `${where}: unknown trainer ${c.trainer}`); break;
         case "giveItem": chk(this.items.has(String(c.item)), `${where}: unknown item ${c.item}`); break;
         case "giveCreature":
           chk(this.species.has(String(c.speciesId)), `${where}: unknown species ${c.speciesId}`);
@@ -368,6 +372,7 @@ export class GameData {
         }
         if (ch.confluenceField) chk(this.terrains.has(ch.confluenceField), `chapter ${ch.id}: unknown confluenceField ${ch.confluenceField}`);
       }
+      if (pr.wildItem) chk(this.items.has(pr.wildItem.item) && pr.wildItem.chance >= 0 && pr.wildItem.chance <= 1, "progression: wildItem needs a known item and a chance from 0 to 1");
       const facIds = new Set((pr.factions ?? []).map((f) => f.id));
       for (const f of pr.factions ?? []) {
         chk(f.min <= 0 && 0 <= f.max, `faction ${f.id}: range must include 0`);

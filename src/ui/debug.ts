@@ -1,7 +1,7 @@
 import type { GameData } from "../core/data";
 import { calcStats, createCreature, displayName, expForLevel, healCreature, STAT_KEYS, type Creature } from "../core/creature";
 import type { Rng } from "../core/rng";
-import type { Gender, Id, StatKey } from "../core/types";
+import type { BossDef, Gender, Id, StatKey } from "../core/types";
 import type { GameState } from "../overworld/gameState";
 import type { Overworld } from "../overworld/overworld";
 import { g, W, H, PAL, text, outlined, fillRound, darkPanel, cursorArrow, textWidth, ppText } from "./gfx";
@@ -19,7 +19,9 @@ export interface DebugHost {
   /** Shows a screen (pass null to go back to the field). */
   show: (s: Screen | null) => void;
   startWild: (c: Creature) => void;
-  startTrainer: (id: Id) => void;
+  startBoss: (def: BossDef) => void;
+  /** second: another trainer beside the first. */
+  startTrainer: (id: Id, second?: Id) => void;
 }
 
 const isOk = (k: string) => k === "Enter" || k === "z" || k === " ";
@@ -177,6 +179,7 @@ const STAT_NAME: Record<StatKey, string> = { hp: "HP", atk: "Attack", def: "Defe
 export function openDebug(h: DebugHost) {
   current = h;
   const { data, state } = h;
+  const trainers = () => [...data.trainers.values()].map((t) => ({ label: `${t.class ? t.class + " " : ""}${t.name}`, sub: t.id, value: t.id }));
   const root: MenuScreen = new MenuScreen("Debug menu", () => [
     { label: "Give an item", run: () => giveItem(h, back(root)) },
     // mints are not sold or found anywhere yet; this is the only way to get them
@@ -202,7 +205,17 @@ export function openDebug(h: DebugHost) {
     } },
     { label: "Start a wild battle", run: () => pickSpecies(h, "Wild battle: which species?", back(root), (id) =>
       h.show(new NumberScreen("Wild battle: level", 10, 1, 100, (lv) => { h.show(null); h.startWild(createCreature(data, { speciesId: id, level: lv, rng: h.rng })); }, back(root)))) },
-    { label: "Start a trainer battle", run: () => h.show(new PickerScreen("Trainer battle", [...data.trainers.values()].map((t) => ({ label: `${t.class ? t.class + " " : ""}${t.name}`, sub: t.id, value: t.id })), (id) => { h.show(null); h.startTrainer(id); }, back(root))) },
+    { label: "Who travels along", value: () => (state.d.partner ? data.trainers.get(state.d.partner)?.name ?? state.d.partner : "nobody"), run: () => h.show(new PickerScreen("Who fights at your side from now on?",
+      [{ label: "(nobody)", sub: "", value: "" }, ...trainers()], (id) => { state.d.partner = id || undefined; back(root)(); }, back(root))) },
+    { label: "Start a trainer battle", run: () => h.show(new PickerScreen("Trainer battle", trainers(), (id) => { h.show(null); h.startTrainer(id); }, back(root))) },
+    { label: "Start a battle against two trainers", run: () => h.show(new PickerScreen("Two trainers: the first", trainers(), (id) =>
+      h.show(new PickerScreen("Two trainers: the second", trainers(), (second) => { h.show(null); h.startTrainer(id, second); }, back(root))), back(root))) },
+    { label: "Start a battle with a boss that calls for help", run: () => pickSpecies(h, "Boss: which species?", back(root), (id) =>
+      h.show(new NumberScreen("Boss: level", 30, 1, 100, (lv) => {
+        const all = [...data.species.values()].filter((s) => s.learnset.length), other = () => ({ speciesId: all[Math.floor(h.rng.next() * all.length)].id, level: Math.max(1, lv - 5) });
+        h.show(null);
+        h.startBoss({ id: "debug", mon: { speciesId: id, level: lv }, shields: 2, helpers: { mons: [other(), other(), other()], every: 3 } });
+      }, back(root)))) },
     { label: "Close", run: () => h.show(null) },
   ], () => h.show(null));
   h.show(root);

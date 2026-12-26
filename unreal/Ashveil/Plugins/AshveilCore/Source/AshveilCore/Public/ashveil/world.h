@@ -23,6 +23,8 @@ struct ScriptRequest {
   std::optional<std::string> speaker;
   std::vector<std::string> options;  // Choice
   Id trainerId;                       // Battle
+  std::optional<Id> secondId;         // Battle: a trainer who fights beside the first (a double battle)
+  std::optional<Id> partnerId;        // Battle, BossBattle: a trainer who fights beside the player (a double battle)
   Id bossId;                          // BossBattle
   Id map;                             // Warp
   double x = 0, y = 0;                // Warp (tile coordinates in the data)
@@ -88,6 +90,8 @@ constexpr double ENCOUNTER_DISTANCE = 1;
 
 /** Rolls the map's encounter table. Null when the roll misses or nobody in the party can fight. */
 std::optional<Creature> rollEncounter(const GameData& d, const GameState& s, const Id& mapId, Rng& rng);
+/** One of the wild creatures that live on the map: a second one comes along when somebody travels with the player (GameStateData::partner). */
+std::optional<Creature> pickWild(const GameData& d, const Id& mapId, Rng& rng);
 
 /** Counts distance walked in grass and rolls an encounter every ENCOUNTER_DISTANCE tiles. */
 class EncounterMeter {

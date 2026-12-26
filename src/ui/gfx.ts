@@ -110,6 +110,8 @@ export function statusBadge(status: string, x: number, y: number) {
 }
 /** The dark light around a Shadow creature. */
 export const SHADOW_GLOW = "#8a3ff0";
+/** The light around whoever holds an item with an aura: it goes through all colours. */
+export const auraGlow = () => `hsl(${Math.round(performance.now() / 11) % 360} 95% 65%)`;
 /** "12/20", or a dash for moves that never run out. */
 export const ppText = (m: { pp: number; maxPp: number; unlimited?: boolean }) => (m.unlimited ? "--" : `${m.pp}/${m.maxPp}`);
 export function typeBadge(type: string, x: number, y: number, w = 46) {

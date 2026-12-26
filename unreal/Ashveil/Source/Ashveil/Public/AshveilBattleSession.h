@@ -3,7 +3,8 @@
 // Typical Blueprint loop (see docs/UNREAL_HANDOFF.md):
 //   1. Show GetNewLog() lines one at a time.
 //   2. If IsOver -> FinishBattle.
-//   3. If GetPendingReplacements is not empty -> player picks a bench creature -> ReplaceFainted.
+//   3. If GetPendingReplacements is not empty -> player picks a bench creature -> ReplaceFainted (or RunInstead, where CanRunInstead says so).
+//      Otherwise, if GetShiftOffer is not empty -> ask whether to switch -> AnswerShift. Back to 1 after either.
 //   4. Otherwise for each of the player's active slots: ChooseMove / ChooseSwitch / ChooseItem / ChooseCatch / ChooseRun / ChooseCall.
 //   5. CommitTurn (the AI picks the foe's actions), then back to 1.
 #pragma once
@@ -29,7 +30,10 @@ public:
 	/** 0 = player, 1 = foe, -1 = nobody yet (or the player ran). */
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") int32 GetWinner() const;
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool IsWild() const;
+	/** A side has more than one place: a double battle, or a boss that has called for help. Moves aimed at one target ask which. */
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool IsDoubles() const;
+	/** Whoever fights beside the player commands this place by itself: leave its menu out. */
+	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool IsPartnerSlot(int32 Slot) const;
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") int32 GetTurn() const;
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") FString GetWeather() const;
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") FString GetTerrain() const;
@@ -42,6 +46,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<int32> GetPendingReplacements() const;
 	/** Party indexes that can be switched in. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") TArray<int32> GetBench() const;
+	/** Against wild creatures the player may run instead of sending somebody out for one that fainted, once for each.
+	 *  If that fails, somebody has to come in. Read GetNewLog afterwards. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanRunInstead(int32 Slot) const;
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void RunInstead(int32 Slot);
+	/** Battle style "Shift" (UAshveilGameSubsystem::bOffersShift): the name of the creature the opponent is about to send in. The player may
+	 *  switch first, and the battle waits for AnswerShift. Empty when nothing is asked. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") FString GetShiftOffer() const;
+	/** PartyIndex: who comes in, one of GetBench, or -1 to stay. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void AnswerShift(int32 PartyIndex = -1);
 	/** Answers GetPendingReplacements for one slot. A turn that was waiting goes on from there, so read GetNewLog afterwards. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ReplaceFainted(int32 Slot, int32 PartyIndex);
 

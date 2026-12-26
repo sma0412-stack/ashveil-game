@@ -41,6 +41,7 @@ struct GameStateData {
   std::optional<std::vector<Id>> caught;  // species the player has had, besides those with them now; missing in older saves
   std::optional<std::string> playerName;  // summary screen; optional so older saves load
   std::optional<long long> trainerId;
+  std::optional<Id> partner;  // the trainer who travels with the player just now (script command "partner")
 };
 
 class GameState {

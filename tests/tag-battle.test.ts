@@ -99,6 +99,7 @@ describe("tag battles: what each trainer has for itself", () => {
       mine: [one("1", ["idle"]), one("2", ["idle"])], pal: [one("3", ["idle"])], partner: { items: ["tonic"] }, foe: [one("4", ["idle"])], foePal: [one("5", ["idle"])], foePartner: { items: ["tonic"], aiTier: 0 },
     }));
     for (const c of [active(b, 0, 1), active(b, 1, 0), active(b, 1, 1)]) c.hp = 10;
+    expect([b.itemFails(active(b, 0, 0), "tonic", 2), b.itemFails(active(b, 0, 1), "tonic", 2)]).toEqual(["It won't have any effect.", null]);
     const theirs = chooseActions(b, 1, 0), pals = chooseActions(b, 0, 0, 1);
     expect([pals.map((a) => [a.slot, a.kind]), theirs.map((a) => [a.slot, a.kind])]).toEqual([[[1, "item"]], [[0, "move"], [1, "item"]]]);
     const lines = turn(b, [use(0), ...pals], theirs);

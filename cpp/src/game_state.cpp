@@ -172,6 +172,7 @@ json GameState::toJson() const {
   if (d.caught) j["caught"] = *d.caught;
   if (d.playerName) j["playerName"] = *d.playerName;
   if (d.trainerId) j["trainerId"] = *d.trainerId;
+  if (d.partner) j["partner"] = *d.partner;
   return j;
 }
 
@@ -202,6 +203,7 @@ GameState GameState::fromJson(const json& j) {
   if (auto c = get(j, "caught")) d.caught = strList(c);
   if (auto n = get(j, "playerName")) d.playerName = n->get<std::string>();
   if (auto t = get(j, "trainerId")) d.trainerId = static_cast<long long>(t->get<double>());
+  if (auto p = get(j, "partner")) d.partner = idOf(*p);
   return s;
 }
 

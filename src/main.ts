@@ -18,8 +18,8 @@ import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
 import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
-import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
-import type { BossDef, Id, ItemDef, TrainerDef } from "./core/types";
+import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, trainerLabel, type Line } from "./ui/battleScene";
+import type { BossDef, Id, ItemDef, TrainerDef, TrainerMon } from "./core/types";
 import { NO_EFFECT, treat } from "./core/bag";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
@@ -38,6 +38,8 @@ const sprites = new SpriteCache();
 let dual = localStorage.getItem("ashveil.layout") === "dual";
 /** The overworld in 3D (the default) or the flat 2D painting, which is also the fallback without WebGL. */
 let gfx3d = localStorage.getItem("ashveil.gfx") !== "2d";
+/** Battle style: whether the player may switch before a trainer's next creature comes in. */
+let shiftStyle = localStorage.getItem("ashveil.style") !== "set";
 let world3d: World3D | null | undefined; // undefined: not tried yet; null: no WebGL
 function get3d(): World3D | null {
   if (world3d === undefined) { try { world3d = new World3D(W * SCALE, H * SCALE); } catch (e) { console.warn("3D view unavailable", e); world3d = null; } }
@@ -70,7 +72,8 @@ let rng: SeededRng;
 // ------------------------------------------------------------------ modes
 type DialogMode = { kind: "dialog"; gen: Generator<ScriptRequest, any, any>; req: ScriptRequest | null; cursor: number; t0: number };
 type MenuMode = { kind: "menu"; items: { label: string; run: () => void }[]; cursor: number; title: string; back?: () => void };
-type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace";
+/** offer: the opponent is about to send in its next creature, switch first? shift: to whom. */
+type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" | "party" | "replace" | "offer" | "shift";
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
@@ -159,7 +162,8 @@ const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
 (window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, get owRender() { return owRender; }, get world3d() { return world3d; }, sprites, startWildBattle,
-  startTrainerBattle: (id: string) => startTrainerBattle(data.getTrainer(id), () => {}) };
+  startTrainerBattle: (id: string, second?: string, partner?: string) => startTrainerBattle(data.getTrainer(id), () => {}, second ? data.getTrainer(second) : undefined, partner),
+  startWildBoss: (def: BossDef, partner?: string) => startWildBoss(def, () => {}, partner) };
 
 // Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.
 const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -336,11 +340,11 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
   if (r.done) { mode = { kind: "overworld" }; return; }
   const req = r.value;
   if (req.kind === "battle") {
-    startTrainerBattle(data.getTrainer(req.trainerId), (won) => startScript(gen, won));
+    startTrainerBattle(data.getTrainer(req.trainerId), (won) => startScript(gen, won), req.secondId ? data.getTrainer(req.secondId) : undefined, req.partnerId);
     return;
   }
   if (req.kind === "bossBattle") {
-    startWildBoss(data.getBoss(req.bossId), (won) => startScript(gen, won));
+    startWildBoss(data.getBoss(req.bossId), (won) => startScript(gen, won), req.partnerId);
     return;
   }
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
@@ -417,6 +421,7 @@ function openSettings(cursor = 0) {
     { label: dual ? "Screens: two, handheld style (F2)" : "Screens: one (F2)", run: () => { setLayout(!dual); openSettings(0); } },
     { label: pointerOn ? "Mouse & touch: on" : "Mouse & touch: off", run: () => { setPointer(!pointerOn); openSettings(1); } },
     { label: gfx3d ? "World: 3D" : "World: flat 2D", run: () => { gfx3d = !gfx3d; localStorage.setItem("ashveil.gfx", gfx3d ? "3d" : "2d"); openSettings(2); } },
+    { label: shiftStyle ? "Battle style: Shift (you may switch when a foe goes down)" : "Battle style: Set", run: () => { shiftStyle = !shiftStyle; localStorage.setItem("ashveil.style", shiftStyle ? "shift" : "set"); openSettings(3); } },
     { label: "Back", run: openPauseMenu },
   ] };
 }
@@ -425,7 +430,8 @@ function openDebugMenu() {
     data, state, ow, rng, say,
     show: (s) => { mode = s ? { kind: "screen", screen: s } : { kind: "overworld" }; },
     startWild: (c) => startWildBattle(c),
-    startTrainer: (id) => startTrainerBattle(data.getTrainer(id), () => {}),
+    startBoss: (def) => startWildBoss(def, () => {}, state.d.partner),
+    startTrainer: (id, second) => startTrainerBattle(data.getTrainer(id), () => {}, second ? data.getTrainer(second) : undefined, state.d.partner),
   });
 }
 const maxHpOf = (c: Creature) => calcStats(data, c).hp;
@@ -631,25 +637,38 @@ const battleOptions = (foeTeras = false) => {
     teraAllowed: [tera, foeTeras] as [boolean, boolean], asksWhoComesIn: true, crests: [crests, []] as [Id[], Id[]], snags, criticalCapture, caught,
   };
 };
-function startWildBattle(wild: Creature) {
-  beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", wild: true, ...battleOptions() }), true, undefined, () => {});
+const teamOf = (list: TrainerMon[]) => list.map((m) => creatureFromTrainerMon(data, m, rng));
+/** The player's party with the creatures of whoever fights beside the player behind it, and how the battle is told of that. */
+function ourSide(partnerId?: Id) {
+  const trainer = partnerId ? data.trainers.get(partnerId) : undefined;
+  return trainer ? { party: [...state.d.party, ...teamOf(trainer.party)], partner: { trainer, from: state.d.party.length } } : { party: state.d.party, partner: undefined };
 }
-function startWildBoss(def: BossDef, onEnd: (won: boolean) => void) {
+function startWildBattle(wild: Creature) {
+  // wild creatures come in twos when somebody travels along
+  const { party, partner } = ourSide(state.d.partner), second = partner ? ow.pickWild() : null;
+  beginBattle(new Battle(data, party, second ? [wild, second] : [wild], { format: partner ? "doubles" : "singles", wild: true, partner, ...battleOptions() }), true, undefined, () => {});
+}
+function startWildBoss(def: BossDef, onEnd: (won: boolean) => void, partnerId?: Id) {
   if (!def.mon) { say(`Boss ${def.id} has no creature defined.`); return; }
-  const foe = creatureFromTrainerMon(data, def.mon, rng);
-  const b = new Battle(data, state.d.party, [foe], { format: "singles", wild: true, foeBosses: [def], ...battleOptions() });
+  const foe = creatureFromTrainerMon(data, def.mon, rng), { party, partner } = ourSide(partnerId);
+  const helpers = def.helpers ? [teamOf(def.helpers.mons)] : undefined;
+  const b = new Battle(data, party, [foe], { format: partner ? "doubles" : "singles", wild: true, foeBosses: [def], helpers, partner, ...battleOptions() });
   beginBattle(b, true, undefined, onEnd, (def.entryText ?? "{name} appeared!").replace(/\{name\}|\{1\}/g, displayName(data, foe)));
 }
-function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void) {
-  const foe = t.party.map((p) => creatureFromTrainerMon(data, p, rng));
-  beginBattle(new Battle(data, state.d.party, foe, { format: t.format, foeTrainer: t, ...battleOptions(t.party.some((p) => p.terastallize)) }), false, t, onEnd);
+/** second: a trainer who fights beside t; partnerId: one who fights beside the player. Either makes it a double battle. */
+function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void, second?: TrainerDef, partnerId?: Id) {
+  const foe = teamOf(t.party), { party, partner } = ourSide(partnerId), foePartner = second ? { trainer: second, from: foe.length } : undefined;
+  if (second) foe.push(...teamOf(second.party));
+  beginBattle(new Battle(data, party, foe, {
+    format: partner || second ? "doubles" : t.format, foeTrainer: t, partner, foePartner, offersShift: shiftStyle, ...battleOptions(t.party.some((p) => p.terastallize)),
+  }), false, t, onEnd);
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
-  const tName = trainer ? `${trainer.class ? trainer.class + " " : ""}${trainer.name}` : undefined;
-  const scene = new BattleScene(data, sprites, b, ow?.map.battleBackdrop ?? "field", { wild: !trainer, boss: !!intro, trainerName: tName });
+  const scene = new BattleScene(data, sprites, b, ow?.map.battleBackdrop ?? "field", { wild: !trainer, boss: !!intro });
   // the creatures' own entry lines say "A wild X appeared!" / "Go! X!"; trainers and bosses get an opening line
-  if (trainer) b.msg(`${tName} wants to battle!`);
+  const names = b.sides[1].teams.flatMap((x) => (x.trainer ? [trainerLabel(x.trainer)] : []));
+  if (trainer) b.msg(`${names.join(" and ")} ${names.length > 1 ? "want" : "wants"} to battle!`);
   else if (intro) b.msg(intro);
   b.start();
   mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, tera: false, pocket: 0, replaceSlots: [],
@@ -673,6 +692,7 @@ function afterLog(m: BattleMode) {
   m.scene.show(null, []);
   const rep = b.pendingReplacements(0);
   if (rep.length) { m.replaceSlots = rep; m.phase = "replace"; m.cursor = firstSwitchable(m); return; }
+  if (b.offer) { m.phase = "offer"; m.cursor = 0; return; }
   m.actions = []; m.slot = -1; nextSlot(m);
 }
 function nextSlot(m: BattleMode) {
@@ -681,7 +701,8 @@ function nextSlot(m: BattleMode) {
   const act = m.b.sides[0].active, thrown = m.actions.some((a) => a.kind === "capture");
   m.pendingItem = undefined;
   for (;;) {
-    do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
+    // a partner sees to their own creature
+    do m.slot++; while (m.slot < act.length && (!act[m.slot]?.mine || act[m.slot]!.fainted));
     // A creature that must recharge, or is locked into a two-turn move or rampage, gets no command:
     // the engine skips or replaces whatever is queued for it.
     if (m.slot < act.length && act[m.slot]!.noChoice) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
@@ -690,7 +711,7 @@ function nextSlot(m: BattleMode) {
     break;
   }
   if (m.slot >= act.length) {
-    m.b.runTurn(m.actions, chooseActions(m.b, 1, m.trainer?.aiTier ?? 1));
+    m.b.runTurn([...m.actions, ...chooseActions(m.b, 0, 0, 1)], chooseActions(m.b, 1, m.trainer?.aiTier ?? 1));
     pumpLog(m);
     return;
   }
@@ -709,7 +730,8 @@ function finishBattle(m: BattleMode) {
     f.creature.item = f.item;
     say(`${displayName(data, f.creature)} found ${data.getItem(f.item).name}!`);
   }
-  if (b.winner === 0 && m.trainer?.reward) { const r = m.trainer.reward * b.prizeMultiplier; state.d.money += r; say(`Got ${r} money.`); }
+  const reward = b.sides[1].teams.reduce((n, t) => n + (t.trainer?.reward ?? 0), 0) * b.prizeMultiplier;
+  if (b.winner === 0 && reward) { state.d.money += reward; say(`Got ${reward} money.`); }
   if (b.winner !== 1 && b.moneyScattered > 0) { state.d.money += b.moneyScattered * b.prizeMultiplier; say(`Picked up ${b.moneyScattered * b.prizeMultiplier} money!`); }
   if (b.winner === 1) {
     state.d.money = Math.floor(state.d.money / 2);
@@ -717,6 +739,9 @@ function finishBattle(m: BattleMode) {
     const r = state.d.respawn;
     if (r) { ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); } else ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
     say("Your team collapsed. You stagger back to safety...");
+  } else if (b.sides[0].teams[1]?.trainer) { // whoever fights beside the player looks after everyone when it is over
+    state.d.party.forEach((c) => healCreature(data, c));
+    say(`${trainerLabel(b.sides[0].teams[1].trainer)} patched up your team.`);
   }
   moveOffers.push(...b.moveOffers);
   mode = { kind: "overworld" };
@@ -755,13 +780,14 @@ const moveCursorFor = (c: BattleCreature) => Math.max(0, c.ref.moves.findIndex((
  * While choosing who to send in (or what to use an item on) the party screen takes over. It only
  * picks the index; the checks and the queued action stay in battleInput, which it calls with A.
  */
-const OVERLAY_PHASES: BattlePhase[] = ["party", "replace", "bagTarget"];
+const OVERLAY_PHASES: BattlePhase[] = ["party", "replace", "bagTarget", "shift"];
 function battleOverlay(m: BattleMode): Screen | undefined {
   if (!OVERLAY_PHASES.includes(m.phase)) { m.overlay = undefined; return undefined; }
   if (m.overlay && m.overlayPhase === m.phase) return m.overlay;
   const side = m.b.sides[0], phase = m.phase;
-  const entries = (): PartyEntry[] => side.party.map((bc) => ({
-    creature: bc.ref, formId: bc.formId, name: bc.name.replace(/^Foe /, ""), level: bc.ref.level, hp: bc.hp, maxHp: bc.maxHp,
+  // a partner's creatures stand behind the player's own
+  const entries = (): PartyEntry[] => side.party.filter((bc) => bc.mine).map((bc) => ({
+    creature: bc.ref, formId: bc.formId, name: bc.name, level: bc.ref.level, hp: bc.hp, maxHp: bc.maxHp,
     status: bc.status, item: bc.item, gender: bc.ref.gender, fainted: bc.fainted, active: side.active.includes(bc),
   }));
   const pickAt = (i: number) => { m.cursor = i; battleInput(m, "z"); };
@@ -773,6 +799,8 @@ function battleOverlay(m: BattleMode): Screen | undefined {
     })),
     { label: "Cancel", run: () => ps.closeSub() },
   ], "Restore the PP of which move?");
+  // against wild creatures the player may run instead, which can fail
+  const run = phase === "replace" && m.b.canRunInstead(m.replaceSlots[0]);
   const prompt = phase === "replace" ? "Choose a creature to send out." : item ? `Use ${item.name} on which creature?` : "Choose a creature.";
   const ps: PartyScreen = new PartyScreen({
     data, sprites, trainer: trainerCard(), entries, prompt, say, summaryReorder: false,
@@ -782,7 +810,7 @@ function battleOverlay(m: BattleMode): Screen | undefined {
       { label: "Cancel", run: () => ps.closeSub() },
     ],
     onPick: forOneMove ? askMove : pickAt,
-    onCancel: phase === "replace" ? undefined : () => battleInput(m, "x"),
+    onCancel: phase === "replace" && !run ? undefined : () => battleInput(m, "x"), cancelLabel: run ? "RUN" : undefined,
   }, m.cursor);
   m.overlay = ps; m.overlayPhase = phase;
   return ps;
@@ -854,7 +882,7 @@ function battleInput(m: BattleMode, k: string) {
       if (m.z && !z) { say("The crystal has no power to give to that move."); return; }
       const chk = b.canUseMove(c, m.cursor);
       if (!z && !chk.ok && b.validMoves(c).length > 0) { say(`Can't use that: ${chk.reason}`); return; }
-      if (b.format === "doubles" && ASKS_TARGET.includes(b.asUsedBy(c, moveAt(m, m.cursor)).target)) { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
+      if (b.multi && ASKS_TARGET.includes(b.asUsedBy(c, moveAt(m, m.cursor)).target)) { m.pendingMove = m.cursor; m.phase = "target"; m.cursor = 0; return; }
       queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.cursor, mega: m.mega, z, tera: m.tera && b.canTera(c) });
       break;
     }
@@ -884,22 +912,31 @@ function battleInput(m: BattleMode, k: string) {
         if (!m.wild && targetOptions(m).length > 1) { m.phase = "target"; m.cursor = 0; } else queueBall(m, it.id);
       }
       // what works on the whole field, or only on creatures in battle while there is just one, has nothing to ask
-      else if (use && !it.heal && (use.escape || use.wakesAll || (!use.calms && b.sides[0].active.filter((c) => c && !c.fainted).length < 2))) queueItem(m, it.id, cur(m).partyIndex);
+      else if (use && !it.heal && (use.escape || use.wakesAll || (!use.calms && b.sides[0].active.filter((c) => c?.mine && !c.fainted).length < 2))) queueItem(m, it.id, cur(m).partyIndex);
       else { m.phase = "bagTarget"; m.cursor = cur(m).partyIndex; }
       break;
     }
     case "bagTarget": {
-      m.cursor = moveCursor(k, b.sides[0].party.length, m.cursor);
+      m.cursor = moveCursor(k, b.sides[0].party.filter((c) => c.mine).length, m.cursor);
       if (isBack(k)) { backToBag(m); return; }
       if (isOk(k)) queueItem(m, m.pendingItem!, m.cursor);
       break;
     }
-    case "party": case "replace": {
-      const party = b.sides[0].party;
-      m.cursor = moveCursor(k, party.length, m.cursor);
+    case "offer": {
+      m.cursor = moveCursor(k, 2, m.cursor);
+      if (!isOk(k) && !isBack(k)) return;
+      if (isOk(k) && m.cursor === 0) { m.phase = "shift"; m.cursor = firstSwitchable(m); }
+      else { b.shift(null); pumpLog(m); }
+      break;
+    }
+    case "party": case "replace": case "shift": {
+      m.cursor = moveCursor(k, b.sides[0].party.filter((c) => c.mine).length, m.cursor);
       if (isBack(k) && m.phase === "party") { m.phase = "command"; m.cursor = 2; return; }
+      if (isBack(k) && m.phase === "shift") { m.phase = "offer"; m.cursor = 0; return; }
+      if (isBack(k) && b.canRunInstead(m.replaceSlots[0])) { b.runInstead(m.replaceSlots[0]); pumpLog(m); return; }
       if (!isOk(k)) return;
       if (!switchable(m).includes(m.cursor)) { say("Can't choose that one."); return; }
+      if (m.phase === "shift") { b.shift(m.cursor); pumpLog(m); return; }
       if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
       else {
         b.replace(0, m.replaceSlots.shift()!, m.cursor);
@@ -942,13 +979,14 @@ function queueBall(m: BattleMode, id: Id, target?: SlotRef) {
   m.actions.push({ kind: "capture", slot: m.slot, itemId: id, target });
   nextSlot(m);
 }
-/** Moves whose target the player picks in a double battle. */
+const OFFER = ["Switch first", "Stay as we are"];
+/** Moves whose target the player picks when more than one could be meant. */
 const ASKS_TARGET = ["normal", "any", "foe", "selfOrAlly"];
 function targetOptions(m: BattleMode) {
   const b = m.b, me = cur(m), at = m.pendingItem ? "foe" : b.asUsedBy(me, moveAt(m, m.pendingMove!)).target;
   const list: { label: string; ref: SlotRef }[] = [];
   if (at !== "selfOrAlly") b.sides[1].active.forEach((c, i) => c && !c.fainted && list.push({ label: c.name, ref: { side: 1, slot: i } }));
-  if (at !== "foe") b.sides[0].active.forEach((c, i) => c && !c.fainted && (c !== me || at === "selfOrAlly") && list.push({ label: c === me ? c.name : `${c.name} (ally)`, ref: { side: 0, slot: i } }));
+  if (at !== "foe") b.sides[0].active.forEach((c, i) => c && !c.fainted && (c !== me || at === "selfOrAlly") && list.push({ label: c === me || !c.mine ? c.name : `${c.name} (ally)`, ref: { side: 0, slot: i } }));
   return list;
 }
 
@@ -1022,10 +1060,20 @@ function drawOverworld() {
       if (talk === n) drawTalkMark(c, cx, fy - (look === "person" ? 40 : 30), now);
     } });
   }
+  // whoever travels along walks right behind the player, then the creatures
+  const along = data.trainers.get(state.d.partner ?? ""), ahead = along ? 1 : 0;
   const walkers = state.d.party.filter((c) => c.hp > 0).slice(0, MAX_FOLLOWERS);
-  ow.followers(walkers.length).forEach((f, i) => {
-    const cr = walkers[i];
+  ow.followers(walkers.length + ahead).forEach((f, i) => {
+    const cr = walkers[i - ahead];
     const cx = f.x * T - camX, fy = f.y * T - camY + 8;
+    if (!cr) {
+      figures.push({ y: f.y - 0.001, wx: cx + camX, wy: fy + 2 + camY, draw: (c) => {
+        drawPerson(c, cx, fy + 2, dir4(f.heading), walkClock, moving, outfitFor(along!.id));
+        const tall = grassBase(f.x, f.y);
+        if (tall) drawGrassOver(c, cx, fy + 2, tall, now);
+      } });
+      return;
+    }
     const hop = moving ? Math.abs(Math.sin(walkClock * 0.9 + i)) * 2.5 : Math.abs(Math.sin(now * 2 + i)) * 0.6;
     const g = grassBase(f.x, f.y);
     figures.push({ y: f.y - 0.001 * (i + 1), wx: cx + camX, wy: fy + camY, draw: (c) => {
@@ -1103,6 +1151,7 @@ function drawBattle(m: BattleMode) {
     case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
     case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, !m.wild ? "call" : b.isBossBattle ? "noRun" : "run", pick); break;
     case "moves": drawMoves(moveRows(m), m.cursor, moveFlags(m), pick); break;
+    case "offer": drawBottomList(battlePrompt(m), OFFER, m.cursor, undefined, pick); break;
     case "target": drawBottomList(m.pendingItem ? "Throw it at which?" : "Use it on which?", targetOptions(m).map((o) => o.label), m.cursor, undefined, pick); break;
     case "bag": {
       const its = bagItems(m);
@@ -1147,6 +1196,7 @@ function battlePrompt(m: BattleMode): string {
     }
     case "bag": { const id = bagItems(m)[m.cursor]; return id ? `${data.getItem(id).name}: ${data.getItem(id).description ?? ""}` : "Nothing in here."; }
     case "target": return m.pendingItem ? "Throw it at which?" : "Use it on which?";
+    case "offer": return `${m.trainer ? trainerLabel(m.trainer) : "The foe"} is about to send in ${m.b.offer!.name}. Will you switch your creature?`;
     default: return `What will ${cur(m).name} do?`;
   }
 }
@@ -1369,6 +1419,9 @@ function drawBottomBattle(m: BattleMode) {
       if (canCrystal(m)) button(320, 230, 144, 76, { label: m.z ? "Crystal: ON" : "Crystal: off", color: m.z ? "#c8a03a" : "#5a4a6a", onClick: () => battleKey(m, "c") });
       break;
     }
+    case "offer":
+      OFFER.forEach((label, i) => button(60, 40 + i * 110, W - 120, 96, { label, color: i ? "#4a5a7a" : "#3a9a6a", sel: m.cursor === i, onHover: sel(i), onClick: go(i), size: 18 }));
+      break;
     case "target": case "bag": {
       const inBag = m.phase === "bag", labels = inBag ? bagItems(m).map(bagLabel) : targetOptions(m).map((o) => o.label);
       if (!labels.length) labels.push("Nothing in here.");

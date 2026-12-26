@@ -34,7 +34,7 @@ V Battle_itemFails(const V& self, const Args& a) {
   if (use_.oget(k_escape).b()) { return ((!self.get(k_opts).get(k_wild).b() || !user_.get(k_mine).b()) ? s_There_s_no_running_from_a_traine : (Battle_get_isBossBattle(self).b() ? s_You_can_t_run_from_this_fight : V::null())); }
   if (use_.oget(k_wakesAll).b()) { return (Battle_allActive(self, {}).some([&](const V& c2_, const V&) -> bool { return (c2_.get(k_status).is(s_slp) && !Battle_deafTo(self, {c2_, item_}).b()); }) ? V::null() : c_NO_EFFECT()); }
   const V c_ = side_.get(k_party).at(partyIndex_);
-  if (!c_.b()) { return c_NO_EFFECT(); }
+  if ((!c_.b() || !c_.get(k_team).eq(user_.get(k_team)))) { return c_NO_EFFECT(); }
   const V stops_ = ((c_.get(k_isActive).b() && !c_.get(k_fainted).b()) ? V::arr().spread(c_.get(k_volatiles).keys()).mapV([&](const V& v_, const V&) -> V { return self.get(k_data).get(k_volatiles).mGet(v_); }).find([&](const V& d_, const V&) -> bool { return d_.oget(k_suppressesItem).b(); }) : V());
   if (stops_.b()) { return js::cat({stops_.get(k_name), " keeps items from working on ", c_.get(k_name), "!"}); }
   if (((use_.oget(k_calms).b() || c_.get(k_ref).get(k_hyper).b()) || Battle_hyperOf(self, {c_}).b())) { return ((use_.oget(k_calms).b() && (c_.get(k_ref).get(k_hyper).b() || Battle_hyperOf(self, {c_}).b())) ? V::null() : c_NO_EFFECT()); }
@@ -279,7 +279,7 @@ V Battle_releaseBoss(const V& self, const Args& a) {
 }
 
 V Battle_tryRun(const V& self, const Args& a) {
-  const V& c_ = a[0];
+  const V& c_ = a[0]; const V instead_ = a[1].isUndef() ? V(false) : a[1];
   if (!self.get(k_opts).get(k_wild).b()) {
     Battle_msg(self, {s_There_s_no_running_from_a_traine});
     return V();
@@ -288,18 +288,33 @@ V Battle_tryRun(const V& self, const Args& a) {
     Battle_msg(self, {s_You_can_t_run_from_this_fight});
     return V();
   }
-  if (((!c_.get(k_hooks).get(k_alwaysEscape).b() && !Battle_heldOf(self, {c_}).oget(k_alwaysEscape).b()) && !Battle_canSwitchOut(self, {c_}).b())) {
+  const bool sure_ = (!instead_.b() && (!!c_.get(k_hooks).get(k_alwaysEscape).b() || !!Battle_heldOf(self, {c_}).oget(k_alwaysEscape).b()));
+  if (((!instead_.b() && !sure_) && !Battle_canSwitchOut(self, {c_}).b())) {
     Battle_msg(self, {s_Can_t_escape});
     return V();
   }
-  const V foe_ = self.get(k_sides).at(1.0).get(k_active).find([&](const V& x_, const V&) -> bool { return (x_.b() && !x_.get(k_fainted).b()); });
-  self.inc(k_runAttempts, 1.0);
-  const double odds_ = (foe_.b() ? js::NN{std::floor(js::NN{(Battle_speed(self, {c_}).n() * 128.0), js::maxOf({1.0, Battle_speed(self, {foe_}).n()})}.div()), (30.0 * (self.get(k_runAttempts).n() - 1.0))}.add() : 256.0);
-  if ((((((!foe_.b() || c_.get(k_hooks).get(k_alwaysEscape).b()) || Battle_heldOf(self, {c_}).oget(k_alwaysEscape).b()) || js::NN{Battle_speed(self, {c_}).n(), Battle_speed(self, {foe_}).n()}.ge()) || (odds_ > 255.0)) || (f_randInt({self.get(k_rng), V(0.0), V(255.0)}).n() < odds_))) {
+  const V own_ = Battle_speed(self, {c_}); const V foes_ = self.get(k_sides).at(1.0).get(k_active).filter([&](const V& x_, const V&) -> bool { return (!!x_.b() && !x_.get(k_fainted).b()); }); const double fastest_ = js::maxOf(V::arr().a(V(0.0)).spread(foes_.mapV([&](const V& x_, const V&) -> V { return Battle_speed(self, {x_}); })));
+  const double odds_ = (std::floor(((own_.n() * 128.0) / js::maxOf({1.0, fastest_}))) + (30.0 * self.get(k_runAttempts).n()));
+  if (!instead_.b()) { self.inc(k_runAttempts, 1.0); }
+  if (((((!js::truthy(foes_.len()) || sure_) || (own_.n() >= fastest_)) || (odds_ > 255.0)) || (f_randInt({self.get(k_rng), V(0.0), V(255.0)}).n() < odds_))) {
     Battle_msg(self, {s_Got_away_safely});
     self.put(k_fled, V(true));
     Battle_finish(self, {});
   } else { Battle_msg(self, {s_Couldn_t_get_away}); } return V();
+}
+
+V Battle_canRunInstead(const V& self, const Args& a) {
+  const V& slot_ = a[0];
+  return V(((((!!self.get(k_opts).get(k_wild).b() && !Battle_get_isBossBattle(self).b()) && !self.get(k_ended).b()) && !self.get(k_triedToRun).b()) && !!self.get(k_sides).at(0.0).get(k_active).at(slot_).oget(k_fainted).b())); return V();
+}
+
+V Battle_runInstead(const V& self, const Args& a) {
+  const V& slot_ = a[0];
+  const V c_ = self.get(k_sides).at(0.0).get(k_active).at(slot_);
+  if ((!c_.b() || !Battle_canRunInstead(self, {slot_}).b())) { js::fail(s_Can_t_run_now); }
+  self.put(k_triedToRun, V(true));
+  Battle_tryRun(self, {c_, V(true)});
+  if (self.get(k_ended).b()) { Battle_returnItems(self, {}); } return V();
 }
 }  // namespace gen
 }  // namespace ashveil

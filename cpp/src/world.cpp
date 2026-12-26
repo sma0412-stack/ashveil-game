@@ -72,6 +72,9 @@ ScriptRunner::Status ScriptRunner::run() {
     } else if (cmd == "heal") {
       for (auto& p : state_.d.party) healCreature(data_, p);
       state_.d.respawn = Respawn{state_.d.position.map, state_.d.position.x, state_.d.position.y};
+    } else if (cmd == "partner") {
+      auto t = get(c, "trainer");
+      state_.d.partner = t ? std::optional<Id>(idOf(*t)) : std::nullopt;
     } else if (cmd == "puzzle") state_.setPuzzle(str(get(c, "key")), str(get(c, "state")));
     else if (cmd == "shop") {
       request_ = ScriptRequest{};
@@ -91,12 +94,17 @@ ScriptRunner::Status ScriptRunner::run() {
       request_ = ScriptRequest{};
       request_.kind = ScriptRequest::Battle;
       request_.trainerId = idOf(c.at("trainer"));
+      if (auto t = get(c, "second")) request_.secondId = idOf(*t);
+      // whoever travels along joins in, unless there is just one creature to fight; "partner": null keeps them out of it
+      if (auto it = c.find("partner"); it != c.end()) { if (!it->is_null()) request_.partnerId = idOf(*it); }
+      else if (request_.secondId || data_.getTrainer(request_.trainerId).at("party").size() > 1) request_.partnerId = state_.d.partner;
       pending_ = &c;
       return status_ = Status::Waiting;
     } else if (cmd == "bossBattle") {
       request_ = ScriptRequest{};
       request_.kind = ScriptRequest::BossBattle;
       request_.bossId = idOf(c.at("boss"));
+      if (auto t = get(c, "partner")) request_.partnerId = idOf(*t);
       pending_ = &c;
       return status_ = Status::Waiting;
     } else if (cmd == "if") {
@@ -260,6 +268,12 @@ std::optional<Creature> rollEncounter(const GameData& d, const GameState& s, con
   if (!enc) return std::nullopt;
   if (!std::any_of(s.d.party.begin(), s.d.party.end(), [](const Creature& c) { return c.hp > 0; })) return std::nullopt;
   if (rng.next() >= num(get(enc, "rate"), 0)) return std::nullopt;
+  return pickWild(d, mapId, rng);
+}
+
+std::optional<Creature> pickWild(const GameData& d, const Id& mapId, Rng& rng) {
+  const json* enc = get(d.getMap(mapId), "encounters");
+  if (!enc) return std::nullopt;
   const json& table = (*enc)["table"];
   double total = 0;
   for (auto& e : table) total += num(get(e, "weight"), 0);
@@ -270,7 +284,9 @@ std::optional<Creature> rollEncounter(const GameData& d, const GameState& s, con
       CreateOptions o;
       o.speciesId = idOf(e.at("speciesId"));
       o.level = randInt(rng, static_cast<int>(num(get(e, "minLevel"), 1)), static_cast<int>(num(get(e, "maxLevel"), 1)));
-      return createCreature(d, o, rng);
+      Creature wild = createCreature(d, o, rng);
+      if (auto rare = get(d.progression, "wildItem")) if (rng.next() < num(get(*rare, "chance"), 0)) wild.item = idOf(rare->at("item"));
+      return wild;
     }
   }
   return std::nullopt;

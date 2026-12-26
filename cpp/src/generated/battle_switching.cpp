@@ -219,6 +219,15 @@ V Battle_comeIn(const V& self, const Args& a) {
     if (role_.get(k_stats).b()) { Battle_boost(self, {c_, role_.get(k_stats)}); }
     if (c_.get(k_fainted).b()) { return hpOnEntry_; }
   }
+  const V wild_ = ((c_.get(k_side).eqN(1.0) && self.get(k_opts).get(k_wild).b()) ? Battle_heldOf(self, {c_}).oget(k_wildEntry) : V());
+  if (wild_.b()) {
+    self.put(k_boostMessages, V::rec().p(k_c, c_).p(k_lines, js::fromEntries(js::objKeys(wild_.get(k_stats)).mapV([&](const V& k_, const V& i_) -> V { return V::arr({k_, (i_.b() ? s_ : wild_.get(k_message))}); }))));
+    { const auto end16 = js::finally([&] {
+        self.put(k_boostMessages, V::null());
+      });
+      Battle_boost(self, {c_, wild_.get(k_stats), V(), V(false), V(true)});
+    }
+  }
   Battle_checkThreshold(self, {c_, s_entry});
   const V melt_ = c_.get(k_hooks).get(k_decoy).oget(k_meltsOnEntry);
   if (((melt_.b() && !c_.get(k_decoyUsed).b()) && !c_.get(k_fainted).b())) {
@@ -466,6 +475,7 @@ V Battle_replace(const V& self, const Args& a) {
   const V old_ = s_.get(k_active).at(slot_);
   if (old_.b()) { BattleCreature_resetOnSwitchOut(old_, {}); }
   s_.get(k_active).putAt(slot_, c_);
+  self.put(k_triedToRun, V(false));
   Battle_disguise(self, {c_});
   Battle_msg(self, {js::cat({c_.get(k_name), " was sent out!"})});
   self.get(k_arriving).push({c_});

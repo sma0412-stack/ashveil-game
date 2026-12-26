@@ -106,6 +106,11 @@ int main(int argc, char** argv) {
     if (auto lc = get(bc, "levelCap")) o.levelCap = lc->get<int>();
     if (auto t = get(bc, "trainer")) o.foeTrainer = &d.getTrainer(t->get<std::string>());
     if (auto fb = get(bc, "foeBosses")) for (auto& id : *fb) o.foeBosses.push_back(id.is_null() ? nullptr : &d.getBoss(id.get<std::string>()));
+    if (auto defs = get(bc, "bossDefs")) { o.foeBosses.clear(); for (auto& def : *defs) o.foeBosses.push_back(def.is_null() ? nullptr : &def); }
+    if (auto hs = get(bc, "helpers")) for (auto& l : *hs) { o.helpers.emplace_back(); if (!l.is_null()) for (auto& c : l) o.helpers.back().push_back(creatureFromJson(c)); }
+    for (auto [key, to] : {std::pair{"partner", &o.partner}, std::pair{"foePartner", &o.foePartner}})
+      if (const json* p = get(bc, key)) *to = {&d.getTrainer(p->at("trainer").get<std::string>()), p->at("from").get<int>()};
+    o.offersShift = truthy(get(bc, "offersShift"));
     if (auto t = get(bc, "startTerrain")) o.startTerrain = t->get<std::string>();
     if (auto w = get(bc, "startWeather")) o.startWeather = w->get<std::string>();
     if (auto ta = get(bc, "teraAllowed")) o.teraAllowed = {truthy(&(*ta)[0]), truthy(&(*ta)[1])};
@@ -122,12 +127,12 @@ int main(int argc, char** argv) {
     Battle b(d, r0, r1, o);
     try {
       b.start();
-      int n = 0, tier0 = bc["tier0"], tier1 = bc["tier1"];
+      int n = 0, offers = 0, runs = 0, tier0 = bc["tier0"], tier1 = bc["tier1"];
       while (!b.ended && n++ < 60) {
         auto a0 = chooseActions(b, 0, tier0);
         if (auto script = get(bc, "script"))
           for (auto& s : *script)
-            if (s["turn"].get<int>() == b.turn + 1 && !a0.empty()) { a0[0] = actionFromJson(s["action"]); break; }
+            if (s["turn"].get<int>() == b.turn + 1 && !a0.empty() && a0[0].slot == 0) { a0[0] = actionFromJson(s["action"]); break; }
         auto a1 = chooseActions(b, 1, tier1);
         // what a screen asks before it offers a button has to agree with what the AI does
         for (int side = 0; side < 2; ++side) for (const Action& a : side ? a1 : a0) {
@@ -139,9 +144,13 @@ int main(int argc, char** argv) {
           if (a.z) ++zChosen;
         }
         b.runTurn(a0, a1);
-        for (auto gaps = b.pendingReplacements(0); !gaps.empty() && !b.ended; gaps = b.pendingReplacements(0)) {
+        while (!b.ended) {
+          const auto gaps = b.pendingReplacements(0);
           const auto bench = b.benchFor(0);
-          b.replace(0, gaps[0], o.asksWhoComesIn ? bench.back() : bench.front());
+          if (!gaps.empty() && b.canRunInstead(gaps[0]) && ++runs % 4 == 0) b.runInstead(gaps[0]);
+          else if (!gaps.empty()) b.replace(0, gaps[0], o.asksWhoComesIn ? bench.back() : bench.front());
+          else if (b.offer) b.shift(++offers % 3 ? bench.back() : -1);
+          else break;
         }
         for (Id& id : b.takeUnused()) unused.push_back(std::move(id)); // the turn may have gone on, and ended, with whoever came in
       }
@@ -175,12 +184,14 @@ int main(int argc, char** argv) {
       for (int s = 0; s < 2 && error.empty(); ++s) {
         auto& party = s == 0 ? p0 : p1;
         const json& want = ex[s == 0 ? "p0" : "p1"];
-        for (size_t i = 0; i < party.size(); ++i)
-          if (withoutUid(creatureToJson(party[i])) != withoutUid(want[i])) {
+        const auto& all = b.sides[s].party;  // with whoever came to a boss's aid at the end
+        if (all.size() != want.size()) error = "side " + std::to_string(s) + " ends with " + std::to_string(all.size()) + " creatures, not " + std::to_string(want.size());
+        for (size_t i = 0; i < all.size() && error.empty(); ++i) {
+          if (i < party.size() && all[i]->ref != &party[i]) error = "a party creature isn't the one handed in";
+          else if (withoutUid(creatureToJson(*all[i]->ref)) != withoutUid(want[i]))
             error = "final creature differs (side " + std::to_string(s) + " #" + std::to_string(i) + ")\n    got:    " +
-                    withoutUid(creatureToJson(party[i])).dump() + "\n    expect: " + withoutUid(want[i]).dump();
-            break;
-          }
+                    withoutUid(creatureToJson(*all[i]->ref)).dump() + "\n    expect: " + withoutUid(want[i]).dump();
+        }
       }
     }
     if (!error.empty()) {

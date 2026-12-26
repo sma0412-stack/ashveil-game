@@ -34,7 +34,7 @@ export const bag = part({
     if (use?.escape) return !this.opts.wild || !user.mine ? "There's no running from a trainer battle!" : this.isBossBattle ? "You can't run from this fight!" : null;
     if (use?.wakesAll) return this.allActive().some((c) => c.status === "slp" && !this.deafTo(c, item)) ? null : NO_EFFECT;
     const c = side.party[partyIndex];
-    if (!c) return NO_EFFECT;
+    if (!c || c.team !== user.team) return NO_EFFECT; // each trainer sees to its own
     const stops = c.isActive && !c.fainted ? [...c.volatiles.keys()].map((v) => this.data.volatiles.get(v)).find((d) => d?.suppressesItem) : undefined;
     if (stops) return `${stops.name} keeps items from working on ${c.name}!`;
     // nothing but a scent reaches a creature in Hyper Mode
@@ -225,16 +225,30 @@ export const bag = part({
     c.ref.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
     c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
   },
-  tryRun(c: BattleCreature) {
+  /** instead: in place of sending somebody out for the one that went down. Nothing holds the player back then, and it isn't counted. */
+  tryRun(c: BattleCreature, instead = false) {
     if (!this.opts.wild) { this.msg("There's no running from a trainer battle!"); return; }
     if (this.isBossBattle) { this.msg("You can't run from this fight!"); return; }
-    if (!c.hooks.alwaysEscape && !this.heldOf(c)?.alwaysEscape && !this.canSwitchOut(c)) { this.msg("Can't escape!"); return; }
-    const foe = this.sides[1].active.find((x) => x && !x.fainted);
-    // the games' escape formula: faster always escapes; otherwise odds grow with each failed attempt
-    this.runAttempts++;
-    const odds = foe ? Math.floor((this.speed(c) * 128) / Math.max(1, this.speed(foe))) + 30 * (this.runAttempts - 1) : 256;
-    if (!foe || c.hooks.alwaysEscape || this.heldOf(c)?.alwaysEscape || this.speed(c) >= this.speed(foe) || odds > 255 || randInt(this.rng, 0, 255) < odds) {
+    const sure = !instead && (!!c.hooks.alwaysEscape || !!this.heldOf(c)?.alwaysEscape);
+    if (!instead && !sure && !this.canSwitchOut(c)) { this.msg("Can't escape!"); return; }
+    // the games' escape formula: faster than every foe always escapes; otherwise odds grow with each failed attempt
+    const own = this.speed(c), foes = this.sides[1].active.filter((x): x is BattleCreature => !!x && !x.fainted), fastest = Math.max(0, ...foes.map((x) => this.speed(x)));
+    const odds = Math.floor((own * 128) / Math.max(1, fastest)) + 30 * this.runAttempts;
+    if (!instead) this.runAttempts++;
+    if (!foes.length || sure || own >= fastest || odds > 255 || randInt(this.rng, 0, 255) < odds) {
       this.msg("Got away safely!"); this.fled = true; this.finish();
     } else this.msg("Couldn't get away!");
+  },
+  /** Against wild creatures the player may run instead of sending somebody out for the one that went down at this place. */
+  canRunInstead(slot: number): boolean {
+    return !!this.opts.wild && !this.isBossBattle && !this.ended && !this.triedToRun && !!this.sides[0].active[slot]?.fainted;
+  },
+  /** If it fails, somebody has to come in. */
+  runInstead(slot: number): void {
+    const c = this.sides[0].active[slot];
+    if (!c || !this.canRunInstead(slot)) throw new Error("Can't run now");
+    this.triedToRun = true;
+    this.tryRun(c, true);
+    if (this.ended) this.returnItems();
   },
 });

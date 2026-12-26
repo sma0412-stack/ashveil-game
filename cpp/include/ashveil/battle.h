@@ -67,6 +67,14 @@ struct BattleOptions {
   std::array<std::vector<Id>, 2> crests;
   /** Items the foe's side can use, besides its trainer's own. */
   std::vector<Id> foeItems;
+  /** A second trainer on a side of a double battle: from this index on, the creatures in that side's party are its own, and the second
+   *  place on the field is theirs. Beside the player it acts by itself: chooseActions(battle, 0, 0, 1) gives what it does. */
+  struct Partner { const json* trainer = nullptr; int from = 0; };
+  Partner partner, foePartner;
+  /** The creatures behind the "helpers" of a boss, by its index in the foe party: each that comes is a copy of one of these. */
+  std::vector<std::vector<Creature>> helpers;
+  /** Battle style "shift": in a single battle the player may switch before the other trainer's next creature comes in (`offer`, `shift`). */
+  bool offersShift = false;
   /** For balls: the species (dex numbers) the player has caught so far, what kind of place this is ("dark", "water", "fishing"), whether
    *  trainers' Shadow creatures can be taken, and how many times as likely critical captures are. applyBag fills in all but the place. */
   std::vector<Id> caught;
@@ -82,6 +90,10 @@ class BattleCreature {
   Creature* ref = nullptr;
   int side = 0;
   int partyIndex = 0;
+  /** 0: the side's first trainer's (the player's own), 1: its partner's. */
+  int team = 0;
+  /** It came to a boss's aid: such creatures are added to the end of the foe's party. */
+  bool helper = false;
   bool isActive = false;
   Id formId;
   Id ability;
@@ -125,6 +137,9 @@ class Battle {
   struct MoveOffer { Creature* creature; Id move; };
 
   Side sides[2];
+  /** The opponent is about to send this one in (by its index in the foe party) and the player may switch first: answer with shift(). */
+  struct Offer { int slot = 0; int partyIndex = 0; std::string name; };
+  std::optional<Offer> offer;
   std::string format;
   int turn = 0;
   bool ended = false;
@@ -150,11 +165,17 @@ class Battle {
   /** Sends out the leads. Call once before the first turn. */
   void start();
   void runTurn(const std::vector<Action>& actions0, const std::vector<Action>& actions1);
-  /** Slots of this side that need a replacement for a fainted creature. */
+  /** Slots of this side that need a replacement for a fainted creature (of the player's side: only the player's own, a partner sees to its). */
   std::vector<int> pendingReplacements(int side);
-  /** Party indexes that can be sent in. */
-  std::vector<int> benchFor(int side);
+  /** Party indexes that can be sent in, of the side's first trainer or the second (team 1). */
+  std::vector<int> benchFor(int side, int team = 0);
   void replace(int side, int slot, int partyIndex);
+  /** The answer to `offer`: whom to switch to, or -1 to stay. */
+  void shift(int partyIndex = -1);
+  /** Against wild creatures the player may run instead of sending somebody out for the one that went down at `slot`, once for each.
+   *  If it fails, somebody has to come in (replace). */
+  bool canRunInstead(int slot);
+  void runInstead(int slot);
   /** Why an item (or a ball) would be of no use now, as a line to show, or "" if it does something: ask before it is taken out of the bag.
    *  user: whose turn it would take; partyIndex and moveIndex: whom it is for; at: where a ball is thrown. */
   std::string itemFails(const BattleCreature& user, const Id& itemId, int partyIndex, int moveIndex = -1, std::optional<SlotRef> at = std::nullopt);
@@ -174,7 +195,7 @@ class Battle {
   void msg(const std::string& line);
 
  private:
-  friend std::vector<Action> chooseActions(Battle& b, int side, int tier);
+  friend std::vector<Action> chooseActions(Battle& b, int side, int tier, int only);
   struct State;
   void readParties();
   void writeState();

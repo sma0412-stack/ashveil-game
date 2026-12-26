@@ -1471,6 +1471,8 @@ export interface ItemDef {
   sound?: boolean;
   /** Using it doesn't use it up (flutes). */
   reusable?: boolean;
+  /** A light in every colour plays around whoever holds it (looks only). */
+  aura?: boolean;
   /** Key items, working while in the bag: the player's balls also catch trainers' Shadow creatures (Snag Machine); critical captures are
    *  this many times as likely (Catching Charm). */
   snags?: boolean;
@@ -1511,6 +1513,8 @@ export interface ItemDef {
     onIntimidatedStats?: Partial<Record<BoostKey, number>>;
     /** Always escapes from wild battles (Smoke Ball). */
     alwaysEscape?: boolean;
+    /** What it does for a wild creature that comes in with it, and for no other holder: stat stages, told by this one message (Black Prism). */
+    wildEntry?: { stats: Partial<Record<BoostKey, number>>; message: string };
     damageMultiplier?: number;
     recoilPercent?: number; // of max HP, after dealing damage
     endOfTurnHealPercent?: number;
@@ -2680,6 +2684,8 @@ export interface ShopDef {
 export interface ProgressionFile {
   /** Party members that sat out a battle still get half its exp (default true). */
   expShare?: boolean;
+  /** Something that one wild creature in so many holds (chance 0.01: one in a hundred). */
+  wildItem?: { item: Id; chance: number };
   /** Shops by id, opened by the script command { "cmd": "shop", "shop": id }. */
   shops?: Record<Id, ShopDef>;
   chapters: ChapterDef[];
@@ -2707,9 +2713,14 @@ export type ScriptCmd =
   /** Adds a creature to the party (or box when the party is full). */
   | { cmd: "giveCreature"; speciesId: Id; level: number; item?: Id; nickname?: string; /** Omit for level-up defaults. */ moves?: Id[] }
   | { cmd: "heal" }
-  | { cmd: "battle"; trainer: Id; winSwitch?: string }
+  /** second: another trainer who fights beside the first. partner: a trainer who fights beside the player (null: nobody does, whoever
+   *  travels along). Either makes it a double battle in which each trainer has one place. */
+  | { cmd: "battle"; trainer: Id; second?: Id; partner?: Id | null; winSwitch?: string }
   /** Wild boss battle from bosses.json. Catching the boss counts as a win. */
-  | { cmd: "bossBattle"; boss: Id; winSwitch?: string }
+  | { cmd: "bossBattle"; boss: Id; partner?: Id | null; winSwitch?: string }
+  /** From here on this trainer travels with the player, or nobody does any more (null). Wild creatures come in twos then, trainers with more
+   *  than one creature are fought together, and everyone is healed after a battle. */
+  | { cmd: "partner"; trainer: Id | null }
   | { cmd: "if"; cond: Condition; then: ScriptCmd[]; else?: ScriptCmd[] }
   | { cmd: "warp"; map: Id; x: number; y: number }
   | { cmd: "puzzle"; key: string; state: string }

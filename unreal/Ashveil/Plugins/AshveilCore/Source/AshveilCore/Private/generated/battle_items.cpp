@@ -265,7 +265,7 @@ V Battle_afterBattleFinds(const V& self, const Args& a) {
   const V out_ = V::arr({});
   for (js::Iter it1(self.get(k_sides).at(0.0).get(k_party)); it1.next();) { const V c_ = it1.value();
     const V ab_ = c_.get(k_hooks).get(k_afterBattleItem);
-    if (((!ab_.b() || c_.get(k_ref).get(k_item).b()) || !js::truthy(ab_.get(k_items).len()))) { continue; }
+    if ((((!ab_.b() || !c_.get(k_mine).b()) || c_.get(k_ref).get(k_item).b()) || !js::truthy(ab_.get(k_items).len()))) { continue; }
     const V p_ = ab_.get(k_chance).nnV([&] { return V((js::nnN(ab_.get(k_chancePerTenLevels), 0.0) * std::ceil((c_.get(k_ref).get(k_level).n() / 10.0)))); });
     if (!f_chance({self.get(k_rng), V(js::minOf({1.0, p_.n()}))}).b()) { continue; }
     const V item_ = ((ab_.get(k_items).len() == 1.0) ? ab_.get(k_items).at(0.0) : ab_.get(k_items).at(f_randInt({self.get(k_rng), V(0.0), V((ab_.get(k_items).len() - 1.0))})));

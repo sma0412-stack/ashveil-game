@@ -1,5 +1,7 @@
 #include "AshveilBattleSession.h"
 
+#include <algorithm>
+
 #include "AshveilBattleImpl.h"
 #include "AshveilGameSubsystem.h"
 
@@ -17,7 +19,10 @@ namespace
 
 	bool ValidSlot(const FAshveilBattleImpl& I, int32 Slot)
 	{
-		return Slot >= 0 && static_cast<size_t>(Slot) < I.Battle->sides[0].active.size();
+		const auto& Active = I.Battle->sides[0].active;
+		if (Slot < 0 || static_cast<size_t>(Slot) >= Active.size()) return false;
+		const BattleCreature* C = Active[static_cast<size_t>(Slot)];
+		return !C || C->team == 0; // whoever fights beside the player commands the other place
 	}
 }
 
@@ -34,7 +39,13 @@ TArray<FString> UAshveilBattleSession::GetNewLog()
 bool UAshveilBattleSession::IsOver() const { return !Impl || !Impl->Battle || Impl->Battle->ended; }
 int32 UAshveilBattleSession::GetWinner() const { return Impl && Impl->Battle && Impl->Battle->winner ? *Impl->Battle->winner : -1; }
 bool UAshveilBattleSession::IsWild() const { return Impl && Impl->bWild; }
-bool UAshveilBattleSession::IsDoubles() const { return Impl && Impl->Battle && Impl->Battle->format == "doubles"; }
+bool UAshveilBattleSession::IsDoubles() const { return Impl && Impl->Battle && (Impl->Battle->sides[0].active.size() > 1 || Impl->Battle->sides[1].active.size() > 1); }
+bool UAshveilBattleSession::IsPartnerSlot(int32 Slot) const
+{
+	if (!Impl || !Impl->Battle || Slot < 0) return false;
+	const auto& Active = Impl->Battle->sides[0].active;
+	return static_cast<size_t>(Slot) < Active.size() && Active[static_cast<size_t>(Slot)] && Active[static_cast<size_t>(Slot)]->team != 0;
+}
 int32 UAshveilBattleSession::GetTurn() const { return Impl && Impl->Battle ? Impl->Battle->turn : 0; }
 FString UAshveilBattleSession::GetWeather() const { return Impl && Impl->Battle && Impl->Battle->weather ? ToF(Impl->Battle->weather->id) : FString(); }
 FString UAshveilBattleSession::GetTerrain() const { return Impl && Impl->Battle && Impl->Battle->terrain ? ToF(Impl->Battle->terrain->id) : FString(); }
@@ -57,6 +68,7 @@ TArray<FAshveilCreatureView> UAshveilBattleSession::GetActive(int32 Side) const
 			for (const std::string& T : C->types()) V.Types.Add(ToF(T));
 			V.bActive = !C->fainted();
 			V.BossShields = C->shields;
+			V.Team = C->team;
 		}
 		Out.Add(V);
 	}
@@ -71,6 +83,7 @@ TArray<FAshveilCreatureView> UAshveilBattleSession::GetParty(int32 Side) const
 	{
 		FAshveilCreatureView V = Owner->MakeView(*C->ref);
 		V.bActive = C->isActive;
+		V.Team = C->team;
 		Out.Add(V);
 	}
 	return Out;
@@ -88,6 +101,25 @@ TArray<int32> UAshveilBattleSession::GetBench() const
 	TArray<int32> Out;
 	if (Impl && Impl->Battle) for (int P : Impl->Battle->benchFor(0)) Out.Add(P);
 	return Out;
+}
+
+bool UAshveilBattleSession::CanRunInstead(int32 Slot) const { return Impl && Impl->Battle && ValidSlot(*Impl, Slot) && Impl->Battle->canRunInstead(Slot); }
+
+void UAshveilBattleSession::RunInstead(int32 Slot)
+{
+	if (!CanRunInstead(Slot)) return;
+	Impl->Battle->runInstead(Slot);
+	PutBackUnused();
+}
+
+FString UAshveilBattleSession::GetShiftOffer() const { return Impl && Impl->Battle && Impl->Battle->offer ? ToF(Impl->Battle->offer->name) : FString(); }
+
+void UAshveilBattleSession::AnswerShift(int32 PartyIndex)
+{
+	if (!Impl || !Impl->Battle || !Impl->Battle->offer) return;
+	const std::vector<int> Bench = Impl->Battle->benchFor(0);
+	Impl->Battle->shift(std::find(Bench.begin(), Bench.end(), static_cast<int>(PartyIndex)) == Bench.end() ? -1 : static_cast<int>(PartyIndex));
+	PutBackUnused();
 }
 
 void UAshveilBattleSession::ReplaceFainted(int32 Slot, int32 PartyIndex)
@@ -112,7 +144,7 @@ static ashveil::BattleCreature* PlayerActive(const FAshveilBattleImpl* Impl, int
 {
 	if (!Impl || !Impl->Battle) return nullptr;
 	auto& Act = Impl->Battle->sides[0].active;
-	return Slot >= 0 && Slot < static_cast<int32>(Act.size()) ? Act[static_cast<size_t>(Slot)] : nullptr;
+	return ValidSlot(*Impl, Slot) ? Act[static_cast<size_t>(Slot)] : nullptr;
 }
 
 bool UAshveilBattleSession::MoveSwitchesUser(int32 Slot, int32 MoveIndex) const
@@ -219,7 +251,7 @@ bool UAshveilBattleSession::AllActionsChosen() const
 	for (const auto& A : Impl->Chosen) if (A && A->kind == Action::Capture) return true;
 	for (size_t i = 0; i < Active.size(); ++i)
 	{
-		if (!Active[i] || Active[i]->fainted()) continue;
+		if (!Active[i] || Active[i]->fainted() || Active[i]->team != 0) continue;
 		if (i >= Impl->Chosen.size() || !Impl->Chosen[i]) return false;
 	}
 	return true;
@@ -236,6 +268,8 @@ void UAshveilBattleSession::CommitTurn()
 		Mine.push_back(*A);
 		if (Impl->State && TakesItem(A) && !IsReusable(*Impl, A->itemId)) Impl->State->removeItem(A->itemId);
 	}
+	// whoever fights beside the player acts by itself
+	for (const Action& A : chooseActions(*Impl->Battle, 0, 0, 1)) Mine.push_back(A);
 	std::vector<Action> Theirs = chooseActions(*Impl->Battle, 1, Impl->AiTier);
 	Impl->Battle->runTurn(Mine, Theirs);
 	Impl->Chosen.assign(Impl->Battle->sides[0].active.size(), std::nullopt);
