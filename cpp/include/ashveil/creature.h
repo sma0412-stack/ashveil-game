@@ -34,6 +34,7 @@ struct Creature {
   std::optional<OrderedMap<std::string>> moveTypes;  // move id -> type override
   std::optional<std::string> teraType;  // the type it becomes when it Terastallizes; missing = species' first type
   std::optional<int> friendship;      // 0-255; read through friendshipOf()
+  std::optional<Id> ball;             // what it was caught with
   struct Trainer { std::string name; long long id = 0; };
   struct Met { Id map; int level = 1; };
   std::optional<Trainer> ot;          // original trainer; missing means the player's own
@@ -44,6 +45,8 @@ struct Creature {
 constexpr int BASE_FRIENDSHIP = 70;
 constexpr int FRIENDSHIP_PER_LEVEL = 5;
 inline int friendshipOf(const Creature& c) { return c.friendship.value_or(BASE_FRIENDSHIP); }
+/** Friendship won or lost. Some balls make their creature fonder every time it gains some (Luxury Ball). */
+void changeFriendship(const GameData& d, Creature& c, int by);
 inline long long expForLevel(int level) { return static_cast<long long>(level) * level * level; }  // medium-fast curve
 
 /** Standard stat formula. `speciesId` may be a form id (mega, stance) to compute that form's stats. */

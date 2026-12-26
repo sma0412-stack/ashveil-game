@@ -176,7 +176,7 @@ V Battle_aimFor(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& chosen_ = a[2];
   const V t_ = ((chosen_.b() && !move_.get(k_target).is(s_randomFoe)) ? self.get(k_sides).at(chosen_.get(k_side)).get(k_active).at(chosen_.get(k_slot)).nn(V()) : V()); const bool own_ = t_.oget(k_side).eq(user_.get(k_side));
   if (move_.get(k_target).is(s_selfOrAlly)) { return ((own_ && !t_.get(k_fainted).b()) ? t_ : user_); }
-  if ((own_ && !move_.get(k_target).is(s_foe_2))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
+  if ((own_ && !move_.get(k_target).is(s_foe_3))) { return ((t_.eq(user_) || t_.get(k_fainted).b()) ? V() : t_); }
   if (((t_.b() && !own_) && !t_.get(k_fainted).b())) { return t_; }
   return Battle_randomFoe(self, {user_}).nnV([&] { return (move_.get(k_delayed).b() ? Battle_foeSide(self, {user_}).get(k_active).at(((chosen_.b() && !own_) ? chosen_.get(k_slot) : V(0.0))).nn(V()) : V()); }); return V();
 }
@@ -603,7 +603,7 @@ V Battle_calledMove(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& move_ = a[1]; const V& t_ = a[2];
   const V cm_ = move_.get(k_callsMove);
   V pool_ = V::arr({});
-  if (cm_.get(k_from).is(s_any)) { pool_ = V::arr().spread(self.get(k_data).get(k_moves).keys()).sortText(); } else if (cm_.get(k_from).is(s_ownMoves)) { pool_ = (Battle_asleep(self, {user_}).b() ? user_.get(k_ref).get(k_moves).mapV([&](const V& m_, const V&) -> V { return m_.get(k_id); }) : V::arr({})); } else if (cm_.get(k_from).is(s_party)) { pool_ = self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& p_, const V&) -> bool { return !p_.eq(user_); }).flatMap([&](const V& p_, const V&) -> V { return p_.get(k_ref).get(k_moves).mapV([&](const V& m_, const V&) -> V { return m_.get(k_id); }); }); } else if (cm_.get(k_from).is(s_lastUsed)) { pool_ = ((self.get(k_lastMoveUsedId).b() && !self.get(k_lastMoveUsedZ).b()) ? V::arr({self.get(k_lastMoveUsedId)}) : V::arr({})); } else if (cm_.get(k_from).is(s_targetChosen)) {
+  if (cm_.get(k_from).is(s_any)) { pool_ = V::arr().spread(self.get(k_data).get(k_moves).keys()).sortText(); } else if (cm_.get(k_from).is(s_ownMoves)) { pool_ = (Battle_asleep(self, {user_}).b() ? user_.get(k_ref).get(k_moves).mapV([&](const V& m_, const V&) -> V { return m_.get(k_id); }) : V::arr({})); } else if (cm_.get(k_from).is(s_party)) { pool_ = self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& p_, const V&) -> bool { return (!p_.eq(user_) && !p_.get(k_taken).b()); }).flatMap([&](const V& p_, const V&) -> V { return p_.get(k_ref).get(k_moves).mapV([&](const V& m_, const V&) -> V { return m_.get(k_id); }); }); } else if (cm_.get(k_from).is(s_lastUsed)) { pool_ = ((self.get(k_lastMoveUsedId).b() && !self.get(k_lastMoveUsedZ).b()) ? V::arr({self.get(k_lastMoveUsedId)}) : V::arr({})); } else if (cm_.get(k_from).is(s_targetChosen)) {
     const V ta_ = (t_.b() ? self.get(k_chosen).mGet(t_) : V());
     const V tm_ = ((((t_.b() && !t_.get(k_movedThisTurn).b()) && !t_.get(k_volatiles).has(s_recharge)) && ta_.oget(k_kind).is(s_move)) ? Battle_chosenMove(self, {t_, ta_}) : V());
     pool_ = (((tm_.b() && !tm_.get(k_category).is(s_status)) && !tm_.get(k_isZ).b()) ? V::arr({tm_.get(k_id)}) : V::arr({}));

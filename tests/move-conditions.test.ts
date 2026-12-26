@@ -112,7 +112,7 @@ describe("knocking off items", () => {
     expect(foe.item).toBeNull();
     b.rng = new ScriptedRng([], 0);
     b.tryCapture(active(b, 0), "capture-orb");
-    expect(b.captured?.item ?? null).toBeNull();
+    expect(b.caught[0].item).toBeNull();
   });
 });
 

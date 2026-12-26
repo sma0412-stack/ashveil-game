@@ -139,6 +139,11 @@ Stats gainEvs(const GameData& d, Creature& c, const Stats& yields) {
   return gained;
 }
 
+void changeFriendship(const GameData& d, Creature& c, int by) {
+  if (by > 0 && c.ball) if (const json* it = d.items.find(*c.ball)) if (const json* ball = get(*it, "capture")) by += static_cast<int>(num(get(ball, "friendlier"), 0));
+  c.friendship = std::max(0, std::min(255, friendshipOf(c) + by));
+}
+
 ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap) {
   ExpResult r;
   if (c.level >= levelCap || c.shadow.value_or(false)) return r;
@@ -148,7 +153,7 @@ ExpResult gainExp(const GameData& d, Creature& c, long long amount, int levelCap
   while (c.level < levelCap && c.exp >= expForLevel(c.level + 1)) {
     int oldMax = maxHp(d, c);
     c.level++;
-    c.friendship = std::min(255, friendshipOf(c) + FRIENDSHIP_PER_LEVEL);
+    changeFriendship(d, c, FRIENDSHIP_PER_LEVEL);
     c.hp += maxHp(d, c) - oldMax;
     for (const auto& l : d.getSpecies(c.speciesId).learnset) {
       bool known = std::any_of(c.moves.begin(), c.moves.end(), [&](const MoveSlot& m) { return m.id == l.move; });
@@ -192,6 +197,7 @@ json creatureToJson(const Creature& c) {
   j["hp"] = c.hp;
   j["status"] = c.status ? json(*c.status) : json(nullptr);
   if (c.friendship) j["friendship"] = *c.friendship;
+  if (c.ball) j["ball"] = *c.ball;
   if (c.moveTypes) { json o = json::object(); for (auto& [k, v] : *c.moveTypes) o[k] = v; j["moveTypes"] = o; }
   if (c.shiny) j["shiny"] = *c.shiny;
   if (c.shadow) j["shadow"] = *c.shadow;
@@ -227,6 +233,7 @@ Creature creatureFromJson(const json& j) {
   if (auto s = get(j, "hyper")) c.hyper = s->get<bool>();
   if (auto tt = get(j, "teraType")) if (tt->is_string()) c.teraType = tt->get<std::string>();
   if (auto f = get(j, "friendship")) c.friendship = f->get<int>();
+  if (auto b = get(j, "ball")) if (b->is_string()) c.ball = b->get<std::string>();
   if (auto mt = get(j, "moveTypes")) { OrderedMap<std::string> m; for (auto& [k, v] : mt->items()) m.set(k, v.get<std::string>()); c.moveTypes = m; }
   if (auto o = get(j, "ot")) c.ot = Creature::Trainer{str(get(o, "name")), static_cast<long long>(num(get(o, "id"), 0))};
   if (auto m = get(j, "met")) c.met = Creature::Met{idOf(m->at("map")), static_cast<int>(num(get(m, "level"), 1))};

@@ -92,7 +92,9 @@ TArray<int32> UAshveilBattleSession::GetBench() const
 
 void UAshveilBattleSession::ReplaceFainted(int32 Slot, int32 PartyIndex)
 {
-	if (Impl && Impl->Battle && ValidSlot(*Impl, Slot)) Impl->Battle->replace(0, Slot, PartyIndex);
+	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
+	Impl->Battle->replace(0, Slot, PartyIndex);
+	PutBackUnused();
 }
 
 void UAshveilBattleSession::ChooseMove(int32 Slot, int32 MoveIndex, int32 TargetSide, int32 TargetSlot, bool bMegaEvolve, bool bZMove, int32 SwitchInAfter, bool bTerastallize)
@@ -161,18 +163,39 @@ void UAshveilBattleSession::ChooseSwitch(int32 Slot, int32 PartyIndex)
 	Impl->Chosen[static_cast<size_t>(Slot)] = Action::switchTo(Slot, PartyIndex);
 }
 
-void UAshveilBattleSession::ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex)
+static bool TakesItem(const std::optional<Action>& A) { return A && (A->kind == Action::Item || A->kind == Action::Capture); }
+static bool IsReusable(const FAshveilBattleImpl& Impl, const ashveil::Id& ItemId) { return ashveil::truthy(ashveil::get(Impl.Battle->data.items.find(ItemId), "reusable")); }
+
+FString UAshveilBattleSession::WhyItemFails(int32 Slot, const FString& ItemId, int32 PartyIndex, int32 MoveIndex, int32 TargetSlot) const
 {
-	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
-	EnsureSlots(*Impl);
-	Impl->Chosen[static_cast<size_t>(Slot)] = Action::useItem(Slot, ToStd(ItemId), PartyIndex);
+	const ashveil::BattleCreature* C = PlayerActive(Impl.get(), Slot);
+	const std::string Id = ToStd(ItemId);
+	if (!C || !Impl->State || !Impl->Battle->data.items.has(Id)) return TEXT("It won't have any effect.");
+	const long long* InBag = Impl->State->d.bag.ptr(Id);
+	long long Left = InBag ? *InBag : 0;
+	// what another creature's turn is already spent on
+	if (!IsReusable(*Impl, Id))
+		for (size_t i = 0; i < Impl->Chosen.size(); ++i) if (static_cast<int32>(i) != Slot && TakesItem(Impl->Chosen[i]) && Impl->Chosen[i]->itemId == Id) --Left;
+	if (Left <= 0) return TEXT("There are none left!");
+	std::optional<SlotRef> At;
+	if (TargetSlot >= 0) At = SlotRef{1, TargetSlot};
+	return ToF(Impl->Battle->itemFails(*C, Id, PartyIndex, MoveIndex, At));
 }
 
-void UAshveilBattleSession::ChooseCatch(int32 Slot, const FString& BallItemId)
+void UAshveilBattleSession::ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex, int32 MoveIndex)
 {
 	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
 	EnsureSlots(*Impl);
-	Impl->Chosen[static_cast<size_t>(Slot)] = Action::capture(Slot, ToStd(BallItemId));
+	Impl->Chosen[static_cast<size_t>(Slot)] = Action::useItem(Slot, ToStd(ItemId), PartyIndex, MoveIndex);
+}
+
+void UAshveilBattleSession::ChooseCatch(int32 Slot, const FString& BallItemId, int32 TargetSlot)
+{
+	if (!Impl || !Impl->Battle || !ValidSlot(*Impl, Slot)) return;
+	EnsureSlots(*Impl);
+	std::optional<SlotRef> At;
+	if (TargetSlot >= 0) At = SlotRef{1, TargetSlot};
+	Impl->Chosen[static_cast<size_t>(Slot)] = Action::capture(Slot, ToStd(BallItemId), At);
 }
 
 void UAshveilBattleSession::ChooseRun(int32 Slot)
@@ -193,6 +216,7 @@ bool UAshveilBattleSession::AllActionsChosen() const
 {
 	if (!Impl || !Impl->Battle) return false;
 	const auto& Active = Impl->Battle->sides[0].active;
+	for (const auto& A : Impl->Chosen) if (A && A->kind == Action::Capture) return true;
 	for (size_t i = 0; i < Active.size(); ++i)
 	{
 		if (!Active[i] || Active[i]->fainted()) continue;
@@ -206,8 +230,21 @@ void UAshveilBattleSession::CommitTurn()
 	if (!Impl || !Impl->Battle || Impl->Battle->ended) return;
 	EnsureSlots(*Impl);
 	std::vector<Action> Mine;
-	for (const auto& A : Impl->Chosen) if (A) Mine.push_back(*A);
+	for (const auto& A : Impl->Chosen)
+	{
+		if (!A) continue;
+		Mine.push_back(*A);
+		if (Impl->State && TakesItem(A) && !IsReusable(*Impl, A->itemId)) Impl->State->removeItem(A->itemId);
+	}
 	std::vector<Action> Theirs = chooseActions(*Impl->Battle, 1, Impl->AiTier);
 	Impl->Battle->runTurn(Mine, Theirs);
 	Impl->Chosen.assign(Impl->Battle->sides[0].active.size(), std::nullopt);
+	PutBackUnused();
+}
+
+/** Items that were chosen but not used up after all go back into the bag. */
+void UAshveilBattleSession::PutBackUnused()
+{
+	if (!Impl || !Impl->Battle || !Impl->State) return;
+	for (const ashveil::Id& Id : Impl->Battle->takeUnused()) if (!IsReusable(*Impl, Id)) Impl->State->addItem(Id);
 }

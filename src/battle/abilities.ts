@@ -92,7 +92,7 @@ export const abilities = part({
     if (!c.hooks.illusion) return;
     const copies = c.crest?.copiesDisguise;
     const party = this.sides[c.side].party, at = party.indexOf(c);
-    for (let i = party.length - 1; i > at; i--) if (!party[i].fainted) {
+    for (let i = party.length - 1; i > at; i--) if (party[i].able) {
       // a Terastallized creature can't pass for one whose Terastallizing looks different
       if (party[i].ref !== c.ref && !(c.terastallized && party[i].species.tera)) c.illusionOf = party[i].ref;
       if (copies && c.illusionOf) {

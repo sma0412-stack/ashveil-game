@@ -1,5 +1,6 @@
 import type { GameData } from "../core/data";
 import type { Creature } from "../core/creature";
+import { rootSpecies } from "../core/forms";
 import type { Condition, Id } from "../core/types";
 
 /** 2: position became the player's centre in tile units (free movement). */
@@ -25,6 +26,8 @@ export interface GameStateData {
   respawn?: { map: Id; x: number; y: number };
   playTimeSec: number;
   rngSeed: number;
+  /** Species (and forms) the player has had, besides those with them now. Missing in older saves. */
+  caught?: Id[];
   /** The player's name and 5-digit trainer ID (summary screen). Optional so older saves load. */
   playerName?: string;
   trainerId?: number;
@@ -57,11 +60,22 @@ export class GameState {
    * Changes a faction's reputation, clamped to its range. If the faction opposes another,
    * that one moves the other way by `ratio` of the change (rounded toward zero).
    */
-  /** What key items in the bag allow in battle: Terastallizing, and Crests that needn't be held. */
-  battleRules(data: GameData): { tera: boolean; crests: Id[] } {
+  /** What the player brings into battle besides the team: what key items in the bag allow (Terastallizing, Crests that needn't be held,
+   *  snagging, likelier critical captures) and the species caught so far. */
+  battleRules(data: GameData): { tera: boolean; crests: Id[]; snags: boolean; criticalCapture: number; caught: Id[] } {
     const have = Object.keys(this.d.bag).filter((id) => this.d.bag[id] > 0).map((id) => data.items.get(id));
-    return { tera: have.some((it) => it?.enablesTera), crests: have.filter((it) => it?.crest && it.category === "key").map((it) => it!.id) };
+    return {
+      tera: have.some((it) => it?.enablesTera), crests: have.filter((it) => it?.crest && it.category === "key").map((it) => it!.id),
+      snags: have.some((it) => it?.snags), criticalCapture: Math.max(1, ...have.map((it) => it?.criticalCapture ?? 1)), caught: this.caughtDex(data),
+    };
   }
+  /** Dex numbers of every species the player has had. */
+  caughtDex(data: GameData): Id[] {
+    const ids = [...(this.d.caught ?? []), ...this.d.party.map((c) => c.speciesId), ...this.d.box.map((c) => c.speciesId)];
+    return [...new Set(ids.map((id) => rootSpecies(data.species, id)))];
+  }
+  /** Remembers that the player has had one of these, whatever becomes of it (evolution). */
+  noteCaught(id: Id) { if (!(this.d.caught ??= []).includes(id)) this.d.caught.push(id); }
   addRep(f: string, v: number) {
     const fac = this.data?.progression.factions?.find((x) => x.id === f);
     const clamp = (id: string, val: number) => {
@@ -98,6 +112,7 @@ export class GameState {
   addCreature(c: Creature) {
     // where and at what level it joined, for the summary screen (kept if it already has one)
     c.met ??= { map: this.d.position.map, level: c.level };
+    this.noteCaught(c.speciesId);
     (this.d.party.length < 6 ? this.d.party : this.d.box).push(c);
   }
 

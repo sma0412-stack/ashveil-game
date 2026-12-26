@@ -74,6 +74,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilCreatureView> GetParty() const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilCreatureView> GetBox() const;
+	/** Everything in the bag. In battle show those of each pocket; outside it, UseItem says whether one does anything. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") TArray<FAshveilBagItem> GetBag() const;
+	/** Uses something from the bag on a party member outside battle: medicine, scents, mints, items that give levels or make it evolve. MoveIndex:
+	 *  which of its moves, for an Ether. What does nothing stays in the bag (bUsed is false). */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") FAshveilItemResult UseItem(const FString& ItemId, int32 PartyIndex, int32 MoveIndex = -1);
 	/** Heals every party member (as at a rest point) and sets the respawn point to the saved position. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") void HealParty();
 	/** Box moves. Each returns "" when done, or the reason it was refused (for example, the last creature able to fight). */

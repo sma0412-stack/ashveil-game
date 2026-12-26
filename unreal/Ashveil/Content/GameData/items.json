@@ -564,6 +564,9 @@
     "id": "sitrus-berry",
     "name": "Sitrus Berry",
     "category": "held",
+    "heal": {
+      "percent": 0.25
+    },
     "description": "Held: Consumed at 1/2 max HP to recover 1/4 max HP.",
     "held": {
       "pinchHeal": {
@@ -1155,6 +1158,12 @@
     "id": "lum-berry",
     "name": "Lum Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
     "held": {
       "curesStatus": true,
       "curesVolatiles": [
@@ -1518,6 +1527,9 @@
     "id": "oran-berry",
     "name": "Oran Berry",
     "category": "held",
+    "heal": {
+      "hp": 10
+    },
     "held": {
       "pinchHeal": {
         "belowPercent": 0.5,
@@ -1538,6 +1550,11 @@
     "id": "cheri-berry",
     "name": "Cheri Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": [
+        "par"
+      ]
+    },
     "held": {
       "curesStatus": [
         "par"
@@ -1557,6 +1574,11 @@
     "id": "chesto-berry",
     "name": "Chesto Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": [
+        "slp"
+      ]
+    },
     "held": {
       "curesStatus": [
         "slp"
@@ -1576,6 +1598,12 @@
     "id": "pecha-berry",
     "name": "Pecha Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": [
+        "psn",
+        "tox"
+      ]
+    },
     "held": {
       "curesStatus": [
         "psn",
@@ -1596,6 +1624,11 @@
     "id": "rawst-berry",
     "name": "Rawst Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": [
+        "brn"
+      ]
+    },
     "held": {
       "curesStatus": [
         "brn"
@@ -1615,6 +1648,11 @@
     "id": "aspear-berry",
     "name": "Aspear Berry",
     "category": "held",
+    "heal": {
+      "cureStatus": [
+        "frz"
+      ]
+    },
     "held": {
       "curesStatus": [
         "frz"
@@ -1634,6 +1672,11 @@
     "id": "persim-berry",
     "name": "Persim Berry",
     "category": "held",
+    "heal": {
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
     "held": {
       "curesVolatiles": [
         "confusion"
@@ -1790,21 +1833,27 @@
   {
     "id": "full-heal",
     "name": "Full Heal",
-    "description": "Cures any status condition.",
+    "description": "Cures any status condition and confusion.",
     "category": "healing",
     "heal": {
-      "cureStatus": true
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
     },
     "price": 400
   },
   {
     "id": "full-restore",
     "name": "Full Restore",
-    "description": "Fully restores HP and cures any status condition.",
+    "description": "Fully restores HP and cures any status condition and confusion.",
     "category": "healing",
     "heal": {
       "percent": 1,
-      "cureStatus": true
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
     },
     "price": 3000
   },
@@ -3038,6 +3087,9 @@
     "id": "leppa-berry",
     "name": "Leppa Berry",
     "category": "held",
+    "heal": {
+      "pp": 10
+    },
     "description": "Held: Consumed when a move runs out of PP to restore its PP by 10.",
     "held": {
       "berry": true,
@@ -4444,6 +4496,9 @@
     "id": "berry-juice",
     "name": "Berry Juice",
     "category": "held",
+    "heal": {
+      "hp": 20
+    },
     "description": "Held: Consumed at 1/2 max HP to restore 20 HP.",
     "held": {
       "pinchHeal": {
@@ -9367,5 +9422,1154 @@
     "id": "reborn-flower",
     "name": "Reborn Flower",
     "category": "evolution"
+  },
+  {
+    "id": "ultra-potion",
+    "name": "Ultra Potion",
+    "category": "healing",
+    "heal": {
+      "hp": 200
+    },
+    "price": 2200,
+    "description": "Restores 200 HP."
+  },
+  {
+    "id": "fresh-water",
+    "name": "Fresh Water",
+    "category": "healing",
+    "heal": {
+      "hp": 30
+    },
+    "price": 200,
+    "description": "Water high in minerals. Restores 30 HP."
+  },
+  {
+    "id": "soda-pop",
+    "name": "Soda Pop",
+    "category": "healing",
+    "heal": {
+      "hp": 50
+    },
+    "price": 300,
+    "description": "A fizzy drink. Restores 50 HP."
+  },
+  {
+    "id": "lemonade",
+    "name": "Lemonade",
+    "category": "healing",
+    "heal": {
+      "hp": 70
+    },
+    "price": 350,
+    "description": "A very sweet drink. Restores 70 HP."
+  },
+  {
+    "id": "moomoo-milk",
+    "name": "Moomoo Milk",
+    "category": "healing",
+    "heal": {
+      "hp": 100
+    },
+    "price": 1500,
+    "description": "Nourishing milk. Restores 100 HP."
+  },
+  {
+    "id": "sweet-heart",
+    "name": "Sweet Heart",
+    "category": "healing",
+    "heal": {
+      "hp": 20
+    },
+    "description": "Very sweet chocolate. Restores 20 HP."
+  },
+  {
+    "id": "vanilla-ice-cream",
+    "name": "Vanilla Ice Cream",
+    "category": "healing",
+    "heal": {
+      "hp": 30
+    },
+    "price": 400,
+    "description": "Restores 30 HP."
+  },
+  {
+    "id": "choc-ice-cream",
+    "name": "Choc Ice Cream",
+    "category": "healing",
+    "heal": {
+      "hp": 70
+    },
+    "price": 600,
+    "description": "Restores 70 HP."
+  },
+  {
+    "id": "berry-ice-cream",
+    "name": "Berry Ice Cream",
+    "category": "healing",
+    "heal": {
+      "hp": 90
+    },
+    "price": 800,
+    "description": "Restores 90 HP."
+  },
+  {
+    "id": "blue-moon-ice-cream",
+    "name": "Blue Moon Ice Cream",
+    "category": "healing",
+    "heal": {
+      "hp": 200
+    },
+    "price": 20000,
+    "description": "Restores 200 HP and makes a creature as fond of you as it can be.",
+    "friendship": [
+      255,
+      255,
+      255
+    ]
+  },
+  {
+    "id": "strawberry-cake",
+    "name": "Strawberry Cake",
+    "category": "healing",
+    "heal": {
+      "hp": 150
+    },
+    "price": 3700,
+    "description": "Restores 150 HP."
+  },
+  {
+    "id": "energy-powder",
+    "name": "Energy Powder",
+    "category": "healing",
+    "heal": {
+      "hp": 50
+    },
+    "price": 500,
+    "description": "Very bitter. Restores 50 HP, but creatures hate the taste.",
+    "friendship": [
+      -5,
+      -5,
+      -10
+    ]
+  },
+  {
+    "id": "energy-root",
+    "name": "Energy Root",
+    "category": "healing",
+    "heal": {
+      "hp": 200
+    },
+    "price": 800,
+    "description": "An extremely bitter root. Restores 200 HP, but creatures hate the taste.",
+    "friendship": [
+      -10,
+      -10,
+      -15
+    ]
+  },
+  {
+    "id": "antidote",
+    "name": "Antidote",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "psn",
+        "tox"
+      ]
+    },
+    "price": 100,
+    "description": "Cures poison."
+  },
+  {
+    "id": "burn-heal",
+    "name": "Burn Heal",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "brn"
+      ]
+    },
+    "price": 250,
+    "description": "Heals a burn."
+  },
+  {
+    "id": "ice-heal",
+    "name": "Ice Heal",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "frz"
+      ]
+    },
+    "price": 250,
+    "description": "Thaws a frozen creature out."
+  },
+  {
+    "id": "awakening",
+    "name": "Awakening",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "slp"
+      ]
+    },
+    "price": 250,
+    "description": "Wakes a sleeping creature up."
+  },
+  {
+    "id": "parlyz-heal",
+    "name": "Parlyz Heal",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "par"
+      ]
+    },
+    "price": 200,
+    "description": "Cures paralysis."
+  },
+  {
+    "id": "casteliacone",
+    "name": "Casteliacone",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "price": 100,
+    "description": "Soft-serve ice cream. Cures any status condition and confusion."
+  },
+  {
+    "id": "lava-cookie",
+    "name": "Lava Cookie",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "price": 200,
+    "description": "A cookie baked on a volcano. Cures any status condition and confusion."
+  },
+  {
+    "id": "old-gateau",
+    "name": "Old Gateau",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "price": 200,
+    "description": "An old forest's secret specialty. Cures any status condition and confusion."
+  },
+  {
+    "id": "razz-berry-tart",
+    "name": "Razz Berry Tart",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "price": 1700,
+    "description": "A tart full of berries. Cures any status condition and confusion."
+  },
+  {
+    "id": "heal-powder",
+    "name": "Heal Powder",
+    "category": "healing",
+    "heal": {
+      "cureStatus": true,
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "price": 450,
+    "description": "Very bitter. Cures any status condition and confusion, but creatures hate the taste.",
+    "friendship": [
+      -5,
+      -5,
+      -10
+    ]
+  },
+  {
+    "id": "revival-herb",
+    "name": "Revival Herb",
+    "category": "healing",
+    "heal": {
+      "revive": true,
+      "percent": 1
+    },
+    "price": 2800,
+    "description": "A terribly bitter herb. Revives a fainted creature with all its HP, but it won't thank you for it.",
+    "friendship": [
+      -15,
+      -15,
+      -20
+    ]
+  },
+  {
+    "id": "ether",
+    "name": "Ether",
+    "category": "healing",
+    "heal": {
+      "pp": 10
+    },
+    "price": 1200,
+    "description": "Restores 10 PP of one move."
+  },
+  {
+    "id": "max-ether",
+    "name": "Max Ether",
+    "category": "healing",
+    "heal": {
+      "pp": "all"
+    },
+    "price": 2000,
+    "description": "Restores all the PP of one move."
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "category": "healing",
+    "heal": {
+      "pp": 10,
+      "everyMove": true
+    },
+    "price": 3000,
+    "description": "Restores 10 PP of every move."
+  },
+  {
+    "id": "max-elixir",
+    "name": "Max Elixir",
+    "category": "healing",
+    "heal": {
+      "pp": "all",
+      "everyMove": true
+    },
+    "price": 4500,
+    "description": "Restores all the PP of every move."
+  },
+  {
+    "id": "blue-flute",
+    "name": "Blue Flute",
+    "category": "healing",
+    "heal": {
+      "cureStatus": [
+        "slp"
+      ]
+    },
+    "description": "A glass flute whose tune wakes a sleeping creature up. It can be used again and again.",
+    "sound": true,
+    "reusable": true
+  },
+  {
+    "id": "yellow-flute",
+    "name": "Yellow Flute",
+    "category": "healing",
+    "heal": {
+      "cureVolatiles": [
+        "confusion"
+      ]
+    },
+    "description": "A glass flute whose tune snaps a creature out of confusion. It can be used again and again.",
+    "sound": true,
+    "reusable": true
+  },
+  {
+    "id": "red-flute",
+    "name": "Red Flute",
+    "category": "healing",
+    "heal": {
+      "cureVolatiles": [
+        "infatuation"
+      ]
+    },
+    "description": "A glass flute whose tune snaps a creature out of infatuation. It can be used again and again.",
+    "sound": true,
+    "reusable": true
+  },
+  {
+    "id": "x-attack",
+    "name": "X Attack",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "atk": 2
+      }
+    },
+    "price": 1000,
+    "description": "Sharply raises the Attack of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-defense",
+    "name": "X Defense",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "def": 2
+      }
+    },
+    "price": 2000,
+    "description": "Sharply raises the Defense of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-atk",
+    "name": "X Sp. Atk",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spa": 2
+      }
+    },
+    "price": 1000,
+    "description": "Sharply raises the Sp. Atk of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-def",
+    "name": "X Sp. Def",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spd": 2
+      }
+    },
+    "price": 2000,
+    "description": "Sharply raises the Sp. Def of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-speed",
+    "name": "X Speed",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spe": 2
+      }
+    },
+    "price": 1000,
+    "description": "Sharply raises the Speed of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-accuracy",
+    "name": "X Accuracy",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "acc": 2
+      }
+    },
+    "price": 1000,
+    "description": "Sharply raises the accuracy of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-attack-3",
+    "name": "X Attack 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "atk": 3
+      }
+    },
+    "description": "Drastically raises the Attack of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-defense-3",
+    "name": "X Defense 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "def": 3
+      }
+    },
+    "description": "Drastically raises the Defense of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-atk-3",
+    "name": "X Sp. Atk 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spa": 3
+      }
+    },
+    "description": "Drastically raises the Sp. Atk of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-def-3",
+    "name": "X Sp. Def 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spd": 3
+      }
+    },
+    "description": "Drastically raises the Sp. Def of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-speed-3",
+    "name": "X Speed 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spe": 3
+      }
+    },
+    "description": "Drastically raises the Speed of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-accuracy-3",
+    "name": "X Accuracy 3",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "acc": 3
+      }
+    },
+    "description": "Drastically raises the accuracy of a creature in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-attack-6",
+    "name": "X Attack 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "atk": 6
+      }
+    },
+    "description": "Raises the Attack of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-defense-6",
+    "name": "X Defense 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "def": 6
+      }
+    },
+    "description": "Raises the Defense of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-atk-6",
+    "name": "X Sp. Atk 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spa": 6
+      }
+    },
+    "description": "Raises the Sp. Atk of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-sp-def-6",
+    "name": "X Sp. Def 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spd": 6
+      }
+    },
+    "description": "Raises the Sp. Def of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-speed-6",
+    "name": "X Speed 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "spe": 6
+      }
+    },
+    "description": "Raises the Speed of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "x-accuracy-6",
+    "name": "X Accuracy 6",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "acc": 6
+      }
+    },
+    "description": "Raises the accuracy of a creature in battle as far as it goes.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "dire-hit",
+    "name": "Dire Hit",
+    "category": "battle",
+    "inBattle": {
+      "volatile": "focus-energy"
+    },
+    "price": 1000,
+    "description": "Greatly raises a creature's critical-hit ratio in battle.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "dire-hit-3",
+    "name": "Dire Hit 3",
+    "category": "battle",
+    "inBattle": {
+      "volatile": "razor-focus"
+    },
+    "description": "Makes every hit of a creature a critical one, unless something prevents that.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "guard-spec",
+    "name": "Guard Spec.",
+    "category": "battle",
+    "inBattle": {
+      "sideCondition": "mist"
+    },
+    "price": 1500,
+    "description": "Keeps foes from lowering your side's stats for five turns.",
+    "friendship": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "max-mushrooms",
+    "name": "Max Mushrooms",
+    "category": "battle",
+    "inBattle": {
+      "stats": {
+        "atk": 1,
+        "def": 1,
+        "spa": 1,
+        "spd": 1,
+        "spe": 1
+      }
+    },
+    "description": "Raises all the stats of a creature in battle."
+  },
+  {
+    "id": "decoy-doll",
+    "name": "Decoy Doll",
+    "category": "battle",
+    "inBattle": {
+      "escape": true
+    },
+    "price": 300,
+    "description": "A doll that draws wild creatures away. You get away from any battle with one for sure."
+  },
+  {
+    "id": "waking-flute",
+    "name": "Waking Flute",
+    "category": "battle",
+    "inBattle": {
+      "wakesAll": true
+    },
+    "description": "A flute whose tune wakes everyone on the field up, on both sides. It can be used again and again.",
+    "sound": true,
+    "reusable": true
+  },
+  {
+    "id": "joy-scent",
+    "name": "Joy Scent",
+    "category": "battle",
+    "inBattle": {
+      "calms": true
+    },
+    "description": "A scent that calms a Shadow creature in Hyper Mode down, in battle or outside.",
+    "friendship": [
+      5,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "net-orb",
+    "name": "Net Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "types": [
+            "Bug",
+            "Water"
+          ],
+          "times": 3.5
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works far better on Bug and Water creatures."
+  },
+  {
+    "id": "dive-orb",
+    "name": "Dive Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "place": "water",
+          "times": 3.5
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works far better on and under the water."
+  },
+  {
+    "id": "nest-orb",
+    "name": "Nest Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "maxLevel": 30,
+          "perLevelBelow": 41
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works better the lower the level of the creature."
+  },
+  {
+    "id": "repeat-orb",
+    "name": "Repeat Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "owned": true,
+          "times": 3.5
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works far better on species you have caught before."
+  },
+  {
+    "id": "timer-orb",
+    "name": "Timer Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "perTurn": 0.3,
+          "max": 4
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works better the more turns a battle has taken."
+  },
+  {
+    "id": "dusk-orb",
+    "name": "Dusk Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "place": "dark",
+          "times": 3
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works far better in dark places, such as caves."
+  },
+  {
+    "id": "quick-orb",
+    "name": "Quick Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "untilTurn": 1,
+          "times": 5
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works five times as well if thrown on the first turn of a battle."
+  },
+  {
+    "id": "heal-orb",
+    "name": "Heal Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "heals": true
+    },
+    "price": 300,
+    "description": "Restores the caught creature's HP and PP and cures its status."
+  },
+  {
+    "id": "friend-orb",
+    "name": "Friend Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "friendship": 150
+    },
+    "price": 300,
+    "description": "The caught creature is fond of you right away."
+  },
+  {
+    "id": "luxury-orb",
+    "name": "Luxury Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "friendlier": 1
+    },
+    "price": 1000,
+    "description": "So comfortable that the caught creature grows fonder of you faster."
+  },
+  {
+    "id": "fast-orb",
+    "name": "Fast Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "when": [
+        {
+          "baseSpeed": 100,
+          "times": 4
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better on creatures that are quick by nature."
+  },
+  {
+    "id": "level-orb",
+    "name": "Level Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "when": [
+        {
+          "levelRatio": 4,
+          "times": 8
+        },
+        {
+          "levelRatio": 2,
+          "times": 4
+        },
+        {
+          "levelRatio": 1,
+          "times": 2
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better the higher your own creature's level is above the wild one's."
+  },
+  {
+    "id": "lure-orb",
+    "name": "Lure Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "when": [
+        {
+          "place": "fishing",
+          "times": 5
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better on creatures hooked with a rod."
+  },
+  {
+    "id": "heavy-orb",
+    "name": "Heavy Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "byWeight": [
+        {
+          "from": 300,
+          "add": 30
+        },
+        {
+          "from": 200,
+          "add": 20
+        },
+        {
+          "from": 100,
+          "add": 0
+        },
+        {
+          "from": 0,
+          "add": -20
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better on very heavy creatures, and worse on light ones."
+  },
+  {
+    "id": "love-orb",
+    "name": "Love Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "when": [
+        {
+          "mate": true,
+          "times": 8
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better on a creature of the same species as your own and the other gender."
+  },
+  {
+    "id": "moon-orb",
+    "name": "Moon Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "cap": 255,
+      "when": [
+        {
+          "evolvesWith": "moon-stone",
+          "times": 4
+        }
+      ]
+    },
+    "price": 300,
+    "description": "Works better on creatures whose family evolves with the Moon Stone."
+  },
+  {
+    "id": "dream-orb",
+    "name": "Dream Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "status": [
+            "slp"
+          ],
+          "times": 4
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Works better on sleeping creatures."
+  },
+  {
+    "id": "steam-orb",
+    "name": "Steam Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "types": [
+            "Water",
+            "Fire"
+          ],
+          "times": 3.5
+        }
+      ]
+    },
+    "price": 1200,
+    "description": "Works far better on Water and Fire creatures."
+  },
+  {
+    "id": "mineral-orb",
+    "name": "Mineral Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "when": [
+        {
+          "types": [
+            "Rock",
+            "Ground",
+            "Steel"
+          ],
+          "times": 3.5
+        }
+      ]
+    },
+    "price": 1200,
+    "description": "Works far better on Rock, Ground and Steel creatures."
+  },
+  {
+    "id": "beast-orb",
+    "name": "Beast Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 0.1,
+      "when": [
+        {
+          "species": [
+            "793",
+            "794",
+            "795",
+            "796",
+            "797",
+            "798",
+            "799",
+            "803",
+            "804",
+            "805",
+            "806"
+          ],
+          "times": 5
+        }
+      ]
+    },
+    "price": 1000,
+    "description": "Made for Ultra Beasts: every other orb hardly works on them, and this one hardly on anything else."
+  },
+  {
+    "id": "glitter-orb",
+    "name": "Glitter Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "shiny": true
+    },
+    "description": "Whatever it catches turns out to be a shiny one."
+  },
+  {
+    "id": "master-orb",
+    "name": "Master Orb",
+    "category": "capture",
+    "capture": {
+      "rate": 1,
+      "sure": true
+    },
+    "description": "Never fails to catch a wild creature."
+  },
+  {
+    "id": "snag-machine",
+    "name": "Snag Machine",
+    "category": "key",
+    "snags": true,
+    "description": "Lets your orbs catch trainers' Shadow creatures too."
+  },
+  {
+    "id": "catching-charm",
+    "name": "Catching Charm",
+    "category": "key",
+    "criticalCapture": 2,
+    "description": "Critical captures are twice as likely."
   }
 ]

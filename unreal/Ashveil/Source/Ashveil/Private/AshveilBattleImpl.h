@@ -16,6 +16,8 @@ struct FAshveilBattleImpl
 	const ashveil::json* Trainer = nullptr;
 	int AiTier = 1;
 	bool bWild = false;
+	/** The game being played, whose bag the items come from. */
+	std::shared_ptr<ashveil::GameState> State;
 	/** Player actions chosen this turn, by active slot. */
 	std::vector<std::optional<ashveil::Action>> Chosen;
 	size_t LogSeen = 0;

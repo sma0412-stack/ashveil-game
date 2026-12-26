@@ -1,22 +1,72 @@
 import type { Action, Battle, BattleCreature, SideId, SlotRef } from "./battle";
-import type { MoveDef } from "../core/types";
+import { chance } from "../core/rng";
+import type { Id, ItemDef, MoveDef } from "../core/types";
 
 /**
  * Trainer AI. Tier 0: random legal move. Tier 1: highest expected damage.
  * Tier 2: tier 1 plus KO awareness, priority when slower, field/setup moves on turn 1,
  * mega/Z usage, and switching out of hopeless matchups. Tiers 1+ skip moves the target is immune
  * to; tier 2 also skips status moves that would fail (status already there, hazard at max layers,
- * weather already up, stats already maxed).
+ * weather already up, stats already maxed). A trainer of any tier who has items uses them (itemFor).
  */
 export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
   const actions: Action[] = [];
-  const s = b.sides[side];
+  const s = b.sides[side], bag = [...s.items];
   const reservedSwitch = new Set<number>();
   s.active.forEach((c, slot) => {
     if (!c || c.fainted) return;
-    actions.push(chooseFor(b, c, slot, tier, reservedSwitch));
+    const a = (bag.length ? itemFor(b, c, slot, bag) : null) ?? chooseFor(b, c, slot, tier, reservedSwitch);
+    if (a.kind === "item") bag.splice(bag.indexOf(a.itemId), 1);
+    actions.push(a);
   });
   return actions;
+}
+
+/**
+ * What c's trainer takes out of the bag this turn instead of having c do something, by the rule of thumb of the Essentials games: HP when
+ * c is down to a quarter (and often enough at half), a cure for sleep or frost (for anything else now and then), sometimes a boost, and
+ * a fallen creature brought back when nobody else is left to come in.
+ */
+function itemFor(b: Battle, c: BattleCreature, slot: number, bag: Id[]): Action | null {
+  if (c.noChoice) return null;
+  const party = b.ownSide(c).party, me = party.indexOf(c), kinds = [...new Set(bag)];
+  const works = kinds.filter((id) => !b.itemFails(c, id, me)).map((id) => b.data.getItem(id));
+  const use = (it: ItemDef, partyIndex: number): Action => ({ kind: "item", slot, itemId: it.id, partyIndex });
+  const given = (it: ItemDef) => (it.heal?.hp ?? 0) + c.maxHp * (it.heal?.percent ?? 0), lost = c.maxHp - c.hp;
+  // not a sleep that is nearly over, nor something c makes use of
+  const helps = !!c.status && (!!c.hooks.statMultipliers?.some((m) => m.statused) || !!c.hooks.basePower?.some((m) => m.statuses?.includes(c.status!)) || (!!c.hooks.poisonHeal && (c.status === "psn" || c.status === "tox")));
+  const ill = (!!c.status && !helps && !(c.status === "slp" && c.sleepTurns <= 2)) || (c.volatiles.get("confusion") ?? 0) > 1;
+  const cures = (it: ItemDef) => !!it.heal && !!(it.heal.cureStatus || it.heal.cureVolatiles?.length);
+  // something that does both is for when both are needed, and otherwise the last resort
+  const both = ill && c.hp <= (c.maxHp * 2) / 3 ? -1 : 2;
+
+  const potions = lost > 0 ? works.filter((it) => given(it) > 0) : [];
+  if (potions.length && (c.hp <= c.maxHp / 4 || (c.hp <= c.maxHp / 2 && chance(b.rng, 0.3)))) {
+    const rank = (it: ItemDef) => (cures(it) ? both : 1);
+    potions.sort((x, y) => rank(x) - rank(y) || given(x) - given(y));
+    return use(potions.find((it) => given(it) >= lost * 0.75) ?? potions[potions.length - 1], me);
+  }
+  const remedies = ill ? works.filter(cures) : [];
+  if (remedies.length && (c.status === "slp" || c.status === "frz" || chance(b.rng, 0.4))) {
+    const rank = (it: ItemDef) => (given(it) > 0 ? both : Array.isArray(it.heal!.cureStatus) ? 0 : 1);
+    remedies.sort((x, y) => rank(x) - rank(y));
+    return use(remedies[0], me);
+  }
+  // a boost to something it uses: whatever raises the most
+  const has = (category: string) => c.ref.moves.some((m) => b.data.getMove(m.id).category === category);
+  const boosts = works.filter((it) => it.inBattle && (!it.inBattle.stats || Object.keys(it.inBattle.stats).some((k) => (k === "atk" ? has("physical") : k === "spa" ? has("special") : k !== "acc"))));
+  if (boosts.length && chance(b.rng, 0.3)) {
+    const worth = (it: ItemDef) => Object.values(it.inBattle!.stats ?? {}).reduce((n, v) => n + (v ?? 0), 0);
+    boosts.sort((x, y) => worth(y) - worth(x));
+    return use(boosts[0], me);
+  }
+  const fallen = party.map((p, i) => i).filter((i) => party[i].fainted && !party[i].isActive);
+  const revives = kinds.map((id) => b.data.getItem(id)).filter((it) => it.heal?.revive);
+  if (fallen.length && revives.length && (!b.benchFor(c.side).length || chance(b.rng, 0.4))) {
+    revives.sort((x, y) => (y.heal!.percent ?? 0.5) - (x.heal!.percent ?? 0.5));
+    return use(revives[0], fallen[fallen.length - 1]);
+  }
+  return null;
 }
 
 function expected(b: Battle, user: BattleCreature, target: BattleCreature, move: MoveDef) {
@@ -191,7 +241,7 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
   const on = mv.target === "ally" ? b.allyOf(c) : AT_OWN.includes(mv.target) ? c : t;
   if (!on) return 0;
   const foeSide = b.foeSide(c);
-  const foesLeft = foeSide.party.filter((x) => !x.fainted).length;
+  const foesLeft = foeSide.party.filter((x) => x.able).length;
   let score = 0;
   for (const e of mv.onHitEffects) {
     switch (e.type) {

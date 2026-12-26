@@ -10,8 +10,10 @@ export interface SlotRef { side: SideId; slot: number }
 export type Action =
   | { kind: "move"; slot: number; moveIndex: number; target?: SlotRef; mega?: boolean; z?: boolean; tera?: boolean; switchTo?: number }
   | { kind: "switch"; slot: number; partyIndex: number }
-  | { kind: "item"; slot: number; itemId: Id; partyIndex: number }
-  | { kind: "capture"; slot: number; itemId: Id }
+  /** partyIndex: whom it is for; moveIndex: which of its moves (Ether). */
+  | { kind: "item"; slot: number; itemId: Id; partyIndex: number; moveIndex?: number }
+  /** A ball takes up the whole side's turn. target: at whom, if there is a choice. */
+  | { kind: "capture"; slot: number; itemId: Id; target?: SlotRef }
   | { kind: "run"; slot: number }
   /** The trainer calls out to the creature instead of having it do something. */
   | { kind: "call"; slot: number };
@@ -36,6 +38,8 @@ export interface Side {
   /** A swapPositions castle has been used by this side. */
   castled?: boolean;
   trainer?: TrainerDef;
+  /** What the trainer has left to use (the player's bag is the game's business). */
+  items: Id[];
 }
 export interface BattleOptions {
   format: Format;
@@ -59,6 +63,14 @@ export interface BattleOptions {
   asksWhoComesIn?: boolean;
   /** Crests each side has that work without being held (item ids). */
   crests?: [Id[], Id[]];
+  /** Items the foe's side can use, besides its trainer's own. */
+  foeItems?: Id[];
+  /** For balls: the species (dex numbers) the player has caught so far, what kind of place this is ("dark", "water", "fishing"), whether
+   *  trainers' Shadow creatures can be taken, and how many times as likely critical captures are. */
+  caught?: Id[];
+  places?: string[];
+  snags?: boolean;
+  criticalCapture?: number;
 }
 /** A creature that leaves once the current action is over. */
 export interface Exit {

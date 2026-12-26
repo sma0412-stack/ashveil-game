@@ -38,6 +38,7 @@ struct GameStateData {
   std::optional<Respawn> respawn;
   double playTimeSec = 0;
   long long rngSeed = 12345;
+  std::optional<std::vector<Id>> caught;  // species the player has had, besides those with them now; missing in older saves
   std::optional<std::string> playerName;  // summary screen; optional so older saves load
   std::optional<long long> trainerId;
 };
@@ -79,8 +80,13 @@ class GameState {
   /** Adds to the party (max 6) or the box. */
   void addCreature(Creature c) {
     if (!c.met) c.met = Creature::Met{d.position.map, c.level};  // where and at what level it joined
+    noteCaught(c.speciesId);
     (d.party.size() < 6 ? d.party : d.box).push_back(std::move(c));
   }
+  /** Remembers that the player has had one of these, whatever becomes of it (evolution). */
+  void noteCaught(const Id& id) { if (!d.caught) d.caught.emplace(); if (!contains(*d.caught, id)) d.caught->push_back(id); }
+  /** Dex numbers of every species the player has had. */
+  std::vector<Id> caughtDex(const GameData& data) const;
   /** Party to box. Returns the refusal message, or "" when done. */
   std::string deposit(int partyIndex) {
     if (partyIndex < 0 || partyIndex >= static_cast<int>(d.party.size())) return "There's nothing there.";

@@ -46,13 +46,13 @@ describe("revive items", () => {
     const lead = mon(data, "3", 50), benched = mon(data, "1", 50), healthy = mon(data, "1", 50);
     benched.hp = 0; benched.status = "psn";
     const b = battle(data, [lead, benched, healthy], [mon(data, "1", 50)]);
-    b.useItem(b.sides[0], "rekindle-ash", 1);
+    b.useItem(active(b, 0), "rekindle-ash", 1);
     const bc = b.sides[0].party[1];
     expect(bc.hp).toBe(Math.floor(bc.maxHp * 0.5));
     expect(bc.status).toBeNull();
     expect(b.log.at(-1)).toContain("was revived!");
     const before = b.sides[0].party[2].hp;
-    b.useItem(b.sides[0], "rekindle-ash", 2);
+    b.useItem(active(b, 0), "rekindle-ash", 2);
     expect(b.sides[0].party[2].hp).toBe(before);
     expect(b.log.at(-1)).toBe("It won't have any effect.");
     expect(active(b, 0).fainted).toBe(false);

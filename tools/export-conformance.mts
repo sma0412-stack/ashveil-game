@@ -18,6 +18,7 @@ import type { GameData } from "../src/core/data";
 import { Battle, type Action, type BattleOptions } from "../src/battle/battle";
 import { chooseActions } from "../src/battle/ai";
 import { calcStats, createCreature, creatureFromTrainerMon, defaultMoves, type Creature } from "../src/core/creature";
+import { rootSpecies } from "../src/core/forms";
 import { SeededRng, type Rng } from "../src/core/rng";
 import type { BossDef } from "../src/core/types";
 
@@ -35,6 +36,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     foeBosses: sc.foeBosses?.map((id) => (id ? data.getBoss(id) : null)),
     startTerrain: sc.startTerrain, startWeather: sc.startWeather,
     teraAllowed: sc.teraAllowed, aiTerastallizesAll: sc.aiTerastallizesAll, asksWhoComesIn: sc.asksWhoComesIn, crests: sc.crests,
+    foeItems: sc.foeItems, caught: sc.caught, places: sc.places, snags: sc.snags, criticalCapture: sc.criticalCapture,
   };
   const b = new Battle(data, p0, p1, opts);
   b.start();
@@ -49,7 +51,8 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
     for (let gaps = b.pendingReplacements(0); gaps.length && !b.ended; gaps = b.pendingReplacements(0)) b.replace(0, gaps[0], b.benchFor(0).at(sc.asksWhoComesIn ? -1 : 0)!);
   }
   return {
-    log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, captured: !!b.captured, turn: b.turn,
+    log: b.log, winner: b.winner, ended: b.ended, fled: b.fled, caught: b.caught.map((c) => p1.indexOf(c)), unused: b.unused, turn: b.turn,
+    money: [b.moneyScattered, b.prizeMultiplier], finds: b.afterBattleFinds().map((f) => [p0.indexOf(f.creature), f.item]),
     p0: b.sides[0].party.map((c) => strip(c.ref)), p1: b.sides[1].party.map((c) => strip(c.ref)),
   };
 }
@@ -68,6 +71,11 @@ interface BattleCase {
   aiTerastallizesAll?: boolean;
   asksWhoComesIn?: boolean;
   crests?: [string[], string[]];
+  foeItems?: string[];
+  caught?: string[];
+  places?: string[];
+  snags?: boolean;
+  criticalCapture?: number;
   tier0: number;
   tier1: number;
   script?: { turn: number; action: Action }[];
@@ -152,7 +160,8 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
   rareItemPool = items.filter((i) => RARE_ITEM_KEYS.some((k) => i.held && k in i.held)).map((i) => i.id);
   berryPool = items.filter((i) => i.held?.berry && (i.held.pinchHeal || i.held.pinchStats || i.held.curesStatus)).map((i) => i.id);
   const captureItems = items.filter((i) => i.capture).map((i) => i.id);
-  const healItems = items.filter((i) => i.heal).map((i) => i.id);
+  const bagItems = items.filter((i) => i.heal || i.inBattle).map((i) => i.id);
+  const roots = [...data.species.values()].filter((s) => !s.baseSpecies).map((s) => s.id);
   const terrains = [...data.terrains.keys()];
   const weathers = [...data.weather.keys()];
   const trainers = [...data.trainers.keys()];
@@ -218,19 +227,26 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
       const teraTypes = [...Object.keys(data.typechart.chart), "Stellar"];
       for (const c of [...p0, ...p1]) if (maybe(0.6)) c.teraType = pick(teraTypes);
     }
-    if (sc.wild && maybe(0.6)) {
+    // the bag: anything on anyone (most of it would be refused by the menu, but the engine has to agree on that too), balls, running away
+    const fromBag = (): Action => ({ kind: "item", slot: 0, itemId: pick(bagItems), partyIndex: int(0, p0.length - 1), ...(maybe(0.7) ? { moveIndex: int(0, 3) } : {}) });
+    const ball = (): Action => ({ kind: "capture", slot: 0, itemId: pick(captureItems), ...(maybe(0.3) ? { target: { side: 1, slot: int(0, 1) } } : {}) });
+    if (maybe(sc.wild ? 0.6 : 0.25)) {
       sc.script = [];
       for (let t = 1; t <= 6; t++) {
         if (!maybe(0.35)) continue;
         const r = R.next();
-        const action: Action = r < 0.5 && captureItems.length ? { kind: "capture", slot: 0, itemId: pick(captureItems) }
-          : r < 0.75 ? { kind: "run", slot: 0 }
-          : healItems.length ? { kind: "item", slot: 0, itemId: pick(healItems), partyIndex: int(0, p0.length - 1) }
-          : { kind: "run", slot: 0 };
-        sc.script.push({ turn: t, action });
+        sc.script.push({ turn: t, action: r < (sc.wild ? 0.5 : 0.1) && captureItems.length ? ball() : r < 0.6 && sc.wild ? { kind: "run", slot: 0 } : bagItems.length ? fromBag() : { kind: "run", slot: 0 } });
       }
     }
-    if (!sc.wild && maybe(0.25) && p0.length > 1) sc.script = [{ turn: int(1, 3), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
+    if (bagItems.length && maybe(0.2)) sc.foeItems = Array.from({ length: int(1, 4) }, () => pick(bagItems));
+    if (sc.script?.some((x) => x.action.kind === "capture")) {
+      if (maybe(0.4)) sc.places = [pick(["dark", "water", "fishing"])];
+      if (maybe(0.5)) sc.criticalCapture = 2;
+      const known = pick([0, 5, 40, 200, 700]);
+      sc.caught = roots.length > known ? roots.slice(0, known) : roots;
+      if (maybe(0.5)) sc.caught = [...new Set([...sc.caught, ...p1.map((c) => rootSpecies(data.species, c.speciesId))])];
+    }
+    if (!sc.wild && !sc.script && maybe(0.25) && p0.length > 1) sc.script = [{ turn: int(1, 3), action: { kind: "switch", slot: 0, partyIndex: p0.length - 1 } }];
     // a scripted switch is the only time a chasing move (Pursuit) does its thing, so arm the foe with one now and then
     const chasers = [...data.moves.values()].filter((m) => m.hitsSwitchingTarget).map((m) => m.id);
     if (sc.script?.some((x) => x.action.kind === "switch") && chasers.length && maybe(0.4)) {
@@ -304,6 +320,8 @@ for (const [ds, dir] of Object.entries(DATASETS) as [keyof typeof DATASETS, stri
         for (const id of [pick(own), pick(own)]) if (!c.moves.some((m) => m.id === id)) c.moves.splice(0, c.moves.length >= 4 ? 1 : 0, { id, pp: 1, maxPp: 1 });
         c.hp = Math.min(c.hp, calcStats(data, c).hp);
       }
+      // snagging a trainer's
+      if (!sc.wild && maybe(0.4)) { sc.snags = maybe(0.8); sc.script = [1, 2, 3].map((turn) => ({ turn, action: ball() })); }
       if (maybe(0.6)) (sc.script ??= []).push(...[int(1, 3), int(4, 6)].filter((t) => !sc.script!.some((x) => x.turn === t)).map((turn) => ({ turn, action: { kind: "call" as const, slot: 0 } })));
     }
     // a crystal is nothing without a creature and a move that go with it

@@ -53,11 +53,31 @@ namespace
 		return std::nullopt;
 	}
 
+	/** What the map says about the place, for balls that work better somewhere ("dark", "water", "fishing"). */
+	std::vector<std::string> MapPlaces(const GameData& D, const FString& MapId)
+	{
+		std::vector<std::string> Out;
+		if (MapId.IsEmpty() || !D.maps.has(ToStd(MapId))) return Out;
+		if (const json* P = get(D.getMap(ToStd(MapId)), "places")) for (const json& E : *P) Out.push_back(E.get<std::string>());
+		return Out;
+	}
+
 	std::vector<std::string> ToStdList(const TArray<FString>& A)
 	{
 		std::vector<std::string> Out;
 		for (const FString& S : A) Out.push_back(ToStd(S));
 		return Out;
+	}
+
+	FAshveilEvolution ToEvolution(const Creature& C, const EvoResult& R)
+	{
+		FAshveilEvolution E;
+		E.Uid = ToF(C.uid);
+		E.FromSpecies = ToF(R.from);
+		E.ToSpecies = ToF(R.to);
+		for (const Id& M : R.learned) E.LearnedMoves.Add(ToF(M));
+		for (const Id& M : R.offered) E.OfferedMoves.Add(ToF(M));
+		return E;
 	}
 }
 
@@ -249,6 +269,94 @@ bool UAshveilGameSubsystem::TeachMove(const FString& Uid, int32 ForgetIndex, con
 		for (Creature& C : *List)
 			if (C.uid == U) return replaceMove(*Data, C, ForgetIndex, ToStd(MoveId));
 	return false;
+}
+
+TArray<FAshveilBagItem> UAshveilGameSubsystem::GetBag() const
+{
+	TArray<FAshveilBagItem> Out;
+	if (!Data || !State) return Out;
+	for (const auto& [Id, Count] : State->d.bag)
+	{
+		const json* Item = Count > 0 ? Data->items.find(Id) : nullptr;
+		if (!Item) continue;
+		const json* Heal = get(*Item, "heal");
+		FAshveilBagItem V;
+		V.Id = ToF(Id);
+		V.Name = ToF(str(get(*Item, "name")));
+		V.Description = ToF(str(get(*Item, "description")));
+		V.Count = static_cast<int32>(Count);
+		V.Pocket = Heal ? TEXT("medicine") : get(*Item, "capture") ? TEXT("orb") : get(*Item, "inBattle") ? TEXT("battle") : TEXT("");
+		V.bForOneMove = Heal && truthy(get(*Heal, "pp")) && !truthy(get(*Heal, "everyMove"));
+		V.bReusable = truthy(get(*Item, "reusable"));
+		Out.Add(V);
+	}
+	return Out;
+}
+
+FAshveilItemResult UAshveilGameSubsystem::UseItem(const FString& ItemId, int32 PartyIndex, int32 MoveIndex)
+{
+	FAshveilItemResult Out;
+	if (!Data || !State || PartyIndex < 0 || PartyIndex >= static_cast<int32>(State->d.party.size())) return Out;
+	const std::string Id = ToStd(ItemId);
+	const json* Item = Data->items.find(Id);
+	const long long* InBag = State->d.bag.ptr(Id);
+	if (!Item || !InBag || *InBag <= 0) return Out;
+	Creature& C = State->d.party[static_cast<size_t>(PartyIndex)];
+	const std::string Name = displayName(*Data, C);
+
+	auto Evolve = [&](EvoTrigger T)
+	{
+		std::optional<EvoResult> R = tryEvolve(*Data, C, T);
+		if (R) Out.Evolutions.Add(ToEvolution(C, *R));
+		if (R) State->noteCaught(R->to);
+		return R.has_value();
+	};
+	if (const int Levels = static_cast<int>(num(get(*Item, "levelUp"), 0)); Levels > 0)
+	{
+		const int Cap = State->levelCap(*Data), Target = std::min({100, Cap, C.level + Levels});
+		if (C.level < Target)
+		{
+			const bool bDown = C.hp <= 0;
+			const ExpResult R = gainExp(*Data, C, expForLevel(Target) - C.exp, Cap);
+			if (bDown) C.hp = 0; // a new level does not revive it
+			Out.bUsed = R.levelsGained > 0;
+			if (Out.bUsed) Out.Messages.Add(ToF(Name + " grew to Lv. " + std::to_string(C.level) + "!"));
+			for (const ashveil::Id& M : R.offered) { FAshveilMoveOffer O; O.Uid = ToF(C.uid); O.MoveId = ToF(M); Out.MoveOffers.Add(O); }
+			EvoTrigger T;
+			T.kind = EvoTrigger::LevelUp;
+			T.switches = State->d.switches;
+			if (Out.bUsed) Evolve(T);
+		}
+	}
+	else if (const json* Mint = get(*Item, "mint"))
+	{
+		const std::string Nature = str(get(*Mint, "nature"));
+		Out.bUsed = C.mintNature.value_or(C.nature) != Nature;
+		if (Out.bUsed)
+		{
+			// its own nature stays, the stats grow as the mint's does
+			C.mintNature = Nature == C.nature ? std::nullopt : std::optional<ashveil::Id>(Nature);
+			Out.Messages.Add(ToF(Name + "'s stats may grow differently now that it has smelled the " + str(get(*Item, "name")) + "!"));
+		}
+	}
+	else if (str(get(*Item, "category")) == "evolution")
+	{
+		EvoTrigger T;
+		T.kind = EvoTrigger::Item;
+		T.item = Id;
+		Out.bUsed = Evolve(T);
+	}
+	else if (get(*Item, "heal") || get(*Item, "inBattle"))
+	{
+		if (std::optional<std::vector<std::string>> Lines = treat(*Data, Id, C, Name, MoveIndex))
+		{
+			Out.bUsed = true;
+			for (const std::string& L : *Lines) Out.Messages.Add(ToF(L));
+		}
+	}
+	if (!Out.bUsed) Out.Messages.Add(TEXT("It won't have any effect."));
+	else if (!truthy(get(*Item, "reusable"))) State->removeItem(Id);
+	return Out;
 }
 
 void UAshveilGameSubsystem::HealParty()
@@ -471,6 +579,8 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 		return nullptr;
 	}
 	std::vector<Creature*> Mine, Theirs;
+	State->d.party.reserve(6); // the battle points at these, also while something caught joins them
+	Impl->State = State;
 	for (Creature& C : State->d.party) Mine.push_back(&C);
 	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
 	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
@@ -483,6 +593,7 @@ UAshveilBattleSession* UAshveilGameSubsystem::BeginBattle(std::shared_ptr<FAshve
 	applyBag(*Data, *State, O);
 	O.wild = Impl->bWild;
 	O.startTerrain = MapTerrain(*Data, ToF(State->d.position.map));
+	O.places = MapPlaces(*Data, ToF(State->d.position.map));
 	if (Impl->Trainer)
 	{
 		O.foeTrainer = Impl->Trainer;
@@ -530,6 +641,8 @@ UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& Bos
 	Impl->Foes.push_back(creatureFromTrainerMon(*Data, *Mon, *Rng));
 	// Boss battles need the boss definition in the options, so they are built here rather than in BeginBattle.
 	std::vector<Creature*> Mine, Theirs;
+	State->d.party.reserve(6); // the battle points at these, also while something caught joins them
+	Impl->State = State;
 	for (Creature& C : State->d.party) Mine.push_back(&C);
 	for (Creature& C : Impl->Foes) Theirs.push_back(&C);
 	for (const Creature& C : State->d.party) Impl->LevelsBefore[C.uid] = C.level;
@@ -543,6 +656,7 @@ UAshveilBattleSession* UAshveilGameSubsystem::StartBossBattle(const FString& Bos
 	applyBag(*Data, *State, O);
 	O.foeBosses = {&Def};
 	O.startTerrain = MapTerrain(*Data, MapId);
+	O.places = MapPlaces(*Data, MapId);
 	Impl->Battle = std::make_unique<Battle>(*Data, Mine, Theirs, O);
 	std::string Intro = str(get(Def, "entryText"), "{name} appeared!");
 	const std::string Name = displayName(*Data, Impl->Foes[0]);
@@ -579,7 +693,7 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 	FAshveilBattleImpl& I = *Session->Impl;
 	Battle& B = *I.Battle;
 	const bool bPlayerLost = B.winner && *B.winner == 1;
-	Out.bWon = !bPlayerLost && ((B.winner && *B.winner == 0) || B.fled || B.captured);
+	Out.bWon = !bPlayerLost && ((B.winner && *B.winner == 0) || B.fled);
 
 	for (const Battle::MoveOffer& O : B.moveOffers)
 	{
@@ -588,18 +702,33 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 		Offer.MoveId = ToF(O.move);
 		Out.MoveOffers.Add(Offer);
 	}
-	if (B.captured)
+	std::vector<std::string> Finds;
+	if (!bPlayerLost)
+		for (const Battle::Find& F : B.afterBattleFinds())
+		{
+			F.creature->item = F.item;
+			Finds.push_back(displayName(*Data, *F.creature) + " found " + str(get(Data->items.find(F.item), "name")) + "!");
+		}
+	for (const Creature* C : B.caught)
 	{
-		Creature Caught = *B.captured;
-		State->addCreature(std::move(Caught));
+		const bool bToBox = State->d.party.size() >= 6;
+		Creature Got = *C;
+		if (bToBox) healCreature(*Data, Got);
+		Out.Messages.Add(ToF(displayName(*Data, Got) + (bToBox ? " was sent to the box." : " joined your team!")));
+		State->addCreature(std::move(Got));
 		Out.bCaught = true;
 	}
-	if (B.winner && *B.winner == 0 && I.Trainer)
+	for (const std::string& L : Finds) Out.Messages.Add(ToF(L));
+	auto Pay = [&](double Amount, const char* Before, const char* After)
 	{
-		const long long Reward = static_cast<long long>(num(get(*I.Trainer, "reward"), 0));
-		State->d.money += Reward;
-		Out.MoneyGained = static_cast<int32>(Reward);
-	}
+		const long long Sum = static_cast<long long>(Amount * B.prizeMultiplier);
+		if (Sum <= 0) return;
+		State->d.money += Sum;
+		Out.MoneyGained += static_cast<int32>(Sum);
+		Out.Messages.Add(ToF(Before + std::to_string(Sum) + After));
+	};
+	if (B.winner && *B.winner == 0 && I.Trainer) Pay(num(get(*I.Trainer, "reward"), 0), "Got ", " money.");
+	if (!bPlayerLost) Pay(B.moneyScattered, "Picked up ", " money!");
 	if (bPlayerLost)
 	{
 		State->d.money /= 2;
@@ -629,13 +758,8 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 		T.switches = State->d.switches;
 		if (std::optional<EvoResult> R = tryEvolve(*Data, C, T))
 		{
-			FAshveilEvolution E;
-			E.Uid = ToF(C.uid);
-			E.FromSpecies = ToF(R->from);
-			E.ToSpecies = ToF(R->to);
-			for (const Id& M : R->learned) E.LearnedMoves.Add(ToF(M));
-			for (const Id& M : R->offered) E.OfferedMoves.Add(ToF(M));
-			Out.Evolutions.Add(E);
+			Out.Evolutions.Add(ToEvolution(C, *R));
+			State->noteCaught(R->to);
 		}
 	}
 	if (ActiveBattle == Session) ActiveBattle = nullptr;

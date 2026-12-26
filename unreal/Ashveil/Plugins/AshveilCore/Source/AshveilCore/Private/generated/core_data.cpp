@@ -121,6 +121,11 @@ V f_need(const Args& a) {
   return v_; return V();
 }
 
+V GameData_getItem(const V& self, const Args& a) {
+  const V& id_ = a[0];
+  return f_need({self.get(k_items), id_, s_item}); return V();
+}
+
 V GameData_bossFor(const V& self, const Args& a) {
   const V& p_ = a[0];
   if (!p_.oget(k_boss).b()) { return V::null(); }
@@ -130,11 +135,6 @@ V GameData_bossFor(const V& self, const Args& a) {
 V GameData_getSpecies(const V& self, const Args& a) {
   const V& id_ = a[0];
   return f_need({self.get(k_species), id_, s_species}); return V();
-}
-
-V GameData_getItem(const V& self, const Args& a) {
-  const V& id_ = a[0];
-  return f_need({self.get(k_items), id_, s_item}); return V();
 }
 
 V GameData_getMove(const V& self, const Args& a) {

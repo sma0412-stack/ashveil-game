@@ -6,11 +6,52 @@ namespace gen {
 V f_chooseActions(const Args& a) {
   const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2];
   const V actions_ = V::arr({});
-  const V s_ = b_.get(k_sides).at(side_);
+  const V s_ = b_.get(k_sides).at(side_); const V bag_ = V::arr().spread(s_.get(k_items));
   const V reservedSwitch_ = V::set();
   s_.get(k_active).forEach([&](const V& c_, const V& slot_) -> void { if ((!c_.b() || c_.get(k_fainted).b())) { return; }
-    actions_.push({f_chooseFor({b_, c_, slot_, tier_, reservedSwitch_})}); });
+    const V a_ = (js::truthy(bag_.len()) ? f_itemFor({b_, c_, slot_, bag_}) : V::null()).nnV([&] { return f_chooseFor({b_, c_, slot_, tier_, reservedSwitch_}); });
+    if (a_.get(k_kind).is(s_item)) { bag_.splice({V(bag_.indexOf(a_.get(k_itemId))), V(1.0)}); }
+    actions_.push({a_}); });
   return actions_; return V();
+}
+
+V f_itemFor(const Args& a) {
+  const V& b_ = a[0]; const V& c_ = a[1]; const V& slot_ = a[2]; const V& bag_ = a[3];
+  if (c_.get(k_noChoice).b()) { return V::null(); }
+  const V party_ = Battle_ownSide(b_, {c_}).get(k_party); const double me_ = party_.indexOf(c_); const V kinds_ = V::arr().spread(V::set(bag_));
+  const V works_ = kinds_.filter([&](const V& id_, const V&) -> bool { return !Battle_itemFails(b_, {c_, id_, V(me_)}).b(); }).mapV([&](const V& id_, const V&) -> V { return GameData_getItem(b_.get(k_data), {id_}); });
+  const auto use_ = [&](const Args& a) -> V { const V& it_ = a[0]; const V& partyIndex_ = a[1]; return V::rec().p(k_kind, s_item).p(k_slot, slot_).p(k_itemId, it_.get(k_id)).p(k_partyIndex, partyIndex_); };
+  const auto given_ = [&](const Args& a) -> V { const V& it_ = a[0]; return it_.get(k_heal).oget(k_hp).nn(V(0.0)).add(V((c_.get(k_maxHp).n() * js::nnN(it_.get(k_heal).oget(k_percent), 0.0)))); }; const double lost_ = (c_.get(k_maxHp).n() - c_.get(k_hp).n());
+  const bool helps_ = (!!c_.get(k_status).b() && ((!!js::optB(c_.get(k_hooks).get(k_statMultipliers), [&](const V& o1) { return o1.some([&](const V& m_, const V&) -> bool { return m_.get(k_statused).b(); }); }) || !!js::optB(c_.get(k_hooks).get(k_basePower), [&](const V& o4) { return o4.some([&](const V& m_, const V&) -> bool { return js::optB(m_.get(k_statuses), [&](const V& o5) { return o5.includes(c_.get(k_status)); }); }); })) || (!!c_.get(k_hooks).get(k_poisonHeal).b() && (c_.get(k_status).is(s_psn) || c_.get(k_status).is(s_tox)))));
+  const bool ill_ = (((!!c_.get(k_status).b() && !helps_) && !(c_.get(k_status).is(s_slp) && (c_.get(k_sleepTurns).n() <= 2.0))) || (js::nnN(c_.get(k_volatiles).mGet(s_confusion), 0.0) > 1.0));
+  const auto cures_ = [=](const Args& a) -> bool { const V& it_ = a[0]; return (!!it_.get(k_heal).b() && !!(it_.get(k_heal).get(k_cureStatus).b() || it_.get(k_heal).get(k_cureVolatiles).oget(k_length).b())); };
+  const double both_ = ((ill_ && (c_.get(k_hp).n() <= ((c_.get(k_maxHp).n() * 2.0) / 3.0))) ? -1.0 : 2.0);
+  const V potions_ = ((lost_ > 0.0) ? works_.filter([&](const V& it_, const V&) -> bool { return (given_({it_}).n() > 0.0); }) : V::arr({}));
+  if ((js::truthy(potions_.len()) && ((c_.get(k_hp).n() <= (c_.get(k_maxHp).n() / 4.0)) || ((c_.get(k_hp).n() <= (c_.get(k_maxHp).n() / 2.0)) && f_chance({b_.get(k_rng), V(0.3)}).b())))) {
+    const auto rank_ = [&](const Args& a) -> double { const V& it_ = a[0]; return (cures_({it_}) ? both_ : 1.0); };
+    potions_.sort([&](const V& x_, const V& y_) -> double { return V(js::NN{rank_({x_}), rank_({y_})}.sub()).orV([&] { return V(js::NN{given_({x_}).n(), given_({y_}).n()}.sub()); }).n(); });
+    return use_({potions_.find([&](const V& it_, const V&) -> bool { return (given_({it_}).n() >= (lost_ * 0.75)); }).nnV([&] { return potions_.at((potions_.len() - 1.0)); }), V(me_)});
+  }
+  const V remedies_ = (ill_ ? works_.filter([&](const V& x12, const V& i13) -> bool { return cures_({x12, i13}); }) : V::arr({}));
+  if ((js::truthy(remedies_.len()) && ((c_.get(k_status).is(s_slp) || c_.get(k_status).is(s_frz)) || f_chance({b_.get(k_rng), V(0.4)}).b()))) {
+    const auto rank_ = [&](const Args& a) -> double { const V& it_ = a[0]; return ((given_({it_}).n() > 0.0) ? both_ : (it_.get(k_heal).get(k_cureStatus).isArr() ? 0.0 : 1.0)); };
+    remedies_.sort([&](const V& x_, const V& y_) -> double { return js::NN{rank_({x_}), rank_({y_})}.sub(); });
+    return use_({remedies_.at(0.0), V(me_)});
+  }
+  const auto has_ = [&](const Args& a) -> bool { const V& category_ = a[0]; return c_.get(k_ref).get(k_moves).some([&](const V& m_, const V&) -> bool { return GameData_getMove(b_.get(k_data), {m_.get(k_id)}).get(k_category).eq(category_); }); };
+  const V boosts_ = works_.filter([&](const V& it_, const V&) -> bool { return (it_.get(k_inBattle).b() && (!it_.get(k_inBattle).get(k_stats).b() || js::objKeys(it_.get(k_inBattle).get(k_stats)).some([&](const V& k_, const V&) -> bool { return (k_.is(s_atk) ? has_({s_physical}) : (k_.is(s_spa) ? has_({s_special}) : !k_.is(s_acc))); }))); });
+  if ((js::truthy(boosts_.len()) && f_chance({b_.get(k_rng), V(0.3)}).b())) {
+    const auto worth_ = [&](const Args& a) -> V { const V& it_ = a[0]; return js::objValues(it_.get(k_inBattle).get(k_stats).nnV([&] { return V::rec(); })).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(v_.nn(V(0.0))); }, V(0.0)); };
+    boosts_.sort([&](const V& x_, const V& y_) -> double { return js::NN{worth_({y_}).n(), worth_({x_}).n()}.sub(); });
+    return use_({boosts_.at(0.0), V(me_)});
+  }
+  const V fallen_ = party_.mapV([&](const V& p_, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return (party_.at(i_).get(k_fainted).b() && !party_.at(i_).get(k_isActive).b()); });
+  const V revives_ = kinds_.mapV([&](const V& id_, const V&) -> V { return GameData_getItem(b_.get(k_data), {id_}); }).filter([&](const V& it_, const V&) -> bool { return it_.get(k_heal).oget(k_revive).b(); });
+  if (((js::truthy(fallen_.len()) && js::truthy(revives_.len())) && (!js::truthy(Battle_benchFor(b_, {c_.get(k_side)}).len()) || f_chance({b_.get(k_rng), V(0.4)}).b()))) {
+    revives_.sort([&](const V& x_, const V& y_) -> double { return (js::nnN(y_.get(k_heal).get(k_percent), 0.5) - js::nnN(x_.get(k_heal).get(k_percent), 0.5)); });
+    return use_({revives_.at(0.0), fallen_.at((fallen_.len() - 1.0))});
+  }
+  return V::null(); return V();
 }
 
 V f_chooseFor(const Args& a) {
@@ -114,7 +155,7 @@ V f_statusMoveScore(const Args& a) {
   const V on_ = (mv_.get(k_target).is(s_ally_2) ? Battle_allyOf(b_, {c_}) : (c_AT_OWN().includes(mv_.get(k_target)) ? c_ : t_));
   if (!on_.b()) { return V(0.0); }
   const V foeSide_ = Battle_foeSide(b_, {c_});
-  const double foesLeft_ = foeSide_.get(k_party).filter([&](const V& x_, const V&) -> bool { return !x_.get(k_fainted).b(); }).len();
+  const double foesLeft_ = foeSide_.get(k_party).filter([&](const V& x_, const V&) -> bool { return x_.get(k_able).b(); }).len();
   V score_ = V(0.0);
   for (js::Iter it1(mv_.get(k_onHitEffects)); it1.next();) { const V e_ = it1.value();
     { static const js::Cases cases2{"setPseudo", "setSideCondition", "setWeather", "setTerrain", "setHazard", "stat", "volatile", "rest", "clearConditions", "cutHp", "clearAllBoosts", "forceSwitch", "selfSwitch", "status", "heal"};
@@ -247,7 +288,7 @@ V f_matchUp(const Args& a) {
   return V(((hit_ + first_) - ((worst_ / 4.0) * js::minOf({2.0, (c_.get(k_maxHp).n() / c_.get(k_hp).n())})))); return V();
 }
 
-const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe_2, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
+const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe_3, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
 
 const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_2, s_selfOrAlly, s_allies}); }(); return v; }
 

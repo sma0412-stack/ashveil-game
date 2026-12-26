@@ -21,7 +21,7 @@ import { parseAst } from "vite";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(root, "cpp", "src", "generated");
 /** What the rest of the C++ core calls, besides the methods of Battle and BattleCreature. */
-const ROOTS = [["src/battle/ai.ts", "chooseActions"]];
+const ROOTS = [["src/battle/ai.ts", "chooseActions"], ["src/core/bag.ts", "treat"]];
 /** The classes that are translated; a method of anything else (the random source) is a function kept in a property. */
 const CLASSES = ["Battle", "BattleCreature", "GameData"];
 
@@ -333,7 +333,7 @@ class Fn {
         const spread = a.some((x) => x.type === "SpreadElement");
         return X(`js::${name}Of(${spread ? this.ArrayExpression({ type: "ArrayExpression", elements: a }).c : `{${a.map((x) => this.num(x)).join(", ")}}`})`, "n", reads());
       }
-      const f = { floor: "std::floor", ceil: "std::ceil", trunc: "std::trunc", abs: "std::fabs", round: "js::round", pow: "std::pow" }[name];
+      const f = { floor: "std::floor", ceil: "std::ceil", trunc: "std::trunc", abs: "std::fabs", round: "js::round", pow: "std::pow", sqrt: "std::sqrt" }[name];
       if (!f) stop(n, `Math.${name} not supported`);
       return X(`${f}(${a.map((x) => this.num(x)).join(", ")})`, "n", reads());
     }

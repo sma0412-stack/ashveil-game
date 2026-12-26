@@ -148,6 +148,35 @@ struct FAshveilMoveOffer
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString MoveId;
 };
 
+/** One kind of thing in the bag. */
+USTRUCT(BlueprintType)
+struct FAshveilBagItem
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Id;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Name;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Description;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 Count = 0;
+	/** Its pocket in battle: "medicine" and "battle" (for ChooseItem), "orb" (for ChooseCatch), or empty when it is no use there. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Pocket;
+	/** It is for one move of the creature (an Ether): ask which one and pass it on as MoveIndex. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bForOneMove = false;
+	/** It works again and again (a flute). */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bReusable = false;
+};
+
+/** What came of using an item outside battle (UseItem). */
+USTRUCT(BlueprintType)
+struct FAshveilItemResult
+{
+	GENERATED_BODY()
+	/** False: it would have done nothing and is still in the bag. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bUsed = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Messages;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilEvolution> Evolutions;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilMoveOffer> MoveOffers;
+};
+
 /** What happened when a battle was closed with FinishBattle. */
 USTRUCT(BlueprintType)
 struct FAshveilBattleOutcome
@@ -160,6 +189,8 @@ struct FAshveilBattleOutcome
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString RespawnMap;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D RespawnTile = FVector2D::ZeroVector;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bCaught = false;
+	/** Lines to show once the battle screen is gone: who joined the team or went to the box, what was found, money. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Messages;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MoneyGained = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilEvolution> Evolutions;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilMoveOffer> MoveOffers;

@@ -259,6 +259,7 @@ export class GameData {
   validate(): string[] {
     const errs: string[] = [];
     const chk = (cond: boolean, msg: string) => { if (!cond) errs.push(msg); };
+    const places = (list: string[] | undefined, where: string) => { for (const p of list ?? []) chk(["dark", "water", "fishing"].includes(p), `${where}: unknown kind of place ${p}`); };
     const types = new Set(this.typechart.types), dark = this.typechart.shadow;
     if (dark) {
       types.add(dark.type);
@@ -307,6 +308,7 @@ export class GameData {
         Object.keys(m.moveOverrides ?? {}).forEach((id) => chk(this.moves.has(id), `${w}${where}: unknown move ${id} in moveOverrides`));
         Object.keys(m.abilityOverrides ?? {}).forEach((id) => chk(this.abilities.has(id), `${w}${where}: unknown ability ${id} in abilityOverrides`));
         Object.keys(m.itemOverrides ?? {}).forEach((id) => chk(this.items.has(id), `${w}${where}: unknown item ${id} in itemOverrides`));
+        places(m.places, `${w}${where}`);
         m.pseudo?.forEach((id) => chk(this.pseudo.has(id), `${w}${where}: unknown pseudo ${id}`));
         Object.keys(m.weatherTurns ?? {}).forEach((id) => chk(this.weather.has(id), `${w}${where}: unknown weather ${id} in weatherTurns`));
         m.onSwitchIn?.forEach((r) => rule(r, `${where} onSwitchIn`));
@@ -404,6 +406,7 @@ export class GameData {
           chk(resolveFormKey(this.species, root, key) !== null, `species ${s.id}: ability ${ab} form "${key}" does not resolve`);
         }
       }
+      if (s.caughtWith) chk(!!this.items.get(s.caughtWith)?.capture, `species ${s.id}: caughtWith ${s.caughtWith} is no ball`);
       if (s.tera?.type) chk(s.tera.type === "Stellar" || types.has(s.tera.type), `species ${s.id}: tera.type ${s.tera.type} unknown`);
       if (s.tera?.ability) chk(this.abilities.has(s.tera.ability), `species ${s.id}: tera.ability ${s.tera.ability} unknown`);
       if (s.tera?.form) chk(resolveFormKey(this.species, root, s.tera.form) !== null, `species ${s.id}: tera.form "${s.tera.form}" does not resolve`);
@@ -457,6 +460,16 @@ export class GameData {
     };
     for (const a of this.abilities.values()) hooks(a.hooks, `ability ${a.id}`);
     for (const it of this.items.values()) {
+      const use = it.inBattle;
+      if (use?.volatile) chk(this.volatiles.has(use.volatile), `item ${it.id}: unknown volatile ${use.volatile}`);
+      if (use?.sideCondition) chk(this.sideConditions.has(use.sideCondition), `item ${it.id}: unknown side condition ${use.sideCondition}`);
+      for (const v of it.heal?.cureVolatiles ?? []) chk(builtIn.includes(v) || this.volatiles.has(v), `item ${it.id}: unknown volatile ${v}`);
+      for (const r of it.capture?.when ?? []) {
+        for (const t of r.types ?? []) chk(types.has(t), `item ${it.id}: capture names unknown type ${t}`);
+        for (const id of r.species ?? []) chk(this.species.has(String(id)), `item ${it.id}: capture names unknown species ${id}`);
+        if (r.evolvesWith) chk(this.items.has(r.evolvesWith), `item ${it.id}: capture names unknown item ${r.evolvesWith}`);
+        if (r.place) places([r.place], `item ${it.id}`);
+      }
       for (const id of it.held?.stuckTo ?? []) chk(this.species.has(String(id)), `item ${it.id}: stuckTo names unknown species ${id}`);
       for (const k of it.crest ?? []) {
         for (const id of [...k.species, ...(k.stats?.of ? [k.stats.of] : [])]) chk(this.species.has(String(id)), `item ${it.id}: crest names unknown species ${id}`);
@@ -485,6 +498,7 @@ export class GameData {
     }
     for (const t of this.trainers.values()) {
       chk(t.format !== "doubles" || t.party.length >= 2, `trainer ${t.id}: doubles needs 2+ creatures`);
+      for (const id of t.items ?? []) { const it = this.items.get(id); chk(!!it && !!(it.heal || it.inBattle), `trainer ${t.id}: item ${id} ${it ? "is of no use in battle" : "is unknown"}`); }
       t.party.forEach((p, i) => {
         const where = `trainer ${t.id} slot ${i}`;
         this.validateMon(p, where, chk);
@@ -509,6 +523,7 @@ export class GameData {
       for (const row of map.tiles) for (const ch of row) chk(ch in map.legend, `map ${map.id}: tile '${ch}' not in legend`);
       map.warps.forEach((wp) => chk(this.maps.has(String(wp.toMap)), `map ${map.id}: warp to unknown map ${wp.toMap}`));
       if (map.battleTerrain) chk(this.terrains.has(map.battleTerrain), `map ${map.id}: unknown battleTerrain ${map.battleTerrain}`);
+      places(map.places, `map ${map.id}`);
       if (map.fastTravelNode) chk(!!map.tiles[map.fastTravelNode.y]?.[map.fastTravelNode.x], `map ${map.id}: fast travel node off-map`);
       map.npcs.forEach((n) => chk(!map.legend[map.tiles[n.y]?.[n.x]]?.solid, `map ${map.id}: npc ${n.id} placed on a solid/missing tile`));
       map.encounters?.table.forEach((e) => {

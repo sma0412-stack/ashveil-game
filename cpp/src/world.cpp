@@ -248,7 +248,10 @@ void applyBag(const GameData& d, const GameState& s, BattleOptions& o) {
     if (!it) continue;
     if (truthy(get(*it, "enablesTera"))) o.teraAllowed[0] = true;
     if (get(*it, "crest") && str(get(*it, "category")) == "key") o.crests[0].push_back(id);
+    if (truthy(get(*it, "snags"))) o.snags = true;
+    o.criticalCapture = std::max(o.criticalCapture, num(get(*it, "criticalCapture"), 1));
   }
+  o.caught = s.caughtDex(d);
 }
 
 // ======================================================================= overworld rules

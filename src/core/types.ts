@@ -70,6 +70,8 @@ export interface SpeciesDef {
   /** For a form entry: the id of the base species. */
   baseSpecies?: Id;
   catchRate?: number;
+  /** The one ball that works on it as it should; every other has a tenth of the chance (Ultra Beasts). */
+  caughtWith?: Id;
   baseExp?: number;
   /** Weight in kg (Low Kick, Heavy Slam...). Missing on a custom form: the base dex species' weight is used. */
   weightKg?: number;
@@ -1371,11 +1373,82 @@ export interface AbilityDef {
 }
 
 // ---------- items.json ----------
+export interface HealDef {
+  /** HP given back: so many, and this share of the maximum. */
+  hp?: number;
+  percent?: number;
+  /** Cures any major status, or only these. */
+  cureStatus?: boolean | MajorStatus[];
+  /** Ends these temporary conditions of a creature on the field (confusion, infatuation). */
+  cureVolatiles?: string[];
+  /** PP given back to the move picked, or with everyMove to all of them. */
+  pp?: number | "all";
+  everyMove?: boolean;
+  /** Only works on a fainted creature, which comes back with `percent` of its max HP and without its status. */
+  revive?: boolean;
+}
+export interface BattleUse {
+  /** For a creature of one's own on the field: stat stages (X Attack), a condition (Dire Hit), one for its whole side (Guard Spec.). */
+  stats?: Partial<Record<BoostKey, number>>;
+  volatile?: Id;
+  sideCondition?: Id;
+  /** Gets the player away from wild creatures for sure (Poké Doll). */
+  escape?: boolean;
+  /** Wakes everyone on the field up (Poké Flute). */
+  wakesAll?: boolean;
+  /** Ends Hyper Mode (scents). Nothing else from the bag works on a creature in it. */
+  calms?: boolean;
+}
+/** A ball. The chance goes by the target's catch rate times the ball's, its HP and its status. */
+export interface CaptureDef {
+  rate: number;
+  /** It never fails (Master Ball). */
+  sure?: boolean;
+  /** The ball is better or worse in some cases: the first of these that fits takes the place of `rate`. */
+  when?: CaptureRule[];
+  /** Added to the target's catch rate by its weight in kg, the first entry it is heavy enough for counting (Heavy Ball). */
+  byWeight?: { from: number; add: number }[];
+  /** The catch rate with all that added is this at most. */
+  cap?: number;
+  /** What a caught creature gets: healed (Heal Ball), this much friendship to start with (Friend Ball), a shiny coat; friendlier: that much
+   *  more friendship every time it gains some (Luxury Ball). */
+  heals?: boolean;
+  friendship?: number;
+  shiny?: boolean;
+  friendlier?: number;
+}
+/** All the conditions given have to hold. */
+export interface CaptureRule {
+  times?: number;
+  /** Instead of `times`: 1 and this much more for each turn gone by, up to `max` (Timer Ball); or for each level below `from`, a tenth (Nest Ball). */
+  perTurn?: number;
+  perLevelBelow?: number;
+  max?: number;
+  /** The target has one of these types, is one of these species, has one of these statuses. */
+  types?: string[];
+  species?: Id[];
+  status?: MajorStatus[];
+  /** Only up to this turn (Quick Ball: 1). */
+  untilTurn?: number;
+  maxLevel?: number;
+  /** The highest level on the thrower's side of the field is at least this many times the target's; above 1 it can be equal, at 1 it can't (Level Ball). */
+  levelRatio?: number;
+  /** Base Speed of at least this much (Fast Ball). */
+  baseSpeed?: number;
+  /** The player has caught its species before (Repeat Ball). */
+  owned?: boolean;
+  /** The battle takes place somewhere like this, or the field up counts as such: "dark", "water", "fishing" (Dusk, Dive, Lure Ball). */
+  place?: string;
+  /** One of the same species and the other gender stands on the thrower's side (Love Ball). */
+  mate?: boolean;
+  /** Someone of its family evolves with this item (Moon Ball). */
+  evolvesWith?: Id;
+}
 export interface ItemDef {
   id: Id;
   name: string;
   description?: string;
-  category: "healing" | "capture" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
+  category: "healing" | "capture" | "battle" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
   /** Outside battle: the holder's stats change as if it had this nature; its own nature stays (mints). */
   mint?: { nature: Id };
   /** Power when thrown with a flingsItem move, and the status or volatile it gives the target. */
@@ -1388,11 +1461,23 @@ export interface ItemDef {
   blocksEvolution?: boolean | Id[];
   /** Raises the level by this much outside battle, up to the chapter level cap (Ember Drop). */
   levelUp?: number;
-  /** `revive`: only works on a fainted creature, bringing it back with `percent` of its max HP. */
-  heal?: { hp?: number; percent?: number; cureStatus?: boolean; revive?: boolean };
+  /** What it mends when used from the bag, in battle or outside. */
+  heal?: HealDef;
+  /** What else it does when used from the bag in battle. */
+  inBattle?: BattleUse;
+  /** Friendship gained (or lost, for bitter medicine) by whoever it is used on: below 100, below 200, from 200 on. */
+  friendship?: [number, number, number];
+  /** It works by its sound: nothing for a creature that sounds do nothing to (flutes). */
+  sound?: boolean;
+  /** Using it doesn't use it up (flutes). */
+  reusable?: boolean;
+  /** Key items, working while in the bag: the player's balls also catch trainers' Shadow creatures (Snag Machine); critical captures are
+   *  this many times as likely (Catching Charm). */
+  snags?: boolean;
+  criticalCapture?: number;
   /** Shop price in money. Selling gives half. Missing or 0: cannot be bought or sold. */
   price?: number;
-  capture?: { rate: number };
+  capture?: CaptureDef;
   held?: {
     /** The holder takes this form as it enters battle (Griseous Core, Red Orb). */
     entryForm?: EntryForm;
@@ -1747,6 +1832,8 @@ export interface FieldModifiers {
   moveOverrides?: Record<Id, Partial<MoveDef> & { message?: string }>;
   /** Per-ability changes: these hooks replace the ability's hook keys of the same name; null turns the ability off. */
   abilityOverrides?: Record<Id, AbilityHooks | null>;
+  /** Kinds of place this field counts as for balls that work better there ("dark", "water"). */
+  places?: string[];
   /** Per-item changes: these held-item fields replace the item's own of the same name. */
   itemOverrides?: Record<Id, Partial<NonNullable<ItemDef["held"]>>>;
   /** Stat multipliers with conditions on the holder (grounded, airborne, exempt abilities...). */
@@ -2417,6 +2504,8 @@ export interface TrainerMon {
   shiny?: boolean;
   /** A Shadow creature: of the Shadow type alone, whatever its species. */
   shadow?: boolean;
+  /** How easily it is snagged, if not like others of its species. */
+  catchRate?: number;
   /** Its Tera type (default: its species' first type). */
   teraType?: string;
   /** The trainer Terastallizes this creature the first time it attacks (the trainer side must be allowed to). */
@@ -2522,7 +2611,10 @@ export interface TrainerDef {
   party: TrainerMon[];
   bossShields?: BossShieldDef | null;
   reward?: number;
+  /** Items the trainer may use in battle, one entry for each. */
   items?: Id[];
+  /** The player can't snag in this battle. */
+  noSnagging?: boolean;
 }
 
 // ---------- progression.json ----------
@@ -2719,6 +2811,8 @@ export interface MapDef {
   triggers?: TriggerDef[];
   /** Field effect (terrains id) active in every battle started on this map. */
   battleTerrain?: Id;
+  /** What kind of place it is for balls that work better in some ("dark" for caves, "water", "fishing"). */
+  places?: string[];
   /** Look of the battle backdrop on this map: field, forest, cave, town, industrial or shrine (src/ui/battleScene.ts).
    * Also the overworld theme; "sanctuary" is the Hearthspring interior (src/render/overworld.ts). */
   battleBackdrop?: string;

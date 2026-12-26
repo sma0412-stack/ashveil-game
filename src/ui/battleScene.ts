@@ -1,4 +1,4 @@
-import { pickWith, type Pick } from "./pointer";
+import { hit, pickWith, type Pick } from "./pointer";
 import type { GameData } from "../core/data";
 import { expForLevel, type Creature } from "../core/creature";
 import type { Id } from "../core/types";
@@ -30,15 +30,21 @@ export interface Line {
   /** A level-up move offer: the UI asks which move to forget when this line is dismissed. */
   offer?: { creature: Creature; move: Id };
   move?: { uid: string; side: number; type: string; category: string; power: number; selfTarget: boolean; contact: boolean };
+  /** An orb flies on this line: at whom, how many times it shakes, and whether it stays shut. */
+  ball?: { uid: string; itemId: Id; shakes: number; caught: boolean };
 }
 
-type AnimKind = "move" | "sendOut" | "faint" | "stat" | "status" | "heal" | "flash" | "shake";
+type AnimKind = "move" | "sendOut" | "faint" | "stat" | "status" | "heal" | "flash" | "shake" | "throw";
 interface Anim {
   kind: AnimKind; t0: number; dur: number; side: number; slot: number;
   // move
   toSide?: number; toSlot?: number; type?: string; category?: string; power?: number; contact?: boolean;
   up?: boolean; color?: string; amount?: number;
+  // throw
+  ball?: NonNullable<Line["ball"]>;
 }
+/** An orb's way: it flies (until 0.5 s), draws the creature in (0.8), drops (1.05), shakes (0.55 s each time), and opens or stays shut. */
+const THROW = { fly: 0.5, draw: 0.8, drop: 1.05, shake: 0.55, end: 0.4 };
 
 const cleanName = (c: BattleCreature) => c.name.replace(/^Foe /, "");
 
@@ -56,7 +62,7 @@ export function takeSnap(b: Battle): Snap {
     })),
     weather: b.weather?.id ?? null,
     terrain: b.terrain?.id ?? null,
-    balls: b.sides.map((s) => s.party.map((c) => (c.fainted ? "fnt" : c.status ? "st" : "ok"))),
+    balls: b.sides.map((s) => s.party.map((c) => (!c.able ? "fnt" : c.status ? "st" : "ok"))),
   };
 }
 
@@ -85,6 +91,8 @@ export class BattleScene {
   private lastNow = performance.now() / 1000;
   private hpTarget = new Map<string, number>();
   private born = performance.now() / 1000;
+  /** Creatures caught and not yet off the field, with the orb they are in. */
+  private inBall = new Map<string, Id>();
 
   private hpDelayUntil = 0;
   /** True until the first line that isn't a creature being announced. */
@@ -110,6 +118,9 @@ export class BattleScene {
           selfTarget: ["self", "ally", "selfOrAlly", "allies", "allySide", "field", "all"].includes(target),
           contact: u.move.flags.includes("contact"),
         } : undefined,
+        // a critical capture is announced on a line of its own before the orb flies
+        ball: b.thrown && (b.thrown.critical ? /critical capture/ : /^You threw /).test(line)
+          ? { uid: b.thrown.at.ref.uid, itemId: b.thrown.itemId, shakes: b.thrown.critical ? 1 : Math.min(3, b.thrown.shakes), caught: b.thrown.shakes === 4 } : undefined,
       });
     };
     this.shown = takeSnap(b);
@@ -183,6 +194,12 @@ export class BattleScene {
       return best as { side: number; slot: number } | null;
     };
 
+    if (line.ball) {
+      const at = find(line.ball.uid);
+      if (at) this.anims.push({ kind: "throw", t0: now, dur: THROW.drop + line.ball.shakes * THROW.shake + THROW.end, ...at, ball: line.ball });
+      if (line.ball.caught) this.inBall.set(line.ball.uid, line.ball.itemId);
+      return;
+    }
     if (line.move) {
       const from = find(line.move.uid);
       if (from) {
@@ -258,6 +275,7 @@ export class BattleScene {
     this.drawWeather(now);
     for (const a of this.anims) if (a.kind === "move" && now >= a.t0) this.drawMoveFx(a, now, counts);
     for (const a of this.anims) if ((a.kind === "stat" || a.kind === "heal") && now >= a.t0) this.drawAuraFx(a, now, counts);
+    for (const a of this.anims) if (a.kind === "throw") this.drawThrow(a, now, counts);
     c.restore();
     this.drawHud();
     const flash = this.anims.find((a) => a.kind === "flash" && now >= a.t0);
@@ -299,6 +317,13 @@ export class BattleScene {
   private drawCreature(v: SlotView, side: number, slot: number, count: number, now: number): Box {
     const p = placement(side, slot, count);
     let dx = 0, dy = 0, alpha = 1, scale = 1, tint: string | undefined, tintAmount = 0, clipY: number | undefined;
+    const thrown = this.anims.find((a) => a.kind === "throw" && a.side === side && a.slot === slot);
+    if (thrown) { // drawn into the orb, and out again if that opens
+      const t = now - thrown.t0, open = thrown.dur - THROW.end;
+      const k = t < THROW.fly ? 0 : t < THROW.draw ? (t - THROW.fly) / (THROW.draw - THROW.fly) : t < open || thrown.ball!.caught ? 1 : 1 - ease.outBack(clamp01((t - open) / THROW.end));
+      if (k >= 1) return { x: p.cx, y: p.ground, w: 0, h: 0 };
+      scale = 1 - k; tint = "#ffffff"; tintAmount = Math.min(1, Math.max(0, k * 1.5));
+    } else if (this.inBall.has(v.uid)) { orb(p.cx, p.ground - ORB, ORB, 0, this.inBall.get(v.uid)!, 0.75); return { x: p.cx, y: p.ground, w: 0, h: 0 }; }
     for (const a of this.anims) {
       if (now < a.t0) { if (a.kind === "sendOut" && a.side === side && a.slot === slot) return { x: p.cx, y: p.ground, w: 0, h: 0 }; continue; }
       const u = clamp01((now - a.t0) / a.dur);
@@ -431,6 +456,37 @@ export class BattleScene {
       if (a.category === "physical" && a.contact) { // a slash across the target
         c.globalAlpha = 1 - k; c.strokeStyle = "#fff"; c.lineWidth = 3;
         c.beginPath(); c.moveTo(to.x - 16 + k * 4, to.y - 16); c.lineTo(to.x + 16 - k * 4, to.y + 16); c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  /** An orb on its way to a creature, shaking on the ground with it, and opening again or staying shut. */
+  private drawThrow(a: Anim, now: number, counts: number[]) {
+    const c = g(), t = now - a.t0, ball = a.ball!, to = placement(a.side, a.slot, counts[a.side]), mid = this.center(a.side, a.slot, counts), rest = to.ground - ORB;
+    const open = a.dur - THROW.end;
+    c.save();
+    if (t < THROW.fly) {
+      const k = clamp01(t / THROW.fly), x = 40 + (mid.x - 40) * k, y = 236 + (mid.y - 236) * k - Math.sin(k * Math.PI) * 70;
+      orb(x, y, ORB, k * 9, ball.itemId);
+    } else if (t < THROW.draw) {
+      const k = (t - THROW.fly) / (THROW.draw - THROW.fly);
+      c.globalAlpha = 0.5 * (1 - k); c.fillStyle = "#fff"; c.beginPath(); c.arc(mid.x, mid.y, mid.size * 0.6 * (1 - k * 0.6), 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1; orb(mid.x, mid.y, ORB, 0, ball.itemId);
+    } else if (t < THROW.drop) {
+      const k = (t - THROW.draw) / (THROW.drop - THROW.draw); // falls, and bounces once
+      orb(mid.x, k < 0.6 ? mid.y + (rest - mid.y) * (k / 0.6) ** 2 : rest - Math.sin(((k - 0.6) / 0.4) * Math.PI) * 8, ORB, 0, ball.itemId);
+    } else if (t < open) {
+      const k = ((t - THROW.drop) % THROW.shake) / THROW.shake, lean = k > 0.4 ? Math.sin(((k - 0.4) / 0.6) * Math.PI * 2) * 0.45 : 0;
+      orb(mid.x + lean * 6, rest, ORB, lean, ball.itemId);
+    } else {
+      const k = clamp01((t - open) / THROW.end);
+      if (ball.caught) {
+        orb(mid.x, rest, ORB, 0, ball.itemId, 0.75);
+        for (let i = 0; i < 3; i++) { c.globalAlpha = 1 - k; particle("Fairy", mid.x + (i - 1) * (8 + 20 * k), rest - 10 - Math.sin(k * Math.PI) * 16 - (i === 1 ? 6 : 0), 5, now + i, "#ffe27a"); }
+      } else {
+        c.globalAlpha = 1 - k; c.fillStyle = "#fff"; c.beginPath(); c.arc(mid.x, rest - 10 * k, mid.size * 0.6 * ease.outCubic(k), 0, Math.PI * 2); c.fill();
+        for (const s of [-1, 1]) orb(mid.x + s * 14 * k, rest - Math.sin(k * Math.PI) * 14, ORB, s * k * 3, ball.itemId, 1, s);
       }
     }
     c.restore();
@@ -643,6 +699,23 @@ export const COMMANDS = [
 /** Nobody runs from another trainer: there the last command calls out to one's own creature. */
 export const CALL = { label: "CALL", color: "#8a5ad0" };
 
+const ORB = 9;
+/** A capture orb: a glass ball in its own colour with a bright band. half: only its upper (-1) or lower (1) half, once it has sprung open. */
+function orb(x: number, y: number, r: number, turn: number, itemId: Id, light = 1, half = 0) {
+  const c = g();
+  let n = 0;
+  for (const ch of itemId) n = (n * 31 + ch.charCodeAt(0)) % 360;
+  c.save();
+  c.translate(x, y); c.rotate(turn);
+  if (half) { c.beginPath(); c.rect(-r - 2, half < 0 ? -r - 2 : 0, 2 * r + 4, r + 2); c.clip(); }
+  const glass = c.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.15, 0, 0, r);
+  glass.addColorStop(0, `hsl(${n} 90% ${88 * light}%)`); glass.addColorStop(0.45, `hsl(${n} 75% ${58 * light}%)`); glass.addColorStop(1, `hsl(${n} 70% ${28 * light}%)`);
+  c.fillStyle = glass; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = `hsl(45 80% ${70 * light}%)`; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, r, r * 0.3, 0, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = "rgba(15,20,30,0.8)"; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+
 /** The message box with the typed-out line and a bobbing "more" arrow once the line is complete. */
 export function drawMessage(textShown: string, complete: boolean, x = 0, w = W) {
   darkPanel(x + 4, BOX_Y, w - 8, H - BOX_Y - 4);
@@ -700,16 +773,18 @@ export function drawMoves(moves: { name: string; type: string; pp: number; maxPp
   if (hint) outlined(hint, 342, H - 10, PAL.accent, 9);
 }
 
-/** A simple list in the bottom box (targets, bag items), with an optional description at the right. */
-export function drawBottomList(title: string, items: string[], cursor: number, detail?: string, pick?: Pick) {
+/** A simple list in the bottom box (targets, bag items), with an optional description at the right. turn: the title has arrows to turn to the
+ *  list before and after this one. */
+export function drawBottomList(title: string, items: string[], cursor: number, detail?: string, pick?: Pick, turn?: (by: number) => void) {
   darkPanel(4, BOX_Y, W - 8, H - BOX_Y - 4);
-  outlined(title, 18, BOX_Y + 18, PAL.accent, 11);
+  outlined(title, 18, BOX_Y + 17, PAL.accent, 11);
+  if (turn) { hit(14, BOX_Y + 6, 70, 17, () => turn(-1)); hit(84, BOX_Y + 6, 140, 17, () => turn(1)); }
   const rows = 3, first = Math.max(0, Math.min(cursor - 1, items.length - rows));
   items.slice(first, first + rows).forEach((s, i) => {
     const sel = first + i === cursor;
-    pickWith(pick, 14, BOX_Y + 24 + i * 16, 220, 16, first + i);
-    if (sel) { fillRound(14, BOX_Y + 24 + i * 16, 220, 15, 4, "rgba(255,255,255,0.16)"); }
-    outlined(s, 26, BOX_Y + 36 + i * 16, sel ? "#fff" : PAL.textDim, 12, "left", sel ? "bold" : "normal");
+    pickWith(pick, 14, BOX_Y + 21 + i * 15, 220, 15, first + i);
+    if (sel) { fillRound(14, BOX_Y + 21 + i * 15, 220, 15, 4, "rgba(255,255,255,0.16)"); }
+    outlined(s, 26, BOX_Y + 33 + i * 15, sel ? "#fff" : PAL.textDim, 12, "left", sel ? "bold" : "normal");
   });
   if (first > 0) outlined("▲", 228, BOX_Y + 18, PAL.accent, 9);
   if (first + rows < items.length) outlined("▼", 228, H - 8, PAL.accent, 9);

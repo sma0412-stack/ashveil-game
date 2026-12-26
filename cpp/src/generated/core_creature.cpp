@@ -3,9 +3,47 @@
 
 namespace ashveil {
 namespace gen {
+V f_maxHp(const Args& a) {
+  const V& data_ = a[0]; const V& c_ = a[1];
+  return f_calcStats({data_, c_}).get(k_hp);
+}
+
+V f_changeFriendship(const Args& a) {
+  const V& data_ = a[0]; const V& c_ = a[1]; const V& by_ = a[2];
+  const V more_ = (((by_.n() > 0.0) && c_.get(k_ball).b()) ? data_.get(k_items).mGet(c_.get(k_ball)).oget(k_capture).oget(k_friendlier).nn(V(0.0)) : V(0.0));
+  c_.put(k_friendship, V(js::maxOf({0.0, js::minOf({255.0, f_friendshipOf({c_}).add(by_).add(more_).n()})}))); return V();
+}
+
 V f_friendshipOf(const Args& a) {
   const V& c_ = a[0];
   return c_.get(k_friendship).nn(c_BASE_FRIENDSHIP());
+}
+
+V f_healCreature(const Args& a) {
+  const V& data_ = a[0]; const V& c_ = a[1];
+  c_.put(k_hp, f_maxHp({data_, c_}));
+  c_.put(k_status, V::null());
+  c_.put(k_sleepTurns, V(0.0));
+  if (c_.get(k_hyper).b()) { c_.put(k_hyper, V(false)); }
+  c_.get(k_moves).forEach([&](const V& m_, const V&) -> void { m_.put(k_pp, m_.get(k_maxPp)); }); return V();
+}
+
+V f_calcStats(const Args& a) {
+  const V& data_ = a[0]; const V& c_ = a[1]; const V speciesId_ = a[2].isUndef() ? c_.get(k_speciesId) : a[2]; const V& bases_ = a[3];
+  const V sp_ = GameData_getSpecies(data_, {speciesId_});
+  const V nat_ = GameData_getNature(data_, {c_.get(k_mintNature).nnV([&] { return c_.get(k_nature); })});
+  const V out_ = V::rec();
+  for (js::Iter it1(c_STAT_KEYS()); it1.next();) { const V k_ = it1.value();
+    const V base_ = bases_.nnV([&] { return sp_.get(k_baseStats); }).at(k_);
+    const double core_ = std::floor(((V((2.0 * base_.n())).add(c_.get(k_ivs).at(k_)).add(V(std::floor((c_.get(k_evs).at(k_).n() / 4.0)))).n() * c_.get(k_level).n()) / 100.0));
+    if (k_.is(s_hp)) {
+      out_.put(k_hp, (base_.eqN(1.0) ? V(1.0) : V(core_).add(c_.get(k_level)).add(V(10.0))));
+    } else {
+      const double mod_ = (c_.get(k_shadow).b() ? 1.0 : ((nat_.get(k_plus).eq(k_) && !nat_.get(k_minus).eq(k_)) ? 1.1 : ((nat_.get(k_minus).eq(k_) && !nat_.get(k_plus).eq(k_)) ? 0.9 : 1.0)));
+      out_.putAt(k_, V(std::floor(((core_ + 5.0) * mod_))));
+    }
+  }
+  return out_; return V();
 }
 
 V f_evYieldOf(const Args& a) {
@@ -48,7 +86,7 @@ V f_gainExp(const Args& a) {
   while (((c_.get(k_level).n() < levelCap_.n()) && js::NN{c_.get(k_exp).n(), f_expForLevel({c_.get(k_level).add(V(1.0))}).n()}.ge())) {
     const V oldMax_ = f_maxHp({data_, c_});
     c_.inc(k_level, 1.0);
-    c_.put(k_friendship, V(js::minOf({255.0, f_friendshipOf({c_}).add(c_FRIENDSHIP_PER_LEVEL()).n()})));
+    f_changeFriendship({data_, c_, c_FRIENDSHIP_PER_LEVEL()});
     c_.upd(k_hp, [&](const V& old1) { return old1.add(V((f_maxHp({data_, c_}).n() - oldMax_.n()))); });
     for (js::Iter it2(GameData_getSpecies(data_, {c_.get(k_speciesId)}).get(k_learnset)); it2.next();) { const V l_ = it2.value();
       if ((l_.get(k_level).eq(c_.get(k_level)) && !c_.get(k_moves).some([&](const V& m_, const V&) -> bool { return m_.get(k_id).eq(l_.get(k_move)); }))) {
@@ -63,24 +101,6 @@ V f_gainExp(const Args& a) {
   return V::rec().p(k_levelsGained, V((c_.get(k_level).n() - before_.n()))).p(k_learned, learned_).p(k_offered, offered_); return V();
 }
 
-V f_calcStats(const Args& a) {
-  const V& data_ = a[0]; const V& c_ = a[1]; const V speciesId_ = a[2].isUndef() ? c_.get(k_speciesId) : a[2]; const V& bases_ = a[3];
-  const V sp_ = GameData_getSpecies(data_, {speciesId_});
-  const V nat_ = GameData_getNature(data_, {c_.get(k_mintNature).nnV([&] { return c_.get(k_nature); })});
-  const V out_ = V::rec();
-  for (js::Iter it1(c_STAT_KEYS()); it1.next();) { const V k_ = it1.value();
-    const V base_ = bases_.nnV([&] { return sp_.get(k_baseStats); }).at(k_);
-    const double core_ = std::floor(((V((2.0 * base_.n())).add(c_.get(k_ivs).at(k_)).add(V(std::floor((c_.get(k_evs).at(k_).n() / 4.0)))).n() * c_.get(k_level).n()) / 100.0));
-    if (k_.is(s_hp)) {
-      out_.put(k_hp, (base_.eqN(1.0) ? V(1.0) : V(core_).add(c_.get(k_level)).add(V(10.0))));
-    } else {
-      const double mod_ = (c_.get(k_shadow).b() ? 1.0 : ((nat_.get(k_plus).eq(k_) && !nat_.get(k_minus).eq(k_)) ? 1.1 : ((nat_.get(k_minus).eq(k_) && !nat_.get(k_plus).eq(k_)) ? 0.9 : 1.0)));
-      out_.putAt(k_, V(std::floor(((core_ + 5.0) * mod_))));
-    }
-  }
-  return out_; return V();
-}
-
 const V& c_BASE_FRIENDSHIP() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V(70.0); }(); return v; }
 
 const V& c_STAT_KEYS() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_hp, s_atk, s_def, s_spa, s_spd, s_spe}); }(); return v; }
@@ -92,11 +112,6 @@ const V& c_EV_TOTAL_MAX() { static const V v = [] { js::UseHeap keep(js::permane
 V f_expForLevel(const Args& a) {
   const V& level_ = a[0];
   return V(std::pow(level_.n(), 3.0)); return V();
-}
-
-V f_maxHp(const Args& a) {
-  const V& data_ = a[0]; const V& c_ = a[1];
-  return f_calcStats({data_, c_}).get(k_hp);
 }
 
 const V& c_FRIENDSHIP_PER_LEVEL() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V(5.0); }(); return v; }

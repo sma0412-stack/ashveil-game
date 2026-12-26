@@ -56,7 +56,8 @@ class ScriptRunner {
   Status status_ = Status::Waiting;
 };
 
-/** What key items in the player's bag allow in battle: Terastallizing, Crests that needn't be held. */
+/** What the player brings into battle besides the team: what key items in the bag allow (Terastallizing, Crests that needn't be held,
+ *  snagging, likelier critical captures) and the species caught so far. */
 void applyBag(const GameData& d, const GameState& s, BattleOptions& o);
 
 // ======================================================================= saves

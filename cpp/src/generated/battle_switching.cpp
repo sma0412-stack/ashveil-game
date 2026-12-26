@@ -24,7 +24,7 @@ V Battle_runExits(const V& self, const Args& a) {
   Battle_runDrags(self, {});
   while (js::truthy(self.get(k_pendingEjects).len())) {
     const V x_ = self.get(k_pendingEjects).shift(); const V h_ = x_.get(k_holder);
-    if ((((self.get(k_ended).b() || h_.get(k_fainted).b()) || !h_.get(k_isActive).b()) || !Battle_foeSide(self, {h_}).get(k_party).some([&](const V& p_, const V&) -> bool { return !p_.get(k_fainted).b(); }))) { continue; }
+    if ((((self.get(k_ended).b() || h_.get(k_fainted).b()) || !h_.get(k_isActive).b()) || !Battle_foeSide(self, {h_}).get(k_party).some([&](const V& p_, const V&) -> bool { return p_.get(k_able).b(); }))) { continue; }
     if (((self.get(k_opts).get(k_wild).b() && h_.get(k_side).eqN(1.0)) && (x_.get(k_how).is(s_ability_2) || x_.get(k_fleesWild).b()))) {
       Battle_msg(self, {(x_.get(k_how).is(s_ability_2) ? js::cat({"[", Battle_abilityName(self, {h_}), "] ", h_.get(k_name), " fled!"}) : js::cat({h_.get(k_name), " fled!"}))});
       self.put(k_fled, V(true));
@@ -113,7 +113,7 @@ V Battle_drawOnParty(const V& self, const Args& a) {
   if ((!from_.b() || c_.get(k_transformed).b())) { return V(); }
   const V add_ = V::rec().spread(c_.get(k_stats));
   for (js::Iter it1(Battle_ownSide(self, {c_}).get(k_party)); it1.next();) { const V o_ = it1.value();
-    if ((!o_.eq(c_) && !o_.get(k_fainted).b())) { for (js::Iter it2(V::arr({s_atk, s_def, s_spa, s_spd, s_spe})); it2.next();) { const V k_ = it2.value();
+    if ((!o_.eq(c_) && o_.get(k_able).b())) { for (js::Iter it2(V::arr({s_atk, s_def, s_spa, s_spd, s_spe})); it2.next();) { const V k_ = it2.value();
         add_.updAt(k_, [&](const V& old3) { return old3.add(V(std::floor(((o_.get(k_stats).at(k_).n() * js::round((from_.get(k_part).n() * 100.0))) / 100.0)))); });
       } }
   }
@@ -243,7 +243,7 @@ V Battle_comeIn(const V& self, const Args& a) {
 V Battle_doSwitch(const V& self, const Args& a) {
   const V& side_ = a[0]; const V& slot_ = a[1]; const V& partyIndex_ = a[2]; const V pass_ = a[3].isUndef() ? V(false) : a[3];
   const V incoming_ = side_.get(k_party).at(partyIndex_);
-  if (((!incoming_.b() || incoming_.get(k_fainted).b()) || incoming_.get(k_isActive).b())) { return V(); }
+  if (((!incoming_.b() || !incoming_.get(k_able).b()) || incoming_.get(k_isActive).b())) { return V(); }
   const V out_ = side_.get(k_active).at(slot_);
   if (out_.b()) {
     Battle_primalCheck(self, {out_});
@@ -386,7 +386,7 @@ V Battle_pendingReplacements(const V& self, const Args& a) {
   const V& side_ = a[0];
   const V s_ = self.get(k_sides).at(side_);
   if ((self.get(k_awaiting).b() && side_.eq(self.get(k_awaiting).get(k_holder).get(k_side)))) { return V::arr({V(s_.get(k_active).indexOf(self.get(k_awaiting).get(k_holder)))}); }
-  const V bench_ = s_.get(k_party).filter([&](const V& c_, const V&) -> bool { return (!c_.get(k_fainted).b() && !s_.get(k_active).includes(c_)); });
+  const V bench_ = s_.get(k_party).filter([&](const V& c_, const V&) -> bool { return (c_.get(k_able).b() && !s_.get(k_active).includes(c_)); });
   const V slots_ = V::arr({});
   s_.get(k_active).forEach([&](const V& c_, const V& i_) -> void { if (((!c_.b() || c_.get(k_fainted).b()) && (slots_.len() < bench_.len()))) { slots_.push({i_}); } });
   return slots_; return V();
@@ -395,14 +395,14 @@ V Battle_pendingReplacements(const V& self, const Args& a) {
 V Battle_benchFor(const V& self, const Args& a) {
   const V& side_ = a[0];
   const V s_ = self.get(k_sides).at(side_);
-  return s_.get(k_party).mapV([&](const V& c_, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return (!s_.get(k_party).at(i_).get(k_fainted).b() && !s_.get(k_active).includes(s_.get(k_party).at(i_))); }); return V();
+  return s_.get(k_party).mapV([&](const V& c_, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return (s_.get(k_party).at(i_).get(k_able).b() && !s_.get(k_active).includes(s_.get(k_party).at(i_))); }); return V();
 }
 
 V Battle_replace(const V& self, const Args& a) {
   const V& side_ = a[0]; const V& slot_ = a[1]; const V& partyIndex_ = a[2];
   const V s_ = self.get(k_sides).at(side_);
   const V c_ = s_.get(k_party).at(partyIndex_);
-  if (((!c_.b() || c_.get(k_fainted).b()) || s_.get(k_active).includes(c_))) { js::fail(s_Invalid_replacement); }
+  if (((!c_.b() || !c_.get(k_able).b()) || s_.get(k_active).includes(c_))) { js::fail(s_Invalid_replacement); }
   const V x_ = self.get(k_awaiting);
   if (x_.b()) {
     if ((!side_.eq(x_.get(k_holder).get(k_side)) || !s_.get(k_active).at(slot_).eq(x_.get(k_holder)))) { js::fail(s_Invalid_replacement); }

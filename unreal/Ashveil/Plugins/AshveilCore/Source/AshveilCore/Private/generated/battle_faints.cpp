@@ -349,17 +349,22 @@ V Battle_finish(const V& self, const Args& a) {
   self.put(k_ended, V(true));
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V side_ = it1.value();
     for (js::Iter it2(side_.get(k_party)); it2.next();) { const V c_ = it2.value();
-      BattleCreature_restoreMimicked(c_, {});
-      BattleCreature_leaveWeatherForm(c_, {});
-      if (!c_.get(k_formId).eq(c_.get(k_ref).get(k_speciesId))) { c_.get(k_ref).put(k_hp, V(js::minOf({c_.get(k_ref).get(k_hp).n(), f_calcStats({self.get(k_data), c_.get(k_ref)}).get(k_hp).n()}))); }
+      if (!c_.get(k_taken).b()) { Battle_asItself(self, {c_}); }
     }
   } return V();
 }
 
+V Battle_asItself(const V& self, const Args& a) {
+  const V& c_ = a[0];
+  BattleCreature_restoreMimicked(c_, {});
+  BattleCreature_leaveWeatherForm(c_, {});
+  if (!c_.get(k_formId).eq(c_.get(k_ref).get(k_speciesId))) { c_.get(k_ref).put(k_hp, V(js::minOf({c_.get(k_ref).get(k_hp).n(), f_calcStats({self.get(k_data), c_.get(k_ref)}).get(k_hp).n()}))); } return V();
+}
+
 V Battle_checkEnd(const V& self, const Args& a) {
   if (self.get(k_ended).b()) { return V(); }
-  const bool out0_ = self.get(k_sides).at(0.0).get(k_party).every([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); });
-  const bool out1_ = self.get(k_sides).at(1.0).get(k_party).every([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); });
+  const bool out0_ = !self.get(k_sides).at(0.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_able).b(); });
+  const bool out1_ = !self.get(k_sides).at(1.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_able).b(); });
   if ((out0_ || out1_)) {
     Battle_finish(self, {});
     self.put(k_winner, ((out1_ && !out0_) ? V(0.0) : ((out0_ && !out1_) ? V(1.0) : (self.get(k_lastFainted).b() ? self.get(k_lastFainted).get(k_side) : (self.get(k_sides).at(1.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); }) ? V(0.0) : V(1.0))))));

@@ -68,8 +68,8 @@ function fight(b: Battle, label: string, wild: boolean): boolean {
     b.runTurn(mine, chooseActions(b, 1, 1));
     turns++;
   }
-  if (b.captured) { state.addCreature(b.captured); report.push(`  caught ${displayName(data, b.captured)} L${b.captured.level}`); }
-  const won = b.winner === 0 || !!b.captured;
+  for (const c of b.caught) { state.addCreature(c); report.push(`  caught ${displayName(data, c)} L${c.level}`); }
+  const won = b.winner === 0;
   for (const o of b.moveOffers) decideMove(o.creature, o.move);
   for (const c of state.d.party) if (c.hp > 0 && c.level > (levels.get(c.uid) ?? c.level)) {
     const r = tryEvolve(data, c, { kind: "levelUp", switches: state.d.switches });

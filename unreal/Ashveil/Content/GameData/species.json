@@ -113545,7 +113545,8 @@
         "corrosive-gas",
         "meteor-beam"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "794",
@@ -113684,7 +113685,8 @@
         "coaching",
         "dual-wingbeat"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "795",
@@ -113818,7 +113820,8 @@
         "skitter-smack",
         "triple-axel"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "796",
@@ -113946,7 +113949,8 @@
       "tutor": [
         "rising-voltage"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "797",
@@ -114086,7 +114090,8 @@
         "steel-beam",
         "steel-roller"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "798",
@@ -114207,7 +114212,8 @@
       "tutor": [
         "steel-beam"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "799",
@@ -114359,7 +114365,8 @@
         "lash-out",
         "steel-roller"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "800",
@@ -114950,7 +114957,8 @@
         "toxic-spikes",
         "uproar"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "804",
@@ -115105,7 +115113,8 @@
         "dual-wingbeat",
         "scale-shot"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "805",
@@ -115243,7 +115252,8 @@
         "steel-beam",
         "steel-roller"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "806",
@@ -115376,7 +115386,8 @@
       "tutor": [
         "expanding-force"
       ]
-    }
+    },
+    "caughtWith": "beast-orb"
   },
   {
     "id": "807",

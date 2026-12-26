@@ -63,15 +63,22 @@ public:
 	/** False when the creature is trapped (Mean Look, binding moves...): hide Switch and Run. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") bool CanSwitchOut(int32 Slot) const;
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseSwitch(int32 Slot, int32 PartyIndex);
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex);
-	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCatch(int32 Slot, const FString& BallItemId);
+	/** Why an item from the bag would be of no use now, as a line to show, or empty when it can be chosen: ask before ChooseItem and ChooseCatch.
+	 *  PartyIndex: whom it is for; MoveIndex: which of its moves, for an Ether; TargetSlot: which foe a ball is thrown at (-1: whoever stands). */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") FString WhyItemFails(int32 Slot, const FString& ItemId, int32 PartyIndex = -1, int32 MoveIndex = -1, int32 TargetSlot = -1) const;
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseItem(int32 Slot, const FString& ItemId, int32 PartyIndex, int32 MoveIndex = -1);
+	/** Throwing a ball is all the player's side does that turn: once it is chosen, go straight on to CommitTurn. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCatch(int32 Slot, const FString& BallItemId, int32 TargetSlot = -1);
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseRun(int32 Slot);
 	/** Call out to the creature in the slot: ends Hyper Mode, wakes a sleeper, or else sharpens its aim. Offer it in place of Run in trainer battles. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void ChooseCall(int32 Slot);
 	/** True when every living player slot has an action. */
 	UFUNCTION(BlueprintPure, Category = "Ashveil|Battle") bool AllActionsChosen() const;
-	/** Runs the turn; the foe's actions come from the AI at the trainer's aiTier. */
+	/** Runs the turn; the foe's actions come from the AI at the trainer's aiTier. Items leave the bag here, and whatever turns out not to be
+	 *  used up (someone else ended the battle first) is put back. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|Battle") void CommitTurn();
+
+	void PutBackUnused();
 
 	std::shared_ptr<FAshveilBattleImpl> Impl;
 	UPROPERTY() TObjectPtr<class UAshveilGameSubsystem> Owner;

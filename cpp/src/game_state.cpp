@@ -141,6 +141,15 @@ bool GameState::checkCondition(const json& cond) const {
   return false;
 }
 
+std::vector<Id> GameState::caughtDex(const GameData& data) const {
+  std::vector<Id> out;
+  auto add = [&](const Id& id) { Id root = rootSpecies(data, id); if (!contains(out, root)) out.push_back(std::move(root)); };
+  if (d.caught) for (const Id& id : *d.caught) add(id);
+  for (const Creature& c : d.party) add(c.speciesId);
+  for (const Creature& c : d.box) add(c.speciesId);
+  return out;
+}
+
 json GameState::toJson() const {
   json j = json::object();
   j["version"] = d.version;
@@ -160,6 +169,7 @@ json GameState::toJson() const {
   j["playTimeSec"] = d.playTimeSec;
   j["rngSeed"] = d.rngSeed;
   if (d.respawn) j["respawn"] = {{"map", d.respawn->map}, {"x", d.respawn->x}, {"y", d.respawn->y}};
+  if (d.caught) j["caught"] = *d.caught;
   if (d.playerName) j["playerName"] = *d.playerName;
   if (d.trainerId) j["trainerId"] = *d.trainerId;
   return j;
@@ -189,6 +199,7 @@ GameState GameState::fromJson(const json& j) {
   if (auto r = get(j, "respawn")) d.respawn = Respawn{idOf(r->at("map")), num(get(r, "x"), 0), num(get(r, "y"), 0)};
   d.playTimeSec = num(get(j, "playTimeSec"), 0);
   d.rngSeed = static_cast<long long>(num(get(j, "rngSeed"), 12345));
+  if (auto c = get(j, "caught")) d.caught = strList(c);
   if (auto n = get(j, "playerName")) d.playerName = n->get<std::string>();
   if (auto t = get(j, "trainerId")) d.trainerId = static_cast<long long>(t->get<double>());
   return s;

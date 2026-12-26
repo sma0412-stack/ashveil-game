@@ -26,7 +26,7 @@ export const switching = part({
     this.runDrags();
     while (this.pendingEjects.length) {
       const x = this.pendingEjects.shift()!, h = x.holder;
-      if (this.ended || h.fainted || !h.isActive || !this.foeSide(h).party.some((p) => !p.fainted)) continue;
+      if (this.ended || h.fainted || !h.isActive || !this.foeSide(h).party.some((p) => p.able)) continue;
       if (this.opts.wild && h.side === 1 && (x.how === "ability" || x.fleesWild)) {
         this.msg(x.how === "ability" ? `[${this.abilityName(h)}] ${h.name} fled!` : `${h.name} fled!`);
         this.fled = true;
@@ -91,7 +91,7 @@ export const switching = part({
     const from = c.crest?.stats?.fromParty;
     if (!from || c.transformed) return;
     const add = { ...c.stats };
-    for (const o of this.ownSide(c).party) if (o !== c && !o.fainted) for (const k of ["atk", "def", "spa", "spd", "spe"] as const) add[k] += Math.floor((o.stats[k] * Math.round(from.part * 100)) / 100);
+    for (const o of this.ownSide(c).party) if (o !== c && o.able) for (const k of ["atk", "def", "spa", "spd", "spe"] as const) add[k] += Math.floor((o.stats[k] * Math.round(from.part * 100)) / 100);
     c.stats = add;
     c.rawStatsChanged = true;
     this.msg(from.message.replaceAll("{name}", c.name));
@@ -187,7 +187,7 @@ export const switching = part({
   },
   doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
     const incoming = side.party[partyIndex];
-    if (!incoming || incoming.fainted || incoming.isActive) return;
+    if (!incoming || !incoming.able || incoming.isActive) return;
     const out = side.active[slot];
     if (out) {
       this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null;
@@ -314,19 +314,19 @@ export const switching = part({
   pendingReplacements(side: SideId): number[] {
     const s = this.sides[side];
     if (this.awaiting && side === this.awaiting.holder.side) return [s.active.indexOf(this.awaiting.holder)];
-    const bench = s.party.filter((c) => !c.fainted && !s.active.includes(c));
+    const bench = s.party.filter((c) => c.able && !s.active.includes(c));
     const slots: number[] = [];
     s.active.forEach((c, i) => { if ((!c || c.fainted) && slots.length < bench.length) slots.push(i); });
     return slots;
   },
   benchFor(side: SideId): number[] {
     const s = this.sides[side];
-    return s.party.map((c, i) => i).filter((i) => !s.party[i].fainted && !s.active.includes(s.party[i]));
+    return s.party.map((c, i) => i).filter((i) => s.party[i].able && !s.active.includes(s.party[i]));
   },
   replace(side: SideId, slot: number, partyIndex: number) {
     const s = this.sides[side];
     const c = s.party[partyIndex];
-    if (!c || c.fainted || s.active.includes(c)) throw new Error("Invalid replacement");
+    if (!c || !c.able || s.active.includes(c)) throw new Error("Invalid replacement");
     const x = this.awaiting;
     if (x) {
       if (side !== x.holder.side || s.active[slot] !== x.holder) throw new Error("Invalid replacement");

@@ -3,6 +3,7 @@ import type { GameData } from "../core/data";
 import type { Rng } from "../core/rng";
 import type { AbilityHooks, BoostKey, FieldChange, FieldCounter, FieldRole, Id, ItemDef, MoveDef, StageEvent, TrainerDef } from "../core/types";
 import { abilities } from "./abilities";
+import { bag } from "./bag";
 import { BattleCreature } from "./creature";
 import { damage } from "./damage";
 import { effects } from "./effects";
@@ -23,7 +24,7 @@ export { modify } from "./util";
 export type { Action, BattleOptions, DamageContext, Format, Side, SideId, SlotRef } from "./types";
 
 export interface Battle extends BattleParts {}
-type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn & typeof zmoves & typeof shadow;
+type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switching & typeof fields & typeof items & typeof effects & typeof moves & typeof faints & typeof turn & typeof zmoves & typeof shadow & typeof bag;
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
@@ -77,7 +78,12 @@ export class Battle {
   log: string[] = [];
   winner: SideId | null = null;
   ended = false;
-  captured: Creature | null = null;
+  /** What the player has caught, for the game to put into the party or the box afterwards. */
+  caught: Creature[] = [];
+  /** Items the player chose that did nothing or never got their turn; the game puts them back into the bag. */
+  unused: Id[] = [];
+  /** The ball in the air while the lines about it are written: at whom, how often it shakes (4: caught), and whether one shake decides. */
+  thrown: { itemId: Id; at: BattleCreature; shakes: number; critical: boolean } | null = null;
   /** Moves a creature reached while already knowing four; the game asks the player after the battle. */
   moveOffers: { creature: Creature; move: Id }[] = [];
   fled = false;
@@ -103,7 +109,7 @@ export class Battle {
     this.levelCap = opts.levelCap ?? 100;
     const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
       id, party: party.map((c, i) => new BattleCreature(data, c, id, i, opts.crests?.[id] ?? [])),
-      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, burstUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer,
+      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, burstUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer, items: id ? [...(trainer?.items ?? []), ...(opts.foeItems ?? [])] : [],
     });
     this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
     for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr), cr); c.gassed = (cr) => this.abilityNeutralized(cr); }
@@ -297,4 +303,4 @@ export class Battle {
   wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
 }
 
-Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves, shadow);
+Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves, shadow, bag);

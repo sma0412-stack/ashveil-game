@@ -20,6 +20,11 @@ V Battle_runTurn(const V& self, const Args& a) {
       V a_ = Battle_lockedAction(self, {sid_, act_});
       const V side_ = self.get(k_sides).at(sid_); const V c_ = side_.get(k_active).at(a_.get(k_slot));
       if ((!c_.b() || c_.get(k_fainted).b())) { continue; }
+      const V ball_ = acts_.find([&](const V& x_, const V&) -> bool { return x_.get(k_kind).is(s_capture); });
+      if (((ball_.b() && !act_.eq(ball_)) && !c_.get(k_noChoice).b())) {
+        if ((act_.get(k_kind).is(s_item) || act_.get(k_kind).is(s_capture))) { self.get(k_unused).push({act_.get(k_itemId)}); }
+        continue;
+      }
       if ((a_.get(k_kind).is(s_move) && a_.get(k_z).b())) {
         if ((zTaken_.at(sid_).b() || !Battle_canZ(self, {c_, a_.get(k_moveIndex)}).b())) { a_ = V::rec().spread(a_).p(k_z, V(false)); } else { zTaken_.putAt(sid_, V(true)); }
       }
@@ -70,6 +75,7 @@ V Battle_goOn(const V& self, const Args& a) {
     if (self.get(k_movesBegun).b()) { Battle_sortQueue(self, {self.get(k_turnPos)}); }
   }
   if (self.get(k_turnQueue).b()) {
+    if (self.get(k_ended).b()) { Battle_returnItems(self, {}); }
     self.put(k_turnQueue, V::null());
     self.put(k_turnPos, V(-1.0));
     if (!self.get(k_ended).b()) { Battle_endOfTurn(self, {}); }
@@ -106,11 +112,11 @@ V Battle_act(const V& self, const Args& a) {
         break;
       }
       case 1: {
-        Battle_useItem(self, {side_, a_.get(k_itemId), a_.get(k_partyIndex)});
+        Battle_useItem(self, {c_, a_.get(k_itemId), a_.get(k_partyIndex), a_.get(k_moveIndex)});
         break;
       }
       case 2: {
-        Battle_tryCapture(self, {c_, a_.get(k_itemId)});
+        Battle_tryCapture(self, {c_, a_.get(k_itemId), a_.get(k_target)});
         break;
       }
       case 3: {

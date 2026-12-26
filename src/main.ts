@@ -3,7 +3,7 @@ import { drawVista } from "./render/vista";
 import { fetchReader, loadGameData, type GameData } from "./core/data";
 import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
 import { SeededRng } from "./core/rng";
-import { Battle, type Action, type BattleCreature, type SideId } from "./battle/battle";
+import { Battle, type Action, type BattleCreature, type SlotRef } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
 import { GameState } from "./overworld/gameState";
 import { MAX_FOLLOWERS, Overworld, octant } from "./overworld/overworld";
@@ -19,7 +19,8 @@ import { ShopScreen } from "./ui/shop";
 import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, type Line } from "./ui/battleScene";
-import type { BossDef, Id, TrainerDef } from "./core/types";
+import type { BossDef, Id, ItemDef, TrainerDef } from "./core/types";
+import { NO_EFFECT, treat } from "./core/bag";
 import { tryEvolve, type EvoTrigger } from "./core/evolution";
 import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
 import { HINGE, bottomBackdrop, button, navPad, minimap } from "./ui/touchScreen";
@@ -73,7 +74,7 @@ type BattlePhase = "log" | "command" | "moves" | "target" | "bag" | "bagTarget" 
 type BattleMode = {
   kind: "battle"; b: Battle; wild: boolean; trainer?: TrainerDef; onEnd: (won: boolean) => void;
   phase: BattlePhase; slot: number; actions: Action[]; cursor: number; queue: Line[]; scene: BattleScene;
-  mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; replaceSlots: number[];
+  mega: boolean; z: boolean; tera: boolean; pendingMove?: number; pendingItem?: Id; pocket: number; replaceSlots: number[];
   levelsBefore: Map<string, number>;
   /** The full-screen party view while choosing who to switch in, or what to use an item on. */
   overlay?: Screen; overlayPhase?: BattlePhase;
@@ -145,7 +146,7 @@ function ensureTrainerCard() {
   state.d.playerName ??= "Pilgrim";
   state.d.trainerId ??= Math.floor(Math.random() * 65536);
 }
-const trainerCard = () => ({ name: state.d.playerName ?? "Pilgrim", id: state.d.trainerId ?? 0, tera: playerCanTera() });
+const trainerCard = () => ({ name: state.d.playerName ?? "Pilgrim", id: state.d.trainerId ?? 0, tera: state.battleRules(data).tera });
 
 // ------------------------------------------------------------------ input
 const held = new Set<string>();
@@ -560,6 +561,7 @@ function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
   const before = displayName(data, c);
   const r = tryEvolve(data, c, trigger);
   if (!r) return false;
+  state.noteCaught(r.to);
   r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
   const learned = r.learned.map((id) => data.getMove(id).name);
   say(`${before} evolved into ${data.getSpecies(r.to).name}!${learned.length ? " Learned " + learned.join(", ") + "." : ""}`);
@@ -567,59 +569,68 @@ function announceEvolution(c: Creature, trigger: EvoTrigger): boolean {
 }
 
 function openBag() {
-  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.mint || it.category === "evolution"); });
+  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.mint || it.inBattle?.calms || it.category === "evolution"); });
   if (!usable.length) { say("Nothing usable here."); return; }
-  mode = { kind: "menu", title: "Bag", cursor: 0, back: openPauseMenu, items: usable.map((id) => ({
-    label: `${data.getItem(id).name} x${state.d.bag[id]}`,
+  mode = { kind: "menu", title: "Bag", cursor: 0, back: openPauseMenu, items: usable.map((id) => ({ label: `${data.getItem(id).name} x${state.d.bag[id]}`, run: () => pickPatient(id) })) };
+}
+function pickPatient(id: Id) {
+  const it = data.getItem(id);
+  mode = { kind: "menu", title: `Use ${it.name} on`, cursor: 0, back: openBag, items: state.d.party.map((c) => ({
+    label: `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}`,
     run: () => {
-      const it = data.getItem(id);
-      mode = { kind: "menu", title: `Use ${it.name} on`, cursor: 0, back: openBag, items: state.d.party.map((c) => ({
-        label: `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}`,
-        run: () => {
-          if (it.levelUp) {
-            const cap = state.levelCap(data);
-            if (c.level >= Math.min(100, cap)) { say("It won't have any effect."); return; }
-            const target = Math.min(100, cap, c.level + it.levelUp);
-            const wasFainted = c.hp <= 0;
-            const r = gainExp(data, c, expForLevel(target) - c.exp, cap);
-            if (wasFainted) c.hp = 0; // levelling up does not revive it
-            if (r.levelsGained <= 0) { say("It won't have any effect."); return; }
-            state.removeItem(id);
-            say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
-            r.offered.forEach((move) => moveOffers.push({ creature: c, move }));
-            announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
-          } else if (it.mint) {
-            if ((c.mintNature ?? c.nature) === it.mint.nature) { say("It won't have any effect."); return; }
-            // smelling the mint: its own nature stays, the stats grow as the mint's nature
-            c.mintNature = it.mint.nature === c.nature ? undefined : it.mint.nature;
-            state.removeItem(id);
-            say(`${displayName(data, c)}'s stats may grow differently now that it has smelled the ${it.name}!`);
-          } else if (it.category === "evolution") {
-            if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
-            else say("It had no effect.");
-          } else if (it.heal) {
-            if (!itemWouldWork(it, c)) { say("It won't have any effect."); return; }
-            if (it.heal.revive) c.hp = Math.max(1, Math.floor(maxHpOf(c) * (it.heal.percent ?? 0.5)));
-            else c.hp = Math.min(maxHpOf(c), c.hp + (it.heal.hp ?? 0) + Math.floor(maxHpOf(c) * (it.heal.percent ?? 0)));
-            if (it.heal.cureStatus) c.status = null;
-            state.removeItem(id);
-            say(`Used ${it.name}.`);
-          }
-          mode = { kind: "overworld" };
-        },
-      })) };
+      // an Ether is for one move only
+      if (it.heal?.pp && !it.heal.everyMove) mode = { kind: "menu", title: `Restore the PP of which move?`, cursor: 0, back: () => pickPatient(id),
+        items: c.moves.map((mv, i) => ({ label: `${data.getMove(mv.id).name}  ${ppText({ ...mv, unlimited: data.getMove(mv.id).unlimited })}`, run: () => useOutside(it, c, i) })) };
+      else useOutside(it, c);
     },
   })) };
 }
+/** Uses something from the bag on one of the party outside battle. */
+function useOutside(it: ItemDef, c: Creature, move?: number) {
+  const id = it.id;
+  if (it.levelUp) {
+    const cap = state.levelCap(data);
+    if (c.level >= Math.min(100, cap)) { say(NO_EFFECT); return; }
+    const target = Math.min(100, cap, c.level + it.levelUp);
+    const wasFainted = c.hp <= 0;
+    const r = gainExp(data, c, expForLevel(target) - c.exp, cap);
+    if (wasFainted) c.hp = 0; // levelling up does not revive it
+    if (r.levelsGained <= 0) { say(NO_EFFECT); return; }
+    state.removeItem(id);
+    say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
+    r.offered.forEach((m) => moveOffers.push({ creature: c, move: m }));
+    announceEvolution(c, { kind: "levelUp", switches: state.d.switches });
+  } else if (it.mint) {
+    if ((c.mintNature ?? c.nature) === it.mint.nature) { say(NO_EFFECT); return; }
+    // smelling the mint: its own nature stays, the stats grow as the mint's nature
+    c.mintNature = it.mint.nature === c.nature ? undefined : it.mint.nature;
+    state.removeItem(id);
+    say(`${displayName(data, c)}'s stats may grow differently now that it has smelled the ${it.name}!`);
+  } else if (it.category === "evolution") {
+    if (announceEvolution(c, { kind: "item", item: id })) state.removeItem(id);
+    else say("It had no effect.");
+  } else {
+    const lines = treat(data, id, c, displayName(data, c), move);
+    if (!lines) { say(NO_EFFECT); return; }
+    takeOut(id);
+    lines.forEach(say);
+  }
+  mode = { kind: "overworld" };
+}
+/** Something chosen from the bag leaves it right away, and comes back if the choice is taken back or it wasn't used up after all. What works
+ *  again and again never leaves it. */
+const takeOut = (id: Id) => { if (!data.getItem(id).reusable) state.removeItem(id); };
+const putBack = (id: Id) => { if (!data.getItem(id).reusable) state.addItem(id); };
 
 // ------------------------------------------------------------------ battles
-/** The player can Terastallize while a key item that allows it (the Tera Orb) is in the bag. */
-const playerCanTera = () => state.battleRules(data).tera;
 /** What all the player's battles have in common. */
-const battleOptions = (foeTeras = false) => ({
-  rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain,
-  teraAllowed: [playerCanTera(), foeTeras] as [boolean, boolean], asksWhoComesIn: true, crests: [state.battleRules(data).crests, []] as [Id[], Id[]],
-});
+const battleOptions = (foeTeras = false) => {
+  const { tera, crests, snags, criticalCapture, caught } = state.battleRules(data);
+  return {
+    rng, levelCap: state.levelCap(data), expShare: data.progression.expShare !== false, startTerrain: ow.map.battleTerrain, places: ow.map.places,
+    teraAllowed: [tera, foeTeras] as [boolean, boolean], asksWhoComesIn: true, crests: [crests, []] as [Id[], Id[]], snags, criticalCapture, caught,
+  };
+};
 function startWildBattle(wild: Creature) {
   beginBattle(new Battle(data, state.d.party, [wild], { format: "singles", wild: true, ...battleOptions() }), true, undefined, () => {});
 }
@@ -641,12 +652,13 @@ function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, 
   if (trainer) b.msg(`${tName} wants to battle!`);
   else if (intro) b.msg(intro);
   b.start();
-  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, tera: false, replaceSlots: [],
+  mode = { kind: "battle", b, wild, trainer, onEnd, phase: "log", slot: 0, actions: [], cursor: 0, queue: [], scene, mega: false, z: false, tera: false, pocket: 0, replaceSlots: [],
     levelsBefore: new Map(state.d.party.map((c) => [c.uid, c.level])) };
   pumpLog(mode);
 }
 
 function pumpLog(m: BattleMode) {
+  m.b.unused.splice(0).forEach(putBack); // items that were no use after all
   const wasEmpty = !m.queue.length;
   m.queue.push(...m.scene.incoming.splice(0));
   m.phase = "log";
@@ -666,12 +678,15 @@ function afterLog(m: BattleMode) {
 function nextSlot(m: BattleMode) {
   const last = m.actions[m.actions.length - 1];
   if (last && last.slot === m.slot && m.slot >= 0) remember(m, last);
-  const act = m.b.sides[0].active;
+  const act = m.b.sides[0].active, thrown = m.actions.some((a) => a.kind === "capture");
+  m.pendingItem = undefined;
   for (;;) {
     do m.slot++; while (m.slot < act.length && (!act[m.slot] || act[m.slot]!.fainted));
     // A creature that must recharge, or is locked into a two-turn move or rampage, gets no command:
     // the engine skips or replaces whatever is queued for it.
     if (m.slot < act.length && act[m.slot]!.noChoice) { m.actions.push({ kind: "move", slot: m.slot, moveIndex: 0 }); continue; }
+    // throwing an orb is all the side does this turn
+    if (m.slot < act.length && thrown) continue;
     break;
   }
   if (m.slot >= act.length) {
@@ -684,11 +699,11 @@ function nextSlot(m: BattleMode) {
 function finishBattle(m: BattleMode) {
   const b = m.b;
   const won = b.winner === 0 || b.fled;
-  if (b.captured) {
+  for (const c of b.caught) {
     const toBox = state.d.party.length >= 6;
-    state.addCreature(b.captured);
-    if (toBox) healCreature(data, b.captured);
-    say(`${displayName(data, b.captured)} ${toBox ? "was sent to the box." : "joined your team!"}`);
+    state.addCreature(c);
+    if (toBox) healCreature(data, c);
+    say(`${displayName(data, c)} ${toBox ? "was sent to the box." : "joined your team!"}`);
   }
   if (b.winner !== 1) for (const f of b.afterBattleFinds()) {
     f.creature.item = f.item;
@@ -750,7 +765,15 @@ function battleOverlay(m: BattleMode): Screen | undefined {
     status: bc.status, item: bc.item, gender: bc.ref.gender, fainted: bc.fainted, active: side.active.includes(bc),
   }));
   const pickAt = (i: number) => { m.cursor = i; battleInput(m, "z"); };
-  const prompt = phase === "replace" ? "Choose a creature to send out." : phase === "bagTarget" ? `Use ${data.items.get(m.pendingItem ?? "")?.name ?? "it"} on which creature?` : "Choose a creature.";
+  // an Ether is for one move only: which one is asked after whom
+  const item = phase === "bagTarget" ? data.getItem(m.pendingItem!) : undefined, forOneMove = !!item?.heal?.pp && !item.heal.everyMove;
+  const askMove = (i: number) => ps.openSubmenu([
+    ...(side.party[i].savedMoves ?? side.party[i].ref.moves).map((mv, j) => ({
+      label: `${data.getMove(mv.id).name}  ${ppText({ ...mv, unlimited: data.getMove(mv.id).unlimited })}`, run: () => { ps.closeSub(); queueItem(m, item!.id, i, j); },
+    })),
+    { label: "Cancel", run: () => ps.closeSub() },
+  ], "Restore the PP of which move?");
+  const prompt = phase === "replace" ? "Choose a creature to send out." : item ? `Use ${item.name} on which creature?` : "Choose a creature.";
   const ps: PartyScreen = new PartyScreen({
     data, sprites, trainer: trainerCard(), entries, prompt, say, summaryReorder: false,
     options: phase === "bagTarget" ? undefined : (i) => [
@@ -758,7 +781,7 @@ function battleOverlay(m: BattleMode): Screen | undefined {
       { label: "Summary", run: () => ps.openSummary(i) },
       { label: "Cancel", run: () => ps.closeSub() },
     ],
-    onPick: pickAt,
+    onPick: forOneMove ? askMove : pickAt,
     onCancel: phase === "replace" ? undefined : () => battleInput(m, "x"),
   }, m.cursor);
   m.overlay = ps; m.overlayPhase = phase;
@@ -803,12 +826,12 @@ function battleInput(m: BattleMode, k: string) {
       while (isBack(k) && m.actions.length && autoSkipped(m.actions[m.actions.length - 1])) m.actions.pop();
       if (isBack(k) && m.actions.length) {
         const prev = m.actions.pop()!;
-        if (prev.kind === "capture" || prev.kind === "item") state.addItem(prev.itemId); // refund
+        if (prev.kind === "capture" || prev.kind === "item") putBack(prev.itemId);
         m.slot = prev.slot; m.cursor = memOf(cur(m)).cmd; return;
       }
       if (!isOk(k)) return;
-      if (m.cursor === 0) { m.phase = "moves"; m.cursor = moveCursorFor(cur(m)); }
-      else if (m.cursor === 1) { m.phase = "bag"; m.cursor = Math.max(0, bagItems(m).indexOf(memOf(cur(m)).item ?? "")); }
+      if (m.cursor === 0) { m.phase = "moves"; m.pendingItem = undefined; m.cursor = moveCursorFor(cur(m)); }
+      else if (m.cursor === 1) openBattleBag(m);
       else if (m.cursor === 2) {
         if (!b.canSwitchOut(cur(m))) { say(`${cur(m).name} can't be switched out!`); return; }
         m.phase = "party"; m.cursor = firstSwitchable(m);
@@ -838,38 +861,37 @@ function battleInput(m: BattleMode, k: string) {
     case "target": {
       const opts = targetOptions(m);
       m.cursor = moveCursor(k, opts.length, m.cursor);
-      if (isBack(k)) { m.phase = "moves"; m.cursor = m.pendingMove ?? 0; return; }
+      if (isBack(k)) {
+        if (m.pendingItem) backToBag(m); else { m.phase = "moves"; m.cursor = m.pendingMove ?? 0; }
+        return;
+      }
       if (!isOk(k) || !opts.length) return;
+      if (m.pendingItem) { queueBall(m, m.pendingItem, opts[m.cursor].ref); return; }
       const c = cur(m);
       queueMove(m, { kind: "move", slot: m.slot, moveIndex: m.pendingMove!, target: opts[m.cursor].ref, mega: m.mega, z: m.z && b.canZ(c, m.pendingMove!), tera: m.tera && b.canTera(c) });
       break;
     }
     case "bag": {
+      const turn = k === "ArrowRight" || k === "d" ? 1 : k === "ArrowLeft" || k === "a" ? -1 : 0;
+      if (turn) { openPocket(m, m.pocket + turn); return; }
       const items = bagItems(m);
       m.cursor = moveCursor(k, items.length, m.cursor);
       if (isBack(k)) { m.phase = "command"; m.cursor = 1; return; }
       if (!isOk(k) || !items.length) return;
-      const it = data.getItem(items[m.cursor]);
+      const it = data.getItem(items[m.cursor]), use = it.inBattle;
+      m.pendingItem = it.id;
       if (it.capture) {
-        state.removeItem(it.id);
-        m.actions.push({ kind: "capture", slot: m.slot, itemId: it.id });
-        nextSlot(m);
-      } else { m.pendingItem = it.id; m.phase = "bagTarget"; m.cursor = 0; }
+        if (!m.wild && targetOptions(m).length > 1) { m.phase = "target"; m.cursor = 0; } else queueBall(m, it.id);
+      }
+      // what works on the whole field, or only on creatures in battle while there is just one, has nothing to ask
+      else if (use && !it.heal && (use.escape || use.wakesAll || (!use.calms && b.sides[0].active.filter((c) => c && !c.fainted).length < 2))) queueItem(m, it.id, cur(m).partyIndex);
+      else { m.phase = "bagTarget"; m.cursor = cur(m).partyIndex; }
       break;
     }
     case "bagTarget": {
-      const party = b.sides[0].party;
-      m.cursor = moveCursor(k, party.length, m.cursor);
-      if (isBack(k)) { m.phase = "bag"; m.cursor = 0; return; }
-      if (!isOk(k)) return;
-      const it = data.getItem(m.pendingItem!), target = party[m.cursor];
-      const queuedOn = m.actions.some((a) => a.kind === "item" && a.partyIndex === m.cursor);
-      // an item that would do nothing is not used up and does not cost the turn
-      const onField = b.sides[0].active.includes(target);
-      if (queuedOn || !itemWouldWork(it, target.ref) || (it.heal?.revive && onField)) { say("It won't have any effect."); return; }
-      state.removeItem(m.pendingItem!);
-      m.actions.push({ kind: "item", slot: m.slot, itemId: m.pendingItem!, partyIndex: m.cursor });
-      nextSlot(m);
+      m.cursor = moveCursor(k, b.sides[0].party.length, m.cursor);
+      if (isBack(k)) { backToBag(m); return; }
+      if (isOk(k)) queueItem(m, m.pendingItem!, m.cursor);
       break;
     }
     case "party": case "replace": {
@@ -887,25 +909,44 @@ function battleInput(m: BattleMode, k: string) {
     }
   }
 }
-/** Whether a healing item would change anything for this creature (fainted creatures need a revive). */
-function itemWouldWork(it: ReturnType<GameData["getItem"]>, c: Creature): boolean {
-  if (!it.heal) return false;
-  if (it.heal.revive) return c.hp <= 0;
-  if (c.hp <= 0) return false;
-  const hpGain = (it.heal.hp ?? 0) > 0 || (it.heal.percent ?? 0) > 0;
-  return (hpGain && c.hp < maxHpOf(c)) || (!!it.heal.cureStatus && !!c.status);
-}
+/** The bag's pockets in battle: left and right turn from one to the next. */
+const POCKETS: { name: string; holds: (it: ItemDef) => boolean }[] = [
+  { name: "Medicine", holds: (it) => !!it.heal },
+  { name: "Orbs", holds: (it) => !!it.capture },
+  { name: "Battle items", holds: (it) => !!it.inBattle && !it.heal },
+];
 function bagItems(m: BattleMode): Id[] {
-  return Object.keys(state.d.bag).filter((id) => {
-    const it = data.items.get(id);
-    return it && (it.heal || (it.capture && m.wild)) && (state.d.bag[id] - m.actions.filter((a) => "itemId" in a && a.itemId === id).length) > 0;
-  });
+  return Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return !!it && state.d.bag[id] > 0 && POCKETS[m.pocket].holds(it); });
+}
+function openPocket(m: BattleMode, i: number) { m.pocket = (i + POCKETS.length) % POCKETS.length; m.cursor = 0; }
+/** Opens on what this creature's turn was last spent on. */
+function openBattleBag(m: BattleMode) {
+  const last = memOf(cur(m)).item ?? "", it = data.items.get(last);
+  if (it && state.d.bag[last] > 0) m.pocket = Math.max(0, POCKETS.findIndex((p) => p.holds(it)));
+  m.phase = "bag"; m.cursor = Math.max(0, bagItems(m).indexOf(last));
+}
+function backToBag(m: BattleMode) { m.phase = "bag"; m.cursor = Math.max(0, bagItems(m).indexOf(m.pendingItem ?? "")); }
+/** Spends this creature's turn on an item, unless it would do nothing: then it stays in the bag and nothing is lost. */
+function queueItem(m: BattleMode, id: Id, partyIndex: number, moveIndex?: number) {
+  const why = m.b.itemFails(cur(m), id, partyIndex, moveIndex);
+  if (why) { say(why); return; }
+  takeOut(id);
+  m.actions.push({ kind: "item", slot: m.slot, itemId: id, partyIndex, moveIndex });
+  nextSlot(m);
+}
+function queueBall(m: BattleMode, id: Id, target?: SlotRef) {
+  const why = m.b.itemFails(cur(m), id, -1, undefined, target);
+  if (why) { say(why); return; }
+  if (m.actions.some((a) => !m.b.sides[0].active[a.slot]?.noChoice)) { say("Throwing it takes the whole turn: go back and throw it first."); return; }
+  takeOut(id);
+  m.actions.push({ kind: "capture", slot: m.slot, itemId: id, target });
+  nextSlot(m);
 }
 /** Moves whose target the player picks in a double battle. */
 const ASKS_TARGET = ["normal", "any", "foe", "selfOrAlly"];
 function targetOptions(m: BattleMode) {
-  const b = m.b, me = cur(m), at = b.asUsedBy(me, moveAt(m, m.pendingMove!)).target;
-  const list: { label: string; ref: { side: SideId; slot: number } }[] = [];
+  const b = m.b, me = cur(m), at = m.pendingItem ? "foe" : b.asUsedBy(me, moveAt(m, m.pendingMove!)).target;
+  const list: { label: string; ref: SlotRef }[] = [];
   if (at !== "selfOrAlly") b.sides[1].active.forEach((c, i) => c && !c.fainted && list.push({ label: c.name, ref: { side: 1, slot: i } }));
   if (at !== "foe") b.sides[0].active.forEach((c, i) => c && !c.fainted && (c !== me || at === "selfOrAlly") && list.push({ label: c === me ? c.name : `${c.name} (ally)`, ref: { side: 0, slot: i } }));
   return list;
@@ -1062,15 +1103,15 @@ function drawBattle(m: BattleMode) {
     case "log": drawMessage(m.scene.text, !m.scene.busy()); break;
     case "command": drawCommand(`What will ${cur(m).name} do?`, m.cursor, !m.wild ? "call" : b.isBossBattle ? "noRun" : "run", pick); break;
     case "moves": drawMoves(moveRows(m), m.cursor, moveFlags(m), pick); break;
-    case "target": drawBottomList("Use it on which?", targetOptions(m).map((o) => o.label), m.cursor, undefined, pick); break;
+    case "target": drawBottomList(m.pendingItem ? "Throw it at which?" : "Use it on which?", targetOptions(m).map((o) => o.label), m.cursor, undefined, pick); break;
     case "bag": {
       const its = bagItems(m);
-      if (!its.length) drawBottomList("Bag", ["Nothing usable here."], 0);
-      else drawBottomList("Bag", its.map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`), m.cursor, data.items.get(its[m.cursor])?.description, pick);
+      drawBottomList(`◀ ${POCKETS[m.pocket].name} ▶`, its.length ? its.map(bagLabel) : ["Nothing in here."], m.cursor, data.items.get(its[m.cursor])?.description, its.length ? pick : undefined, (by) => openPocket(m, m.pocket + by));
       break;
     }
   }
 }
+const bagLabel = (id: Id) => (data.getItem(id).reusable ? data.getItem(id).name : `${data.getItem(id).name}  x${state.d.bag[id]}`);
 /** The move behind row i: the creature's own, or what the crystal makes of it once that is switched on. */
 const moveAt = (m: BattleMode, i: number) => (m.z ? m.b.zForm(cur(m), i) : null) ?? data.getMove(cur(m).ref.moves[i].id);
 function moveRows(m: BattleMode) {
@@ -1104,8 +1145,8 @@ function battlePrompt(m: BattleMode): string {
       const cat = mv.category === "physical" ? "Physical" : mv.category === "special" ? "Special" : "Status";
       return `${mv.name}  ·  ${mv.type} ${cat}  ·  Power ${mv.power || "—"}  ·  Accuracy ${mv.accuracy ?? "—"}\n${mv.description ?? ""}`;
     }
-    case "bag": { const id = bagItems(m)[m.cursor]; return id ? `${data.getItem(id).name}: ${data.getItem(id).description ?? ""}` : "Nothing usable here."; }
-    case "target": return "Use it on which?";
+    case "bag": { const id = bagItems(m)[m.cursor]; return id ? `${data.getItem(id).name}: ${data.getItem(id).description ?? ""}` : "Nothing in here."; }
+    case "target": return m.pendingItem ? "Throw it at which?" : "Use it on which?";
     default: return `What will ${cur(m).name} do?`;
   }
 }
@@ -1329,12 +1370,13 @@ function drawBottomBattle(m: BattleMode) {
       break;
     }
     case "target": case "bag": {
-      const labels = m.phase === "target" ? targetOptions(m).map((o) => o.label) : bagItems(m).map((id) => `${data.getItem(id).name}  x${state.d.bag[id]}`);
-      if (!labels.length) labels.push("Nothing usable here.");
-      const rows = 4, first = Math.max(0, Math.min(m.cursor - 1, labels.length - rows));
+      const inBag = m.phase === "bag", labels = inBag ? bagItems(m).map(bagLabel) : targetOptions(m).map((o) => o.label);
+      if (!labels.length) labels.push("Nothing in here.");
+      if (inBag) POCKETS.forEach((p, i) => button(16 + i * 122, 12, 116, 32, { label: p.name, color: m.pocket === i ? "#a87a3a" : "#4a4a5a", sel: m.pocket === i, onClick: () => openPocket(m, i), size: 12 }));
+      const rows = inBag ? 3 : 4, y0 = inBag ? 52 : 12, h = inBag ? 60 : 56, first = Math.max(0, Math.min(m.cursor - 1, labels.length - rows));
       labels.slice(first, first + rows).forEach((l, k) => {
         const i = first + k;
-        button(16, 12 + k * 56, 360, 50, { label: l, color: "#4a5a8a", sel: m.cursor === i, onHover: sel(i), onClick: go(i), size: 14 });
+        button(16, y0 + k * h, 360, h - 6, { label: l, color: "#4a5a8a", sel: m.cursor === i, onHover: sel(i), onClick: go(i), size: 14 });
       });
       button(388, 12, 76, 106, { label: "▲", color: "#3a3a5a", onClick: () => battleKey(m, "ArrowUp"), size: 20 });
       button(388, 124, 76, 106, { label: "▼", color: "#3a3a5a", onClick: () => battleKey(m, "ArrowDown"), size: 20 });

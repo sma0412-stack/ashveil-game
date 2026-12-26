@@ -3,7 +3,7 @@ import { calcStats, displayName, expForLevel, STAT_KEYS, typesOf, type Creature 
 import type { SpriteCache } from "../render/sprites";
 import type { Id, StatKey } from "../core/types";
 import {
-  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel, ppText, SHADOW_GLOW,
+  g, W, H, PAL, text, outlined, fillRound, roundRect, vgrad, hpBar, expBar, statusBadge, genderMark, typeBadge, typeColor, cursorArrow, wrap, panel, ppText, textWidth, SHADOW_GLOW,
 } from "./gfx";
 import { shade } from "./battleScene";
 import { hit, pickHit } from "./pointer";
@@ -153,7 +153,8 @@ export class PartyScreen implements Screen {
       outlined("CANCEL", 424, 279, "#fff", 13, "center");
     }
     if (this.sub) {
-      const items = this.sub.items, w = 150, h = 16 + items.length * 20;
+      const items = this.sub.items, h = 16 + items.length * 20;
+      const w = Math.min(W - 16, Math.max(150, ...items.map((it) => 38 + textWidth(it.label, 13, "bold"))));
       const x = W - w - 8, y = 236 - h;
       panel(x, y, w, h);
       // a click outside the little menu closes it

@@ -29,7 +29,7 @@ Action actionFromJson(const json& j) {
   std::string k = str(get(j, "kind"));
   a.kind = k == "switch" ? Action::Switch : k == "item" ? Action::Item : k == "capture" ? Action::Capture : k == "run" ? Action::Run : k == "call" ? Action::Call : Action::Move;
   a.slot = static_cast<int>(num(get(j, "slot"), 0));
-  a.moveIndex = static_cast<int>(num(get(j, "moveIndex"), 0));
+  a.moveIndex = static_cast<int>(num(get(j, "moveIndex"), a.kind == Action::Item ? -1 : 0));
   a.partyIndex = static_cast<int>(num(get(j, "partyIndex"), 0));
   a.itemId = str(get(j, "itemId"));
   a.mega = truthy(get(j, "mega"));
@@ -38,6 +38,13 @@ Action actionFromJson(const json& j) {
   a.pivotTo = static_cast<int>(num(get(j, "switchTo"), -1));
   if (auto t = get(j, "target")) a.target = SlotRef{static_cast<int>(num(get(t, "side"), 0)), static_cast<int>(num(get(t, "slot"), 0))};
   return a;
+}
+
+/** Party numbers of the foes that were caught. */
+std::vector<int> caughtBy(const Battle& b) {
+  std::vector<int> out;
+  for (const Creature* c : b.caught) for (const auto& f : b.sides[1].party) if (f->ref == c) out.push_back(f->partyIndex);
+  return out;
 }
 
 }  // namespace
@@ -104,9 +111,14 @@ int main(int argc, char** argv) {
     if (auto ta = get(bc, "teraAllowed")) o.teraAllowed = {truthy(&(*ta)[0]), truthy(&(*ta)[1])};
     o.aiTerastallizesAll = truthy(get(bc, "aiTerastallizesAll"));
     o.asksWhoComesIn = truthy(get(bc, "asksWhoComesIn"));
+    for (auto [key, list] : {std::pair{"foeItems", &o.foeItems}, std::pair{"caught", &o.caught}, std::pair{"places", &o.places}})
+      if (const json* l = get(bc, key)) for (const json& id : *l) list->push_back(id.get<std::string>());
+    o.snags = truthy(get(bc, "snags"));
+    o.criticalCapture = num(get(bc, "criticalCapture"), 1);
     if (const json* cr = get(bc, "crests")) for (int s = 0; s < 2; ++s) for (const json& id : (*cr)[s]) o.crests[s].push_back(id.get<std::string>());
 
     std::string error;
+    std::vector<Id> unused;
     Battle b(d, r0, r1, o);
     try {
       b.start();
@@ -131,6 +143,7 @@ int main(int argc, char** argv) {
           const auto bench = b.benchFor(0);
           b.replace(0, gaps[0], o.asksWhoComesIn ? bench.back() : bench.front());
         }
+        for (Id& id : b.takeUnused()) unused.push_back(std::move(id)); // the turn may have gone on, and ended, with whoever came in
       }
     } catch (const std::exception& e) {
       error = std::string("exception: ") + e.what();
@@ -151,8 +164,12 @@ int main(int argc, char** argv) {
     if (error.empty()) {
       nlohmann::json winner = b.winner ? nlohmann::json(*b.winner) : nlohmann::json(nullptr);
       if (winner != plain(ex["winner"]) || b.ended != ex["ended"].get<bool>() || b.fled != ex["fled"].get<bool>() ||
-          (b.captured != nullptr) != ex["captured"].get<bool>() || b.turn != ex["turn"].get<int>())
+          nlohmann::json(caughtBy(b)) != plain(ex["caught"]) || nlohmann::json(unused) != plain(ex["unused"]) || b.turn != ex["turn"].get<int>())
         error = "end state differs";
+      nlohmann::json finds = nlohmann::json::array();
+      for (const Battle::Find& f : b.afterBattleFinds()) for (size_t i = 0; i < p0.size(); ++i) if (f.creature == &p0[i]) finds.push_back({i, f.item});
+      const auto& money = ex["money"];
+      if (error.empty() && (b.moneyScattered != money[0].get<int>() || b.prizeMultiplier != money[1].get<double>() || finds != plain(ex["finds"]))) error = "money or finds differ";
     }
     if (error.empty()) {
       for (int s = 0; s < 2 && error.empty(); ++s) {

@@ -62,6 +62,10 @@ small fixes on the first build. The most likely ones:
 | Crash or error creating Input Actions in `AAshveilCharacter`'s constructor | Move the body of `BuildInput()` into `BeginPlay()` and use `NewObject<...>(this)` instead of `CreateDefaultSubobject`. Better long term: make real Input Action assets in the editor |
 | `FString(int32, const TCHAR*)` constructor missing in `AshveilCoreBridge.h` | Use `FString(UTF8_TO_TCHAR(S.c_str()))` instead |
 
+The hand-written code of the battle session and the game subsystem has at least been through an ordinary compiler: `node
+tools/check-unreal.mjs` checks it against the real core and small stand-ins for Unreal's own types (`tools/unreal-stand-ins/`). That finds
+typos and calls that no longer fit the core, not what Unreal's own headers would object to. The character class isn't covered.
+
 If you fix something in the core, fix it in `cpp/` (not the copy), run `npm run cpp:test`, then
 `npm run unreal:sync`. For the generated battle files that means changing the tool (`tools/generate-cpp.mjs`) or the runtime
 under them (`cpp/include/ashveil/js.h`), then `npm run cpp:generate`. If a compiler complains about a warning in them, silence it in
@@ -134,6 +138,18 @@ someone beforehand instead, and then nobody is asked.
 non-empty `GetZMoves(Slot)` says so, and pass at most one of them on to `ChooseMove`. `GetZMoves` has one name per move ("" where
 the held crystal does nothing for that move). A crystal that brings moves of its own gives four names of its own instead, and then
 `MoveIndex` counts in that list. Each side has one Z-Move per battle; after that the list is empty.
+
+**The bag in battle.** `GetBag()` lists everything with its `Pocket`: `medicine` and `battle` items go through `ChooseItem`, `orb`
+items through `ChooseCatch`. Ask `WhyItemFails(Slot, ItemId, PartyIndex, MoveIndex, TargetSlot)` first: it returns the line to show when the
+item would do nothing (then stay in the menu), or an empty text. An item with `bForOneMove` (an Ether) needs the player to pick a move
+as well. Throwing an orb is all the player's side does that turn, so go straight on to `CommitTurn`; `TargetSlot` matters only
+against a trainer with two creatures out. `CommitTurn` takes the chosen items out of the bag and puts back what was not used up in
+the end, so the Blueprint never touches the counts. Only wild creatures can be caught, and a trainer's Shadow creatures once the
+bag holds an item with `snags`. Whatever was caught joins the party or the box in `FinishBattle`, which gives the lines to show
+afterwards in `Messages` (who joined, what Pickup found, money).
+
+**The bag outside battle.** `UseItem(ItemId, PartyIndex, MoveIndex)` covers medicine, mints and items that give levels or make a creature
+evolve. `bUsed` is false, and the item still there, when it would have done nothing.
 
 **Learning a fifth move.** A creature that already knows four moves never loses one on its own.
 Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the

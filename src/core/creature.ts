@@ -72,10 +72,17 @@ export interface Creature {
   met?: { map: Id; level: number };
   /** A mint's nature: it sets which stats are raised and lowered; `nature` stays as the creature's own. */
   mintNature?: Id;
+  /** What it was caught with. */
+  ball?: Id;
 }
 
 export const BASE_FRIENDSHIP = 70;
 export const friendshipOf = (c: Creature) => c.friendship ?? BASE_FRIENDSHIP;
+/** Friendship won or lost. Some balls make their creature fonder every time it gains some (Luxury Ball). */
+export function changeFriendship(data: GameData, c: Creature, by: number): void {
+  const more = by > 0 && c.ball ? data.items.get(c.ball)?.capture?.friendlier ?? 0 : 0;
+  c.friendship = Math.max(0, Math.min(255, friendshipOf(c) + by + more));
+}
 
 let uidCounter = 0;
 export const newUid = () => `c${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
@@ -116,7 +123,7 @@ export function defaultMoves(data: GameData, speciesId: Id, level: number): Id[]
   return ids.slice(-4);
 }
 
-/** Friendship gained per level-up (simplified: the only friendship source for now). */
+/** Friendship gained per level-up. Besides that only medicine, battle items and some balls change it. */
 export const FRIENDSHIP_PER_LEVEL = 5;
 
 export function expForLevel(level: number) { return level ** 3; } // medium-fast curve
@@ -188,7 +195,7 @@ export function gainExp(data: GameData, c: Creature, amount: number, levelCap: n
   while (c.level < levelCap && c.exp >= expForLevel(c.level + 1)) {
     const oldMax = maxHp(data, c);
     c.level++;
-    c.friendship = Math.min(255, friendshipOf(c) + FRIENDSHIP_PER_LEVEL);
+    changeFriendship(data, c, FRIENDSHIP_PER_LEVEL);
     c.hp += maxHp(data, c) - oldMax;
     for (const l of data.getSpecies(c.speciesId).learnset) {
       if (l.level === c.level && !c.moves.some((m) => m.id === l.move)) {

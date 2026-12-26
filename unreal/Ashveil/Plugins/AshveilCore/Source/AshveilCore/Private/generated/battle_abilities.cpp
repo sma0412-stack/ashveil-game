@@ -112,7 +112,7 @@ V Battle_disguise(const V& self, const Args& a) {
   if (!c_.get(k_hooks).get(k_illusion).b()) { return V(); }
   const V copies_ = c_.get(k_crest).oget(k_copiesDisguise);
   const V party_ = self.get(k_sides).at(c_.get(k_side)).get(k_party); const double at_ = party_.indexOf(c_);
-  { double i_ = (party_.len() - 1.0); for (; (i_ > at_); i_--) { if (!party_.at(i_).get(k_fainted).b()) {
+  { double i_ = (party_.len() - 1.0); for (; (i_ > at_); i_--) { if (party_.at(i_).get(k_able).b()) {
         if ((!party_.at(i_).get(k_ref).eq(c_.get(k_ref)) && !(c_.get(k_terastallized).b() && party_.at(i_).get(k_species).get(k_tera).b()))) { c_.put(k_illusionOf, party_.at(i_).get(k_ref)); }
         if ((copies_.b() && c_.get(k_illusionOf).b())) {
           c_.put(k_lentTypes, GameData_getSpecies(self.get(k_data), {c_.get(k_illusionOf).get(k_speciesId)}).get(k_types));

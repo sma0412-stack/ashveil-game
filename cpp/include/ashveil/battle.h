@@ -35,8 +35,10 @@ struct Action {
     Action a; a.kind = Move; a.slot = slot; a.moveIndex = moveIndex; a.target = target; a.mega = mega; a.z = z; a.tera = tera; return a;
   }
   static Action switchTo(int slot, int partyIndex) { Action a; a.kind = Switch; a.slot = slot; a.partyIndex = partyIndex; return a; }
-  static Action useItem(int slot, Id itemId, int partyIndex) { Action a; a.kind = Item; a.slot = slot; a.itemId = std::move(itemId); a.partyIndex = partyIndex; return a; }
-  static Action capture(int slot, Id itemId) { Action a; a.kind = Capture; a.slot = slot; a.itemId = std::move(itemId); return a; }
+  /** partyIndex: whom it is for; moveIndex: which of its moves (Ether; -1: none was picked). */
+  static Action useItem(int slot, Id itemId, int partyIndex, int moveIndex = -1) { Action a; a.kind = Item; a.slot = slot; a.itemId = std::move(itemId); a.partyIndex = partyIndex; a.moveIndex = moveIndex; return a; }
+  /** A ball takes up the whole side's turn. target: at whom, if there is a choice. */
+  static Action capture(int slot, Id itemId, std::optional<SlotRef> target = std::nullopt) { Action a; a.kind = Capture; a.slot = slot; a.itemId = std::move(itemId); a.target = target; return a; }
   static Action run(int slot) { Action a; a.kind = Run; a.slot = slot; return a; }
   /** Calling out to the creature in the slot: ends Hyper Mode, wakes a sleeper, or else sharpens its aim. In trainer battles it stands in for running. */
   static Action call(int slot) { Action a; a.kind = Call; a.slot = slot; return a; }
@@ -63,6 +65,14 @@ struct BattleOptions {
   bool asksWhoComesIn = false;
   /** Crests that work for each side without being held (key items in the bag). */
   std::array<std::vector<Id>, 2> crests;
+  /** Items the foe's side can use, besides its trainer's own. */
+  std::vector<Id> foeItems;
+  /** For balls: the species (dex numbers) the player has caught so far, what kind of place this is ("dark", "water", "fishing"), whether
+   *  trainers' Shadow creatures can be taken, and how many times as likely critical captures are. applyBag fills in all but the place. */
+  std::vector<Id> caught;
+  std::vector<std::string> places;
+  bool snags = false;
+  double criticalCapture = 1;
 };
 
 /** A creature in battle, as it was after the last call. Changing it changes nothing in the battle. */
@@ -120,11 +130,20 @@ class Battle {
   bool ended = false;
   bool fled = false;
   std::optional<int> winner;
-  Creature* captured = nullptr;
+  /** What the player has caught in this battle: creatures of the foe's party, to be added to the player's own. */
+  std::vector<Creature*> caught;
+  /** While the observer is told about a ball that was thrown: at which creature, how often it shakes (4: it stays shut), and whether it
+   *  was a critical capture (a single shake decides). */
+  struct Throw { Id itemId; const BattleCreature* at = nullptr; int shakes = 0; bool critical = false; };
+  std::optional<Throw> thrown;
   std::optional<Condition> weather, terrain;
   std::vector<std::string> log;
   /** Moves a creature reached while already knowing four; the game asks the player after the battle. */
   std::vector<MoveOffer> moveOffers;
+  /** Coins lying about (Pay Day), for the player to pick up unless the battle was lost, and what all money from this battle is multiplied
+   *  by (Amulet Coin, Happy Hour). */
+  int moneyScattered = 0;
+  double prizeMultiplier = 1;
   /** Called with every log line as it is written, while the state here is exactly as that line describes. */
   std::function<void(const std::string&)> observer;
 
@@ -136,6 +155,14 @@ class Battle {
   /** Party indexes that can be sent in. */
   std::vector<int> benchFor(int side);
   void replace(int side, int slot, int partyIndex);
+  /** Why an item (or a ball) would be of no use now, as a line to show, or "" if it does something: ask before it is taken out of the bag.
+   *  user: whose turn it would take; partyIndex and moveIndex: whom it is for; at: where a ball is thrown. */
+  std::string itemFails(const BattleCreature& user, const Id& itemId, int partyIndex, int moveIndex = -1, std::optional<SlotRef> at = std::nullopt);
+  /** Items the player chose that were not used up after all, to go back into the bag. Each is given out once: ask after every turn. */
+  std::vector<Id> takeUnused();
+  /** What creatures of the player's found (Pickup, Honey Gather), for each to hold: ask once, after a battle that wasn't lost. */
+  struct Find { Creature* creature; Id item; };
+  std::vector<Find> afterBattleFinds();
   bool canSwitchOut(const BattleCreature& c);
   /** Whether it could Mega Evolve or Terastallize as it uses a move this turn. */
   bool canMega(const BattleCreature& c);
@@ -151,7 +178,12 @@ class Battle {
   struct State;
   void readParties();
   void writeState();
+  Creature* ownerOf(const void* ref) const;
   std::unique_ptr<State> s_;
 };
+
+/** Medicine and scents used outside battle: the lines about it, or nothing if it would do nothing (the creature is as before then).
+ *  moveIndex: which of its moves is to get PP back. */
+std::optional<std::vector<std::string>> treat(const GameData& d, const Id& itemId, Creature& c, const std::string& name, int moveIndex = -1);
 
 }  // namespace ashveil

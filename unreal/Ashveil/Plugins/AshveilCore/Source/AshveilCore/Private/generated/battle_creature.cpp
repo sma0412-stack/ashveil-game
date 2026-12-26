@@ -8,6 +8,7 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_maxHp{BattleCreature_get_maxHp, nullptr};
   static const js::Access a_status{BattleCreature_get_status, BattleCreature_set_status};
   static const js::Access a_fainted{BattleCreature_get_fainted, nullptr};
+  static const js::Access a_able{BattleCreature_get_able, nullptr};
   static const js::Access a_sleepTurns{BattleCreature_get_sleepTurns, BattleCreature_set_sleepTurns};
   static const js::Access a_ownTypes{BattleCreature_get_ownTypes, nullptr};
   static const js::Access a_nativeTypes{BattleCreature_get_nativeTypes, nullptr};
@@ -28,7 +29,7 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_baseExp{BattleCreature_get_baseExp, nullptr};
   static const js::Access a_rootId{BattleCreature_get_rootId, nullptr};
   static const js::Access a_noChoice{BattleCreature_get_noChoice, nullptr};
-  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_nativeTypes, &a_nativeTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}, {k_noChoice, &a_noChoice}};
+  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_able, &a_able}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_nativeTypes, &a_nativeTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}, {k_noChoice, &a_noChoice}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_ref, V());
@@ -129,6 +130,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_bestStat, V::null());
   self.put(k_decoyBreaking, V(false));
   self.put(k_locked, V::null());
+  self.put(k_taken, V(false));
   self.put(k_falling, V(false));
   self.put(k_koBoosted, V(false));
   self.put(k_carriedBy, V::null());
@@ -422,6 +424,10 @@ V BattleCreature_get_fainted(const V& self) {
   return V((self.get(k_ref).get(k_hp).n() <= 0.0)); return V();
 }
 
+V BattleCreature_get_able(const V& self) {
+  return V(((self.get(k_ref).get(k_hp).n() > 0.0) && !self.get(k_taken).b())); return V();
+}
+
 V BattleCreature_get_sleepTurns(const V& self) {
   return self.get(k_ref).get(k_sleepTurns).nn(V(0.0)); return V();
 }
@@ -470,7 +476,7 @@ V BattleCreature_get_teraType(const V& self) {
 }
 
 V BattleCreature_get_name(const V& self) {
-  return (self.get(k_side).eqN(1.0) ? s_Foe_3 : s_).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
+  return (self.get(k_side).eqN(1.0) ? s_Foe_2 : s_).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
 }
 
 V BattleCreature_get_abilityHooks(const V& self) {

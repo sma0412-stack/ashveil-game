@@ -287,17 +287,19 @@ export const faints = part({
   /** Ends the battle and undoes battle-only changes to the creatures' lasting data (Mimic). */
   finish() {
     this.ended = true;
-    for (const side of this.sides) for (const c of side.party) {
-      c.restoreMimicked();
-      c.leaveWeatherForm();
-      // back in its own form it keeps the HP it has, up to that form's maximum
-      if (c.formId !== c.ref.speciesId) c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
-    }
+    for (const side of this.sides) for (const c of side.party) if (!c.taken) this.asItself(c);
+  },
+  /** Undoes what the battle did to c for its own time only. */
+  asItself(c: BattleCreature): void {
+    c.restoreMimicked();
+    c.leaveWeatherForm();
+    // back in its own form it keeps the HP it has, up to that form's maximum
+    if (c.formId !== c.ref.speciesId) c.ref.hp = Math.min(c.ref.hp, calcStats(this.data, c.ref).hp);
   },
   checkEnd() {
     if (this.ended) return;
-    const out0 = this.sides[0].party.every((c) => c.fainted);
-    const out1 = this.sides[1].party.every((c) => c.fainted);
+    const out0 = !this.sides[0].party.some((c) => c.able);
+    const out1 = !this.sides[1].party.some((c) => c.able);
     if (out0 || out1) {
       this.finish();
       this.winner = out1 && !out0 ? 0 : out0 && !out1 ? 1 : this.lastFainted ? this.lastFainted.side : (this.sides[1].party.some((c) => c.fainted) ? 0 : 1);

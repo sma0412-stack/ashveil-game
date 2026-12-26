@@ -474,7 +474,13 @@
           "items": [
             "potion",
             "capture-orb",
-            "full-heal"
+            "full-heal",
+            "antidote",
+            "burn-heal",
+            "parlyz-heal",
+            "awakening",
+            "ice-heal",
+            "fresh-water"
           ]
         },
         {
@@ -484,7 +490,22 @@
           "items": [
             "super-potion",
             "keen-orb",
-            "revive"
+            "revive",
+            "soda-pop",
+            "net-orb",
+            "nest-orb",
+            "heal-orb",
+            "x-attack",
+            "x-defense",
+            "x-sp-atk",
+            "x-sp-def",
+            "x-speed",
+            "x-accuracy",
+            "dire-hit",
+            "guard-spec",
+            "decoy-doll",
+            "energy-powder",
+            "heal-powder"
           ]
         },
         {
@@ -498,7 +519,14 @@
             "water-stone",
             "thunder-stone",
             "leaf-stone",
-            "moon-stone"
+            "moon-stone",
+            "lemonade",
+            "quick-orb",
+            "dusk-orb",
+            "dive-orb",
+            "luxury-orb",
+            "friend-orb",
+            "ether"
           ]
         },
         {
@@ -509,7 +537,13 @@
             "max-potion",
             "ember-drop",
             "sun-stone",
-            "ice-stone"
+            "ice-stone",
+            "moomoo-milk",
+            "timer-orb",
+            "repeat-orb",
+            "steam-orb",
+            "mineral-orb",
+            "energy-root"
           ]
         },
         {
@@ -520,7 +554,17 @@
             "full-restore",
             "dusk-stone",
             "dawn-stone",
-            "shiny-stone"
+            "shiny-stone",
+            "ultra-potion",
+            "fast-orb",
+            "level-orb",
+            "heavy-orb",
+            "love-orb",
+            "moon-orb",
+            "lure-orb",
+            "dream-orb",
+            "max-ether",
+            "revival-herb"
           ]
         },
         {
@@ -528,7 +572,10 @@
             "switch": "mark-ironclad-reliquary"
           },
           "items": [
-            "max-revive"
+            "max-revive",
+            "elixir",
+            "max-elixir",
+            "beast-orb"
           ]
         }
       ]

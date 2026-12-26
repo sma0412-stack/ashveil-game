@@ -473,7 +473,7 @@ export const moves = part({
     let pool: Id[] = [];
     if (cm.from === "any") pool = [...this.data.moves.keys()].sort();
     else if (cm.from === "ownMoves") pool = this.asleep(user) ? user.ref.moves.map((m) => m.id) : [];
-    else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user).flatMap((p) => p.ref.moves.map((m) => m.id));
+    else if (cm.from === "party") pool = this.sides[user.side].party.filter((p) => p !== user && !p.taken).flatMap((p) => p.ref.moves.map((m) => m.id));
     else if (cm.from === "lastUsed") pool = this.lastMoveUsedId && !this.lastMoveUsedZ ? [this.lastMoveUsedId] : [];
     else if (cm.from === "targetChosen") {
       const ta = t ? this.chosen.get(t) : undefined;

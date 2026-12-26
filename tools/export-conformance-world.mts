@@ -10,7 +10,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadGameDataFromDir } from "../src/core/nodeReader";
 import type { GameData } from "../src/core/data";
-import { createCreature, type Creature } from "../src/core/creature";
+import { treat } from "../src/core/bag";
+import { createCreature, displayName, type Creature } from "../src/core/creature";
 import { SeededRng } from "../src/core/rng";
 import { GameState } from "../src/overworld/gameState";
 import { Overworld } from "../src/overworld/overworld";
@@ -52,7 +53,7 @@ function randomState(data: GameData, seed: number, usable: string[]): GameState 
   return s;
 }
 
-const out: Record<string, unknown[]> = { scripts: [], evolutions: [], encounters: [], waystones: [], saves: [], states: [] };
+const out: Record<string, unknown[]> = { scripts: [], evolutions: [], medicine: [], encounters: [], waystones: [], saves: [], states: [] };
 for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] as const) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
@@ -119,6 +120,21 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     const tiers = (data.progression.factions ?? []).map((f) => ({ faction: f.id, tier: state.repTier(f.id)?.id ?? null }));
     const quests = data.quests.map((q) => { const st = questStatus(q, state); return { id: q.id, state: st.state, next: st.next, done: st.done }; });
     out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), battleRules: state.battleRules(data), tiers, quests, end: stripUids(state.d) });
+  }
+
+  // ---- medicine used outside battle, half of it on a creature that is hurt, ill or low on PP
+  const medicine = [...data.items.values()].filter((it) => it.heal || it.inBattle?.calms).map((it) => it.id);
+  for (let i = 0; i < 120 && medicine.length; i++) {
+    const c = createCreature(data, { speciesId: pick(usable), level: int(1, 100), rng: new SeededRng(int(1, 2 ** 31 - 1)) });
+    if (maybe(0.7)) c.hp = Math.floor(c.hp * R.next());
+    if (maybe(0.5) && c.hp > 0) c.status = pick(["brn", "par", "psn", "tox", "slp", "frz"] as const);
+    if (c.status === "slp") c.sleepTurns = int(1, 3);
+    if (maybe(0.5)) for (const m of c.moves) m.pp = int(0, m.maxPp);
+    if (maybe(0.1)) { c.shadow = true; c.hyper = maybe(0.5); }
+    if (maybe(0.6)) c.friendship = int(0, 255);
+    if (maybe(0.3)) c.ball = pick([...data.items.values()].filter((it) => it.capture)).id;
+    const before = stripUids(c), item = pick(medicine), move = int(0, 3);
+    out.medicine.push({ dataset: ds, creature: before, item, move, name: displayName(data, c), lines: treat(data, item, c, displayName(data, c), move), after: stripUids(c) });
   }
 
   // ---- evolutions

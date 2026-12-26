@@ -132,6 +132,13 @@ export const effects = part({
   fmtVolatile(text: string, c: BattleCreature, def: VolatileDef) {
     return text.replace(/\{name\}/g, c.name).replace(/\{volatile\}/g, def.name);
   },
+  /** Puts a condition up for c's side (Reflect, Tailwind, Mist). */
+  raiseSide(c: BattleCreature, id: string, turns: number): void {
+    const def = this.data.sideConditions.get(id)!, side = this.ownSide(c);
+    side.conditions.set(id, turns);
+    this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, c.name).replace(/\{cond\}/g, def.name));
+    if ((def.speedMultiplier ?? 1) > 1) for (const x of side.active) if (x && !x.fainted) this.catchTailwind(x);
+  },
   hasVolatileWith(c: BattleCreature, test: (d: VolatileDef) => boolean): boolean {
     for (const [v] of c.volatiles) { const d = this.data.volatiles.get(v); if (d && test(d)) return true; }
     return false;
@@ -468,7 +475,7 @@ export const effects = part({
             if (o && ab?.by.stats) this.boost(o, ab.by.stats);
           }
           if (e.message) this.msg(e.message);
-          each(this.sides[user.side].party, (p) => {
+          each(this.sides[user.side].party.filter((p) => !p.taken), (p) => {
             if (p.fainted || !p.status) return false;
             // teammates whose ability keeps the move out, or who are behind a substitute, get nothing from it
             if (p !== user && move.category === "status" && (!!this.soakFor(user, p, move.type, false) || this.abilityImmune(p, move, move.type, user) || this.subBlocks(user, p, move))) return false;
@@ -547,7 +554,7 @@ export const effects = part({
         case "healingWish": {
           if (once.has(key)) break; once.add(key);
           const side = this.sides[user.side], slot = side.active.indexOf(user);
-          if (slot < 0 || !side.party.some((p) => !p.fainted && !p.isActive)) { this.fail(); break; }
+          if (slot < 0 || !side.party.some((p) => p.able && !p.isActive)) { this.fail(); break; }
           this.healingWishes.push({ side: user.side, slot, restorePp: !!e.restorePp, message: e.message ?? "The healing wish came true for {name}!", stats: e.stats });
           this.faintSelf(user);
           break;
@@ -557,13 +564,12 @@ export const effects = part({
           const p = this.sides[user.side].party.find((m) => m.fainted);
           if (!p) { this.fail(); break; }
           // one that still has its place on the field (doubles) comes in again like a creature sent out, and sits out what it had chosen
-          const there = this.sides[user.side].active.includes(p), q = this.turnQueue ?? [];
+          const there = this.sides[user.side].active.includes(p);
           if (there) p.resetOnSwitchOut();
-          for (let i = q.length - 1; i > this.turnPos; i--) if (q[i].c === p) q.splice(i, 1);
           p.hp = Math.max(1, Math.floor(p.maxHp * e.percent));
           p.status = null;
           this.msg(`${p.name} was revived and is ready to fight again!`);
-          if (there) { this.disguise(p); this.onEntry(p); }
+          if (there) this.comeBack(p);
           break;
         }
         case "clearHazards": {
@@ -800,11 +806,7 @@ export const effects = part({
           if (left !== undefined && e.renews) { side.conditions.set(e.condition, left > 0 ? Math.max(left, this.turnsFor(e.condition, e.turns, user, def.defaultTurns)) : left); break; }
           if (left !== undefined) { if (move.category === "status") this.fail(); else this.effectMissed = true; break; }
           if (def.guards?.countsAsGuard) this.countGuard(user);
-          side.conditions.set(e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
-          this.msg((def.startMessage ?? "{cond} blew in behind {name}'s team!").replace(/\{name\}/g, user.name).replace(/\{cond\}/g, def.name));
-          if ((def.speedMultiplier ?? 1) > 1) {
-            for (const c of side.active) if (c && !c.fainted) this.catchTailwind(c);
-          }
+          this.raiseSide(user, e.condition, this.turnsFor(e.condition, e.turns, user, def.defaultTurns));
           break;
         }
         case "rest":

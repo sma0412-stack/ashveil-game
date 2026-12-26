@@ -182,28 +182,28 @@ describe("boss rules outside damage", () => {
   });
 
   it("can't be caught while shielded, and can be once the shields are gone if capturable", () => {
-    const { b, boss } = bossBattle({ shields: 1, capturable: true }, undefined, new ScriptedRng([], 0));
-    b.tryCapture(boss, "capture-orb");
-    expect(b.captured).toBeNull();
+    const { b, me, boss } = bossBattle({ shields: 1, capturable: true }, undefined, new ScriptedRng([], 0));
+    b.tryCapture(me, "capture-orb");
+    expect(b.caught).toEqual([]);
     b.applyDamage(boss, 99999);
-    b.tryCapture(boss, "capture-orb");
-    expect(b.captured).not.toBeNull();
+    b.tryCapture(me, "capture-orb");
+    expect(b.caught).toEqual([boss.ref]);
   });
 
   it("a non-capturable boss can't be caught at all", () => {
-    const { b, boss } = bossBattle({ shields: 0 }, undefined, new ScriptedRng([], 0));
-    b.tryCapture(boss, "capture-orb");
-    expect(b.captured).toBeNull();
+    const { b, me } = bossBattle({ shields: 0 }, undefined, new ScriptedRng([], 0));
+    b.tryCapture(me, "capture-orb");
+    expect(b.caught).toEqual([]);
   });
 
   it("a caught boss loses its held item, EVs and battle-only moves", () => {
     const foe = mon(data, "3", 50, { ability: "steady", moves: ["3"], item: "regen-moss", evs: { hp: 252 } });
-    const { b, boss } = bossBattle({ shields: 1, capturable: true, onBreak: { "1": { moves: ["7"] } } }, foe, new ScriptedRng([], 0));
+    const { b, me, boss } = bossBattle({ shields: 1, capturable: true, onBreak: { "1": { moves: ["7"] } } }, foe, new ScriptedRng([], 0));
     b.applyDamage(boss, 99999);
-    b.tryCapture(boss, "capture-orb");
-    expect(b.captured!.item).toBeNull();
-    expect(b.captured!.evs.hp).toBe(0);
-    expect(b.captured!.moves.map((m) => m.id)).toEqual(["3"]);
+    b.tryCapture(me, "capture-orb");
+    expect(b.caught[0].item).toBeNull();
+    expect(b.caught[0].evs.hp).toBe(0);
+    expect(b.caught[0].moves.map((m) => m.id)).toEqual(["3"]);
   });
 
   it("you can't run from a wild boss", () => {

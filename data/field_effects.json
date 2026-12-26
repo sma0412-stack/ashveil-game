@@ -5254,6 +5254,9 @@
       "defaultTurns": 0,
       "typeMultipliers": {},
       "description": "The water's surface is calm.",
+      "places": [
+        "water"
+      ],
       "naturalType": "Water",
       "naturePower": "whirlpool",
       "secretPower": {
@@ -5624,6 +5627,10 @@
       "defaultTurns": 0,
       "typeMultipliers": {},
       "description": "Blub blub...",
+      "places": [
+        "dark",
+        "water"
+      ],
       "naturalType": "Water",
       "naturePower": "water-pulse",
       "secretPower": {
@@ -7475,6 +7482,9 @@
       "defaultTurns": 0,
       "typeMultipliers": {},
       "description": "Darkness is gathering...",
+      "places": [
+        "dark"
+      ],
       "naturalType": "Dark",
       "naturePower": "dark-pulse",
       "secretPower": {
@@ -8578,6 +8588,9 @@
       "defaultTurns": 0,
       "typeMultipliers": {},
       "description": "Bzzt!",
+      "places": [
+        "dark"
+      ],
       "naturalType": "Electric",
       "naturePower": "discharge",
       "secretPower": {

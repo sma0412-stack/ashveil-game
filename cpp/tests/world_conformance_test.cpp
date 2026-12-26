@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
     if (c.contains("battleRules")) {
       BattleOptions o;
       applyBag(d, s, o);
-      nlohmann::json got = {{"tera", o.teraAllowed[0]}, {"crests", o.crests[0]}};
+      nlohmann::json got = {{"tera", o.teraAllowed[0]}, {"crests", o.crests[0]}, {"snags", o.snags}, {"criticalCapture", o.criticalCapture}, {"caught", o.caught}};
       if (got != plain(c["battleRules"])) { fail("battleRules", got, plain(c["battleRules"])); good = false; }
     }
     if (s.levelCap(d) != c["levelCap"].get<int>()) { fail("levelCap", s.levelCap(d), plain(c["levelCap"])); good = false; }
@@ -163,6 +163,18 @@ int main(int argc, char** argv) {
     if (plain(got) != plain(c["result"])) { fail("evolution result", plain(got), plain(c["result"])); good = false; }
     if (clean(creatureToJson(cr)) != clean(c["after"])) { fail("evolution creature", clean(creatureToJson(cr)), clean(c["after"])); good = false; }
     if (good) ok["evolutions"]++;
+  }
+
+  // ---- medicine outside battle
+  for (const auto& c : cases["medicine"]) {
+    GameData& d = dataFor(c["dataset"]);
+    Creature cr = creatureFromJson(c["creature"]);
+    const auto lines = treat(d, c["item"].get<std::string>(), cr, c["name"].get<std::string>(), c["move"].get<int>());
+    const nlohmann::json got = lines ? nlohmann::json(*lines) : nlohmann::json(nullptr);
+    bool good = true;
+    if (got != plain(c["lines"])) { fail("medicine " + c["item"].get<std::string>(), got, plain(c["lines"])); good = false; }
+    if (clean(creatureToJson(cr)) != clean(c["after"])) { fail("creature after medicine " + c["item"].get<std::string>(), clean(creatureToJson(cr)), clean(c["after"])); good = false; }
+    if (good) ok["medicine"]++;
   }
 
   // ---- encounters

@@ -58,7 +58,7 @@ V Battle_strike(const V& self, const Args& a) {
   const V mh_ = move_.get(k_multiHit); const V bonded_ = user_.get(k_hooks).get(k_parentalBond);
   const V pb_ = (bonded_.isObj() ? (Battle_moveMatches(self, {bonded_, move_, type_}).b() ? bonded_.get(k_part) : V()) : bonded_);
   u_.put(k_bond, pb_);
-  const V party_ = (move_.get(k_partyHits).b() ? self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& m_, const V&) -> bool { return (m_.eq(user_) || (!m_.get(k_fainted).b() && !m_.get(k_status).b())); }) : V::null());
+  const V party_ = (move_.get(k_partyHits).b() ? self.get(k_sides).at(user_.get(k_side)).get(k_party).filter([&](const V& m_, const V&) -> bool { return (m_.eq(user_) || (m_.get(k_able).b() && !m_.get(k_status).b())); }) : V::null());
   const bool once_ = ((!!move_.get(k_isZ).b() || !!party_.b()) || (V::arr({s_noparentalbond, s_charge, s_futuremove}).some([&](const V& f_, const V&) -> bool { return move_.get(k_flags).includes(f_); }) && !(bonded_.isObj() && js::optB(bonded_.get(k_even), [&](const V& o10) { return o10.includes(move_.get(k_id)); }))));
   const V many_ = ((once_ || move_.get(k_fixedDamage).b()) ? V() : js::opt(user_.get(k_hooks).get(k_multiplyHits), [&](const V& o13) { return o13.find([&](const V& x_, const V&) -> bool { return ((!mh_.b() || !!x_.get(k_times).b()) && Battle_moveMatches(self, {x_, move_, type_}).b()); }); }));
   u_.put(k_many, many_);

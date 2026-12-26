@@ -25,6 +25,9 @@ export const turn = part({
       let a = this.lockedAction(sid, act);
       const side = this.sides[sid], c = side.active[a.slot];
       if (!c || c.fainted) continue;
+      // throwing a ball is all a side does in a turn, but for a creature in the middle of something
+      const ball = acts.find((x) => x.kind === "capture");
+      if (ball && act !== ball && !c.noChoice) { if (act.kind === "item" || act.kind === "capture") this.unused.push(act.itemId); continue; }
       // one Z-Move a side: the first that asks for it
       if (a.kind === "move" && a.z) {
         if (zTaken[sid] || !this.canZ(c, a.moveIndex)) a = { ...a, z: false }; else zTaken[sid] = true;
@@ -73,6 +76,7 @@ export const turn = part({
       if (this.movesBegun) this.sortQueue(this.turnPos);
     }
     if (this.turnQueue) {
+      if (this.ended) this.returnItems();
       this.turnQueue = null;
       this.turnPos = -1;
       if (!this.ended) this.endOfTurn();
@@ -96,8 +100,8 @@ export const turn = part({
         this.pursue(c);
         if (c.fainted || this.ended) break;
         this.doSwitch(side, a.slot, a.partyIndex); break;
-      case "item": this.useItem(side, a.itemId, a.partyIndex); break;
-      case "capture": this.tryCapture(c, a.itemId); break;
+      case "item": this.useItem(c, a.itemId, a.partyIndex, a.moveIndex); break;
+      case "capture": this.tryCapture(c, a.itemId, a.target); break;
       case "run": this.tryRun(c); break;
       case "call": this.callOut(c); break;
       case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;

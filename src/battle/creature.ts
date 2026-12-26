@@ -170,6 +170,9 @@ export class BattleCreature {
   /** Locked into a two-turn move (charging, maybe invulnerable) or a rampage; its next action is forced. */
   locked: { moveId: Id; kind: "charge" | "rampage" | "store"; turns: number; target?: SlotRef; invulnerable?: string; hits?: number } | null = null;
 
+  /** Caught by the other side: it isn't one of its party any more. */
+  taken = false;
+
   constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number, readonly bagCrests: Id[] = []) {
     this.formId = ref.speciesId;
     this.homeForm = ref.speciesId;
@@ -207,6 +210,8 @@ export class BattleCreature {
   get status() { return this.ref.status; }
   set status(s: MajorStatus | null) { this.ref.status = s; }
   get fainted() { return this.ref.hp <= 0; }
+  /** Still in the battle: neither fainted nor caught. */
+  get able() { return this.ref.hp > 0 && !this.taken; }
   /** Its HP is gone but the battle hasn't dealt with the faint yet (Battle.processFaints): abilities that fill the field still work. */
   falling = false;
   get sleepTurns() { return this.ref.sleepTurns ?? 0; }
