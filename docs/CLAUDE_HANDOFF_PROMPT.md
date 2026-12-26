@@ -19,7 +19,7 @@ C++" / "experienced C++"].
 1. `CLAUDE.md` (project rules, layout, commands, gotchas)
 2. `docs/UNREAL_HANDOFF.md` (how the Unreal project is put together and its honest status)
 3. `docs/OPEN_QUESTIONS.md` (decisions that are still open)
-4. The first 80 lines of `docs/battle-mechanics-audit.md` (what battle mechanics are missing)
+4. `docs/battle-mechanics-audit.md` (what the battle engine covers and what it doesn't)
 
 Then give me a short summary (under 15 lines) of what you understood, and stop and wait for me.
 
@@ -28,13 +28,13 @@ Then give me a short summary (under 15 lines) of what you understood, and stop a
 - The architecture rule in `CLAUDE.md` is absolute: no official franchise names, stats, moves,
   abilities or art hardcoded in code or tests. Behaviour comes from data fields and generic hooks;
   tests use the invented fixtures in `tests/fixtures/data`.
-- Never read `data/species.json` (1.5 MB) or other large JSON whole. Check size with `wc -c`, then
+- Never read `data/species.json` (3 MB) or other large JSON whole. Check size with `wc -c`, then
   search with `grep`, `jq` or a short `node -e` script.
 - Never edit `unreal/Ashveil/Plugins/AshveilCore/` or `unreal/Ashveil/Content/GameData/`. They are
   copies. Edit `cpp/` and `data/`, then run `npm run unreal:sync`.
-- A rule change goes: TypeScript + test, then the same change in `cpp/`, then
-  `npm run conformance:export`, `npm run cpp:test`, `npm run unreal:sync`, `npm test`. Don't change
-  only one side.
+- A battle rule change goes: TypeScript + test, `npm run cpp:generate` (the C++ battle engine is written from the
+  TypeScript), then `npm run conformance:export`, `npm run cpp:test`, `npm run unreal:sync`, `npm test`. Creatures, scripts,
+  saves, evolution and encounters exist twice (`src/` and `cpp/src/`): change both.
 - Don't name any C++ symbol `check`, `verify`, `ensure`, `checkf`, `PI` or `TEXT` (Unreal macros).
 - Work in small steps. After each step: run the relevant tests, show me the result, commit with a
   clear message. Don't start a second task before the first is committed.

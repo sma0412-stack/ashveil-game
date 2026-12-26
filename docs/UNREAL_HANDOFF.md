@@ -102,8 +102,9 @@ Get it anywhere with Get Game Instance, then Get Subsystem (class AshveilGameSub
 
 - `Say`: show `Text` (and `Speaker`) in your dialogue box, then `ResumeScript(0)`.
 - `Choice`: show `Options`, then `ResumeScript(chosenIndex)`.
-- `Battle` / `BossBattle`: `StartTrainerBattle(TrainerId)` or `StartBossBattle(BossId)`, run the
-  battle (below), then `ResumeScript(Outcome.bWon ? 1 : 0)`. A loss aborts the script.
+- `Battle` / `BossBattle`: `StartTrainerBattle(TrainerId, MapId, SecondTrainerId, PartnerId)` or
+  `StartBossBattle(BossId, MapId, PartnerId)` with the ids from the request (`SecondTrainerId` and `PartnerId` may be
+  empty), run the battle (below), then `ResumeScript(Outcome.bWon ? 1 : 0)`. A loss aborts the script.
 - `Warp`: open level `Map`, place the player at `TileToWorld(Tile)`, then `ResumeScript(0)`.
 - Status `Done` or `Aborted`: close the dialogue.
 
@@ -126,6 +127,14 @@ Shadow creature's Hyper Mode, wakes a sleeper, or else raises accuracy by one st
 in the middle of a turn (U-turn, Baton Pass, Eject Button, Emergency Exit), the turn stops there and waits for the same
 answer; `ReplaceFainted` then plays the rest of the turn, so there are new log lines afterwards. It can also happen
 right as the battle starts. The foe's own replacement comes in once the player's gaps are filled, at the same moment.
+
+**Tag battles.** With a second trainer or a partner each trainer has one place on its side. `GetPartner()` says who travels with
+the player. `IsPartnerSlot(Slot)` is true for the partner's place: don't show commands for it, it decides for itself. Each
+creature's view has a `Team` (0 or 1) that says whose it is.
+
+**Shift.** With `bOffersShift` on, the battle stops after a foe goes down and `GetShiftOffer` names who comes next. Ask the player
+whether to change, then `AnswerShift(PartyIndex)`, or `AnswerShift(-1)` to stay. When one of the player's own faints in a wild battle and `CanRunInstead()` is true, offer
+running as well: `RunInstead()`.
 
 **Command menu checks.** Before showing a slot's commands, call `SkipsCommand(Slot)`: if true the
 creature has no choice this turn (recharging after Hyper Beam, or locked into Fly, Solar Beam, Outrage
@@ -252,8 +261,7 @@ Done: the battle engine (formulas, fields, bosses with shields, AI tiers, Megas 
 creatures, evolution, story scripts, factions and reputation, chapters and level caps, waystone fast
 travel, encounters, saves. Chapters 1 to 3 are playable in the browser prototype.
 
-Not done (see `docs/battle-mechanics-audit.md` for the exact list, it is kept up to date):
-a few rare battle rules. Unreal: no levels, art, UI, audio or battle scene yet.
+Not done: a few rare battle rules (`docs/battle-mechanics-audit.md` lists them). Unreal: no levels, art, UI, audio or battle scene yet.
 
 Open design questions from the project owner are listed in `docs/OPEN_QUESTIONS.md`.
 

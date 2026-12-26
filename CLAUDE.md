@@ -15,9 +15,9 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 
 | Path | What it is |
 | --- | --- |
-| `data/*.json` | All game content. `species.json` is about 2.6 MB: never read it whole, use `grep`/`jq`/`node -e`. |
+| `data/*.json` | All game content. `species.json` is about 3 MB: never read it whole, use `grep`/`jq`/`node -e`. Moves and items added by hand are in `extra.json` (one entry per line), what the imported ones do in battle is in `move_effects.json`, `ability_hooks.json`, `species_effects.json` and `z_effects.json`; `npx tsx tools/apply-battle-data.mts` writes them into `moves.json`, `abilities.json` and so on. |
 | `src/` | TypeScript reference implementation and browser prototype (Vite + Canvas). `src/battle/` is the battle engine, one file per topic (see below). |
-| `tests/` | Vitest suite (about 900 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
+| `tests/` | Vitest suite (about 1,300 tests). `tests/fixtures/data` holds invented data for engine tests. `tests/world-integrity.test.ts` checks every map (walls, water, warps on exit tiles, reachability, a random-walk collision fuzz). |
 | `cpp/` | Engine-independent C++17 core (battle, AI, creatures, scripts, saves, evolution, encounters, waystones). No Unreal headers. |
 | `cpp/src/generated/` | The C++ battle engine and AI, WRITTEN BY `tools/generate-cpp.mjs` from `src/battle`. Never edit or read it: change the TypeScript. |
 | `cpp/tests/conformance/*.json` | Recorded results from the TypeScript engine. The C++ must reproduce them exactly. |
@@ -27,7 +27,7 @@ is driven by data fields and generic hooks, never by `if (id == "some-real-move"
 | `unreal/Ashveil/Source/Ashveil/` | Unreal-side wrappers: `UAshveilGameSubsystem`, `UAshveilBattleSession`, `AAshveilCharacter`. |
 | `tools/` | Converters, importers, conformance exporters, the Unreal sync script. `tools/playthrough-bot.mts` plays the opening with the real engine and reports where it gets stuck (`npx tsx tools/playthrough-bot.mts --quiet`). |
 | `desktop/` | Electron wrapper that packages `dist/` as a Mac app (`npm run build`, then `node desktop/build-mac.mjs`). See `docs/MAC_APP.md`. |
-| `docs/battle-mechanics-audit.md` | What battle mechanics are done and what is still missing. |
+| `docs/battle-mechanics-audit.md` | What the battle engine covers, what is missing and how sure we are of each rule. `battle-mechanics-history.md` is the old log: search it, don't read it. |
 | `ASHVEIL_DESIGN.md` | The region/story design document. |
 
 ## Commands
@@ -77,6 +77,7 @@ The Battle class is split over files by topic (`src/battle/<topic>.ts`). Open on
 | `fields` | Weather, terrain and field effects. |
 | `switching` | Entering, leaving, dragging out, Mega Evolution, Terastallizing. |
 | `faints` | Losing HP, boss shields, fainting, exp, end of battle. |
+| `zmoves`, `shadow`, `bag` | Z-Moves; Shadow creatures and calling; items and orbs used in battle (what an item does is in `src/core/bag.ts`). |
 | `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
 
 A turn can stop in the middle: when one of the player's leaves (U-turn, Eject Button) and `opts.asksWhoComesIn` is set, `awaiting` holds the exit,
@@ -92,7 +93,8 @@ initial value stays in the class in `battle.ts`. Give methods an explicit return
 values, records, lists, maps). It knows the part of the language the engine uses; anything else stops it with the file and the
 code in question. Then write the rule another way or teach the tool. Things it refuses: `catch`, labels, `for...in`, regular
 expressions other than `/\{word\}/g` in `replace`, `switch` on anything but texts, `x++` used as a value on a variable that isn't
-plainly a number, and a function kept for later that uses a variable which still changes.
+plainly a number, a function kept for later that uses a variable which still changes, and methods
+named like those of lists and maps (`has`, `get`, `map`, `shift`...).
 `cpp/include/ashveil/battle.h` and `cpp/src/battle.cpp` are the hand-written class around it that Unreal talks to. A new thing for
 Unreal to see goes there (`writeState`).
 
@@ -126,7 +128,8 @@ Unreal to see goes there (`writeState`).
 
 - A fifth move is offered, never forced: `gainExp`/`tryEvolve` return `offered`, the UI asks.
 - Exp. Share (`progression.json` `expShare`): creatures that faced the foe get full exp, the rest half.
-- Running: `floor(spe*128/foeSpe) + 30*(attempts-1)` out of 256; never from trainer or boss battles.
+- Running: `floor(spe*128/foeSpe) + 30*(attempts-1)` out of 256; never from trainer or boss battles. Instead of sending the next creature after one
+  faints the player may try to run once.
 - Items that would do nothing are refused and not used up. Balls are hidden in trainer battles.
 - The box never leaves the party without a creature able to fight; boxed creatures are healed.
 - Whiteout halves money (Gen 1 to 3 style) and returns you to the last rest point.

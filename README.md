@@ -21,7 +21,7 @@ A standard-mapping gamepad also works: the left stick or d-pad moves, A confirms
 
 Overworld movement is analog and free, in any direction. A part-tilted stick walks proportionally slower (radial dead zone 0.2). Speed eases in and out over about a tenth of a second. The player faces the exact input angle and is drawn facing the nearest of 8 directions. The camera trails the player with a slight lead in the walking direction. Up to three living party members walk single file along the leader's path (`FOLLOW_GAP` tiles apart); they don't collide with anything, and the line resets on warping. The tuning constants are at the top of `src/overworld/overworld.ts` and in `drawOverworld` in `src/main.ts`.
 
-Battle mechanics were checked against the main series games and Showdown; what was fixed and what is still missing is listed in `docs/battle-mechanics-audit.md`.
+What the battle engine covers, what is missing and how it was checked is in `docs/battle-mechanics-audit.md`.
 
 ## Unreal and the C++ core
 
