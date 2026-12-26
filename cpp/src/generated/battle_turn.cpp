@@ -32,7 +32,7 @@ V Battle_runTurn(const V& self, const Args& a) {
       self.get(k_chosen).mSet(c_, a_);
       const bool amongMoves_ = (a_.get(k_kind).is(s_move) || (a_.get(k_kind).is(s_switch) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_switchInMoveOrder).b(); })));
       const V order_ = (amongMoves_ ? c_ORDER().get(k_move) : ((a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)) ? c_ORDER().get(k_item) : (a_.get(k_kind).is(s_call) ? c_ORDER().get(k_call) : c_ORDER().get(k_leave))));
-      queue_.push({V::rec().p(k_a, a_).p(k_c, c_).p(k_side, side_).p(k_order, order_).p(k_edge, (a_.get(k_kind).is(s_move) ? Battle_turnEdge(self, {c_, a_}) : V(0.0))).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, self.get(k_rng).get(k_next)({})).p(k_at, ((a_.get(k_kind).is(s_move) && a_.get(k_target).b()) ? self.get(k_sides).at(a_.get(k_target).get(k_side)).get(k_active).at(a_.get(k_target).get(k_slot)) : V::null()))});
+      queue_.push({V::rec().p(k_a, a_).p(k_c, c_).p(k_side, side_).p(k_order, order_).p(k_stuck, V((a_.get(k_kind).is(s_switch) && !Battle_canSwitchOut(self, {c_}).b()))).p(k_edge, (a_.get(k_kind).is(s_move) ? Battle_turnEdge(self, {c_, a_}) : V(0.0))).p(k_prio, V(0.0)).p(k_spe, V(0.0)).p(k_tie, self.get(k_rng).get(k_next)({})).p(k_at, ((a_.get(k_kind).is(s_move) && a_.get(k_target).b()) ? self.get(k_sides).at(a_.get(k_target).get(k_side)).get(k_active).at(a_.get(k_target).get(k_slot)) : V::null()))});
     }
   }
   Battle_clearTurnFlags(self, {});
@@ -104,11 +104,11 @@ V Battle_act(const V& self, const Args& a) {
     const V on2 = a_.get(k_kind);
     switch (cases1.of(on2)) {
       case 0: {
-        if (!Battle_canSwitchOut(self, {c_}).b()) {
+        if ((((q_.get(k_stuck).b() || c_.get(k_commandedBy).b()) || c_.get(k_commanding).b()) || c_.get(k_carriedBy).b())) {
           Battle_msg(self, {js::cat({c_.get(k_name), " can't be switched out!"})});
           break;
         }
-        Battle_pursue(self, {c_});
+        Battle_pursue(self, {c_, V(true)});
         if ((c_.get(k_fainted).b() || self.get(k_ended).b())) { break; }
         Battle_doSwitch(self, {side_, a_.get(k_slot), a_.get(k_partyIndex)});
         break;
@@ -132,6 +132,7 @@ V Battle_act(const V& self, const Args& a) {
       case 5: {
         c_.inc(k_moveActions, 1.0);
         Battle_useMove(self, {c_, Battle_tracking(self, {q_, a_})});
+        if ((c_.get(k_locked).b() && a_.get(k_target).b())) { c_.get(k_locked).put(k_target, a_.get(k_target)); }
         break;
       }
     } }
@@ -185,7 +186,8 @@ V Battle_actNext(const V& self, const Args& a) {
 V Battle_tracking(const V& self, const Args& a) {
   const V& q_ = a[0]; const V& a_ = a[1];
   const V t_ = q_.get(k_at);
-  if (((!t_.oget(k_isActive).b() || t_.get(k_fainted).b()) || !(q_.get(k_c).get(k_hooks).get(k_ignoresRedirection).b() || Battle_moveFor(self, {q_.get(k_c), a_}).get(k_flags).includes(s_snipe)))) { return a_; }
+  const V m_ = Battle_moveFor(self, {q_.get(k_c), a_});
+  if (((!t_.oget(k_isActive).b() || t_.get(k_fainted).b()) || !((q_.get(k_c).get(k_hooks).get(k_ignoresRedirection).b() || m_.get(k_flags).includes(s_snipe)) || m_.get(k_carriesTarget).b()))) { return a_; }
   return V::rec().spread(a_).p(k_target, V::rec().p(k_side, t_.get(k_side)).p(k_slot, V(self.get(k_sides).at(t_.get(k_side)).get(k_active).indexOf(t_)))); return V();
 }
 
@@ -278,37 +280,30 @@ V Battle_clearTurnFlags(const V& self, const Args& a) {
   } return V();
 }
 
-V Battle_landWishes(const V& self, const Args& a) {
-  for (js::Iter it1(V::arr().spread(self.get(k_wishes))); it1.next();) { const V w_ = it1.value();
-    if ((w_.inc(k_turns, -1.0) > 0.0)) { continue; }
-    self.get(k_wishes).splice({V(self.get(k_wishes).indexOf(w_)), V(1.0)});
-    const V t_ = self.get(k_sides).at(w_.get(k_side)).get(k_active).at(w_.get(k_slot));
-    if ((((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n())) || Battle_healBlocked(self, {t_}).b())) { continue; }
-    Battle_msg(self, {js::cat({w_.get(k_from), "'s wish came true!"})});
-    Battle_healMI(self, {t_, w_.get(k_amount)});
-  } return V();
+V Battle_landWish(const V& self, const Args& a) {
+  const V& w_ = a[0];
+  const V t_ = self.get(k_sides).at(w_.get(k_side)).get(k_active).at(w_.get(k_slot));
+  if ((((!t_.b() || t_.get(k_fainted).b()) || (t_.get(k_hp).n() >= t_.get(k_maxHp).n())) || Battle_healBlocked(self, {t_}).b())) { return V(); }
+  Battle_msg(self, {js::cat({w_.get(k_from), "'s wish came true!"})});
+  Battle_healMI(self, {t_, w_.get(k_amount)}); return V();
 }
 
-V Battle_landFutureAttacks(const V& self, const Args& a) {
-  for (js::Iter it1(V::arr().spread(self.get(k_futureAttacks))); it1.next();) { const V f_ = it1.value();
-    if ((f_.inc(k_turns, -1.0) > 0.0)) { continue; }
-    self.get(k_futureAttacks).splice({V(self.get(k_futureAttacks).indexOf(f_)), V(1.0)});
-    const V t_ = self.get(k_sides).at(f_.get(k_side)).get(k_active).at(f_.get(k_slot));
-    if ((!t_.b() || t_.get(k_fainted).b())) { continue; }
-    if (t_.eq(f_.get(k_user))) { continue; }
-    const V move_ = GameData_getMove(self.get(k_data), {f_.get(k_moveId)}); const V user_ = f_.get(k_user);
-    Battle_msg(self, {js::cat({t_.get(k_name), " took the ", move_.get(k_name), " attack!"})});
-    const V u_ = Battle_moveUse(self, {user_, move_, f_.get(k_type)});
-    if (user_.get(k_fainted).b()) { BattleCreature_resetOnSwitchOut(user_, {}); }
-    user_.put(k_away, user_.get(k_fainted).orV([&] { return V(!user_.get(k_isActive).b()); }));
-    { const auto end2 = js::finally([&] {
-        user_.put(k_away, V(false));
-      });
-      Battle_strike(self, {u_, V::arr({t_})});
-    }
-    const V orb_ = Battle_heldOf(self, {user_}).oget(k_recoilPercent);
-    if ((((orb_.b() && u_.get(k_landed).b()) && user_.get(k_isActive).b()) && !user_.get(k_fainted).b())) { Battle_applyDamage(self, {user_, V(js::maxOf({1.0, std::floor((user_.get(k_maxHp).n() * orb_.n()))})), V::rec().p(k_indirect, V(true))}); }
-  } return V();
+V Battle_landFutureAttack(const V& self, const Args& a) {
+  const V& f_ = a[0];
+  const V t_ = self.get(k_sides).at(f_.get(k_side)).get(k_active).at(f_.get(k_slot));
+  if (((!t_.b() || t_.get(k_fainted).b()) || t_.eq(f_.get(k_user)))) { return V(); }
+  const V move_ = GameData_getMove(self.get(k_data), {f_.get(k_moveId)}); const V user_ = f_.get(k_user);
+  Battle_msg(self, {js::cat({t_.get(k_name), " took the ", move_.get(k_name), " attack!"})});
+  const V u_ = Battle_moveUse(self, {user_, move_, f_.get(k_type)});
+  if (user_.get(k_fainted).b()) { BattleCreature_resetOnSwitchOut(user_, {}); }
+  user_.put(k_away, user_.get(k_fainted).orV([&] { return V(!user_.get(k_isActive).b()); }));
+  { const auto end1 = js::finally([&] {
+      user_.put(k_away, V(false));
+    });
+    Battle_strike(self, {u_, V::arr({t_})});
+  }
+  const V orb_ = Battle_heldOf(self, {user_}).oget(k_recoilPercent);
+  if ((((orb_.b() && u_.get(k_landed).b()) && user_.get(k_isActive).b()) && !user_.get(k_fainted).b())) { Battle_applyDamage(self, {user_, V(js::maxOf({1.0, std::floor((user_.get(k_maxHp).n() * orb_.n()))})), V::rec().p(k_indirect, V(true))}); } return V();
 }
 
 V Battle_endOfTurn(const V& self, const Args& a) {
@@ -355,13 +350,21 @@ V Battle_turnSteps(const V& self, const Args& a) {
   self.get(k_comboWaiting).clear();
   const V order_ = Battle_bySpeed(self, {}); const V spe_ = V::map(order_.mapV([&](const V& c_, const V&) -> V { return V::arr({c_, Battle_turnSpeed(self, {c_})}); }));
   const V steps_ = V::arr({});
-  const auto all_ = [&](const Args& a) -> double { const V& at_ = a[0]; const V& sub_ = a[1]; const V& run_ = a[2]; return steps_.push({V::rec().p(k_at, at_).p(k_sub, sub_).p(k_spe, V(0.0)).p(k_c, V::null()).p(k_run, run_)}); };
-  const auto one_ = [&](const Args& a) -> double { const V& c_ = a[0]; const V& at_ = a[1]; const V& sub_ = a[2]; const V& run_ = a[3]; return steps_.push({V::rec().p(k_at, at_).p(k_sub, sub_).p(k_spe, spe_.mGet(c_)).p(k_c, c_).p(k_run, run_)}); };
+  const auto all_ = [&](const Args& a) -> double { const V& at2_ = a[0]; const V& sub_ = a[1]; const V& run_ = a[2]; return steps_.push({V::rec().p(k_at, at2_).p(k_sub, sub_).p(k_spe, V(0.0)).p(k_c, V::null()).p(k_run, run_)}); };
+  const auto one_ = [&](const Args& a) -> double { const V& c_ = a[0]; const V& at2_ = a[1]; const V& sub_ = a[2]; const V& run_ = a[3]; return steps_.push({V::rec().p(k_at, at2_).p(k_sub, sub_).p(k_spe, spe_.mGet(c_)).p(k_c, c_).p(k_run, run_)}); };
   all_({V(1.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_weatherTurnEnd(self, {order_}); })});
-  all_({V(3.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_landFutureAttacks(self, {}); })});
-  all_({V(4.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_landWishes(self, {}); })});
+  const auto at_ = [=](const Args& a) -> V { const V& side_ = a[0]; const V& slot_ = a[1]; const V c_ = self.get(k_sides).at(side_).get(k_active).at(slot_);
+    return (c_.b() ? spe_.mGet(c_) : V()).nn(V(0.0)); return V(); };
+  for (js::Iter it3(self.get(k_futureAttacks)); it3.next();) { const V f_ = it3.value();
+    if ((f_.inc(k_turns, -1.0) <= 0.0)) { steps_.push({V::rec().p(k_at, V(3.0)).p(k_sub, V(0.0)).p(k_spe, at_({f_.get(k_side), f_.get(k_slot)})).p(k_c, V::null()).p(k_run, V::fn([=](const Args& a) -> V {  return Battle_landFutureAttack(self, {f_}); }))}); }
+  }
+  for (js::Iter it4(self.get(k_wishes)); it4.next();) { const V w_ = it4.value();
+    if ((w_.inc(k_turns, -1.0) <= 0.0)) { steps_.push({V::rec().p(k_at, V(4.0)).p(k_sub, V(0.0)).p(k_spe, at_({w_.get(k_side), w_.get(k_slot)})).p(k_c, V::null()).p(k_run, V::fn([=](const Args& a) -> V {  return Battle_landWish(self, {w_}); }))}); }
+  }
+  self.put(k_futureAttacks, self.get(k_futureAttacks).filter([&](const V& f_, const V&) -> bool { return (f_.get(k_turns).n() > 0.0); }));
+  self.put(k_wishes, self.get(k_wishes).filter([&](const V& w_, const V&) -> bool { return (w_.get(k_turns).n() > 0.0); }));
   all_({V(5.2), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_fieldTurnEnd(self, {order_}); })});
-  for (js::Iter it3(order_); it3.next();) { const V c_ = it3.value();
+  for (js::Iter it5(order_); it5.next();) { const V c_ = it5.value();
     one_({c_, V(5.0), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_sideTurnEnd(self, {c_}); })});
     one_({c_, V(5.3), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_recoverTurnEnd(self, {c_}); })});
     one_({c_, V(8.5), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_hyperCosts(self, {c_}); })});
@@ -381,7 +384,7 @@ V Battle_turnSteps(const V& self, const Args& a) {
     one_({c_, V(100.0), V(0.0), V::fn([=](const Args& a) -> V {  if (((c_.get(k_status).is(s_slp) && c_.get(k_locked).oget(k_kind).is(s_rampage)) && GameData_getMove(self.get(k_data), {c_.get(k_locked).get(k_moveId)}).get(k_rampage).b())) { c_.put(k_locked, V::null()); }
         if ((c_.get(k_rampageOver).b() && !c_.get(k_volatiles).has(s_confusion))) { Battle_addVolatile(self, {c_, c_, s_confusion}); }
         c_.put(k_rampageOver, V(false)); return V(); })});
-    for (js::Iter it4(c_.get(k_volatiles), js::Iter::Keys); it4.next();) { const V v_ = it4.value();
+    for (js::Iter it6(c_.get(k_volatiles), js::Iter::Keys); it6.next();) { const V v_ = it6.value();
       one_({c_, self.get(k_data).get(k_volatiles).mGet(v_).oget(k_turnEnd).nn(V(100.0)), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_volatileTurnEnd(self, {c_, v_}); })});
     }
   }
@@ -391,26 +394,26 @@ V Battle_turnSteps(const V& self, const Args& a) {
       m_.del(id_);
       if (!silent_.b()) { Battle_msg(self, {js::cat({name_, " ended."})}); }
     } else { m_.mSet(id_, V((t_.n() - 1.0))); } return V(); };
-  for (js::Iter it5(self.get(k_sides)); it5.next();) { const V side_ = it5.value();
-    for (js::Iter it6(side_.get(k_conditions), js::Iter::Keys); it6.next();) { const V id_ = it6.value();
+  for (js::Iter it7(self.get(k_sides)); it7.next();) { const V side_ = it7.value();
+    for (js::Iter it8(side_.get(k_conditions), js::Iter::Keys); it8.next();) { const V id_ = it8.value();
       const V d_ = self.get(k_data).get(k_sideConditions).mGet(id_);
       all_({V(26.0), d_.oget(k_turnEnd).nn(V(50.0)), V::fn([=](const Args& a) -> V {  return tick_({side_.get(k_conditions), id_, d_.oget(k_name).nn(id_), V(!!d_.oget(k_silentEnd).b())}); })});
     }
   }
-  for (js::Iter it7(self.get(k_pseudo), js::Iter::Keys); it7.next();) { const V id_ = it7.value();
+  for (js::Iter it9(self.get(k_pseudo), js::Iter::Keys); it9.next();) { const V id_ = it9.value();
     const V d_ = self.get(k_data).get(k_pseudo).mGet(id_);
     all_({V(27.0), d_.oget(k_turnEnd).nn(V(50.0)), V::fn([=](const Args& a) -> V {  return tick_({self.get(k_pseudo), id_, d_.oget(k_name).nn(id_)}); })});
   }
   all_({V(27.7), V(0.0), V::fn([=](const Args& a) -> V {  return Battle_fieldTick(self, {}); })});
   steps_.sort([&](const V& x_, const V& y_) -> double { return V((x_.get(k_at).n() - y_.get(k_at).n())).orV([&] { return V((y_.get(k_spe).n() - x_.get(k_spe).n())); }).orV([&] { return V((x_.get(k_sub).n() - y_.get(k_sub).n())); }).n(); });
-  for (js::Iter it8(steps_); it8.next();) { const V st_ = it8.value();
+  for (js::Iter it10(steps_); it10.next();) { const V st_ = it10.value();
     if ((st_.get(k_c).b() && (st_.get(k_c).get(k_fainted).b() || !st_.get(k_c).get(k_isActive).b()))) { continue; }
     self.inc(k_faintHold, 1.0);
-    self.put(k_turnEnding, V(true));
+    self.put(k_betweenMoves, V(true));
     V ranOut_;
-    { const auto end9 = js::finally([&] {
+    { const auto end11 = js::finally([&] {
         self.inc(k_faintHold, -1.0);
-        self.put(k_turnEnding, V(false));
+        self.put(k_betweenMoves, V(false));
       });
       ranOut_ = st_.get(k_run)({});
     }

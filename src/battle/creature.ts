@@ -290,6 +290,8 @@ export class BattleCreature {
     const h = this.hooksOverlay?.(this.ability, this) ?? this.data.abilities.get(this.ability)?.hooks ?? NO_HOOKS;
     return h.onlyFor && !this.isOf(h.onlyFor) ? NO_HOOKS : h;
   }
+  /** Whether it has this ability and nothing holds it back. */
+  hasWorking(ability: Id): boolean { return this.ability === ability && this.abilityHooks !== NO_HOOKS; }
   /** What its ability does together with what its Crest does. What a Crest does on coming in is not in here (Battle.crestEntry). */
   get hooks(): AbilityHooks { return this.crest ? this.withCrest().all : this.abilityHooks; }
   /** What is left of its hooks against something that ignores abilities. */

@@ -55,7 +55,7 @@ export function runBattle(data: GameData, p0: Creature[], p1: Creature[], sc: Ba
       const gaps = b.pendingReplacements(0), bench = b.benchFor(0);
       if (gaps.length && b.canRunInstead(gaps[0]) && ++runs % 4 === 0) b.runInstead(gaps[0]);
       else if (gaps.length) b.replace(0, gaps[0], bench.at(sc.asksWhoComesIn ? -1 : 0)!);
-      else if (b.offer) b.shift(++offers % 3 ? bench.at(-1)! : null);
+      else if (b.offer) b.answerShift(++offers % 3 ? bench.at(-1)! : null);
       else break;
     }
   }

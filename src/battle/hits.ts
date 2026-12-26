@@ -568,13 +568,13 @@ export const hits = part({
   /** Once the whole move is over, those its last hit struck use what waits for that: the Eject Button first, then faster creatures first. */
   afterTargets(u: MoveUse, struck: Strike[]): void {
     const { user, move, type } = u;
-    for (const { t } of move.delayed ? [] : struck) {
-      if (!this.heldOf(t)?.ejectOnHit || t.fainted || t === user || t.commanding || t.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(t) || !this.benchOf(t).length) continue;
+    const bySpeed = struck.map((s) => ({ s, spe: this.turnSpeed(s.t) })).sort((a, b) => b.spe - a.spe);
+    for (const { s: { t } } of move.delayed ? [] : bySpeed) {
+      if (!this.heldOf(t)?.ejectOnHit || t.fainted || t === user || t === this.calledBack || t.commanding || t.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(t) || !this.benchOf(t).length) continue;
       this.msg(`${t.name} is switched out with the ${this.data.getItem(t.item!).name}!`);
       this.consumeItem(t);
       this.pendingEjects.push({ holder: t, by: user, how: "button" });
     }
-    const bySpeed = struck.map((s) => ({ s, spe: this.turnSpeed(s.t) })).sort((a, b) => b.spe - a.spe);
     for (const { s } of bySpeed) {
       const t = s.t, leaving = this.pendingDrags.includes(t) || this.pendingEjects.some((p) => p.holder === t);
       t.healsWait = false;

@@ -216,6 +216,11 @@ V BattleCreature_setTypes(const V& self, const Args& a) {
   self.put(k_reflected, V::arr({})); return V();
 }
 
+V BattleCreature_hasWorking(const V& self, const Args& a) {
+  const V& ability_ = a[0];
+  return V((self.get(k_ability).eq(ability_) && !BattleCreature_get_abilityHooks(self).eq(c_NO_HOOKS()))); return V();
+}
+
 V BattleCreature_withCrest(const V& self, const Args& a) {
   const V own_ = BattleCreature_get_abilityHooks(self); const V crest_ = BattleCreature_get_crest(self); const V second_ = BattleCreature_get_secondHooks(self); const V was_ = self.get(k_crested);
   if ((((was_.b() && was_.get(k_own).eq(own_)) && was_.get(k_crest).eq(crest_)) && was_.get(k_second).eq(second_))) { return was_; }

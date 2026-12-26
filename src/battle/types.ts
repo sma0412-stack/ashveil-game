@@ -18,12 +18,13 @@ export type Action =
   | { kind: "run"; slot: number }
   /** The trainer calls out to the creature instead of having it do something. */
   | { kind: "call"; slot: number };
-/** One entry of a turn's action order. */
-/** order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket (Quick Claw, Stall). */
-/** at: who stood where a move was aimed as the turn began. */
 /** What a creature does ahead of its move, as an entry of its own in the turn's order. */
 export type Prepare = { kind: "prepare"; slot: number; what: "mode" | "mega" | "tera" | "ready" };
-export type TurnEntry = { a: Action | Prepare; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
+/**
+ * One entry of a turn's action order. order: which part of the turn it belongs to (ORDER); edge: the nudge inside its priority bracket
+ * (Quick Claw, Stall); at: who stood where a move was aimed as the turn began; stuck: a switch that wasn't possible as the turn began.
+ */
+export type TurnEntry = { a: Action | Prepare; c: BattleCreature; side: Side; order: number; stuck?: boolean; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
 /** One trainer's part of a side: its creatures (BattleCreature.team), its bag, and what a trainer can do only once in a battle. */
 export interface Team {
   trainer?: TrainerDef;
@@ -88,6 +89,10 @@ export interface BattleOptions {
   snags?: boolean;
   criticalCapture?: number;
 }
+/** A delayed attack waiting to land on a position (Future Sight). auto: sent by an ability, next to any other. */
+export interface DelayedAttack { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number; auto?: boolean }
+/** A delayed heal waiting on a position (Wish). */
+export interface DelayedHeal { side: SideId; slot: number; from: string; amount: number; turns: number }
 /** A creature that leaves once the current action is over. */
 export interface Exit {
   holder: BattleCreature; how: "move" | "ability" | "button" | "pack";

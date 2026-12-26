@@ -319,8 +319,10 @@ class Fn {
   method(o, p, name, a, n) {
     const regex = a[0] && plain(a[0]).regex;
     const b = name === "replace" && !regex && plain(a[0] ?? {}).type !== "Literal" ? null : BUILTIN[name];
-    if (b) return b.call(this, o, a, p, n);
     const owner = classes().find((c) => c.methods.has(name));
+    // nothing here knows the type of what stands before the dot, so a method that shares its name with one of a list or a map would be lost
+    if (b && owner && name !== "replace") stop(n, `${owner.name}.${name}() can't be told from the built-in ${name}(): give it another name`);
+    if (b) return b.call(this, o, a, p, n);
     if (owner) return X(`${need(owner, "method", name)}(${o}, ${this.args(a)})`, "v", 0);
     if (name === null) return X(`${o}.at(${this.val(plain(n.callee).property)})(${this.args(a)})`, "v", 0);
     if ([Array, String, Map, Set, Number].some((t) => typeof t.prototype[name] === "function")) stop(n, `the runtime has no ${name}()`);

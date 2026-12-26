@@ -91,10 +91,10 @@ V Battle_forcedGrounded(const V& self, const Args& a) {
 }
 
 V Battle_isGrounded(const V& self, const Args& a) {
-  const V& c_ = a[0];
+  const V& c_ = a[0]; const V asItIs_ = a[1].isUndef() ? V(false) : a[1];
   if (Battle_forcedGrounded(self, {c_}).b()) { return V(true); }
   if (Battle_heldOf(self, {c_}).oget(k_airborneUntilHit).b()) { return V(false); }
-  if (c_.get(k_hooks).get(k_onImmunity).oget(k_airborne).b()) { return V(false); }
+  if ((asItIs_.b() ? c_.get(k_hooks) : Battle_defHooks(self, {self.get(k_currentMoveUser).nn(V()), c_})).get(k_onImmunity).oget(k_airborne).b()) { return V(false); }
   if (Battle_hasVolatileWith(self, {c_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(!!d_.get(k_airborne).b()); })}).b()) { return V(false); }
   return V(!c_.get(k_types).some([&](const V& t_, const V&) -> bool { return self.get(k_data).get(k_typechart).get(k_airborneTypes).includes(t_); })); return V();
 }
@@ -697,7 +697,7 @@ V Battle_rollCrit(const V& self, const Args& a) {
 V Battle_sureToHit(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2];
   const bool ohko_ = move_.oget(k_fixedDamage).oget(k_kind).is(s_ohko);
-  return Battle_aimedBy(self, {user_, target_}).orV([&] { return Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(((d_.get(k_sureHitAgainst).eqB(true) && !(ohko_ && d_.get(k_exceptOhko).b())) || ((!!move_.b() && !!d_.get(k_vulnerableToFlag).oget(k_sureHit).b()) && move_.get(k_flags).includes(d_.get(k_vulnerableToFlag).get(k_flag))))); })}); }).orV([&] { return V(!!user_.get(k_hooks).get(k_noGuard).b()); }).orV([&] { return V(!!target_.get(k_hooks).get(k_noGuard).b()); }).orV([&] { return V(!!user_.get(k_hooks).get(k_sureHit).b()); }).orV([&] { return V(!!js::optB(move_.oget(k_sureHitForTypes), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return user_.get(k_types).includes(t_); }); })); }); return V();
+  return Battle_aimedBy(self, {user_, target_}).orV([&] { return V(self.get(k_pursued).eq(target_)); }).orV([&] { return Battle_hasVolatileWith(self, {target_, V::fn([=](const Args& a) -> V { const V& d_ = a[0]; return V(((d_.get(k_sureHitAgainst).eqB(true) && !(ohko_ && d_.get(k_exceptOhko).b())) || ((!!move_.b() && !!d_.get(k_vulnerableToFlag).oget(k_sureHit).b()) && move_.get(k_flags).includes(d_.get(k_vulnerableToFlag).get(k_flag))))); })}); }).orV([&] { return V(!!user_.get(k_hooks).get(k_noGuard).b()); }).orV([&] { return V(!!target_.get(k_hooks).get(k_noGuard).b()); }).orV([&] { return V(!!user_.get(k_hooks).get(k_sureHit).b()); }).orV([&] { return V(!!js::optB(move_.oget(k_sureHitForTypes), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return user_.get(k_types).includes(t_); }); })); }); return V();
 }
 
 V Battle_accuracyCheck(const V& self, const Args& a) {

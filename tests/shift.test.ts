@@ -13,7 +13,7 @@ describe('battle style "shift"', () => {
     let lines = turn(b, [use(0)], [use(0)]);
     expect([b.offer, active(b, 1).fainted, b.pendingReplacements(0), lines.some((l) => l.includes("sent out"))]).toEqual([{ slot: 0, to: 1, name: "Sproutle" }, true, [], false]);
     const from = b.log.length;
-    b.shift(1);
+    b.answerShift(1);
     lines = b.log.slice(from);
     expect([b.offer, active(b, 0).ref.speciesId, active(b, 1).ref.speciesId]).toEqual([null, "2", "3"]);
     expect(lines.slice(0, 3)).toEqual(["Pebblor was withdrawn.", "Rillfin was sent out!", "Foe Sproutle was sent out!"]);
@@ -25,9 +25,9 @@ describe('battle style "shift"', () => {
     const b = singles([one("4", ["idle"]), one("2", ["idle"])], [one("1", ["idle"]), one("3", ["idle"])], { offersShift: true });
     active(b, 1).hp = 0;
     turn(b, [use(0)], [use(0)]);
-    b.shift(null);
+    b.answerShift(null);
     expect([b.offer, active(b, 0).ref.speciesId, active(b, 1).ref.speciesId]).toEqual([null, "4", "3"]);
-    b.shift(1); // nothing was asked
+    b.answerShift(1); // nothing was asked
     expect(active(b, 0).ref.speciesId).toBe("4");
   });
   it("is told what an illusion shows", async () => {
@@ -36,7 +36,7 @@ describe('battle style "shift"', () => {
     active(b, 1).hp = 0;
     turn(b, [use(0)], [use(0)]);
     expect([b.offer!.to, b.offer!.name, b.sides[1].party[1].illusionOf]).toEqual([1, "Galewing", null]);
-    b.shift(null);
+    b.answerShift(null);
     expect(active(b, 1).name).toBe("Foe Galewing");
   });
   it("isn't asked when there is nobody to switch to, both went down, a rampage goes on, or the battle isn't one against one", async () => {

@@ -684,8 +684,8 @@ export const fields = part({
       if (c.locked?.kind === "charge" && c.locked.invulnerable && bd.invulnerable?.includes(c.locked.invulnerable)) {
         c.locked = null; down = true;
       }
-      if (c.carriedBy) { c.carriedBy = null; down = true; }
       if (down) this.cancelMove(c);
+      if (c.carriedBy) { c.carriedBy = null; down = true; } // back on its feet, and free to act if its turn is still to come
       for (const v of bd.volatiles ?? []) if (c.volatiles.has(v)) { c.volatiles.delete(v); c.volatileSource.delete(v); down = true; }
       if (down) this.msg(bd.message.replaceAll("{name}", c.name));
     }

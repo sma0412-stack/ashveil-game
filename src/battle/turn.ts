@@ -3,7 +3,7 @@ import { frac } from "../core/forms";
 import { chance, randInt } from "../core/rng";
 import type { Id, ItemDef } from "../core/types";
 import type { BattleCreature } from "./creature";
-import type { Action, Prepare, Team, TurnEntry } from "./types";
+import type { Action, DelayedAttack, DelayedHeal, Prepare, SideId, Team, TurnEntry } from "./types";
 import { ORDER, modify, part } from "./util";
 
 export const turn = part({
@@ -36,7 +36,7 @@ export const turn = part({
       this.chosen.set(c, a);
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
       const order = amongMoves ? ORDER.move : a.kind === "item" || a.kind === "capture" ? ORDER.item : a.kind === "call" ? ORDER.call : ORDER.leave;
-      queue.push({ a, c, side, order, edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
+      queue.push({ a, c, side, order, stuck: a.kind === "switch" && !this.canSwitchOut(c), edge: a.kind === "move" ? this.turnEdge(c, a) : 0, prio: 0, spe: 0, tie: this.rng.next(), at: a.kind === "move" && a.target ? this.sides[a.target.side].active[a.target.slot] : null });
     }
     this.clearTurnFlags();
     this.turnQueue = queue;
@@ -98,15 +98,20 @@ export const turn = part({
     if (a.kind !== "move" && c.volatiles.has("recharge")) { c.volatiles.delete("recharge"); this.msg(`${c.name} must recharge!`); return false; }
     switch (a.kind) {
       case "switch":
-        if (!this.canSwitchOut(c)) { this.msg(`${c.name} can't be switched out!`); break; }
-        this.pursue(c);
+        // whatever comes in to trap it later in the turn is too late: the command has been given
+        if (q.stuck || c.commandedBy || c.commanding || c.carriedBy) { this.msg(`${c.name} can't be switched out!`); break; }
+        this.pursue(c, true);
         if (c.fainted || this.ended) break;
         this.doSwitch(side, a.slot, a.partyIndex); break;
       case "item": this.useItem(c, a.itemId, a.partyIndex, a.moveIndex); break;
       case "capture": this.tryCapture(c, a.itemId, a.target); break;
       case "run": this.tryRun(c); break;
       case "call": this.callOut(c); break;
-      case "move": c.moveActions++; this.useMove(c, this.tracking(q, a)); break;
+      case "move":
+        c.moveActions++;
+        this.useMove(c, this.tracking(q, a));
+        if (c.locked && a.target) c.locked.target = a.target; // what takes several turns goes for the place first chosen, whoever is there
+        break;
     }
     return true;
   },
@@ -154,7 +159,8 @@ export const turn = part({
   /** A move that can't be drawn away stays with whoever it was aimed at as the turn began, wherever they stand now (Snipe Shot, Stalwart). */
   tracking(q: TurnEntry, a: Extract<Action, { kind: "move" }>): Extract<Action, { kind: "move" }> {
     const t = q.at;
-    if (!t?.isActive || t.fainted || !(q.c.hooks.ignoresRedirection || this.moveFor(q.c, a).flags.includes("snipe"))) return a;
+    const m = this.moveFor(q.c, a);
+    if (!t?.isActive || t.fainted || !(q.c.hooks.ignoresRedirection || m.flags.includes("snipe") || m.carriesTarget)) return a;
     return { ...a, target: { side: t.side, slot: this.sides[t.side].active.indexOf(t) } };
   },
   /**
@@ -235,35 +241,26 @@ export const turn = part({
   clearTurnFlags() {
     for (const s of this.sides) for (const c of s.party) { c.movedThisTurn = c.struck = false; c.hitBy.clear(); c.damagedThisTurn = false; c.lastHits = {}; c.sprung = false; }
   },
-  /** Counts down delayed heals; one that is due heals whoever stands in that position now. */
-  landWishes() {
-    for (const w of [...this.wishes]) {
-      if (--w.turns > 0) continue;
-      this.wishes.splice(this.wishes.indexOf(w), 1);
-      const t = this.sides[w.side].active[w.slot];
-      if (!t || t.fainted || t.hp >= t.maxHp || this.healBlocked(t)) continue;
-      this.msg(`${w.from}'s wish came true!`);
-      this.healMI(t, w.amount);
-    }
+  /** A delayed heal that is due: it goes to whoever stands in that position now. */
+  landWish(w: DelayedHeal): void {
+    const t = this.sides[w.side].active[w.slot];
+    if (!t || t.fainted || t.hp >= t.maxHp || this.healBlocked(t)) return;
+    this.msg(`${w.from}'s wish came true!`);
+    this.healMI(t, w.amount);
   },
-  /** Counts down delayed attacks; one that is due hits whoever stands in that position now. */
-  landFutureAttacks() {
-    for (const f of [...this.futureAttacks]) {
-      if (--f.turns > 0) continue;
-      this.futureAttacks.splice(this.futureAttacks.indexOf(f), 1);
-      const t = this.sides[f.side].active[f.slot];
-      if (!t || t.fainted) continue;
-      if (t === f.user) continue; // it stands where its own attack was aimed
-      const move = this.data.getMove(f.moveId), user = f.user;
-      this.msg(`${t.name} took the ${move.name} attack!`);
-      // guards don't stop it; everything else about a hit goes as usual (Endure holds against it)
-      const u = this.moveUse(user, move, f.type);
-      if (user.fainted) user.resetOnSwitchOut(); // back in its own form
-      user.away = user.fainted || !user.isActive;
-      try { this.strike(u, [t]); } finally { user.away = false; }
-      const orb = this.heldOf(user)?.recoilPercent;
-      if (orb && u.landed && user.isActive && !user.fainted) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * orb)), { indirect: true });
-    }
+  /** A delayed attack that is due: it hits whoever stands in that position now, unless that is its own user. */
+  landFutureAttack(f: DelayedAttack): void {
+    const t = this.sides[f.side].active[f.slot];
+    if (!t || t.fainted || t === f.user) return;
+    const move = this.data.getMove(f.moveId), user = f.user;
+    this.msg(`${t.name} took the ${move.name} attack!`);
+    // guards don't stop it; everything else about a hit goes as usual (Endure holds against it)
+    const u = this.moveUse(user, move, f.type);
+    if (user.fainted) user.resetOnSwitchOut(); // back in its own form
+    user.away = user.fainted || !user.isActive;
+    try { this.strike(u, [t]); } finally { user.away = false; }
+    const orb = this.heldOf(user)?.recoilPercent;
+    if (orb && u.landed && user.isActive && !user.fainted) this.applyDamage(user, Math.max(1, Math.floor(user.maxHp * orb)), { indirect: true });
   },
   /**
    * End of turn. Every effect has its place (`at`; volatiles, side conditions and pseudo-weathers name theirs in the data as
@@ -310,8 +307,12 @@ export const turn = part({
     const all = (at: number, sub: number, run: () => unknown) => steps.push({ at, sub, spe: 0, c: null, run });
     const one = (c: BattleCreature, at: number, sub: number, run: () => unknown) => steps.push({ at, sub, spe: spe.get(c)!, c, run });
     all(1, 0, () => this.weatherTurnEnd(order));
-    all(3, 0, () => this.landFutureAttacks());
-    all(4, 0, () => this.landWishes());
+    // delayed attacks and heals that are due go one by one, those for faster creatures first
+    const at = (side: SideId, slot: number): number => { const c = this.sides[side].active[slot]; return (c ? spe.get(c) : undefined) ?? 0; };
+    for (const f of this.futureAttacks) if (--f.turns <= 0) steps.push({ at: 3, sub: 0, spe: at(f.side, f.slot), c: null, run: () => this.landFutureAttack(f) });
+    for (const w of this.wishes) if (--w.turns <= 0) steps.push({ at: 4, sub: 0, spe: at(w.side, w.slot), c: null, run: () => this.landWish(w) });
+    this.futureAttacks = this.futureAttacks.filter((f) => f.turns > 0);
+    this.wishes = this.wishes.filter((w) => w.turns > 0);
     all(5.2, 0, () => this.fieldTurnEnd(order));
     for (const c of order) {
       one(c, 5, 0, () => this.sideTurnEnd(c));
@@ -349,9 +350,9 @@ export const turn = part({
     for (const st of steps) {
       if (st.c && (st.c.fainted || !st.c.isActive)) continue;
       this.faintHold++;
-      this.turnEnding = true;
+      this.betweenMoves = true;
       let ranOut: unknown;
-      try { ranOut = st.run(); } finally { this.faintHold--; this.turnEnding = false; }
+      try { ranOut = st.run(); } finally { this.faintHold--; this.betweenMoves = false; }
       if (ranOut === true) continue;
       this.processFaints();
       this.checkEnd();

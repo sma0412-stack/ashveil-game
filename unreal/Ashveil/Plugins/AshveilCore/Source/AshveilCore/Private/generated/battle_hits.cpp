@@ -701,14 +701,14 @@ V Battle_afterHit(const V& self, const Args& a) {
 V Battle_afterTargets(const V& self, const Args& a) {
   const V& u_ = a[0]; const V& struck_ = a[1];
   const V user_ = u_.get(k_user); const V move_ = u_.get(k_move); const V type_ = u_.get(k_type);
-  for (js::Iter it1((move_.get(k_delayed).b() ? V::arr({}) : struck_)); it1.next();) { const V t2 = it1.value(); const V t_ = t2.get(k_t);
-    if ((((((((!Battle_heldOf(self, {t_}).oget(k_ejectOnHit).b() || t_.get(k_fainted).b()) || t_.eq(user_)) || t_.get(k_commanding).b()) || t_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(t_)) || !js::truthy(Battle_benchOf(self, {t_}).len()))) { continue; }
+  const V bySpeed_ = struck_.mapV([&](const V& s_, const V&) -> V { return V::rec().p(k_s, s_).p(k_spe, Battle_turnSpeed(self, {s_.get(k_t)})); }).sort([&](const V& a_, const V& b_) -> double { return (b_.get(k_spe).n() - a_.get(k_spe).n()); });
+  for (js::Iter it1((move_.get(k_delayed).b() ? V::arr({}) : bySpeed_)); it1.next();) { const V t2 = it1.value(); const V t3 = t2.get(k_s); const V t_ = t3.get(k_t);
+    if (((((((((!Battle_heldOf(self, {t_}).oget(k_ejectOnHit).b() || t_.get(k_fainted).b()) || t_.eq(user_)) || t_.eq(self.get(k_calledBack))) || t_.get(k_commanding).b()) || t_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(t_)) || !js::truthy(Battle_benchOf(self, {t_}).len()))) { continue; }
     Battle_msg(self, {js::cat({t_.get(k_name), " is switched out with the ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), "!"})});
     Battle_consumeItem(self, {t_});
     self.get(k_pendingEjects).push({V::rec().p(k_holder, t_).p(k_by, user_).p(k_how, s_button)});
   }
-  const V bySpeed_ = struck_.mapV([&](const V& s_, const V&) -> V { return V::rec().p(k_s, s_).p(k_spe, Battle_turnSpeed(self, {s_.get(k_t)})); }).sort([&](const V& a_, const V& b_) -> double { return (b_.get(k_spe).n() - a_.get(k_spe).n()); });
-  for (js::Iter it3(bySpeed_); it3.next();) { const V t4 = it3.value(); const V s_ = t4.get(k_s);
+  for (js::Iter it4(bySpeed_); it4.next();) { const V t5 = it4.value(); const V s_ = t5.get(k_s);
     const V t_ = s_.get(k_t); const bool leaving_ = (self.get(k_pendingDrags).includes(t_) || self.get(k_pendingEjects).some([&](const V& p_, const V&) -> bool { return p_.get(k_holder).eq(t_); }));
     t_.put(k_healsWait, V(false));
     if (t_.get(k_fainted).b()) { continue; }
@@ -729,7 +729,7 @@ V Battle_afterTargets(const V& self, const Args& a) {
       const V m_ = Battle_berryMult(self, {t_});
       Battle_msg(self, {js::cat({t_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {t_.get(k_item)}).get(k_name), " activated!"})});
       Battle_consumeItem(self, {t_});
-      Battle_boost(self, {t_, js::fromEntries(js::objEntries(h_.get(k_onHitStats).get(k_stats)).mapV([&](const V& p5, const V&) -> V { const V k_ = p5.at(0.0); const V v_ = p5.at(1.0); return V::arr({k_, V((v_.n() * m_.n()))}); }))});
+      Battle_boost(self, {t_, js::fromEntries(js::objEntries(h_.get(k_onHitStats).get(k_stats)).mapV([&](const V& p6, const V&) -> V { const V k_ = p6.at(0.0); const V v_ = p6.at(1.0); return V::arr({k_, V((v_.n() * m_.n()))}); }))});
     }
   } return V();
 }

@@ -31,7 +31,8 @@ describe("carrying moves", () => {
     expect(foe.carriedBy).toBe(me);
     expect(b.log).not.toContain(`${foe.name} used t-jab!`);
     expect(b.canSwitchOut(foe)).toBe(false);
-    expect(b.invulnerableTo(me, foe, data.getMove("t-jab"))).toBe(true);
+    expect(b.hiddenIn(foe)).toBe("air");
+    expect(b.invulnerableTo(me, foe, data.getMove("t-jab"))).toBe(false); // its carrier can still reach it, with a delayed attack for one
     b.runTurn([mv(0)], [mv(0)]);
     expect(b.log).toContain(`${me.name} used t-lift!`);
     expect(foe.hp).toBeLessThan(foe.maxHp);

@@ -26,7 +26,7 @@ export const abilities = part({
   },
   getsPast(user: BattleCreature | undefined, target: BattleCreature): boolean {
     if (!user || user === target || target.hooks.notIgnorable) return false;
-    const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && !this.turnEnding && (!this.currentMoveUser || this.currentMoveUser === user));
+    const past = this.abilityIgnorer === user || (!!user.hooks.moldBreaker && (this.currentMoveUser ? this.currentMoveUser === user : !this.betweenMoves));
     return past && !this.heldOf(target)?.abilityShield;
   },
   /** The name to put in front of a line about one of c's hooks: its Crest's if the hook comes from there, else its ability's. entry: which one of a list it is. */

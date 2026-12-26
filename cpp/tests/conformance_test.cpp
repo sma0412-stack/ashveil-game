@@ -149,7 +149,7 @@ int main(int argc, char** argv) {
           const auto bench = b.benchFor(0);
           if (!gaps.empty() && b.canRunInstead(gaps[0]) && ++runs % 4 == 0) b.runInstead(gaps[0]);
           else if (!gaps.empty()) b.replace(0, gaps[0], o.asksWhoComesIn ? bench.back() : bench.front());
-          else if (b.offer) b.shift(++offers % 3 ? bench.back() : -1);
+          else if (b.offer) b.answerShift(++offers % 3 ? bench.back() : -1);
           else break;
         }
         for (Id& id : b.takeUnused()) unused.push_back(std::move(id)); // the turn may have gone on, and ended, with whoever came in

@@ -61,10 +61,12 @@ export const damage = part({
     if (byItem && this.heldOf(c)?.grounds) return true;
     return this.hasVolatileWith(c, (d) => !!d.grounds);
   },
-  isGrounded(c: BattleCreature) {
+  /** asItIs: whatever the move being used gets past. */
+  isGrounded(c: BattleCreature, asItIs = false): boolean {
     if (this.forcedGrounded(c)) return true;
     if (this.heldOf(c)?.airborneUntilHit) return false;
-    if (c.hooks.onImmunity?.airborne) return false;
+    // whoever gets past abilities finds it on the ground, also for what the ground there does (Misty Terrain)
+    if ((asItIs ? c.hooks : this.defHooks(this.currentMoveUser ?? undefined, c)).onImmunity?.airborne) return false;
     if (this.hasVolatileWith(c, (d) => !!d.airborne)) return false;
     return !c.types.some((t) => this.data.typechart.airborneTypes.includes(t));
   },
@@ -570,10 +572,10 @@ export const damage = part({
     const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
     return chance(this.rng, p);
   },
-  /** Nothing can make the move miss this target (Lock-On, No Guard, Minimize). */
+  /** Nothing can make the move miss this target (Lock-On, No Guard, Minimize, or because it is just leaving). */
   sureToHit(user: BattleCreature, target: BattleCreature, move?: MoveDef): boolean {
     const ohko = move?.fixedDamage?.kind === "ohko";
-    return this.aimedBy(user, target) || this.hasVolatileWith(target, (d) => (d.sureHitAgainst === true && !(ohko && d.exceptOhko)) || (!!move && !!d.vulnerableToFlag?.sureHit && move.flags.includes(d.vulnerableToFlag.flag)))
+    return this.aimedBy(user, target) || this.pursued === target || this.hasVolatileWith(target, (d) => (d.sureHitAgainst === true && !(ohko && d.exceptOhko)) || (!!move && !!d.vulnerableToFlag?.sureHit && move.flags.includes(d.vulnerableToFlag.flag)))
       || !!user.hooks.noGuard || !!target.hooks.noGuard || !!user.hooks.sureHit || !!move?.sureHitForTypes?.some((t) => user.types.includes(t));
   },
   /** laterHit: one of the further checks of a move that rolls for every hit. */

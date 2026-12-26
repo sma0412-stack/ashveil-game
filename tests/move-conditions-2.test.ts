@@ -97,10 +97,10 @@ describe("delayed attacks", () => {
     expect(foe.hp).toBe(foe.maxHp);
     b.useMove(me, use(0));
     expect(b.log.at(-1)).toBe("But it failed!");
-    b.landFutureAttacks();
-    b.landFutureAttacks();
+    b.endOfTurn();
+    b.endOfTurn();
     expect(foe.hp).toBe(foe.maxHp);
-    b.landFutureAttacks();
+    b.endOfTurn();
     expect(b.log).toContain("Foe Emberkit took the far-sight attack!");
     expect(foe.hp).toBeLessThan(foe.maxHp);
     expect(b.futureAttacks).toHaveLength(0);

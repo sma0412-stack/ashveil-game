@@ -926,7 +926,7 @@ function battleInput(m: BattleMode, k: string) {
       m.cursor = moveCursor(k, 2, m.cursor);
       if (!isOk(k) && !isBack(k)) return;
       if (isOk(k) && m.cursor === 0) { m.phase = "shift"; m.cursor = firstSwitchable(m); }
-      else { b.shift(null); pumpLog(m); }
+      else { b.answerShift(null); pumpLog(m); }
       break;
     }
     case "party": case "replace": case "shift": {
@@ -936,7 +936,7 @@ function battleInput(m: BattleMode, k: string) {
       if (isBack(k) && b.canRunInstead(m.replaceSlots[0])) { b.runInstead(m.replaceSlots[0]); pumpLog(m); return; }
       if (!isOk(k)) return;
       if (!switchable(m).includes(m.cursor)) { say("Can't choose that one."); return; }
-      if (m.phase === "shift") { b.shift(m.cursor); pumpLog(m); return; }
+      if (m.phase === "shift") { b.answerShift(m.cursor); pumpLog(m); return; }
       if (m.phase === "party") { m.actions.push({ kind: "switch", slot: m.slot, partyIndex: m.cursor }); nextSlot(m); }
       else {
         b.replace(0, m.replaceSlots.shift()!, m.cursor);

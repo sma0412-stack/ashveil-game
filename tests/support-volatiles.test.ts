@@ -116,9 +116,9 @@ describe("support volatiles", () => {
     const { b, me } = await duel();
     me.hp = 10;
     use(b, 0, "hope");
-    b.landWishes();
+    b.endOfTurn();
     expect(me.hp).toBe(10);
-    b.landWishes();
+    b.endOfTurn();
     expect(me.hp).toBe(10 + Math.floor(me.maxHp / 2));
     expect(b.log).toContain(`${me.name}'s wish came true!`);
     use(b, 0, "hope");

@@ -15,7 +15,7 @@ import { moves } from "./moves";
 import { shadow } from "./shadow";
 import { switching } from "./switching";
 import { turn } from "./turn";
-import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Partner, Side, SideId, Team, TurnEntry } from "./types";
+import type { Action, BattleOptions, DelayedAttack, DelayedHeal, Exit, FieldPart, FieldTrigger, Format, Partner, Side, SideId, Team, TurnEntry } from "./types";
 import { FALLBACK_MOVE, tr } from "./util";
 import { zmoves } from "./zmoves";
 
@@ -28,9 +28,7 @@ type BattleParts = typeof hits & typeof damage & typeof abilities & typeof switc
 export class Battle {
   sides: [Side, Side];
   weather: { id: Id; turns: number } | null = null; // turns -1 = permanent
-  /** Delayed attacks waiting to land on a position (Future Sight). */
-  /** auto: sent by an ability, next to any other. */
-  futureAttacks: { side: SideId; slot: number; user: BattleCreature; moveId: Id; type: string; turns: number; auto?: boolean }[] = [];
+  futureAttacks: DelayedAttack[] = [];
   /** Active field. `phase`/`phaseLeft` track cycling fields (index into the def's phases, ticks left). */
   terrain: { id: Id; turns: number; phase?: number; phaseLeft?: number; below?: Id } | null = null;
   /** A field laid over the active one (terrain moves on top of another field); its `overlay` effects apply. */
@@ -213,6 +211,8 @@ export class Battle {
   shelled = new Set<BattleCreature>();
   /** Creatures that will be dragged out once the current action is over (Roar, Dragon Tail, Red Card). */
   pendingDrags: BattleCreature[] = [];
+  /** Whoever drags them out, if its move gets past abilities: then the abilities of those that come in don't count for hazards either. */
+  dragger: BattleCreature | null = null;
   /** Creatures that will leave by themselves then (Eject Button and Pack, Emergency Exit); `by` loses its own switch (U-turn). */
   pendingEjects: Exit[] = [];
 
@@ -251,10 +251,12 @@ export class Battle {
   sharingRaises = false;
   /** The creature being chased as it switches out, while a hitsSwitchingTarget move hits it (Pursuit). */
   pursued: BattleCreature | null = null;
+  /** The same creature, if its trainer called it back: then its Eject Button stays unused. */
+  calledBack: BattleCreature | null = null;
   /** Whose move is running right now (for abilities that react to their holder's own moves). */
   currentMoveUser: BattleCreature | null = null;
-  /** The effects at the end of the turn are running. */
-  turnEnding = false;
+  /** Something is going on that isn't part of a move (the end of the turn, somebody coming in): abilities that get past others don't count. */
+  betweenMoves = false;
   /** Percent of the user's level rolled for a levelRandom fixed-damage move in use (Psywave). */
   levelRoll: number | null = null;
   /** Whether the damaging move being used hit anything; null until its hits are worked out. */
@@ -323,8 +325,7 @@ export class Battle {
 
   /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */
   healingWishes: { side: SideId; slot: number; restorePp: boolean; message: string; stats?: Partial<Record<BoostKey, number>>; hpOnly?: boolean }[] = [];
-  /** Delayed heals (Wish) waiting on a position. */
-  wishes: { side: SideId; slot: number; from: string; amount: number; turns: number }[] = [];
+  wishes: DelayedHeal[] = [];
 }
 
 Object.assign(Battle.prototype, hits, damage, abilities, switching, fields, items, effects, moves, faints, turn, zmoves, shadow, bag);

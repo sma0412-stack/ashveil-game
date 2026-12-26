@@ -144,12 +144,8 @@ V Battle_settleBoosts(const V& self, const Args& a) {
   }
   for (js::Iter it6(all_); it6.next();) { const V c_ = it6.value();
     if (!c_.get(k_waiting).get(k_dropped).b()) { continue; }
-    if ((c_.get(k_fainted).b() || !Battle_heldOf(self, {c_}).oget(k_ejectOnStatDrop).b())) {
-      c_.get(k_waiting).put(k_dropped, V(false));
-      continue;
-    }
-    if (((((c_.get(k_commanding).b() || c_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || self.get(k_pendingDrags).includes(c_)) || !js::truthy(Battle_benchOf(self, {c_}).len()))) { continue; }
     c_.get(k_waiting).put(k_dropped, V(false));
+    if ((((((c_.get(k_fainted).b() || !Battle_heldOf(self, {c_}).oget(k_ejectOnStatDrop).b()) || c_.get(k_commanding).b()) || c_.get(k_commandedBy).b()) || js::truthy(self.get(k_pendingEjects).len())) || !js::truthy(Battle_benchOf(self, {c_}).len()))) { continue; }
     Battle_msg(self, {js::cat({c_.get(k_name), " is switched out with the ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), "!"})});
     Battle_consumeItem(self, {c_});
     self.get(k_pendingEjects).push({V::rec().p(k_holder, c_).p(k_how, s_pack)});
@@ -1364,7 +1360,8 @@ V Battle_applyEffectsInner(const V& self, const Args& a) {
                 if (!quiet_) { Battle_fail(self, {}); }
                 return V(false);
               }
-              if (!self.get(k_pendingDrags).includes(t_)) { self.get(k_pendingDrags).push({t_}); } return V(); })});
+              if (!self.get(k_pendingDrags).includes(t_)) { self.get(k_pendingDrags).push({t_}); }
+              if ((user_.get(k_hooks).get(k_moldBreaker).b() || self.get(k_abilityIgnorer).eq(user_))) { self.put(k_dragger, user_); } return V(); })});
           break;
         }
         case 53: {
@@ -1605,7 +1602,7 @@ V Battle_addVolatile(const V& self, const Args& a) {
       return V();
     }
   }
-  if (((def_.oget(k_onlyIfAirborne).b() && !Battle_bringDown(self, {t_, v_}).b()) && Battle_isGrounded(self, {t_}).b())) { return V(); }
+  if (((def_.oget(k_onlyIfAirborne).b() && !Battle_bringDown(self, {t_, v_}).b()) && Battle_isGrounded(self, {t_, V(true)}).b())) { return V(); }
   if (((def_.oget(k_refreshes).b() && def_.get(k_duration).isNum()) && t_.get(k_volatiles).has(v_))) {
     t_.get(k_volatiles).mSet(v_, turnCount_({turns_}).nnV([&] { return def_.get(k_duration); }));
     if (def_.get(k_startMessage).b()) { Battle_msg(self, {Battle_fmtVolatile(self, {def_.get(k_startMessage), t_, def_}).replaceAll(s_source_2, user_.get(k_name))}); }

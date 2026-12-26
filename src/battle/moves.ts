@@ -117,7 +117,7 @@ export const moves = part({
     if (target.commanding && target !== user) return !move.hitsInvulnerable?.includes("commanding");
     if (move.sureHitForTypes?.some((t) => user.types.includes(t))) return false;
     const tag = this.hiddenIn(target);
-    if (!tag || target === user || this.aimedBy(user, target)) return false;
+    if (!tag || target === user || target.carriedBy === user || this.aimedBy(user, target)) return false;
     if (move.hitsInvulnerable?.includes(tag)) return false;
     return !(user.hooks.noGuard || target.hooks.noGuard);
   },
@@ -145,9 +145,10 @@ export const moves = part({
   /**
    * Doubles: someone else draws in a move aimed at a single creature. A foe that is the center of attention does (Spotlight before Follow
    * Me), and so does an ability that draws in moves of that type, an ally's too (Lightning Rod). Moves flagged "snipe" ignore it.
+   * counter: the move strikes back at somebody, so an ability that keeps to its user's own choice of target has no say.
    */
-  redirect(user: BattleCreature, move: MoveDef, moveType: string, target: BattleCreature): BattleCreature {
-    if (!this.multi || move.flags.includes("snipe") || user.hooks.ignoresRedirection) return target;
+  redirect(user: BattleCreature, move: MoveDef, moveType: string, target: BattleCreature, counter = false): BattleCreature {
+    if (!this.multi || move.flags.includes("snipe") || (user.hooks.ignoresRedirection && !counter) || this.pursued === target) return target;
     const others = this.bySpeed().filter((c) => c !== user && !c.carriedBy);
     const draws = (first: boolean) => others.find((c) => c.side !== user.side && this.hasVolatileWith(c, (d) => !!d.drawsMoves && !!d.drawsMoves.first === first
       && !(d.drawsMoves.unlessImmuneTo && this.immuneToFlag(user, d.drawsMoves.unlessImmuneTo))));
@@ -166,9 +167,9 @@ export const moves = part({
   aimFor(user: BattleCreature, move: MoveDef, chosen?: SlotRef): BattleCreature | undefined {
     const t = chosen && move.target !== "randomFoe" ? this.sides[chosen.side].active[chosen.slot] ?? undefined : undefined, own = t?.side === user.side;
     if (move.target === "selfOrAlly") return own && !t!.fainted ? t : user;
-    if (own && move.target !== "foe") return t === user || t!.fainted ? undefined : t;
-    if (t && !own && !t.fainted) return t;
     // a delayed attack only needs the position, whoever stands there when it lands
+    if (own && move.target !== "foe") return !move.delayed && (t === user || t!.fainted) ? undefined : t;
+    if (t && !own && !t.fainted) return t;
     return this.randomFoe(user) ?? (move.delayed ? this.foeSide(user).active[chosen && !own ? chosen.slot : 0] ?? undefined : undefined);
   },
   /** Everyone a move goes for, in the order it reaches them: the user's side before the foes. */
@@ -201,7 +202,7 @@ export const moves = part({
     let t: BattleCreature | null | undefined = this.sides[by.side].active[by.slot];
     // one that answers a single category (Counter) goes for that position only; one that answers any hit finds another foe
     if ((!t || t.fainted) && !move.fixedDamage!.category) t = this.randomFoe(user);
-    return t && !t.fainted ? [this.redirect(user, move, type, t)] : [];
+    return t && !t.fainted ? [this.redirect(user, move, type, t, true)] : [];
   },
   /** The foes whose Pressure costs this move extra PP: those it was aimed at, or all of them for a move on the whole field. */
   pressuring(user: BattleCreature, move: MoveDef, targets: BattleCreature[]): BattleCreature[] {
@@ -410,7 +411,7 @@ export const moves = part({
     }
   },
   /** Foes that chose a hitsSwitchingTarget move and haven't acted strike c now, before it leaves, whoever they were aiming at (Pursuit). */
-  pursue(c: BattleCreature) {
+  pursue(c: BattleCreature, calledBack = false) {
     const q = this.turnQueue;
     if (!q) return;
     const slot = this.sides[c.side].active.indexOf(c);
@@ -424,7 +425,8 @@ export const moves = part({
       e.c.movedThisTurn = true;
       e.c.moveActions++;
       this.pursued = c;
-      try { this.useMove(e.c, { ...e.a, target: { side: c.side, slot } }); } finally { this.pursued = null; }
+      this.calledBack = calledBack ? c : null;
+      try { this.useMove(e.c, { ...e.a, target: { side: c.side, slot } }); } finally { this.pursued = this.calledBack = null; }
     }
   },
   /** c still has a move coming this turn. */
@@ -582,6 +584,10 @@ export const moves = part({
     if (!streakBefore) user.moveStreak = null;
     if (move.locksUser && slot) user.moveLock = slot.id;
 
+    // Ally Switch has put the user itself where the move was aimed: one already under way finds somebody else
+    const ownPlace = !!a.target && !move.delayed && move.target !== "selfOrAlly" && this.aimed(move) && this.sides[a.target.side].active[a.target.slot] === user;
+    if (ownPlace && continuing) a = { ...a, target: undefined };
+    if (ownPlace && move.charge && !continuing) { this.msg(`${user.name} used ${move.name}!`); this.fail("But there was no target..."); return; }
     if (move.charge && !continuing) {
       if (bonus) { bonus = false; this.zBonus(user, picked); }
       const ch = move.charge, ct = move.carriesTarget;

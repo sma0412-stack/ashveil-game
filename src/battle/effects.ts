@@ -121,9 +121,8 @@ export const effects = part({
     }
     for (const c of all) {
       if (!c.waiting.dropped) continue;
-      if (c.fainted || !this.heldOf(c)?.ejectOnStatDrop) { c.waiting.dropped = false; continue; }
-      if (c.commanding || c.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(c) || !this.benchOf(c).length) continue;
-      c.waiting.dropped = false;
+      c.waiting.dropped = false; // it goes now or not at all: only one creature at a time leaves this way
+      if (c.fainted || !this.heldOf(c)?.ejectOnStatDrop || c.commanding || c.commandedBy || this.pendingEjects.length || !this.benchOf(c).length) continue;
       this.msg(`${c.name} is switched out with the ${this.data.getItem(c.item!).name}!`);
       this.consumeItem(c);
       this.pendingEjects.push({ holder: c, how: "pack" });
@@ -913,6 +912,7 @@ export const effects = part({
             if (bfs && !this.standsFirm(t, user)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); return false; }
             if (bfs || this.standsFirm(t, user) || !(this.opts.wild || this.benchOf(t).length)) { if (!quiet) this.fail(); return false; }
             if (!this.pendingDrags.includes(t)) this.pendingDrags.push(t);
+            if (user.hooks.moldBreaker || this.abilityIgnorer === user) this.dragger = user;
           });
           break;
         case "heal":
@@ -1064,7 +1064,7 @@ export const effects = part({
       if (def.airborne && this.forcedGrounded(t)) { this.fail(); return; }
       if (def.suppressesAbility && (this.data.abilities.get(t.ability)?.hooks?.cantBeReplaced || this.heldOf(t)?.abilityShield)) { this.fail(); return; }
     }
-    if (def?.onlyIfAirborne && !this.bringDown(t, v) && this.isGrounded(t)) return;
+    if (def?.onlyIfAirborne && !this.bringDown(t, v) && this.isGrounded(t, true)) return;
     if (def?.refreshes && typeof def.duration === "number" && t.volatiles.has(v)) {
       t.volatiles.set(v, turnCount(turns) ?? def.duration);
       if (def.startMessage) this.msg(this.fmtVolatile(def.startMessage, t, def).replace(/\{source\}/g, user.name));

@@ -842,11 +842,11 @@ V Battle_setPseudo(const V& self, const Args& a) {
         c_.put(k_locked, V::null());
         down_ = true;
       }
+      if (down_) { Battle_cancelMove(self, {c_}); }
       if (c_.get(k_carriedBy).b()) {
         c_.put(k_carriedBy, V::null());
         down_ = true;
       }
-      if (down_) { Battle_cancelMove(self, {c_}); }
       for (js::Iter it4(bd_.get(k_volatiles).nnV([&] { return V::arr({}); })); it4.next();) { const V v_ = it4.value();
         if (c_.get(k_volatiles).has(v_)) {
           c_.get(k_volatiles).del(v_);

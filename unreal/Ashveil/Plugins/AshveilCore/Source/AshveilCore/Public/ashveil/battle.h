@@ -171,7 +171,7 @@ class Battle {
   std::vector<int> benchFor(int side, int team = 0);
   void replace(int side, int slot, int partyIndex);
   /** The answer to `offer`: whom to switch to, or -1 to stay. */
-  void shift(int partyIndex = -1);
+  void answerShift(int partyIndex = -1);
   /** Against wild creatures the player may run instead of sending somebody out for the one that went down at `slot`, once for each.
    *  If it fails, somebody has to come in (replace). */
   bool canRunInstead(int slot);

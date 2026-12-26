@@ -72,6 +72,7 @@ V Battle_new(const Args& a) {
   self.put(k_gasGone, V::null());
   self.put(k_shelled, V::set());
   self.put(k_pendingDrags, V::arr({}));
+  self.put(k_dragger, V::null());
   self.put(k_pendingEjects, V::arr({}));
   self.put(k_started, V(false));
   self.put(k_roleCache, V::null());
@@ -92,8 +93,9 @@ V Battle_new(const Args& a) {
   self.put(k_copyingBoosts, V(false));
   self.put(k_sharingRaises, V(false));
   self.put(k_pursued, V::null());
+  self.put(k_calledBack, V::null());
   self.put(k_currentMoveUser, V::null());
-  self.put(k_turnEnding, V(false));
+  self.put(k_betweenMoves, V(false));
   self.put(k_levelRoll, V::null());
   self.put(k_moveLanded, V::null());
   self.put(k_drewIn, V::null());

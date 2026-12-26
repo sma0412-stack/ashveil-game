@@ -237,10 +237,10 @@ void Battle::runTurn(const std::vector<Action>& actions0, const std::vector<Acti
 }
 std::vector<int> Battle::pendingReplacements(int side) { js::UseHeap use(s_->heap); return wholes(gen::Battle_pendingReplacements(s_->battle, {V(side)})); }
 std::vector<int> Battle::benchFor(int side, int team) { js::UseHeap use(s_->heap); return wholes(gen::Battle_benchFor(s_->battle, {V(side), V(team)})); }
-void Battle::shift(int partyIndex) {
+void Battle::answerShift(int partyIndex) {
   js::UseHeap use(s_->heap);
   readParties();
-  gen::Battle_shift(s_->battle, {partyIndex < 0 ? V::null() : V(partyIndex)});
+  gen::Battle_answerShift(s_->battle, {partyIndex < 0 ? V::null() : V(partyIndex)});
   writeState();
 }
 bool Battle::canRunInstead(int slot) { js::UseHeap use(s_->heap); return gen::Battle_canRunInstead(s_->battle, {V(slot)}).b(); }

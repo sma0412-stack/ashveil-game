@@ -9,6 +9,8 @@ import { part } from "./util";
 
 export const switching = part({
   runDrags() {
+    const by = this.dragger, mover = this.currentMoveUser, ignorer = this.abilityIgnorer;
+    this.dragger = null;
     for (const c of this.pendingDrags.splice(0)) {
       if (this.ended || c.fainted || !c.isActive) continue;
       if (this.opts.wild) { this.msg(`${c.name} was blown away!`); this.fled = true; this.finish(); return; }
@@ -16,7 +18,8 @@ export const switching = part({
       if (!bench.length) continue;
       const side = this.sides[c.side], to = bench[randInt(this.rng, 0, bench.length - 1)];
       this.msg(`${c.name} was dragged out!`);
-      this.doSwitch(side, side.active.indexOf(c), to);
+      if (by) this.currentMoveUser = this.abilityIgnorer = by;
+      try { this.doSwitch(side, side.active.indexOf(c), to); } finally { this.currentMoveUser = mover; this.abilityIgnorer = ignorer; }
     }
   },
   /**
@@ -66,10 +69,13 @@ export const switching = part({
     for (const c of order) { c.isActive = true; c.moveActions = 0; this.stillStirred(c); }
     this.arriving = [...order];
     const hp: number[] = [];
+    const before = this.betweenMoves;
+    this.betweenMoves = true;
     for (const c of order) {
       this.arriving = this.arriving.filter((o) => o !== c);
       hp.push(this.comeIn(c));
     }
+    this.betweenMoves = before;
     for (const c of order) if (!c.fainted) {
       if (c.abilityHooks.onSwitchIn?.afterOthers) this.runSwitchInAbility(c, true);
       this.crestEntry(c, true);
@@ -156,7 +162,8 @@ export const switching = part({
       if (c.fainted) return hpOnEntry;
       const st = def.statusByLayer?.[Math.min(layers, def.statusByLayer.length) - 1];
       // the setter's side counts as the source, so Safeguard and Mist block these and Defiant reacts
-      const setter = this.foeSide(c).active.find((f) => f && !f.fainted) ?? undefined;
+      const foes = this.foeSide(c).active;
+      const setter = this.currentMoveUser?.side === 1 - c.side ? this.currentMoveUser : foes.find((f) => f && !f.fainted) ?? foes.find((f) => f) ?? undefined;
       if (st && !c.status && !this.statusShield(c, st, setter) && !this.statusWarded(c, st, setter) && !this.statusImmune(c, st)) this.inflictStatus(c, st);
       let hzBoosts = def.boosts;
       for (const p of this.fieldParts()) hzBoosts = p.mods.hazardBoosts?.[hz] ?? hzBoosts;
@@ -276,7 +283,7 @@ export const switching = part({
   /** Whether this creature may Terastallize now: once per trainer per battle, not with a Mega Stone or Z-Crystal to use. */
   canTera(c: BattleCreature): boolean {
     const allowed = c.team ? !!this.opts.aiTerastallizesAll || !!this.teamOf(c).trainer?.party.some((m) => m.terastallize) : !!this.opts.teraAllowed?.[c.side];
-    if (c.terastallized || c.fainted || c.noChoice || !allowed || this.teamOf(c).teraUsed) return false;
+    if (c.terastallized || c.fainted || c.noChoice || !allowed || this.teamOf(c).teraUsed || !this.validMoves(c).length) return false;
     if (c.transformed && c.species.tera) return false; // a copy of a creature with Tera rules of its own
     const it = c.item ? this.data.items.get(c.item) : undefined;
     return !it?.zCrystal && !this.canMega(c);
@@ -306,7 +313,7 @@ export const switching = part({
     this.settleBoosts();
   },
   canMega(c: BattleCreature): Id | null {
-    if (c.megaEvolved || c.transformed || c.noChoice) return null;
+    if (c.megaEvolved || c.transformed || c.noChoice || !this.validMoves(c).length) return null;
     const item = c.item ? this.data.items.get(c.item) : undefined, team = this.teamOf(c), ms = item?.megaStone;
     // a creature in a stance/threshold form can still mega evolve from its base species
     const pair = ms ? [ms, ...(ms.others ?? [])].find((p) => String(p.baseForm) === c.formId || String(p.baseForm) === c.ref.speciesId) : undefined;
@@ -332,9 +339,8 @@ export const switching = part({
   },
   /** Trapping volatiles keep a creature in; Ghost types get out unless a trapsFoes ability catches ghosts. */
   canSwitchOut(c: BattleCreature): boolean {
-    if (c.commanding || c.commandedBy) return false;
+    if (c.commanding || c.commandedBy || c.carriedBy) return false;
     if (this.heldOf(c)?.ignoresTrapping) return true;
-    if (c.carriedBy) return false;
     const ghost = c.types.includes("Ghost");
     if (!ghost) {
       if ([...this.pseudo.keys()].some((id) => this.data.pseudo.get(id)?.preventsSwitching)) return false;
@@ -343,7 +349,7 @@ export const switching = part({
     return !this.foeSide(c).active.some((f) => {
       const tf = f && !f.fainted ? f.hooks.trapsFoes : undefined;
       return !!tf && (!ghost || !!tf.ghosts) && (!tf.status || c.status === tf.status) && (!tf.types || tf.types.some((t) => c.types.includes(t)))
-        && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || c.ability !== tf.exceptAbility);
+        && (!tf.groundedOnly || this.isGrounded(c)) && (!tf.exceptAbility || !c.hasWorking(tf.exceptAbility));
     });
   },
   /** A creature whose ability makes it leave (Emergency Exit) once its HP has fallen past the mark since it was `before`. */
@@ -370,8 +376,9 @@ export const switching = part({
   },
   /** Party indexes of those who could be sent in for this trainer of the side: the first, unless told otherwise. */
   benchFor(side: SideId, team = 0): number[] {
-    const s = this.sides[side];
-    return s.party.map((c, i) => i).filter((i) => s.party[i].team === team && s.party[i].able && !s.active.includes(s.party[i]));
+    const s = this.sides[side], called: number[] = []; // a switch still to come this turn has already called for them
+    for (const q of this.turnQueue ? this.turnQueue.slice(this.turnPos + 1) : []) if (q.a.kind === "switch" && q.side === s && !q.c.fainted && s.active[q.a.slot] === q.c) called.push(q.a.partyIndex);
+    return s.party.map((c, i) => i).filter((i) => s.party[i].team === team && s.party[i].able && !s.active.includes(s.party[i]) && !called.includes(i));
   },
   /** Those who could take c's place. */
   benchOf(c: BattleCreature): number[] { return c.helper ? [] : this.benchFor(c.side, c.team); },
@@ -428,7 +435,7 @@ export const switching = part({
     return !!this.opts.offersShift && !this.opts.wild && !this.multi && !!c && !c.fainted && !this.arriving.length && c.locked?.kind !== "rampage" && this.benchFor(0).length > 0;
   },
   /** The player's answer to `offer`: whom to send in (party index), or null to leave everything as it is. */
-  shift(to: number | null): void {
+  answerShift(to: number | null): void {
     const o = this.offer;
     if (!o) return;
     this.offer = null;

@@ -26,7 +26,7 @@ V Battle_defHooks(const V& self, const Args& a) {
 V Battle_getsPast(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1];
   if (((!user_.b() || user_.eq(target_)) || target_.get(k_hooks).get(k_notIgnorable).b())) { return V(false); }
-  const bool past_ = (self.get(k_abilityIgnorer).eq(user_) || ((!!user_.get(k_hooks).get(k_moldBreaker).b() && !self.get(k_turnEnding).b()) && (!self.get(k_currentMoveUser).b() || self.get(k_currentMoveUser).eq(user_))));
+  const bool past_ = (self.get(k_abilityIgnorer).eq(user_) || (!!user_.get(k_hooks).get(k_moldBreaker).b() && (self.get(k_currentMoveUser).b() ? self.get(k_currentMoveUser).eq(user_) : !self.get(k_betweenMoves).b())));
   return V((past_ && !Battle_heldOf(self, {target_}).oget(k_abilityShield).b())); return V();
 }
 

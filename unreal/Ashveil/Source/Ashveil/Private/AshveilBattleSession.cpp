@@ -118,7 +118,7 @@ void UAshveilBattleSession::AnswerShift(int32 PartyIndex)
 {
 	if (!Impl || !Impl->Battle || !Impl->Battle->offer) return;
 	const std::vector<int> Bench = Impl->Battle->benchFor(0);
-	Impl->Battle->shift(std::find(Bench.begin(), Bench.end(), static_cast<int>(PartyIndex)) == Bench.end() ? -1 : static_cast<int>(PartyIndex));
+	Impl->Battle->answerShift(std::find(Bench.begin(), Bench.end(), static_cast<int>(PartyIndex)) == Bench.end() ? -1 : static_cast<int>(PartyIndex));
 	PutBackUnused();
 }
 
