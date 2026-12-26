@@ -101,6 +101,11 @@ V f_gainExp(const Args& a) {
   return V::rec().p(k_levelsGained, V((c_.get(k_level).n() - before_.n()))).p(k_learned, learned_).p(k_offered, offered_); return V();
 }
 
+V f_displayName(const Args& a) {
+  const V& data_ = a[0]; const V& c_ = a[1];
+  return c_.get(k_nickname).nnV([&] { return GameData_getSpecies(data_, {c_.get(k_speciesId)}).get(k_name); }); return V();
+}
+
 const V& c_BASE_FRIENDSHIP() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V(70.0); }(); return v; }
 
 const V& c_STAT_KEYS() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_hp, s_atk, s_def, s_spa, s_spd, s_spe}); }(); return v; }
@@ -115,10 +120,5 @@ V f_expForLevel(const Args& a) {
 }
 
 const V& c_FRIENDSHIP_PER_LEVEL() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V(5.0); }(); return v; }
-
-V f_displayName(const Args& a) {
-  const V& data_ = a[0]; const V& c_ = a[1];
-  return c_.get(k_nickname).nnV([&] { return GameData_getSpecies(data_, {c_.get(k_speciesId)}).get(k_name); }); return V();
-}
 }  // namespace gen
 }  // namespace ashveil

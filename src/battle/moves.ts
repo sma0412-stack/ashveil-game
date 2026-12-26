@@ -147,7 +147,7 @@ export const moves = part({
    * Me), and so does an ability that draws in moves of that type, an ally's too (Lightning Rod). Moves flagged "snipe" ignore it.
    */
   redirect(user: BattleCreature, move: MoveDef, moveType: string, target: BattleCreature): BattleCreature {
-    if (this.format !== "doubles" || move.flags.includes("snipe") || user.hooks.ignoresRedirection) return target;
+    if (!this.multi || move.flags.includes("snipe") || user.hooks.ignoresRedirection) return target;
     const others = this.bySpeed().filter((c) => c !== user && !c.carriedBy);
     const draws = (first: boolean) => others.find((c) => c.side !== user.side && this.hasVolatileWith(c, (d) => !!d.drawsMoves && !!d.drawsMoves.first === first
       && !(d.drawsMoves.unlessImmuneTo && this.immuneToFlag(user, d.drawsMoves.unlessImmuneTo))));
@@ -782,7 +782,7 @@ export const moves = part({
       if (!pb || (pb.types && !pb.types.includes(type)) || (def?.ofAbility && !user.hooks.onTryHit && !user.hooks.onSwitchIn)) continue;
       (this.volatileBoosts ??= { user, moveId: move.id, power: [], stat: [] })[pb.as ?? "power"].push(pb.multiplier);
     }
-    const spread = this.format === "doubles" && targets.length > 1 && !move.splitsHits;
+    const spread = targets.length > 1 && !move.splitsHits;
     if (spread) this.queueStageEvent("spread");
     this.protectStopped = false;
     this.rolledSubType = null;
@@ -795,7 +795,7 @@ export const moves = part({
     if (!u.paid) this.payHp(user, move);
     // Doubles splash: single-target hits also strike the target's ally at reduced power
     const splash = user.hooks.onModifyDamage?.doublesSplash;
-    if (splash && this.format === "doubles" && (move.target === "normal" || move.target === "any")) {
+    if (splash && this.multi && (move.target === "normal" || move.target === "any")) {
       const partner = this.ownSide(targets[0]).active.find((x) => x && x !== targets[0] && !x.fainted && x !== user);
       if (partner) { this.msg(`The blast splashed onto ${partner.name}!`); this.strike(u, [partner], splash.powerMultiplier, true); }
     }
@@ -844,8 +844,8 @@ export const moves = part({
     if (move.asleepOnly && !this.asleep(user)) return no;
     if (move.needsTerrain && !this.terrain && !this.overlay) return no;
     if (move.usableBy && !user.isOf(move.usableBy)) return no;
-    if (move.needsDoubles && this.format !== "doubles" && move.target === "self") return no;
-    if (move.needsBench && !this.benchFor(user.side).length) return no;
+    if (move.needsDoubles && this.ownSide(user).active.length < 2 && move.target === "self") return no;
+    if (move.needsBench && !this.benchOf(user).length) return no;
     if ((move.flingsItem && !(this.usableItem(user)?.fling && this.itemRemovable(user))) || (move.naturalGift && !this.usableItem(user)?.naturalGift)) return no;
     if (move.needsHpOver !== undefined && user.hp <= user.maxHp * move.needsHpOver) return no;
     for (const e of move.onHitEffects ?? []) {
@@ -1056,7 +1056,7 @@ export const moves = part({
       keep((t) => t === user || this.accuracyCheck(user, t, move.accuracy, move) || miss(t));
       if (targets.length < n) this.missItem(user);
       // too late for this one, or nobody to do it with
-      if ((move.needsDoubles && this.format !== "doubles") || (move.needsTargetToMove && targets[0]?.activeTurns && !this.willMove(targets[0]))) { this.fail(); return; }
+      if ((move.needsDoubles && !this.multi) || (move.needsTargetToMove && targets[0]?.activeTurns && !this.willMove(targets[0]))) { this.fail(); return; }
       keep((t) => { if (!this.subBlocks(user, t, move)) return true; this.msg("But it failed!"); return false; });
       if (!targets.length) return;
     } else if (move.target === "all") {

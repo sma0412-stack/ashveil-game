@@ -1,7 +1,7 @@
 import type { Creature } from "../core/creature";
 import type { GameData } from "../core/data";
 import type { Rng } from "../core/rng";
-import type { AbilityHooks, BoostKey, FieldChange, FieldCounter, FieldRole, Id, ItemDef, MoveDef, StageEvent, TrainerDef } from "../core/types";
+import type { AbilityHooks, BoostKey, FieldChange, FieldCounter, FieldRole, Id, ItemDef, MoveDef, StageEvent, TrainerDef, TrainerMon } from "../core/types";
 import { abilities } from "./abilities";
 import { bag } from "./bag";
 import { BattleCreature } from "./creature";
@@ -15,7 +15,7 @@ import { moves } from "./moves";
 import { shadow } from "./shadow";
 import { switching } from "./switching";
 import { turn } from "./turn";
-import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Side, SideId, TurnEntry } from "./types";
+import type { Action, BattleOptions, Exit, FieldPart, FieldTrigger, Format, Partner, Side, SideId, Team, TurnEntry } from "./types";
 import { FALLBACK_MOVE, tr } from "./util";
 import { zmoves } from "./zmoves";
 
@@ -107,14 +107,16 @@ export class Battle {
     this.rng = opts.rng;
     this.format = opts.format;
     this.levelCap = opts.levelCap ?? 100;
-    const mk = (id: SideId, party: Creature[], trainer?: TrainerDef): Side => ({
-      id, party: party.map((c, i) => new BattleCreature(data, c, id, i, opts.crests?.[id] ?? [])),
-      active: [], hazards: new Map(), conditions: new Map(), megaUsed: false, burstUsed: false, zUsed: false, teraUsed: false, lastFaintTurn: -1, trainer, items: id ? [...(trainer?.items ?? []), ...(opts.foeItems ?? [])] : [],
+    const team = (trainer: TrainerDef | undefined, items: Id[]): Team => ({ trainer, items, megaUsed: false, burstUsed: false, zUsed: false, teraUsed: false });
+    const mk = (id: SideId, party: Creature[], first: Team, second?: Partner): Side => ({
+      id, party: party.map((c, i) => second && i >= second.from ? new BattleCreature(data, c, id, i, [], 1) : new BattleCreature(data, c, id, i, opts.crests?.[id] ?? [])),
+      active: [], teams: second ? [first, team(second.trainer, [...(second.trainer.items ?? [])])] : [first],
+      hazards: new Map(), conditions: new Map(), lastFaintTurn: -1,
     });
-    this.sides = [mk(0, party0), mk(1, party1, opts.foeTrainer)];
-    for (const sd of this.sides) for (const c of sd.party) { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr), cr); c.gassed = (cr) => this.abilityNeutralized(cr); }
+    this.sides = [mk(0, party0, team(undefined, []), opts.partner), mk(1, party1, team(opts.foeTrainer, [...(opts.foeTrainer?.items ?? []), ...(opts.foeItems ?? [])]), opts.foePartner)];
+    for (const sd of this.sides) for (const c of sd.party) this.tie(c);
     this.sides[1].party.forEach((c, i) => {
-      const def = opts.foeBosses?.[i] ?? data.bossFor(opts.foeTrainer?.party[i]);
+      const def = opts.foeBosses?.[i] ?? data.bossFor(this.trainerMon(c));
       if (!def) return;
       c.boss = def;
       c.shields = c.shieldMax = def.shields;
@@ -124,7 +126,11 @@ export class Battle {
     if (opts.startWeather) this.weather = { id: opts.startWeather, turns: -1 };
   }
 
+  /** Lets c see what the battle does to its ability. */
+  tie(c: BattleCreature): void { c.hooksOverlay = (id, cr) => this.fieldHooks(id, this.roleOf(cr), cr); c.gassed = (cr) => this.abilityNeutralized(cr); }
   get slotsPerSide() { return this.format === "doubles" ? 2 : 1; }
+  /** More than one creature stands on a side: doubles, or a boss with a helper. */
+  get multi() { return this.sides.some((s) => s.active.length > 1); }
   /**
    * Presentation hook: called with every log line as it is written, while the battle state is exactly
    * as that line describes (the UI snapshots HP there to animate it). Never changes the rules.
@@ -140,7 +146,7 @@ export class Battle {
   start() {
     for (const side of this.sides) {
       const healthy = side.party.filter((c) => !c.fainted);
-      for (let s = 0; s < this.slotsPerSide; s++) side.active[s] = healthy[s] ?? null;
+      for (let s = 0; s < this.slotsPerSide; s++) side.active[s] = healthy.find((c) => c.team === this.teamAt(side.id, s) && !side.active.includes(c)) ?? null;
       for (const c of side.active) if (c) c.startedActive = true;
     }
     this.started = true;
@@ -152,8 +158,15 @@ export class Battle {
     this.update();
     this.settleBoosts();
     this.runExits();
+    this.callHelp();
   }
   openingEntries = false;
+  /** Bosses that have just called for help: it comes once what is going on is over. counts: the turn going on is the first of the wait for the next. */
+  callers: { c: BattleCreature; counts: boolean }[] = [];
+  /** Bosses that will call as this turn ends, even if what ends it takes them down: the battle isn't over before that. */
+  due: BattleCreature[] = [];
+  /** The opponent is about to send this one in (party index) and the player may switch first: answered with `shift`. */
+  offer: { slot: number; to: number; name: string } | null = null;
   /** Sent out, but its own entry hasn't begun: it waits for the others that come in at the same time. */
   arriving: BattleCreature[] = [];
   /** Its ability no longer holds back the others', though it is still there (Neutralizing Gas as its holder leaves). */
@@ -168,6 +181,15 @@ export class Battle {
   }
   foeSide(c: BattleCreature) { return this.sides[c.side === 0 ? 1 : 0]; }
   ownSide(c: BattleCreature) { return this.sides[c.side]; }
+  teamOf(c: BattleCreature): Team { return this.sides[c.side].teams[c.team]; }
+  /** Which of a side's trainers sends creatures to this place. */
+  teamAt(side: SideId, slot: number): number { return this.sides[side].teams.length > 1 ? slot : 0; }
+  /** Those of its side that belong to the same trainer, itself included. */
+  comrades(c: BattleCreature): BattleCreature[] { return this.sides[c.side].party.filter((o) => o.team === c.team); }
+  /** c's entry in its trainer's own list. */
+  trainerMon(c: BattleCreature): TrainerMon | undefined {
+    return this.teamOf(c).trainer?.party[c.partyIndex - this.sides[c.side].party.findIndex((o) => o.team === c.team)];
+  }
   allyOf(c: BattleCreature) {
     return this.ownSide(c).active.find((a) => a && a !== c && !a.fainted) ?? null;
   }
@@ -194,7 +216,7 @@ export class Battle {
 
   /** Set once start() has sent the leads out (field roles wait for it). */
   started = false;
-  roleCache: { roles: FieldRole[]; bySide: Map<BattleCreature, FieldRole>[] } | null = null;
+  roleCache: { roles: FieldRole[]; by: Map<BattleCreature, FieldRole>[][] } | null = null;
 
   /** Set around a boost() call: lines that replace the "rose" message per stat (switch-in selfStatsMessages). */
   boostMessages: { c: BattleCreature; lines: Partial<Record<BoostKey, string>> } | null = null;

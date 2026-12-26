@@ -106,6 +106,7 @@ export class GameData {
     const normBoss = (b: BossDef) => {
       b.id = String(b.id);
       if (b.mon) normMon(b.mon);
+      b.helpers?.mons.forEach(normMon);
       if (b.immunities?.moves) b.immunities.moves = b.immunities.moves.map(String);
       for (const e of [b.onEntry, ...Object.values(b.onBreak ?? {})]) {
         if (!e) continue;
@@ -164,6 +165,13 @@ export class GameData {
     if (b.onEntry) effects.push([`${where} onEntry`, b.onEntry]);
     for (const k of Object.keys(b.onBreak ?? {})) {
       chk(k === "*" || (/^\d+$/.test(k) && Number(k) >= 1 && Number(k) <= b.shields), `${where}: onBreak key "${k}" must be "*" or 1-${b.shields}`);
+    }
+    const h = b.helpers;
+    if (h) {
+      chk(h.mons.length > 0, `${where}: helpers without a creature`);
+      h.mons.forEach((m, i) => this.validateMon(m, `${where} helper ${i}`, chk));
+      chk(typeof h.from !== "number" || (h.from >= 0 && h.from < b.shields), `${where}: helpers come from ${h.from} shields on, and it has ${b.shields}`);
+      chk(h.every === undefined || h.every >= 1, `${where}: helpers every ${h.every} turns`);
     }
     const root = speciesId && this.species.has(speciesId) ? rootSpecies(this.species, speciesId) : undefined;
     for (const [w, e] of effects) {

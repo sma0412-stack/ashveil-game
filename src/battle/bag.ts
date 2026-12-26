@@ -16,7 +16,8 @@ const BROKE_FREE = ["Oh no! It broke free!", "Aw! It looked caught for a moment!
 const one = (name: string): string => `${["A", "E", "I", "O", "U"].includes(name.slice(0, 1)) ? "an" : "a"} ${name}`;
 
 export const bag = part({
-  trainerName(side: SideId): string { return side === 0 ? "You" : this.sides[1].trainer?.name ?? "The foe"; },
+  /** Who gives c its orders, as a line names them. */
+  trainerName(c: BattleCreature): string { return c.mine ? "You" : this.teamOf(c).trainer?.name ?? "The foe"; },
   /** c as medicine finds it: a creature that has turned into another gets PP back for its own moves. */
   asPatient(c: BattleCreature): Patient {
     return { maxHp: c.maxHp, moves: c.savedMoves ?? c.ref.moves, conditions: c.isActive ? [...c.volatiles.keys()] : [] };
@@ -30,7 +31,7 @@ export const bag = part({
   itemFails(user: BattleCreature, itemId: Id, partyIndex: number, moveIndex?: number, at?: SlotRef): string | null {
     const item = this.data.getItem(itemId), use = item.inBattle, side = this.ownSide(user);
     if (item.capture) return this.ballFails(user, at);
-    if (use?.escape) return !this.opts.wild || user.side !== 0 ? "There's no running from a trainer battle!" : this.isBossBattle ? "You can't run from this fight!" : null;
+    if (use?.escape) return !this.opts.wild || !user.mine ? "There's no running from a trainer battle!" : this.isBossBattle ? "You can't run from this fight!" : null;
     if (use?.wakesAll) return this.allActive().some((c) => c.status === "slp" && !this.deafTo(c, item)) ? null : NO_EFFECT;
     const c = side.party[partyIndex];
     if (!c) return NO_EFFECT;
@@ -51,11 +52,12 @@ export const bag = part({
   /** user's trainer uses something from the bag in place of user's turn. */
   useItem(user: BattleCreature, itemId: Id, partyIndex: number, moveIndex?: number): void {
     const item = this.data.getItem(itemId), use = item.inBattle, side = this.ownSide(user);
-    this.msg(`${this.trainerName(user.side)} used ${one(item.name)}!`);
+    this.msg(`${this.trainerName(user)} used ${one(item.name)}!`);
     // things may have changed since it was picked
     const why = this.itemFails(user, itemId, partyIndex, moveIndex);
-    if (why) { this.msg(why); if (user.side === 0) this.unused.push(itemId); return; }
-    if (user.side === 1 && !item.reusable) side.items.splice(side.items.indexOf(itemId), 1);
+    const own = this.teamOf(user).items;
+    if (why) { this.msg(why); if (user.mine) this.unused.push(itemId); return; }
+    if (!user.mine && !item.reusable) own.splice(own.indexOf(itemId), 1);
     if (use?.escape) { this.msg("You got away safely!"); this.fled = true; this.finish(); return; }
     if (use?.wakesAll) {
       for (const c of this.allActive()) if (c.status === "slp" && !this.deafTo(c, item)) { c.status = null; c.sleepTurns = 0; }
@@ -88,7 +90,7 @@ export const bag = part({
   },
   /** Items the player chose whose turn never came, because the battle was over first. */
   returnItems(): void {
-    for (const { a, side } of (this.turnQueue ?? []).slice(this.turnPos)) if (side.id === 0 && (a.kind === "item" || a.kind === "capture")) this.unused.push(a.itemId);
+    for (const { a, c } of (this.turnQueue ?? []).slice(this.turnPos)) if (c.mine && (a.kind === "item" || a.kind === "capture")) this.unused.push(a.itemId);
   },
 
   /** Whom a ball thrown there reaches: the creature aimed at, or one that still stands. */
@@ -101,10 +103,10 @@ export const bag = part({
     if (!t) return "There is nothing to catch!";
     if (!this.opts.wild) {
       if (!this.opts.snags || !t.ref.shadow) return "You can't capture another trainer's creature!";
-      if (this.sides[1].trainer?.noSnagging) return "Something keeps you from throwing it!";
+      if (this.teamOf(t).trainer?.noSnagging) return "Something keeps you from throwing it!";
     } else if (this.foeSide(user).active.filter((f) => f && !f.fainted).length > 1) return "You can't take aim while there are two of them!";
     if (this.hiddenIn(t)) return "You can't take aim at something out of sight!";
-    if (t.boss && !t.boss.capturable) return "It can't be caught!";
+    if (t.helper || (t.boss && !t.boss.capturable)) return "It can't be caught!";
     if (t.shields > 0) return `${t.name} is shielded and can't be caught yet!`;
     return null;
   },
@@ -144,7 +146,7 @@ export const bag = part({
   /** How easily t is caught with this ball as things are, from 1 to 255 (certain) or more. */
   captureValue(user: BattleCreature, itemId: Id, t: BattleCreature): number {
     const ball = this.data.getItem(itemId).capture!, sp = this.data.getSpecies(t.ref.speciesId);
-    let rate = this.sides[t.side].trainer?.party[t.partyIndex]?.catchRate ?? sp.catchRate ?? this.data.getSpecies(rootSpecies(this.data.species, sp.id)).catchRate ?? 45;
+    let rate = this.trainerMon(t)?.catchRate ?? sp.catchRate ?? this.data.getSpecies(rootSpecies(this.data.species, sp.id)).catchRate ?? 45;
     // some creatures shake off every ball that wasn't made for them (Ultra Beasts)
     if (sp.caughtWith && sp.caughtWith !== itemId) rate = rate / 10;
     else {

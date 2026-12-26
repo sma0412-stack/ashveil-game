@@ -85,6 +85,8 @@ V Battle_breakShield(const V& self, const Args& a) {
   c_.inc(k_shields, -1.0);
   Battle_msg(self, {js::cat({c_.get(k_name), "'s shield shattered! (", c_.get(k_shields), " left)"})});
   if (eff_.b()) { Battle_applyBossEffect(self, {c_, eff_}); }
+  const V h_ = c_.get(k_boss).oget(k_helpers);
+  if ((h_.b() && (((c_.get(k_nextCall).b() || c_.get(k_helpersCame).b()) || h_.get(k_from).isUndef()) || (h_.get(k_from).isNum() && (c_.get(k_shields).n() <= h_.get(k_from).n()))))) { self.get(k_callers).push({V::rec().p(k_c, c_).p(k_counts, V(true))}); }
   if (!c_.get(k_fainted).b()) { Battle_checkThreshold(self, {c_}); } return V();
 }
 
@@ -318,7 +320,7 @@ V Battle_awardExp(const V& self, const Args& a) {
   const double amount_ = std::floor((((base_.n() * defeated_.get(k_ref).get(k_level).n()) / 7.0) * (self.get(k_opts).get(k_wild).b() ? 1.0 : 1.5)));
   const V evYield_ = f_evYieldOf({self.get(k_data), defeated_.get(k_formId)});
   for (js::Iter it1(self.get(k_sides).at(0.0).get(k_party)); it1.next();) { const V c_ = it1.value();
-    if (c_.get(k_fainted).b()) { continue; }
+    if ((c_.get(k_fainted).b() || !c_.get(k_mine).b())) { continue; }
     const double share_ = (defeated_.get(k_facedBy).has(c_.get(k_partyIndex)) ? amount_ : (self.get(k_opts).get(k_expShare).b() ? std::floor((amount_ / 2.0)) : 0.0));
     if ((share_ <= 0.0)) { continue; }
     f_gainEvs({self.get(k_data), c_.get(k_ref), evYield_});
@@ -364,7 +366,7 @@ V Battle_asItself(const V& self, const Args& a) {
 V Battle_checkEnd(const V& self, const Args& a) {
   if (self.get(k_ended).b()) { return V(); }
   const bool out0_ = !self.get(k_sides).at(0.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_able).b(); });
-  const bool out1_ = !self.get(k_sides).at(1.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_able).b(); });
+  const bool out1_ = (!self.get(k_sides).at(1.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_able).b(); }) && !js::truthy(self.get(k_due).len()));
   if ((out0_ || out1_)) {
     Battle_finish(self, {});
     self.put(k_winner, ((out1_ && !out0_) ? V(0.0) : ((out0_ && !out1_) ? V(1.0) : (self.get(k_lastFainted).b() ? self.get(k_lastFainted).get(k_side) : (self.get(k_sides).at(1.0).get(k_party).some([&](const V& c_, const V&) -> bool { return c_.get(k_fainted).b(); }) ? V(0.0) : V(1.0))))));

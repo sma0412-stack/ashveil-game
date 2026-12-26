@@ -39,7 +39,7 @@ describe("Terastallizing", () => {
     b.terastallize(me);
     expect(me.types).toEqual(["Water"]);
     expect(me.baseTypes).toEqual(["Grass"]);
-    expect(b.sides[0].teraUsed).toBe(true);
+    expect(b.sides[0].teams[0].teraUsed).toBe(true);
     expect(b.canTera(me)).toBe(false);
   });
   it("is not allowed unless the battle lets that side do it", async () => {

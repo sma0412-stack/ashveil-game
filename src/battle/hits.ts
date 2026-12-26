@@ -57,8 +57,8 @@ export const hits = part({
     const mh = move.multiHit, bonded = user.hooks.parentalBond;
     const pb = typeof bonded === "object" ? (this.moveMatches(bonded, move, type) ? bonded.part : undefined) : bonded;
     u.bond = pb;
-    // Beat Up: a hit for each party member able to fight, with that member's power
-    const party = move.partyHits ? this.sides[user.side].party.filter((m) => m === user || (m.able && !m.status)) : null;
+    // Beat Up: a hit for each of its trainer's creatures able to fight, with that one's power
+    const party = move.partyHits ? this.comrades(user).filter((m) => m === user || (m.able && !m.status)) : null;
     // what nothing makes hit more often
     const once = !!move.isZ || !!party || (["noparentalbond", "charge", "futuremove"].some((f) => move.flags.includes(f)) && !(typeof bonded === "object" && bonded.even?.includes(move.id)));
     const many = once || move.fixedDamage ? undefined : user.hooks.multiplyHits?.find((x) => (!mh || !!x.times) && this.moveMatches(x, move, type));
@@ -86,7 +86,7 @@ export const hits = part({
     if (!splash) this.recoilFrom(u, u.dealt);
     if (move.fixedDamage?.kind === "ohko" && list[0].t.fainted) this.msg("It's a one-hit KO!");
     if (move.scattersMoney) for (const s of list) if (s.landed) {
-      if (user.side === 0) this.moneyScattered += move.scattersMoney * user.ref.level;
+      if (user.mine) this.moneyScattered += move.scattersMoney * user.ref.level;
       this.msg("Coins were scattered everywhere!");
     }
     this.update();
@@ -569,7 +569,7 @@ export const hits = part({
   afterTargets(u: MoveUse, struck: Strike[]): void {
     const { user, move, type } = u;
     for (const { t } of move.delayed ? [] : struck) {
-      if (!this.heldOf(t)?.ejectOnHit || t.fainted || t === user || t.commanding || t.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(t) || !this.benchFor(t.side).length) continue;
+      if (!this.heldOf(t)?.ejectOnHit || t.fainted || t === user || t.commanding || t.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(t) || !this.benchOf(t).length) continue;
       this.msg(`${t.name} is switched out with the ${this.data.getItem(t.item!).name}!`);
       this.consumeItem(t);
       this.pendingEjects.push({ holder: t, by: user, how: "button" });
@@ -586,7 +586,7 @@ export const hits = part({
       if (t.hooks.onContact?.stealItem && move.flags.includes("contact") && !leaving && !t.item) this.stealItem(t, user);
       const h = this.heldOf(t);
       if (h?.dragsAttacker && !user.fainted && user.isActive && t !== user && !this.pendingDrags.includes(user) && !this.pendingDrags.includes(t)
-        && (this.opts.wild || this.benchFor(user.side).length) && !this.fieldParts().some((p) => p.mods.blocksForcedSwitches)) {
+        && (this.opts.wild || this.benchOf(user).length) && !this.fieldParts().some((p) => p.mods.blocksForcedSwitches)) {
         this.msg(`${t.name} held up its ${this.data.getItem(t.item!).name} against ${user.name}!`);
         this.consumeItem(t);
         if (!this.standsFirm(user)) this.pendingDrags.push(user);
@@ -598,8 +598,8 @@ export const hits = part({
       }
     }
   },
-  /** Can't be forced out of battle (Suction Cups, Ingrain, a boss). */
-  standsFirm(c: BattleCreature, by?: BattleCreature): boolean { return !!c.boss || !!this.defHooks(by, c).anchored || this.hasVolatileWith(c, (d) => !!d.anchored); },
+  /** Can't be forced out of battle (Suction Cups, Ingrain, a boss and those that help it). */
+  standsFirm(c: BattleCreature, by?: BattleCreature): boolean { return !!c.boss || c.helper || !!this.defHooks(by, c).anchored || this.hasVolatileWith(c, (d) => !!d.anchored); },
 
   /** The end of a damaging move that landed: what it leaves behind, then the user's ability and item. */
   afterLanding(u: MoveUse): void {

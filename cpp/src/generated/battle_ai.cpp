@@ -4,12 +4,13 @@
 namespace ashveil {
 namespace gen {
 V f_chooseActions(const Args& a) {
-  const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2];
+  const V& b_ = a[0]; const V& side_ = a[1]; const V& tier_ = a[2]; const V& only_ = a[3];
   const V actions_ = V::arr({});
-  const V s_ = b_.get(k_sides).at(side_); const V bag_ = V::arr().spread(s_.get(k_items));
+  const V s_ = b_.get(k_sides).at(side_); const V bags_ = s_.get(k_teams).mapV([&](const V& t_, const V&) -> V { return V::arr().spread(t_.get(k_items)); });
   const V reservedSwitch_ = V::set();
-  s_.get(k_active).forEach([&](const V& c_, const V& slot_) -> void { if ((!c_.b() || c_.get(k_fainted).b())) { return; }
-    const V a_ = (js::truthy(bag_.len()) ? f_itemFor({b_, c_, slot_, bag_}) : V::null()).nnV([&] { return f_chooseFor({b_, c_, slot_, tier_, reservedSwitch_}); });
+  s_.get(k_active).forEach([&](const V& c_, const V& slot_) -> void { if (((!c_.b() || c_.get(k_fainted).b()) || (!only_.isUndef() && !c_.get(k_team).eq(only_)))) { return; }
+    const V bag_ = bags_.at(c_.get(k_team)); const V level_ = (c_.get(k_team).b() ? s_.get(k_teams).at(c_.get(k_team)).get(k_trainer).get(k_aiTier) : tier_);
+    const V a_ = (js::truthy(bag_.len()) ? f_itemFor({b_, c_, slot_, bag_}) : V::null()).nnV([&] { return f_chooseFor({b_, c_, slot_, level_, reservedSwitch_}); });
     if (a_.get(k_kind).is(s_item)) { bag_.splice({V(bag_.indexOf(a_.get(k_itemId))), V(1.0)}); }
     actions_.push({a_}); });
   return actions_; return V();
@@ -45,9 +46,9 @@ V f_itemFor(const Args& a) {
     boosts_.sort([&](const V& x_, const V& y_) -> double { return js::NN{worth_({y_}).n(), worth_({x_}).n()}.sub(); });
     return use_({boosts_.at(0.0), V(me_)});
   }
-  const V fallen_ = party_.mapV([&](const V& p_, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return (party_.at(i_).get(k_fainted).b() && !party_.at(i_).get(k_isActive).b()); });
+  const V fallen_ = party_.mapV([&](const V& p_, const V& i_) -> V { return i_; }).filter([&](const V& i_, const V&) -> bool { return ((party_.at(i_).get(k_team).eq(c_.get(k_team)) && party_.at(i_).get(k_fainted).b()) && !party_.at(i_).get(k_isActive).b()); });
   const V revives_ = kinds_.mapV([&](const V& id_, const V&) -> V { return GameData_getItem(b_.get(k_data), {id_}); }).filter([&](const V& it_, const V&) -> bool { return it_.get(k_heal).oget(k_revive).b(); });
-  if (((js::truthy(fallen_.len()) && js::truthy(revives_.len())) && (!js::truthy(Battle_benchFor(b_, {c_.get(k_side)}).len()) || f_chance({b_.get(k_rng), V(0.4)}).b()))) {
+  if (((js::truthy(fallen_.len()) && js::truthy(revives_.len())) && (!js::truthy(Battle_benchOf(b_, {c_}).len()) || f_chance({b_.get(k_rng), V(0.4)}).b()))) {
     revives_.sort([&](const V& x_, const V& y_) -> double { return (js::nnN(y_.get(k_heal).get(k_percent), 0.5) - js::nnN(x_.get(k_heal).get(k_percent), 0.5)); });
     return use_({revives_.at(0.0), fallen_.at((fallen_.len() - 1.0))});
   }
@@ -83,7 +84,7 @@ V f_chooseFor(const Args& a) {
     }
   }
   if ((((tier_.n() >= 2.0) && (best_.get(k_score).n() <= 0.0)) && Battle_canSwitchOut(b_, {c_}).b())) {
-    const V bench_ = Battle_benchFor(b_, {c_.get(k_side)}).filter([&](const V& i_, const V&) -> bool { return !reserved_.has(i_); });
+    const V bench_ = Battle_benchOf(b_, {c_}).filter([&](const V& i_, const V&) -> bool { return !reserved_.has(i_); });
     if (js::truthy(bench_.len())) {
       const V to_ = f_pickReplacement({b_, c_.get(k_side), bench_, tier_});
       reserved_.add1(to_);
@@ -97,8 +98,8 @@ V f_chooseFor(const Args& a) {
 
 V f_pickReplacement(const Args& a) {
   const V& b_ = a[0]; const V& side_ = a[1]; const V& bench_ = a[2]; const V& tier_ = a[3];
-  const V party_ = b_.get(k_sides).at(side_).get(k_party);
-  const V others_ = bench_.filter([&](const V& i_, const V&) -> bool { return !i_.eqN((party_.len() - 1.0)); });
+  const V party_ = b_.get(k_sides).at(side_).get(k_party); const V team_ = party_.at(bench_.at(0.0)).get(k_team);
+  const V others_ = bench_.filter([&](const V& i_, const V&) -> bool { return party_.some([&](const V& p_, const V& k_) -> bool { return (((k_.n() > i_.n()) && p_.get(k_team).eq(team_)) && !p_.get(k_helper).b()); }); });
   const V options_ = (js::truthy(others_.len()) ? others_ : bench_);
   const V foes_ = b_.get(k_sides).at((side_.eqN(0.0) ? 1.0 : 0.0)).get(k_active).filter([&](const V& f_, const V&) -> bool { return ((!!f_.b() && !f_.get(k_fainted).b()) && !b_.get(k_arriving).includes(f_)); });
   if (((tier_.n() < 2.0) || !js::truthy(foes_.len()))) { return options_.at(0.0); }
@@ -152,7 +153,7 @@ V f_expected(const Args& a) {
 V f_statusMoveScore(const Args& a) {
   const V& b_ = a[0]; const V& c_ = a[1]; const V& mv_ = a[2]; const V& t_ = a[3];
   if ((c_AT_FOES().includes(mv_.get(k_target)) && !Battle_wouldAffect(b_, {c_, t_, mv_, Battle_resolveMoveType(b_, {c_, mv_}).get(k_type)}).b())) { return V(0.0); }
-  const V on_ = (mv_.get(k_target).is(s_ally_2) ? Battle_allyOf(b_, {c_}) : (c_AT_OWN().includes(mv_.get(k_target)) ? c_ : t_));
+  const V on_ = (mv_.get(k_target).is(s_ally_3) ? Battle_allyOf(b_, {c_}) : (c_AT_OWN().includes(mv_.get(k_target)) ? c_ : t_));
   if (!on_.b()) { return V(0.0); }
   const V foeSide_ = Battle_foeSide(b_, {c_});
   const double foesLeft_ = foeSide_.get(k_party).filter([&](const V& x_, const V&) -> bool { return x_.get(k_able).b(); }).len();
@@ -234,7 +235,7 @@ V f_statusMoveScore(const Args& a) {
         }
         case 12: {
           {
-            if (!js::truthy(Battle_benchFor(b_, {c_.get(k_side)}).len())) { break; }
+            if (!js::truthy(Battle_benchOf(b_, {c_}).len())) { break; }
             const V up_ = js::objValues(c_.get(k_boosts)).reduce([&](const V& n_, const V& v_, const V&) -> V { return n_.add(V(js::maxOf({0.0, v_.n()}))); }, V(0.0));
             score_ = score_.add(V((e_.get(k_passBoosts).b() ? (15.0 * up_.n()) : 5.0)));
             break;
@@ -290,7 +291,7 @@ V f_matchUp(const Args& a) {
 
 const V& c_AT_FOES() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_normal, s_any, s_foe_3, s_randomFoe, s_allAdjacentFoes, s_allAdjacent}); }(); return v; }
 
-const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_2, s_selfOrAlly, s_allies}); }(); return v; }
+const V& c_AT_OWN() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_self, s_ally_3, s_selfOrAlly, s_allies}); }(); return v; }
 
 V f_volatileScore(const Args& a) {
   const V& b_ = a[0]; const V& c_ = a[1]; const V& h_ = a[2]; const V& v_ = a[3];

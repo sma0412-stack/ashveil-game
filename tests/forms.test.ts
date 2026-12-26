@@ -111,7 +111,7 @@ describe("Mega Evolution", () => {
     expect(lines.filter((l) => l.includes("Ultra Burst"))).toHaveLength(1);
     expect(lines.join()).not.toContain("full power");
     expect([dusk, dawn].map((c) => c.formId).sort()).not.toEqual(["2-blaze", "2-blaze"]);
-    expect(b.sides[0]).toMatchObject({ burstUsed: true, megaUsed: false, zUsed: false });
+    expect(b.sides[0].teams[0]).toMatchObject({ burstUsed: true, megaUsed: false, zUsed: false });
     const one = [dusk, dawn].find((c) => c.formId === "2-blaze")!, slot = b.sides[0].active.indexOf(one);
     expect(b.canZ(one, 0)).toBe(true);
     expect(b.canMega(one === dusk ? dawn : dusk)).toBeNull();

@@ -1,6 +1,7 @@
 /** Abilities outside of hits: entering, leaving, weather types, copying, forms, and helpers that look abilities up. */
 import { frac } from "../core/forms";
 import { randInt } from "../core/rng";
+import type { Creature } from "../core/creature";
 import type { AbilityHooks, BoostKey, Id, MoveDef } from "../core/types";
 import type { BattleCreature } from "./creature";
 import { addStats, BOOST_KEYS, part } from "./util";
@@ -86,21 +87,21 @@ export const abilities = part({
     c.takeAbility(id);
     this.endGas(c, gas);
   },
-  /** An illusion ability makes c look like the last healthy party member after it. */
+  /** Whom c would pass for if it came in now: an illusion ability makes it look like the last healthy one of its trainer's after it. */
+  looksLike(c: BattleCreature): Creature | null {
+    if (!c.hooks.illusion) return null;
+    const party = this.comrades(c).filter((o) => o === c || !o.helper), at = party.indexOf(c);
+    // a Terastallized creature can't pass for one whose Terastallizing looks different
+    for (let i = party.length - 1; i > at; i--) if (party[i].able) return c.terastallized && party[i].species.tera ? null : party[i].ref;
+    return null;
+  },
   disguise(c: BattleCreature) {
     c.illusionOf = null;
-    if (!c.hooks.illusion) return;
+    c.illusionOf = this.looksLike(c);
     const copies = c.crest?.copiesDisguise;
-    const party = this.sides[c.side].party, at = party.indexOf(c);
-    for (let i = party.length - 1; i > at; i--) if (party[i].able) {
-      // a Terastallized creature can't pass for one whose Terastallizing looks different
-      if (party[i].ref !== c.ref && !(c.terastallized && party[i].species.tera)) c.illusionOf = party[i].ref;
-      if (copies && c.illusionOf) {
-        c.lentTypes = this.data.getSpecies(c.illusionOf.speciesId).types;
-        if (!copies.except.includes(c.illusionOf.ability)) c.ability = c.illusionOf.ability;
-      }
-      break;
-    }
+    if (!copies || !c.illusionOf) return;
+    c.lentTypes = this.data.getSpecies(c.illusionOf.speciesId).types;
+    if (!copies.except.includes(c.illusionOf.ability)) c.ability = c.illusionOf.ability;
   },
   breakIllusion(c: BattleCreature) {
     if (!c.illusionOf) return;
@@ -205,7 +206,7 @@ export const abilities = part({
     if (c.hooks.neutralizesAbilities) this.msg(`[${this.abilityName(c)}] A strange gas filled the area!`);
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     if (c.hooks.fixedAltMode) this.holdAltMode(c);
-    if (c.hooks.powerPerFaintedAlly) c.fallen = this.ownSide(c).party.filter((p) => p.fainted).length;
+    if (c.hooks.powerPerFaintedAlly) c.fallen = this.comrades(c).filter((p) => p.fainted).length;
     c.abilityFrom = Math.max(0, c.activeTurns - 1);
     // picked up in the middle of battle, Truant starts with a lazy turn if its new holder has already moved
     if (c.hooks.truant) c.truantLoaf = c.activeTurns > 0 && !this.stillToMove(c);

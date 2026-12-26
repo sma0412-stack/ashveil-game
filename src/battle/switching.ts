@@ -1,7 +1,8 @@
 /** Who is on the field: switching, being dragged out, entry effects, replacements, and Mega Evolution, Terastallization and Z-Moves. */
+import { displayName } from "../core/creature";
 import { randInt } from "../core/rng";
 import type { Id, MoveDef } from "../core/types";
-import type { BattleCreature } from "./creature";
+import { BattleCreature } from "./creature";
 import type { Exit, Side, SideId } from "./types";
 import { pickReplacement } from "./ai";
 import { part } from "./util";
@@ -11,7 +12,7 @@ export const switching = part({
     for (const c of this.pendingDrags.splice(0)) {
       if (this.ended || c.fainted || !c.isActive) continue;
       if (this.opts.wild) { this.msg(`${c.name} was blown away!`); this.fled = true; this.finish(); return; }
-      const bench = this.benchFor(c.side);
+      const bench = this.benchOf(c);
       if (!bench.length) continue;
       const side = this.sides[c.side], to = bench[randInt(this.rng, 0, bench.length - 1)];
       this.msg(`${c.name} was dragged out!`);
@@ -33,18 +34,18 @@ export const switching = part({
         this.finish();
         return false;
       }
-      const bench = this.benchFor(h.side);
+      const bench = this.benchOf(h);
       if (!bench.length) continue;
       if (x.how === "ability") this.msg(`[${this.abilityName(h)}] ${h.name} retreated!`);
       const picked = x.to !== undefined && bench.includes(x.to);
-      if (!picked && h.side === 0 && this.opts.asksWhoComesIn) { this.awaiting = x; return true; }
-      this.leave(x, picked ? x.to! : this.nextIn(h.side, bench));
+      if (!picked && h.mine && this.opts.asksWhoComesIn) { this.awaiting = x; return true; }
+      this.leave(x, picked ? x.to! : this.nextIn(h.side, h.team, bench));
     }
     return false;
   },
-  /** Who comes in when nobody is asked: the opponent's own choice, the player's first in line. */
-  nextIn(side: SideId, bench: number[]): number {
-    return side === 1 ? pickReplacement(this, side, bench, this.sides[1].trainer?.aiTier ?? 0) : bench[0];
+  /** Who comes in when nobody is asked: the other trainers' own choice, the player's first in line. */
+  nextIn(side: SideId, team: number, bench: number[]): number {
+    return side || team ? pickReplacement(this, side, bench, this.sides[side].teams[team].trainer?.aiTier ?? 0) : bench[0];
   },
   /** An exit carried out: the creature at `to` takes the leaver's place, unless Pursuit takes the leaver down on its way. */
   leave(x: Exit, to: number): void {
@@ -76,9 +77,11 @@ export const switching = part({
     for (const c of order) if (!c.fainted) this.fieldSwitchIn(c);
     this.seekTraces();
     this.activationItems();
-    for (const c of order) if (c.boss?.onEntry && !c.bossEntryDone && !c.fainted) {
+    for (const c of order) if (c.boss && !c.bossEntryDone && !c.fainted) {
       c.bossEntryDone = true;
-      this.applyBossEffect(c, c.boss.onEntry);
+      if (c.boss.helpers?.from === "start") this.callers.push({ c, counts: false });
+      if (c.boss.helpers?.from === "turnEnd") c.nextCall = this.turn + 1;
+      if (c.boss.onEntry) this.applyBossEffect(c, c.boss.onEntry);
     }
     if (!this.openingEntries) {
       this.settleBoosts();
@@ -91,7 +94,7 @@ export const switching = part({
     const from = c.crest?.stats?.fromParty;
     if (!from || c.transformed) return;
     const add = { ...c.stats };
-    for (const o of this.ownSide(c).party) if (o !== c && o.able) for (const k of ["atk", "def", "spa", "spd", "spe"] as const) add[k] += Math.floor((o.stats[k] * Math.round(from.part * 100)) / 100);
+    for (const o of this.comrades(c)) if (o !== c && o.able) for (const k of ["atk", "def", "spa", "spd", "spe"] as const) add[k] += Math.floor((o.stats[k] * Math.round(from.part * 100)) / 100);
     c.stats = add;
     c.rawStatsChanged = true;
     this.msg(from.message.replaceAll("{name}", c.name));
@@ -185,9 +188,10 @@ export const switching = part({
     if (!c.fainted) this.crestEntry(c, false);
     return hpOnEntry;
   },
-  doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false) {
+  /** later: its entry waits for others that come in at the same time (`arriving`). */
+  doSwitch(side: Side, slot: number, partyIndex: number, pass: boolean | "substitute" = false, later = false) {
     const incoming = side.party[partyIndex];
-    if (!incoming || !incoming.able || incoming.isActive) return;
+    if (!incoming || !incoming.able || incoming.isActive || incoming.team !== this.teamAt(side.id, slot)) return;
     const out = side.active[slot];
     if (out) {
       this.primalCheck(out); this.freeCarried(out, true); out.carriedBy = null;
@@ -220,7 +224,41 @@ export const switching = part({
       if (kept.trick) this.tradeStats(incoming, kept.trick);
       if (incoming.volatiles.has("substitute")) incoming.substituteHp = kept.sub;
     }
-    this.onEntry(incoming);
+    if (later) this.arriving.push(incoming); else this.onEntry(incoming);
+  },
+  /** Everyone who has called for help gets it, if there is any left and room for it. */
+  callHelp(): void {
+    for (const { c, counts } of this.callers.splice(0)) if (!this.ended && !c.fainted) this.summon(c, counts);
+  },
+  /** c could call a helper now: one is left, and none is out yet. */
+  helpReady(c: BattleCreature): boolean {
+    const h = c.boss?.helpers, pool = this.opts.helpers?.[c.partyIndex];
+    return !!h && !!pool?.length && (h.limit === 0 || c.helpersCame < (h.limit ?? pool.length)) && !this.ownSide(c).party.some((o) => o.helper && o.able);
+  },
+  /** A boss calls, and the next of its helpers comes out beside it. counts: the turn going on is the first of the wait for the next call. */
+  summon(c: BattleCreature, counts: boolean): void {
+    const h = c.boss!.helpers!, side = this.ownSide(c);
+    if (h.every && !c.nextCall) c.nextCall = this.turn + h.every - (counts ? 1 : 0);
+    if (!this.helpReady(c)) return;
+    // a place nobody will be sent to; in a single battle one is made
+    const wanted = this.gaps(side.id);
+    let at = side.active.findIndex((o, i) => (!o || o.fainted) && o !== c && !wanted.includes(i));
+    if (at < 0 && side.active.length === 1) at = 1;
+    if (at < 0) return;
+    const pool = this.opts.helpers![c.partyIndex]!, from = pool[c.helpersCame % pool.length];
+    const come = new BattleCreature(this.data, { ...from, moves: from.moves.map((m) => ({ ...m })) }, side.id, side.party.length, [], c.team);
+    come.helper = true;
+    this.tie(come);
+    c.helpersCame++;
+    const gone = side.active[at];
+    if (gone) gone.resetOnSwitchOut();
+    side.party.push(come);
+    side.active[at] = come;
+    this.disguise(come);
+    this.msg((h.message ?? "{name} called for help! {helper} appeared!").replaceAll("{name}", c.name).replaceAll("{helper}", come.name));
+    this.onEntry(come);
+    this.settleBoosts();
+    this.checkEnd();
   },
   /** What a creature that leaves was doing to the others ends with it (binding, Mean Look, infatuation). */
   releaseHeld(gone: BattleCreature) {
@@ -230,23 +268,24 @@ export const switching = part({
       o.volatileSource.delete(v);
     }
   },
-  /** Whether this creature may Terastallize now: once per side per battle, not with a Mega Stone or Z-Crystal to use. */
+  /** Whether this creature may Terastallize now: once per trainer per battle, not with a Mega Stone or Z-Crystal to use. */
   canTera(c: BattleCreature): boolean {
-    if (c.terastallized || c.fainted || c.noChoice || !this.opts.teraAllowed?.[c.side] || this.ownSide(c).teraUsed) return false;
+    const allowed = c.team ? !!this.opts.aiTerastallizesAll || !!this.teamOf(c).trainer?.party.some((m) => m.terastallize) : !!this.opts.teraAllowed?.[c.side];
+    if (c.terastallized || c.fainted || c.noChoice || !allowed || this.teamOf(c).teraUsed) return false;
     if (c.transformed && c.species.tera) return false; // a copy of a creature with Tera rules of its own
     const it = c.item ? this.data.items.get(c.item) : undefined;
     return !it?.zCrystal && !this.canMega(c);
   },
   /** The trainer means to Terastallize this creature (its party slot is marked `terastallize`). */
   teraPlanned(c: BattleCreature): boolean {
-    return !!this.opts.aiTerastallizesAll || !!this.sides[c.side].trainer?.party[c.partyIndex]?.terastallize;
+    return !!this.opts.aiTerastallizesAll || !!this.trainerMon(c)?.terastallize;
   },
   terastallize(c: BattleCreature) {
     if (!this.canTera(c)) return;
     if (c.illusionOf && this.data.getSpecies(c.illusionOf.speciesId).tera) this.breakIllusion(c);
     const own = c.transformed ? undefined : c.species.tera, before = c.ability;
     c.terastallized = c.teraType;
-    this.ownSide(c).teraUsed = true;
+    this.teamOf(c).teraUsed = true;
     this.msg(`${c.name} Terastallized into the ${c.terastallized} type!`);
     const form = own?.form ? c.resolveForm(own.form) : null;
     if (form && form !== c.formId) { c.settleForm(form, true); this.msg(`${c.name} changed to ${c.species.name}!`); }
@@ -263,22 +302,22 @@ export const switching = part({
   },
   canMega(c: BattleCreature): Id | null {
     if (c.megaEvolved || c.transformed || c.noChoice) return null;
-    const item = c.item ? this.data.items.get(c.item) : undefined, side = this.ownSide(c), ms = item?.megaStone;
+    const item = c.item ? this.data.items.get(c.item) : undefined, team = this.teamOf(c), ms = item?.megaStone;
     // a creature in a stance/threshold form can still mega evolve from its base species
     const pair = ms ? [ms, ...(ms.others ?? [])].find((p) => String(p.baseForm) === c.formId || String(p.baseForm) === c.ref.speciesId) : undefined;
-    if (ms && pair && !(ms.burst ? side.burstUsed : side.megaUsed)) return String(pair.megaForm);
-    if (side.megaUsed || item?.zCrystal) return null;
+    if (ms && pair && !(ms.burst ? team.burstUsed : team.megaUsed)) return String(pair.megaForm);
+    if (team.megaUsed || item?.zCrystal) return null;
     return this.data.getSpecies(c.ref.speciesId).altForms.find((f) => c.ref.moves.some((m) => m.id === this.data.species.get(f)?.requiredMove)) ?? null;
   },
   /** Mega Evolution, or the Ultra Burst of a creature holding the crystal for it. */
   megaEvolve(c: BattleCreature) {
     const form = this.canMega(c);
     if (!form) return false;
-    const ms = c.item ? this.data.items.get(c.item)?.megaStone : undefined, side = this.ownSide(c), gas = this.gasOf(c);
+    const ms = c.item ? this.data.items.get(c.item)?.megaStone : undefined, team = this.teamOf(c), gas = this.gasOf(c);
     if (ms?.burst) this.msg(`Bright light is about to burst out of ${c.name}!`);
     c.settleForm(form, true, false);
     c.megaEvolved = true;
-    if (ms?.burst) side.burstUsed = true; else side.megaUsed = true;
+    if (ms?.burst) team.burstUsed = true; else team.megaUsed = true;
     this.msg(ms?.burst ? `${c.name} regained its true power through Ultra Burst!` : `${c.name} mega evolved into ${c.species.name}!`);
     this.swapMoves(c, ms?.moveSwap);
     if (!this.gasOf(c)) this.endGas(c, gas);
@@ -306,27 +345,35 @@ export const switching = part({
   exitIfHurt(c: BattleCreature, before: number, by?: BattleCreature) {
     const so = c.hooks.switchOutBelow;
     if (!so || c.fainted || !c.isActive || before <= c.maxHp * so || c.hp > c.maxHp * so) return;
-    if (this.pendingDrags.includes(c) || this.pendingEjects.some((p) => p.holder === c) || !(this.benchFor(c.side).length || (this.opts.wild && c.side === 1))) return;
+    if (this.pendingDrags.includes(c) || this.pendingEjects.some((p) => p.holder === c) || !(this.benchOf(c).length || (this.opts.wild && c.side === 1))) return;
     // it takes the place of any other switch that was waiting
     this.pendingEjects = [{ holder: c, by, how: "ability" }];
   },
-  /** Active slots on `side` that hold a fainted creature while a healthy bench creature exists. For the player also the slot a turn stopped for. */
-  pendingReplacements(side: SideId): number[] {
-    const s = this.sides[side];
-    if (this.awaiting && side === this.awaiting.holder.side) return [s.active.indexOf(this.awaiting.holder)];
-    const bench = s.party.filter((c) => c.able && !s.active.includes(c));
-    const slots: number[] = [];
-    s.active.forEach((c, i) => { if ((!c || c.fainted) && slots.length < bench.length) slots.push(i); });
+  /** Slots on `side` that hold a fainted creature while the trainer they belong to still has someone to send. */
+  gaps(side: SideId): number[] {
+    const s = this.sides[side], left = s.teams.map((_, t) => this.benchFor(side, t).length), slots: number[] = [];
+    s.active.forEach((c, i) => {
+      const t = this.teamAt(side, i);
+      if ((!c || (c.fainted && !c.helper)) && left[t] > 0) { left[t] -= 1; slots.push(i); }
+    });
     return slots;
   },
-  benchFor(side: SideId): number[] {
-    const s = this.sides[side];
-    return s.party.map((c, i) => i).filter((i) => s.party[i].able && !s.active.includes(s.party[i]));
+  /** The gaps somebody has to be asked about: on side 0 only the player's own, and also the slot a turn stopped for. */
+  pendingReplacements(side: SideId): number[] {
+    if (this.awaiting && side === this.awaiting.holder.side) return [this.sides[side].active.indexOf(this.awaiting.holder)];
+    return this.gaps(side).filter((i) => side === 1 || !this.teamAt(0, i));
   },
+  /** Party indexes of those who could be sent in for this trainer of the side: the first, unless told otherwise. */
+  benchFor(side: SideId, team = 0): number[] {
+    const s = this.sides[side];
+    return s.party.map((c, i) => i).filter((i) => s.party[i].team === team && s.party[i].able && !s.active.includes(s.party[i]));
+  },
+  /** Those who could take c's place. */
+  benchOf(c: BattleCreature): number[] { return c.helper ? [] : this.benchFor(c.side, c.team); },
   replace(side: SideId, slot: number, partyIndex: number) {
     const s = this.sides[side];
     const c = s.party[partyIndex];
-    if (!c || !c.able || s.active.includes(c)) throw new Error("Invalid replacement");
+    if (!c || !c.able || s.active.includes(c) || c.team !== this.teamAt(side, slot)) throw new Error("Invalid replacement");
     const x = this.awaiting;
     if (x) {
       if (side !== x.holder.side || s.active[slot] !== x.holder) throw new Error("Invalid replacement");
@@ -344,24 +391,47 @@ export const switching = part({
     this.fillGaps();
   },
   /**
-   * Once the player has filled every gap on their side, the opponent fills its own, and everyone new comes in at the same time.
-   * Whoever faints as it comes in leaves another gap: the opponent's is filled at once, the player is asked again.
+   * Once the player has filled every gap of their own, the other trainers fill theirs, and everyone new comes in at the same time.
+   * Whoever faints as it comes in leaves another gap: the others' are filled at once, the player is asked again.
    */
   fillGaps(): void {
     while (!this.ended && !this.pendingReplacements(0).length) {
-      const gaps = this.pendingReplacements(1);
-      if (gaps.length) { this.replace(1, gaps[0], this.nextIn(1, this.benchFor(1))); return; }
+      const side: SideId = this.gaps(0).length ? 0 : 1, gaps = this.gaps(side);
+      if (gaps.length) {
+        const team = this.teamAt(side, gaps[0]), to = this.nextIn(side, team, this.benchFor(side, team));
+        if (side === 1 && this.mayShift()) {
+          const next = this.sides[1].party[to];
+          this.offer = { slot: gaps[0], to, name: displayName(this.data, this.looksLike(next) ?? next.ref) };
+          return;
+        }
+        this.replace(side, gaps[0], to);
+        return;
+      }
       if (!this.arriving.length) return;
       const list = this.arriving;
       this.arriving = [];
       this.arrive(list);
       if (this.runExits()) return;
+      this.callHelp();
       this.checkEnd();
     }
   },
+  /** Whether the player gets to switch before the opponent's next creature comes in: in single battles against one trainer. */
+  mayShift(): boolean {
+    const c = this.sides[0].active[0];
+    return !!this.opts.offersShift && !this.opts.wild && !this.multi && !!c && !c.fainted && !this.arriving.length && c.locked?.kind !== "rampage" && this.benchFor(0).length > 0;
+  },
+  /** The player's answer to `offer`: whom to send in (party index), or null to leave everything as it is. */
+  shift(to: number | null): void {
+    const o = this.offer;
+    if (!o) return;
+    this.offer = null;
+    if (to !== null && this.benchFor(0).includes(to)) this.doSwitch(this.sides[0], 0, to, false, true);
+    this.replace(1, o.slot, o.to);
+  },
   autoReplace(side: SideId) {
     for (const slot of this.pendingReplacements(side)) {
-      const bench = this.benchFor(side);
+      const bench = this.benchFor(side, this.teamAt(side, slot));
       if (bench.length) this.replace(side, slot, bench[0]);
     }
   },

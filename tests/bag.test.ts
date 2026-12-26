@@ -357,7 +357,7 @@ describe("a trainer with items", () => {
   it("uses each thing once", async () => {
     const { b } = await match(["gulp"], (_, c) => { c.hp = 10; });
     expect(turn(b, [use(0)], chooseActions(b, 1, 1))).toContain("Tam used a gulp!");
-    expect([foe(b).hp, b.sides[1].items, b.unused]).toEqual([foe(b).maxHp, [], []]);
+    expect([foe(b).hp, b.sides[1].teams[0].items, b.unused]).toEqual([foe(b).maxHp, [], []]);
     foe(b).hp = 10;
     expect(chooseActions(b, 1, 1)[0].kind).toBe("move");
   });

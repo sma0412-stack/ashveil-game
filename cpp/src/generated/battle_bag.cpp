@@ -13,8 +13,8 @@ const V& c_PRACTICE() { static const V v = [] { js::UseHeap keep(js::permanentHe
 const V& c_BROKE_FREE() { static const V v = [] { js::UseHeap keep(js::permanentHeap()); return V::arr({s_Oh_no_It_broke_free, s_Aw_It_looked_caught_for_a_moment, s_Argh_It_was_nearly_caught, s_So_close_It_only_just_got_out}); }(); return v; }
 
 V Battle_trainerName(const V& self, const Args& a) {
-  const V& side_ = a[0];
-  return (side_.eqN(0.0) ? s_You : self.get(k_sides).at(1.0).get(k_trainer).oget(k_name).nn(s_The_foe)); return V();
+  const V& c_ = a[0];
+  return (c_.get(k_mine).b() ? s_You : Battle_teamOf(self, {c_}).get(k_trainer).oget(k_name).nn(s_The_foe)); return V();
 }
 
 V Battle_asPatient(const V& self, const Args& a) {
@@ -31,7 +31,7 @@ V Battle_itemFails(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& itemId_ = a[1]; const V& partyIndex_ = a[2]; const V& moveIndex_ = a[3]; const V& at_ = a[4];
   const V item_ = GameData_getItem(self.get(k_data), {itemId_}); const V use_ = item_.get(k_inBattle); const V side_ = Battle_ownSide(self, {user_});
   if (item_.get(k_capture).b()) { return Battle_ballFails(self, {user_, at_}); }
-  if (use_.oget(k_escape).b()) { return ((!self.get(k_opts).get(k_wild).b() || !user_.get(k_side).eqN(0.0)) ? s_There_s_no_running_from_a_traine : (Battle_get_isBossBattle(self).b() ? s_You_can_t_run_from_this_fight : V::null())); }
+  if (use_.oget(k_escape).b()) { return ((!self.get(k_opts).get(k_wild).b() || !user_.get(k_mine).b()) ? s_There_s_no_running_from_a_traine : (Battle_get_isBossBattle(self).b() ? s_You_can_t_run_from_this_fight : V::null())); }
   if (use_.oget(k_wakesAll).b()) { return (Battle_allActive(self, {}).some([&](const V& c2_, const V&) -> bool { return (c2_.get(k_status).is(s_slp) && !Battle_deafTo(self, {c2_, item_}).b()); }) ? V::null() : c_NO_EFFECT()); }
   const V c_ = side_.get(k_party).at(partyIndex_);
   if (!c_.b()) { return c_NO_EFFECT(); }
@@ -52,14 +52,15 @@ V Battle_itemFails(const V& self, const Args& a) {
 V Battle_useItem(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& itemId_ = a[1]; const V& partyIndex_ = a[2]; const V& moveIndex_ = a[3];
   const V item_ = GameData_getItem(self.get(k_data), {itemId_}); const V use_ = item_.get(k_inBattle); const V side_ = Battle_ownSide(self, {user_});
-  Battle_msg(self, {js::cat({Battle_trainerName(self, {user_.get(k_side)}), " used ", f_one({item_.get(k_name)}), "!"})});
+  Battle_msg(self, {js::cat({Battle_trainerName(self, {user_}), " used ", f_one({item_.get(k_name)}), "!"})});
   const V why_ = Battle_itemFails(self, {user_, itemId_, partyIndex_, moveIndex_});
+  const V own_ = Battle_teamOf(self, {user_}).get(k_items);
   if (why_.b()) {
     Battle_msg(self, {why_});
-    if (user_.get(k_side).eqN(0.0)) { self.get(k_unused).push({itemId_}); }
+    if (user_.get(k_mine).b()) { self.get(k_unused).push({itemId_}); }
     return V();
   }
-  if ((user_.get(k_side).eqN(1.0) && !item_.get(k_reusable).b())) { side_.get(k_items).splice({V(side_.get(k_items).indexOf(itemId_)), V(1.0)}); }
+  if ((!user_.get(k_mine).b() && !item_.get(k_reusable).b())) { own_.splice({V(own_.indexOf(itemId_)), V(1.0)}); }
   if (use_.oget(k_escape).b()) {
     Battle_msg(self, {s_You_got_away_safely});
     self.put(k_fled, V(true));
@@ -109,8 +110,8 @@ V Battle_comeBack(const V& self, const Args& a) {
 }
 
 V Battle_returnItems(const V& self, const Args& a) {
-  for (js::Iter it1(self.get(k_turnQueue).nnV([&] { return V::arr({}); }).slice(self.get(k_turnPos).n())); it1.next();) { const V t2 = it1.value(); const V a_ = t2.get(k_a); const V side_ = t2.get(k_side);
-    if ((side_.get(k_id).eqN(0.0) && (a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)))) { self.get(k_unused).push({a_.get(k_itemId)}); }
+  for (js::Iter it1(self.get(k_turnQueue).nnV([&] { return V::arr({}); }).slice(self.get(k_turnPos).n())); it1.next();) { const V t2 = it1.value(); const V a_ = t2.get(k_a); const V c_ = t2.get(k_c);
+    if ((c_.get(k_mine).b() && (a_.get(k_kind).is(s_item) || a_.get(k_kind).is(s_capture)))) { self.get(k_unused).push({a_.get(k_itemId)}); }
   } return V();
 }
 
@@ -126,10 +127,10 @@ V Battle_ballFails(const V& self, const Args& a) {
   if (!t_.b()) { return s_There_is_nothing_to_catch; }
   if (!self.get(k_opts).get(k_wild).b()) {
     if ((!self.get(k_opts).get(k_snags).b() || !t_.get(k_ref).get(k_shadow).b())) { return s_You_can_t_capture_another_traine; }
-    if (self.get(k_sides).at(1.0).get(k_trainer).oget(k_noSnagging).b()) { return s_Something_keeps_you_from_throwin; }
+    if (Battle_teamOf(self, {t_}).get(k_trainer).oget(k_noSnagging).b()) { return s_Something_keeps_you_from_throwin; }
   } else if ((Battle_foeSide(self, {user_}).get(k_active).filter([&](const V& f_, const V&) -> bool { return (f_.b() && !f_.get(k_fainted).b()); }).len() > 1.0)) { return s_You_can_t_take_aim_while_there_a; }
   if (Battle_hiddenIn(self, {t_}).b()) { return s_You_can_t_take_aim_at_something_; }
-  if ((t_.get(k_boss).b() && !t_.get(k_boss).get(k_capturable).b())) { return s_It_can_t_be_caught; }
+  if ((t_.get(k_helper).b() || (t_.get(k_boss).b() && !t_.get(k_boss).get(k_capturable).b()))) { return s_It_can_t_be_caught; }
   if ((t_.get(k_shields).n() > 0.0)) { return js::cat({t_.get(k_name), " is shielded and can't be caught yet!"}); }
   return V::null(); return V();
 }
@@ -185,9 +186,9 @@ V Battle_ballTimes(const V& self, const Args& a) {
 V Battle_captureValue(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& itemId_ = a[1]; const V& t_ = a[2];
   const V ball_ = GameData_getItem(self.get(k_data), {itemId_}).get(k_capture); const V sp_ = GameData_getSpecies(self.get(k_data), {t_.get(k_ref).get(k_speciesId)});
-  V rate_ = js::opt(self.get(k_sides).at(t_.get(k_side)).get(k_trainer).oget(k_party), [&](const V& o2) { return o2.at(t_.get(k_partyIndex)); }).oget(k_catchRate).nnV([&] { return sp_.get(k_catchRate); }).nnV([&] { return GameData_getSpecies(self.get(k_data), {f_rootSpecies({self.get(k_data).get(k_species), sp_.get(k_id)})}).get(k_catchRate); }).nn(V(45.0));
+  V rate_ = Battle_trainerMon(self, {t_}).oget(k_catchRate).nnV([&] { return sp_.get(k_catchRate); }).nnV([&] { return GameData_getSpecies(self.get(k_data), {f_rootSpecies({self.get(k_data).get(k_species), sp_.get(k_id)})}).get(k_catchRate); }).nn(V(45.0));
   if ((sp_.get(k_caughtWith).b() && !sp_.get(k_caughtWith).eq(itemId_))) { rate_ = V((rate_.n() / 10.0)); } else {
-    rate_ = V(js::NN{rate_.n(), Battle_ballTimes(self, {ball_, user_, t_}).n()}.mul()).add(js::opt(ball_.get(k_byWeight), [&](const V& o3) { return o3.find([&](const V& w_, const V&) -> bool { return js::NN{Battle_weightOf(self, {t_}).n(), (w_.get(k_from).n() * 10.0)}.ge(); }); }).oget(k_add).nn(V(0.0)));
+    rate_ = V(js::NN{rate_.n(), Battle_ballTimes(self, {ball_, user_, t_}).n()}.mul()).add(js::opt(ball_.get(k_byWeight), [&](const V& o1) { return o1.find([&](const V& w_, const V&) -> bool { return js::NN{Battle_weightOf(self, {t_}).n(), (w_.get(k_from).n() * 10.0)}.ge(); }); }).oget(k_add).nn(V(0.0)));
     if (ball_.get(k_cap).b()) { rate_ = V(js::maxOf({1.0, js::minOf({ball_.get(k_cap).n(), rate_.n()})})); }
   }
   const double whole_ = (3.0 * t_.get(k_maxHp).n());

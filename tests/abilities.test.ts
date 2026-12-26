@@ -244,7 +244,7 @@ describe("switch-in hooks, mega evolution and Z-crystals", async () => {
     expect(u.formId).toBe(stone.megaForm);
     expect(u.ability).toBe(data.getSpecies(stone.megaForm).abilities[0]);
     expect(u.types).toEqual(data.getSpecies(stone.megaForm).types);
-    expect(b.sides[0].megaUsed).toBe(true);
+    expect(b.sides[0].teams[0].megaUsed).toBe(true);
     b.doSwitch(b.sides[0], 0, 1);
     expect(b.canMega(active(b, 0))).toBeNull();
     expect(u.formId).toBe(stone.megaForm); // megas persist through switching
@@ -265,7 +265,7 @@ describe("switch-in hooks, mega evolution and Z-crystals", async () => {
     b.useMove(u, { kind: "move", slot: 0, moveIndex: 0, z: true });
     expect(before - t.hp).toBe(Math.min(before, expected));
     expect([u.item, u.ref.item]).toEqual(["stone-crystal", "stone-crystal"]);
-    expect([b.sides[0].zUsed, b.canZ(u, 0), b.log.some((l) => l.includes("used Mountain Verdict!"))]).toEqual([true, false, true]);
+    expect([b.sides[0].teams[0].zUsed, b.canZ(u, 0), b.log.some((l) => l.includes("used Mountain Verdict!"))]).toEqual([true, false, true]);
   });
 });
 

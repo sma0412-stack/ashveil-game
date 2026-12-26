@@ -74,8 +74,9 @@ export const fields = part({
     if (!this.started) return null;
     const roles = this.fieldRoles();
     if (!roles) return null;
-    if (this.roleCache?.roles !== roles) this.roleCache = { roles, bySide: this.sides.map((sd) => this.assignRoles(sd.party, roles)) };
-    return this.roleCache.bySide[c.side].get(c) ?? null;
+    // each trainer's creatures have roles of their own
+    if (this.roleCache?.roles !== roles) this.roleCache = { roles, by: this.sides.map((sd) => sd.teams.map((_, t) => this.assignRoles(sd.party.filter((o) => o.team === t), roles))) };
+    return this.roleCache.by[c.side][c.team].get(c) ?? null;
   },
   assignRoles(party: BattleCreature[], roles: FieldRole[]): Map<BattleCreature, FieldRole> {
     const out = new Map<BattleCreature, FieldRole>();
@@ -87,7 +88,7 @@ export const fields = part({
     return out;
   },
   roleMatch(c: BattleCreature, m: RoleMatch, party: BattleCreature[]): boolean {
-    if (m.lastSlot && c.partyIndex !== party.length - 1) return false;
+    if (m.lastSlot && c !== party[party.length - 1]) return false;
     if (m.lead && !c.startedActive) return false;
     if (m.abilities && !m.abilities.includes(c.ability)) return false;
     if (m.items && !(c.item && m.items.includes(c.item))) return false;

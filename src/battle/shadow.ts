@@ -51,7 +51,7 @@ export const shadow = part({
    */
   obeys(c: BattleCreature, move: MoveDef): boolean {
     const h = this.hyperOf(c);
-    if (!h || c.side !== 0 || c.locked || move.type === this.data.typechart.shadow!.type || chance(this.rng, h.obeys)) return true;
+    if (!h || !c.mine || c.locked || move.type === this.data.typechart.shadow!.type || chance(this.rng, h.obeys)) return true;
     if (c.status === "slp" && (move.callsMove?.whileAsleep || move.asleepOnly)) { this.msg(`${c.name} ignored orders and kept sleeping!`); return false; }
     const upTo = this.levelCap, level = c.ref.level;
     if (Math.floor(((level + upTo) * randInt(this.rng, 0, 255)) / 256) < upTo) {
@@ -75,7 +75,7 @@ export const shadow = part({
   /** The trainer calls out to c: that brings a Shadow creature out of Hyper Mode, wakes one that is asleep, and otherwise sharpens its aim. */
   callOut(c: BattleCreature): void {
     const h = this.hyperOf(c);
-    this.msg(`${c.side === 0 ? "You" : this.sides[1].trainer?.name ?? "The foe"} called out to ${c.name}!`);
+    this.msg(`${this.trainerName(c)} called out to ${c.name}!`);
     if (h) this.calmDown(c, h.callMessage);
     else if (c.ref.shadow) this.msg("But nothing happened!");
     else if (c.status === "slp") { c.status = null; c.sleepTurns = 0; this.msg(`${c.name} woke up!`); }

@@ -89,6 +89,8 @@ export const faints = part({
     c.shields--;
     this.msg(`${c.name}'s shield shattered! (${c.shields} left)`);
     if (eff) this.applyBossEffect(c, eff);
+    const h = c.boss?.helpers;
+    if (h && (c.nextCall || c.helpersCame || h.from === undefined || (typeof h.from === "number" && c.shields <= h.from))) this.callers.push({ c, counts: true });
     if (!c.fainted) this.checkThreshold(c);
   },
   bossImmune(target: BattleCreature, move: MoveDef): boolean {
@@ -256,7 +258,7 @@ export const faints = part({
     const evYield = evYieldOf(this.data, defeated.formId);
     // everyone who battled this foe gets full exp; with Exp. Share the rest of the party gets half
     for (const c of this.sides[0].party) {
-      if (c.fainted) continue;
+      if (c.fainted || !c.mine) continue;
       const share = defeated.facedBy.has(c.partyIndex) ? amount : this.opts.expShare ? Math.floor(amount / 2) : 0;
       if (share <= 0) continue;
       // effort values first (as in the games), from everyone who earns exp, even at the level cap
@@ -299,7 +301,7 @@ export const faints = part({
   checkEnd() {
     if (this.ended) return;
     const out0 = !this.sides[0].party.some((c) => c.able);
-    const out1 = !this.sides[1].party.some((c) => c.able);
+    const out1 = !this.sides[1].party.some((c) => c.able) && !this.due.length;
     if (out0 || out1) {
       this.finish();
       this.winner = out1 && !out0 ? 0 : out0 && !out1 ? 1 : this.lastFainted ? this.lastFainted.side : (this.sides[1].party.some((c) => c.fainted) ? 0 : 1);

@@ -250,7 +250,7 @@ export const damage = part({
     if (uAlly && !uAlly.fainted) for (const bp of uAlly.hooks.allyBasePower ?? []) if (this.moveMatches(bp, move, type)) onPower(bp.multiplier);
     if (tAlly && !tAlly.fainted) for (const x of this.defHooks(user, tAlly).allyDamageTakenBy ?? []) if (x.as === "power" && this.moveMatches(x, move, type, hit)) onPower(x.multiplier);
     const pfa = user.hooks.powerPerFaintedAlly;
-    if (pfa) onPower(1 + pfa.step * Math.min(pfa.max, pfa.now ? this.sides[user.side].party.filter((c) => c.fainted).length : user.fallen));
+    if (pfa) onPower(1 + pfa.step * Math.min(pfa.max, pfa.now ? this.comrades(user).filter((c) => c.fainted).length : user.fallen));
     const ownAuras = parts.some((p) => p.mods.aurasOwnSide);
     if (present.some((o) => o.hooks.aura === type && (!ownAuras || o.side === user.side))) onPower(present.some((o) => this.defHooks(user, o).auraBreak) ? 3072 / 4096 : 5448 / 4096);
     if (held?.typeBoost?.type === type) onPower(held.typeBoost.multiplier);
@@ -341,7 +341,7 @@ export const damage = part({
         if (red?.superEffective) { if (eff > 1) onDamage(red.multiplier); continue; }
         // screens are weaker when they cover two targets; two screens for the same category do not stack
         if (!screened && red && (red.category === move.category || red.category === "any")) {
-          onDamage(this.format === "doubles" && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier);
+          onDamage(this.ownSide(target).active.length > 1 && red.multiplier === 0.5 ? 2732 / 4096 : red.multiplier);
           screened = true;
         }
       }
@@ -649,7 +649,7 @@ export const damage = part({
       if (lt.doubledByVolatile && user.volatiles.has(lt.doubledByVolatile)) p *= 2;
     }
     if (move.randomPower && this.rolledPower?.power !== undefined) p = this.rolledPower.power;
-    if (move.powerPerFaintedAlly) p += move.powerPerFaintedAlly * Math.min(move.maxFaintedAllies ?? 100, this.ownSide(user).party.filter((m) => m.fainted).length);
+    if (move.powerPerFaintedAlly) p += move.powerPerFaintedAlly * Math.min(move.maxFaintedAllies ?? 100, this.comrades(user).filter((m) => m.fainted).length);
     if (move.powerPerFaintedFoe) p += move.powerPerFaintedFoe * this.foeSide(user).party.filter((m) => m.fainted).length;
     if (move.powerPerTimesHit) p = Math.min(move.powerPerTimesHit.max, p + move.powerPerTimesHit.step * user.timesHit);
     const cp = move.consecutivePower;

@@ -13,20 +13,21 @@ V Battle_runTurn(const V& self, const Args& a) {
     c_.inc(k_activeTurns, 1.0);
   }
   const V queue_ = V::arr({});
-  const V zTaken_ = V::arr({V(false), V(false)});
+  const V zTaken_ = V::arr({});
   self.put(k_chosen, V::map());
   for (js::Iter it2(V::arr({V::arr({V(0.0), actions0_}), V::arr({V(1.0), actions1_})})); it2.next();) { const V sid_ = it2.at(0); const V acts_ = it2.at(1);
     for (js::Iter it3(acts_); it3.next();) { const V act_ = it3.value();
       V a_ = Battle_lockedAction(self, {sid_, act_});
       const V side_ = self.get(k_sides).at(sid_); const V c_ = side_.get(k_active).at(a_.get(k_slot));
       if ((!c_.b() || c_.get(k_fainted).b())) { continue; }
-      const V ball_ = acts_.find([&](const V& x_, const V&) -> bool { return x_.get(k_kind).is(s_capture); });
+      const V ball_ = acts_.find([&](const V& x_, const V&) -> bool { return (x_.get(k_kind).is(s_capture) && side_.get(k_active).at(x_.get(k_slot)).oget(k_team).eq(c_.get(k_team))); });
       if (((ball_.b() && !act_.eq(ball_)) && !c_.get(k_noChoice).b())) {
         if ((act_.get(k_kind).is(s_item) || act_.get(k_kind).is(s_capture))) { self.get(k_unused).push({act_.get(k_itemId)}); }
         continue;
       }
       if ((a_.get(k_kind).is(s_move) && a_.get(k_z).b())) {
-        if ((zTaken_.at(sid_).b() || !Battle_canZ(self, {c_, a_.get(k_moveIndex)}).b())) { a_ = V::rec().spread(a_).p(k_z, V(false)); } else { zTaken_.putAt(sid_, V(true)); }
+        const V team_ = Battle_teamOf(self, {c_});
+        if ((zTaken_.includes(team_) || !Battle_canZ(self, {c_, a_.get(k_moveIndex)}).b())) { a_ = V::rec().spread(a_).p(k_z, V(false)); } else { zTaken_.push({team_}); }
       }
       self.get(k_chosen).mSet(c_, a_);
       const bool amongMoves_ = (a_.get(k_kind).is(s_move) || (a_.get(k_kind).is(s_switch) && Battle_fieldParts(self, {}).some([&](const V& p_, const V&) -> bool { return p_.get(k_mods).get(k_switchInMoveOrder).b(); })));
@@ -67,6 +68,7 @@ V Battle_goOn(const V& self, const Args& a) {
       self.put(k_turnStep, V(2.0));
       if (Battle_runExits(self, {}).b()) { return V(); }
     }
+    Battle_callHelp(self, {});
     Battle_seekTraces(self, {});
     Battle_checkEnd(self, {});
     Battle_update(self, {});
@@ -311,8 +313,10 @@ V Battle_landFutureAttacks(const V& self, const Args& a) {
 
 V Battle_endOfTurn(const V& self, const Args& a) {
   const V order_ = Battle_bySpeed(self, {}); const V hpAtStart_ = order_.mapV([&](const V& c_, const V&) -> V { return c_.get(k_hp); }); const bool twice_ = order_.some([&](const V& c_, const V&) -> bool { return c_.get(k_hooks).get(k_doublesTurnEnd).b(); });
+  self.put(k_due, order_.filter([&](const V& c_, const V&) -> bool { return (c_.get(k_nextCall).eq(self.get(k_turn)) && Battle_helpReady(self, {c_}).b()); }));
   Battle_turnSteps(self, {});
   if ((twice_ && !self.get(k_ended).b())) { Battle_turnSteps(self, {}); }
+  Battle_sendHelp(self, {order_});
   if (self.get(k_ended).b()) { return V(); }
   for (js::Iter it1(self.get(k_sides)); it1.next();) { const V s_ = it1.value();
     for (js::Iter it2(s_.get(k_party)); it2.next();) { const V c_ = it2.value();
@@ -324,6 +328,21 @@ V Battle_endOfTurn(const V& self, const Args& a) {
   Battle_syncWeatherTypes(self, {});
   Battle_update(self, {});
   order_.forEach([&](const V& c_, const V& i_) -> void { Battle_exitIfHurt(self, {c_, hpAtStart_.at(i_)}); }); return V();
+}
+
+V Battle_sendHelp(const V& self, const Args& a) {
+  const V& order_ = a[0];
+  const V due_ = self.get(k_due);
+  self.put(k_due, V::arr({}));
+  for (js::Iter it1(order_); it1.next();) { const V c_ = it1.value();
+    if ((c_.get(k_nextCall).eq(self.get(k_turn)) && self.get(k_turn).b())) {
+      if ((due_.includes(c_) && !self.get(k_ended).b())) { Battle_summon(self, {c_, V(false)}); }
+      const V every_ = c_.get(k_boss).oget(k_helpers).oget(k_every);
+      c_.put(k_nextCall, (every_.b() ? self.get(k_turn).add(every_) : V(0.0)));
+    }
+  }
+  Battle_callHelp(self, {});
+  Battle_checkEnd(self, {}); return V();
 }
 
 V Battle_turnSteps(const V& self, const Args& a) {

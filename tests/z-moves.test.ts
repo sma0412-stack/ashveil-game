@@ -56,7 +56,7 @@ describe("Z-Moves from damaging moves", () => {
     const { one, singles } = await zlab({ moves: { scare: { priority: 3, onHitEffects: [{ type: "volatile", volatile: "flinch" }], power: 1 } } });
     const b = singles([one("1", ["hit"], plain)], [one("4", ["scare", "idle"])]);
     turn(b, [z(0)], [use(0)]);
-    expect([b.sides[0].zUsed, pp(b, 0)]).toEqual([false, 10]);
+    expect([b.sides[0].teams[0].zUsed, pp(b, 0)]).toEqual([false, 10]);
     expect(said(turn(b, [z(0)], [use(1)]), "used smash!")).toBe(1);
   });
   it("taunts, disables and seals don't stop it, and Encore doesn't turn it into another move", async () => {
@@ -118,7 +118,7 @@ describe("Z-Moves and guards", () => {
     const { one, singles } = await zlab({ moves: { slow: { category: "status", flags: ["protect"], onHitEffects: [{ type: "stat", target: "target", stats: { spe: -1 } }], zEffects: [{ stats: { def: 1 } }] } } });
     const b = singles([one("1", ["slow"], plain)], [one("4", ["guard"])]);
     turn(b, [z(0)], [use(0)]);
-    expect([active(b, 1).boosts.spe, active(b, 0).boosts.def, b.sides[0].zUsed]).toEqual([0, 1, true]);
+    expect([active(b, 1).boosts.spe, active(b, 0).boosts.def, b.sides[0].teams[0].zUsed]).toEqual([0, 1, true]);
   });
 });
 

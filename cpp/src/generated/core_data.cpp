@@ -65,25 +65,26 @@ V GameData_new(const Args& a) {
   { double i_ = 0.0; for (; (i_ < 3.0); i_++) { for (js::Iter it9(bare_); it9.next();) { const V s_ = it9.value();
         s_.put(k_learnset, self.get(k_species).mGet(s_.get(k_baseSpecies)).oget(k_learnset).nnV([&] { return V::arr({}); }));
       } } }
-  const auto normMon_ = [&](const Args& a) -> V { const V& p_ = a[0]; p_.put(k_speciesId, js::toStr(p_.get(k_speciesId)));
+  const auto normMon_ = [=](const Args& a) -> V { const V& p_ = a[0]; p_.put(k_speciesId, js::toStr(p_.get(k_speciesId)));
     if (p_.get(k_moves).b()) { p_.put(k_moves, p_.get(k_moves).mapV([&](const V& x10, const V& i11) -> V { return js::toStr(x10); })); }
     if (!p_.get(k_ability).none()) { p_.put(k_ability, js::toStr(p_.get(k_ability))); }
     if (!p_.get(k_item).none()) { p_.put(k_item, js::toStr(p_.get(k_item))); } return V(); };
   const auto normBoss_ = [&](const Args& a) -> V { const V& b_ = a[0]; b_.put(k_id, js::toStr(b_.get(k_id)));
     if (b_.get(k_mon).b()) { normMon_({b_.get(k_mon)}); }
-    if (b_.get(k_immunities).oget(k_moves).b()) { b_.get(k_immunities).put(k_moves, b_.get(k_immunities).get(k_moves).mapV([&](const V& x12, const V& i13) -> V { return js::toStr(x12); })); }
-    for (js::Iter it14(V::arr().a(b_.get(k_onEntry)).spread(js::objValues(b_.get(k_onBreak).nnV([&] { return V::rec(); })))); it14.next();) { const V e_ = it14.value();
+    js::opt(b_.get(k_helpers).oget(k_mons), [&](const V& o12) { o12.forEach([&](const V& x13, const V& i14) -> void { normMon_({x13, i14}); }); return V(); });
+    if (b_.get(k_immunities).oget(k_moves).b()) { b_.get(k_immunities).put(k_moves, b_.get(k_immunities).get(k_moves).mapV([&](const V& x15, const V& i16) -> V { return js::toStr(x15); })); }
+    for (js::Iter it17(V::arr().a(b_.get(k_onEntry)).spread(js::objValues(b_.get(k_onBreak).nnV([&] { return V::rec(); })))); it17.next();) { const V e_ = it17.value();
       if (!e_.b()) { continue; }
-      if (e_.get(k_moves).b()) { e_.put(k_moves, e_.get(k_moves).mapV([&](const V& x15, const V& i16) -> V { return js::toStr(x15); })); }
+      if (e_.get(k_moves).b()) { e_.put(k_moves, e_.get(k_moves).mapV([&](const V& x18, const V& i19) -> V { return js::toStr(x18); })); }
       if (!e_.get(k_item).none()) { e_.put(k_item, js::toStr(e_.get(k_item))); }
       if (!e_.get(k_ability).none()) { e_.put(k_ability, js::toStr(e_.get(k_ability))); }
       if (!e_.get(k_form).none()) { e_.put(k_form, js::toStr(e_.get(k_form))); }
     } return V(); };
-  for (js::Iter it17(self.get(k_bosses), js::Iter::Values); it17.next();) { const V b_ = it17.value();
+  for (js::Iter it20(self.get(k_bosses), js::Iter::Values); it20.next();) { const V b_ = it20.value();
     normBoss_({b_});
   }
-  for (js::Iter it18(self.get(k_trainers), js::Iter::Values); it18.next();) { const V t_ = it18.value();
-    for (js::Iter it19(t_.get(k_party)); it19.next();) { const V p_ = it19.value();
+  for (js::Iter it21(self.get(k_trainers), js::Iter::Values); it21.next();) { const V t_ = it21.value();
+    for (js::Iter it22(t_.get(k_party)); it22.next();) { const V p_ = it22.value();
       normMon_({p_});
       if ((!p_.get(k_boss).none() && !p_.get(k_boss).isStr())) { normBoss_({p_.get(k_boss)}); } else if (!p_.get(k_boss).none()) { p_.put(k_boss, js::toStr(p_.get(k_boss))); }
     }

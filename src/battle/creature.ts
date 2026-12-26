@@ -30,6 +30,11 @@ export class BattleCreature {
   shields = 0;
   shieldMax = 0;
   bossEntryDone = false;
+  /** A boss's calls for help: how many have come, and at the end of which turn it calls again (0: it hasn't called yet). */
+  helpersCame = 0;
+  nextCall = 0;
+  /** Came to a boss's aid: in nobody's party, and nobody takes its place. */
+  helper = false;
   /** Set by a boss effect; replaces the species types until the battle ends. */
   typeOverride: string[] | null = null;
   /** A type on top of its own (Trick-or-Treat, Forest's Curse): one at a time, gone when its types change. */
@@ -174,7 +179,8 @@ export class BattleCreature {
   /** Caught by the other side: it isn't one of its party any more. */
   taken = false;
 
-  constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number, readonly bagCrests: Id[] = []) {
+  /** team: which of its side's trainers it belongs to (0, or 1 for the second one of a tag battle). */
+  constructor(readonly data: GameData, public ref: Creature, public side: SideId, public partyIndex: number, readonly bagCrests: Id[] = [], public team = 0) {
     this.formId = ref.speciesId;
     this.homeForm = ref.speciesId;
     this.ability = ref.ability;
@@ -246,7 +252,9 @@ export class BattleCreature {
   get teraType() {
     return this.data.getSpecies(this.transformed ? this.preTransformForm : this.formId).tera?.type ?? this.ref.teraType ?? this.data.getSpecies(this.ref.speciesId).types[0];
   }
-  get name() { return (this.side === 1 ? "Foe " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
+  get name() { return (this.side === 1 ? "Foe " : this.team ? "Ally " : "") + displayName(this.data, this.illusionOf ?? this.ref); }
+  /** One of the player's own. */
+  get mine() { return this.side === 0 && !this.team; }
   /** A once-per-battle onKO boost has been used (Battle Bond). */
   koBoosted = false;
   /** The creature holding this one in the air (Sky Drop). */

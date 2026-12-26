@@ -8,14 +8,16 @@ import type { Id, ItemDef, MoveDef } from "../core/types";
  * mega/Z usage, and switching out of hopeless matchups. Tiers 1+ skip moves the target is immune
  * to; tier 2 also skips status moves that would fail (status already there, hazard at max layers,
  * weather already up, stats already maxed). A trainer of any tier who has items uses them (itemFor).
+ * tier is that of the side's first trainer; the second one of a tag battle goes by its own. only: just this trainer's creatures.
  */
-export function chooseActions(b: Battle, side: SideId, tier: number): Action[] {
+export function chooseActions(b: Battle, side: SideId, tier: number, only?: number): Action[] {
   const actions: Action[] = [];
-  const s = b.sides[side], bag = [...s.items];
+  const s = b.sides[side], bags = s.teams.map((t) => [...t.items]);
   const reservedSwitch = new Set<number>();
   s.active.forEach((c, slot) => {
-    if (!c || c.fainted) return;
-    const a = (bag.length ? itemFor(b, c, slot, bag) : null) ?? chooseFor(b, c, slot, tier, reservedSwitch);
+    if (!c || c.fainted || (only !== undefined && c.team !== only)) return;
+    const bag = bags[c.team], level = c.team ? s.teams[c.team].trainer!.aiTier : tier;
+    const a = (bag.length ? itemFor(b, c, slot, bag) : null) ?? chooseFor(b, c, slot, level, reservedSwitch);
     if (a.kind === "item") bag.splice(bag.indexOf(a.itemId), 1);
     actions.push(a);
   });
@@ -60,9 +62,9 @@ function itemFor(b: Battle, c: BattleCreature, slot: number, bag: Id[]): Action 
     boosts.sort((x, y) => worth(y) - worth(x));
     return use(boosts[0], me);
   }
-  const fallen = party.map((p, i) => i).filter((i) => party[i].fainted && !party[i].isActive);
+  const fallen = party.map((p, i) => i).filter((i) => party[i].team === c.team && party[i].fainted && !party[i].isActive);
   const revives = kinds.map((id) => b.data.getItem(id)).filter((it) => it.heal?.revive);
-  if (fallen.length && revives.length && (!b.benchFor(c.side).length || chance(b.rng, 0.4))) {
+  if (fallen.length && revives.length && (!b.benchOf(c).length || chance(b.rng, 0.4))) {
     revives.sort((x, y) => (y.heal!.percent ?? 0.5) - (x.heal!.percent ?? 0.5));
     return use(revives[0], fallen[fallen.length - 1]);
   }
@@ -148,7 +150,7 @@ function chooseFor(b: Battle, c: BattleCreature, slot: number, tier: number, res
 
   if (tier >= 2 && best.score <= 0 && b.canSwitchOut(c)) {
     // nothing useful to do: switch to a bench creature if any
-    const bench = b.benchFor(c.side).filter((i) => !reserved.has(i));
+    const bench = b.benchOf(c).filter((i) => !reserved.has(i));
     if (bench.length) {
       const to = pickReplacement(b, c.side, bench, tier);
       reserved.add(to);
@@ -186,12 +188,12 @@ function bestZ(b: Battle, c: BattleCreature, foes: BattleCreature[], best: { sco
 }
 
 /**
- * Whom a side sends in, out of these party indexes. The last of its party, the ace, waits until nobody else is left. Below tier 2 the
+ * Whom a trainer sends in, out of these party indexes. The last of its own, the ace, waits until nobody else is left. Below tier 2 the
  * rest come in party order, from tier 2 on whoever is best placed against the foes that are out.
  */
 export function pickReplacement(b: Battle, side: SideId, bench: number[], tier: number): number {
-  const party = b.sides[side].party;
-  const others = bench.filter((i) => i !== party.length - 1);
+  const party = b.sides[side].party, team = party[bench[0]].team;
+  const others = bench.filter((i) => party.some((p, k) => k > i && p.team === team && !p.helper));
   const options = others.length ? others : bench;
   // a foe that is just being sent out at the same time isn't known yet
   const foes = b.sides[side === 0 ? 1 : 0].active.filter((f): f is BattleCreature => !!f && !f.fainted && !b.arriving.includes(f));
@@ -287,7 +289,7 @@ function statusMoveScore(b: Battle, c: BattleCreature, mv: MoveDef, t: BattleCre
         break;
       }
       case "selfSwitch": {
-        if (!b.benchFor(c.side).length) break;
+        if (!b.benchOf(c).length) break;
         const up = Object.values(c.boosts).reduce((n, v) => n + Math.max(0, v), 0);
         score += e.passBoosts ? 15 * up : 5;
         break;

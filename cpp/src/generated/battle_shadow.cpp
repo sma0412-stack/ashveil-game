@@ -55,7 +55,7 @@ V Battle_hyperPasses(const V& self, const Args& a) {
 V Battle_obeys(const V& self, const Args& a) {
   const V& c_ = a[0]; const V& move_ = a[1];
   const V h_ = Battle_hyperOf(self, {c_});
-  if (((((!h_.b() || !c_.get(k_side).eqN(0.0)) || c_.get(k_locked).b()) || move_.get(k_type).eq(self.get(k_data).get(k_typechart).get(k_shadow).get(k_type))) || f_chance({self.get(k_rng), h_.get(k_obeys)}).b())) { return V(true); }
+  if (((((!h_.b() || !c_.get(k_mine).b()) || c_.get(k_locked).b()) || move_.get(k_type).eq(self.get(k_data).get(k_typechart).get(k_shadow).get(k_type))) || f_chance({self.get(k_rng), h_.get(k_obeys)}).b())) { return V(true); }
   if ((c_.get(k_status).is(s_slp) && (move_.get(k_callsMove).oget(k_whileAsleep).b() || move_.get(k_asleepOnly).b()))) {
     Battle_msg(self, {js::cat({c_.get(k_name), " ignored orders and kept sleeping!"})});
     return V(false);
@@ -82,7 +82,7 @@ V Battle_obeys(const V& self, const Args& a) {
 V Battle_callOut(const V& self, const Args& a) {
   const V& c_ = a[0];
   const V h_ = Battle_hyperOf(self, {c_});
-  Battle_msg(self, {js::cat({(c_.get(k_side).eqN(0.0) ? s_You : self.get(k_sides).at(1.0).get(k_trainer).oget(k_name).nn(s_The_foe)), " called out to ", c_.get(k_name), "!"})});
+  Battle_msg(self, {js::cat({Battle_trainerName(self, {c_}), " called out to ", c_.get(k_name), "!"})});
   if (h_.b()) { Battle_calmDown(self, {c_, h_.get(k_callMessage)}); } else if (c_.get(k_ref).get(k_shadow).b()) { Battle_msg(self, {s_But_nothing_happened}); } else if (c_.get(k_status).is(s_slp)) {
     c_.put(k_status, V::null());
     c_.put(k_sleepTurns, V(0.0));

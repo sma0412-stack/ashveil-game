@@ -3,7 +3,7 @@ import { frac } from "../core/forms";
 import { chance, randInt } from "../core/rng";
 import type { Id, ItemDef } from "../core/types";
 import type { BattleCreature } from "./creature";
-import type { Action, Prepare, TurnEntry } from "./types";
+import type { Action, Prepare, Team, TurnEntry } from "./types";
 import { ORDER, modify, part } from "./util";
 
 export const turn = part({
@@ -19,18 +19,19 @@ export const turn = part({
     this.noteMatchups();
     for (const c of this.allActive()) c.activeTurns++;
     const queue: TurnEntry[] = [];
-    const zTaken = [false, false];
+    const zTaken: Team[] = [];
     this.chosen = new Map();
     for (const [sid, acts] of [[0, actions0], [1, actions1]] as const) for (const act of acts) {
       let a = this.lockedAction(sid, act);
       const side = this.sides[sid], c = side.active[a.slot];
       if (!c || c.fainted) continue;
-      // throwing a ball is all a side does in a turn, but for a creature in the middle of something
-      const ball = acts.find((x) => x.kind === "capture");
+      // throwing a ball is all its trainer does in a turn, but for a creature in the middle of something
+      const ball = acts.find((x) => x.kind === "capture" && side.active[x.slot]?.team === c.team);
       if (ball && act !== ball && !c.noChoice) { if (act.kind === "item" || act.kind === "capture") this.unused.push(act.itemId); continue; }
-      // one Z-Move a side: the first that asks for it
+      // one Z-Move a trainer: the first that asks for it
       if (a.kind === "move" && a.z) {
-        if (zTaken[sid] || !this.canZ(c, a.moveIndex)) a = { ...a, z: false }; else zTaken[sid] = true;
+        const team = this.teamOf(c);
+        if (zTaken.includes(team) || !this.canZ(c, a.moveIndex)) a = { ...a, z: false }; else zTaken.push(team);
       }
       this.chosen.set(c, a);
       const amongMoves = a.kind === "move" || (a.kind === "switch" && this.fieldParts().some((p) => p.mods.switchInMoveOrder));
@@ -67,6 +68,7 @@ export const turn = part({
         this.turnStep = 2;
         if (this.runExits()) return;
       }
+      this.callHelp();
       this.seekTraces();
       this.checkEnd();
       this.update();
@@ -269,8 +271,10 @@ export const turn = part({
    */
   endOfTurn() {
     const order = this.bySpeed(), hpAtStart = order.map((c) => c.hp), twice = order.some((c) => c.hooks.doublesTurnEnd);
+    this.due = order.filter((c) => c.nextCall === this.turn && this.helpReady(c));
     this.turnSteps();
     if (twice && !this.ended) this.turnSteps();
+    this.sendHelp(order);
     if (this.ended) return;
     for (const s of this.sides) for (const c of s.party) {
       if (c.guardTurn !== this.turn) c.protectStreak = 0;
@@ -281,6 +285,19 @@ export const turn = part({
     this.syncWeatherTypes();
     this.update();
     order.forEach((c, i) => this.exitIfHurt(c, hpAtStart[i]));
+  },
+  /** The bosses among them whose wait is over call for help. */
+  sendHelp(order: BattleCreature[]): void {
+    const due = this.due;
+    this.due = [];
+    for (const c of order) if (c.nextCall === this.turn && this.turn) {
+      if (due.includes(c) && !this.ended) this.summon(c, false);
+      // on it goes, also if nobody could come this time
+      const every = c.boss?.helpers?.every;
+      c.nextCall = every ? this.turn + every : 0;
+    }
+    this.callHelp();
+    this.checkEnd();
   },
   /** One round of everything that happens as a turn ends. */
   turnSteps(): void {

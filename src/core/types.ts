@@ -2578,6 +2578,20 @@ export interface BossEffect {
   foeStats?: Partial<Record<BoostKey, number>>;
 }
 
+/** Creatures that come to a boss's aid when it calls (SOS), one at a time. In a single battle one stands beside it: two against one. */
+export interface HelperDef {
+  /** Who comes, in this order, and then again from the first while `limit` allows. */
+  mons: TrainerMon[];
+  /** When it calls first: as it comes onto the field ("start"), at the end of its first turn there ("turnEnd"), or as a shield breaks and
+   *  leaves this many (left out: the first one that breaks). From then on it calls for one with every shield that breaks. */
+  from?: number | "start" | "turnEnd";
+  /** After its first call it also calls at the end of every so many turns; the turn in which a broken shield made it call counts. */
+  every?: number;
+  /** How many may come in all: each of `mons` once unless this says otherwise; 0: no end to them. */
+  limit?: number;
+  /** What is shown as one comes: {name} calls, {helper} comes. */
+  message?: string;
+}
 export interface BossDef {
   id: Id;
   /** Nickname shown in battle. */
@@ -2597,6 +2611,7 @@ export interface BossDef {
    * "1" last. "*" is the fallback for any shield without its own entry.
    */
   onBreak?: Record<string, BossEffect>;
+  helpers?: HelperDef;
 }
 export interface BossesFile {
   bosses: BossDef[];

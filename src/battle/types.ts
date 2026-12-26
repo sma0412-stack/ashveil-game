@@ -1,4 +1,5 @@
 /** Shapes shared by the battle files. */
+import type { Creature } from "../core/creature";
 import type { Rng } from "../core/rng";
 import type { AbilityHooks, BossDef, FieldModifiers, Id, MoveDef, TerrainDef, TrainerDef } from "../core/types";
 import type { Battle } from "./battle";
@@ -23,32 +24,44 @@ export type Action =
 /** What a creature does ahead of its move, as an entry of its own in the turn's order. */
 export type Prepare = { kind: "prepare"; slot: number; what: "mode" | "mega" | "tera" | "ready" };
 export type TurnEntry = { a: Action | Prepare; c: BattleCreature; side: Side; order: number; edge: number; prio: number; spe: number; tie: number; at?: BattleCreature | null };
-export interface Side {
-  id: SideId;
-  party: BattleCreature[];
-  active: (BattleCreature | null)[];
-  hazards: Map<Id, number>; // hazard id -> layers
-  conditions: Map<Id, number>; // side condition id -> turns left
+/** One trainer's part of a side: its creatures (BattleCreature.team), its bag, and what a trainer can do only once in a battle. */
+export interface Team {
+  trainer?: TrainerDef;
+  /** What the trainer has left to use (the player's bag is the game's business). */
+  items: Id[];
   megaUsed: boolean;
   burstUsed: boolean;
   zUsed: boolean;
   teraUsed: boolean;
+}
+export interface Side {
+  id: SideId;
+  party: BattleCreature[];
+  active: (BattleCreature | null)[];
+  /** One trainer (or none: wild creatures), or the two of a tag battle: the first has the left place, the second the right one. */
+  teams: Team[];
+  hazards: Map<Id, number>; // hazard id -> layers
+  conditions: Map<Id, number>; // side condition id -> turns left
   /** Turn on which a creature on this side last fainted (Retaliate); -1 if none. */
   lastFaintTurn: number;
   /** A swapPositions castle has been used by this side. */
   castled?: boolean;
-  trainer?: TrainerDef;
-  /** What the trainer has left to use (the player's bag is the game's business). */
-  items: Id[];
 }
+/** The second trainer of a side in a tag battle. Its creatures follow the first one's in that side's party, from this index on. */
+export interface Partner { trainer: TrainerDef; from: number }
 export interface BattleOptions {
   format: Format;
   rng: Rng;
   wild?: boolean;
   foeTrainer?: TrainerDef;
+  /** Tag battles (doubles): who fights at the player's side, by its own lights, and who beside the foe's trainer. */
+  partner?: Partner;
+  foePartner?: Partner;
   levelCap?: number;
   /** Boss definitions for the foe party by index (wild bosses). Trainer slots use TrainerMon.boss. */
   foeBosses?: (BossDef | null)[];
+  /** The creatures behind their BossDef.helpers, by the foe party index of the boss: each that comes is a copy of one of these. */
+  helpers?: (Creature[] | null)[];
   /** Starting field conditions (e.g. a map-wide Confluence field). */
   startTerrain?: Id;
   startWeather?: Id;
@@ -61,6 +74,9 @@ export interface BattleOptions {
   /** The player says who comes in when one of theirs leaves in the middle of a turn (U-turn, Eject Button, Emergency Exit): the turn stops,
    *  `pendingReplacements(0)` names the slot and `replace` carries the turn on. Without this the first creature able to fight comes in. */
   asksWhoComesIn?: boolean;
+  /** Battle style "shift": when the other trainer of a single battle is about to send in its next creature, the player may switch first
+   *  (`offer`, answered with `shift`). Without this the battle just goes on ("set"). */
+  offersShift?: boolean;
   /** Crests each side has that work without being held (item ids). */
   crests?: [Id[], Id[]];
   /** Items the foe's side can use, besides its trainer's own. */

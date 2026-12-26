@@ -221,7 +221,7 @@ export const items = part({
     const out: { creature: Creature; item: Id }[] = [];
     for (const c of this.sides[0].party) {
       const ab = c.hooks.afterBattleItem;
-      if (!ab || c.ref.item || !ab.items.length) continue;
+      if (!ab || !c.mine || c.ref.item || !ab.items.length) continue;
       const p = ab.chance ?? (ab.chancePerTenLevels ?? 0) * Math.ceil(c.ref.level / 10);
       if (!chance(this.rng, Math.min(1, p))) continue;
       const item = ab.items.length === 1 ? ab.items[0] : ab.items[randInt(this.rng, 0, ab.items.length - 1)];

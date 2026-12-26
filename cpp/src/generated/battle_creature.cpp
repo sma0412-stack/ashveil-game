@@ -18,6 +18,7 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_bareTypes{BattleCreature_get_bareTypes, nullptr};
   static const js::Access a_teraType{BattleCreature_get_teraType, nullptr};
   static const js::Access a_name{BattleCreature_get_name, nullptr};
+  static const js::Access a_mine{BattleCreature_get_mine, nullptr};
   static const js::Access a_abilityHooks{BattleCreature_get_abilityHooks, nullptr};
   static const js::Access a_hooks{BattleCreature_get_hooks, nullptr};
   static const js::Access a_firmHooks{BattleCreature_get_firmHooks, nullptr};
@@ -29,13 +30,14 @@ V BattleCreature_new(const Args& a) {
   static const js::Access a_baseExp{BattleCreature_get_baseExp, nullptr};
   static const js::Access a_rootId{BattleCreature_get_rootId, nullptr};
   static const js::Access a_noChoice{BattleCreature_get_noChoice, nullptr};
-  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_able, &a_able}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_nativeTypes, &a_nativeTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}, {k_noChoice, &a_noChoice}};
+  static const js::Class cls{{k_hp, &a_hp}, {k_maxHp, &a_maxHp}, {k_status, &a_status}, {k_fainted, &a_fainted}, {k_able, &a_able}, {k_sleepTurns, &a_sleepTurns}, {k_ownTypes, &a_ownTypes}, {k_nativeTypes, &a_nativeTypes}, {k_baseTypes, &a_baseTypes}, {k_types, &a_types}, {k_typesSettled, &a_typesSettled}, {k_bareTypes, &a_bareTypes}, {k_teraType, &a_teraType}, {k_name, &a_name}, {k_mine, &a_mine}, {k_abilityHooks, &a_abilityHooks}, {k_hooks, &a_hooks}, {k_firmHooks, &a_firmHooks}, {k_secondAbility, &a_secondAbility}, {k_secondHooks, &a_secondHooks}, {k_crest, &a_crest}, {k_crestName, &a_crestName}, {k_species, &a_species}, {k_baseExp, &a_baseExp}, {k_rootId, &a_rootId}, {k_noChoice, &a_noChoice}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_ref, V());
   self.put(k_side, V());
   self.put(k_partyIndex, V());
   self.put(k_bagCrests, V());
+  self.put(k_team, V());
   self.put(k_formId, V());
   self.put(k_ability, V());
   self.put(k_item, V());
@@ -53,6 +55,9 @@ V BattleCreature_new(const Args& a) {
   self.put(k_shields, V(0.0));
   self.put(k_shieldMax, V(0.0));
   self.put(k_bossEntryDone, V(false));
+  self.put(k_helpersCame, V(0.0));
+  self.put(k_nextCall, V(0.0));
+  self.put(k_helper, V(false));
   self.put(k_typeOverride, V::null());
   self.put(k_addedType, V::null());
   self.put(k_rawStatsChanged, V(false));
@@ -151,12 +156,13 @@ V BattleCreature_new(const Args& a) {
   self.put(k_hooksOverlay, V::null());
   self.put(k_gassed, V::null());
   self.put(k_startedActive, V(false));
-  const V& data_ = a[0]; const V& ref_ = a[1]; const V& side_ = a[2]; const V& partyIndex_ = a[3]; const V bagCrests_ = a[4].isUndef() ? V::arr({}) : a[4];
+  const V& data_ = a[0]; const V& ref_ = a[1]; const V& side_ = a[2]; const V& partyIndex_ = a[3]; const V bagCrests_ = a[4].isUndef() ? V::arr({}) : a[4]; const V team_ = a[5].isUndef() ? V(0.0) : a[5];
   self.put(k_data, data_);
   self.put(k_ref, ref_);
   self.put(k_side, side_);
   self.put(k_partyIndex, partyIndex_);
   self.put(k_bagCrests, bagCrests_);
+  self.put(k_team, team_);
   self.put(k_formId, ref_.get(k_speciesId));
   self.put(k_homeForm, ref_.get(k_speciesId));
   self.put(k_ability, ref_.get(k_ability));
@@ -478,7 +484,11 @@ V BattleCreature_get_teraType(const V& self) {
 }
 
 V BattleCreature_get_name(const V& self) {
-  return (self.get(k_side).eqN(1.0) ? s_Foe_2 : s_).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
+  return (self.get(k_side).eqN(1.0) ? s_Foe_2 : (self.get(k_team).b() ? s_Ally_2 : s_)).add(f_displayName({self.get(k_data), self.get(k_illusionOf).nnV([&] { return self.get(k_ref); })})); return V();
+}
+
+V BattleCreature_get_mine(const V& self) {
+  return V((self.get(k_side).eqN(0.0) && !self.get(k_team).b())); return V();
 }
 
 V BattleCreature_get_abilityHooks(const V& self) {

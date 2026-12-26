@@ -122,7 +122,7 @@ export const effects = part({
     for (const c of all) {
       if (!c.waiting.dropped) continue;
       if (c.fainted || !this.heldOf(c)?.ejectOnStatDrop) { c.waiting.dropped = false; continue; }
-      if (c.commanding || c.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(c) || !this.benchFor(c.side).length) continue;
+      if (c.commanding || c.commandedBy || this.pendingEjects.length || this.pendingDrags.includes(c) || !this.benchOf(c).length) continue;
       c.waiting.dropped = false;
       this.msg(`${c.name} is switched out with the ${this.data.getItem(c.item!).name}!`);
       this.consumeItem(c);
@@ -554,14 +554,14 @@ export const effects = part({
         case "healingWish": {
           if (once.has(key)) break; once.add(key);
           const side = this.sides[user.side], slot = side.active.indexOf(user);
-          if (slot < 0 || !side.party.some((p) => p.able && !p.isActive)) { this.fail(); break; }
+          if (slot < 0 || !this.benchOf(user).length) { this.fail(); break; }
           this.healingWishes.push({ side: user.side, slot, restorePp: !!e.restorePp, message: e.message ?? "The healing wish came true for {name}!", stats: e.stats });
           this.faintSelf(user);
           break;
         }
         case "revive": {
           if (once.has(key)) break; once.add(key);
-          const p = this.sides[user.side].party.find((m) => m.fainted);
+          const p = this.comrades(user).find((m) => m.fainted);
           if (!p) { this.fail(); break; }
           // one that still has its place on the field (doubles) comes in again like a creature sent out, and sits out what it had chosen
           const there = this.sides[user.side].active.includes(p);
@@ -686,7 +686,7 @@ export const effects = part({
             if (user.swapStreak > 0 && !chance(this.rng, Math.pow(1 / 3, Math.min(6, user.swapStreak)))) { user.swapStreak = 0; this.fail(); break; }
             user.swapStreak++; user.swapTurn = this.turn;
           }
-          if (i < 0 || j < 0) { this.fail(); break; }
+          if (i < 0 || j < 0 || side.teams.length > 1) { this.fail(); break; } // each trainer of a tag battle keeps its place
           const ally = side.active[j]!;
           [side.active[i], side.active[j]] = [ally, user];
           for (const q of this.turnQueue ?? []) {
@@ -902,7 +902,7 @@ export const effects = part({
         case "selfSwitch":
           if (once.has(key)) break; once.add(key);
           if ((e.passSubstitute && this.failSaid) || (e.ifStatsMoved && !statsMoved)) { this.effectMissed = true; break; } // Shed Tail: no substitute, no switch
-          if (!this.benchFor(user.side).length && !(e.fleesWild && this.opts.wild && user.side === 1)) { if (move.category === "status" && !this.effectWorked) this.fail(); else this.effectMissed = true; break; }
+          if (!this.benchOf(user).length && !(e.fleesWild && this.opts.wild && user.side === 1)) { if (move.category === "status" && !this.effectWorked) this.fail(); else this.effectMissed = true; break; }
           this.selfSwitch = { c: user, passBoosts: e.passSubstitute ? "substitute" : !!e.passBoosts, fleesWild: !!e.fleesWild };
           break;
         case "forceSwitch":
@@ -911,7 +911,7 @@ export const effects = part({
             const quiet = move.category !== "status";
             const bfs = this.fieldParts().find((p) => p.mods.blocksForcedSwitches)?.mods.blocksForcedSwitches;
             if (bfs && !this.standsFirm(t, user)) { if (!quiet) this.fail(bfs.message?.replaceAll("{name}", t.name)); return false; }
-            if (bfs || this.standsFirm(t, user) || !(this.opts.wild || this.benchFor(t.side).length)) { if (!quiet) this.fail(); return false; }
+            if (bfs || this.standsFirm(t, user) || !(this.opts.wild || this.benchOf(t).length)) { if (!quiet) this.fail(); return false; }
             if (!this.pendingDrags.includes(t)) this.pendingDrags.push(t);
           });
           break;

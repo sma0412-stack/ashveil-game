@@ -31,18 +31,18 @@ export const zmoves = part({
     if (!id) return null;
     return { ...this.fieldMove(this.data.getMove(id)), category: base.category, power: base.zPower ?? Z_POWER.find(([from]) => base.power >= from)![1] };
   },
-  /** c's side still has its Z-Move, and c can make one of its move number i. Not if all it could do otherwise is struggle. */
+  /** c's trainer still has its Z-Move, and c can make one of its move number i. Not if all it could do otherwise is struggle. */
   canZ(c: BattleCreature, i: number): boolean {
-    return !this.ownSide(c).zUsed && !c.noChoice && !!this.crystalOf(c) && this.validMoves(c).length > 0 && !!this.zForm(c, i);
+    return !this.teamOf(c).zUsed && !c.noChoice && !!this.crystalOf(c) && this.validMoves(c).length > 0 && !!this.zForm(c, i);
   },
   /** The Z-Move this action stands for, or null. */
   zMoveOf(c: BattleCreature, a: Extract<Action, { kind: "move" }>): MoveDef | null {
-    return a.z && !this.ownSide(c).zUsed ? this.zForm(c, a.moveIndex) : null;
+    return a.z && !this.teamOf(c).zUsed ? this.zForm(c, a.moveIndex) : null;
   },
   /** The crystal's power is let loose: gone for the rest of the battle, whatever comes of the move. */
   unleash(c: BattleCreature): void {
     this.breakIllusion(c);
-    this.ownSide(c).zUsed = true;
+    this.teamOf(c).zUsed = true;
     this.msg(`${c.name} unleashed its full power with the ${this.data.getItem(c.item!).name}!`);
   },
   /** What the crystal's power does for the user of a status move, before the move itself gets going. How that goes says nothing about the move. */
