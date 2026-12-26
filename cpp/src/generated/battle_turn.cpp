@@ -655,9 +655,9 @@ V Battle_orbTurnEnd(const V& self, const Args& a) {
   const V hh_ = Battle_heldOf(self, {c_});
   if ((hh_.oget(k_endOfTurnDamagePercent).b() && !hh_.get(k_endOfTurnHealPercent).b())) { Battle_itemTurnEnd(self, {c_, hh_}); }
   const V orb_ = hh_.oget(k_endOfTurnStatus);
-  if ((((orb_.b() && !c_.get(k_fainted).b()) && !c_.get(k_status).b()) && !Battle_statusImmune(self, {c_, orb_}).b())) {
+  if ((((orb_.b() && !c_.get(k_fainted).b()) && !c_.get(k_status).b()) && !Battle_statusImmune(self, {c_, orb_, c_}).b())) {
     Battle_msg(self, {js::cat({c_.get(k_name), "'s ", GameData_getItem(self.get(k_data), {c_.get(k_item)}).get(k_name), " activated!"})});
-    Battle_inflictStatus(self, {c_, orb_});
+    Battle_inflictStatus(self, {c_, orb_, c_});
   } return V();
 }
 

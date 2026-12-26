@@ -230,6 +230,7 @@ V Battle_runSwitchInAbility(const V& self, const Args& a) {
   if ((c_.get(k_hooks).get(k_suppressesWeather).b() && self.get(k_weather).b())) { Battle_msg(self, {js::cat({"[", Battle_abilityName(self, {c_}), "] The effects of the weather disappeared."})}); }
   if (c_.get(k_hooks).get(k_fixedAltMode).b()) { Battle_holdAltMode(self, {c_}); }
   if (c_.get(k_hooks).get(k_powerPerFaintedAlly).b()) { c_.put(k_fallen, V(Battle_ownSide(self, {c_}).get(k_party).filter([&](const V& p_, const V&) -> bool { return p_.get(k_fainted).b(); }).len())); }
+  c_.put(k_abilityFrom, V(js::maxOf({0.0, (c_.get(k_activeTurns).n() - 1.0)})));
   if (c_.get(k_hooks).get(k_truant).b()) { c_.put(k_truantLoaf, V(((c_.get(k_activeTurns).n() > 0.0) && !Battle_stillToMove(self, {c_}).b()))); }
   for (js::Iter it1((entering_.b() ? Battle_allActive(self, {}) : V::arr({c_}))); it1.next();) { const V g_ = it1.value();
     if ((g_.get(k_hooks).get(k_curesAllies).b() && !g_.get(k_fainted).b())) { for (js::Iter it2(Battle_ownSide(self, {g_}).get(k_active)); it2.next();) { const V p_ = it2.value();

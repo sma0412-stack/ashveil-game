@@ -551,9 +551,9 @@ export const turn = part({
     const hh = this.heldOf(c);
     if (hh?.endOfTurnDamagePercent && !hh.endOfTurnHealPercent) this.itemTurnEnd(c, hh);
     const orb = hh?.endOfTurnStatus;
-    if (orb && !c.fainted && !c.status && !this.statusImmune(c, orb)) {
+    if (orb && !c.fainted && !c.status && !this.statusImmune(c, orb, c)) {
       this.msg(`${c.name}'s ${this.data.getItem(c.item!).name} activated!`);
-      this.inflictStatus(c, orb);
+      this.inflictStatus(c, orb, c);
     }
   },
   /** Abilities that change the holder's form or mode as the turn ends (Zen Mode, Schooling, Hunger Switch). */

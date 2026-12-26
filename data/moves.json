@@ -8022,6 +8022,13 @@
       "noassist"
     ],
     "description": "Ally’s next move inflicts half more damage.",
+    "hitsInvulnerable": [
+      "air",
+      "ground",
+      "water",
+      "vanished",
+      "commanding"
+    ],
     "zEffects": [
       {
         "resetsLowered": true

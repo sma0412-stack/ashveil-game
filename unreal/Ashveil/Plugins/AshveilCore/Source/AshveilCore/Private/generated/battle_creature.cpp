@@ -122,6 +122,7 @@ V BattleCreature_new(const Args& a) {
   self.put(k_typeRestore, V::null());
   self.put(k_boosterActive, V(false));
   self.put(k_activeTurns, V(0.0));
+  self.put(k_abilityFrom, V(0.0));
   self.put(k_truantLoaf, V(false));
   self.put(k_fallen, V(0.0));
   self.put(k_lastHits, V::rec());
@@ -363,6 +364,7 @@ V BattleCreature_resetOnSwitchOut(const V& self, const Args& a) {
   self.put(k_consecutiveUses, V(0.0));
   self.put(k_proteanUsed, V(false));
   self.put(k_activeTurns, V(0.0));
+  self.put(k_abilityFrom, V(0.0));
   self.put(k_cudChew, V::null());
   self.put(k_truantLoaf, V(false));
   self.put(k_boosterActive, V(false));

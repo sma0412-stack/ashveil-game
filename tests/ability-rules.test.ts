@@ -239,3 +239,30 @@ describe("abilities in double battles", () => {
     }
   });
 });
+
+describe("abilities picked up in battle", () => {
+  it("a slow start lasts five turns from when it began, not from when its holder came in", async () => {
+    const { one, singles } = await lab({
+      abilities: { slow: { statMultipliers: [{ activeTurnsBelow: 5, stats: { atk: 0.5 } }] } },
+      moves: { trade: { category: "status", onHitEffects: [{ type: "setAbility", mode: "swap" }] } },
+    });
+    /** On which turns the creature that ends up with it is slowed: as it chooses its move, turns 1 to 9. */
+    const slowed = (theirs: string[], swapAt?: number) => {
+      const b = singles([one("1", ["idle", "trade"], { ability: swapAt ? "slow" : "none" })], [one("3", theirs, { ability: swapAt ? "none" : "slow" })]);
+      const c = active(b, 1), full = c.stats.atk, out: number[] = [];
+      for (let t = 1; t <= 9; t++) {
+        b.observer = (l) => { if (l.startsWith("Foe Sproutle used") && b.stat(c, "atk") < full) out.push(t); };
+        turn(b, [use(t === swapAt ? 1 : 0)], [use(0)]);
+      }
+      return out;
+    };
+    expect(slowed(["idle"])).toEqual([1, 2, 3, 4, 5]);
+    expect(slowed(["idle"], 3)).toEqual([3, 4, 5, 6, 7]); // the faster one hands it over before it moves
+  });
+  it("what lets its holder poison anyone lets its own item poison it", async () => {
+    const { data, one, singles } = await lab({ abilities: { acid: { ignoreStatusImmunity: ["psn", "tox"] } }, items: { venom: { endOfTurnStatus: "tox" } } });
+    data.typechart.statusImmunities = { psn: ["Water"] };
+    const after = (ability: string) => { const b = singles([one("2", ["idle"], { ability, item: "venom" })], [one("1", ["idle"])]); turn(b, [use(0)], [use(0)]); return active(b, 0).status; };
+    expect([after("none"), after("acid")]).toEqual([null, "tox"]);
+  });
+});

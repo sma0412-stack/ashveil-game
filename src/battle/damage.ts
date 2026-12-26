@@ -159,7 +159,7 @@ export const damage = part({
     if (k.terrain && !this.fieldIs(k.terrain)) return false;
     if (k.volatiles && !k.volatiles.some((v) => c.volatiles.has(v))) return false;
     if (k.movesLast && this.allActive().some((o) => o !== c && this.stillToMove(o))) return false;
-    if (k.activeTurnsBelow !== undefined && c.activeTurns > k.activeTurnsBelow) return false;
+    if (k.activeTurnsBelow !== undefined && c.activeTurns - c.abilityFrom > k.activeTurnsBelow) return false;
     if (k.notTypes?.some((t) => c.types.includes(t)) || (k.stance && c.stance !== k.stance)) return false;
     if (k.allyAbilities) {
       const al = this.allyOf(c);

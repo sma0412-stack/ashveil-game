@@ -114,7 +114,7 @@ export const moves = part({
   },
   /** The target is out of reach (flying, underground...) and this move can't follow it there. */
   invulnerableTo(user: BattleCreature, target: BattleCreature, move: MoveDef): boolean {
-    if (target.commanding && target !== user) return true;
+    if (target.commanding && target !== user) return !move.hitsInvulnerable?.includes("commanding");
     if (move.sureHitForTypes?.some((t) => user.types.includes(t))) return false;
     const tag = this.hiddenIn(target);
     if (!tag || target === user || this.aimedBy(user, target)) return false;

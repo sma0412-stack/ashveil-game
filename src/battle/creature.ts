@@ -152,8 +152,9 @@ export class BattleCreature {
   typeRestore: { types: string[] | null; added: string | null } | null = null;
   /** Booster Energy is powering its boostHighestStat ability until it leaves. */
   boosterActive = false;
-  /** Turns that have ended since it came in (Slow Start). */
+  /** Turns that have ended since it came in, and how many of them its ability had missed when it began (Slow Start picked up in battle). */
   activeTurns = 0;
+  abilityFrom = 0;
   truantLoaf = false;
   /** How many of its team had fainted when it came in (Supreme Overlord). */
   fallen = 0;
@@ -429,6 +430,7 @@ export class BattleCreature {
     this.consecutiveUses = 0;
     this.proteanUsed = false;
     this.activeTurns = 0;
+    this.abilityFrom = 0;
     this.cudChew = null;
     this.truantLoaf = false;
     this.boosterActive = false;

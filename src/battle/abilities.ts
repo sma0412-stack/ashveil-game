@@ -206,6 +206,7 @@ export const abilities = part({
     if (c.hooks.suppressesWeather && this.weather) this.msg(`[${this.abilityName(c)}] The effects of the weather disappeared.`);
     if (c.hooks.fixedAltMode) this.holdAltMode(c);
     if (c.hooks.powerPerFaintedAlly) c.fallen = this.ownSide(c).party.filter((p) => p.fainted).length;
+    c.abilityFrom = Math.max(0, c.activeTurns - 1);
     // picked up in the middle of battle, Truant starts with a lazy turn if its new holder has already moved
     if (c.hooks.truant) c.truantLoaf = c.activeTurns > 0 && !this.stillToMove(c);
     for (const g of entering ? this.allActive() : [c]) if (g.hooks.curesAllies && !g.fainted) for (const p of this.ownSide(g).active) {

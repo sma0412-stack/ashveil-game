@@ -123,11 +123,11 @@ V Battle_hiddenIn(const V& self, const Args& a) {
 
 V Battle_invulnerableTo(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& target_ = a[1]; const V& move_ = a[2];
-  if ((target_.get(k_commanding).b() && !target_.eq(user_))) { return V(true); }
-  if (js::optB(move_.get(k_sureHitForTypes), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return user_.get(k_types).includes(t_); }); })) { return V(false); }
+  if ((target_.get(k_commanding).b() && !target_.eq(user_))) { return V(!js::optB(move_.get(k_hitsInvulnerable), [&](const V& o1) { return o1.includes(s_commanding); })); }
+  if (js::optB(move_.get(k_sureHitForTypes), [&](const V& o3) { return o3.some([&](const V& t_, const V&) -> bool { return user_.get(k_types).includes(t_); }); })) { return V(false); }
   const V tag_ = Battle_hiddenIn(self, {target_});
   if (((!tag_.b() || target_.eq(user_)) || Battle_aimedBy(self, {user_, target_}).b())) { return V(false); }
-  if (js::optB(move_.get(k_hitsInvulnerable), [&](const V& o2) { return o2.includes(tag_); })) { return V(false); }
+  if (js::optB(move_.get(k_hitsInvulnerable), [&](const V& o4) { return o4.includes(tag_); })) { return V(false); }
   return V(!(user_.get(k_hooks).get(k_noGuard).b() || target_.get(k_hooks).get(k_noGuard).b())); return V();
 }
 

@@ -2208,6 +2208,13 @@
     ]
   },
   "helping-hand": {
+    "hitsInvulnerable": [
+      "air",
+      "ground",
+      "water",
+      "vanished",
+      "commanding"
+    ],
     "onHitEffects": [
       {
         "type": "volatile",

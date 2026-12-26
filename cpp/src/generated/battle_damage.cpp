@@ -208,7 +208,7 @@ V Battle_condOk(const V& self, const Args& a) {
   if ((k_.get(k_terrain).b() && !Battle_fieldIs(self, {k_.get(k_terrain)}).b())) { return V(false); }
   if ((k_.get(k_volatiles).b() && !k_.get(k_volatiles).some([&](const V& v_, const V&) -> bool { return c_.get(k_volatiles).has(v_); }))) { return V(false); }
   if ((k_.get(k_movesLast).b() && Battle_allActive(self, {}).some([&](const V& o_, const V&) -> bool { return (!o_.eq(c_) && Battle_stillToMove(self, {o_}).b()); }))) { return V(false); }
-  if ((!k_.get(k_activeTurnsBelow).isUndef() && (c_.get(k_activeTurns).n() > k_.get(k_activeTurnsBelow).n()))) { return V(false); }
+  if ((!k_.get(k_activeTurnsBelow).isUndef() && ((c_.get(k_activeTurns).n() - c_.get(k_abilityFrom).n()) > k_.get(k_activeTurnsBelow).n()))) { return V(false); }
   if ((js::optB(k_.get(k_notTypes), [&](const V& o1) { return o1.some([&](const V& t_, const V&) -> bool { return c_.get(k_types).includes(t_); }); }) || (k_.get(k_stance).b() && !c_.get(k_stance).eq(k_.get(k_stance))))) { return V(false); }
   if (k_.get(k_allyAbilities).b()) {
     const V al_ = Battle_allyOf(self, {c_});

@@ -209,3 +209,20 @@ describe("double battles: a creature's own turn", () => {
     expect(me.boosts.atk).toBe(1);
   });
 });
+describe("double battles: help for a partner", () => {
+  it("reaches it wherever it is, unlike other moves", async () => {
+    const { one, doubles } = await lab({
+      moves: {
+        dig: { power: 80, charge: { message: "{name} dug in!", invulnerable: "ground" } },
+        cheer: { category: "status", target: "ally", hitsInvulnerable: ["ground"], onHitEffects: [{ type: "volatile", volatile: "cheered" }] },
+        nudge: { category: "status", target: "ally", onHitEffects: [{ type: "volatile", volatile: "cheered" }] },
+      },
+      volatiles: { cheered: { startMessage: "{name} is ready to go!" } },
+    });
+    const cheered = (move: string) => {
+      const b = doubles([one("1", ["dig"]), one("4", [move])], [one("2", ["idle"]), one("2", ["idle"])]);
+      return turn(b, [use(0, 0, at(1, 0)), use(0, 1, at(0, 0))], idle).includes("Emberkit is ready to go!");
+    };
+    expect([cheered("cheer"), cheered("nudge")]).toEqual([true, false]);
+  });
+});

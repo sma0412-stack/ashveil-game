@@ -1297,7 +1297,7 @@ export interface HookCondition {
   volatiles?: Id[];
   /** Every other creature on the field has already moved this turn (Analytic). */
   movesLast?: boolean;
-  /** During the holder's first turns on the field, this many of them (Slow Start). The turn it was sent in on doesn't count. */
+  /** During the holder's first turns with the ability, this many of them (Slow Start). The turn it was sent in on doesn't count. */
   activeTurnsBelow?: number;
   /** The holder's ally has one of these abilities (Plus, Minus). */
   allyAbilities?: Id[];
