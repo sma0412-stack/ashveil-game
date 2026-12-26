@@ -30,6 +30,7 @@ export const bag = part({
    */
   itemFails(user: BattleCreature, itemId: Id, partyIndex: number, moveIndex?: number, at?: SlotRef): string | null {
     const item = this.data.getItem(itemId), use = item.inBattle, side = this.ownSide(user);
+    if (this.formal) return "Nothing from the bag in a formal battle!";
     if (item.capture) return this.ballFails(user, at);
     if (use?.escape) return !this.opts.wild || !user.mine ? "There's no running from a trainer battle!" : this.isBossBattle ? "You can't run from this fight!" : null;
     if (use?.wakesAll) return this.allActive().some((c) => c.status === "slp" && !this.deafTo(c, item)) ? null : NO_EFFECT;

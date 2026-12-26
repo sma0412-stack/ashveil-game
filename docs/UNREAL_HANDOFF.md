@@ -159,7 +159,19 @@ bag holds an item with `snags`. Whatever was caught joins the party or the box i
 afterwards in `Messages` (who joined, what Pickup found, money).
 
 **The bag outside battle.** `UseItem(ItemId, PartyIndex, MoveIndex)` covers medicine, mints and items that give levels or make a creature
-evolve. `bUsed` is false, and the item still there, when it would have done nothing.
+evolve, and those that change an ability. `bUsed` is false, and the item still there, when it would have done nothing.
+
+**Getting ready between battles.** A script can stop at a request of kind `Service`: `remember` (list `GetRememberableMoves(PartyIndex,
+bInherited)`, then `LearnMove`), `catchUp` (`GetCatchUpLevel()`, then `CatchUp(PartyIndex)`) or `train` (`Train(PartyIndex, Stat, Points)`,
+which returns what the stat has afterwards). Tablets (pocket `tablet` in `GetBag()`) teach the same way: `WhyTabletFails(ItemId, PartyIndex)`
+says who can't learn the move, `LearnMove` teaches it, and the tablet stays in the bag. `LearnMove` returns false when four moves are known and
+no `ForgetIndex` was given: ask the player and call it again. A request of kind `Sheet` wants a trainer's team shown (`GetTrainerSheet`). When
+that function says `bFormal`, the battle allows no bag and no switch between two of the foe's creatures, so show both teams before
+`StartTrainerBattle` and let the player change the order: whoever is first (in doubles the first two) leads. The prototype's screens for all of
+this are in `src/ui/prepare.ts` and `src/ui/bag.ts`.
+
+**Evolutions.** The subsystem evolves creatures at once and tells you (`Evolutions`). The prototype asks first (`src/ui/evolution.ts`: the
+player can stop it). To offer that in Unreal, `tryEvolve` has to move behind a call the evolution screen makes when it is done.
 
 **Learning a fifth move.** A creature that already knows four moves never loses one on its own.
 Each entry in `Outcome.MoveOffers` (and each `Evolutions[i].OfferedMoves`) is a question for the

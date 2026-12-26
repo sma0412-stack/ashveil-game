@@ -2,6 +2,7 @@ import type { GameData } from "../core/data";
 import type { MapDef, NpcDef, ScriptCmd, TriggerDef } from "../core/types";
 import { type Creature, createCreature } from "../core/creature";
 import { rootSpecies } from "../core/forms";
+import { wildAbility } from "../core/training";
 import { type Rng, randInt } from "../core/rng";
 import type { Facing, GameState } from "./gameState";
 
@@ -338,7 +339,8 @@ export class Overworld {
     for (const e of enc.table) {
       r -= e.weight;
       if (r >= 0) continue;
-      const wild = createCreature(this.data, { speciesId: String(e.speciesId), level: randInt(this.rng, e.minLevel, e.maxLevel), rng: this.rng });
+      const level = randInt(this.rng, e.minLevel, e.maxLevel), ability = wildAbility(this.data, String(e.speciesId), this.rng);
+      const wild = createCreature(this.data, { speciesId: String(e.speciesId), level, ability, rng: this.rng });
       if (rare && this.rng.next() < rare.chance) wild.item = rare.item;
       return wild;
     }

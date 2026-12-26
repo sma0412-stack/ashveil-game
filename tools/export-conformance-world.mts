@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { loadGameDataFromDir } from "../src/core/nodeReader";
 import type { GameData } from "../src/core/data";
 import { treat } from "../src/core/bag";
-import { createCreature, displayName, type Creature } from "../src/core/creature";
+import { createCreature, displayName, gainEvs, STAT_KEYS, type Creature } from "../src/core/creature";
+import { catchUp, learnMove, newAbility, rememberable, tabletFails, train } from "../src/core/training";
 import { SeededRng } from "../src/core/rng";
 import { GameState } from "../src/overworld/gameState";
 import { Overworld } from "../src/overworld/overworld";
@@ -54,7 +55,7 @@ function randomState(data: GameData, seed: number, usable: string[]): GameState 
   return s;
 }
 
-const out: Record<string, unknown[]> = { scripts: [], evolutions: [], medicine: [], encounters: [], waystones: [], saves: [], states: [] };
+const out: Record<string, unknown[]> = { scripts: [], evolutions: [], medicine: [], training: [], encounters: [], waystones: [], saves: [], states: [] };
 for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] as const) {
   const data = await loadGameDataFromDir(join(process.cwd(), dir));
   const usable = [...data.species.values()].filter((s) => s.learnset.length > 0 && !s.stub).map((s) => s.id);
@@ -73,6 +74,8 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     cmds.push({ cmd: "battle", trainer: pick(who), ...(maybe(0.5) ? { second: pick(who) } : {}), ...(maybe(0.4) ? { partner: maybe(0.6) ? pick(who) : null } : {}), ...(maybe(0.5) ? { winSwitch: "made" } : {}) });
     if (bosses.length) cmds.push({ cmd: "bossBattle", boss: pick(bosses), ...(maybe(0.5) ? { partner: maybe(0.7) ? pick(who) : null } : {}) });
     cmds.push({ cmd: "partner", trainer: null });
+    if (maybe(0.5)) cmds.push({ cmd: "service", service: pick(["remember", "catchUp", "train"] as const), ...(maybe(0.5) ? { inherited: maybe(0.7) } : {}) });
+    if (maybe(0.5)) cmds.push({ cmd: "sheet", trainer: pick(who) });
     scripts.push({ where: `made/script/${i}`, cmds, made: true });
   }
   for (const sc of scripts) {
@@ -106,6 +109,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
       const r = R.next();
       if (r < 0.4 && f.length) { const op = { op: "addRep", faction: pick(f).id, value: int(-60, 60) }; state.addRep(op.faction, op.value); ops.push(op); }
       else if (r < 0.6) { const op = { op: "setChapter", chapter: int(0, 18) }; ops.push({ ...op, result: state.setChapter(data, op.chapter) }); }
+      else if (r < 0.63) ops.push({ op: "payLoss", result: state.payLoss(data) });
       else if (r < 0.7) { const op = { op: "removeItem", item: pick([...data.items.keys()]), qty: int(1, 2) }; ops.push({ ...op, result: state.removeItem(op.item, op.qty) }); }
       else if (r < 0.8) {
         // shops: what is in stock, then a purchase or a sale (either may be refused)
@@ -130,7 +134,7 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     for (const c of conds) checks.push({ cond: c, result: state.check(c as never) });
     const tiers = (data.progression.factions ?? []).map((f) => ({ faction: f.id, tier: state.repTier(f.id)?.id ?? null }));
     const quests = data.quests.map((q) => { const st = questStatus(q, state); return { id: q.id, state: st.state, next: st.next, done: st.done }; });
-    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), battleRules: state.battleRules(data), tiers, quests, end: stripUids(state.d) });
+    out.states.push({ dataset: ds, start, ops, checks, levelCap: state.levelCap(data), catchUpLevel: state.catchUpLevel(data), battleRules: state.battleRules(data), tiers, quests, end: stripUids(state.d) });
   }
 
   // ---- medicine used outside battle, half of it on a creature that is hurt, ill or low on PP
@@ -146,6 +150,33 @@ for (const [ds, dir] of [["data", "data"], ["fixtures", "tests/fixtures/data"]] 
     if (maybe(0.3)) c.ball = pick([...data.items.values()].filter((it) => it.capture)).id;
     const before = stripUids(c), item = pick(medicine), move = int(0, 3);
     out.medicine.push({ dataset: ds, creature: before, item, move, name: displayName(data, c), lines: treat(data, item, c, displayName(data, c), move), after: stripUids(c) });
+  }
+
+  // ---- preparing between battles: a few things in a row with the same creature
+  const allMoves = [...data.moves.keys()];
+  for (let i = 0; i < 150; i++) {
+    const id = pick(usable), c = createCreature(data, { speciesId: id, level: int(1, 80), rng: new SeededRng(int(1, 2 ** 31 - 1)) });
+    if (maybe(0.3)) c.moves = c.moves.slice(0, int(1, 3));
+    if (maybe(0.5)) gainEvs(data, c, Object.fromEntries(STAT_KEYS.map((k) => [k, maybe(0.5) ? int(0, 200) : 0])));
+    if (maybe(0.2)) c.hp = 0; else if (maybe(0.4)) c.hp = int(1, c.hp);
+    if (maybe(0.07)) c.shadow = true;
+    if (maybe(0.2)) c.ability = data.getSpecies(id).hiddenAbility ?? c.ability;
+    const before = stripUids(c), ops: unknown[] = [];
+    for (let j = int(2, 6); j > 0; j--) {
+      const r = R.next(), able = [...data.teachableMoves(id).map((t) => t.move), ...data.getSpecies(id).learnset.map((l) => l.move)].filter((m) => data.moves.has(m));
+      const move = able.length && maybe(0.8) ? pick(able) : pick(allMoves);
+      if (r < 0.2) { const inherited = maybe(0.5); ops.push({ op: "remember", inherited, result: rememberable(data, c, inherited) }); }
+      else if (r < 0.4) ops.push({ op: "tablet", move, result: tabletFails(data, c, move) });
+      else if (r < 0.6) { const forget = int(-1, 4); ops.push({ op: "learn", move, forget, result: learnMove(data, c, move, forget) }); }
+      else if (r < 0.7) { const level = int(1, 90), cap = int(5, 90); ops.push({ op: "catchUp", level, cap, result: catchUp(data, c, level, cap) }); }
+      else if (r < 0.9) { const stat = int(0, 5), value = int(-10, 300); ops.push({ op: "train", stat, value, result: train(data, c, STAT_KEYS[stat], value) }); }
+      else {
+        const item = { changesAbility: pick(["other", "hidden"]) }, result = newAbility(data, c, item as never);
+        if (result) c.ability = result;
+        ops.push({ op: "ability", item, result });
+      }
+    }
+    out.training.push({ dataset: ds, creature: before, ops, after: stripUids(c) });
   }
 
   // ---- evolutions

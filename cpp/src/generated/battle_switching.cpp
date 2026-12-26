@@ -521,7 +521,7 @@ V Battle_fillGaps(const V& self, const Args& a) {
 
 V Battle_mayShift(const V& self, const Args& a) {
   const V c_ = self.get(k_sides).at(0.0).get(k_active).at(0.0);
-  return V((((((((!!self.get(k_opts).get(k_offersShift).b() && !self.get(k_opts).get(k_wild).b()) && !Battle_get_multi(self).b()) && !!c_.b()) && !c_.get(k_fainted).b()) && !js::truthy(self.get(k_arriving).len())) && !c_.get(k_locked).oget(k_kind).is(s_rampage)) && (Battle_benchFor(self, {V(0.0)}).len() > 0.0))); return V();
+  return V(((((((((!!self.get(k_opts).get(k_offersShift).b() && !Battle_get_formal(self).b()) && !self.get(k_opts).get(k_wild).b()) && !Battle_get_multi(self).b()) && !!c_.b()) && !c_.get(k_fainted).b()) && !js::truthy(self.get(k_arriving).len())) && !c_.get(k_locked).oget(k_kind).is(s_rampage)) && (Battle_benchFor(self, {V(0.0)}).len() > 0.0))); return V();
 }
 
 V Battle_answerShift(const V& self, const Args& a) {

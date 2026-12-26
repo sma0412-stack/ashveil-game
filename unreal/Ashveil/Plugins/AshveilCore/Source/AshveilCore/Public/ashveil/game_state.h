@@ -118,6 +118,11 @@ class GameState {
     return "";
   }
 
+  /** What a lost battle costs: progression.lossFee of the money, half of it if the data doesn't say. Returns the sum. */
+  long long payLoss(const GameData& data);
+  /** The level a creature that fell behind can be brought to (catchUp in training.h): two below the strongest, whatever the cap allows. */
+  int catchUpLevel(const GameData& data) const;
+
   /** Current chapter's level cap (uncapped and unknown chapters mean 100). */
   int levelCap(const GameData& data) const;
   /** Moves to `chapter` if its unlock switch (if any) is set. Returns whether it changed. */

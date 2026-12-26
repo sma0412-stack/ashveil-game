@@ -271,6 +271,74 @@ bool UAshveilGameSubsystem::TeachMove(const FString& Uid, int32 ForgetIndex, con
 	return false;
 }
 
+// ---------------------------------------------------------------------- getting ready for the next battle
+Creature* UAshveilGameSubsystem::PartyMember(int32 Index) const
+{
+	return Data && State && Index >= 0 && Index < static_cast<int32>(State->d.party.size()) ? &State->d.party[static_cast<size_t>(Index)] : nullptr;
+}
+
+TArray<FString> UAshveilGameSubsystem::GetRememberableMoves(int32 PartyIndex, bool bInherited) const
+{
+	TArray<FString> Out;
+	if (const Creature* C = PartyMember(PartyIndex)) for (const ashveil::Id& M : rememberable(*Data, *C, bInherited)) Out.Add(ToF(M));
+	return Out;
+}
+
+FString UAshveilGameSubsystem::WhyTabletFails(const FString& ItemId, int32 PartyIndex) const
+{
+	const Creature* C = PartyMember(PartyIndex);
+	const json* Item = Data ? Data->items.find(ToStd(ItemId)) : nullptr;
+	const json* Teaches = Item ? get(*Item, "teaches") : nullptr;
+	return C && Teaches ? ToF(tabletFails(*Data, *C, idOf(*Teaches))) : TEXT("Nothing to learn here.");
+}
+
+bool UAshveilGameSubsystem::LearnMove(int32 PartyIndex, const FString& MoveId, int32 ForgetIndex)
+{
+	Creature* C = PartyMember(PartyIndex);
+	return C && learnMove(*Data, *C, ToStd(MoveId), ForgetIndex);
+}
+
+int32 UAshveilGameSubsystem::GetCatchUpLevel() const { return Data && State ? State->catchUpLevel(*Data) : 1; }
+
+FAshveilItemResult UAshveilGameSubsystem::CatchUp(int32 PartyIndex)
+{
+	FAshveilItemResult Out;
+	Creature* C = PartyMember(PartyIndex);
+	if (!C) return Out;
+	const ExpResult R = catchUp(*Data, *C, State->catchUpLevel(*Data), State->levelCap(*Data));
+	Out.bUsed = R.levelsGained > 0;
+	if (!Out.bUsed) return Out;
+	Out.Messages.Add(ToF(displayName(*Data, *C) + " grew to Lv. " + std::to_string(C->level) + "!"));
+	for (const ashveil::Id& M : R.offered) { FAshveilMoveOffer O; O.Uid = ToF(C->uid); O.MoveId = ToF(M); Out.MoveOffers.Add(O); }
+	EvoTrigger T;
+	T.kind = EvoTrigger::LevelUp;
+	T.switches = State->d.switches;
+	if (std::optional<EvoResult> E = C->hp > 0 ? tryEvolve(*Data, *C, T) : std::nullopt)
+	{
+		Out.Evolutions.Add(ToEvolution(*C, *E));
+		State->noteCaught(E->to);
+	}
+	return Out;
+}
+
+int32 UAshveilGameSubsystem::Train(int32 PartyIndex, int32 Stat, int32 Points)
+{
+	Creature* C = PartyMember(PartyIndex);
+	return C && Stat >= 0 && Stat < 6 ? train(*Data, *C, Stat, Points) : 0;
+}
+
+TArray<FAshveilCreatureView> UAshveilGameSubsystem::GetTrainerSheet(const FString& TrainerId, bool& bFormal) const
+{
+	TArray<FAshveilCreatureView> Out;
+	bFormal = false;
+	const json* Trainer = Data ? Data->trainers.find(ToStd(TrainerId)) : nullptr;
+	if (!Trainer) return Out;
+	bFormal = truthy(get(*Trainer, "formal"));
+	SeededRng Any(1); // only what the sheet doesn't say (a nature left open, the gender) is drawn, and the battle draws it again
+	for (const json& Mon : Trainer->at("party")) Out.Add(MakeView(creatureFromTrainerMon(*Data, Mon, Any)));
+	return Out;
+}
+
 TArray<FAshveilBagItem> UAshveilGameSubsystem::GetBag() const
 {
 	TArray<FAshveilBagItem> Out;
@@ -285,7 +353,7 @@ TArray<FAshveilBagItem> UAshveilGameSubsystem::GetBag() const
 		V.Name = ToF(str(get(*Item, "name")));
 		V.Description = ToF(str(get(*Item, "description")));
 		V.Count = static_cast<int32>(Count);
-		V.Pocket = Heal ? TEXT("medicine") : get(*Item, "capture") ? TEXT("orb") : get(*Item, "inBattle") ? TEXT("battle") : TEXT("");
+		V.Pocket = Heal ? TEXT("medicine") : get(*Item, "capture") ? TEXT("orb") : get(*Item, "inBattle") ? TEXT("battle") : get(*Item, "teaches") ? TEXT("tablet") : TEXT("");
 		V.bForOneMove = Heal && truthy(get(*Heal, "pp")) && !truthy(get(*Heal, "everyMove"));
 		V.bReusable = truthy(get(*Item, "reusable"));
 		Out.Add(V);
@@ -337,6 +405,17 @@ FAshveilItemResult UAshveilGameSubsystem::UseItem(const FString& ItemId, int32 P
 			// its own nature stays, the stats grow as the mint's does
 			C.mintNature = Nature == C.nature ? std::nullopt : std::optional<ashveil::Id>(Nature);
 			Out.Messages.Add(ToF(Name + "'s stats may grow differently now that it has smelled the " + str(get(*Item, "name")) + "!"));
+		}
+	}
+	else if (get(*Item, "changesAbility"))
+	{
+		const std::optional<ashveil::Id> Ability = newAbility(*Data, C, *Item);
+		Out.bUsed = Ability.has_value();
+		if (Ability)
+		{
+			C.ability = *Ability;
+			const json* A = Data->abilities.find(*Ability);
+			Out.Messages.Add(ToF(Name + "'s ability became " + (A ? str(get(*A, "name")) : *Ability) + "!"));
 		}
 	}
 	else if (str(get(*Item, "category")) == "evolution")
@@ -439,6 +518,8 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	case ScriptRequest::BossBattle: R.Kind = EAshveilRequestKind::BossBattle; break;
 	case ScriptRequest::Warp: R.Kind = EAshveilRequestKind::Warp; break;
 	case ScriptRequest::Shop: R.Kind = EAshveilRequestKind::Shop; break;
+	case ScriptRequest::Service: R.Kind = EAshveilRequestKind::Service; break;
+	case ScriptRequest::Sheet: R.Kind = EAshveilRequestKind::Sheet; break;
 	}
 	R.Text = ToF(Q.text);
 	R.Speaker = Q.speaker ? ToF(*Q.speaker) : FString();
@@ -449,6 +530,8 @@ FAshveilScriptRequest UAshveilGameSubsystem::ToRequest(int Status) const
 	R.BossId = ToF(Q.bossId);
 	R.Map = ToF(Q.map);
 	R.ShopId = ToF(Q.shopId);
+	R.Service = ToF(Q.service);
+	R.bInherited = Q.inherited;
 	R.Tile = FVector2D(Q.x, Q.y);
 	return R;
 }
@@ -752,7 +835,7 @@ FAshveilBattleOutcome UAshveilGameSubsystem::FinishBattle(UAshveilBattleSession*
 	if (!bPlayerLost) Pay(B.moneyScattered, "Picked up ", " money!");
 	if (bPlayerLost)
 	{
-		State->d.money /= 2;
+		Out.MoneyLost = static_cast<int32>(State->payLoss(*Data));
 		for (Creature& C : State->d.party) healCreature(*Data, C);
 		Out.bWhitedOut = true;
 		if (State->d.respawn)

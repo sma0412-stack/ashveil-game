@@ -18,17 +18,19 @@ namespace ashveil {
 // ======================================================================= scripts
 /** What a script needs from the game's UI. The runner pauses on each of these. */
 struct ScriptRequest {
-  enum Kind { Say, Choice, Battle, BossBattle, Warp, Shop } kind = Say;
+  enum Kind { Say, Choice, Battle, BossBattle, Warp, Shop, Service, Sheet } kind = Say;
   std::string text;
   std::optional<std::string> speaker;
   std::vector<std::string> options;  // Choice
-  Id trainerId;                       // Battle
+  Id trainerId;                       // Battle, Sheet (show this trainer's team; resume with 0)
   std::optional<Id> secondId;         // Battle: a trainer who fights beside the first (a double battle)
   std::optional<Id> partnerId;        // Battle, BossBattle: a trainer who fights beside the player (a double battle)
   Id bossId;                          // BossBattle
   Id map;                             // Warp
   double x = 0, y = 0;                // Warp (tile coordinates in the data)
   Id shopId;                          // Shop (progression.json shops); resume with 0 when it closes
+  std::string service;                // Service: remember, catchUp or train (training.h); resume with 0 when the player is done
+  bool inherited = false;             // Service remember: moves that the line hands down too
 };
 
 /**

@@ -47,8 +47,8 @@ npm run unreal:sync         # copy cpp/ and data/ into the Unreal project
 
 1. Change the TypeScript (`src/`), add or update a Vitest test, `npm test`.
 2. Battle rules (`src/battle/`): `npm run cpp:generate`. The C++ writes itself; `tests/cpp-generated.test.ts` fails if you forget.
-   Everything else (creatures, data loading, evolution, scripts, saves, encounters) is still written twice: make the same change
-   by hand in `cpp/src/*.cpp`.
+   Everything else (creatures, data loading, evolution, scripts, saves, encounters, getting ready between battles in `src/core/training.ts`) is
+   still written twice: make the same change by hand in `cpp/src/*.cpp`.
 3. `npm run conformance:export` then `npm run cpp:test`. A mismatch prints the first differing log line.
 4. `npm run unreal:sync`. `tests/unreal-sync.test.ts` fails if you forget.
 5. Commit everything together.
@@ -80,6 +80,10 @@ The Battle class is split over files by topic (`src/battle/<topic>.ts`). Open on
 | `zmoves`, `shadow`, `bag` | Z-Moves; Shadow creatures and calling; items and orbs used in battle (what an item does is in `src/core/bag.ts`). |
 | `creature`, `types`, `util`, `ai` | One creature in battle, shared types, small helpers, the opponent's choices. |
 | `expert`, `outlook` | The expert opponent (aiTier 3): tries its options on copies of the battle (`fork`, `src/core/copy.ts`) and judges how each will end. |
+
+Outside battle, `src/core/training.ts` holds what creatures can do to get ready: remember moves, learn from tablets (items with `teaches`),
+catch up in level, train effort values, change their ability. Its screens are `src/ui/prepare.ts` (scripts open them with `service` and `sheet`)
+and `src/ui/bag.ts`. A trainer with `formal` allows no bag and no Shift, and both teams are shown before the battle.
 
 The expert plays real turns on a copy, so a new rule needs nothing there. A new field of the battle that points at game data, or at something
 only ever replaced as a whole, goes into `SHARED` in `expert.ts`; a cache that must not follow the copy is cleared in `fork`. It knows the other side's whole

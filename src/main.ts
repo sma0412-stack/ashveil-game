@@ -1,7 +1,7 @@
 import { QuestScreen } from "./ui/quests";
 import { drawVista } from "./render/vista";
 import { fetchReader, loadGameData, type GameData } from "./core/data";
-import { calcStats, createCreature, expForLevel, gainExp, creatureFromTrainerMon, displayName, healCreature, replaceMove, type Creature } from "./core/creature";
+import { calcStats, createCreature, creatureFromTrainerMon, displayName, healCreature, type Creature } from "./core/creature";
 import { SeededRng } from "./core/rng";
 import { Battle, type Action, type BattleCreature, type SlotRef } from "./battle/battle";
 import { chooseActions } from "./battle/ai";
@@ -17,12 +17,13 @@ import { drawDepths } from "./render/depths";
 import { OverworldRenderer, themeOf, hasDepths, drawPerson, drawTraderPack, drawGrassOver, drawObjectNpc, dir4, outfitFor, PLAYER_OUTFIT, type FigureDraw } from "./render/overworld";
 import { openDebug } from "./ui/debug";
 import { ShopScreen } from "./ui/shop";
+import { BagScreen, canBeHeld } from "./ui/bag";
+import { type FieldHost, openService, SheetScreen } from "./ui/prepare";
 import { EvolutionScreen } from "./ui/evolution";
 import { MoveLearnScreen, learnLines } from "./ui/moveLearn";
 import { PartyScreen, ListScreen, SummaryScreen, fieldEntries, type MenuOption, type PartyEntry, type Screen } from "./ui/party";
 import { BattleScene, drawMessage, drawCommand, drawMoves, drawBottomList, trainerLabel, type Line } from "./ui/battleScene";
-import type { BossDef, Id, ItemDef, TrainerDef, TrainerMon } from "./core/types";
-import { NO_EFFECT, treat } from "./core/bag";
+import type { BossDef, Id, ItemDef, ScriptCmd, TrainerDef, TrainerMon } from "./core/types";
 import { findEvolution, type EvoTrigger } from "./core/evolution";
 import { hitAt, endHitFrame, setHitOrigin, pickHit, type Pick } from "./ui/pointer";
 import { HINGE, bottomBackdrop, button, navPad, minimap } from "./ui/touchScreen";
@@ -105,6 +106,8 @@ let mode: Mode = { kind: "title", cursor: 0 };
 let toast: { text: string; until: number } | null = null;
 const toastQueue: string[] = [];
 const say = (text: string) => { toastQueue.push(text); };
+/** The same from a screen where one thing follows another quickly: the newest notice takes the place of those before it. */
+const sayNow = (text: string) => { toastQueue.length = 0; toast = null; say(text); };
 const quiet = () => mode.kind === "screen" && !!mode.screen.quiet;
 function tickToast(now: number) {
   if ((toast && now < toast.until) || quiet()) return;
@@ -179,7 +182,8 @@ const isBack = (k: string) => k === "x" || k === "Escape" || k === "Backspace";
 // Read-only handle for automated playtests (tools/playtest.mjs). Not used by the game itself.
 (window as unknown as { __ashveil: unknown }).__ashveil = { get mode() { return mode; }, get state() { return state; }, get ow() { return ow; }, get data() { return data; }, get moveOffers() { return moveOffers; }, get owRender() { return owRender; }, get world3d() { return world3d; }, sprites, startWildBattle,
   startTrainerBattle: (id: string, second?: string, partner?: string) => startTrainerBattle(data.getTrainer(id), () => {}, second ? data.getTrainer(second) : undefined, partner),
-  startWildBoss: (def: BossDef, partner?: string) => startWildBoss(def, () => {}, partner) };
+  startWildBoss: (def: BossDef, partner?: string) => startWildBoss(def, () => {}, partner),
+  runScript: (cmds: ScriptCmd[]) => startScript(runScript(cmds, state, data)) };
 
 // Letters are matched lower-case, so Shift (running) and Caps Lock don't change what a key does.
 const keyOf = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -366,6 +370,8 @@ function startScript(gen: Generator<ScriptRequest, any, any>, input?: unknown) {
     return;
   }
   if (req.kind === "warp") { ow.warpTo(String(req.map), req.x, req.y); startScript(gen); return; }
+  if (req.kind === "service") { openService(fieldHost, req.service, req.inherited, () => startScript(gen)); return; }
+  if (req.kind === "sheet") { const t = data.getTrainer(req.trainerId); fieldHost.show(new SheetScreen(fieldHost, t, teamOf(t.party), () => startScript(gen))); return; }
   if (req.kind === "shop") { mode = { kind: "screen", screen: new ShopScreen(data, state, req.shopId, () => startScript(gen)) }; return; }
   mode = { kind: "dialog", gen, req, cursor: 0, t0: performance.now() / 1000 };
 }
@@ -499,7 +505,7 @@ function fieldOptions(ps: PartyScreen, i: number): MenuOption[] {
 /** Items that can be held: held-effect items, mega stones and crystals. Giving one swaps out the old. */
 function openGiveItem(ps: PartyScreen, i: number) {
   const c = state.d.party[i];
-  const ids = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return state.d.bag[id] > 0 && it && (it.held || it.megaStone || it.zCrystal || it.category === "held"); });
+  const ids = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return state.d.bag[id] > 0 && canBeHeld(it); });
   if (!ids.length) { say("You have no items that can be held."); return; }
   mode = { kind: "screen", screen: new ListScreen("Give which item?", ids.map((id) => {
     const it = data.getItem(id);
@@ -601,56 +607,14 @@ function askMoves(c: Creature, moves: Id[], done: () => void): void {
   mode = { kind: "screen", screen: new MoveLearnScreen(data, sprites, c, move, (r) => { const lines = learnLines(data, c, move, r); say(lines[lines.length - 1]); next(); }) };
 }
 
-function openBag() {
-  const usable = Object.keys(state.d.bag).filter((id) => { const it = data.items.get(id); return it && (it.heal || it.levelUp || it.mint || it.inBattle?.calms || it.category === "evolution"); });
-  if (!usable.length) { say("Nothing usable here."); return; }
-  mode = { kind: "menu", title: "Bag", cursor: 0, back: openPauseMenu, items: usable.map((id) => ({ label: `${data.getItem(id).name} x${state.d.bag[id]}`, run: () => pickPatient(id) })) };
-}
-function pickPatient(id: Id) {
-  const it = data.getItem(id);
-  mode = { kind: "menu", title: `Use ${it.name} on`, cursor: 0, back: openBag, items: state.d.party.map((c) => ({
-    label: `${displayName(data, c)} Lv${c.level} ${c.hp}/${maxHpOf(c)}`,
-    run: () => {
-      // an Ether is for one move only
-      if (it.heal?.pp && !it.heal.everyMove) mode = { kind: "menu", title: `Restore the PP of which move?`, cursor: 0, back: () => pickPatient(id),
-        items: c.moves.map((mv, i) => ({ label: `${data.getMove(mv.id).name}  ${ppText({ ...mv, unlimited: data.getMove(mv.id).unlimited })}`, run: () => useOutside(it, c, i) })) };
-      else useOutside(it, c);
-    },
-  })) };
-}
-/** Uses something from the bag on one of the party outside battle. */
-function useOutside(it: ItemDef, c: Creature, move?: number) {
-  const id = it.id;
-  if (it.levelUp) {
-    const cap = state.levelCap(data);
-    if (c.level >= Math.min(100, cap)) { say(NO_EFFECT); return; }
-    const target = Math.min(100, cap, c.level + it.levelUp);
-    const wasFainted = c.hp <= 0;
-    const r = gainExp(data, c, expForLevel(target) - c.exp, cap);
-    if (wasFainted) c.hp = 0; // levelling up does not revive it
-    if (r.levelsGained <= 0) { say(NO_EFFECT); return; }
-    state.removeItem(id);
-    say(`${displayName(data, c)} grew to Lv. ${c.level}!${r.learned.length ? " Learned " + r.learned.map((m) => data.getMove(m).name).join(", ") + "." : ""}`);
-    askMoves(c, r.offered, () => playEvolutions([c], { kind: "levelUp", switches: state.d.switches }, () => (mode = { kind: "overworld" })));
-    if (mode.kind === "screen") return;
-  } else if (it.mint) {
-    if ((c.mintNature ?? c.nature) === it.mint.nature) { say(NO_EFFECT); return; }
-    // smelling the mint: its own nature stays, the stats grow as the mint's nature
-    c.mintNature = it.mint.nature === c.nature ? undefined : it.mint.nature;
-    state.removeItem(id);
-    say(`${displayName(data, c)}'s stats may grow differently now that it has smelled the ${it.name}!`);
-  } else if (it.category === "evolution") {
-    const back = mode;
-    playEvolutions([c], { kind: "item", item: id }, (n) => { if (n) { state.removeItem(id); mode = { kind: "overworld" }; } else { say("It had no effect."); mode = back; } });
-    return;
-  } else {
-    const lines = treat(data, id, c, displayName(data, c), move);
-    if (!lines) { say(NO_EFFECT); return; }
-    takeOut(id);
-    lines.forEach(say);
-  }
-  mode = { kind: "overworld" };
-}
+function openBag() { mode = { kind: "screen", screen: new BagScreen(fieldHost, openPauseMenu) }; }
+/** What the screens outside battle need from here. */
+const fieldHost: FieldHost = {
+  get data() { return data; }, get state() { return state; }, sprites, say: sayNow, trainer: () => trainerCard(),
+  show: (s) => { mode = { kind: "screen", screen: s }; },
+  askMoves: (c, moves, done) => askMoves(c, moves, done),
+  evolve: (list, trigger, done) => playEvolutions(list, trigger, done),
+};
 /** Something chosen from the bag leaves it right away, and comes back if the choice is taken back or it wasn't used up after all. What works
  *  again and again never leaves it. */
 const takeOut = (id: Id) => { if (!data.getItem(id).reusable) state.removeItem(id); };
@@ -685,11 +649,18 @@ function startWildBoss(def: BossDef, onEnd: (won: boolean) => void, partnerId?: 
 }
 /** second: a trainer who fights beside t; partnerId: one who fights beside the player. Either makes it a double battle. */
 function startTrainerBattle(t: TrainerDef, onEnd: (won: boolean) => void, second?: TrainerDef, partnerId?: Id) {
-  const foe = teamOf(t.party), { party, partner } = ourSide(partnerId), foePartner = second ? { trainer: second, from: foe.length } : undefined;
+  const foe = teamOf(t.party), foePartner = second ? { trainer: second, from: foe.length } : undefined;
   if (second) foe.push(...teamOf(second.party));
-  beginBattle(new Battle(data, party, foe, {
-    format: partner || second ? "doubles" : t.format, foeTrainer: t, partner, foePartner, offersShift: shiftStyle, ...battleOptions(t.party.some((p) => p.terastallize)),
-  }), false, t, onEnd);
+  const begin = () => {
+    const { party, partner } = ourSide(partnerId);
+    beginBattle(new Battle(data, party, foe, {
+      format: partner || second ? "doubles" : t.format, foeTrainer: t, partner, foePartner, offersShift: shiftStyle, ...battleOptions(t.party.some((p) => p.terastallize)),
+    }), false, t, onEnd);
+  };
+  // before a formal battle both sides show their teams, and the player says who leads
+  if (!t.formal) { begin(); return; }
+  const field = ow.map.battleTerrain ? data.terrains.get(ow.map.battleTerrain)?.name : undefined;
+  fieldHost.show(new SheetScreen(fieldHost, t, foe, () => {}, begin, field ? `Field: ${field}` : ""));
 }
 function beginBattle(b: Battle, wild: boolean, trainer: TrainerDef | undefined, onEnd: (won: boolean) => void, intro?: string, tier = trainer?.aiTier ?? 1) {
   if (!state.d.party.some((c) => c.hp > 0)) { say("Your team can't fight!"); return; }
@@ -765,11 +736,11 @@ function finishBattle(m: BattleMode) {
   if (b.winner === 0 && reward) { state.d.money += reward; say(`Got ${reward} money.`); }
   if (b.winner !== 1 && b.moneyScattered > 0) { state.d.money += b.moneyScattered * b.prizeMultiplier; say(`Picked up ${b.moneyScattered * b.prizeMultiplier} money!`); }
   if (b.winner === 1) {
-    state.d.money = Math.floor(state.d.money / 2);
+    const lost = state.payLoss(data);
     state.d.party.forEach((c) => healCreature(data, c));
     const r = state.d.respawn;
     if (r) { ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); } else ow.warpTo(String(data.world.startMap), data.world.startX, data.world.startY);
-    say("Your team collapsed. You stagger back to safety...");
+    say(`Your team collapsed. You stagger back to safety...${lost ? ` (${lost} money lost)` : ""}`);
   } else if (b.sides[0].teams[1]?.trainer) { // whoever fights beside the player looks after everyone when it is over
     state.d.party.forEach((c) => healCreature(data, c));
     say(`${trainerLabel(b.sides[0].teams[1].trainer)} patched up your team.`);
@@ -1338,7 +1309,7 @@ function drawFrame(now: number) {
   if (toast && !quiet()) {
     const lines = gfxWrap(toast.text, W - 60, 12);
     // with a menu open the notice goes to the bottom so it never covers the choices
-    const top = mode.kind === "menu" || mode.kind === "screen" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 56;
+    const top = mode.kind === "screen" ? 4 : mode.kind === "menu" || (mode.kind === "battle" && mode.overlay) ? H - 24 - lines.length * 16 : 56;
     fillRound(20, top, W - 40, 12 + lines.length * 16, 8, "rgba(13,19,32,0.88)");
     ctx.fillStyle = PAL.accent; ctx.fillRect(28, top + 6, 3, lines.length * 16);
     lines.forEach((l, i) => outlined(l, W / 2, top + 19 + i * 16, "#fff", 12, "center", "normal"));

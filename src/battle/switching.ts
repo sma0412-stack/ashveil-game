@@ -432,7 +432,7 @@ export const switching = part({
   /** Whether the player gets to switch before the opponent's next creature comes in: in single battles against one trainer. */
   mayShift(): boolean {
     const c = this.sides[0].active[0];
-    return !!this.opts.offersShift && !this.opts.wild && !this.multi && !!c && !c.fainted && !this.arriving.length && c.locked?.kind !== "rampage" && this.benchFor(0).length > 0;
+    return !!this.opts.offersShift && !this.formal && !this.opts.wild && !this.multi && !!c && !c.fainted && !this.arriving.length && c.locked?.kind !== "rampage" && this.benchFor(0).length > 0;
   },
   /** The player's answer to `offer`: whom to send in (party index), or null to leave everything as it is. */
   answerShift(to: number | null): void {

@@ -18,16 +18,11 @@ describe("nature mints", () => {
     expect(after).toEqual(calcStats(data, mon(data, "1", 50, { nature: other.id })));
   });
 
-  it("the real data has the 21 mints and none is for sale or placed in the world", async () => {
+  it("the real data has the 21 mints, each for a nature that exists", async () => {
     const { loadGameDataFromDir } = await import("../src/core/nodeReader");
     const data = await loadGameDataFromDir("data");
     const mints = [...data.items.values()].filter((it) => it.mint);
     expect(mints.length).toBe(21);
-    for (const m of mints) {
-      expect(data.natures.has(m.mint!.nature)).toBe(true);
-      expect(m.price ?? 0).toBe(0);
-    }
-    const stock = JSON.stringify(data.progression.shops ?? {}), world = JSON.stringify(data.world);
-    for (const m of mints) { expect(stock).not.toContain(`"${m.id}"`); expect(world).not.toContain(`"${m.id}"`); }
+    for (const m of mints) expect(data.natures.has(m.mint!.nature)).toBe(true);
   });
 });

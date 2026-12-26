@@ -261,6 +261,9 @@ export class GameData {
           if (m) chk(!!m.legend[m.tiles[c.y]?.[c.x]] && !m.legend[m.tiles[c.y][c.x]].solid, `${where}: warp lands on a solid/missing tile of ${c.map}`);
           break;
         }
+        case "shop": chk(!!this.progression.shops?.[c.shop], `${where}: unknown shop ${c.shop}`); break;
+        case "service": chk(["remember", "catchUp", "train"].includes(c.service), `${where}: unknown service ${c.service}`); break;
+        case "sheet": chk(this.trainers.has(String(c.trainer)), `${where}: unknown trainer ${c.trainer}`); break;
         case "setChapter": chk(this.progression.chapters.some((ch) => ch.id === c.chapter), `${where}: unknown chapter ${c.chapter}`); break;
         case "addRep": if (factions) chk(factions.some((f) => f.id === c.faction), `${where}: unknown faction ${c.faction}`); break;
         case "unlockFastTravel": chk(nodes.has(c.node), `${where}: unknown fast travel node ${c.node}`); break;
@@ -374,6 +377,7 @@ export class GameData {
         }
         if (ch.confluenceField) chk(this.terrains.has(ch.confluenceField), `chapter ${ch.id}: unknown confluenceField ${ch.confluenceField}`);
       }
+      for (const share of [pr.lossFee, pr.wildHiddenAbility]) chk(share === undefined || (share >= 0 && share <= 1), "progression: lossFee and wildHiddenAbility go from 0 to 1");
       if (pr.wildItem) chk(this.items.has(pr.wildItem.item) && pr.wildItem.chance >= 0 && pr.wildItem.chance <= 1, "progression: wildItem needs a known item and a chance from 0 to 1");
       const facIds = new Set((pr.factions ?? []).map((f) => f.id));
       for (const f of pr.factions ?? []) {
@@ -503,6 +507,7 @@ export class GameData {
         if (z.from) chk(this.moves.has(z.from) && !!z.species?.length, `item ${it.id}: zCrystal starts from unknown move ${z.from}, or names no species`);
         for (const id of z.species ?? []) chk(this.species.has(String(id)), `item ${it.id}: zCrystal names unknown species ${id}`);
       }
+      chk((it.category === "machine") === !!it.teaches && (!it.teaches || this.moves.has(it.teaches)), `item ${it.id}: a tablet teaches one known move (teaches)`);
       if (it.megaStone) {
         for (const p of [it.megaStone, ...(it.megaStone.others ?? [])]) {
           chk(this.species.has(String(p.baseForm)), `item ${it.id}: unknown baseForm ${p.baseForm}`);
@@ -514,6 +519,7 @@ export class GameData {
     for (const t of this.trainers.values()) {
       chk(t.format !== "doubles" || t.party.length >= 2, `trainer ${t.id}: doubles needs 2+ creatures`);
       chk(isTier(t.aiTier), `trainer ${t.id}: aiTier must be 0 to 3`);
+      chk(!t.formal || !t.items?.length, `trainer ${t.id}: nobody uses items in a formal battle`);
       for (const id of t.items ?? []) { const it = this.items.get(id); chk(!!it && !!(it.heal || it.inBattle), `trainer ${t.id}: item ${id} ${it ? "is of no use in battle" : "is unknown"}`); }
       t.party.forEach((p, i) => {
         const where = `trainer ${t.id} slot ${i}`;

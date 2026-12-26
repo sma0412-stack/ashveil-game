@@ -30,6 +30,14 @@ describe('battle style "shift"', () => {
     b.answerShift(1); // nothing was asked
     expect(active(b, 0).ref.speciesId).toBe("4");
   });
+  it("nobody is asked in a formal battle", async () => {
+    const { one, singles } = await lab(parts);
+    const foeTrainer = { id: "t", name: "T", format: "singles" as const, aiTier: 1, party: [], formal: true };
+    const b = singles([one("4", ["idle"]), one("2", ["idle"])], [one("1", ["idle"]), one("3", ["idle"])], { offersShift: true, foeTrainer });
+    active(b, 1).hp = 0;
+    turn(b, [use(0)], [use(0)]);
+    expect(b.offer).toBeNull();
+  });
   it("is told what an illusion shows", async () => {
     const { one, singles } = await lab(parts);
     const b = singles([one("4", ["idle"]), one("2", ["idle"])], [one("1", ["idle"]), one("3", ["idle"], { ability: "veil" }), one("5", ["idle"])], { offersShift: true });

@@ -1,5 +1,7 @@
 #include "ashveil/world.h"
 
+#include "ashveil/training.h"
+
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
@@ -76,7 +78,20 @@ ScriptRunner::Status ScriptRunner::run() {
       auto t = get(c, "trainer");
       state_.d.partner = t ? std::optional<Id>(idOf(*t)) : std::nullopt;
     } else if (cmd == "puzzle") state_.setPuzzle(str(get(c, "key")), str(get(c, "state")));
-    else if (cmd == "shop") {
+    else if (cmd == "service") {
+      request_ = ScriptRequest{};
+      request_.kind = ScriptRequest::Service;
+      request_.service = str(get(c, "service"));
+      request_.inherited = truthy(get(c, "inherited"));
+      pending_ = &c;
+      return status_ = Status::Waiting;
+    } else if (cmd == "sheet") {
+      request_ = ScriptRequest{};
+      request_.kind = ScriptRequest::Sheet;
+      request_.trainerId = idOf(c.at("trainer"));
+      pending_ = &c;
+      return status_ = Status::Waiting;
+    } else if (cmd == "shop") {
       request_ = ScriptRequest{};
       request_.kind = ScriptRequest::Shop;
       request_.shopId = idOf(c.at("shop"));
@@ -284,6 +299,7 @@ std::optional<Creature> pickWild(const GameData& d, const Id& mapId, Rng& rng) {
       CreateOptions o;
       o.speciesId = idOf(e.at("speciesId"));
       o.level = randInt(rng, static_cast<int>(num(get(e, "minLevel"), 1)), static_cast<int>(num(get(e, "maxLevel"), 1)));
+      o.ability = wildAbility(d, o.speciesId, rng);
       Creature wild = createCreature(d, o, rng);
       if (auto rare = get(d.progression, "wildItem")) if (rng.next() < num(get(*rare, "chance"), 0)) wild.item = idOf(rare->at("item"));
       return wild;

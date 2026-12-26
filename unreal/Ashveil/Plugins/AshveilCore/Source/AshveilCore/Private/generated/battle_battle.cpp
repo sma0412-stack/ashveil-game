@@ -10,8 +10,9 @@ V Battle_new(const Args& a) {
   static const js::Access a_rawWeatherDef{Battle_get_rawWeatherDef, nullptr};
   static const js::Access a_trickRoom{Battle_get_trickRoom, nullptr};
   static const js::Access a_fallbackMove{Battle_get_fallbackMove, nullptr};
+  static const js::Access a_formal{Battle_get_formal, nullptr};
   static const js::Access a_isBossBattle{Battle_get_isBossBattle, nullptr};
-  static const js::Class cls{{k_slotsPerSide, &a_slotsPerSide}, {k_multi, &a_multi}, {k_activeWeather, &a_activeWeather}, {k_rawWeatherDef, &a_rawWeatherDef}, {k_trickRoom, &a_trickRoom}, {k_fallbackMove, &a_fallbackMove}, {k_isBossBattle, &a_isBossBattle}};
+  static const js::Class cls{{k_slotsPerSide, &a_slotsPerSide}, {k_multi, &a_multi}, {k_activeWeather, &a_activeWeather}, {k_rawWeatherDef, &a_rawWeatherDef}, {k_trickRoom, &a_trickRoom}, {k_fallbackMove, &a_fallbackMove}, {k_formal, &a_formal}, {k_isBossBattle, &a_isBossBattle}};
   const V self = V::obj(cls);
   self.put(k_data, V());
   self.put(k_opts, V());
@@ -264,6 +265,10 @@ V Battle_get_trickRoom(const V& self) {
 
 V Battle_get_fallbackMove(const V& self) {
   return self.get(k_data).get(k_moves).mGet(s_fallback).nn(c_FALLBACK_MOVE()); return V();
+}
+
+V Battle_get_formal(const V& self) {
+  return V(self.get(k_sides).at(1.0).get(k_teams).some([&](const V& t_, const V&) -> bool { return t_.get(k_trainer).oget(k_formal).b(); })); return V();
 }
 
 V Battle_get_isBossBattle(const V& self) {

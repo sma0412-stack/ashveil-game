@@ -8,6 +8,7 @@
 THIRD_PARTY_INCLUDES_START
 #include "ashveil/ai.h"
 #include "ashveil/battle.h"
+#include "ashveil/training.h"
 #include "ashveil/world.h"
 THIRD_PARTY_INCLUDES_END
 

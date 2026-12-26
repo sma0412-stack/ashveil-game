@@ -9,6 +9,7 @@
 #include <memory>
 #include <sstream>
 
+#include "ashveil/training.h"
 #include "ashveil/world.h"
 
 using namespace ashveil;
@@ -32,6 +33,8 @@ json requestToJson(const ScriptRequest& r) {
     case ScriptRequest::BossBattle: j = {{"kind", "bossBattle"}, {"bossId", r.bossId}}; if (r.partnerId) j["partnerId"] = *r.partnerId; break;
     case ScriptRequest::Warp: j = {{"kind", "warp"}, {"map", r.map}, {"x", r.x}, {"y", r.y}}; break;
     case ScriptRequest::Shop: j = {{"kind", "shop"}, {"shopId", r.shopId}}; break;
+    case ScriptRequest::Service: j = {{"kind", "service"}, {"service", r.service}, {"inherited", r.inherited}}; break;
+    case ScriptRequest::Sheet: j = {{"kind", "sheet"}, {"trainerId", r.trainerId}}; break;
   }
   return j;
 }
@@ -118,6 +121,7 @@ int main(int argc, char** argv) {
       else if (o == "addVar") s.addVar(op["key"], op["value"].get<long long>());
       else if (o == "setChapter") { bool r = s.setChapter(d, op["chapter"].get<int>()); if (r != op["result"].get<bool>()) { fail("setChapter result", r, plain(op)); good = false; } }
       else if (o == "removeItem") { bool r = s.removeItem(op["item"].get<std::string>(), op["qty"].get<long long>()); if (r != op["result"].get<bool>()) { fail("removeItem result", r, plain(op)); good = false; } }
+      else if (o == "payLoss") { const long long r = s.payLoss(d); if (r != op["result"].get<long long>()) { fail("payLoss result", r, plain(op)); good = false; } }
       else if (o == "buy" || o == "sell") {
         nlohmann::json stock = s.shopStock(d, op["shop"].get<std::string>());
         if (stock != plain(op["stock"])) { fail("shopStock", stock, plain(op["stock"])); good = false; }
@@ -134,6 +138,7 @@ int main(int argc, char** argv) {
       nlohmann::json got = {{"tera", o.teraAllowed[0]}, {"crests", o.crests[0]}, {"snags", o.snags}, {"criticalCapture", o.criticalCapture}, {"caught", o.caught}};
       if (got != plain(c["battleRules"])) { fail("battleRules", got, plain(c["battleRules"])); good = false; }
     }
+    if (s.catchUpLevel(d) != c["catchUpLevel"].get<int>()) { fail("catchUpLevel", s.catchUpLevel(d), plain(c["catchUpLevel"])); good = false; }
     if (s.levelCap(d) != c["levelCap"].get<int>()) { fail("levelCap", s.levelCap(d), plain(c["levelCap"])); good = false; }
     for (const auto& t : c["tiers"]) {
       const json* tier = s.repTier(t["faction"]);
@@ -175,6 +180,26 @@ int main(int argc, char** argv) {
     if (got != plain(c["lines"])) { fail("medicine " + c["item"].get<std::string>(), got, plain(c["lines"])); good = false; }
     if (clean(creatureToJson(cr)) != clean(c["after"])) { fail("creature after medicine " + c["item"].get<std::string>(), clean(creatureToJson(cr)), clean(c["after"])); good = false; }
     if (good) ok["medicine"]++;
+  }
+
+  // ---- preparing between battles
+  for (const auto& c : cases["training"]) {
+    GameData& d = dataFor(c["dataset"]);
+    Creature cr = creatureFromJson(c["creature"]);
+    bool good = true;
+    for (const auto& op : c["ops"]) {
+      const std::string o = op["op"];
+      nlohmann::json got;
+      if (o == "remember") got = rememberable(d, cr, op["inherited"].get<bool>());
+      else if (o == "tablet") { const std::string r = tabletFails(d, cr, op["move"].get<std::string>()); if (!r.empty()) got = r; }
+      else if (o == "learn") got = learnMove(d, cr, op["move"].get<std::string>(), op["forget"].get<int>());
+      else if (o == "catchUp") { const ExpResult r = catchUp(d, cr, op["level"].get<int>(), op["cap"].get<int>()); got = {{"levelsGained", r.levelsGained}, {"learned", r.learned}, {"offered", r.offered}}; }
+      else if (o == "train") got = train(d, cr, op["stat"].get<int>(), op["value"].get<int>());
+      else if (o == "ability") { if (auto a = newAbility(d, cr, op["item"])) { got = *a; cr.ability = *a; } }
+      if (got != plain(op["result"])) { fail("training " + o, got, plain(op)); good = false; }
+    }
+    if (clean(creatureToJson(cr)) != clean(c["after"])) { fail("creature after training", clean(creatureToJson(cr)), clean(c["after"])); good = false; }
+    if (good) ok["training"]++;
   }
 
   // ---- encounters

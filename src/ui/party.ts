@@ -53,6 +53,8 @@ export interface PartyScreenOpts {
   say: (s: string) => void;
   /** Whether the summary lets moves be reordered (not during a battle). Default true. */
   summaryReorder?: boolean;
+  /** Something to say about each creature where its HP would be: whether it can learn a move, how many levels it would rise. */
+  note?: (index: number) => { text: string; color: string } | undefined;
 }
 
 /** The party screen as in the mainline games: six slots, a Cancel button, a menu for the chosen creature. */
@@ -140,10 +142,14 @@ export class PartyScreen implements Screen {
       genderMark(e.gender, x + 64 + Math.min(110, c.measureText(e.name).width), y + 19);
       outlined(`Lv${e.level}`, x + w - 10, y + 19, PAL.accent, 11, "right");
       let bx = x + 60;
+      const note = this.o.note?.(i);
       if (e.fainted) bx += statusBadge("fnt", bx, y + 26); else if (e.status) bx += statusBadge(e.status, bx, y + 26);
-      outlined("HP", bx + 2, y + 35, PAL.accent, 9);
-      hpBar(bx + 20, y + 28, x + w - 12 - (bx + 20), e.hp / Math.max(1, e.maxHp));
-      outlined(`${e.hp} / ${e.maxHp}`, x + w - 10, y + 53, "#fff", 11, "right");
+      if (note) outlined(note.text, x + 60, y + 50, note.color, 12);
+      else {
+        outlined("HP", bx + 2, y + 35, PAL.accent, 9);
+        hpBar(bx + 20, y + 28, x + w - 12 - (bx + 20), e.hp / Math.max(1, e.maxHp));
+        outlined(`${e.hp} / ${e.maxHp}`, x + w - 10, y + 53, "#fff", 11, "right");
+      }
       if (e.active) outlined("IN BATTLE", x + 60, y + 53, "#9ff0c8", 9);
     });
     // bottom bar: prompt and Cancel

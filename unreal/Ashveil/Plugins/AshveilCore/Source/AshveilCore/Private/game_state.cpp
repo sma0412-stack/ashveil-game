@@ -1,5 +1,9 @@
 #include "ashveil/game_state.h"
 
+#include <algorithm>
+
+#include "ashveil/training.h"
+
 namespace ashveil {
 
 GameState GameState::fresh(const GameData& data, long long seed) {
@@ -91,6 +95,18 @@ std::string GameState::sell(const GameData& data, const Id& id, long long qty) {
   removeItem(id, qty);
   d.money += each * qty;
   return "";
+}
+
+long long GameState::payLoss(const GameData& data) {
+  const long long fee = static_cast<long long>(jsFloor(static_cast<double>(d.money) * num(get(data.progression, "lossFee"), 0.5)));
+  d.money -= fee;
+  return fee;
+}
+
+int GameState::catchUpLevel(const GameData& data) const {
+  int top = 0;
+  for (const auto* list : {&d.party, &d.box}) for (const auto& c : *list) top = std::max(top, c.level);
+  return std::min(top, levelCap(data)) - CATCH_UP_GAP;
 }
 
 int GameState::levelCap(const GameData& data) const {

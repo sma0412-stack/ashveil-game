@@ -1448,7 +1448,11 @@ export interface ItemDef {
   id: Id;
   name: string;
   description?: string;
-  category: "healing" | "capture" | "battle" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine";
+  category: "healing" | "capture" | "battle" | "held" | "megaStone" | "zCrystal" | "key" | "evolution" | "medicine" | "machine";
+  /** A carved tablet: it teaches this move to whoever can learn it, again and again. */
+  teaches?: Id;
+  /** Outside battle: a creature's ability becomes its species' other ordinary one, or the hidden one. */
+  changesAbility?: "other" | "hidden";
   /** Outside battle: the holder's stats change as if it had this nature; its own nature stays (mints). */
   mint?: { nature: Id };
   /** Power when thrown with a flingsItem move, and the status or volatile it gives the target. */
@@ -2637,6 +2641,9 @@ export interface TrainerDef {
   items?: Id[];
   /** The player can't snag in this battle. */
   noSnagging?: boolean;
+  /** A formal battle: nothing from the bag on either side, and nobody is asked whether to switch when a foe goes down. The app shows both
+   *  teams before it begins. */
+  formal?: boolean;
 }
 
 // ---------- progression.json ----------
@@ -2689,6 +2696,10 @@ export interface ProgressionFile {
   expShare?: boolean;
   /** Something that one wild creature in so many holds (chance 0.01: one in a hundred). */
   wildItem?: { item: Id; chance: number };
+  /** Chance that a wild creature has its species' hidden ability. The others have one of the ordinary ones. */
+  wildHiddenAbility?: number;
+  /** Share of the player's money that a lost battle costs. Missing: half. */
+  lossFee?: number;
   /** Shops by id, opened by the script command { "cmd": "shop", "shop": id }. */
   shops?: Record<Id, ShopDef>;
   chapters: ChapterDef[];
@@ -2728,7 +2739,13 @@ export type ScriptCmd =
   | { cmd: "warp"; map: Id; x: number; y: number }
   | { cmd: "puzzle"; key: string; state: string }
   /** Opens a shop from progression.json; the script carries on when it closes. */
-  | { cmd: "shop"; shop: Id };
+  | { cmd: "shop"; shop: Id }
+  /** Somebody helps the player's creatures to prepare (src/core/training.ts); the script carries on when the player is done.
+   *  remember: moves they could know by now (inherited: also those their line hands down). catchUp: one that fell behind rises to two levels
+   *  below the strongest. train: effort values set as the player likes. */
+  | { cmd: "service"; service: "remember" | "catchUp" | "train"; inherited?: boolean }
+  /** Shows a trainer's team: species, abilities, items and moves. */
+  | { cmd: "sheet"; trainer: Id };
 
 export type Condition =
   | { switch: string; is?: boolean }

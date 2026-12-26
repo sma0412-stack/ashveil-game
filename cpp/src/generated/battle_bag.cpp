@@ -30,6 +30,7 @@ V Battle_deafTo(const V& self, const Args& a) {
 V Battle_itemFails(const V& self, const Args& a) {
   const V& user_ = a[0]; const V& itemId_ = a[1]; const V& partyIndex_ = a[2]; const V& moveIndex_ = a[3]; const V& at_ = a[4];
   const V item_ = GameData_getItem(self.get(k_data), {itemId_}); const V use_ = item_.get(k_inBattle); const V side_ = Battle_ownSide(self, {user_});
+  if (Battle_get_formal(self).b()) { return s_Nothing_from_the_bag_in_a_formal; }
   if (item_.get(k_capture).b()) { return Battle_ballFails(self, {user_, at_}); }
   if (use_.oget(k_escape).b()) { return ((!self.get(k_opts).get(k_wild).b() || !user_.get(k_mine).b()) ? s_There_s_no_running_from_a_traine : (Battle_get_isBossBattle(self).b() ? s_You_can_t_run_from_this_fight : V::null())); }
   if (use_.oget(k_wakesAll).b()) { return (Battle_allActive(self, {}).some([&](const V& c2_, const V&) -> bool { return (c2_.get(k_status).is(s_slp) && !Battle_deafTo(self, {c2_, item_}).b()); }) ? V::null() : c_NO_EFFECT()); }

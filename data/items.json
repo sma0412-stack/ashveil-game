@@ -10590,5 +10590,2772 @@
       }
     },
     "description": "A wild creature that holds it is far stronger. For any other holder it only gives off a light in every colour."
+  },
+  {
+    "id": "tablet-acid-spray",
+    "name": "Acid Spray Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Acid Spray, and it never wears out.",
+    "teaches": "acid-spray",
+    "price": 1000
+  },
+  {
+    "id": "tablet-acrobatics",
+    "name": "Acrobatics Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Acrobatics, and it never wears out.",
+    "teaches": "acrobatics",
+    "price": 1000
+  },
+  {
+    "id": "tablet-aerial-ace",
+    "name": "Aerial Ace Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Aerial Ace, and it never wears out.",
+    "teaches": "aerial-ace",
+    "price": 2000
+  },
+  {
+    "id": "tablet-after-you",
+    "name": "After You Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn After You, and it never wears out.",
+    "teaches": "after-you",
+    "price": 2500
+  },
+  {
+    "id": "tablet-agility",
+    "name": "Agility Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Agility, and it never wears out.",
+    "teaches": "agility",
+    "price": 2500
+  },
+  {
+    "id": "tablet-air-cutter",
+    "name": "Air Cutter Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Air Cutter, and it never wears out.",
+    "teaches": "air-cutter",
+    "price": 2000
+  },
+  {
+    "id": "tablet-air-slash",
+    "name": "Air Slash Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Air Slash, and it never wears out.",
+    "teaches": "air-slash",
+    "price": 2000
+  },
+  {
+    "id": "tablet-alluring-voice",
+    "name": "Alluring Voice Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Alluring Voice, and it never wears out.",
+    "teaches": "alluring-voice",
+    "price": 4000
+  },
+  {
+    "id": "tablet-ally-switch",
+    "name": "Ally Switch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Ally Switch, and it never wears out.",
+    "teaches": "ally-switch",
+    "price": 2500
+  },
+  {
+    "id": "tablet-amnesia",
+    "name": "Amnesia Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Amnesia, and it never wears out.",
+    "teaches": "amnesia",
+    "price": 2500
+  },
+  {
+    "id": "tablet-aqua-tail",
+    "name": "Aqua Tail Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Aqua Tail, and it never wears out.",
+    "teaches": "aqua-tail",
+    "price": 8000
+  },
+  {
+    "id": "tablet-arenite-wall",
+    "name": "Arenite Wall Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Arenite Wall, and it never wears out.",
+    "teaches": "arenite-wall",
+    "price": 2500
+  },
+  {
+    "id": "tablet-assurance",
+    "name": "Assurance Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Assurance, and it never wears out.",
+    "teaches": "assurance",
+    "price": 2000
+  },
+  {
+    "id": "tablet-attract",
+    "name": "Attract Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Attract, and it never wears out.",
+    "teaches": "attract",
+    "price": 2500
+  },
+  {
+    "id": "tablet-aura-sphere",
+    "name": "Aura Sphere Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Aura Sphere, and it never wears out.",
+    "teaches": "aura-sphere",
+    "price": 4000
+  },
+  {
+    "id": "tablet-aurora-veil",
+    "name": "Aurora Veil Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Aurora Veil, and it never wears out.",
+    "teaches": "aurora-veil",
+    "price": 2500
+  },
+  {
+    "id": "tablet-avalanche",
+    "name": "Avalanche Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Avalanche, and it never wears out.",
+    "teaches": "avalanche",
+    "price": 2000
+  },
+  {
+    "id": "tablet-baton-pass",
+    "name": "Baton Pass Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Baton Pass, and it never wears out.",
+    "teaches": "baton-pass",
+    "price": 2500
+  },
+  {
+    "id": "tablet-beat-up",
+    "name": "Beat Up Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Beat Up, and it never wears out.",
+    "teaches": "beat-up",
+    "price": 1000
+  },
+  {
+    "id": "tablet-bind",
+    "name": "Bind Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bind, and it never wears out.",
+    "teaches": "bind",
+    "price": 1000
+  },
+  {
+    "id": "tablet-blast-burn",
+    "name": "Blast Burn Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Blast Burn, and it never wears out.",
+    "teaches": "blast-burn",
+    "price": 8000
+  },
+  {
+    "id": "tablet-blaze-kick",
+    "name": "Blaze Kick Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Blaze Kick, and it never wears out.",
+    "teaches": "blaze-kick",
+    "price": 4000
+  },
+  {
+    "id": "tablet-blizzard",
+    "name": "Blizzard Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Blizzard, and it never wears out.",
+    "teaches": "blizzard",
+    "price": 8000
+  },
+  {
+    "id": "tablet-block",
+    "name": "Block Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Block, and it never wears out.",
+    "teaches": "block",
+    "price": 2500
+  },
+  {
+    "id": "tablet-body-press",
+    "name": "Body Press Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Body Press, and it never wears out.",
+    "teaches": "body-press",
+    "price": 4000
+  },
+  {
+    "id": "tablet-body-slam",
+    "name": "Body Slam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Body Slam, and it never wears out.",
+    "teaches": "body-slam",
+    "price": 4000
+  },
+  {
+    "id": "tablet-bounce",
+    "name": "Bounce Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bounce, and it never wears out.",
+    "teaches": "bounce",
+    "price": 4000
+  },
+  {
+    "id": "tablet-brave-bird",
+    "name": "Brave Bird Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Brave Bird, and it never wears out.",
+    "teaches": "brave-bird",
+    "price": 8000
+  },
+  {
+    "id": "tablet-breaking-swipe",
+    "name": "Breaking Swipe Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Breaking Swipe, and it never wears out.",
+    "teaches": "breaking-swipe",
+    "price": 2000
+  },
+  {
+    "id": "tablet-brick-break",
+    "name": "Brick Break Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Brick Break, and it never wears out.",
+    "teaches": "brick-break",
+    "price": 2000
+  },
+  {
+    "id": "tablet-brine",
+    "name": "Brine Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Brine, and it never wears out.",
+    "teaches": "brine",
+    "price": 2000
+  },
+  {
+    "id": "tablet-brutal-swing",
+    "name": "Brutal Swing Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Brutal Swing, and it never wears out.",
+    "teaches": "brutal-swing",
+    "price": 2000
+  },
+  {
+    "id": "tablet-bug-bite",
+    "name": "Bug Bite Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bug Bite, and it never wears out.",
+    "teaches": "bug-bite",
+    "price": 2000
+  },
+  {
+    "id": "tablet-bug-buzz",
+    "name": "Bug Buzz Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bug Buzz, and it never wears out.",
+    "teaches": "bug-buzz",
+    "price": 8000
+  },
+  {
+    "id": "tablet-bulk-up",
+    "name": "Bulk Up Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bulk Up, and it never wears out.",
+    "teaches": "bulk-up",
+    "price": 2500
+  },
+  {
+    "id": "tablet-bulldoze",
+    "name": "Bulldoze Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bulldoze, and it never wears out.",
+    "teaches": "bulldoze",
+    "price": 2000
+  },
+  {
+    "id": "tablet-bullet-seed",
+    "name": "Bullet Seed Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Bullet Seed, and it never wears out.",
+    "teaches": "bullet-seed",
+    "price": 1000
+  },
+  {
+    "id": "tablet-burning-jealousy",
+    "name": "Burning Jealousy Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Burning Jealousy, and it never wears out.",
+    "teaches": "burning-jealousy",
+    "price": 2000
+  },
+  {
+    "id": "tablet-calm-mind",
+    "name": "Calm Mind Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Calm Mind, and it never wears out.",
+    "teaches": "calm-mind",
+    "price": 2500
+  },
+  {
+    "id": "tablet-captivate",
+    "name": "Captivate Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Captivate, and it never wears out.",
+    "teaches": "captivate",
+    "price": 2500
+  },
+  {
+    "id": "tablet-celebrate",
+    "name": "Celebrate Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Celebrate, and it never wears out.",
+    "teaches": "celebrate",
+    "price": 2500
+  },
+  {
+    "id": "tablet-charge",
+    "name": "Charge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Charge, and it never wears out.",
+    "teaches": "charge",
+    "price": 2500
+  },
+  {
+    "id": "tablet-charge-beam",
+    "name": "Charge Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Charge Beam, and it never wears out.",
+    "teaches": "charge-beam",
+    "price": 1000
+  },
+  {
+    "id": "tablet-charm",
+    "name": "Charm Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Charm, and it never wears out.",
+    "teaches": "charm",
+    "price": 2500
+  },
+  {
+    "id": "tablet-chilling-water",
+    "name": "Chilling Water Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Chilling Water, and it never wears out.",
+    "teaches": "chilling-water",
+    "price": 1000
+  },
+  {
+    "id": "tablet-close-combat",
+    "name": "Close Combat Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Close Combat, and it never wears out.",
+    "teaches": "close-combat",
+    "price": 8000
+  },
+  {
+    "id": "tablet-coaching",
+    "name": "Coaching Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Coaching, and it never wears out.",
+    "teaches": "coaching",
+    "price": 2500
+  },
+  {
+    "id": "tablet-confide",
+    "name": "Confide Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Confide, and it never wears out.",
+    "teaches": "confide",
+    "price": 2500
+  },
+  {
+    "id": "tablet-confuse-ray",
+    "name": "Confuse Ray Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Confuse Ray, and it never wears out.",
+    "teaches": "confuse-ray",
+    "price": 2500
+  },
+  {
+    "id": "tablet-corrosive-gas",
+    "name": "Corrosive Gas Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Corrosive Gas, and it never wears out.",
+    "teaches": "corrosive-gas",
+    "price": 2500
+  },
+  {
+    "id": "tablet-cosmic-power",
+    "name": "Cosmic Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Cosmic Power, and it never wears out.",
+    "teaches": "cosmic-power",
+    "price": 2500
+  },
+  {
+    "id": "tablet-covet",
+    "name": "Covet Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Covet, and it never wears out.",
+    "teaches": "covet",
+    "price": 2000
+  },
+  {
+    "id": "tablet-cross-poison",
+    "name": "Cross Poison Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Cross Poison, and it never wears out.",
+    "teaches": "cross-poison",
+    "price": 2000
+  },
+  {
+    "id": "tablet-crunch",
+    "name": "Crunch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Crunch, and it never wears out.",
+    "teaches": "crunch",
+    "price": 4000
+  },
+  {
+    "id": "tablet-curse",
+    "name": "Curse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Curse, and it never wears out.",
+    "teaches": "curse",
+    "price": 2500
+  },
+  {
+    "id": "tablet-cut",
+    "name": "Cut Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Cut, and it never wears out.",
+    "teaches": "cut",
+    "price": 1000
+  },
+  {
+    "id": "tablet-dark-pulse",
+    "name": "Dark Pulse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dark Pulse, and it never wears out.",
+    "teaches": "dark-pulse",
+    "price": 4000
+  },
+  {
+    "id": "tablet-darkest-lariat",
+    "name": "Darkest Lariat Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Darkest Lariat, and it never wears out.",
+    "teaches": "darkest-lariat",
+    "price": 4000
+  },
+  {
+    "id": "tablet-dazzling-gleam",
+    "name": "Dazzling Gleam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dazzling Gleam, and it never wears out.",
+    "teaches": "dazzling-gleam",
+    "price": 4000
+  },
+  {
+    "id": "tablet-defog",
+    "name": "Defog Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Defog, and it never wears out.",
+    "teaches": "defog",
+    "price": 2500
+  },
+  {
+    "id": "tablet-deluge",
+    "name": "Deluge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Deluge, and it never wears out.",
+    "teaches": "deluge",
+    "price": 2000
+  },
+  {
+    "id": "tablet-dig",
+    "name": "Dig Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dig, and it never wears out.",
+    "teaches": "dig",
+    "price": 4000
+  },
+  {
+    "id": "tablet-disarming-voice",
+    "name": "Disarming Voice Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Disarming Voice, and it never wears out.",
+    "teaches": "disarming-voice",
+    "price": 1000
+  },
+  {
+    "id": "tablet-dive",
+    "name": "Dive Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dive, and it never wears out.",
+    "teaches": "dive",
+    "price": 4000
+  },
+  {
+    "id": "tablet-double-edge",
+    "name": "Double-Edge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Double-Edge, and it never wears out.",
+    "teaches": "double-edge",
+    "price": 8000
+  },
+  {
+    "id": "tablet-double-team",
+    "name": "Double Team Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Double Team, and it never wears out.",
+    "teaches": "double-team",
+    "price": 2500
+  },
+  {
+    "id": "tablet-draco-meteor",
+    "name": "Draco Meteor Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Draco Meteor, and it never wears out.",
+    "teaches": "draco-meteor",
+    "price": 8000
+  },
+  {
+    "id": "tablet-dragon-cheer",
+    "name": "Dragon Cheer Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dragon Cheer, and it never wears out.",
+    "teaches": "dragon-cheer",
+    "price": 2500
+  },
+  {
+    "id": "tablet-dragon-claw",
+    "name": "Dragon Claw Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dragon Claw, and it never wears out.",
+    "teaches": "dragon-claw",
+    "price": 4000
+  },
+  {
+    "id": "tablet-dragon-dance",
+    "name": "Dragon Dance Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dragon Dance, and it never wears out.",
+    "teaches": "dragon-dance",
+    "price": 2500
+  },
+  {
+    "id": "tablet-dragon-pulse",
+    "name": "Dragon Pulse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dragon Pulse, and it never wears out.",
+    "teaches": "dragon-pulse",
+    "price": 4000
+  },
+  {
+    "id": "tablet-dragon-tail",
+    "name": "Dragon Tail Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dragon Tail, and it never wears out.",
+    "teaches": "dragon-tail",
+    "price": 2000
+  },
+  {
+    "id": "tablet-drain-punch",
+    "name": "Drain Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Drain Punch, and it never wears out.",
+    "teaches": "drain-punch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-draining-kiss",
+    "name": "Draining Kiss Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Draining Kiss, and it never wears out.",
+    "teaches": "draining-kiss",
+    "price": 1000
+  },
+  {
+    "id": "tablet-dream-eater",
+    "name": "Dream Eater Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dream Eater, and it never wears out.",
+    "teaches": "dream-eater",
+    "price": 8000
+  },
+  {
+    "id": "tablet-drill-run",
+    "name": "Drill Run Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Drill Run, and it never wears out.",
+    "teaches": "drill-run",
+    "price": 4000
+  },
+  {
+    "id": "tablet-dual-chop",
+    "name": "Dual Chop Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dual Chop, and it never wears out.",
+    "teaches": "dual-chop",
+    "price": 1000
+  },
+  {
+    "id": "tablet-dual-wingbeat",
+    "name": "Dual Wingbeat Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dual Wingbeat, and it never wears out.",
+    "teaches": "dual-wingbeat",
+    "price": 1000
+  },
+  {
+    "id": "tablet-dynamic-punch",
+    "name": "Dynamic Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Dynamic Punch, and it never wears out.",
+    "teaches": "dynamic-punch",
+    "price": 8000
+  },
+  {
+    "id": "tablet-earth-power",
+    "name": "Earth Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Earth Power, and it never wears out.",
+    "teaches": "earth-power",
+    "price": 8000
+  },
+  {
+    "id": "tablet-earthquake",
+    "name": "Earthquake Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Earthquake, and it never wears out.",
+    "teaches": "earthquake",
+    "price": 8000
+  },
+  {
+    "id": "tablet-echoed-voice",
+    "name": "Echoed Voice Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Echoed Voice, and it never wears out.",
+    "teaches": "echoed-voice",
+    "price": 1000
+  },
+  {
+    "id": "tablet-eerie-impulse",
+    "name": "Eerie Impulse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Eerie Impulse, and it never wears out.",
+    "teaches": "eerie-impulse",
+    "price": 2500
+  },
+  {
+    "id": "tablet-electric-terrain",
+    "name": "Electric Terrain Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Electric Terrain, and it never wears out.",
+    "teaches": "electric-terrain",
+    "price": 2500
+  },
+  {
+    "id": "tablet-electro-ball",
+    "name": "Electro Ball Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Electro Ball, and it never wears out.",
+    "teaches": "electro-ball",
+    "price": 1000
+  },
+  {
+    "id": "tablet-electroweb",
+    "name": "Electroweb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Electroweb, and it never wears out.",
+    "teaches": "electroweb",
+    "price": 1000
+  },
+  {
+    "id": "tablet-embargo",
+    "name": "Embargo Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Embargo, and it never wears out.",
+    "teaches": "embargo",
+    "price": 2500
+  },
+  {
+    "id": "tablet-encore",
+    "name": "Encore Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Encore, and it never wears out.",
+    "teaches": "encore",
+    "price": 2500
+  },
+  {
+    "id": "tablet-endeavor",
+    "name": "Endeavor Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Endeavor, and it never wears out.",
+    "teaches": "endeavor",
+    "price": 1000
+  },
+  {
+    "id": "tablet-endure",
+    "name": "Endure Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Endure, and it never wears out.",
+    "teaches": "endure",
+    "price": 2500
+  },
+  {
+    "id": "tablet-energy-ball",
+    "name": "Energy Ball Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Energy Ball, and it never wears out.",
+    "teaches": "energy-ball",
+    "price": 8000
+  },
+  {
+    "id": "tablet-expanding-force",
+    "name": "Expanding Force Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Expanding Force, and it never wears out.",
+    "teaches": "expanding-force",
+    "price": 4000
+  },
+  {
+    "id": "tablet-explosion",
+    "name": "Explosion Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Explosion, and it never wears out.",
+    "teaches": "explosion",
+    "price": 8000
+  },
+  {
+    "id": "tablet-facade",
+    "name": "Facade Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Facade, and it never wears out.",
+    "teaches": "facade",
+    "price": 2000
+  },
+  {
+    "id": "tablet-fake-tears",
+    "name": "Fake Tears Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fake Tears, and it never wears out.",
+    "teaches": "fake-tears",
+    "price": 2500
+  },
+  {
+    "id": "tablet-false-swipe",
+    "name": "False Swipe Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn False Swipe, and it never wears out.",
+    "teaches": "false-swipe",
+    "price": 1000
+  },
+  {
+    "id": "tablet-feather-dance",
+    "name": "Feather Dance Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Feather Dance, and it never wears out.",
+    "teaches": "feather-dance",
+    "price": 2500
+  },
+  {
+    "id": "tablet-fire-blast",
+    "name": "Fire Blast Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fire Blast, and it never wears out.",
+    "teaches": "fire-blast",
+    "price": 8000
+  },
+  {
+    "id": "tablet-fire-fang",
+    "name": "Fire Fang Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fire Fang, and it never wears out.",
+    "teaches": "fire-fang",
+    "price": 2000
+  },
+  {
+    "id": "tablet-fire-pledge",
+    "name": "Fire Pledge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fire Pledge, and it never wears out.",
+    "teaches": "fire-pledge",
+    "price": 4000
+  },
+  {
+    "id": "tablet-fire-punch",
+    "name": "Fire Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fire Punch, and it never wears out.",
+    "teaches": "fire-punch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-fire-spin",
+    "name": "Fire Spin Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fire Spin, and it never wears out.",
+    "teaches": "fire-spin",
+    "price": 1000
+  },
+  {
+    "id": "tablet-flame-charge",
+    "name": "Flame Charge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flame Charge, and it never wears out.",
+    "teaches": "flame-charge",
+    "price": 1000
+  },
+  {
+    "id": "tablet-flamethrower",
+    "name": "Flamethrower Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flamethrower, and it never wears out.",
+    "teaches": "flamethrower",
+    "price": 8000
+  },
+  {
+    "id": "tablet-flare-blitz",
+    "name": "Flare Blitz Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flare Blitz, and it never wears out.",
+    "teaches": "flare-blitz",
+    "price": 8000
+  },
+  {
+    "id": "tablet-flash",
+    "name": "Flash Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flash, and it never wears out.",
+    "teaches": "flash",
+    "price": 2500
+  },
+  {
+    "id": "tablet-flash-cannon",
+    "name": "Flash Cannon Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flash Cannon, and it never wears out.",
+    "teaches": "flash-cannon",
+    "price": 4000
+  },
+  {
+    "id": "tablet-fling",
+    "name": "Fling Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fling, and it never wears out.",
+    "teaches": "fling",
+    "price": 1000
+  },
+  {
+    "id": "tablet-flip-turn",
+    "name": "Flip Turn Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Flip Turn, and it never wears out.",
+    "teaches": "flip-turn",
+    "price": 2000
+  },
+  {
+    "id": "tablet-fly",
+    "name": "Fly Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Fly, and it never wears out.",
+    "teaches": "fly",
+    "price": 8000
+  },
+  {
+    "id": "tablet-focus-blast",
+    "name": "Focus Blast Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Focus Blast, and it never wears out.",
+    "teaches": "focus-blast",
+    "price": 8000
+  },
+  {
+    "id": "tablet-focus-energy",
+    "name": "Focus Energy Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Focus Energy, and it never wears out.",
+    "teaches": "focus-energy",
+    "price": 2500
+  },
+  {
+    "id": "tablet-focus-punch",
+    "name": "Focus Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Focus Punch, and it never wears out.",
+    "teaches": "focus-punch",
+    "price": 8000
+  },
+  {
+    "id": "tablet-foul-play",
+    "name": "Foul Play Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Foul Play, and it never wears out.",
+    "teaches": "foul-play",
+    "price": 8000
+  },
+  {
+    "id": "tablet-frenzy-plant",
+    "name": "Frenzy Plant Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Frenzy Plant, and it never wears out.",
+    "teaches": "frenzy-plant",
+    "price": 8000
+  },
+  {
+    "id": "tablet-frost-breath",
+    "name": "Frost Breath Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Frost Breath, and it never wears out.",
+    "teaches": "frost-breath",
+    "price": 2000
+  },
+  {
+    "id": "tablet-frustration",
+    "name": "Frustration Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Frustration, and it never wears out.",
+    "teaches": "frustration",
+    "price": 1000
+  },
+  {
+    "id": "tablet-future-sight",
+    "name": "Future Sight Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Future Sight, and it never wears out.",
+    "teaches": "future-sight",
+    "price": 8000
+  },
+  {
+    "id": "tablet-gastro-acid",
+    "name": "Gastro Acid Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Gastro Acid, and it never wears out.",
+    "teaches": "gastro-acid",
+    "price": 2500
+  },
+  {
+    "id": "tablet-giga-drain",
+    "name": "Giga Drain Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Giga Drain, and it never wears out.",
+    "teaches": "giga-drain",
+    "price": 2000
+  },
+  {
+    "id": "tablet-giga-impact",
+    "name": "Giga Impact Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Giga Impact, and it never wears out.",
+    "teaches": "giga-impact",
+    "price": 8000
+  },
+  {
+    "id": "tablet-grass-knot",
+    "name": "Grass Knot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Grass Knot, and it never wears out.",
+    "teaches": "grass-knot",
+    "price": 1000
+  },
+  {
+    "id": "tablet-grass-pledge",
+    "name": "Grass Pledge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Grass Pledge, and it never wears out.",
+    "teaches": "grass-pledge",
+    "price": 4000
+  },
+  {
+    "id": "tablet-grassy-glide",
+    "name": "Grassy Glide Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Grassy Glide, and it never wears out.",
+    "teaches": "grassy-glide",
+    "price": 1000
+  },
+  {
+    "id": "tablet-grassy-terrain",
+    "name": "Grassy Terrain Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Grassy Terrain, and it never wears out.",
+    "teaches": "grassy-terrain",
+    "price": 2500
+  },
+  {
+    "id": "tablet-gravity",
+    "name": "Gravity Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Gravity, and it never wears out.",
+    "teaches": "gravity",
+    "price": 2500
+  },
+  {
+    "id": "tablet-guard-swap",
+    "name": "Guard Swap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Guard Swap, and it never wears out.",
+    "teaches": "guard-swap",
+    "price": 2500
+  },
+  {
+    "id": "tablet-gunk-shot",
+    "name": "Gunk Shot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Gunk Shot, and it never wears out.",
+    "teaches": "gunk-shot",
+    "price": 8000
+  },
+  {
+    "id": "tablet-gyro-ball",
+    "name": "Gyro Ball Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Gyro Ball, and it never wears out.",
+    "teaches": "gyro-ball",
+    "price": 1000
+  },
+  {
+    "id": "tablet-hail",
+    "name": "Hail Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hail, and it never wears out.",
+    "teaches": "hail",
+    "price": 2500
+  },
+  {
+    "id": "tablet-happy-hour",
+    "name": "Happy Hour Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Happy Hour, and it never wears out.",
+    "teaches": "happy-hour",
+    "price": 2500
+  },
+  {
+    "id": "tablet-hard-press",
+    "name": "Hard Press Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hard Press, and it never wears out.",
+    "teaches": "hard-press",
+    "price": 1000
+  },
+  {
+    "id": "tablet-haze",
+    "name": "Haze Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Haze, and it never wears out.",
+    "teaches": "haze",
+    "price": 2500
+  },
+  {
+    "id": "tablet-heal-bell",
+    "name": "Heal Bell Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Heal Bell, and it never wears out.",
+    "teaches": "heal-bell",
+    "price": 2500
+  },
+  {
+    "id": "tablet-heat-crash",
+    "name": "Heat Crash Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Heat Crash, and it never wears out.",
+    "teaches": "heat-crash",
+    "price": 1000
+  },
+  {
+    "id": "tablet-heat-wave",
+    "name": "Heat Wave Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Heat Wave, and it never wears out.",
+    "teaches": "heat-wave",
+    "price": 8000
+  },
+  {
+    "id": "tablet-heavy-slam",
+    "name": "Heavy Slam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Heavy Slam, and it never wears out.",
+    "teaches": "heavy-slam",
+    "price": 1000
+  },
+  {
+    "id": "tablet-helping-hand",
+    "name": "Helping Hand Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Helping Hand, and it never wears out.",
+    "teaches": "helping-hand",
+    "price": 2500
+  },
+  {
+    "id": "tablet-hex",
+    "name": "Hex Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hex, and it never wears out.",
+    "teaches": "hex",
+    "price": 2000
+  },
+  {
+    "id": "tablet-hidden-power",
+    "name": "Hidden Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hidden Power, and it never wears out.",
+    "teaches": "hidden-power",
+    "price": 2000
+  },
+  {
+    "id": "tablet-high-horsepower",
+    "name": "High Horsepower Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn High Horsepower, and it never wears out.",
+    "teaches": "high-horsepower",
+    "price": 8000
+  },
+  {
+    "id": "tablet-hone-claws",
+    "name": "Hone Claws Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hone Claws, and it never wears out.",
+    "teaches": "hone-claws",
+    "price": 2500
+  },
+  {
+    "id": "tablet-hurricane",
+    "name": "Hurricane Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hurricane, and it never wears out.",
+    "teaches": "hurricane",
+    "price": 8000
+  },
+  {
+    "id": "tablet-hydro-cannon",
+    "name": "Hydro Cannon Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hydro Cannon, and it never wears out.",
+    "teaches": "hydro-cannon",
+    "price": 8000
+  },
+  {
+    "id": "tablet-hydro-pump",
+    "name": "Hydro Pump Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hydro Pump, and it never wears out.",
+    "teaches": "hydro-pump",
+    "price": 8000
+  },
+  {
+    "id": "tablet-hyper-beam",
+    "name": "Hyper Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hyper Beam, and it never wears out.",
+    "teaches": "hyper-beam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-hyper-voice",
+    "name": "Hyper Voice Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Hyper Voice, and it never wears out.",
+    "teaches": "hyper-voice",
+    "price": 8000
+  },
+  {
+    "id": "tablet-ice-beam",
+    "name": "Ice Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Ice Beam, and it never wears out.",
+    "teaches": "ice-beam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-ice-fang",
+    "name": "Ice Fang Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Ice Fang, and it never wears out.",
+    "teaches": "ice-fang",
+    "price": 2000
+  },
+  {
+    "id": "tablet-ice-punch",
+    "name": "Ice Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Ice Punch, and it never wears out.",
+    "teaches": "ice-punch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-ice-spinner",
+    "name": "Ice Spinner Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Ice Spinner, and it never wears out.",
+    "teaches": "ice-spinner",
+    "price": 4000
+  },
+  {
+    "id": "tablet-icicle-spear",
+    "name": "Icicle Spear Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Icicle Spear, and it never wears out.",
+    "teaches": "icicle-spear",
+    "price": 1000
+  },
+  {
+    "id": "tablet-icy-wind",
+    "name": "Icy Wind Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Icy Wind, and it never wears out.",
+    "teaches": "icy-wind",
+    "price": 1000
+  },
+  {
+    "id": "tablet-imprison",
+    "name": "Imprison Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Imprison, and it never wears out.",
+    "teaches": "imprison",
+    "price": 2500
+  },
+  {
+    "id": "tablet-incinerate",
+    "name": "Incinerate Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Incinerate, and it never wears out.",
+    "teaches": "incinerate",
+    "price": 2000
+  },
+  {
+    "id": "tablet-infestation",
+    "name": "Infestation Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Infestation, and it never wears out.",
+    "teaches": "infestation",
+    "price": 1000
+  },
+  {
+    "id": "tablet-iron-defense",
+    "name": "Iron Defense Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Iron Defense, and it never wears out.",
+    "teaches": "iron-defense",
+    "price": 2500
+  },
+  {
+    "id": "tablet-iron-head",
+    "name": "Iron Head Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Iron Head, and it never wears out.",
+    "teaches": "iron-head",
+    "price": 4000
+  },
+  {
+    "id": "tablet-iron-tail",
+    "name": "Iron Tail Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Iron Tail, and it never wears out.",
+    "teaches": "iron-tail",
+    "price": 8000
+  },
+  {
+    "id": "tablet-irritation",
+    "name": "Irritation Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Irritation, and it never wears out.",
+    "teaches": "irritation",
+    "price": 2000
+  },
+  {
+    "id": "tablet-knock-off",
+    "name": "Knock Off Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Knock Off, and it never wears out.",
+    "teaches": "knock-off",
+    "price": 2000
+  },
+  {
+    "id": "tablet-laser-focus",
+    "name": "Laser Focus Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Laser Focus, and it never wears out.",
+    "teaches": "laser-focus",
+    "price": 2500
+  },
+  {
+    "id": "tablet-lash-out",
+    "name": "Lash Out Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Lash Out, and it never wears out.",
+    "teaches": "lash-out",
+    "price": 2000
+  },
+  {
+    "id": "tablet-last-resort",
+    "name": "Last Resort Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Last Resort, and it never wears out.",
+    "teaches": "last-resort",
+    "price": 8000
+  },
+  {
+    "id": "tablet-leaf-blade",
+    "name": "Leaf Blade Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Leaf Blade, and it never wears out.",
+    "teaches": "leaf-blade",
+    "price": 8000
+  },
+  {
+    "id": "tablet-leaf-storm",
+    "name": "Leaf Storm Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Leaf Storm, and it never wears out.",
+    "teaches": "leaf-storm",
+    "price": 8000
+  },
+  {
+    "id": "tablet-leech-life",
+    "name": "Leech Life Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Leech Life, and it never wears out.",
+    "teaches": "leech-life",
+    "price": 4000
+  },
+  {
+    "id": "tablet-light-screen",
+    "name": "Light Screen Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Light Screen, and it never wears out.",
+    "teaches": "light-screen",
+    "price": 2500
+  },
+  {
+    "id": "tablet-liquidation",
+    "name": "Liquidation Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Liquidation, and it never wears out.",
+    "teaches": "liquidation",
+    "price": 4000
+  },
+  {
+    "id": "tablet-low-kick",
+    "name": "Low Kick Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Low Kick, and it never wears out.",
+    "teaches": "low-kick",
+    "price": 1000
+  },
+  {
+    "id": "tablet-low-sweep",
+    "name": "Low Sweep Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Low Sweep, and it never wears out.",
+    "teaches": "low-sweep",
+    "price": 2000
+  },
+  {
+    "id": "tablet-lunge",
+    "name": "Lunge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Lunge, and it never wears out.",
+    "teaches": "lunge",
+    "price": 4000
+  },
+  {
+    "id": "tablet-magic-coat",
+    "name": "Magic Coat Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Magic Coat, and it never wears out.",
+    "teaches": "magic-coat",
+    "price": 2500
+  },
+  {
+    "id": "tablet-magic-room",
+    "name": "Magic Room Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Magic Room, and it never wears out.",
+    "teaches": "magic-room",
+    "price": 2500
+  },
+  {
+    "id": "tablet-magical-leaf",
+    "name": "Magical Leaf Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Magical Leaf, and it never wears out.",
+    "teaches": "magical-leaf",
+    "price": 2000
+  },
+  {
+    "id": "tablet-magma-drift",
+    "name": "Magma Drift Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Magma Drift, and it never wears out.",
+    "teaches": "magma-drift",
+    "price": 8000
+  },
+  {
+    "id": "tablet-magnet-rise",
+    "name": "Magnet Rise Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Magnet Rise, and it never wears out.",
+    "teaches": "magnet-rise",
+    "price": 2500
+  },
+  {
+    "id": "tablet-mega-kick",
+    "name": "Mega Kick Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mega Kick, and it never wears out.",
+    "teaches": "mega-kick",
+    "price": 8000
+  },
+  {
+    "id": "tablet-mega-punch",
+    "name": "Mega Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mega Punch, and it never wears out.",
+    "teaches": "mega-punch",
+    "price": 4000
+  },
+  {
+    "id": "tablet-megahorn",
+    "name": "Megahorn Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Megahorn, and it never wears out.",
+    "teaches": "megahorn",
+    "price": 8000
+  },
+  {
+    "id": "tablet-metal-claw",
+    "name": "Metal Claw Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Metal Claw, and it never wears out.",
+    "teaches": "metal-claw",
+    "price": 1000
+  },
+  {
+    "id": "tablet-metal-sound",
+    "name": "Metal Sound Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Metal Sound, and it never wears out.",
+    "teaches": "metal-sound",
+    "price": 2500
+  },
+  {
+    "id": "tablet-meteor-beam",
+    "name": "Meteor Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Meteor Beam, and it never wears out.",
+    "teaches": "meteor-beam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-metronome",
+    "name": "Metronome Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Metronome, and it never wears out.",
+    "teaches": "metronome",
+    "price": 2500
+  },
+  {
+    "id": "tablet-misty-explosion",
+    "name": "Misty Explosion Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Misty Explosion, and it never wears out.",
+    "teaches": "misty-explosion",
+    "price": 8000
+  },
+  {
+    "id": "tablet-misty-terrain",
+    "name": "Misty Terrain Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Misty Terrain, and it never wears out.",
+    "teaches": "misty-terrain",
+    "price": 2500
+  },
+  {
+    "id": "tablet-mud-barrage",
+    "name": "Mud Barrage Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mud Barrage, and it never wears out.",
+    "teaches": "mud-barrage",
+    "price": 1000
+  },
+  {
+    "id": "tablet-mud-shot",
+    "name": "Mud Shot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mud Shot, and it never wears out.",
+    "teaches": "mud-shot",
+    "price": 1000
+  },
+  {
+    "id": "tablet-mud-slap",
+    "name": "Mud-Slap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mud-Slap, and it never wears out.",
+    "teaches": "mud-slap",
+    "price": 1000
+  },
+  {
+    "id": "tablet-muddy-water",
+    "name": "Muddy Water Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Muddy Water, and it never wears out.",
+    "teaches": "muddy-water",
+    "price": 8000
+  },
+  {
+    "id": "tablet-mystical-fire",
+    "name": "Mystical Fire Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Mystical Fire, and it never wears out.",
+    "teaches": "mystical-fire",
+    "price": 2000
+  },
+  {
+    "id": "tablet-nasty-plot",
+    "name": "Nasty Plot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Nasty Plot, and it never wears out.",
+    "teaches": "nasty-plot",
+    "price": 2500
+  },
+  {
+    "id": "tablet-natural-gift",
+    "name": "Natural Gift Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Natural Gift, and it never wears out.",
+    "teaches": "natural-gift",
+    "price": 1000
+  },
+  {
+    "id": "tablet-nature-power",
+    "name": "Nature Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Nature Power, and it never wears out.",
+    "teaches": "nature-power",
+    "price": 2500
+  },
+  {
+    "id": "tablet-night-shade",
+    "name": "Night Shade Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Night Shade, and it never wears out.",
+    "teaches": "night-shade",
+    "price": 1000
+  },
+  {
+    "id": "tablet-outrage",
+    "name": "Outrage Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Outrage, and it never wears out.",
+    "teaches": "outrage",
+    "price": 8000
+  },
+  {
+    "id": "tablet-overheat",
+    "name": "Overheat Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Overheat, and it never wears out.",
+    "teaches": "overheat",
+    "price": 8000
+  },
+  {
+    "id": "tablet-pain-split",
+    "name": "Pain Split Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Pain Split, and it never wears out.",
+    "teaches": "pain-split",
+    "price": 2500
+  },
+  {
+    "id": "tablet-pay-day",
+    "name": "Pay Day Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Pay Day, and it never wears out.",
+    "teaches": "pay-day",
+    "price": 1000
+  },
+  {
+    "id": "tablet-payback",
+    "name": "Payback Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Payback, and it never wears out.",
+    "teaches": "payback",
+    "price": 1000
+  },
+  {
+    "id": "tablet-petal-blizzard",
+    "name": "Petal Blizzard Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Petal Blizzard, and it never wears out.",
+    "teaches": "petal-blizzard",
+    "price": 8000
+  },
+  {
+    "id": "tablet-phantom-force",
+    "name": "Phantom Force Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Phantom Force, and it never wears out.",
+    "teaches": "phantom-force",
+    "price": 8000
+  },
+  {
+    "id": "tablet-pin-missile",
+    "name": "Pin Missile Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Pin Missile, and it never wears out.",
+    "teaches": "pin-missile",
+    "price": 1000
+  },
+  {
+    "id": "tablet-play-rough",
+    "name": "Play Rough Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Play Rough, and it never wears out.",
+    "teaches": "play-rough",
+    "price": 8000
+  },
+  {
+    "id": "tablet-poison-jab",
+    "name": "Poison Jab Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Poison Jab, and it never wears out.",
+    "teaches": "poison-jab",
+    "price": 4000
+  },
+  {
+    "id": "tablet-poison-sweep",
+    "name": "Poison Sweep Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Poison Sweep, and it never wears out.",
+    "teaches": "poison-sweep",
+    "price": 1000
+  },
+  {
+    "id": "tablet-poison-tail",
+    "name": "Poison Tail Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Poison Tail, and it never wears out.",
+    "teaches": "poison-tail",
+    "price": 1000
+  },
+  {
+    "id": "tablet-pollen-puff",
+    "name": "Pollen Puff Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Pollen Puff, and it never wears out.",
+    "teaches": "pollen-puff",
+    "price": 8000
+  },
+  {
+    "id": "tablet-poltergeist",
+    "name": "Poltergeist Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Poltergeist, and it never wears out.",
+    "teaches": "poltergeist",
+    "price": 8000
+  },
+  {
+    "id": "tablet-pounce",
+    "name": "Pounce Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Pounce, and it never wears out.",
+    "teaches": "pounce",
+    "price": 1000
+  },
+  {
+    "id": "tablet-power-gem",
+    "name": "Power Gem Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Power Gem, and it never wears out.",
+    "teaches": "power-gem",
+    "price": 4000
+  },
+  {
+    "id": "tablet-power-swap",
+    "name": "Power Swap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Power Swap, and it never wears out.",
+    "teaches": "power-swap",
+    "price": 2500
+  },
+  {
+    "id": "tablet-power-up-punch",
+    "name": "Power-Up Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Power-Up Punch, and it never wears out.",
+    "teaches": "power-up-punch",
+    "price": 1000
+  },
+  {
+    "id": "tablet-power-whip",
+    "name": "Power Whip Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Power Whip, and it never wears out.",
+    "teaches": "power-whip",
+    "price": 8000
+  },
+  {
+    "id": "tablet-protect",
+    "name": "Protect Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Protect, and it never wears out.",
+    "teaches": "protect",
+    "price": 2500
+  },
+  {
+    "id": "tablet-psybeam",
+    "name": "Psybeam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psybeam, and it never wears out.",
+    "teaches": "psybeam",
+    "price": 2000
+  },
+  {
+    "id": "tablet-psych-up",
+    "name": "Psych Up Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psych Up, and it never wears out.",
+    "teaches": "psych-up",
+    "price": 2500
+  },
+  {
+    "id": "tablet-psychic",
+    "name": "Psychic Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psychic, and it never wears out.",
+    "teaches": "psychic",
+    "price": 8000
+  },
+  {
+    "id": "tablet-psychic-fangs",
+    "name": "Psychic Fangs Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psychic Fangs, and it never wears out.",
+    "teaches": "psychic-fangs",
+    "price": 4000
+  },
+  {
+    "id": "tablet-psychic-noise",
+    "name": "Psychic Noise Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psychic Noise, and it never wears out.",
+    "teaches": "psychic-noise",
+    "price": 2000
+  },
+  {
+    "id": "tablet-psychic-terrain",
+    "name": "Psychic Terrain Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psychic Terrain, and it never wears out.",
+    "teaches": "psychic-terrain",
+    "price": 2500
+  },
+  {
+    "id": "tablet-psycho-cut",
+    "name": "Psycho Cut Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psycho Cut, and it never wears out.",
+    "teaches": "psycho-cut",
+    "price": 2000
+  },
+  {
+    "id": "tablet-psyshock",
+    "name": "Psyshock Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Psyshock, and it never wears out.",
+    "teaches": "psyshock",
+    "price": 4000
+  },
+  {
+    "id": "tablet-quash",
+    "name": "Quash Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Quash, and it never wears out.",
+    "teaches": "quash",
+    "price": 2500
+  },
+  {
+    "id": "tablet-quicksilver-spear",
+    "name": "Quicksilver Spear Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Quicksilver Spear, and it never wears out.",
+    "teaches": "quicksilver-spear",
+    "price": 4000
+  },
+  {
+    "id": "tablet-rain-dance",
+    "name": "Rain Dance Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rain Dance, and it never wears out.",
+    "teaches": "rain-dance",
+    "price": 2500
+  },
+  {
+    "id": "tablet-razor-shell",
+    "name": "Razor Shell Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Razor Shell, and it never wears out.",
+    "teaches": "razor-shell",
+    "price": 2000
+  },
+  {
+    "id": "tablet-recycle",
+    "name": "Recycle Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Recycle, and it never wears out.",
+    "teaches": "recycle",
+    "price": 2500
+  },
+  {
+    "id": "tablet-reflect",
+    "name": "Reflect Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Reflect, and it never wears out.",
+    "teaches": "reflect",
+    "price": 2500
+  },
+  {
+    "id": "tablet-rest",
+    "name": "Rest Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rest, and it never wears out.",
+    "teaches": "rest",
+    "price": 2500
+  },
+  {
+    "id": "tablet-retaliate",
+    "name": "Retaliate Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Retaliate, and it never wears out.",
+    "teaches": "retaliate",
+    "price": 2000
+  },
+  {
+    "id": "tablet-return",
+    "name": "Return Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Return, and it never wears out.",
+    "teaches": "return",
+    "price": 1000
+  },
+  {
+    "id": "tablet-revenge",
+    "name": "Revenge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Revenge, and it never wears out.",
+    "teaches": "revenge",
+    "price": 2000
+  },
+  {
+    "id": "tablet-reversal",
+    "name": "Reversal Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Reversal, and it never wears out.",
+    "teaches": "reversal",
+    "price": 1000
+  },
+  {
+    "id": "tablet-rising-voltage",
+    "name": "Rising Voltage Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rising Voltage, and it never wears out.",
+    "teaches": "rising-voltage",
+    "price": 2000
+  },
+  {
+    "id": "tablet-roar",
+    "name": "Roar Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Roar, and it never wears out.",
+    "teaches": "roar",
+    "price": 2500
+  },
+  {
+    "id": "tablet-rock-blast",
+    "name": "Rock Blast Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Blast, and it never wears out.",
+    "teaches": "rock-blast",
+    "price": 1000
+  },
+  {
+    "id": "tablet-rock-climb",
+    "name": "Rock Climb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Climb, and it never wears out.",
+    "teaches": "rock-climb",
+    "price": 8000
+  },
+  {
+    "id": "tablet-rock-polish",
+    "name": "Rock Polish Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Polish, and it never wears out.",
+    "teaches": "rock-polish",
+    "price": 2500
+  },
+  {
+    "id": "tablet-rock-slide",
+    "name": "Rock Slide Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Slide, and it never wears out.",
+    "teaches": "rock-slide",
+    "price": 2000
+  },
+  {
+    "id": "tablet-rock-smash",
+    "name": "Rock Smash Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Smash, and it never wears out.",
+    "teaches": "rock-smash",
+    "price": 1000
+  },
+  {
+    "id": "tablet-rock-tomb",
+    "name": "Rock Tomb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Rock Tomb, and it never wears out.",
+    "teaches": "rock-tomb",
+    "price": 2000
+  },
+  {
+    "id": "tablet-role-play",
+    "name": "Role Play Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Role Play, and it never wears out.",
+    "teaches": "role-play",
+    "price": 2500
+  },
+  {
+    "id": "tablet-roost",
+    "name": "Roost Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Roost, and it never wears out.",
+    "teaches": "roost",
+    "price": 2500
+  },
+  {
+    "id": "tablet-round",
+    "name": "Round Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Round, and it never wears out.",
+    "teaches": "round",
+    "price": 2000
+  },
+  {
+    "id": "tablet-safeguard",
+    "name": "Safeguard Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Safeguard, and it never wears out.",
+    "teaches": "safeguard",
+    "price": 2500
+  },
+  {
+    "id": "tablet-sand-tomb",
+    "name": "Sand Tomb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sand Tomb, and it never wears out.",
+    "teaches": "sand-tomb",
+    "price": 1000
+  },
+  {
+    "id": "tablet-sandstorm",
+    "name": "Sandstorm Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sandstorm, and it never wears out.",
+    "teaches": "sandstorm",
+    "price": 2500
+  },
+  {
+    "id": "tablet-scald",
+    "name": "Scald Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Scald, and it never wears out.",
+    "teaches": "scald",
+    "price": 4000
+  },
+  {
+    "id": "tablet-scale-shot",
+    "name": "Scale Shot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Scale Shot, and it never wears out.",
+    "teaches": "scale-shot",
+    "price": 1000
+  },
+  {
+    "id": "tablet-scary-face",
+    "name": "Scary Face Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Scary Face, and it never wears out.",
+    "teaches": "scary-face",
+    "price": 2500
+  },
+  {
+    "id": "tablet-scorching-sands",
+    "name": "Scorching Sands Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Scorching Sands, and it never wears out.",
+    "teaches": "scorching-sands",
+    "price": 2000
+  },
+  {
+    "id": "tablet-screech",
+    "name": "Screech Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Screech, and it never wears out.",
+    "teaches": "screech",
+    "price": 2500
+  },
+  {
+    "id": "tablet-secret-power",
+    "name": "Secret Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Secret Power, and it never wears out.",
+    "teaches": "secret-power",
+    "price": 2000
+  },
+  {
+    "id": "tablet-seed-bomb",
+    "name": "Seed Bomb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Seed Bomb, and it never wears out.",
+    "teaches": "seed-bomb",
+    "price": 4000
+  },
+  {
+    "id": "tablet-self-destruct",
+    "name": "Self-Destruct Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Self-Destruct, and it never wears out.",
+    "teaches": "self-destruct",
+    "price": 8000
+  },
+  {
+    "id": "tablet-shadow-ball",
+    "name": "Shadow Ball Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Shadow Ball, and it never wears out.",
+    "teaches": "shadow-ball",
+    "price": 4000
+  },
+  {
+    "id": "tablet-shadow-claw",
+    "name": "Shadow Claw Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Shadow Claw, and it never wears out.",
+    "teaches": "shadow-claw",
+    "price": 2000
+  },
+  {
+    "id": "tablet-shock-wave",
+    "name": "Shock Wave Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Shock Wave, and it never wears out.",
+    "teaches": "shock-wave",
+    "price": 2000
+  },
+  {
+    "id": "tablet-signal-beam",
+    "name": "Signal Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Signal Beam, and it never wears out.",
+    "teaches": "signal-beam",
+    "price": 2000
+  },
+  {
+    "id": "tablet-skill-swap",
+    "name": "Skill Swap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Skill Swap, and it never wears out.",
+    "teaches": "skill-swap",
+    "price": 2500
+  },
+  {
+    "id": "tablet-skitter-smack",
+    "name": "Skitter Smack Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Skitter Smack, and it never wears out.",
+    "teaches": "skitter-smack",
+    "price": 2000
+  },
+  {
+    "id": "tablet-sky-attack",
+    "name": "Sky Attack Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sky Attack, and it never wears out.",
+    "teaches": "sky-attack",
+    "price": 8000
+  },
+  {
+    "id": "tablet-sky-drop",
+    "name": "Sky Drop Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sky Drop, and it never wears out.",
+    "teaches": "sky-drop",
+    "price": 2000
+  },
+  {
+    "id": "tablet-slash-and-burn",
+    "name": "Slash and Burn Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Slash and Burn, and it never wears out.",
+    "teaches": "slash-and-burn",
+    "price": 8000
+  },
+  {
+    "id": "tablet-sleep-talk",
+    "name": "Sleep Talk Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sleep Talk, and it never wears out.",
+    "teaches": "sleep-talk",
+    "price": 2500
+  },
+  {
+    "id": "tablet-sludge-bomb",
+    "name": "Sludge Bomb Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sludge Bomb, and it never wears out.",
+    "teaches": "sludge-bomb",
+    "price": 8000
+  },
+  {
+    "id": "tablet-sludge-wave",
+    "name": "Sludge Wave Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sludge Wave, and it never wears out.",
+    "teaches": "sludge-wave",
+    "price": 8000
+  },
+  {
+    "id": "tablet-smack-down",
+    "name": "Smack Down Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Smack Down, and it never wears out.",
+    "teaches": "smack-down",
+    "price": 1000
+  },
+  {
+    "id": "tablet-smart-strike",
+    "name": "Smart Strike Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Smart Strike, and it never wears out.",
+    "teaches": "smart-strike",
+    "price": 2000
+  },
+  {
+    "id": "tablet-snarl",
+    "name": "Snarl Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Snarl, and it never wears out.",
+    "teaches": "snarl",
+    "price": 1000
+  },
+  {
+    "id": "tablet-snatch",
+    "name": "Snatch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Snatch, and it never wears out.",
+    "teaches": "snatch",
+    "price": 2500
+  },
+  {
+    "id": "tablet-snore",
+    "name": "Snore Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Snore, and it never wears out.",
+    "teaches": "snore",
+    "price": 1000
+  },
+  {
+    "id": "tablet-snowscape",
+    "name": "Snowscape Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Snowscape, and it never wears out.",
+    "teaches": "snowscape",
+    "price": 2500
+  },
+  {
+    "id": "tablet-solar-beam",
+    "name": "Solar Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Solar Beam, and it never wears out.",
+    "teaches": "solar-beam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-solar-blade",
+    "name": "Solar Blade Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Solar Blade, and it never wears out.",
+    "teaches": "solar-blade",
+    "price": 8000
+  },
+  {
+    "id": "tablet-speed-swap",
+    "name": "Speed Swap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Speed Swap, and it never wears out.",
+    "teaches": "speed-swap",
+    "price": 2500
+  },
+  {
+    "id": "tablet-spikes",
+    "name": "Spikes Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Spikes, and it never wears out.",
+    "teaches": "spikes",
+    "price": 2500
+  },
+  {
+    "id": "tablet-spite",
+    "name": "Spite Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Spite, and it never wears out.",
+    "teaches": "spite",
+    "price": 2500
+  },
+  {
+    "id": "tablet-stacking-shot",
+    "name": "Stacking Shot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Stacking Shot, and it never wears out.",
+    "teaches": "stacking-shot",
+    "price": 1000
+  },
+  {
+    "id": "tablet-stealth-rock",
+    "name": "Stealth Rock Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Stealth Rock, and it never wears out.",
+    "teaches": "stealth-rock",
+    "price": 2500
+  },
+  {
+    "id": "tablet-steel-beam",
+    "name": "Steel Beam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Steel Beam, and it never wears out.",
+    "teaches": "steel-beam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-steel-roller",
+    "name": "Steel Roller Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Steel Roller, and it never wears out.",
+    "teaches": "steel-roller",
+    "price": 8000
+  },
+  {
+    "id": "tablet-steel-wing",
+    "name": "Steel Wing Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Steel Wing, and it never wears out.",
+    "teaches": "steel-wing",
+    "price": 2000
+  },
+  {
+    "id": "tablet-stomping-tantrum",
+    "name": "Stomping Tantrum Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Stomping Tantrum, and it never wears out.",
+    "teaches": "stomping-tantrum",
+    "price": 2000
+  },
+  {
+    "id": "tablet-stone-edge",
+    "name": "Stone Edge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Stone Edge, and it never wears out.",
+    "teaches": "stone-edge",
+    "price": 8000
+  },
+  {
+    "id": "tablet-stored-power",
+    "name": "Stored Power Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Stored Power, and it never wears out.",
+    "teaches": "stored-power",
+    "price": 1000
+  },
+  {
+    "id": "tablet-strength",
+    "name": "Strength Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Strength, and it never wears out.",
+    "teaches": "strength",
+    "price": 4000
+  },
+  {
+    "id": "tablet-string-shot",
+    "name": "String Shot Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn String Shot, and it never wears out.",
+    "teaches": "string-shot",
+    "price": 2500
+  },
+  {
+    "id": "tablet-struggle-bug",
+    "name": "Struggle Bug Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Struggle Bug, and it never wears out.",
+    "teaches": "struggle-bug",
+    "price": 1000
+  },
+  {
+    "id": "tablet-substitute",
+    "name": "Substitute Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Substitute, and it never wears out.",
+    "teaches": "substitute",
+    "price": 2500
+  },
+  {
+    "id": "tablet-sucker-punch",
+    "name": "Sucker Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sucker Punch, and it never wears out.",
+    "teaches": "sucker-punch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-sunny-day",
+    "name": "Sunny Day Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Sunny Day, and it never wears out.",
+    "teaches": "sunny-day",
+    "price": 2500
+  },
+  {
+    "id": "tablet-super-fang",
+    "name": "Super Fang Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Super Fang, and it never wears out.",
+    "teaches": "super-fang",
+    "price": 1000
+  },
+  {
+    "id": "tablet-supercell-slam",
+    "name": "Supercell Slam Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Supercell Slam, and it never wears out.",
+    "teaches": "supercell-slam",
+    "price": 8000
+  },
+  {
+    "id": "tablet-superpower",
+    "name": "Superpower Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Superpower, and it never wears out.",
+    "teaches": "superpower",
+    "price": 8000
+  },
+  {
+    "id": "tablet-surf",
+    "name": "Surf Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Surf, and it never wears out.",
+    "teaches": "surf",
+    "price": 8000
+  },
+  {
+    "id": "tablet-swagger",
+    "name": "Swagger Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Swagger, and it never wears out.",
+    "teaches": "swagger",
+    "price": 2500
+  },
+  {
+    "id": "tablet-swift",
+    "name": "Swift Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Swift, and it never wears out.",
+    "teaches": "swift",
+    "price": 2000
+  },
+  {
+    "id": "tablet-swords-dance",
+    "name": "Swords Dance Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Swords Dance, and it never wears out.",
+    "teaches": "swords-dance",
+    "price": 2500
+  },
+  {
+    "id": "tablet-synthesis",
+    "name": "Synthesis Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Synthesis, and it never wears out.",
+    "teaches": "synthesis",
+    "price": 2500
+  },
+  {
+    "id": "tablet-tail-slap",
+    "name": "Tail Slap Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Tail Slap, and it never wears out.",
+    "teaches": "tail-slap",
+    "price": 1000
+  },
+  {
+    "id": "tablet-tailwind",
+    "name": "Tailwind Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Tailwind, and it never wears out.",
+    "teaches": "tailwind",
+    "price": 2500
+  },
+  {
+    "id": "tablet-take-down",
+    "name": "Take Down Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Take Down, and it never wears out.",
+    "teaches": "take-down",
+    "price": 8000
+  },
+  {
+    "id": "tablet-taunt",
+    "name": "Taunt Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Taunt, and it never wears out.",
+    "teaches": "taunt",
+    "price": 2500
+  },
+  {
+    "id": "tablet-telekinesis",
+    "name": "Telekinesis Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Telekinesis, and it never wears out.",
+    "teaches": "telekinesis",
+    "price": 2500
+  },
+  {
+    "id": "tablet-temper-flare",
+    "name": "Temper Flare Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Temper Flare, and it never wears out.",
+    "teaches": "temper-flare",
+    "price": 2000
+  },
+  {
+    "id": "tablet-tera-blast",
+    "name": "Tera Blast Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Tera Blast, and it never wears out.",
+    "teaches": "tera-blast",
+    "price": 4000
+  },
+  {
+    "id": "tablet-terrain-pulse",
+    "name": "Terrain Pulse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Terrain Pulse, and it never wears out.",
+    "teaches": "terrain-pulse",
+    "price": 1000
+  },
+  {
+    "id": "tablet-thief",
+    "name": "Thief Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thief, and it never wears out.",
+    "teaches": "thief",
+    "price": 2000
+  },
+  {
+    "id": "tablet-throat-chop",
+    "name": "Throat Chop Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Throat Chop, and it never wears out.",
+    "teaches": "throat-chop",
+    "price": 4000
+  },
+  {
+    "id": "tablet-thunder",
+    "name": "Thunder Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thunder, and it never wears out.",
+    "teaches": "thunder",
+    "price": 8000
+  },
+  {
+    "id": "tablet-thunder-fang",
+    "name": "Thunder Fang Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thunder Fang, and it never wears out.",
+    "teaches": "thunder-fang",
+    "price": 2000
+  },
+  {
+    "id": "tablet-thunder-punch",
+    "name": "Thunder Punch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thunder Punch, and it never wears out.",
+    "teaches": "thunder-punch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-thunder-wave",
+    "name": "Thunder Wave Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thunder Wave, and it never wears out.",
+    "teaches": "thunder-wave",
+    "price": 2500
+  },
+  {
+    "id": "tablet-thunderbolt",
+    "name": "Thunderbolt Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Thunderbolt, and it never wears out.",
+    "teaches": "thunderbolt",
+    "price": 8000
+  },
+  {
+    "id": "tablet-torment",
+    "name": "Torment Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Torment, and it never wears out.",
+    "teaches": "torment",
+    "price": 2500
+  },
+  {
+    "id": "tablet-toxic",
+    "name": "Toxic Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Toxic, and it never wears out.",
+    "teaches": "toxic",
+    "price": 2500
+  },
+  {
+    "id": "tablet-toxic-spikes",
+    "name": "Toxic Spikes Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Toxic Spikes, and it never wears out.",
+    "teaches": "toxic-spikes",
+    "price": 2500
+  },
+  {
+    "id": "tablet-trailblaze",
+    "name": "Trailblaze Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Trailblaze, and it never wears out.",
+    "teaches": "trailblaze",
+    "price": 1000
+  },
+  {
+    "id": "tablet-tri-attack",
+    "name": "Tri Attack Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Tri Attack, and it never wears out.",
+    "teaches": "tri-attack",
+    "price": 4000
+  },
+  {
+    "id": "tablet-trick",
+    "name": "Trick Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Trick, and it never wears out.",
+    "teaches": "trick",
+    "price": 2500
+  },
+  {
+    "id": "tablet-trick-room",
+    "name": "Trick Room Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Trick Room, and it never wears out.",
+    "teaches": "trick-room",
+    "price": 2500
+  },
+  {
+    "id": "tablet-triple-axel",
+    "name": "Triple Axel Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Triple Axel, and it never wears out.",
+    "teaches": "triple-axel",
+    "price": 1000
+  },
+  {
+    "id": "tablet-u-turn",
+    "name": "U-turn Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn U-turn, and it never wears out.",
+    "teaches": "u-turn",
+    "price": 2000
+  },
+  {
+    "id": "tablet-upper-hand",
+    "name": "Upper Hand Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Upper Hand, and it never wears out.",
+    "teaches": "upper-hand",
+    "price": 2000
+  },
+  {
+    "id": "tablet-uproar",
+    "name": "Uproar Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Uproar, and it never wears out.",
+    "teaches": "uproar",
+    "price": 8000
+  },
+  {
+    "id": "tablet-vacuum-wave",
+    "name": "Vacuum Wave Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Vacuum Wave, and it never wears out.",
+    "teaches": "vacuum-wave",
+    "price": 1000
+  },
+  {
+    "id": "tablet-venom-drench",
+    "name": "Venom Drench Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Venom Drench, and it never wears out.",
+    "teaches": "venom-drench",
+    "price": 2500
+  },
+  {
+    "id": "tablet-venoshock",
+    "name": "Venoshock Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Venoshock, and it never wears out.",
+    "teaches": "venoshock",
+    "price": 2000
+  },
+  {
+    "id": "tablet-volt-switch",
+    "name": "Volt Switch Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Volt Switch, and it never wears out.",
+    "teaches": "volt-switch",
+    "price": 2000
+  },
+  {
+    "id": "tablet-water-pledge",
+    "name": "Water Pledge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Water Pledge, and it never wears out.",
+    "teaches": "water-pledge",
+    "price": 4000
+  },
+  {
+    "id": "tablet-water-pulse",
+    "name": "Water Pulse Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Water Pulse, and it never wears out.",
+    "teaches": "water-pulse",
+    "price": 2000
+  },
+  {
+    "id": "tablet-waterfall",
+    "name": "Waterfall Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Waterfall, and it never wears out.",
+    "teaches": "waterfall",
+    "price": 4000
+  },
+  {
+    "id": "tablet-weather-ball",
+    "name": "Weather Ball Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Weather Ball, and it never wears out.",
+    "teaches": "weather-ball",
+    "price": 1000
+  },
+  {
+    "id": "tablet-whirlpool",
+    "name": "Whirlpool Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Whirlpool, and it never wears out.",
+    "teaches": "whirlpool",
+    "price": 1000
+  },
+  {
+    "id": "tablet-wild-charge",
+    "name": "Wild Charge Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Wild Charge, and it never wears out.",
+    "teaches": "wild-charge",
+    "price": 8000
+  },
+  {
+    "id": "tablet-will-o-wisp",
+    "name": "Will-O-Wisp Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Will-O-Wisp, and it never wears out.",
+    "teaches": "will-o-wisp",
+    "price": 2500
+  },
+  {
+    "id": "tablet-wonder-room",
+    "name": "Wonder Room Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Wonder Room, and it never wears out.",
+    "teaches": "wonder-room",
+    "price": 2500
+  },
+  {
+    "id": "tablet-work-up",
+    "name": "Work Up Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Work Up, and it never wears out.",
+    "teaches": "work-up",
+    "price": 2500
+  },
+  {
+    "id": "tablet-worry-seed",
+    "name": "Worry Seed Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Worry Seed, and it never wears out.",
+    "teaches": "worry-seed",
+    "price": 2500
+  },
+  {
+    "id": "tablet-x-scissor",
+    "name": "X-Scissor Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn X-Scissor, and it never wears out.",
+    "teaches": "x-scissor",
+    "price": 4000
+  },
+  {
+    "id": "tablet-zap-cannon",
+    "name": "Zap Cannon Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Zap Cannon, and it never wears out.",
+    "teaches": "zap-cannon",
+    "price": 8000
+  },
+  {
+    "id": "tablet-zen-headbutt",
+    "name": "Zen Headbutt Tablet",
+    "category": "machine",
+    "description": "An old carved tablet. Whoever studies it can learn Zen Headbutt, and it never wears out.",
+    "teaches": "zen-headbutt",
+    "price": 4000
+  },
+  {
+    "id": "ability-capsule",
+    "name": "Ability Capsule",
+    "category": "medicine",
+    "description": "Changes a creature's ability to the other ordinary one of its species, if there is one.",
+    "changesAbility": "other",
+    "price": 10000
+  },
+  {
+    "id": "ability-patch",
+    "name": "Ability Patch",
+    "category": "medicine",
+    "description": "Changes a creature's ability to the hidden one of its species, if there is one.",
+    "changesAbility": "hidden"
   }
 ]

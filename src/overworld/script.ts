@@ -12,7 +12,9 @@ export type ScriptRequest =
   | { kind: "battle"; trainerId: Id; secondId?: Id; partnerId?: Id }
   | { kind: "bossBattle"; bossId: Id; partnerId?: Id }
   | { kind: "warp"; map: Id; x: number; y: number }
-  | { kind: "shop"; shopId: Id };
+  | { kind: "shop"; shopId: Id }
+  | { kind: "service"; service: "remember" | "catchUp" | "train"; inherited: boolean }
+  | { kind: "sheet"; trainerId: Id };
 
 /**
  * Runs NPC event scripts as a generator so the UI (or a test) can drive it step by step:
@@ -52,6 +54,8 @@ export function* runScript(cmds: ScriptCmd[], state: GameState, data: GameData):
       case "puzzle": state.setPuzzle(c.key, c.state); break;
       case "warp": yield { kind: "warp", map: c.map, x: c.x, y: c.y }; break;
       case "shop": yield { kind: "shop", shopId: c.shop }; break;
+      case "service": yield { kind: "service", service: c.service, inherited: !!c.inherited }; break;
+      case "sheet": yield { kind: "sheet", trainerId: c.trainer }; break;
       case "partner": state.d.partner = c.trainer ?? undefined; break;
       case "battle": {
         // whoever travels along joins in, unless there is just one creature to fight

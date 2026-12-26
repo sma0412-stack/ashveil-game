@@ -324,6 +324,8 @@ export class Battle {
   effectMoveId: Id | null = null;
   zRunning = false;
   /** True when the foe side has a boss: no running. */
+  /** Nothing from the bag, and no switching when a foe goes down. */
+  get formal(): boolean { return this.sides[1].teams.some((t) => t.trainer?.formal); }
   get isBossBattle() { return this.sides[1].party.some((c) => c.boss); }
 
   /** Healing Wish and Lunar Dance waiting for a creature in that position that can use them. */

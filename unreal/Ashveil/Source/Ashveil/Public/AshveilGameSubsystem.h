@@ -88,6 +88,23 @@ public:
 	/** Answer to a move offer: the creature (party or box) forgets the move at ForgetIndex and learns MoveId. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") bool TeachMove(const FString& Uid, int32 ForgetIndex, const FString& MoveId);
 
+	/** What a party member could remember: moves of its levels so far, with bInherited also those its line hands down. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") TArray<FString> GetRememberableMoves(int32 PartyIndex, bool bInherited) const;
+	/** Whether a tablet (an item with "teaches") can teach a party member its move: "" if so, otherwise why not. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") FString WhyTabletFails(const FString& ItemId, int32 PartyIndex) const;
+	/** Teaches a remembered or a tablet's move. With four moves already, ForgetIndex says which one goes; without it nothing happens (false). */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") bool LearnMove(int32 PartyIndex, const FString& MoveId, int32 ForgetIndex = -1);
+	/** The level somebody left behind can rise to at once: two below the strongest creature, at most the chapter's cap. */
+	UFUNCTION(BlueprintPure, Category = "Ashveil|Prepare") int32 GetCatchUpLevel() const;
+	/** Brings a party member up to that level. Handle MoveOffers and Evolutions as after a battle. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") FAshveilItemResult CatchUp(int32 PartyIndex);
+	/** Sets the training points of one stat (0 HP, 1 Attack, 2 Defense, 3 Sp. Atk, 4 Sp. Def, 5 Speed), in steps of 4, at most 252 in one and
+	 *  510 in all. Returns what it has then. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") int32 Train(int32 PartyIndex, int32 Stat, int32 Points);
+	/** A trainer's team as it will stand in battle, for a team sheet. bFormal: no bag and no switching in between, so show this before the
+	 *  battle and let the player reorder the party. */
+	UFUNCTION(BlueprintCallable, Category = "Ashveil|Prepare") TArray<FAshveilCreatureView> GetTrainerSheet(const FString& TrainerId, bool& bFormal) const;
+
 	/** Where the player is, in data tiles. Call SetPlayerPosition before saving. */
 	UFUNCTION(BlueprintCallable, Category = "Ashveil|State") void SetPlayerPosition(const FString& Map, FVector2D Tile, float HeadingRadians);
 	UFUNCTION(BlueprintPure, Category = "Ashveil|State") FString GetPlayerMap() const;
@@ -154,6 +171,8 @@ public:
 
 private:
 	FAshveilScriptRequest ToRequest(int Status) const;
+	/** One of the party, or null if there is nobody at that place. */
+	ashveil::Creature* PartyMember(int32 Index) const;
 	UAshveilBattleSession* BeginBattle(std::shared_ptr<FAshveilBattleImpl> Impl);
 
 	std::shared_ptr<ashveil::GameData> Data;

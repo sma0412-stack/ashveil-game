@@ -59,7 +59,11 @@ enum class EAshveilRequestKind : uint8
 	Battle,
 	BossBattle,
 	Warp,
-	Shop
+	Shop,
+	/** Somewhere to prepare: see Service. Show the screen, then ResumeScript(0). */
+	Service,
+	/** A trainer's team to look at (TrainerId, GetTrainerSheet), then ResumeScript(0). */
+	Sheet
 };
 
 /** What a running story script wants the game to do next. Answer it with ResumeScript. */
@@ -99,6 +103,10 @@ struct FAshveilScriptRequest
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Map;
 	/** Shop: the shop id in progression.json. Show the shop, then ResumeScript(0). */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString ShopId;
+	/** Service: "remember" (GetRememberableMoves, LearnMove), "catchUp" (CatchUp) or "train" (Train). */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString Service;
+	/** Remembering: the moves its line hands down count too. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bInherited = false;
 	/** Tile coordinates from the data (1 tile = AshveilTileSize Unreal units). */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D Tile = FVector2D::ZeroVector;
 };
@@ -189,7 +197,7 @@ struct FAshveilBattleOutcome
 	GENERATED_BODY()
 	/** Player won, fled successfully or caught the foe. Feed this to ResumeScript for scripted battles. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bWon = false;
-	/** The whole team fainted: the subsystem has already healed the party, halved money and moved the saved position to the respawn point. */
+	/** The whole team fainted: the subsystem has already healed the party, taken the money a loss costs (MoneyLost) and moved the saved position to the respawn point. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") bool bWhitedOut = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FString RespawnMap;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") FVector2D RespawnTile = FVector2D::ZeroVector;
@@ -197,6 +205,7 @@ struct FAshveilBattleOutcome
 	/** Lines to show once the battle screen is gone: who joined the team or went to the box, what was found, money. */
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FString> Messages;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MoneyGained = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") int32 MoneyLost = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilEvolution> Evolutions;
 	UPROPERTY(BlueprintReadOnly, Category = "Ashveil") TArray<FAshveilMoveOffer> MoveOffers;
 };

@@ -77,7 +77,7 @@ function fight(b: Battle, label: string, wild: boolean): boolean {
     for (const m of r?.offered ?? []) decideMove(c, m);
   }
   if (!won && !b.fled) {
-    state.d.money = Math.floor(state.d.money / 2);
+    state.payLoss(data);
     state.d.party.forEach((c) => healCreature(data, c));
     const r = state.d.respawn;
     if (r) ow.warpTo(r.map, Math.floor(r.x), Math.floor(r.y)); else ow.warpTo(String(data.world.startMap), Math.floor(data.world.startX), Math.floor(data.world.startY));

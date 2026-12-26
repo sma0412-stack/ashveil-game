@@ -1,6 +1,7 @@
 import type { GameData } from "../core/data";
 import type { Creature } from "../core/creature";
 import { rootSpecies } from "../core/forms";
+import { CATCH_UP_GAP } from "../core/training";
 import type { Condition, Id } from "../core/types";
 
 /** 2: position became the player's centre in tile units (free movement). */
@@ -177,6 +178,18 @@ export class GameState {
     this.removeItem(id, qty);
     this.d.money += each * qty;
     return null;
+  }
+
+  /** What a lost battle costs: progression.lossFee of the money, half of it if the data doesn't say. Returns the sum. */
+  payLoss(data: GameData): number {
+    const fee = Math.floor(this.d.money * (data.progression.lossFee ?? 0.5));
+    this.d.money -= fee;
+    return fee;
+  }
+  /** The level a creature that fell behind can be brought to: a little below the strongest the player has, whatever the cap allows. */
+  catchUpLevel(data: GameData): number {
+    const top = Math.max(0, ...[...this.d.party, ...this.d.box].map((c) => c.level));
+    return Math.min(top, this.levelCap(data)) - CATCH_UP_GAP;
   }
 
   /** Current chapter's level cap from progression.json. */
